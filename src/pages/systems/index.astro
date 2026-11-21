@@ -31,6 +31,8 @@ import Projects from '../../components/systems/full/Projects.astro';
 import Engineering from '../../components/systems/full/Engineering.astro';
 import Manufacturing from '../../components/systems/full/Manufacturing.astro';
 import Whs from '../../components/systems/full/Whs.astro';
+import ModuleCatalogue from '../../components/systems/ModuleCatalogue.astro';
+import { ERP_MODULES } from '../../data/erp-modules.ts';
 
 // Each system's full page, now a toggle on this page (owner, 20 Nov 2026). /systems/<id>/ answers 301 to /systems/#<id>.
 const FULL: Record<string, (props: Record<string, never>) => unknown> = { erp: Erp, crm: Crm, finance: Finance, projects: Projects, engineering: Engineering, manufacturing: Manufacturing, whs: Whs };
@@ -459,6 +461,7 @@ const schema = [
             </li>
           ))}
         </ol>
+        <a class="sys-glance__learn" href="#modules"><strong>All {ERP_MODULES.length} modules</strong><span>Every module of BIZOMAT ERP and where it stands.</span></a>
         <a class="sys-glance__learn" href="#learn"><strong>Learn</strong><span>Guides, tutorials and questions for every module.</span></a>
       </nav>
     </Container>
@@ -556,6 +559,8 @@ const schema = [
           {guide && <Button href={guide} variant="text" data-cta={`systems-${s.id}-guide`}>Guides and tutorials</Button>}
           {s.access ? <p class="sys-actions__note">{s.access.note}</p> : <p class="sys-actions__note">Not available yet: there is no application to open.</p>}
         </div>
+        {/* Every module of the ERP, from its own catalogue (owner, 21 Nov 2026: "List all 97 modules on the Systems page"). */}
+        {s.id === 'erp' && <ModuleCatalogue />}
       </Container>
       {/* Everything that was on the system's own page (owner, 20 Nov 2026: every module on one page), in a toggle. */}
       <details class="sys-full" id={`${s.id}-full`}>
@@ -688,4 +693,9 @@ const schema = [
   fromHash();
   window.addEventListener('hashchange', fromHash);
   document.querySelectorAll<HTMLAnchorElement>('a[data-open-full]').forEach((a) => a.addEventListener('click', () => open(a.hash.slice(1), false)));
+  // All modules: open or close every business area at once.
+  document.querySelectorAll<HTMLButtonElement>('[data-modules-all]').forEach((b) => b.addEventListener('click', () => {
+    const openAll = b.dataset.modulesAll === 'open';
+    document.querySelectorAll<HTMLDetailsElement>('#modules details').forEach((d) => { d.open = openAll; });
+  }));
 </script>
