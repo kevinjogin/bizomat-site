@@ -26,6 +26,7 @@ import { SITE } from '../../../config/site.ts';
 import { FEATURE_STATUS, SYSTEMS, SYSTEMS_HOME, systemById, type FeatureStatus } from '../../../config/systems.ts';
 import { CRM, FINANCE, WORK } from '../../../data/platform-catalog.ts';
 import { ERP_DOMAINS, capabilityCounts } from '../../../data/erp-capabilities.ts';
+import { ERP_MODULES } from '../../../data/erp-modules.ts';
 
 const erp = systemById('erp');
 const GUIDE = erp.guide ?? '/learn/';
@@ -167,34 +168,6 @@ const features: { t: string; st: FeatureStatus; x: string; today?: string; items
   },
 ];
 
-// Working and planned modules, one row each.
-const modules: { m: string; st: FeatureStatus; today: string }[] = [
-  { m: 'Dashboard', st: 'connected', today: "Every module's progress for the company, with the figures your role may see." },
-  { m: 'Sales and CRM', st: 'live', today: 'Customers, leads, deals, activities, reports and automations.' },
-  { m: 'Finance and Accounting', st: 'live', today: 'Ledger, quotes, invoices, bills, statements, budgets, reports and the GST worksheet.' },
-  { m: 'Project Management', st: 'live', today: `My Work, boards, ${WORK.views.length} views, documents, dashboards and automations.` },
-  { m: 'Engineering: CAD Automation set-up', st: 'live', today: 'The set-up steps, with links into CAD Automation.' },
-  { m: "Engineering: CAD Automation's screens inside the ERP", st: 'in-development', today: 'Computers, AI assistants, history, exports, tools and your own keys, inside the ERP, once CAD Automation is switched on in the ERP for the company.' },
-  { m: 'CAD Automation: sign in with your BIZOMAT account', st: 'live', today: 'The same account: CAD Automation\'s page offers Continue with BIZOMAT.' },
-  { m: 'Reports', st: 'live', today: "Every tool's reports in one place." },
-  { m: 'Administration', st: 'live', today: 'Company, people, departments, tool roles and settings.' },
-  { m: 'Links between tools', st: 'connected', today: 'Deal to quote and draft invoice, deal to project, project costs, and a CRM company as a Finance customer.' },
-  { m: 'Product Management: products and bills of materials', st: 'live', today: 'Products and variants, multi-level bills of materials, where-used, revision comparison and cost roll-up, with CSV exports.' },
-  { m: 'Product Management: sales and margin analysis', st: 'live', today: 'Sales, cost and margin of goods dispatched by product, category, family, customer, salesperson, warehouse and month, against last year or the period before, with drill-down, saved views, CSV and stock against sales.' },
-  { m: 'Engineering: revisions and changes', st: 'live', today: 'Change requests and change orders, approved and released by an engineering approver who did not draft them.' },
-  { m: 'Engineering: documents', st: 'live', today: 'Versions of drawings, models and specifications, as files or as references to CAD files on your own computer.' },
-  { m: 'Procurement: suppliers', st: 'live', today: 'The supplier master with approval, contacts, documents, the products each supplies, performance from receipts and the link to Finance.' },
-  { m: 'Procurement: requisitions, quotations, purchase orders and receiving', st: 'live', today: 'Requisitions with approval, requests for quotation with a comparison, purchase orders with approval limits and amendments, goods receipts, and one draft bill in Finance per receipt. Orders and requests are downloaded and sent from your own email.' },
-  { m: 'Warehouse: stock', st: 'live', today: 'Warehouses and locations, stock by lot and serial, movements, reservations, returns, adjustments, counts, valuation, traceability, QR labels and a warehouse screen for phones. Stock value is not posted to Finance yet.' },
-  { m: 'Engineering: manufacturing', st: 'live', today: 'Work centres, routings, manufacturing orders with materials, operations, time and output, the shop floor, the master production schedule, MRP, capacity and job costing. Production value is not posted to Finance yet.' },
-  { m: 'Engineering: quality', st: 'live', today: 'Inspection plans, inspections of receipts, operations, finished goods and suppliers, quarantine and release, nonconformances with their disposition, corrective and preventive actions, and seven reports.' },
-  { m: 'Maintenance: assets, work orders, preventive maintenance and reliability', st: 'live', today: 'The asset register in sites, requests with approval, work orders with parts and labour costs, preventive maintenance by time, meter or condition, readings, inspections, prestart checks, QR labels and the reliability reports.' },
-  { m: 'Maintenance: AI scheduling and offline work', st: 'planned', today: 'Not available. An AI scheduling assistant that only proposes, workload planning and offline field work.' },
-  { m: 'Warehouse: orders and dispatch', st: 'live', today: 'Sales orders, allocation, make to order, picking, packing, dispatch, delivery confirmation, carriers, the delivery schedule, returns, and the draft invoice and credit note in Finance. Stock value is not posted to Finance yet.' },
-  { m: 'Search across every module', st: 'planned', today: 'Not available. Each tool has its own search.' },
-  { m: 'Executive dashboards across modules', st: 'planned', today: "Not available beyond today's company dashboard." },
-];
-
 // The dashboard, part by part (apps/work/src/client/system/SystemApp.tsx).
 const dashboardParts = [
   { t: 'The company switcher', st: 'live', x: 'At the top. Your companies first, then "Shared with you". Register a company starts a new one.' },
@@ -272,7 +245,7 @@ const access = erp.access!;
 const schema = [
   {
     '@type': 'SoftwareApplication', name: erp.name, alternateName: erp.formerly, url: `${SITE.url}${erp.url}`, applicationCategory: 'BusinessApplication', operatingSystem: 'Web browser', description,
-    featureList: modules.filter((m) => m.st !== 'planned').map((m) => m.m),
+    featureList: ERP_MODULES.filter((m) => m.status !== 'planned').map((m) => m.name),
     publisher: { '@id': `${SITE.url}/#organization` },
   },
   { '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
@@ -398,16 +371,9 @@ const schema = [
       <div class="pp-head">
         <p class="bz-eyebrow">Working and planned</p>
         <h2 id="erp-status-title">Every module and its status</h2>
-        <p>Live and Connected work today. In development is being built. Planned is designed, not built, and cannot be used.</p>
+        <p>All {ERP_MODULES.length} modules of BIZOMAT ERP are listed on this page, by business area, from the ERP's own catalogue: where each stands, what it does today and what it does not do yet.</p>
       </div>
-      <div class="sys-table-wrap">
-        <table class="sys-table">
-          <thead><tr><th scope="col">Module</th><th scope="col">Status</th><th scope="col">What you can do today</th></tr></thead>
-          <tbody>
-            {modules.map((m) => <tr class:list={[{ 'is-planned': m.st === 'planned' }]}><th scope="row">{m.m}</th><td><StatusLabel status={m.st} /></td><td>{m.today}</td></tr>)}
-          </tbody>
-        </table>
-      </div>
+      <p><Button href="#modules" variant="secondary" data-cta="systems-erp-all-modules">See all {ERP_MODULES.length} modules</Button></p>
     </Container>
   </section>
 
@@ -449,7 +415,7 @@ const schema = [
           </div>
         </>
       ) : (
-        <p class="sys-body">The full matrix of capabilities by business area is being prepared. Until it is published here, the <a href="#erp-status">module table</a> above lists every module and its status.</p>
+        <p class="sys-body">The full matrix of capabilities by business area is being prepared. Until it is published here, <a href="#modules">all modules</a> are listed with their status in the BIZOMAT ERP section of this page.</p>
       )}
     </Container>
   </section>

@@ -34,6 +34,32 @@
 /* Learn, under the systems: the Knowledge Centre's parts are in the Learn section of this page. */
 .sys-glance a.sys-glance__learn { grid-template-columns: minmax(0, 1fr); margin-top: .1rem; padding-bottom: .2rem; border-top: 1px solid var(--line); border-bottom: 0; }
 .sys-glance__learn span { color: var(--muted); font-size: .84rem; }
+/* All modules of BIZOMAT ERP (src/components/systems/ModuleCatalogue.astro): one toggle per business area. */
+.sys-modules { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
+.sys-modules__head h3 { margin: 0 0 .5rem; }
+.sys-modules__counts { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0 .5rem; padding: 0; list-style: none; color: var(--ink-2); font-size: .92rem; }
+.sys-modules__counts li { display: inline-flex; align-items: center; gap: .45rem; }
+.sys-modules__key { max-width: 90ch; margin: 0; color: var(--muted); font-size: .86rem; }
+.sys-modules__actions { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 0; }
+.sys-modules__areas { display: grid; gap: .5rem; margin-top: 1.25rem; }
+.sys-modules__area { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.sys-modules__area > summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; padding: .9rem 1.1rem; cursor: pointer; list-style: none; }
+.sys-modules__area > summary::-webkit-details-marker { display: none; }
+.sys-modules__area > summary::after { content: '+'; margin-left: auto; color: var(--muted); font-weight: 600; }
+.sys-modules__area[open] > summary::after { content: '\2212'; }
+.sys-modules__area > summary:hover .sys-modules__area-name { color: var(--accent); }
+.sys-modules__area-name { font-weight: 650; color: var(--ink); }
+.sys-modules__area-meta { color: var(--muted); font-size: .86rem; }
+.sys-modules__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; margin: 0; padding: 0 1.1rem 1.1rem; list-style: none; }
+.sys-module { padding: .85rem 1rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); scroll-margin-top: calc(var(--header-h) + 1rem); }
+.sys-module:target { border-color: var(--accent); }
+.sys-module__head { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .6rem; margin-bottom: .4rem; }
+.sys-module__n { min-width: 2ch; color: var(--muted); font: 600 .78rem/1 var(--bz-font-mono); }
+.sys-module__name { margin: 0; font-size: .98rem; line-height: 1.3; }
+.sys-module .bz-badge { margin-left: auto; }
+.sys-module__now, .sys-module__gaps { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--ink-2); }
+.sys-module__gaps { margin-top: .4rem; color: var(--muted); }
+.sys-module.is-planned { background: transparent; border-style: dashed; }
 /* The Learn section: the Knowledge Centre's eight parts, four to a row. */
 .sys-free.sys-learn { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .sys-free.sys-learn a { align-content: start; }
@@ -205,6 +231,8 @@
 }
 @media (max-width: 760px) {
   .sys-free { grid-template-columns: 1fr; }
+  .sys-modules__list { grid-template-columns: 1fr; padding: 0 .75rem .75rem; }
+  .sys-modules__area > summary { padding: .8rem .85rem; }
   .sys-free.sys-learn { grid-template-columns: 1fr; }
   .sys-toc ol { grid-template-columns: 1fr; }
 }
