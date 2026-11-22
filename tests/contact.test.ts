@@ -104,7 +104,7 @@ test('failed, replayed, wrong-action and wrong-hostname tokens fail closed', asy
     { success: false, 'error-codes': ['timeout-or-duplicate'] }, { success: 'true', hostname: 'bizomat.ai', action: 'contact' },
     { success: true, hostname: 'evil.example', action: 'contact' }, { success: true, hostname: 'localhost', action: 'contact' },
     { success: true, hostname: 'bizomat.ai', action: 'signup' }, { success: true },
-    // kevos.com is the KEVOS site on its own Worker: a token made there is not for this site
+    // kevos.com is BIZOMAT's former domain, not a host of this site: a token made there is not for this site
     { success: true, hostname: 'kevos.com', action: 'contact' }, { success: true, hostname: 'www.kevos.com', action: 'contact' },
   ];
   for (const value of responses) {

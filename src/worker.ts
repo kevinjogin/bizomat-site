@@ -50,7 +50,7 @@ export interface Env extends ChatEnv, ContactEnv, StripeEnv, DiscoverEnv, LearnE
   FORM_LIMITER?: RateLimiter;
 }
 
-/** Production hosts of the website: bizomat.ai (www.bizomat.ai answers 301 there). kevos.com is the KEVOS site, another Worker. */
+/** Production hosts of the website: bizomat.ai (www.bizomat.ai answers 301 there). kevos.com, BIZOMAT's former domain, is not one: the Fly proxy redirects it. */
 const PRODUCTION_HOSTS = new Set(['bizomat.ai', 'www.bizomat.ai']);
 
 const redirect = (location: string, status: number, cache = 'public, max-age=86400'): Response =>

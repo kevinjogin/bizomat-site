@@ -88,7 +88,7 @@ test('only the Worker bizomat, and never kevos.com', () => {
   const kevos = checkout('name = "throbbing-block-6c61"\nmain = "src/worker.ts"\n');
   assert.match(guard(kevos.work, { npm_lifecycle_event: 'preview' }).stderr, /this site is the Worker "bizomat"/);
   const route = checkout(`${TOML.replace(']\n', '  { pattern = "kevos.com/*", zone_name = "kevos.com" },\n]\n')}`);
-  assert.match(guard(route.work, { BIZOMAT_DEPLOY: 'website' }).stderr, /kevos\.com stays the KEVOS site/);
+  assert.match(guard(route.work, { BIZOMAT_DEPLOY: 'website' }).stderr, /wrangler\.toml routes kevos\.com: kevos\.com is the former domain/);
 });
 
 test('wrangler runs the guard before every build of this repository\'s Worker', () => {

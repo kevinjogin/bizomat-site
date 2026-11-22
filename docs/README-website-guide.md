@@ -241,11 +241,12 @@ The website can run two ways, from the same code:
 - **On the BIZOMAT Fly.io app (target):** the `web` process serves `dist/` and runs `src/worker.ts` on Node
   (`src/node/server.ts`, bundled by `npm run build:server`). Deployed with the rest of the platform; see
   [docs/BIZOMAT-DEPLOYMENT.md](BIZOMAT-DEPLOYMENT.md).
-- **Not on Cloudflare any more.** kevos.com is the KEVOS site again (the Worker `throbbing-block-6c61` runs the version
-  built from `c79e297`; `bizomat.ps1 restore kevos` put it back). `wrangler.toml` runs `scripts/kevos-guard.mjs` before
-  every deploy and upload, and `npm run deploy` is that guard, so nothing from this repository reaches kevos.com, not
-  even Cloudflare's Git integration while it is still connected (disconnect it: Workers & Pages >
-  `throbbing-block-6c61` > Settings > Build > Disconnect). `npm run preview` still runs the Worker locally.
+- **Not on Cloudflare any more.** kevos.com is BIZOMAT's former domain, not a separate website (owner, 22 Nov 2026):
+  it is to reach the Fly app `bizomat`, whose proxy redirects every address to the same path on bizomat.ai; until that
+  DNS change, Cloudflare sends kevos.com to the bizomat.ai homepage (`BIZOMAT-DEPLOYMENT.md`, section 6).
+  `wrangler.toml` runs `scripts/deploy-guard.mjs` before every build, which refuses Cloudflare's Workers Builds and any
+  kevos.com route, so nothing from this repository reaches kevos.com through Cloudflare. `npm run preview` still runs
+  the Worker locally.
 
 ### What both hosts serve
 
