@@ -7,8 +7,9 @@ import oneAccount from '../../assets/learn/one-account.svg?raw';
 import approvalPath from '../../assets/learn/approval-path.svg?raw';
 import cadConnection from '../../assets/learn/cad-connection.svg?raw';
 import companyStructure from '../../assets/learn/company-structure.svg?raw';
+import assetDisposal from '../../assets/learn/asset-disposal.svg?raw';
 
-export const DIAGRAMS = { 'erp-map': erpMap, 'one-account': oneAccount, 'approval-path': approvalPath, 'cad-connection': cadConnection, 'company-structure': companyStructure } as const;
+export const DIAGRAMS = { 'erp-map': erpMap, 'one-account': oneAccount, 'approval-path': approvalPath, 'cad-connection': cadConnection, 'company-structure': companyStructure, 'asset-disposal': assetDisposal } as const;
 export type DiagramName = keyof typeof DIAGRAMS;
 
 interface Props { name: DiagramName; caption: string; wide?: boolean; /** Prefix for the drawing's own ids, so one page can show it more than once. */ uid?: string }

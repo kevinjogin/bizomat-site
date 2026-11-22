@@ -357,20 +357,19 @@ const guide: Guide = {
     },
     {
       q: "Which journals come from BIZOMAT ERP?",
-      a: "Depreciation of fixed assets (month by month), approved pay runs (one journal each) and earned revenue from revenue schedules, when someone whose Finance role may post journals chooses Post to Finance in the ERP. They are manual journals whose memo starts with BIZOMAT ERP, in the accounts chosen on the module's Finance postings tab; they respect the lock date and are corrected by reversing them.",
+      a: "Depreciation of fixed assets (month by month), disposals of fixed assets (one journal each, with the gain or loss), approved pay runs (one journal each), earned revenue from revenue schedules and cost allocations, when someone whose Finance role may post journals posts them in the ERP. They are manual journals whose memo starts with BIZOMAT ERP, in the accounts chosen on the module's Finance postings tab; they respect the lock date and are corrected by reversing them. In the journal list each one names its ERP record under the memo (for example BIZOMAT ERP: Disposal FAD-00001), with a link back to it. (see /learn/fixed-assets/)",
     },
     {
       q: "Can a workspace use more than one currency?",
       a: "No. Each workspace has one currency, chosen when you create it, so totals are never mixed. A group with entities in several currencies keeps a workspace for each, and BIZOMAT ERP's Consolidation and intercompany module translates them into one consolidated report at the exchange rates you enter.",
     },
   ],
-  related: ["crm", "projects", "procurement", "supply-chain", "reports", "companies", "roles-and-permissions", "data-management"],
+  related: ["crm", "projects", "procurement", "supply-chain", "fixed-assets", "reports", "companies", "roles-and-permissions", "data-management"],
   chain: ["crm", "finance"],
   workflows: ["invoice-to-payment", "deal-to-invoice", "lead-to-customer", "procure-to-pay", "sales-order-to-delivery"],
   notYet: [
     { text: "Bank feeds through an approved provider (none is chosen; Finance never connects to a bank today).", status: "planned" },
     { text: "A BAS module with lodged-period snapshots (lodgement stays with the business or its agent).", status: "planned" },
-    { text: "Disposals of fixed assets posted from BIZOMAT ERP (depreciation, pay runs and earned revenue are posted from there today; enter a disposal's journal here).", status: "planned" },
     { text: "PAYG withholding tables, superannuation payments and Single Touch Payroll (BIZOMAT ERP's Payroll module works out pay runs with the rates you set; it is not certified payroll).", status: "planned" },
     { text: "More than one currency within one workspace (BIZOMAT ERP's Consolidation and intercompany module consolidates several workspaces and converts between them at your exchange rates).", status: "planned" },
     { text: "Posting stock, production and maintenance values from the ERP to the ledger.", status: "planned" },
@@ -422,8 +421,9 @@ const guide: Guide = {
     "docs/finance/README.md",
     "src/data/platform-catalog.ts",
     "src/data/erp-capabilities.ts",
+    "apps/work/src/worker/erp/objects/journal-links.ts",
   ],
-  updated: "2026-11-20",
+  updated: "2026-11-22",
 };
 
 export default guide;
