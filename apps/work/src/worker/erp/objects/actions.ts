@@ -15,6 +15,8 @@ import { loadRow, objAccess, parseValue, relation, type Data, type Line, type Re
 import { addDays, addMonths, depreciationSchedule, getObj, workingDays } from './hooks';
 import { draftInvoice } from './finance';
 import { postRecord, reverseRecord, type PostResult } from './postings';
+import { assetReversalScope, disposalInvoice, disposalPage, noDisposalChangeGuard, openDisposalOf, postDisposal, previewDisposal, reverseDisposal, syncDisposals, type DisposalResult } from './disposals';
+import { versionGuard } from './guards';
 import { intercompanyDocuments } from './intercompany';
 import { linesOf, saveRecord, statusStmts, todayUtc, type User } from './store';
 
@@ -24,6 +26,8 @@ export interface ActionResult {
   /** An ERP page or a Finance address to open. */
   link?: string;
   result?: unknown;
+  /** The currency of the amounts in a result table, when it is not the record's (a journal in the Finance workspace's). */
+  currency?: string;
 }
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -264,16 +268,44 @@ const ACTIONS: Record<string, Action> = {
   },
 
   'fa_asset.schedule': async (c) => {
-    const rows = depreciationSchedule(c.data);
-    return { record: c.row, message: rows.length ? `${rows.length} months of depreciation` : 'Give the cost, useful life and acquisition date first', result: rows };
+    // a disposal whose journal was reversed in Finance itself is put back first, so the schedule is the one that applies
+    const fresh = await freshAsset(c);
+    const rows = depreciationSchedule(fresh.data);
+    return { record: fresh.row, message: rows.length ? `${rows.length} months of depreciation` : 'Give the cost, useful life and acquisition date first', result: rows };
   },
 
   // ---------------------------------------------------------------- postings to Finance's ledger (postings.ts)
-  'fa_asset.post': async (c) => posted(c, await postRecord(c, { upTo: upTo(c) }), 'month of depreciation'),
+  'fa_asset.post': async (c) => {
+    // a disposal whose journal was reversed in Finance itself is put back first, so the schedule is the right one
+    const fresh = await freshAsset(c);
+    return posted(fresh, await postRecord(fresh, { upTo: upTo(c) }), 'month of depreciation');
+  },
   'rr_schedule.post': async (c) => posted(c, await postRecord(c, { upTo: upTo(c) }), 'earned month'),
   'rr_schedule.defer': async (c) => posted(c, await postRecord(c, { part: 'deferral' }), 'deferral'),
   'py_run.post': async (c) => posted(c, await postRecord(c), 'pay run'),
-  'fa_asset.unpost': async (c) => unposted(c),
+  'fa_asset.unpost': async (c) => {
+    const scope = await assetReversalScope(c.env.DB, c.a, c.row.id);
+    const db = c.env.DB;
+    // after part of the asset was disposed of, only the months from that disposal on (worked out on what is left)
+    return unposted(c, {
+      only: scope.from ? (part) => part >= scope.from! : undefined,
+      guards: () => [versionGuard(db, c.a.companyId, c.row.id, scope.version), noDisposalChangeGuard(db, c.a.companyId, c.row.id, scope.live)],
+      guardMessage: 'The asset changed at the same moment (a disposal was posted or reversed): refresh and try again',
+      none: scope.from ? `Nothing to reverse from ${scope.from} on: the depreciation before the disposal of part of it stays, as that disposal used it` : undefined,
+    });
+  },
+  'fa_asset.dispose': async (c) => draftDisposal(c, 'sale'),
+  'fa_asset.write_off': async (c) => draftDisposal(c, 'scrapped'),
+
+  // ---------------------------------------------------------------- disposals (disposals.ts)
+  'fa_disposal.preview': async (c) => disposed(c, await previewDisposal(c)),
+  'fa_disposal.invoice': async (c) => disposed(c, await disposalInvoice(c)),
+  'fa_disposal.post': async (c) => disposed(c, await postDisposal(c)),
+  'fa_disposal.unpost': async (c) => {
+    const reason = str(c.input.reason).trim().slice(0, 200);
+    if (!reason) throw new HttpError(400, 'Give the reason');
+    return disposed(c, await reverseDisposal(c, reason));
+  },
   'rr_schedule.unpost': async (c) => unposted(c),
   'py_run.unpost': async (c) => unposted(c),
   'ca_allocation.post': async (c) => {
@@ -310,11 +342,36 @@ function posted(c: Ctx, r: PostResult, noun: string): ActionResult {
   return { record: c.row, message: `${r.posted.length === 1 ? 'One journal' : `${r.posted.length} journals`} posted in ${r.workspace.name} (${parts} ${plural})`, result: r.posted.map((p) => ({ date: p.date, amount: p.amount, covers: p.parts.join(', ') })) };
 }
 
-async function unposted(c: Ctx): Promise<ActionResult> {
+async function unposted(c: Ctx, opts: Parameters<typeof reverseRecord>[2] & { none?: string } = {}): Promise<ActionResult> {
   const reason = str(c.input.reason).trim().slice(0, 200);
   if (!reason) throw new HttpError(400, 'Give the reason');
-  const r = await reverseRecord(c, reason);
-  return { record: c.row, message: r.reversed ? `${r.reversed === 1 ? 'One journal' : `${r.reversed} journals`} reversed in ${r.workspace.name}` : 'The journals were already reversed in Finance' };
+  const r = await reverseRecord(c, reason, opts);
+  return { record: c.row, message: r.reversed ? `${r.reversed === 1 ? 'One journal' : `${r.reversed} journals`} reversed in ${r.workspace.name}` : (opts.none ?? 'The journals were already reversed in Finance') };
+}
+
+/** The asset as it is after any disposal reversed in Finance itself was put back. */
+async function freshAsset(c: Ctx): Promise<Ctx> {
+  if (!(await syncDisposals(c.env.DB, c.a, c.row.id)).length) return c;
+  const row = await loadRow(c.env.DB, c.a.companyId, c.def, c.row.id);
+  return { ...c, row, data: parseJson<Data>(row.data_json, {}) };
+}
+
+/** Record a disposal and Write off: a draft disposal of the asset, or the one already being prepared. */
+async function draftDisposal(c: Ctx, type: 'sale' | 'scrapped'): Promise<ActionResult> {
+  const db = c.env.DB;
+  const date = parseValue({ key: 'disposalDate', label: 'Date', type: 'date' }, c.input.disposalDate) as string | null;
+  if (!date) throw new HttpError(400, 'Give the date');
+  const reason = str(c.input.reason).trim().slice(0, 1000);
+  if (!reason) throw new HttpError(400, 'Give the reason');
+  await syncDisposals(db, c.a, c.row.id);
+  const open = await openDisposalOf(db, c.a.companyId, c.row.id);
+  if (open) return { record: c.row, message: `Disposal ${open.number} of this asset is already being prepared: open it to complete it`, link: disposalPage(c.a.companyId, open.id) };
+  const made = await saveRecord(c.env, c.a, c.user, OBJECT_BY_KEY.fa_disposal, { input: { asset: c.row.id, disposalType: type, disposalDate: date, reason, portionPct: 100, proceedsVia: 'none' } });
+  return { record: c.row, message: `Draft disposal ${made.number} made: give its proceeds, buyer and share, then someone else approves it and it is posted to Finance`, link: disposalPage(c.a.companyId, made.id) };
+}
+
+function disposed(c: Ctx, r: DisposalResult): ActionResult {
+  return { record: c.row, message: r.message, link: r.link, result: r.result, currency: r.currency };
 }
 
 export async function runAction(env: Env, a: ErpAccess, user: User, def: ObjectDef, id: string, key: string, input: Data, waitUntil?: (p: Promise<unknown>) => void, session = false): Promise<ActionResult> {

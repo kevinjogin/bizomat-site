@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" role="img" aria-labelledby="ad-title ad-desc" class="lv">
+  <title id="ad-title">How a disposal of a fixed asset is posted to Finance</title>
+  <desc id="ad-desc">An asset in service has its depreciation posted to Finance up to the month before the disposal. Record a disposal makes a draft disposal; Preview the journal shows every line and the gain or loss without posting anything. Someone other than the person who drafted it approves it, then Post the disposal to Finance makes one journal in Finance. Reverse the disposal takes the journal back and makes the disposal approved again. In the example, an asset that cost 24,000.00 with 9,000.00 of depreciation posted has a book value of 15,000.00; it is sold for 16,500.00 before tax with 300.00 of costs, a gain of 1,200.00. The journal debits accumulated depreciation 9,000.00 and the disposal proceeds clearing account 16,500.00, and credits the asset's cost account 24,000.00, the disposal costs clearing account 300.00 and the gain on disposal 1,200.00: 25,500.00 on each side. Tax is never in the journal: the buyer's draft invoice in Finance carries it, on the proceeds clearing account.</desc>
+  <defs><marker id="ad-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="lv-arrowhead"/></marker></defs>
+  <text x="660" y="14" class="lv-small" text-anchor="middle">Reverse the disposal: approved again</text>
+  <rect x="20" y="40" width="160" height="70" rx="12" class="lv-box"/><text x="100" y="72" class="lv-head" text-anchor="middle">Fixed asset</text><text x="100" y="94" class="lv-small" text-anchor="middle">in service</text>
+  <rect x="230" y="40" width="170" height="70" rx="12" class="lv-box"/><text x="315" y="72" class="lv-head" text-anchor="middle">Draft disposal</text><text x="315" y="94" class="lv-small" text-anchor="middle">Record a disposal</text>
+  <rect x="450" y="40" width="180" height="70" rx="12" class="lv-core"/><text x="540" y="72" class="lv-core-title" text-anchor="middle">Approved</text><text x="540" y="94" class="lv-core-sub" text-anchor="middle">by someone else</text>
+  <rect x="680" y="40" width="200" height="70" rx="12" class="lv-box"/><text x="780" y="72" class="lv-head" text-anchor="middle">Posted</text><text x="780" y="94" class="lv-small" text-anchor="middle">one journal in Finance</text>
+  <g class="lv-flows">
+    <path d="M182 75 L226 75" marker-end="url(#ad-arrow)"/>
+    <path d="M402 75 L446 75" marker-end="url(#ad-arrow)"/>
+    <path d="M632 75 L676 75" marker-end="url(#ad-arrow)"/>
+    <path d="M760 38 Q660 10 562 38" marker-end="url(#ad-arrow)"/>
+    <path d="M780 112 L780 196" marker-end="url(#ad-arrow)"/>
+  </g>
+  <rect x="20" y="126" width="160" height="50" rx="10" class="lv-box lv-box--soft"/><text x="100" y="147" class="lv-small" text-anchor="middle">depreciation posted to</text><text x="100" y="165" class="lv-small" text-anchor="middle">the month before</text>
+  <rect x="230" y="126" width="400" height="50" rx="10" class="lv-box lv-box--soft"/><text x="430" y="147" class="lv-item" text-anchor="middle">Preview the journal</text><text x="430" y="166" class="lv-small" text-anchor="middle">every line and the gain or loss, nothing posted</text>
+  <g class="lv-links"><path d="M100 110 L100 126"/><path d="M315 110 L315 126"/><path d="M540 110 L540 126"/><path d="M300 248 L330 248"/></g>
+  <rect x="20" y="200" width="280" height="100" rx="12" class="lv-box"/><text x="36" y="226" class="lv-head">Buyer’s draft invoice</text><text x="36" y="248" class="lv-small">Made from an approved disposal:</text><text x="36" y="268" class="lv-small">proceeds before tax plus the tax,</text><text x="36" y="288" class="lv-small">on the proceeds clearing account.</text>
+  <rect x="20" y="316" width="280" height="120" rx="12" class="lv-box lv-box--soft"/><text x="36" y="342" class="lv-head">Worked out by BIZOMAT</text><text x="36" y="364" class="lv-small">Cost 24,000.00, depreciation 9,000.00:</text><text x="36" y="384" class="lv-small">book value 15,000.00.</text><text x="36" y="404" class="lv-small">Proceeds 16,500.00 less 300.00 costs</text><text x="36" y="424" class="lv-small">less book value: a gain of 1,200.00.</text>
+  <rect x="330" y="200" width="550" height="236" rx="12" class="lv-box"/>
+  <text x="350" y="226" class="lv-head">The journal in Finance (the example)</text>
+  <text x="350" y="254" class="lv-small">Account</text><text x="760" y="254" class="lv-small" text-anchor="end">Debit</text><text x="860" y="254" class="lv-small" text-anchor="end">Credit</text>
+  <text x="350" y="280" class="lv-item">790 Less accumulated depreciation</text><text x="760" y="280" class="lv-item" text-anchor="end">9,000.00</text>
+  <text x="350" y="304" class="lv-item">Disposal proceeds (clearing)</text><text x="760" y="304" class="lv-item" text-anchor="end">16,500.00</text>
+  <text x="350" y="328" class="lv-item">710 The asset’s cost account</text><text x="860" y="328" class="lv-item" text-anchor="end">24,000.00</text>
+  <text x="350" y="352" class="lv-item">Disposal costs (clearing)</text><text x="860" y="352" class="lv-item" text-anchor="end">300.00</text>
+  <text x="350" y="376" class="lv-item">Gain on disposal</text><text x="860" y="376" class="lv-item" text-anchor="end">1,200.00</text>
+  <g class="lv-links"><path d="M346 392 L864 392"/></g>
+  <text x="350" y="418" class="lv-head">Total</text><text x="760" y="418" class="lv-head" text-anchor="end">25,500.00</text><text x="860" y="418" class="lv-head" text-anchor="end">25,500.00</text>
+</svg>

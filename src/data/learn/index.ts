@@ -10,6 +10,7 @@ import g_roles_and_permissions from './guides/roles-and-permissions.ts';
 import g_dashboard from './guides/dashboard.ts';
 import g_crm from './guides/crm.ts';
 import g_finance from './guides/finance.ts';
+import g_fixed_assets from './guides/fixed-assets.ts';
 import g_projects from './guides/projects.ts';
 import g_products from './guides/products.ts';
 import g_procurement from './guides/procurement.ts';
@@ -54,7 +55,7 @@ import w_cad_to_product from './workflows/cad-to-product.ts';
 export const LEARN_HOME = '/learn/';
 export const LEARN_NAME = 'Knowledge Centre';
 export const LEARN_TITLE = 'BIZOMAT ERP Knowledge Centre';
-export const GUIDES: readonly Guide[] = [g_what_is_bizomat, g_account_and_sign_in, g_navigation, g_companies, g_roles_and_permissions, g_dashboard, g_crm, g_finance, g_projects, g_products, g_procurement, g_inventory, g_manufacturing, g_quality, g_supply_chain, g_maintenance, g_whs, g_people_hr, g_reports, g_all_modules, g_ai_search, g_automations, g_integrations, g_cad_automation, g_cad_ai_connection, g_company_administration, g_security, g_data_management, g_notifications, g_trouble_sign_in, g_trouble_access, g_trouble_records, g_trouble_connections];
+export const GUIDES: readonly Guide[] = [g_what_is_bizomat, g_account_and_sign_in, g_navigation, g_companies, g_roles_and_permissions, g_dashboard, g_crm, g_finance, g_fixed_assets, g_projects, g_products, g_procurement, g_inventory, g_manufacturing, g_quality, g_supply_chain, g_maintenance, g_whs, g_people_hr, g_reports, g_all_modules, g_ai_search, g_automations, g_integrations, g_cad_automation, g_cad_ai_connection, g_company_administration, g_security, g_data_management, g_notifications, g_trouble_sign_in, g_trouble_access, g_trouble_records, g_trouble_connections];
 export const WORKFLOWS: readonly Workflow[] = [w_lead_to_customer, w_deal_to_invoice, w_deal_to_project, w_invoice_to_payment, w_project_to_completion, w_procure_to_pay, w_bom_to_production, w_engineering_change, w_make_to_order, w_sales_order_to_delivery, w_production_to_quality, w_maintenance_request_to_work_order, w_preventive_maintenance, w_incident_to_action, w_cad_to_product];
 
 export { SECTIONS };

@@ -20,7 +20,7 @@ import { Comments, FileList, FilterPanel, History, Props, Section } from '../../
 import { Pager } from '../common';
 import { OBJECTS, type FieldDef } from '../../../../shared/erp-objects';
 import { FieldInput, RefPicker } from './fields';
-import { POSTING_KIND_OF_MODULE, PostingsTab, RecordPostings } from './Postings';
+import { POSTING_KINDS_OF_MODULE, PostingsTab, RecordPostings } from './Postings';
 import { ConsolidationTab } from './Consolidation';
 import { CustomFieldsDialog } from './CustomFields';
 import { TONE_CLASS, favourites, modulePage, moneyText, noteRecent, recordPage, toggleFavourite, useModule, valueText, xHref, xPath, type Detail, type ObjectFull, type Rec, type ReportTable } from './api';
@@ -80,7 +80,7 @@ export function ModuleArea({ companyId, companyName }: { companyId: string; comp
         {module === 'pricing' ? <NavLink to={`${base}/price`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="search" size={14} /> Price check</NavLink> : null}
         {module === 'hr' || module === 'payroll' ? <NavLink to={`${base}/payslips`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="dollar" size={14} /> My payslips</NavLink> : null}
         {module === 'consolidation' ? <NavLink to={`${base}/consolidated`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="layers" size={14} /> Consolidated report</NavLink> : null}
-        {POSTING_KIND_OF_MODULE[module] ? <NavLink to={`${base}/postings`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="dollar" size={14} /> Finance postings</NavLink> : null}
+        {POSTING_KINDS_OF_MODULE[module] ? <NavLink to={`${base}/postings`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="dollar" size={14} /> Finance postings</NavLink> : null}
         <NavLink to={`${base}/reports`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="chart" size={14} /> Reports</NavLink>
       </nav>
       <Routes>
@@ -91,7 +91,7 @@ export function ModuleArea({ companyId, companyName }: { companyId: string; comp
         <Route path="price" element={<PriceCheck companyId={companyId} />} />
         <Route path="payslips" element={<Payslips companyId={companyId} />} />
         {module === 'consolidation' ? <Route path="consolidated" element={<ConsolidationTab companyId={companyId} />} /> : null}
-        {POSTING_KIND_OF_MODULE[module] ? <Route path="postings" element={<PostingsTab companyId={companyId} kind={POSTING_KIND_OF_MODULE[module]} />} /> : null}
+        {POSTING_KINDS_OF_MODULE[module] ? <Route path="postings" element={<PostingsTab companyId={companyId} kinds={POSTING_KINDS_OF_MODULE[module]} />} /> : null}
         <Route path=":object" element={<ObjectList companyId={companyId} module={module} />} />
         <Route path=":object/new" element={<RecordEditor companyId={companyId} module={module} />} />
         <Route path=":object/:id/edit" element={<RecordEditor companyId={companyId} module={module} />} />
@@ -470,7 +470,7 @@ function RecordDetail({ companyId, module }: { companyId: string; module: string
   const q = useQuery({ queryKey: key, queryFn: () => get<Detail>(xPath(companyId, `/o/${object}/${id}`)), retry: false });
   const [stepping, setStepping] = useState<Detail['steps'][number] | null>(null);
   const [acting, setActing] = useState<Detail['actions'][number] | null>(null);
-  const [result, setResult] = useState<{ title: string; rows: Record<string, unknown>[] } | null>(null);
+  const [result, setResult] = useState<{ title: string; message: string; rows: Record<string, unknown>[]; currency: string | null; link: string | null } | null>(null);
   const [tab, setTab] = useState<'details' | 'lines' | 'finance' | 'related' | 'files' | 'comments' | 'history'>('details');
   const fileInput = useRef<HTMLInputElement>(null);
   usePageTitle(q.data ? `${q.data.record.number} ${q.data.record.title}` : 'Record');
@@ -494,12 +494,14 @@ function RecordDetail({ companyId, module }: { companyId: string; module: string
   };
   const runAction = async (a: Detail['actions'][number], input?: Record<string, unknown>) => {
     try {
-      const out = await post<{ message: string; link: string | null; result: unknown; detail: Detail | null }>(xPath(companyId, `/o/${object}/${id}/action/${a.key}`), { input: input ?? {} });
+      const out = await post<{ message: string; link: string | null; result: unknown; currency: string | null; detail: Detail | null }>(xPath(companyId, `/o/${object}/${id}/action/${a.key}`), { input: input ?? {} });
       toast(out.message);
       if (out.detail) await refresh(out.detail);
-      if (Array.isArray(out.result)) setResult({ title: a.label, rows: out.result as Record<string, unknown>[] });
+      // a table (a journal's lines, a schedule) is shown here with what it means; a Finance address it names becomes a
+      // button in it, so the page does not leave the record before the table is read
+      if (Array.isArray(out.result)) setResult({ title: a.label, message: out.message, rows: out.result as Record<string, unknown>[], currency: out.currency, link: out.link && !out.link.startsWith('/c/') ? out.link : null });
       if (out.link?.startsWith('/c/')) navigate(out.link);
-      else if (out.link) window.open(appUrl(out.link.replace(/^\/erp/, '')), '_self');
+      else if (out.link && !Array.isArray(out.result)) window.open(appUrl(out.link.replace(/^\/erp/, '')), '_self');
     } catch (e) {
       toast(errorMessage(e), 'error');
     }
@@ -586,7 +588,12 @@ function RecordDetail({ companyId, module }: { companyId: string; module: string
           </button>
         ))}
       </nav>
-      {tab === 'details' ? <div className="crm-record-grid">{sections.map(([name, items]) => <Section key={name} title={name}><Props items={items} /></Section>)}</div> : null}
+      {tab === 'details' ? (
+        <div className="crm-record-grid">
+          {sections.map(([name, items]) => <Section key={name} title={name}><Props items={items} /></Section>)}
+          {(RECORD_LISTS[def.key] ?? []).map((l) => <RecordList key={l.object} companyId={companyId} list={l} related={d.related} />)}
+        </div>
+      ) : null}
       {tab === 'lines' && d.lines && def.lines ? (
         <Section title={def.lines.label} actions={d.can.editLines ? <Link className="btn sm" to={`${base}/${object}/${id}/edit`}><Icon name="edit" /> Change</Link> : undefined}>
           {d.lines.length ? (
@@ -599,7 +606,7 @@ function RecordDetail({ companyId, module }: { companyId: string; module: string
           ) : <p className="muted small">No {def.lines.label.toLowerCase()} yet.</p>}
         </Section>
       ) : null}
-      {tab === 'finance' && d.postings ? <Section title="Journals in Finance"><RecordPostings postings={d.postings} currency={r.currency ?? d.postings.currency ?? 'AUD'} /></Section> : null}
+      {tab === 'finance' && d.postings ? <Section title="Journals in Finance"><RecordPostings postings={d.postings} currency={d.postings.amountCurrency ?? r.currency ?? d.postings.currency ?? 'AUD'} /></Section> : null}
       {tab === 'related' ? (
         <Section title="Related records">
           {d.related.length ? (
@@ -620,8 +627,34 @@ function RecordDetail({ companyId, module }: { companyId: string; module: string
       {tab === 'history' ? <Section title="History"><History events={d.history as any} /></Section> : null}
       {stepping ? <StepDialog step={stepping} onClose={() => setStepping(null)} onRun={async (note) => { await runStep(stepping, note); setStepping(null); }} /> : null}
       {acting ? <ActionDialog companyId={companyId} action={acting} onClose={() => setActing(null)} onRun={async (input) => { await runAction(acting, input); setActing(null); }} /> : null}
-      {result ? <ResultDialog title={result.title} rows={result.rows} currency={r.currency ?? 'AUD'} onClose={() => setResult(null)} /> : null}
+      {result ? <ResultDialog title={result.title} message={result.message} rows={result.rows} link={result.link} currency={result.currency ?? r.currency ?? 'AUD'} named={!!result.currency} onClose={() => setResult(null)} /> : null}
     </div>
+  );
+}
+
+/** Records that refer to this one, listed on its Details tab as well as under Related (a fixed asset's disposals). */
+const RECORD_LISTS: Record<string, { object: string; title: string; empty: string; waiting?: { status: string; text: string } }[]> = {
+  fa_asset: [{ object: 'fa_disposal', title: 'Disposals', empty: 'No disposal of this asset yet. Record a disposal or Write off makes a draft one.', waiting: { status: 'approved', text: 'Approved: post it to Finance from its page.' } }],
+};
+
+const DEF_OF = Object.fromEntries(OBJECTS.map((o) => [o.key, o]));
+
+function RecordList({ companyId, list, related }: { companyId: string; list: (typeof RECORD_LISTS)[string][number]; related: Detail['related'] }) {
+  const items = related.filter((x) => x.object === list.object);
+  const def = DEF_OF[list.object];
+  return (
+    <Section title={`${list.title} (${items.length})`}>
+      {items.length ? (
+        <ul className="erp-list">
+          {items.map((x) => (
+            <li key={x.id}>
+              <Link to={recordPage(companyId, x.module, x.object, x.id)}><span className="mt-num">{x.number}</span> {x.title}</Link> {def ? <StatusBadge statuses={def.statuses} value={x.status} /> : <span className="muted small">{x.status}</span>}
+              {list.waiting && x.status === list.waiting.status ? <span className="small warning-text"> {list.waiting.text}</span> : null}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="muted small">{list.empty}</p>}
+    </Section>
   );
 }
 
@@ -673,18 +706,51 @@ function ActionDialog({ companyId, action, onClose, onRun }: { companyId: string
   );
 }
 
-function ResultDialog({ title, rows, currency, onClose }: { title: string; rows: Record<string, unknown>[]; currency: string; onClose: () => void }) {
+/** A column's heading from its key: "account", "bookValue" read "Account", "Book value". */
+const columnLabel = (c: string) => {
+  const t = c.replace(/([A-Z])/g, ' $1').toLowerCase();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
+function ResultDialog({ title, message, rows, currency, named, link, onClose }: { title: string; message?: string; rows: Record<string, unknown>[]; currency: string; named?: boolean; link?: string | null; onClose: () => void }) {
   const cols = rows.length ? Object.keys(rows[0]) : [];
+  const isNum = (c: string) => c !== 'month' && rows.some((row) => typeof row[c] === 'number');
+  // a journal (debit and credit columns) shows its totals, which are equal when it balances
+  const journal = cols.includes('debit') && cols.includes('credit');
+  const total = (c: string) => rows.reduce((n, row) => n + (typeof row[c] === 'number' ? (row[c] as number) : 0), 0);
   return (
-    <Modal wide title={title} onClose={onClose} footer={<button className="btn" onClick={onClose}>Close</button>}>
-      {rows.length ? (
-        <div className="crm-table-scroll">
-          <table className="data-table">
-            <thead><tr>{cols.map((c) => <th key={c}>{c.replace(/([A-Z])/g, ' $1').toLowerCase()}</th>)}</tr></thead>
-            <tbody>{rows.map((row, i) => <tr key={i}>{cols.map((c) => <td key={c}>{typeof row[c] === 'number' && c !== 'month' ? moneyText(row[c], currency) : String(row[c] ?? '')}</td>)}</tr>)}</tbody>
-          </table>
-        </div>
-      ) : <p className="muted">Nothing to show.</p>}
+    <Modal
+      wide
+      title={title}
+      onClose={onClose}
+      footer={
+        <>
+          {link ? <a className="btn" href={appUrl(link.replace(/^\/erp/, ''))}><Icon name="external" /> Open in Finance</a> : null}
+          <button className="btn primary" onClick={onClose}>Close</button>
+        </>
+      }
+    >
+      <div className="stack">
+        {message ? <p className="small">{message}</p> : null}
+        {rows.length ? (
+          <div className="crm-table-scroll">
+            <table className="data-table responsive">
+              <thead><tr>{cols.map((c) => <th key={c} className={isNum(c) ? 'num' : undefined}>{columnLabel(c)}</th>)}</tr></thead>
+              <tbody>
+                {rows.map((row, i) => (
+                  <tr key={i}>{cols.map((c) => <td key={c} data-label={columnLabel(c)} className={isNum(c) ? 'num' : undefined}>{typeof row[c] === 'number' && c !== 'month' ? moneyText(row[c], currency) : String(row[c] ?? '')}</td>)}</tr>
+                ))}
+                {journal ? (
+                  <tr className="erp-total">
+                    {cols.map((c, i) => <td key={c} data-label={columnLabel(c)} className={isNum(c) ? 'num' : undefined}>{c === 'debit' || c === 'credit' ? <strong>{moneyText(total(c), currency)}</strong> : i === 0 ? <strong>Total</strong> : ''}</td>)}
+                  </tr>
+                ) : null}
+              </tbody>
+            </table>
+          </div>
+        ) : <p className="muted">Nothing to show.</p>}
+        {named && rows.length ? <p className="muted small">Amounts in {currency}, the Finance workspace’s currency.</p> : null}
+      </div>
     </Modal>
   );
 }

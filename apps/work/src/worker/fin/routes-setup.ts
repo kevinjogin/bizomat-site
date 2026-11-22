@@ -14,6 +14,7 @@ import { todayIn } from '../../shared/fin/dates';
 import { type FinAccess, assertRecord, deny, hasPerm, requireBusiness, requireOrg, requirePerm, scopeSql } from './access';
 import { type AccountRow, type LedgerLine, accountBalances, assertLineRefs, chartOf, forgetChart, journalStmts, natural, reversalStmts, side, validateJournal } from './ledger';
 import { auditStmt, csvOf, runBatch, searchText } from './util';
+import { erpJournalLinks } from '../erp/objects/journal-links';
 import { type RenderDoc, pdfResponse, renderBasics, renderLine, renderPdf } from './render';
 
 export const setupRoutes = new Hono<AppEnv>();
@@ -829,7 +830,10 @@ setupRoutes.get('/orgs/:org/journals', async (c) => {
     args.push(to);
   }
   const ids = await c.env.DB.prepare(`SELECT id FROM fin_journals WHERE ${where.join(' AND ')} ORDER BY date DESC, number DESC LIMIT 200`).bind(...args).all<{ id: string }>();
-  return c.json((await journalDTOs(c.env.DB, a.orgId, ids.results.map((r) => r.id))).reverse());
+  const list = await journalDTOs(c.env.DB, a.orgId, ids.results.map((r) => r.id));
+  // a journal posted from BIZOMAT ERP (and its reversal) names the record that posted it, with a link to its page there
+  const erp = await erpJournalLinks(c.env.DB, a.orgId, list);
+  return c.json(list.map((j) => ({ ...j, erp: erp.get(j.id) ?? null })).reverse());
 });
 
 const journalLineInput = z.object({
