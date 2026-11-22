@@ -52,19 +52,20 @@ kill_timeout = 15
   # listens on :: port 8080. Both apps must stay in the same Fly organization (docs/SITE-CAD-INTEGRATION.md).
   UPSTREAM_CAD = "http://cados.internal:8080"
   # bizomat.ai/tasks/... reaches work (no TASKS_REDIRECT_ORIGIN since the switch, 6 Nov 2026). To send it back to the old
-  # address for a while: TASKS_REDIRECT_ORIGIN = "https://work.kevos.com" (302, prefix off).
+  # address for a while: TASKS_REDIRECT_ORIGIN = "https://work.kevos.com" (302, prefix off); that hostname is retired
+  # (owner, 22 Nov 2026: no DNS record), so this is no longer a way back.
   # Off outside a cutover: bizomat.fly.dev then answers 301 to bizomat.ai. "1" turns on the preview switch
   # (https://bizomat.fly.dev/__preview/{web,work,cad}) for checking a backend before it goes live.
   BIZOMAT_PREVIEW_ROUTING = "0"
   # work: passed to the work role as APP_URL, APP_NAME, ENVIRONMENT, ALLOW_SIGNUP and SESSION_TTL_HOURS
-  # (infrastructure/fly/entrypoint.sh). Sign-up and session length as work.kevos.com runs today: open sign-up, 72 h.
-  # It signs people in with email and password only; Google sign-in is off on work.kevos.com, so no secret is needed.
+  # (infrastructure/fly/entrypoint.sh). Sign-up and session length as on the former work.kevos.com: open sign-up, 72 h.
+  # It signs people in with email and password only; Google sign-in was off there too, so no secret is needed.
   WORK_APP_URL = "https://bizomat.ai/tasks"
   WORK_APP_NAME = "BIZOMAT Project Management"
   WORK_ENVIRONMENT = "production"
   WORK_ALLOW_SIGNUP = "true"
   WORK_SESSION_TTL_HOURS = "72"
-  # Its address: a page asked for on another host (work.kevos.com once it points here, bizomat.fly.dev) answers 301 to
+  # Its address: a page asked for on another host (bizomat.fly.dev; work.kevos.com, now retired) answers 301 to
   # the same path under it; /api/ and the files keep answering there for open tabs.
   WORK_CANONICAL_URL = "https://bizomat.ai/tasks"
   # Billing (docs/billing/README.md): live Stripe only (owner, 15 Nov 2026: the app refuses test mode when ENVIRONMENT

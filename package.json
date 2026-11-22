@@ -46,5 +46,5 @@
     "typescript": "^6.0.3",
     "wrangler": "^4.147.0"
   },
-  "description": "KEVOS website: Astro static site served by a Cloudflare Worker."
+  "description": "BIZOMAT website: Astro static site, served on Fly.io by its Node server (src/node)."
 }
