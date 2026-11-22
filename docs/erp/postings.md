@@ -2,9 +2,14 @@
 
 Batch 2, item 1 (owner's request of 20 Nov 2026: "Posting to Finance's ledger (depreciation, payroll, revenue)"), and
 disposals of fixed assets (batch 3, workstream 1). Code: `apps/work/src/worker/erp/objects/postings.ts` and
-`disposals.ts` (the schedule in `schedule.ts`); migrations `0041_erp_batch2.sql` and `0043_erp_disposals.sql`; tests
-`apps/work/test/erp-postings.test.ts`, `apps/work/test/erp-disposals.test.ts` and
-`apps/work/test-node/erp-disposals.test.ts`.
+`disposals.ts` (the schedule in `schedule.ts`; the link from Finance's journals back to the ERP in `journal-links.ts`);
+the screens in `apps/work/src/client/system/erp/objects` (`ModuleArea.tsx`, `Postings.tsx`) and Finance's journal list
+(`apps/work/src/client/fin/Accounting.tsx`); migrations `0041_erp_batch2.sql` and `0043_erp_disposals.sql`; tests
+`apps/work/test/erp-postings.test.ts`, `apps/work/test/erp-disposals.test.ts`, `apps/work/test-node/erp-disposals.test.ts`
+and the screens at desktop and phone width in `apps/work/e2e/erp-disposals.spec.ts`. For the people who use it, the
+Knowledge Centre's Fixed assets guide (`src/data/learn/guides/fixed-assets.ts`, `/learn/#fixed-assets`) walks through
+registering an asset, posting its depreciation, and disposing of it with the example below, and its diagram
+(`src/assets/learn/asset-disposal.svg`) shows the steps and the journal.
 
 ## The decision on accounts
 
@@ -72,7 +77,14 @@ asset accounts (710 Office equipment first); an asset may name its own (Cost acc
   router of 24,000.00 over 24 months, nine months posted (9,000.00), sold for 16,500.00 with 300.00 of costs: book value
   15,000.00, a gain of 1,200.00. The asset is then Disposed (sold, traded in, given away) or Written off (the others),
   depreciation stops at the disposal's month, and its Disposal field and Related list name the disposal; the disposal's
-  Finance tab shows its journal. Preview the journal shows the lines without posting.
+  Finance tab shows its journal.
+- **On screen:** Fixed assets has a Disposals tab (the list, with search, filters and CSV, and each disposal's page with
+  its steps, actions, files, comments and history). Preview the journal shows the lines the journal would post, account
+  by account, with their totals (equal when it balances), the date, the gain or loss and any warning (a cost account
+  holding less than the cost taken out), in the Finance workspace's currency, posting nothing. Post the disposal to
+  Finance shows the posted lines the same way, with Open in Finance. An asset's Details tab lists its disposals with
+  their status (an approved one waiting to be posted says so); the Finance postings tab has a section of accounts for
+  depreciation and one for disposals, each saved on its own.
 - **Tax on a disposal** is never in its journal. With Proceeds set to Invoice the buyer from here, Make the buyer's draft
   invoice (or posting, if it is not made yet) makes one draft invoice to the buyer in Finance through Finance's own
   `createDoc`, once per key, for the proceeds before tax on the disposal proceeds account, with the tax code given (for
@@ -124,12 +136,24 @@ asset accounts (710 Office equipment first); an asset may name its own (Cost acc
 - **History:** each posting and reversal is in the record's history; changes to the posting accounts in the ERP's
   history (`postings.accounts`).
 
+## Links between the ERP and Finance
+
+- **From the record:** the Finance tab of a fixed asset, a disposal, a pay run, a revenue schedule or a cost allocation
+  lists its journals (number, date, what each covers, amount, posted or reversed). Open these journals in Finance opens
+  Finance's journal list showing only that record's journals and their reversals (`?source=<record id>`, a filter
+  Finance's API already had).
+- **From Finance:** Finance's journal list names, under the memo, the ERP record behind each journal posted from the ERP
+  and behind each reversal of one ("BIZOMAT ERP: Disposal FAD-00003"), with a link to its page in the ERP. The record is
+  found only among the records of the company the Finance workspace belongs to (`journal-links.ts`), and the ERP checks,
+  when the page opens, that the person may see it. A journal entered in Finance itself names none.
+
 ## Not done
 
 - Depreciation is by whole months: none in the disposal's month and no part-month amounts. The gain or loss is the
   accounting one, not a tax calculation (no tax depreciation or balancing adjustment).
 - A disposal to another entity of the group is posted like any sale; its gain is not eliminated in the consolidation.
-- The Finance postings tab of Fixed assets shows the depreciation accounts only until its screen lists the disposal
-  accounts too; the API (`GET|PUT /api/erp/c/<company>/x/postings`) already takes them.
+- The cost is converted at the rate of the asset's acquisition date (the rate its depreciation used); there is no
+  override for a cost that stands at another amount in Finance.
+- The example company has no example disposal.
 - Stock, production and maintenance values are still not posted (`docs/erp/STATUS.md`).
 - BIZOMAT is not certified payroll: posting a pay run records what the company worked out with its own rates.
