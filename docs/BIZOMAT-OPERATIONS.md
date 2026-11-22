@@ -22,7 +22,7 @@ proxy is public.
 | When | Check | Command |
 | --- | --- | --- |
 | Daily | All four Machines started, checks passing | `fly status -a bizomat`, `fly checks list -a bizomat` |
-| Daily | The public hosts answer | `node infrastructure/smoke/smoke.mjs https://bizomat.fly.dev --mode live` (options in `infrastructure/README.md`) |
+| Daily | The public hosts answer | `node infrastructure/smoke/smoke.mjs` (live mode, the default; options in `infrastructure/README.md`): FAIL is a fault; BLOCKED is a host still waiting for a planned DNS change (`BIZOMAT-DEPLOYMENT.md`, section 6) |
 | Weekly | Snapshots exist for both volumes | `fly volumes list -a bizomat`, then `fly volumes snapshots list <volume id>` |
 | Weekly | Volume use below 80 % (auto-extend adds 1 GB up to 20 GB) | `fly ssh console -a bizomat -g work -C "df -h /data"` (and `-g cad`) |
 | Monthly | Certificates valid for every host | `fly certs list -a bizomat` |
