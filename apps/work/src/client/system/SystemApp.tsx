@@ -617,9 +617,16 @@ function CompanySwitcher({ current }: { current?: string }) {
       width={320}
       label="Companies"
       trigger={(open, ref) => (
-        <button ref={ref} className="btn ws-switcher crm-org-switcher" onClick={open} aria-label={active ? `Company: ${active.name}. Switch company` : 'Choose a company'}>
+        <button ref={ref} className="btn ws-switcher crm-org-switcher" onClick={open}>
           <span className="crm-org-logo crm-org-initial" aria-hidden>{(active?.name ?? 'C')[0]?.toUpperCase()}</span>
-          <span className="ellipsis">{active?.name ?? 'Companies'}</span>
+          {/* The name read out holds the text shown: "Company: <name>. Switch company", in one piece (hidden pieces around
+              the name would put a space before the full stop). */}
+          {active ? (
+            <>
+              <span className="ellipsis" aria-hidden="true">{active.name}</span>
+              <span className="sr-only">Company: {active.name}. Switch company</span>
+            </>
+          ) : <span className="ellipsis">Choose a company</span>}
           <Icon name="chevronDown" size={14} />
         </button>
       )}
