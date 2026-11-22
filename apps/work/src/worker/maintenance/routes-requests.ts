@@ -257,14 +257,16 @@ const CONVERTIBLE = ['submitted', 'awaiting_approval', 'approved'];
 /**
  * Throws 409 REQUEST_CHANGED with what really happened to a request whose change lost to another at the same moment (a
  * withdrawal, a work order made or attached, another decision), read again: withdrawn by the person who raised it, has a
- * work order, or its status now. `verb` says what can no longer be done. With `still`, returns instead when the request
- * is still in one of those statuses with no work order (it was not the request that changed).
+ * work order it did not have when `r` was read, or its status now. `verb` says what can no longer be done. With `still`,
+ * returns instead when the request is still in one of those statuses with no work order (it was not the request that
+ * changed).
  */
-async function requestChanged(db: D1Database, a: MtAccess, r: { id: string; number: string }, verb: string, still?: string[]): Promise<void> {
+async function requestChanged(db: D1Database, a: MtAccess, r: { id: string; number: string; work_order_id?: string | null }, verb: string, still?: string[]): Promise<void> {
   const cur = await db.prepare('SELECT work_order_id, status, withdrawn_at FROM mt_requests WHERE company_id = ? AND id = ?').bind(a.companyId, r.id).first<{ work_order_id: string | null; status: string; withdrawn_at: number | null }>();
   const details = { code: 'REQUEST_CHANGED', status: cur?.status ?? null };
   if (cur?.withdrawn_at) throw new HttpError(409, `${r.number} was withdrawn a moment ago by the person who raised it: ${verb}`, details);
-  if (cur?.work_order_id) throw new HttpError(409, `${r.number} already has a work order`, details);
+  // A converted or completed request had its work order already: what changed is its status (closed by someone else).
+  if (cur?.work_order_id && !r.work_order_id) throw new HttpError(409, `${r.number} already has a work order`, details);
   if (cur && still?.includes(cur.status)) return;
   throw new HttpError(409, `${r.number} is now ${(cur?.status ?? 'changed').replace(/_/g, ' ')}: ${verb}`, details);
 }

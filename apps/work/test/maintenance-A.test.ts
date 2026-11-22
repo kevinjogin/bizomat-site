@@ -568,6 +568,24 @@ describe('a request decided, attached or answered at the moment it is withdrawn'
       const res = await t.supervisor.req('POST', mt(t.co, `/requests/${gone.id}/approve`), {});
       expect(((await res.json()) as any).error).toBe(`${gone.number} was withdrawn a moment ago by the person who raised it: that cannot be done now`);
     });
+    // A close of a converted request that lost: it had its work order before anyone acted, so the answer gives the
+    // status read again, never that it already has a work order.
+    const conv = await raise();
+    await t.supervisor.json('POST', mt(t.co, `/requests/${conv.id}/convert`), {});
+    const closedBefore = [await comments(t.co, conv.id), await lines(t.co, conv.id)];
+    await lost(conv.id, async () => {
+      const res = await t.supervisor.req('POST', mt(t.co, `/requests/${conv.id}/close`), { note: 'Fixed' });
+      expect(res.status).toBe(409);
+      const body = (await res.json()) as any;
+      expect(body.error).toBe(`${conv.number} is now converted: that cannot be done now`);
+      expect(body.details).toMatchObject({ code: 'REQUEST_CHANGED', status: 'converted' });
+    });
+    expect([await comments(t.co, conv.id), await lines(t.co, conv.id)]).toEqual(closedBefore);
+    // Two supervisors close it at once: one closes it, the other is told it is closed.
+    const both = await Promise.all([t.supervisor.req('POST', mt(t.co, `/requests/${conv.id}/close`), {}), t.owner.req('POST', mt(t.co, `/requests/${conv.id}/close`), {})]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    const loser = (await both.find((r) => r.status === 409)!.json()) as any;
+    expect(loser.error).toMatch(new RegExp(`^${conv.number} is (now )?closed: that cannot be done now$`));
   });
 
   it('attaches nothing when the request changed or the work order was completed a moment ago', async () => {
