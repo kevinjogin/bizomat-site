@@ -155,7 +155,7 @@ describe('required parts linked to products', () => {
     // A requester sees no stock figures.
     const seen = await requester.json('GET', mt(co, `/work-orders/${w.id}`));
     expect(seen.requiredParts.lines[0]).toMatchObject({ available: null, shortfall: null, toOrder: null, status: 'needed' });
-    expect(seen.requiredParts.can).toEqual({ reserve: false, raiseRequisition: false, requisitionNote: null });
+    expect(seen.requiredParts.can).toEqual({ reserve: false, issue: false, stockNote: null, raiseRequisition: false, requisitionNote: null });
 
     // The product search: no costs, free in the maintenance stores; technicians and above.
     const found = await tech.json('GET', mt(co, '/parts/products?q=hydraulic'));
