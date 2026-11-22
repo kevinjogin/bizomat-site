@@ -197,6 +197,18 @@ export function FileList({ files, canRemove, onRemove }: { files: MtFile[]; canR
 }
 
 /** A section card with a heading and optional actions. */
+/**
+ * A message read out when it changes (a problem with a form, for example). The region is on the page before its text, so
+ * a screen reader hears the text when it comes; with no text it takes no room.
+ */
+export function LiveMessage({ id, text }: { id: string; text?: string | null }) {
+  return (
+    <p id={id} role="status" className={text ? 'small mt-sign-problem' : 'sr-only'}>
+      {text ?? ''}
+    </p>
+  );
+}
+
 export function Section({ title, actions, children, id }: { title: string; actions?: ReactNode; children: ReactNode; id?: string }) {
   return (
     <section className="card card-pad stack" aria-labelledby={id}>

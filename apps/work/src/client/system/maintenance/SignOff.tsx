@@ -10,7 +10,7 @@ import { ApiError, errorMessage, post } from '../../lib/api';
 import { appUrl } from '../../lib/base';
 import { Modal, useToast } from '../../components/ui/overlays';
 import { dateTimeText, mtPath, type MtMe, type WorkOrder } from './api';
-import { Section } from './common';
+import { LiveMessage, Section } from './common';
 import { SignaturePad } from './SignaturePad';
 
 export interface SignOffValue {
@@ -47,7 +47,8 @@ export function signatureBody(v: SignOffValue) {
 /** Whether an error says the company now asks for a signature (the setting changed while the form was open). */
 export const signatureRequired = (err: unknown) => err instanceof ApiError && (err.details as { code?: string } | undefined)?.code === 'SIGNATURE_REQUIRED';
 
-export function SignOffFields({ me, value, onChange, idPrefix }: { me: MtMe; value: SignOffValue; onChange: (v: SignOffValue) => void; idPrefix: string }) {
+/** `describedBy`: the id of the message that says what is missing from the sign-off (a LiveMessage beside it). */
+export function SignOffFields({ me, value, onChange, idPrefix, describedBy }: { me: MtMe; value: SignOffValue; onChange: (v: SignOffValue) => void; idPrefix: string; describedBy?: string }) {
   return (
     <fieldset className="mt-form-section stack">
       <legend>Sign-off</legend>
@@ -55,7 +56,7 @@ export function SignOffFields({ me, value, onChange, idPrefix }: { me: MtMe; val
       <div className="crm-form-grid">
         <div className="field">
           <label htmlFor={`${idPrefix}-name`}>Name of the person signing</label>
-          <input id={`${idPrefix}-name`} className="input" maxLength={120} autoComplete="off" value={value.name} onChange={(e) => onChange({ ...value, name: e.target.value })} />
+          <input id={`${idPrefix}-name`} className="input" maxLength={120} autoComplete="off" aria-describedby={describedBy} value={value.name} onChange={(e) => onChange({ ...value, name: e.target.value })} />
         </div>
         <div className="field">
           <label htmlFor={`${idPrefix}-role`}>Their role (optional)</label>
@@ -63,7 +64,7 @@ export function SignOffFields({ me, value, onChange, idPrefix }: { me: MtMe; val
         </div>
       </div>
       <label className="checkbox">
-        <input type="checkbox" checked={value.typed} onChange={(e) => onChange({ ...value, typed: e.target.checked, image: null })} /> I cannot draw a signature here: sign with my typed name
+        <input type="checkbox" aria-describedby={describedBy} checked={value.typed} onChange={(e) => onChange({ ...value, typed: e.target.checked, image: null })} /> I cannot draw a signature here: sign with my typed name
       </label>
       {value.typed ? (
         <p className="muted small">The sign-off is recorded as signed with the typed name, with no picture. It shows who signed on this screen; it is not a verified electronic signature.</p>
@@ -116,8 +117,8 @@ export function CompleteDialog({ companyId, me, w, onClose, onDone }: { companyI
           <label htmlFor="mt-complete-notes">What was done and what was found (required)</label>
           <textarea id="mt-complete-notes" className="textarea" rows={4} maxLength={10000} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
-        <SignOffFields me={me} value={sign} onChange={setSign} idPrefix="mt-complete-sign" />
-        {showSignOffProblem(sign, me.requireSignature) ? <p className="small mt-sign-problem" role="status">{problem}</p> : null}
+        <SignOffFields me={me} value={sign} onChange={setSign} idPrefix="mt-complete-sign" describedBy="mt-complete-sign-problem" />
+        <LiveMessage id="mt-complete-sign-problem" text={showSignOffProblem(sign, me.requireSignature) ? problem : null} />
       </div>
     </Modal>
   );

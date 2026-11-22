@@ -32,7 +32,7 @@ import {
 } from './api';
 import { Comments, FileList, FilterPanel, History, ListPager, PriorityBadge, Props, RequestBadge, Section, UploadButton, WoBadge, options, uploadMtFile } from './common';
 import { AssetPicker, DepartmentField, PersonSelect, useAssetLabel, type PickedAsset } from './pickers';
-import { AssetPanel, OpenOnAsset, useAssetSummary } from './AssetPanel';
+import { AssetPanel, OpenOnAsset, openWorkSentence, useAssetSummary } from './AssetPanel';
 
 // ------------------------------------------------------------------ the request form (also the rail's "Report a fault")
 
@@ -91,6 +91,8 @@ export function RequestForm({ companyId, me, initialAsset, onDone, onCancel, com
         <span className="hint">This is the only thing you must fill in.</span>
       </div>
       <AssetPicker companyId={companyId} id="mtr-asset" label="Asset (if you know it)" value={asset} onChange={setAsset} />
+      {/* The duplicate warning's short sentence is read out from a region that is always there; the box with its links is not a live region. */}
+      <p id="mtr-dup-status" className="sr-only" role="status">{asset && onAsset.data && onAsset.data.asset.id === asset.id ? openWorkSentence(onAsset.data) : ''}</p>
       {asset && onAsset.data && onAsset.data.asset.id === asset.id ? <OpenOnAsset form companyId={companyId} summary={onAsset.data} linkMode={linkMode} /> : null}
       <div className="field">
         <label htmlFor="mtr-photos">Photos or documents</label>
