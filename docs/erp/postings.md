@@ -119,17 +119,22 @@ asset accounts (710 Office equipment first); an asset may name its own (Cost acc
 - **Reversing a disposal:** Reverse the disposal (a reason is needed) reverses its journal the same way and, in the same
   transaction, puts the disposal back to approved and the asset back as it was (in service, or as an asset disposed of
   before disposals were posted). A disposal's journal reversed in Finance itself is noticed at the next action on the
-  asset or the disposal, and the same is put back then, with no second reversal. The buyer's draft invoice stays in
-  Finance. A part is reversed only once the depreciation worked out on what was left is reversed (the asset's Reverse
-  Finance postings then reverses only the months from that part on), and only the latest disposal of an asset first.
+  asset or the disposal (and by Post every asset's depreciation on the Finance postings tab), and the same is put back
+  then, with no second reversal. A reversal also refuses when the asset's depreciation was posted or reversed at the
+  same moment. The buyer's draft invoice stays in Finance. A part is reversed only once the depreciation worked out on
+  what was left is reversed (the asset's Reverse Finance postings then reverses only the months from that part on), and
+  only the latest disposal of an asset first.
 - **Guards:** a fixed asset with posted depreciation, or with part of it disposed of, cannot change its cost, residual
   value, life, method, rate or dates until those are reversed. A disposal is approved and posted only while the asset's
   depreciation is posted for every month before the disposal's month and for none from it on, and posting also refuses
-  when the depreciation in Finance does not agree with the schedule. The journal, its key, what it took
-  (`erp_fa_disposals`), the disposal's and the asset's new state and the checks that none of them, nor the asset's
-  depreciation, changed meanwhile are one transaction; the database refuses a second live disposal of all of an asset.
-  While all of an asset is disposed of, its depreciation is not reversed. A posted pay run cannot go back to worked out,
-  and a revenue schedule with journals cannot be cancelled, until reversed.
+  when the depreciation in Finance does not agree with the schedule. What is posted is what was approved: approving
+  keeps the cost and depreciation the disposal takes, and posting refuses (and the preview says so) when another
+  disposal of part of the asset, posted or reversed since, changes them, until the disposal is approved again. With the
+  buyer to be invoiced, the buyer, the right to create invoices and the tax code are checked before anything is posted.
+  The journal, its key, what it took (`erp_fa_disposals`), the disposal's and the asset's new state and the checks that
+  none of them, nor the asset's depreciation, changed meanwhile are one transaction; the database refuses a second live
+  disposal of all of an asset. While all of an asset is disposed of, its depreciation is not reversed. A posted pay run
+  cannot go back to worked out, and a revenue schedule with journals cannot be cancelled, until reversed.
 - **Assets disposed of with the old step** (Record disposal and Write off, retired with this release: they now make or
   open a draft disposal) keep their status; a disposal of them may be posted, dated in the month recorded and at 100%,
   and reversing it leaves them as they were.
