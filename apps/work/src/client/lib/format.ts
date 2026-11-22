@@ -4,7 +4,11 @@ export function initials(name: string): string {
   return (parts[0][0] + (parts.length > 1 ? parts[parts.length - 1][0] : '')).toUpperCase();
 }
 
-const AVATAR_COLORS = ['#5b5bd6', '#00a36c', '#e5484d', '#f5a524', '#0ea5e9', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#64748b'];
+/**
+ * The people avatars' colours, behind white initials: each is dark enough for at least 4.5 to 1 with white (WCAG AA for
+ * text; test-node/avatar-contrast.test.ts checks it). Darker shades of the earlier hues; the brand colours are not here.
+ */
+export const AVATAR_COLORS = ['#4338ca', '#047857', '#b91c1c', '#b45309', '#0369a1', '#7e22ce', '#be185d', '#0f766e', '#c2410c', '#475569'];
 export function colorFor(id: string): string {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
