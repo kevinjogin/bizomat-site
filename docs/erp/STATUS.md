@@ -151,6 +151,20 @@ currency within a workspace, cash forecast scenarios (14), tax rules outside Aus
 machines sending data, scheduled replenishment, and supplier invoices or catalogues in the portal. Turning on
 `account_two_factor` and `supplier_portal` is the owner's decision.
 
+## The one-person exception counts the members who can act (22 Nov 2026)
+
+The owner's decision of 22 Nov 2026: in a registered company, the recorded exception to segregation of duties (approving
+or releasing one's own record) applies only while nobody else in the company counts (`companyAlone` and
+`ErpAccess.solo` in `apps/work/src/worker/erp/access.ts`). A disabled account never counts. A suspended member stops
+counting only where suspension is enforced, while the members work (`company_members_v2`, off) acts for the company:
+its gate refuses a suspended member there. With the flag off, or after its rollback, a member left suspended works as
+before and still counts as another person, and where it acts a suspended person is never alone. The same rule decides
+who may review their own inspection round in Maintenance. Own and example companies are unchanged. BIZOMAT WHS keeps
+its own rule, every membership counted: a company of one person holds every WHS right there, health records included,
+so suspending or disabling the others never hands the one left those rights (`apps/work/src/worker/whs/access.ts`).
+Evidence: `apps/work/test/erp.test.ts` (a suspended member with the flag off and on), `test/whs-core.test.ts` (a
+suspended member or a disabled account gives no WHS rights), `test/maintenance-C.test.ts` (a round's self-review).
+
 ## BIZOMAT WHS, Release 1
 
 Live since 15 Nov 2026 (kevinjogin/bizomat-site#74, deploy run 37, version e0cad51, migration 0026). Details, sources checked and

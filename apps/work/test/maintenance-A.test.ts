@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { signup, uniqueEmail, type Client } from './helpers';
 import { abnValid } from '../src/worker/company/verify';
 import { WO_SELECT } from '../src/worker/maintenance/routes-work';
-import { dayStartMs, localStamp, tzOffsetFrom, weekEndOf } from '../src/worker/maintenance/lists';
+import { dayEndMs, dayStartMs, localStamp, tzFrom, tzOffsetFrom, weekEndOf } from '../src/worker/maintenance/lists';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4, 5, 6, 7, 8]);
 const TODAY = '2026-11-20';
@@ -86,11 +86,28 @@ describe('lists.ts: days in the person’s time zone and the week', () => {
     expect(tzOffsetFrom('841')).toBe(0);
     expect(tzOffsetFrom('x')).toBe(0);
     expect(tzOffsetFrom(undefined)).toBe(0);
-    expect(new Date(dayStartMs('2026-11-20', AEDT)).toISOString()).toBe('2026-11-19T13:00:00.000Z');
-    expect(localStamp(Date.parse('2026-11-19T14:00:00Z'), AEDT)).toBe('2026-11-20 01:00');
+    expect(new Date(dayStartMs('2026-11-20', { name: null, offset: AEDT })).toISOString()).toBe('2026-11-19T13:00:00.000Z');
+    expect(localStamp(Date.parse('2026-11-19T14:00:00Z'), { name: null, offset: AEDT })).toBe('2026-11-20 01:00');
     expect(weekEndOf('2026-11-20')).toBe('2026-11-22');
     expect(weekEndOf('2026-11-22')).toBe('2026-11-22');
     expect(weekEndOf('2026-11-23')).toBe('2026-11-29');
+  });
+
+  it('uses the zone’s own offset on each date when the browser names its zone', () => {
+    const sydney = tzFrom('Australia/Sydney', String(AEDT));
+    expect(sydney).toEqual({ name: 'Australia/Sydney', offset: AEDT });
+    // September is AEST (UTC+10), not the AEDT (UTC+11) of the offset sent in November.
+    expect(dayStartMs('2026-09-01', sydney)).toBe(Date.parse('2026-08-31T14:00:00Z'));
+    // The day daylight saving starts (2026-10-04) has 23 hours; the day it ends (2027-04-04) has 25.
+    expect(dayEndMs('2026-10-04', sydney) - dayStartMs('2026-10-04', sydney)).toBe(23 * 3_600_000);
+    expect(dayEndMs('2027-04-04', sydney) - dayStartMs('2027-04-04', sydney)).toBe(25 * 3_600_000);
+    expect(localStamp(Date.parse('2026-08-14T23:00:00Z'), sydney)).toBe('2026-08-15 09:00');
+    expect(localStamp(Date.parse('2026-11-19T14:00:00Z'), sydney)).toBe('2026-11-20 01:00');
+    // A name Intl does not know falls back to the offset.
+    const bad = tzFrom('Mars/Olympus', String(AEDT));
+    expect(bad).toEqual({ name: null, offset: AEDT });
+    expect(dayStartMs('2026-09-01', bad)).toBe(Date.parse('2026-08-31T13:00:00Z'));
+    expect(tzFrom(undefined, undefined)).toEqual({ name: null, offset: 0 });
   });
 });
 
@@ -126,6 +143,20 @@ describe('the work order list: filters, quick lists, paging and CSV', () => {
     expect(await q('dueFrom=2026-11-21&dueTo=2026-11-22')).toEqual([w.w1.id, w.w3.id]);
     expect(await q(`completedFrom=2026-11-20&completedTo=2026-11-20&tzOffset=${AEDT}`)).toEqual([w.w5.id]);
     expect(await q('completedFrom=2026-11-20&completedTo=2026-11-20&tzOffset=0')).toEqual([]);
+    // With the zone's name, a September day is September in Sydney (UTC+10), whatever offset November sends.
+    const before = { w2: (await env.DB.prepare('SELECT created_at FROM mt_work_orders WHERE company_id = ? AND id = ?').bind(t.co, w.w2.id).first<{ created_at: number }>())!.created_at, w3: (await env.DB.prepare('SELECT created_at FROM mt_work_orders WHERE company_id = ? AND id = ?').bind(t.co, w.w3.id).first<{ created_at: number }>())!.created_at };
+    await setDate('created_at', t.co, w.w2.id, Date.parse('2026-09-30T13:30:00Z'));
+    await setDate('created_at', t.co, w.w3.id, Date.parse('2026-08-31T13:30:00Z'));
+    try {
+      expect(await q(`raisedFrom=2026-09-01&raisedTo=2026-09-30&tz=Australia/Sydney&tzOffset=${AEDT}`)).toEqual([w.w2.id]);
+      // The offset alone puts both a day late.
+      expect(await q(`raisedFrom=2026-09-01&raisedTo=2026-09-30&tzOffset=${AEDT}`)).toEqual([w.w3.id]);
+      const csv = await s.req('GET', mt(t.co, `/work-orders?today=${TODAY}&sort=number&format=csv&raisedFrom=2026-09-01&raisedTo=2026-09-30&tz=Australia/Sydney&tzOffset=${AEDT}`));
+      expect(csvLines(await csv.text())[1]).toContain('2026-09-30 23:30');
+    } finally {
+      await setDate('created_at', t.co, w.w2.id, before.w2);
+      await setDate('created_at', t.co, w.w3.id, before.w3);
+    }
     // Dates that are not dates are left out, as before.
     expect(await q('raisedFrom=2026-13-40')).toHaveLength(5);
   });
@@ -473,6 +504,122 @@ describe('a work order made from a request withdrawn at the same moment', () => 
     const view = (await t.requester.json('GET', mt(t.co, `/requests/${rq.id}`))) as any;
     expect(view.request ?? view).toMatchObject({ status: 'closed', workOrderId: null });
     expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM mt_work_orders WHERE company_id = ?').bind(t.co).first<{ n: number }>())!.n).toBe(0);
+  });
+});
+
+describe('a request decided, attached or answered at the moment it is withdrawn', () => {
+  // The lost race: the request's own change is skipped (as if a withdrawal had changed it first), so the guarded
+  // transaction must keep nothing of the decision: no comment, no line of history on the request or the work order.
+  async function lost(id: string, fn: () => Promise<void>, extra?: string) {
+    await env.DB.prepare(`CREATE TRIGGER t_lost_${id.replace(/\W/g, '')} BEFORE UPDATE OF status ON mt_requests WHEN NEW.id = '${id}' BEGIN SELECT RAISE(IGNORE); END`).run();
+    if (extra) await env.DB.prepare(extra).run();
+    try {
+      await fn();
+    } finally {
+      await env.DB.prepare(`DROP TRIGGER IF EXISTS t_lost_${id.replace(/\W/g, '')}`).run();
+    }
+  }
+  const comments = async (co: string, id: string) => (await env.DB.prepare('SELECT COUNT(*) AS n FROM mt_comments WHERE company_id = ? AND request_id = ?').bind(co, id).first<{ n: number }>())!.n;
+  const lines = async (co: string, id: string) => (await env.DB.prepare("SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND request_id = ? AND action LIKE 'request.%'").bind(co, id).first<{ n: number }>())!.n;
+
+  it('keeps nothing of an approval, a decline, a request for information, a close or an answer that lost', async () => {
+    const t = await team('Lost Decide');
+    const a = await t.supervisor.json('POST', mt(t.co, '/assets'), { name: 'Bandsaw' });
+    const raise = () => t.requester.json('POST', mt(t.co, '/requests'), { description: 'Blade guide worn', assetId: a.id }) as Promise<any>;
+    const tries: [string, Record<string, unknown>][] = [
+      ['approve', { note: 'Go ahead' }],
+      ['decline', { reason: 'Not ours' }],
+      ['request-info', { comment: 'Which guide?' }],
+      ['close', { note: 'Done elsewhere' }],
+    ];
+    for (const [action, sent] of tries) {
+      const rq = await raise();
+      const before = [await comments(t.co, rq.id), await lines(t.co, rq.id)];
+      await lost(rq.id, async () => {
+        const res = await t.supervisor.req('POST', mt(t.co, `/requests/${rq.id}/${action}`), sent);
+        expect(res.status, action).toBe(409);
+        const body = (await res.json()) as any;
+        expect(body.error, action).toBe(`${rq.number} is now awaiting approval: that cannot be done now`);
+        expect(body.details).toMatchObject({ code: 'REQUEST_CHANGED', status: 'awaiting_approval' });
+      });
+      expect([await comments(t.co, rq.id), await lines(t.co, rq.id)], action).toEqual(before);
+      // Without the race it is made as before.
+      expect((await t.supervisor.req('POST', mt(t.co, `/requests/${rq.id}/${action}`), sent)).status, action).toBe(200);
+      expect(await lines(t.co, rq.id), action).toBe(before[1] + 1);
+    }
+    // An answer to a request for information that lost.
+    const rq = await raise();
+    await t.supervisor.json('POST', mt(t.co, `/requests/${rq.id}/request-info`), { comment: 'Which guide?' });
+    const before = [await comments(t.co, rq.id), await lines(t.co, rq.id)];
+    await lost(rq.id, async () => {
+      const res = await t.requester.req('POST', mt(t.co, `/requests/${rq.id}/respond`), { comment: 'The upper one' });
+      expect(res.status).toBe(409);
+      expect(((await res.json()) as any).error).toBe(`${rq.number} is now info requested: it is no longer waiting for more information`);
+    });
+    expect([await comments(t.co, rq.id), await lines(t.co, rq.id)]).toEqual(before);
+    const answered = await t.requester.req('POST', mt(t.co, `/requests/${rq.id}/respond`), { comment: 'The upper one' });
+    expect(answered.status).toBe(200);
+    expect(((await answered.json()) as any).status).toBe('awaiting_approval');
+    // A real withdrawal first: the answer says so.
+    const gone = await raise();
+    await t.supervisor.json('POST', mt(t.co, `/requests/${gone.id}/request-info`), { comment: 'Which one?' });
+    await env.DB.prepare('UPDATE mt_requests SET withdrawn_at = 1 WHERE company_id = ? AND id = ?').bind(t.co, gone.id).run();
+    await lost(gone.id, async () => {
+      const res = await t.supervisor.req('POST', mt(t.co, `/requests/${gone.id}/approve`), {});
+      expect(((await res.json()) as any).error).toBe(`${gone.number} was withdrawn a moment ago by the person who raised it: that cannot be done now`);
+    });
+    // A close of a converted request that lost: it had its work order before anyone acted, so the answer gives the
+    // status read again, never that it already has a work order.
+    const conv = await raise();
+    await t.supervisor.json('POST', mt(t.co, `/requests/${conv.id}/convert`), {});
+    const closedBefore = [await comments(t.co, conv.id), await lines(t.co, conv.id)];
+    await lost(conv.id, async () => {
+      const res = await t.supervisor.req('POST', mt(t.co, `/requests/${conv.id}/close`), { note: 'Fixed' });
+      expect(res.status).toBe(409);
+      const body = (await res.json()) as any;
+      expect(body.error).toBe(`${conv.number} is now converted: that cannot be done now`);
+      expect(body.details).toMatchObject({ code: 'REQUEST_CHANGED', status: 'converted' });
+    });
+    expect([await comments(t.co, conv.id), await lines(t.co, conv.id)]).toEqual(closedBefore);
+    // Two supervisors close it at once: one closes it, the other is told it is closed.
+    const both = await Promise.all([t.supervisor.req('POST', mt(t.co, `/requests/${conv.id}/close`), {}), t.owner.req('POST', mt(t.co, `/requests/${conv.id}/close`), {})]);
+    expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    const loser = (await both.find((r) => r.status === 409)!.json()) as any;
+    expect(loser.error).toMatch(new RegExp(`^${conv.number} is (now )?closed: that cannot be done now$`));
+  });
+
+  it('attaches nothing when the request changed or the work order was completed a moment ago', async () => {
+    const t = await team('Lost Attach');
+    const a = await t.supervisor.json('POST', mt(t.co, '/assets'), { name: 'Hoist' });
+    const w = await t.supervisor.json('POST', mt(t.co, '/work-orders'), { assetId: a.id, description: 'Inspect the hoist' });
+    const woLines = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND work_order_id = ? AND action LIKE 'request.%'").bind(t.co, w.id).first<{ n: number }>())!.n;
+    const linked = async (id: string) => (await env.DB.prepare('SELECT work_order_id FROM mt_requests WHERE company_id = ? AND id = ?').bind(t.co, id).first<{ work_order_id: string | null }>())!.work_order_id;
+    // The request's change was skipped.
+    const rq = await t.requester.json('POST', mt(t.co, '/requests'), { description: 'Hoist chain noisy', assetId: a.id });
+    await lost(rq.id, async () => {
+      const res = await t.supervisor.req('POST', mt(t.co, `/requests/${rq.id}/attach`), { workOrderId: w.id });
+      expect(res.status).toBe(409);
+      expect(((await res.json()) as any).error).toBe(`${rq.number} is now awaiting approval: it cannot be attached to a work order`);
+    });
+    expect(await linked(rq.id)).toBeNull();
+    expect(await woLines()).toBe(0);
+    // The work order was completed inside the attaching transaction.
+    const trig = 't_lost_attach_done';
+    await env.DB.prepare(`CREATE TRIGGER ${trig} AFTER UPDATE OF work_order_id ON mt_requests WHEN NEW.id = '${rq.id}' BEGIN UPDATE mt_work_orders SET status = 'completed' WHERE company_id = '${t.co}' AND id = '${w.id}'; END`).run();
+    try {
+      const res = await t.supervisor.req('POST', mt(t.co, `/requests/${rq.id}/attach`), { workOrderId: w.id });
+      expect(res.status).toBe(409);
+      expect(((await res.json()) as any).error).toBe(`${w.number} was completed or cancelled a moment ago: ${rq.number} was not attached`);
+    } finally {
+      await env.DB.prepare(`DROP TRIGGER IF EXISTS ${trig}`).run();
+    }
+    expect(await linked(rq.id)).toBeNull();
+    expect(await woLines()).toBe(0);
+    expect((await env.DB.prepare('SELECT status FROM mt_work_orders WHERE company_id = ? AND id = ?').bind(t.co, w.id).first<{ status: string }>())!.status).not.toBe('completed');
+    // Without either, it is attached as before.
+    expect((await t.supervisor.req('POST', mt(t.co, `/requests/${rq.id}/attach`), { workOrderId: w.id })).status).toBe(200);
+    expect(await linked(rq.id)).toBe(w.id);
+    expect(await woLines()).toBe(1);
   });
 });
 

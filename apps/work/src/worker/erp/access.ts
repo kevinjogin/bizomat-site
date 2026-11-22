@@ -46,6 +46,7 @@ import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { HttpError, notFound } from '../lib/util';
 import type { CompanyRole } from '../company/access';
+import { membersV2 } from '../company/members-access';
 import { NEW_ROLES, NEW_ROLE_LABELS } from '../../shared/erp-objects/roles';
 
 export const ERP_ROLES = [
@@ -260,18 +261,53 @@ export function effectiveRoles(companyRole: CompanyRole, chosen: string[]): ErpR
 const ROLES_OF = (company: string, user: string) =>
   `(SELECT group_concat(role) FROM (SELECT r.role FROM erp_user_roles r WHERE r.company_id = ${company} AND r.user_id = ${user} UNION SELECT g.role FROM erp_role_grants g WHERE g.company_id = ${company} AND g.user_id = ${user}))`;
 
+/**
+ * How many people count in a registered company (`company`: a SQL expression or ?): its members whose account is not
+ * disabled (a disabled account cannot sign in anywhere); with `activeOnly`, the active ones among them.
+ */
+const PEOPLE = (company: string, activeOnly = false) =>
+  `(SELECT COUNT(*) FROM co_members x JOIN users u ON u.id = x.user_id WHERE x.company_id = ${company} AND u.disabled_at IS NULL${activeOnly ? " AND x.status = 'active'" : ''})`;
+
+/**
+ * Whether the person is alone in a registered company for segregation of duties, from its counts (PEOPLE) and the
+ * person's own membership status. A suspended member stops counting as another person only where suspension is
+ * enforced: while the members work (flag company_members_v2) acts for the company, which members-gate.ts refuses a
+ * suspended member in. With it off (its rollback included) a member left suspended works as before, so they still
+ * count; and where it acts, a suspended person is never alone. The flag is read only when someone is suspended.
+ */
+async function aloneFrom(db: D1Database, companyId: string, n: { people: number; active: number; status: string | null }): Promise<boolean> {
+  if (Number(n.active) < Number(n.people) && (await membersV2(db, companyId))) return n.status === 'active' && Number(n.active) <= 1;
+  return Number(n.people) <= 1;
+}
+
+/**
+ * Whether the person has nobody else in the company to decide (segregation of duties): in a person's own company and
+ * an example company always, in a registered company while nobody else counts (aloneFrom). ERP approvals
+ * (ErpAccess.solo) and the review of maintenance inspection rounds follow this one rule; the exception is recorded
+ * wherever it is used.
+ */
+export async function companyAlone(db: D1Database, kind: ErpAccess['kind'], companyId: string, userId: string): Promise<boolean> {
+  if (kind !== 'registered') return true;
+  const r = await db
+    .prepare(`SELECT ${PEOPLE('?1')} AS people, ${PEOPLE('?1', true)} AS active, (SELECT m.status FROM co_members m WHERE m.company_id = ?1 AND m.user_id = ?2) AS status`)
+    .bind(companyId, userId)
+    .first<{ people: number; active: number; status: string | null }>();
+  // Someone who is not a member of the company is never alone in it.
+  return r?.status ? aloneFrom(db, companyId, r) : false;
+}
+
 export async function loadErpAccess(db: D1Database, companyId: string, user: { id: string; name: string }): Promise<ErpAccess> {
   if (typeof companyId !== 'string' || !companyId || companyId.length > 64) throw notFound('Company');
   const reg = await db
     .prepare(
       `SELECT co.id, co.name, co.suspended_at, m.role,
               ${ROLES_OF('co.id', 'm.user_id')} AS erp_roles,
-              (SELECT COUNT(*) FROM co_members x WHERE x.company_id = co.id) AS people
+              ${PEOPLE('co.id')} AS people, ${PEOPLE('co.id', true)} AS active, m.status
          FROM co_companies co JOIN co_members m ON m.company_id = co.id AND m.user_id = ?
         WHERE co.id = ? AND co.deleted_at IS NULL`,
     )
     .bind(user.id, companyId)
-    .first<{ id: string; name: string; suspended_at: number | null; role: CompanyRole; erp_roles: string | null; people: number }>();
+    .first<{ id: string; name: string; suspended_at: number | null; role: CompanyRole; erp_roles: string | null; people: number; active: number; status: string | null }>();
   if (reg) {
     if (reg.suspended_at) throw new HttpError(423, 'This company account is suspended. Contact BIZOMAT support.');
     return {
@@ -282,7 +318,7 @@ export async function loadErpAccess(db: D1Database, companyId: string, user: { i
       userId: user.id,
       userName: user.name,
       roles: effectiveRoles(reg.role, (reg.erp_roles ?? '').split(',').filter(Boolean)),
-      solo: Number(reg.people) <= 1,
+      solo: await aloneFrom(db, reg.id, reg),
     };
   }
   const own = await db.prepare('SELECT id, name FROM sys_companies WHERE id = ? AND owner_id = ?').bind(companyId, user.id).first<{ id: string; name: string }>();

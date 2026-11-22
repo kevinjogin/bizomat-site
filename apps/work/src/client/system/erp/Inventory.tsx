@@ -218,11 +218,15 @@ interface ProductStockView {
 type Op = 'issue' | 'transfer' | 'quarantine' | 'release' | 'customer-return' | 'supplier-return' | 'scrap' | 'reserve';
 const OP_LABELS: Record<Op, string> = { issue: 'Issue', transfer: 'Move', quarantine: 'Quarantine', release: 'Release from quarantine', 'customer-return': 'Customer return', 'supplier-return': 'Return to supplier', scrap: 'Scrap', reserve: 'Reserve' };
 
+/** A reservation in words, for its buttons' names: "4 for WO-00012 (PRD-00003) at MS1/B1, lot L7". */
+const reservationName = (r: { open: number; reference: string; warehouseCode: string; locationCode: string; lot: string; serial: string }) =>
+  `${qty(r.open)} for ${r.reference} at ${r.warehouseCode}/${r.locationCode}${r.lot ? `, lot ${r.lot}` : ''}${r.serial ? `, serial ${r.serial}` : ''}`;
+
 function ProductStock({ companyId }: { companyId: string }) {
   const { productId = '' } = useParams();
   const q = useQuery({ queryKey: ['erp', companyId, 'product-stock', productId], queryFn: () => get<ProductStockView>(erpPath(companyId, `/products/${productId}/stock`)), retry: false });
   const moves = useQuery({ queryKey: ['erp', companyId, 'moves', 'product', productId], queryFn: () => get<{ moves: Move[] }>(erpPath(companyId, `/movements?productId=${productId}&limit=20`)) });
-  const res = useQuery({ queryKey: ['erp', companyId, 'reservations'], queryFn: () => get<{ reservations: { id: string; productId: string; locationCode: string; warehouseCode: string; lot: string; serial: string; quantity: number; open: number; reference: string; byName: string | null; createdAt: number }[] }>(erpPath(companyId, '/reservations')) });
+  const res = useQuery({ queryKey: ['erp', companyId, 'reservations'], queryFn: () => get<{ reservations: { id: string; productId: string; locationCode: string; warehouseCode: string; lot: string; serial: string; quantity: number; open: number; reference: string; heldBy: { kind: 'sales_order' | 'work_order' | 'manufacturing_order'; number: string } | null; byName: string | null; createdAt: number }[] }>(erpPath(companyId, '/reservations')) });
   const [op, setOp] = useState<{ op: Op; row?: StockRow } | null>(null);
   const [editing, setEditing] = useState(false);
   const refresh = useRefresh(companyId);
@@ -302,7 +306,8 @@ function ProductStock({ companyId }: { companyId: string }) {
             {mine.map((r) => (
               <li key={r.id} className="row wrap">
                 <span className="grow">{qty(r.open)} of {qty(r.quantity)} at {r.warehouseCode}/{r.locationCode}{r.lot ? `, lot ${r.lot}` : ''} for <strong>{r.reference}</strong> <span className="muted small">{dayText(r.createdAt)}{r.byName ? ` by ${r.byName}` : ''}</span></span>
-                {v.can.operate ? <><button className="btn sm" onClick={() => void resAct(r.id, 'issue')}>Issue it</button><button className="btn ghost sm" onClick={() => void resAct(r.id, 'release')}>Release</button></> : null}
+                {/* Each button named with its reservation, so a list of them reads apart. */}
+                {r.heldBy ? <span className="muted small">Held by {r.heldBy.number}</span> : v.can.operate ? <><button className="btn sm" onClick={() => void resAct(r.id, 'issue')}>Issue it<span className="sr-only"> {reservationName(r)}</span></button><button className="btn ghost sm" onClick={() => void resAct(r.id, 'release')}>Release<span className="sr-only"> {reservationName(r)}</span></button></> : null}
               </li>
             ))}
           </ul>

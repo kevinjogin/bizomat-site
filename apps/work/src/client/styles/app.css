@@ -216,6 +216,7 @@ kbd {
 
 /* ------------------------------------------------------------------ states */
 .empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 48px 16px; color: var(--text-2); }
+.empty h2 { font-size: 15px; }
 .empty .empty-icon { width: 52px; height: 52px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; margin-bottom: 4px; }
 .spinner { width: 18px; height: 18px; border: 2px solid var(--border-strong); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; display: inline-block; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -564,4 +565,19 @@ tr:hover .name-cell .open-btn { opacity: 1; }
 @media (max-width: 760px) {
   .crm-start.in-suite { padding-left: 0; padding-bottom: var(--rail-h); }
   .crm-start.in-suite > .suite-rail { top: auto; right: 0; width: auto; }
+}
+
+/* "Skip to content" in the ERP (system/SystemApp.tsx): out of sight until it has the focus (the first Tab on a page),
+   then shown in the top left corner, over the module rail. */
+.skip-link { position: fixed; top: 8px; left: 8px; z-index: 1100; padding: 8px 14px; border: 0; border-radius: var(--radius); background: var(--accent); color: var(--on-strong); font-weight: 600; cursor: pointer; }
+.skip-link:not(:focus) { width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* The page itself, focused by "Skip to content" or when a page has no heading, shows no ring: it is not a control. */
+.main:focus { box-shadow: none; outline: none; }
+
+/* Focus in forced colours (Windows contrast themes), where a box-shadow is not drawn: an outline in the system's own
+   highlight colour. Nothing changes outside forced colours. */
+@media (forced-colors: active) {
+  :focus-visible, .input:focus, .select:focus, .textarea:focus, .board-title:focus, .cell-input:focus, .add-row input:focus, .palette-input:focus, .doc-title:focus { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  .switch input:focus-visible + span { outline: 2px solid Highlight; outline-offset: 2px; }
+  main.main:focus { outline: none !important; }
 }

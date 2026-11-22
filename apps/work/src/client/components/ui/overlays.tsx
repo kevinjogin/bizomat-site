@@ -2,47 +2,121 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { createPortal } from 'react-dom';
 import { Icon } from './Icon';
 import { useExitAnimation } from '../../lib/ui';
+import { focusFromScript, nextControl } from '../../lib/focus';
 
 // ------------------------------------------------------------------ Modal
 
-export function Modal({ title, onClose, children, footer, wide, xl, labelledBy }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; /** Nearly full screen (report preview). */ xl?: boolean; labelledBy?: string }) {
+const FOCUSABLE = 'a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])';
+
+/** Whether this overlay is the one on top: a confirm opened over a dialog takes Tab and Escape, not the dialog under it. */
+function onTop(el: HTMLElement | null): boolean {
+  const all = document.querySelectorAll('.overlay:not(.ui-exit)');
+  return !!el && all[all.length - 1] === el;
+}
+
+/**
+ * Where the focus goes when a dialog or a panel closes: back to what had it before it opened, when that is still on the
+ * page. When it is gone (the button that opened it was replaced, as Complete or Put on hold are once they have acted),
+ * the place given, else the record's or page's title, else the page's heading, else the page itself, once the page has
+ * drawn the change; never when something else has taken the focus meanwhile.
+ */
+function restoreFocus(prev: HTMLElement | null, fallback?: HTMLElement | null) {
+  if (prev?.isConnected && prev !== document.body) {
+    prev.focus?.();
+    return;
+  }
+  requestAnimationFrame(() => {
+    const now = document.activeElement;
+    if (now && now !== document.body) return;
+    const main = document.getElementById('main');
+    const target = (fallback?.isConnected ? fallback : null) ?? main?.querySelector<HTMLElement>('h2.mt-title, [data-page-title]') ?? main?.querySelector<HTMLElement>('h1') ?? main?.querySelector<HTMLElement>('h2') ?? main;
+    if (target) focusFromScript(target);
+  });
+}
+
+/**
+ * Whether Escape belongs to a picker whose list is open (in its search box, or in the list itself): it closes the list
+ * only, and the dialog around it stays (system/maintenance/pickers.tsx).
+ */
+function listOpen(t: EventTarget | null): boolean {
+  if (!(t instanceof HTMLElement)) return false;
+  if (t.getAttribute('role') === 'combobox') return t.getAttribute('aria-expanded') === 'true';
+  for (const box of document.querySelectorAll<HTMLElement>('[role="combobox"][aria-expanded="true"][aria-controls]')) {
+    if (document.getElementById(box.getAttribute('aria-controls') ?? '')?.contains(t)) return true;
+  }
+  return false;
+}
+
+/**
+ * Keeps Tab inside `box`: from the last control to the first and back, and from anywhere outside it to the control
+ * after `from` (what was pressed or focused last inside the box), else its first. The focus falls outside when the
+ * person clicks plain text in the box (the box itself never takes it) or the button that had it is disabled, as
+ * "Completing…" is; Tab then goes on from that point, as the browser does on a page.
+ */
+function trapTab(e: KeyboardEvent, box: HTMLElement, from: Node | null) {
+  const focusables = box.querySelectorAll<HTMLElement>(FOCUSABLE);
+  if (!focusables.length) {
+    e.preventDefault();
+    focusFromScript(box);
+    return;
+  }
+  const f = focusables[0];
+  const l = focusables[focusables.length - 1];
+  if (!box.contains(document.activeElement)) {
+    e.preventDefault();
+    const at = from?.isConnected && box.contains(from) ? from : null;
+    ((at ? nextControl(focusables, at, e.shiftKey) : null) ?? (e.shiftKey ? l : f)).focus();
+  } else if (e.shiftKey && (document.activeElement === f || document.activeElement === box)) {
+    e.preventDefault();
+    l.focus();
+  } else if (!e.shiftKey && document.activeElement === l) {
+    e.preventDefault();
+    f.focus();
+  }
+}
+
+export function Modal({ title, onClose, children, footer, wide, xl, labelledBy, returnFocus }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; /** Nearly full screen (report preview). */ xl?: boolean; labelledBy?: string; /** Where the focus goes on closing when what opened the dialog is gone. */ returnFocus?: RefObject<HTMLElement | null> }) {
   const ref = useRef<HTMLDivElement>(null);
+  const returnRef = useRef(returnFocus);
   // The latest onClose, read when it is needed: the focus effect below runs once, when the dialog opens. A parent that
   // passes a new handler on every render (a page re-rendered each second by a running timer) would otherwise run it
   // again and pull the focus back to the first field while the person types in another.
   const closeRef = useRef(onClose);
   useLayoutEffect(() => {
     closeRef.current = onClose;
+    returnRef.current = returnFocus;
   });
   const overlay = useRef<HTMLDivElement>(null);
   useExitAnimation([overlay]);
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
     const first = ref.current?.querySelector<HTMLElement>('input, textarea, select, button:not(.modal-close)');
-    first?.focus();
+    // A dialog with no field yet (its content still loading) takes the focus itself, so the focus is never left behind it.
+    if (first) first.focus();
+    else if (ref.current) focusFromScript(ref.current);
+    // What was pressed or focused last inside the dialog: Tab goes on from there when the focus has fallen outside it.
+    let from: Node | null = null;
+    const mark = (e: Event) => {
+      if (e.target instanceof Node && ref.current?.contains(e.target)) from = e.target;
+    };
     const onKey = (e: KeyboardEvent) => {
+      // Only the dialog on top acts, and a menu open inside it closes first.
+      if (!onTop(overlay.current)) return;
       if (e.key === 'Escape') {
+        if (listOpen(e.target) || document.querySelector('.popover')) return;
         e.stopPropagation();
         closeRef.current();
       }
-      if (e.key === 'Tab' && ref.current) {
-        const focusables = ref.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input, textarea, select, [tabindex]:not([tabindex="-1"])');
-        if (!focusables.length) return;
-        const f = focusables[0];
-        const l = focusables[focusables.length - 1];
-        if (e.shiftKey && document.activeElement === f) {
-          e.preventDefault();
-          l.focus();
-        } else if (!e.shiftKey && document.activeElement === l) {
-          e.preventDefault();
-          f.focus();
-        }
-      }
+      if (e.key === 'Tab' && ref.current) trapTab(e, ref.current, from);
     };
     document.addEventListener('keydown', onKey, true);
+    document.addEventListener('pointerdown', mark, true);
+    document.addEventListener('focusin', mark, true);
     return () => {
       document.removeEventListener('keydown', onKey, true);
-      prev?.focus?.();
+      document.removeEventListener('pointerdown', mark, true);
+      document.removeEventListener('focusin', mark, true);
+      restoreFocus(prev, returnRef.current?.current);
     };
   }, []);
   const id = labelledBy ?? 'modal-title';
@@ -71,14 +145,16 @@ export function Modal({ title, onClose, children, footer, wide, xl, labelledBy }
  * A panel that slides in from the right over the screen (the board's item panel has the same classes), with its own
  * title, body and footer. Escape, the close button and a click beside it close it; Tab stays inside it.
  */
-export function Drawer({ title, onClose, children, footer, labelledBy = 'drawer-title' }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; labelledBy?: string }) {
+export function Drawer({ title, onClose, children, footer, labelledBy = 'drawer-title', returnFocus }: { title: ReactNode; onClose: () => void; children: ReactNode; footer?: ReactNode; labelledBy?: string; /** Where the focus goes on closing when what opened the panel is gone. */ returnFocus?: RefObject<HTMLElement | null> }) {
   const ref = useRef<HTMLElement>(null);
   const scrim = useRef<HTMLDivElement>(null);
   useExitAnimation([scrim, ref]);
   // As in Modal: the latest onClose, so the focus effect runs once and never pulls the focus back on a re-render.
   const closeRef = useRef(onClose);
+  const returnRef = useRef(returnFocus);
   useLayoutEffect(() => {
     closeRef.current = onClose;
+    returnRef.current = returnFocus;
   });
   useEffect(() => {
     const prev = document.activeElement as HTMLElement | null;
@@ -105,7 +181,7 @@ export function Drawer({ title, onClose, children, footer, labelledBy = 'drawer-
     document.addEventListener('keydown', onKey, true);
     return () => {
       document.removeEventListener('keydown', onKey, true);
-      prev?.focus?.();
+      restoreFocus(prev, returnRef.current?.current);
     };
   }, []);
   return createPortal(

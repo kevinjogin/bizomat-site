@@ -12,9 +12,10 @@
 //   Review       a supervisor or administrator approves each completed asset, or marks it not approved with a reason.
 //                Not approved opens it again (attempt + 1) with its results kept to be corrected; that needs the work
 //                order unlocked, so on a completed one a supervisor reopens it first. The person who completed an asset
-//                cannot decide it, unless no other active supervisor or administrator is in the company: the decision
-//                is then allowed and the history says so. Approvals never block completing the work order; an asset
-//                still open does (round-guard.ts).
+//                cannot decide it, unless nobody else in the company counts (the ERP's rule, companyAlone in
+//                erp/access.ts: a suspended member stops counting only while company_members_v2 acts for the company;
+//                a person's own and an example company always): the decision is then allowed and the history says so.
+//                Approvals never block completing the work order; an asset still open does (round-guard.ts).
 //
 // Words used on the screens: Exceptions are assets with at least one failed item (open or completed). Awaiting approval
 // is completed and not reviewed. Not approved is marked not approved (open again until it is completed). Progress is
@@ -31,7 +32,8 @@ import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { HttpError, body, newId, notFound, now } from '../lib/util';
-import { atLeast, companyPeople, deny, isManager, requireMt, workOrderScope, type MtAccess } from './access';
+import { companyAlone } from '../erp/access';
+import { deny, isManager, requireMt, workOrderScope, type MtAccess } from './access';
 import { workOrderDTO } from './dto';
 import { assertUnlocked, canWork, createSchema, loadWorkOrder, workOrderStatements } from './routes-work';
 import { evaluate, followUpStatements, itemDTO, resultDTO, resultInput, type FollowUp } from './routes-inspections';
@@ -49,6 +51,8 @@ const refuse = (status: number, message: string, code: string, extra: Record<str
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 const lineInput = z.object({ assetId: zId, templateId: zId.optional() });
+/** A once-only key the New inspection round dialog keeps until it closes or a round is made: sent twice, one round. */
+const zKey = z.string().trim().min(8).max(80).optional();
 const assetList = z.array(lineInput).min(1).max(MAX_PER_CALL);
 
 /** A new round: a work order's fields (createSchema, without its asset, description and job type) plus the assets. */
@@ -58,6 +62,7 @@ const buildRoundSchema = () =>
     assets: assetList,
     assetId: zId.optional(),
     description: zText(5000).optional(),
+    requestKey: zKey,
   });
 let roundSchemaMemo: ReturnType<typeof buildRoundSchema> | null = null;
 const roundSchema = () => (roundSchemaMemo ??= buildRoundSchema());
@@ -187,9 +192,6 @@ async function nextOpen(db: D1Database, companyId: string, woId: string, positio
   return r ? { lineId: r.id, assetNumber: r.number, assetName: r.name } : null;
 }
 
-/** True when nobody else active in the company holds the maintenance role supervisor or administrator. */
-const reviewerAlone = async (db: D1Database, a: MtAccess) => !(await companyPeople(db, a)).some((p) => p.id !== a.userId && atLeast(p, 'supervisor'));
-
 // ------------------------------------------------------------------ checks shared by making and adding
 
 /** The chosen assets, each once, all of this company and none archived. */
@@ -243,7 +245,7 @@ roundRoutes.post('/c/:company/inspection-rounds', async (c) => {
   const a = await requireMt(c, 'supervisor');
   const db = c.env.DB;
   const input = await body(c, roundSchema());
-  const { templateId, assets, assetId, description, ...rest } = input;
+  const { templateId, assets, assetId, description, requestKey, ...rest } = input;
   await checkAssets(db, a.companyId, assets);
   const templates = await checkTemplates(db, a.companyId, [templateId, ...assets.map((x) => x.templateId ?? templateId)]);
   const tpl = templates.get(templateId)!;
@@ -257,15 +259,23 @@ roundRoutes.post('/c/:company/inspection-rounds', async (c) => {
   const made = await workOrderStatements(db, a, { ...rest, assetId: woAsset, description: description?.trim() || `Inspection round: ${tpl.name}, ${plural(n, 'asset', 'assets')}`, jobType: 'inspection' });
   const roundId = newId();
   const t = made.at;
-  await db.batch([
-    ...made.stmts,
-    db.prepare('INSERT INTO mt_rounds (id, company_id, work_order_id, template_id, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(roundId, a.companyId, made.id, tpl.id, a.userId, t),
-    ...assets.map((x, i) => {
-      const lt = templates.get(x.templateId ?? templateId)!;
-      return lineInsert(db, a.companyId, a.userId, { roundId, woId: made.id, assetId: x.assetId, templateId: lt.id, templateName: lt.name, position: i + 1, t });
-    }),
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'round.created', assetId: woAsset, workOrderId: made.id, summary: `Inspection round made: ${plural(n, 'asset', 'assets')}, checklist "${tpl.name}"`, after: { roundId, templateId: tpl.id, assets: n }, at: t }),
-  ]);
+  const key = requestKey ? `round-make:${requestKey}` : null;
+  try {
+    await db.batch([
+      // Once only: the same round sent twice (a lost answer, a double tap) is made once; the second keeps nothing.
+      ...(key ? [doneStmt(db, a.companyId, key, t)] : []),
+      ...made.stmts,
+      db.prepare('INSERT INTO mt_rounds (id, company_id, work_order_id, template_id, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(roundId, a.companyId, made.id, tpl.id, a.userId, t),
+      ...assets.map((x, i) => {
+        const lt = templates.get(x.templateId ?? templateId)!;
+        return lineInsert(db, a.companyId, a.userId, { roundId, woId: made.id, assetId: x.assetId, templateId: lt.id, templateName: lt.name, position: i + 1, t });
+      }),
+      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'round.created', assetId: woAsset, workOrderId: made.id, summary: `Inspection round made: ${plural(n, 'asset', 'assets')}, checklist "${tpl.name}"`, after: { roundId, templateId: tpl.id, assets: n }, at: t }),
+    ]);
+  } catch (e) {
+    if (key && isUnique(e) && (await db.prepare('SELECT 1 AS x FROM mt_done WHERE company_id = ? AND key = ?').bind(a.companyId, key.slice(0, 200)).first())) throw refuse(409, 'This round was already made: refresh to see it', 'ROUND_ALREADY_MADE');
+    throw e;
+  }
   const w = await loadWorkOrder(db, a, made.id);
   if (w.assigned_to) await alertWorkOrderAssigned(c, a, w, t);
   return c.json({ workOrder: workOrderDTO(w), roundId, assets: n }, 201);
@@ -425,7 +435,7 @@ roundRoutes.get('/c/:company/work-orders/:id/round/lines/:lineId', async (c) => 
   const locked = isLocked(w);
   const work = canWork(a, w);
   const manager = isManager(a);
-  const segregation = manager && !open && l.completed_by === a.userId && !(await reviewerAlone(db, a)) ? 'You completed this checklist, so another supervisor or administrator reviews it.' : null;
+  const segregation = manager && !open && l.completed_by === a.userId && !(await companyAlone(db, a.kind, a.companyId, a.userId)) ? 'You completed this checklist, so another member with the maintenance role supervisor or administrator reviews it.' : null;
   return c.json({
     line: lineDTO(l, a.companyId),
     round: { id: ro.id, workOrderId: w.id, number: w.number, description: w.description, status: w.status, locked },
@@ -646,11 +656,11 @@ roundRoutes.post('/c/:company/work-orders/:id/round/lines/:lineId/decide', async
   if (w.status === 'cancelled') throw refuse(409, `${w.number} is cancelled`, 'ROUND_CANCELLED');
   let exception = false;
   if (l.completed_by === a.userId) {
-    if (!(await reviewerAlone(db, a))) throw refuse(403, `You completed the checklist of ${l.asset_number}, so another supervisor or administrator must review it (segregation of duties)`, 'SEGREGATION');
+    if (!(await companyAlone(db, a.kind, a.companyId, a.userId))) throw refuse(403, `You completed the checklist of ${l.asset_number}, so another member must review it: someone with the maintenance role supervisor or administrator (segregation of duties).`, 'SEGREGATION');
     exception = true;
   }
   const note = (input.note ?? '').trim();
-  const suffix = exception ? ' (no other supervisor or administrator: the segregation exception is recorded)' : '';
+  const suffix = exception ? ' (the only member of the company: the segregation exception is recorded)' : '';
   // The exception always fits in the line of history: a long note is cut before it.
   const summary = (text: string) => `${text.slice(0, 500 - suffix.length)}${suffix}`;
   const t = now();

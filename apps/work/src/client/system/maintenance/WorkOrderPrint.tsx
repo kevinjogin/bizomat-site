@@ -147,7 +147,7 @@ export function WorkOrderPrintPage() {
   const { companyId = '', workOrderId = '' } = useParams();
   const q = useQuery({ queryKey: ['mt', companyId, 'job-card', workOrderId], queryFn: () => get<JobCard>(mtPath(companyId, `/work-orders/${encodeURIComponent(workOrderId)}/job-card`)), retry: false });
   usePageTitle(q.data ? `${q.data.workOrder.number} job card` : 'Job card');
-  if (q.error) return <div className="mt-print-page"><ErrorBox error={q.error} retry={() => q.refetch()} /></div>;
+  if (q.error) return <main className="mt-print-page"><ErrorBox error={q.error} retry={() => q.refetch()} /></main>;
   if (!q.data) return <Loading label="Preparing the job card…" />;
   return <JobCardView card={q.data} companyId={companyId} />;
 }
@@ -158,12 +158,12 @@ function JobCardView({ card, companyId }: { card: JobCard; companyId: string }) 
   const completed = w.status === 'completed' || w.status === 'closed';
   const issuedByNumber = new Map(card.partsIssued.map((p) => [p.number, p]));
   return (
-    <div className="mt-print-page">
-      <div className="mt-print-bar">
+    <main className="mt-print-page">
+      <nav className="mt-print-bar" aria-label="Job card">
         <button className="btn primary" onClick={() => window.print()}>Print</button>
         <Link className="btn" to={mtPage(companyId, `/work-orders/${w.id}`)}>Back to the work order</Link>
         <span className="muted small">To keep a PDF, choose Save as PDF in the print window.</span>
-      </div>
+      </nav>
       <article className="mt-print" aria-label={`Job card ${w.number}`}>
         <header className="mt-print-head">
           <div>
@@ -418,6 +418,6 @@ function JobCardView({ card, companyId }: { card: JobCard; companyId: string }) 
 
         <footer className="mt-print-foot">Printed from BIZOMAT ERP. The work order in the ERP is the record: enter what was written on this card there.</footer>
       </article>
-    </div>
+    </main>
   );
 }

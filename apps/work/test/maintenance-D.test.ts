@@ -14,6 +14,9 @@ import signOffSrc from '../src/client/system/maintenance/SignOff.tsx?raw';
 import printSrc from '../src/client/system/maintenance/WorkOrderPrint.tsx?raw';
 import workOrdersSrc from '../src/client/system/maintenance/WorkOrders.tsx?raw';
 import overlaysSrc from '../src/client/components/ui/overlays.tsx?raw';
+import focusSrc from '../src/client/lib/focus.ts?raw';
+import shellSrc from '../src/client/system/SystemApp.tsx?raw';
+import mtAreaSrc from '../src/client/system/maintenance/Maintenance.tsx?raw';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4, 5, 6, 7, 8]);
 
@@ -619,6 +622,30 @@ describe('email copies of alerts', () => {
     }
   });
 
+  it('go only for the company whose flag is on', async () => {
+    // The owner pilots the flag on one company in the Control Centre: company scope comes before stage and everyone, so
+    // nothing reaches another company's people.
+    const A = await team('MailA');
+    const B = await team('MailB');
+    setEmailProviderForTests(new FakeProvider());
+    await env.DB.prepare("INSERT INTO feature_flags (key, scope, scope_id, value, reason, updated_by, updated_at) VALUES ('maintenance_email_alerts', 'company', ?, 'on', 'test', 'test', ?)").bind(A.co, Date.now()).run();
+    try {
+      expect(await flagOn(env.DB, 'maintenance_email_alerts', { companyId: A.co })).toBe(true);
+      expect(await flagOn(env.DB, 'maintenance_email_alerts', { companyId: B.co })).toBe(false);
+      const rb = await B.requester.json('POST', mt(B.co, '/requests'), { description: 'A fault in B' });
+      const ra = await A.requester.json('POST', mt(A.co, '/requests'), { description: 'A fault in A' });
+      expect(await until(async () => (await outboxFor(A.supervisor.email)) === 1)).toBe(true);
+      const bRows = await env.DB.prepare('SELECT emailed FROM erp_alerts WHERE company_id = ? AND record_id = ?').bind(B.co, rb.id).all<{ emailed: number }>();
+      expect(bRows.results.length).toBeGreaterThan(0);
+      expect(bRows.results.every((x) => x.emailed === 0)).toBe(true);
+      expect(await outboxFor(B.supervisor.email)).toBe(0);
+      expect(await until(async () => (await env.DB.prepare('SELECT emailed FROM erp_alerts WHERE company_id = ? AND record_id = ? AND user_id = ?').bind(A.co, ra.id, A.supervisor.userId).first<{ emailed: number }>())?.emailed === 1)).toBe(true);
+    } finally {
+      await env.DB.prepare("DELETE FROM feature_flags WHERE key = 'maintenance_email_alerts' AND scope = 'company' AND scope_id = ?").bind(A.co).run();
+      setEmailProviderForTests(null);
+    }
+  });
+
   it('never go from the example company', async () => {
     const a = await signup('Mail Example Owner');
     const built = (await a.json('POST', '/api/system/demo', {})) as any;
@@ -829,9 +856,38 @@ describe('the review of the field release: reports, alerts and dialogs', () => {
     const modal = overlaysSrc.slice(overlaysSrc.indexOf('export function Modal('), overlaysSrc.indexOf('export function Drawer('));
     const drawer = overlaysSrc.slice(overlaysSrc.indexOf('export function Drawer('), overlaysSrc.indexOf('export function ConfirmProvider('));
     for (const part of [modal, drawer]) {
-      expect(part).toMatch(/prev\?\.focus\?\.\(\);\s*\};\s*\}, \[\]\);/);
+      // On closing, the focus goes back (restoreFocus: to what had it, else a fallback once the page has drawn).
+      expect(part).toMatch(/restoreFocus\(prev, returnRef\.current\?\.current\);\s*\};\s*\}, \[\]\);/);
       expect(part).toContain('closeRef.current();');
       expect(part).not.toContain('}, [onClose]);');
     }
+    // The focus never stays behind a dialog: a dialog with no field yet takes it itself (only for that moment: the box
+    // is never focusable otherwise, so a click on its text never sends Tab back to its top), Tab from outside it comes
+    // back in after what was pressed or focused last, and only the dialog on top acts (a confirm over a dialog). Escape
+    // in a picker whose list is open closes the list only.
+    expect(modal).toContain('else if (ref.current) focusFromScript(ref.current);');
+    expect(modal).not.toContain('tabIndex={-1}');
+    expect(modal).toContain('trapTab(e, ref.current, from)');
+    expect(modal).toContain("document.addEventListener('pointerdown', mark, true);");
+    expect(modal).toContain("document.addEventListener('focusin', mark, true);");
+    expect(modal).toContain('if (!onTop(overlay.current)) return;');
+    expect(modal).toContain('if (listOpen(e.target)');
+    const helpers = overlaysSrc.slice(0, overlaysSrc.indexOf('export function Modal('));
+    expect(helpers).toMatch(/if \(prev\?\.isConnected && prev !== document\.body\) \{\s*prev\.focus\?\.\(\);/);
+    expect(helpers).toContain("main?.querySelector<HTMLElement>('h2.mt-title, [data-page-title]')");
+    expect(helpers).toMatch(/if \(!box\.contains\(document\.activeElement\)\) \{\s*e\.preventDefault\(\);/);
+    expect(helpers).toContain('nextControl(focusables, at, e.shiftKey)');
+    expect(helpers).not.toContain("setAttribute('tabindex'");
+    // The page itself, a heading or a dialog's box takes the focus only for the moment a script gives it: the tabindex
+    // goes when the focus leaves or the person presses anywhere (lib/focus.ts), and the page has none of its own.
+    expect(focusSrc).toContain("el.setAttribute('tabindex', '-1');");
+    expect(focusSrc).toContain("document.addEventListener('pointerdown', done, true);");
+    expect(focusSrc).toContain("if (el.getAttribute('tabindex') === '-1') el.removeAttribute('tabindex');");
+    expect(shellSrc).toContain('<main className="main" id="main" ref={mainRef}>');
+    expect(shellSrc).toContain('onClick={() => mainRef.current && focusFromScript(mainRef.current)}');
+    // A new page puts the focus on what names it: a record's or page's title, and in Maintenance a section's own heading
+    // (read by screen readers only) before the module's.
+    expect(shellSrc).toContain("const PAGE_TITLE = 'h2.mt-title, [data-page-title]';");
+    expect(mtAreaSrc).toContain('<h2 className="sr-only" data-page-title>{section[1]}</h2>');
   });
 });

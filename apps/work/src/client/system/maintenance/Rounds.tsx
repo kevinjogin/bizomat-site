@@ -3,7 +3,7 @@
 // asset under it, or by category and site); a round with its progress, filters and a scan to jump to an asset; one
 // asset's checklist on a phone (pass and fail buttons, numbers, notes) with a supervisor's approval; and the round's
 // section on its work order. The server decides who may see and do what; these screens follow its answers.
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { del, errorMessage, get, patch, post, put } from '../../lib/api';
@@ -12,7 +12,7 @@ import { useDebounced, usePageTitle } from '../../lib/hooks';
 import { Icon } from '../../components/ui/Icon';
 import { EmptyState, ErrorBox, Loading } from '../../components/ui/ui';
 import { useToast } from '../../components/ui/overlays';
-import { PRIORITY_LABELS, dateText, dateTimeText, minutesText, mtPage, mtPath, useSites, type InspItem, type InspResult, type MtEvent, type MtMe, type Priority, type WorkOrder } from './api';
+import { PRIORITY_LABELS, dateText, dateTimeText, minutesText, mtPage, mtPath, requestKey, useSites, type InspItem, type InspResult, type MtEvent, type MtMe, type Priority, type WorkOrder } from './api';
 import { AssetStatusBadge, History, Section, WoBadge, options } from './common';
 import { CodeField } from './Field';
 import { AssetPicker, PersonSelect, type PickedAsset } from './pickers';
@@ -225,6 +225,8 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
   const [woAsset, setWoAsset] = useState<PickedAsset | null>(null);
   const [form, setForm] = useState({ description: '', assignedTo: '', priority: 'medium' as Priority, dueStart: '', dueFinish: '', hours: '', instructions: '', safety: '' });
   const [busy, setBusy] = useState(false);
+  // One once-only key while this form is open, until a round is made: sent twice (a lost answer, a double tap), one round.
+  const [key, setKey] = useState(requestKey);
   if (!me.can.manageWork) return <p className="muted">Only maintenance supervisors and administrators make inspection rounds.</p>;
   const live = (templates.data?.templates ?? []).filter((t) => !t.archived);
   const tplName = live.find((t) => t.id === templateId)?.name ?? '';
@@ -286,7 +288,9 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
         estimatedHours: form.hours ? Number(form.hours) : null,
         instructions: form.instructions,
         safety: form.safety,
+        requestKey: key,
       });
+      setKey(requestKey());
       toast(`Inspection round ${r.workOrder.number} made with ${plural(r.assets, 'asset', 'assets')}`);
       navigate(mtPage(companyId, `/rounds/${r.workOrder.id}`));
     } catch (err) {
@@ -298,7 +302,7 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
   const tooMany = chosen.length > MAX_PER_CALL;
   return (
     <form className="stack" onSubmit={submit}>
-      <h2 className="crm-subhead">New inspection round</h2>
+      <h2 data-page-title className="crm-subhead">New inspection round</h2>
       <section className="card card-pad stack">
         <div className="field">
           <label htmlFor="mtr-tpl">Checklist for the round (required)</label>
@@ -313,7 +317,7 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
         <h3 className="crm-subhead">Assets</h3>
         <div className="crm-form-grid">
           <AssetPicker companyId={companyId} id="mtr-one" label="Add one asset" value={one} onChange={(a) => { setOne(null); if (a) add([a]); }} />
-          <AssetPicker companyId={companyId} id="mtr-tree" label="An asset and every asset under it" value={top} onChange={(a) => void addTree(a)} />
+          <AssetPicker companyId={companyId} id="mtr-tree" label="An asset and every asset under it" what="top asset" value={top} onChange={(a) => void addTree(a)} />
         </div>
         <div className="mt-filters" role="group" aria-label="By category and site">
           <div className="field">
@@ -338,7 +342,7 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
         {chosen.length ? (
           <div className="crm-table-scroll">
             <table className="data-table mt-table">
-              <thead><tr><th>Asset</th><th>Checklist</th><th /></tr></thead>
+              <thead><tr><th>Asset</th><th>Checklist</th><th><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {chosen.map((c, i) => (
                   <tr key={c.assetId}>
@@ -365,7 +369,7 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
           <label htmlFor="mtr-desc">Description</label>
           <textarea id="mtr-desc" className="textarea" rows={2} maxLength={5000} value={form.description} onChange={f('description')} placeholder={`Inspection round: ${tplName || 'the checklist'}, ${plural(chosen.length, 'asset', 'assets')}`} />
         </div>
-        <AssetPicker companyId={companyId} id="mtr-wo-asset" label="Work order asset (optional: left empty, the nearest asset above all of them)" value={woAsset} onChange={setWoAsset} />
+        <AssetPicker companyId={companyId} id="mtr-wo-asset" what="work order asset" label="Work order asset (optional: left empty, the nearest asset above all of them)" value={woAsset} onChange={setWoAsset} />
         <div className="crm-form-grid">
           <PersonSelect me={me} id="mtr-tech" label="Technician" minRole="technician" value={form.assignedTo} onChange={(v) => setForm((x) => ({ ...x, assignedTo: v }))} empty="Not assigned yet" />
           <div className="field"><label htmlFor="mtr-priority">Priority</label><select id="mtr-priority" className="select" value={form.priority} onChange={f('priority')}>{options(PRIORITY_LABELS)}</select></div>
@@ -493,7 +497,7 @@ export function RoundPage({ companyId }: { companyId: string; me: MtMe }) {
         ) : (
           <div className="crm-table-scroll">
             <table className="data-table mt-table">
-              <thead><tr><th>Asset</th><th>Checklist</th><th>Questions</th><th>Progress</th><th>Result</th><th>Approval</th><th>Follow-up</th><th /></tr></thead>
+              <thead><tr><th>Asset</th><th>Checklist</th><th>Questions</th><th>Progress</th><th>Result</th><th>Approval</th><th>Follow-up</th><th><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {lines.map((l) => (
                   <tr key={l.id}>
@@ -511,7 +515,7 @@ export function RoundPage({ companyId }: { companyId: string; me: MtMe }) {
                     <td data-label="Follow-up">{l.followUp ? <Link to={followUpLink(companyId, l.followUp)}>{l.followUp.number}</Link> : null}</td>
                     <td>
                       <span className="row">
-                        <Link className="btn sm" to={mtPage(companyId, `/rounds/${workOrderId}/lines/${l.id}`)}>Open</Link>
+                        <Link className="btn sm" to={mtPage(companyId, `/rounds/${workOrderId}/lines/${l.id}`)}>Open<span className="sr-only"> {l.assetNumber}</span></Link>
                         {can.manage && l.status === 'open' && l.answered === 0 ? <button className="btn ghost icon sm" disabled={busy} aria-label={`Take ${l.assetNumber} off the round`} onClick={() => void run(() => del(roundsPath(companyId, workOrderId, `/lines/${l.id}`)), `${l.assetNumber} taken off the round`)}><Icon name="trash" size={14} /></button> : null}
                       </span>
                     </td>
@@ -567,6 +571,11 @@ function LineScreen({ companyId, workOrderId, lineId }: { companyId: string; me:
   const [done, setDone] = useState<Completed | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  // The result takes the focus when it shows: the checklist that had it is gone.
+  const resultRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (done) resultRef.current?.focus();
+  }, [done]);
   usePageTitle(q.data ? `${q.data.asset.number} on ${q.data.round.number}` : 'Round asset');
   if (q.error) return <ErrorBox error={q.error} retry={() => q.refetch()} />;
   if (!q.data) return <Loading />;
@@ -636,7 +645,7 @@ function LineScreen({ companyId, workOrderId, lineId }: { companyId: string; me:
   const header = (
     <section className="card card-pad stack">
       <div className="row wrap">
-        <h2 className="crm-subhead grow">{asset.number} {asset.name}</h2>
+        <h2 data-page-title className="crm-subhead grow">{asset.number} {asset.name}</h2>
         <AssetStatusBadge value={asset.status} />
       </div>
       <p className="muted small">{[asset.location, asset.siteCode].filter(Boolean).join(' · ')}{asset.location || asset.siteCode ? ' · ' : ''}Round <Link to={back}>{round.number}</Link></p>
@@ -647,8 +656,8 @@ function LineScreen({ companyId, workOrderId, lineId }: { companyId: string; me:
     return (
       <div className="stack mt-phone">
         {header}
-        <section className={`card card-pad stack mt-result ${done.status}`} aria-live="polite">
-          <h2 className="crm-subhead">{done.status === 'failed' ? `Failed: ${plural(done.failed, 'item', 'items')}` : 'Passed: every item'}</h2>
+        <section className={`card card-pad stack mt-result ${done.status}`}>
+          <h2 className="crm-subhead" ref={resultRef} tabIndex={-1}>{done.status === 'failed' ? `Failed: ${plural(done.failed, 'item', 'items')}` : 'Passed: every item'}</h2>
           {done.followUp ? <p>Follow-up: <Link to={followUpLink(companyId, done.followUp)}>{done.followUp.kind === 'work_order' ? 'work order' : 'request'} {done.followUp.number}</Link>{done.followUpMade ? ' was made for the failure.' : ' (made earlier).'}</p> : null}
           <ProgressLine t={done.totals} />
           <div className="mt-big-actions">

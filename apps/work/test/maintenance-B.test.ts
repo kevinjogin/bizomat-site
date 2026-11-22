@@ -155,7 +155,7 @@ describe('required parts linked to products', () => {
     // A requester sees no stock figures.
     const seen = await requester.json('GET', mt(co, `/work-orders/${w.id}`));
     expect(seen.requiredParts.lines[0]).toMatchObject({ available: null, shortfall: null, toOrder: null, status: 'needed' });
-    expect(seen.requiredParts.can).toEqual({ reserve: false, raiseRequisition: false, requisitionNote: null });
+    expect(seen.requiredParts.can).toEqual({ reserve: false, issue: false, stockNote: null, raiseRequisition: false, requisitionNote: null });
 
     // The product search: no costs, free in the maintenance stores; technicians and above.
     const found = await tech.json('GET', mt(co, '/parts/products?q=hydraulic'));
@@ -821,5 +821,305 @@ describe('the review of the field release: requisitions and stocktakes', () => {
     const second = await supervisor.req('POST', `${st}/submit`, {});
     expect(second.status).toBe(409);
     expect(await lines(count.id)).toEqual(['count.submitted', 'stocktake.submitted']);
+  });
+});
+
+// The second review of the field release: a requisition or a return that lands on a work order completed at the same
+// moment, the Warehouse: stock switch on issues and returns, a store still in use, and a lowered quantity still reserved.
+describe('the second review of the field release: work orders, stores and reserved lines', () => {
+  const rows = async (table: string, co: string) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE company_id = ?`).bind(co).first<{ n: number }>())!.n;
+  const events = async (co: string, woId: string, action: string) => (await env.DB.prepare('SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND work_order_id = ? AND action = ?').bind(co, woId, action).first<{ n: number }>())!.n;
+
+  it('raises no requisition for a work order completed or cancelled at the same moment', async () => {
+    const { owner, supervisor, tech, co } = await team('Race Req');
+    await store(owner, co);
+    await erpRole(owner, co, tech, 'warehouse_operator');
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const part = (await tech.json('POST', mt(co, `/work-orders/${w.id}/parts`), { part: 'Seal kit', quantity: 2 })).id;
+    // The completion commits inside the requisition's own transaction, after it read the work order open.
+    await withTrigger(
+      't_race_req',
+      `CREATE TRIGGER t_race_req AFTER INSERT ON erp_requisitions WHEN NEW.company_id = '${co}'
+       BEGIN UPDATE mt_work_orders SET status = 'completed' WHERE company_id = '${co}' AND id = '${w.id}'; END`,
+      async () => {
+        const res = await tech.req('POST', mt(co, `/work-orders/${w.id}/requisition`), { lines: [{ partId: part, quantity: 2 }], requestKey: 'race-req-key-1' });
+        expect(res.status).toBe(409);
+        expect((await errorOf(res)).error).toBe(`${w.number} was completed or cancelled at the same moment: no requisition was raised. Refresh to see it.`);
+      },
+    );
+    expect(await rows('erp_requisitions', co)).toBe(0);
+    expect(await rows('erp_requisition_lines', co)).toBe(0);
+    expect(await rows('mt_wo_requisitions', co)).toBe(0);
+    expect(await events(co, w.id, 'requisition.raised')).toBe(0);
+    // Without the race it is raised, and the same key (kept nowhere by the lost attempt) still works.
+    const ok = await tech.req('POST', mt(co, `/work-orders/${w.id}/requisition`), { lines: [{ partId: part, quantity: 2 }], requestKey: 'race-req-key-1' });
+    expect(ok.status).toBe(201);
+    expect(await rows('mt_wo_requisitions', co)).toBe(1);
+  });
+
+  it('returns nothing to a work order completed at the same moment', async () => {
+    const { owner, supervisor, tech, co } = await team('Race Return');
+    const { bin, product } = await store(owner, co);
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    expect((await tech.req('POST', mt(co, `/work-orders/${w.id}/stock/issue`), { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] })).status).toBe(201);
+    const issued = async () => (await env.DB.prepare('SELECT issued_qty FROM mt_wo_stock WHERE company_id = ? AND work_order_id = ? AND product_id = ?').bind(co, w.id, product.id).first<{ issued_qty: number }>())!.issued_qty;
+    expect(await issued()).toBe(1);
+    expect((await stockRow(co, product.id))!.on_hand).toBe(9);
+    await withTrigger(
+      't_race_return',
+      `CREATE TRIGGER t_race_return AFTER INSERT ON erp_stock_moves WHEN NEW.source_id = '${w.id}' AND NEW.move_type = 'maintenance_return'
+       BEGIN UPDATE mt_work_orders SET status = 'completed' WHERE company_id = '${co}' AND id = '${w.id}'; END`,
+      async () => {
+        const res = await tech.req('POST', mt(co, `/work-orders/${w.id}/stock/return`), { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] });
+        expect(res.status).toBe(409);
+        expect((await errorOf(res)).error).toBe(`${w.number} was completed or cancelled at the same moment: nothing was returned. Refresh to see it.`);
+      },
+    );
+    expect(await issued()).toBe(1);
+    expect((await stockRow(co, product.id))!.on_hand).toBe(9);
+    expect(await events(co, w.id, 'parts.returned')).toBe(0);
+    expect((await tech.req('POST', mt(co, `/work-orders/${w.id}/stock/return`), { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] })).status).toBe(201);
+    expect(await issued()).toBe(0);
+  });
+
+  it('issues and returns parts only while Warehouse: stock is switched on, and still frees what is reserved', async () => {
+    const { owner, supervisor, tech, co } = await team('Stock Off');
+    const { bin, product } = await store(owner, co);
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const base = mt(co, `/work-orders/${w.id}`);
+    const line = await tech.json('POST', `${base}/parts`, { productId: product.id, quantity: 4 });
+    const rid = (await tech.json('POST', `${base}/parts/${line.id}/reserve`, { quantity: 2 })).reserved[0].reservationId as string;
+    expect((await tech.req('POST', `${base}/stock/issue`, { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] })).status).toBe(201);
+    let view = await tech.json('GET', base);
+    expect(view.requiredParts.can).toMatchObject({ issue: true, stockNote: null });
+    const moves = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM erp_stock_moves WHERE company_id = ? AND product_id = ?').bind(co, product.id).first<{ n: number }>())!.n;
+    const n0 = await moves();
+    const before = await stockRow(co, product.id);
+    await switchOff('inventory', co);
+    try {
+      for (const path of ['/stock/issue', '/stock/return']) {
+        const res = await tech.req('POST', `${base}${path}`, { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] });
+        expect(res.status).toBe(403);
+        expect((await errorOf(res)).details).toMatchObject({ code: 'MODULE_DISABLED', module: 'inventory' });
+      }
+      expect(await moves()).toBe(n0);
+      expect(await stockRow(co, product.id)).toEqual(before);
+      view = await tech.json('GET', base);
+      expect(view.requiredParts.can).toMatchObject({ reserve: false, issue: false, stockNote: 'Warehouse: stock is switched off for this company, so parts cannot be issued or returned here.' });
+      // What is already reserved can still be released.
+      expect((await tech.req('POST', `${base}/reservations/${rid}/unreserve`, {})).status).toBe(200);
+      expect((await stockRow(co, product.id))!.reserved).toBe(0);
+    } finally {
+      await switchOn('inventory', co);
+    }
+    // The screen hides the buttons and the form on the server's word.
+    expect(extrasSrc).toContain('rp.can.issue && l.stocked && l.outstanding > 1e-9');
+    expect(extrasSrc).toContain('const canIssue = canWork && d.requiredParts.can.issue;');
+    expect(extrasSrc).toContain('d.requiredParts.can.stockNote');
+  });
+
+  it('keeps a warehouse a maintenance store while it holds reservations for open work orders or a stocktake in progress', async () => {
+    const { owner, supervisor, tech, co } = await team('Store Busy');
+    const { wh, product } = await store(owner, co);
+    await erpRole(owner, co, supervisor, 'warehouse_operator');
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const line = await tech.json('POST', mt(co, `/work-orders/${w.id}/parts`), { productId: product.id, quantity: 3 });
+    const rid = (await tech.json('POST', mt(co, `/work-orders/${w.id}/parts/${line.id}/reserve`), {})).reserved[0].reservationId as string;
+    const unmark = () => owner.req('PUT', mt(co, `/stores/${wh.id}`), { store: false });
+    const isStore = async () => !!(await env.DB.prepare('SELECT 1 AS x FROM mt_stores WHERE company_id = ? AND warehouse_id = ?').bind(co, wh.id).first());
+    let res = await unmark();
+    expect(res.status).toBe(409);
+    expect(await errorOf(res)).toMatchObject({
+      error: `${wh.code} still holds 1 reservation for open work orders. Release or issue the reservation before it stops being a maintenance store.`,
+      details: { code: 'STORE_IN_USE', reservations: 1, stocktakes: 0 },
+    });
+    expect(await isStore()).toBe(true);
+    expect((await tech.req('POST', mt(co, `/work-orders/${w.id}/reservations/${rid}/unreserve`), {})).status).toBe(200);
+    expect((await unmark()).status).toBe(200);
+    expect(await isStore()).toBe(false);
+    // A stocktake in progress keeps it a store too.
+    expect((await owner.req('PUT', mt(co, `/stores/${wh.id}`), { store: true })).status).toBe(200);
+    const count = await supervisor.json('POST', mt(co, '/stocktakes'), { warehouseId: wh.id });
+    res = await unmark();
+    expect(res.status).toBe(409);
+    expect(await errorOf(res)).toMatchObject({ error: `${wh.code} still holds 1 stocktake in progress. Finish or cancel the stocktake before it stops being a maintenance store.`, details: { code: 'STORE_IN_USE', reservations: 0, stocktakes: 1 } });
+    expect(await isStore()).toBe(true);
+    expect((await supervisor.req('POST', mt(co, `/stocktakes/${count.id}/cancel`), { reason: 'Started by mistake' })).status).toBe(200);
+    expect((await unmark()).status).toBe(200);
+    expect(await isStore()).toBe(false);
+    // A reservation made at the same moment (inside the unmarking's own transaction) keeps it a store, whole.
+    expect((await owner.req('PUT', mt(co, `/stores/${wh.id}`), { store: true })).status).toBe(200);
+    const rid2 = (await tech.json('POST', mt(co, `/work-orders/${w.id}/parts/${line.id}/reserve`), {})).reserved[0].reservationId as string;
+    const link = (await env.DB.prepare('SELECT id, part_id FROM mt_wo_reservations WHERE company_id = ? AND reservation_id = ?').bind(co, rid2).first<{ id: string; part_id: string }>())!;
+    await env.DB.prepare('DELETE FROM mt_wo_reservations WHERE company_id = ? AND id = ?').bind(co, link.id).run();
+    const changes = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND action = 'store.changed'").bind(co).first<{ n: number }>())!.n;
+    const n0 = await changes();
+    await withTrigger(
+      't_race_store',
+      `CREATE TRIGGER t_race_store AFTER DELETE ON mt_stores WHEN OLD.company_id = '${co}' AND OLD.warehouse_id = '${wh.id}'
+       BEGIN INSERT INTO mt_wo_reservations (id, company_id, reservation_id, work_order_id, part_id, created_by, created_at) VALUES ('${link.id}', '${co}', '${rid2}', '${w.id}', '${link.part_id}', NULL, 1); END`,
+      async () => {
+        const lost = await unmark();
+        expect(lost.status).toBe(409);
+        // The competing reservation went with the refused transaction here, so the answer names the moment.
+        expect(await errorOf(lost)).toMatchObject({ error: `Stock in ${wh.code} was reserved, or a stocktake of it started, at the same moment: refresh and try again.`, details: { code: 'STORE_IN_USE' } });
+      },
+    );
+    expect(await isStore()).toBe(true);
+    expect(await changes()).toBe(n0);
+  });
+
+  it('refuses lowering a required part below what is issued and still reserved for it', async () => {
+    const { owner, supervisor, tech, co } = await team('Lower Qty');
+    const { bin, product } = await store(owner, co, { name: 'Hydraulic filter', qty: 20, cost: 1250 });
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const base = mt(co, `/work-orders/${w.id}`);
+    const line = await tech.json('POST', `${base}/parts`, { productId: product.id, quantity: 10 });
+    const rid = (await tech.json('POST', `${base}/parts/${line.id}/reserve`, {})).reserved[0].reservationId as string;
+    const lower = (q: number) => tech.req('PATCH', `${base}/parts/${line.id}`, { quantity: q });
+    const qty = async () => (await env.DB.prepare('SELECT quantity FROM mt_wo_parts WHERE company_id = ? AND id = ?').bind(co, line.id).first<{ quantity: number }>())!.quantity;
+    let res = await lower(2);
+    expect(res.status).toBe(409);
+    expect((await errorOf(res)).error).toBe('8 are still reserved beyond the new quantity: release them first, or keep the quantity at 10 or more.');
+    expect(await qty()).toBe(10);
+    expect((await tech.req('POST', `${base}/reservations/${rid}/unreserve`, { quantity: 8 })).status).toBe(200);
+    res = await lower(2);
+    expect(res.status).toBe(200);
+    expect(await qty()).toBe(2);
+    // A reservation made at the same moment (inside the change's own transaction) refuses it, whole.
+    expect((await tech.req('PATCH', `${base}/parts/${line.id}`, { quantity: 6 })).status).toBe(200);
+    await withTrigger(
+      't_race_lower',
+      `CREATE TRIGGER t_race_lower AFTER UPDATE OF quantity ON mt_wo_parts WHEN NEW.company_id = '${co}' AND NEW.id = '${line.id}'
+       BEGIN UPDATE erp_reservations SET quantity = quantity + 4 WHERE company_id = '${co}' AND id = '${rid}'; END`,
+      async () => {
+        const lost = await lower(3);
+        expect(lost.status).toBe(409);
+        expect((await errorOf(lost)).error).toBe('Stock was reserved for this part at the same moment: refresh and try again.');
+      },
+    );
+    expect(await qty()).toBe(6);
+    // Nothing reserved: lowering below what is issued is allowed (returns handle the parts already issued).
+    const other = await tech.json('POST', `${base}/parts`, { part: 'Spare', quantity: 1 });
+    expect(other.id).toBeTruthy();
+    const { w: w2 } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const line2 = await tech.json('POST', mt(co, `/work-orders/${w2.id}/parts`), { productId: product.id, quantity: 5 });
+    expect((await tech.req('POST', mt(co, `/work-orders/${w2.id}/stock/issue`), { lines: [{ productId: product.id, locationId: bin.id, quantity: 3 }] })).status).toBe(201);
+    expect((await tech.req('PATCH', mt(co, `/work-orders/${w2.id}/parts/${line2.id}`), { quantity: 2 })).status).toBe(200);
+  });
+
+  it('refuses a new product for a part line, or its removal, when stock was reserved for it at the same moment', async () => {
+    const { owner, supervisor, tech, co } = await team('Line Late');
+    const { product } = await store(owner, co, { name: 'V-belt', qty: 20, cost: 700 });
+    const other = await owner.json('POST', erp(co, '/products'), { name: 'Timing belt', type: 'consumable', standardCostCents: 900 });
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const base = mt(co, `/work-orders/${w.id}`);
+    const line = await tech.json('POST', `${base}/parts`, { productId: product.id, quantity: 4 });
+    const rid = (await tech.json('POST', `${base}/parts/${line.id}/reserve`, {})).reserved[0].reservationId as string;
+    const link = (await env.DB.prepare('SELECT id FROM mt_wo_reservations WHERE company_id = ? AND reservation_id = ?').bind(co, rid).first<{ id: string }>())!;
+    const relink = `INSERT INTO mt_wo_reservations (id, company_id, reservation_id, work_order_id, part_id, created_by, created_at) VALUES ('${link.id}', '${co}', '${rid}', '${w.id}', '${line.id}', NULL, 1)`;
+    const lineRow = () => env.DB.prepare('SELECT product_id, quantity FROM mt_wo_parts WHERE company_id = ? AND id = ?').bind(co, line.id).first<{ product_id: string; quantity: number }>();
+    const linkRow = () => env.DB.prepare('SELECT part_id FROM mt_wo_reservations WHERE company_id = ? AND id = ?').bind(co, link.id).first<{ part_id: string | null }>();
+    const lost = 'Stock was reserved for this part at the same moment: refresh and try again.';
+    // Each change reads no reservation of the line; the reservation's link is committed just inside its transaction.
+    await env.DB.prepare('DELETE FROM mt_wo_reservations WHERE company_id = ? AND id = ?').bind(co, link.id).run();
+    await withTrigger(
+      't_line_late_product',
+      `CREATE TRIGGER t_line_late_product AFTER UPDATE OF product_id ON mt_wo_parts WHEN NEW.company_id = '${co}' AND NEW.id = '${line.id}' BEGIN ${relink}; END`,
+      async () => {
+        const res = await tech.req('PATCH', `${base}/parts/${line.id}`, { productId: other.id });
+        expect(res.status).toBe(409);
+        expect((await errorOf(res)).error).toBe(lost);
+      },
+    );
+    // The line keeps its product: nothing reserved is left on a line that needs another one.
+    expect(await lineRow()).toEqual({ product_id: product.id, quantity: 4 });
+    expect(await linkRow()).toBeNull();
+    const removed = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND work_order_id = ? AND action = 'part.removed'").bind(co, w.id).first<{ n: number }>())!.n;
+    await withTrigger(
+      't_line_late_remove',
+      `CREATE TRIGGER t_line_late_remove AFTER INSERT ON mt_events WHEN NEW.company_id = '${co}' AND NEW.work_order_id = '${w.id}' AND NEW.action = 'part.removed' BEGIN ${relink}; END`,
+      async () => {
+        const res = await tech.req('DELETE', `${base}/parts/${line.id}`);
+        expect(res.status).toBe(409);
+        expect((await errorOf(res)).error).toBe(lost);
+      },
+    );
+    // The line is still there, and nothing of the removal was kept.
+    expect(await lineRow()).toEqual({ product_id: product.id, quantity: 4 });
+    expect(await removed()).toBe(0);
+    // Committed first, the reservation keeps its line: the next change is refused before it starts, and the stock stays
+    // reserved for the line it was reserved for.
+    await env.DB.prepare(relink).run();
+    for (const res of [await tech.req('PATCH', `${base}/parts/${line.id}`, { productId: other.id }), await tech.req('DELETE', `${base}/parts/${line.id}`)]) {
+      expect(res.status).toBe(409);
+      expect((await errorOf(res)).error).toBe('Release the stock reserved for this part first');
+    }
+    expect(await linkRow()).toEqual({ part_id: line.id });
+    expect(await reservation(co, rid)).toMatchObject({ quantity: 4, status: 'open' });
+    // Released, both changes go through.
+    expect((await tech.req('POST', `${base}/reservations/${rid}/unreserve`, {})).status).toBe(200);
+    expect((await tech.req('PATCH', `${base}/parts/${line.id}`, { productId: other.id })).status).toBe(200);
+    expect((await lineRow())!.product_id).toBe(other.id);
+    expect((await tech.req('DELETE', `${base}/parts/${line.id}`)).status).toBe(200);
+    expect(await lineRow()).toBeNull();
+    expect(await removed()).toBe(1);
+    expect(await linkRow()).toEqual({ part_id: null });
+    expect((await stockRow(co, product.id))!.reserved).toBe(0);
+  });
+
+  it('refuses a reservation that lost to a lowered quantity or an unmarked store, and a stocktake that lost to an unmarking', async () => {
+    const { owner, supervisor, tech, co } = await team('Reserve Late');
+    const { wh, product } = await store(owner, co, { name: 'Drive belt', qty: 20, cost: 900 });
+    await erpRole(owner, co, supervisor, 'warehouse_operator');
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const base = mt(co, `/work-orders/${w.id}`);
+    const line = await tech.json('POST', `${base}/parts`, { productId: product.id, quantity: 10 });
+    let n = 0;
+    const reserve = () => tech.req('POST', `${base}/parts/${line.id}/reserve`, { requestKey: `late-reserve-${++n}` });
+    const held = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM mt_wo_reservations WHERE company_id = ? AND work_order_id = ?').bind(co, w.id).first<{ n: number }>())!.n;
+    const reservedLines = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND work_order_id = ? AND action = 'parts.reserved'").bind(co, w.id).first<{ n: number }>())!.n;
+    // The competing change lands at the start of the reservation's transaction (its once-only key), after its reads.
+    const atReserve = (name: string, change: string) =>
+      `CREATE TRIGGER ${name} AFTER INSERT ON mt_done WHEN NEW.company_id = '${co}' AND NEW.key LIKE 'wo-reserve:late-reserve-%' BEGIN ${change}; END`;
+    const lineChanged = { error: 'This part line was changed, or stock reserved for it, at the same moment: nothing was reserved. Refresh and try again.', details: { code: 'LINE_CHANGED' } };
+    // The line lowered to 4 (it was read at 10): reserving 10 would hold more than it needs.
+    await withTrigger('t_late_lower', atReserve('t_late_lower', `UPDATE mt_wo_parts SET quantity = 4 WHERE company_id = '${co}' AND id = '${line.id}'`), async () => {
+      const lost = await reserve();
+      expect(lost.status).toBe(409);
+      expect(await errorOf(lost)).toMatchObject(lineChanged);
+    });
+    expect([await held(), await reservedLines(), (await stockRow(co, product.id))!.reserved]).toEqual([0, 0, 0]);
+    // The store unmarked: nothing is reserved in a warehouse that is no longer a maintenance store. (The unmarking went
+    // with the refused transaction here, so the answer cannot name the store; after a real one it does.)
+    await withTrigger('t_late_unmark', atReserve('t_late_unmark', `DELETE FROM mt_stores WHERE company_id = '${co}' AND warehouse_id = '${wh.id}'`), async () => {
+      const lost = await reserve();
+      expect(lost.status).toBe(409);
+      expect(await errorOf(lost)).toMatchObject(lineChanged);
+    });
+    expect([await held(), await reservedLines(), (await stockRow(co, product.id))!.reserved]).toEqual([0, 0, 0]);
+    // The line removed: refused the same way, never a broken link to a line that is gone.
+    await withTrigger('t_late_remove', atReserve('t_late_remove', `DELETE FROM mt_wo_parts WHERE company_id = '${co}' AND id = '${line.id}'`), async () => {
+      expect((await reserve()).status).toBe(409);
+    });
+    expect([await held(), await reservedLines()]).toEqual([0, 0]);
+    // Without any of them, the reservation is made as before.
+    expect((await reserve()).status).toBe(201);
+    expect(await held()).toBe(1);
+    expect((await stockRow(co, product.id))!.reserved).toBe(10);
+    // A stocktake started from Maintenance as the store is unmarked: nothing is started.
+    const counts = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM erp_counts WHERE company_id = ? AND warehouse_id = ?').bind(co, wh.id).first<{ n: number }>())!.n;
+    await withTrigger(
+      't_late_count',
+      `CREATE TRIGGER t_late_count AFTER INSERT ON erp_counts WHEN NEW.company_id = '${co}'
+       BEGIN DELETE FROM mt_stores WHERE company_id = '${co}' AND warehouse_id = '${wh.id}'; END`,
+      async () => {
+        const lost = await supervisor.req('POST', mt(co, '/stocktakes'), { warehouseId: wh.id });
+        expect(lost.status).toBe(409);
+        expect(await errorOf(lost)).toMatchObject({ error: `${wh.code} stopped being a maintenance store at the same moment: no stocktake was started. Refresh to see it.`, details: { code: 'NOT_A_STORE' } });
+      },
+    );
+    expect(await counts()).toBe(0);
+    expect((await supervisor.req('POST', mt(co, '/stocktakes'), { warehouseId: wh.id })).status).toBe(201);
   });
 });

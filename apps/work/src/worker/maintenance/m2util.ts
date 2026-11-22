@@ -3,6 +3,7 @@
 // object (the cron has none).
 
 import { HttpError, newId, now } from '../lib/util';
+import { MODULES, moduleEnabled } from '../platform/flags';
 import { OUTSTANDING, sqlList, validDate } from './util';
 
 export const DAY_MS = 86_400_000;
@@ -43,6 +44,14 @@ export function todayNear(q: string | undefined, t = now()): string {
   return server;
 }
 
+/**
+ * 403 when an ERP module this needs is switched off for the company (moduleSwitchGate does not cover /maintenance).
+ * Reserving, issuing and returning parts and the stocktakes need the Warehouse: stock module, requisitions Procurement.
+ */
+export async function assertModule(db: D1Database, companyId: string, m: 'inventory' | 'procurement') {
+  if (!(await moduleEnabled(db, m, companyId))) throw new HttpError(403, `${MODULES[m].label} is switched off for this company. Ask BIZOMAT support if you need it.`, { code: 'MODULE_DISABLED', module: m });
+}
+
 /** A once-only key: a second transaction writing the same key fails whole. */
 export const doneStmt = (db: D1Database, companyId: string, key: string, t = now()) => db.prepare('INSERT INTO mt_done (company_id, key, created_at) VALUES (?, ?, ?)').bind(companyId, key.slice(0, 200), t);
 
@@ -60,9 +69,22 @@ export const failIfStmt = (db: D1Database, companyId: string, cond: string, args
 /** Whether a transaction failed on a failIfStmt guard. */
 export const guardFailed = (e: unknown) => /NOT NULL constraint failed: mt_done\.key/i.test(String((e as Error)?.message ?? e));
 
-/** Fails the transaction when the work order is no longer open (completed, closed or cancelled since it was read). */
-export const woOutstandingGuard = (db: D1Database, companyId: string, woId: string) =>
-  failIfStmt(db, companyId, `NOT EXISTS (SELECT 1 FROM mt_work_orders WHERE company_id = ? AND id = ? AND status IN (${sqlList(OUTSTANDING)}))`, [companyId, woId]);
+/**
+ * The same refusal as failIfStmt, told apart from it: it leaves created_at empty instead of the key, so a transaction
+ * with two guards can say which one refused (secondGuardFailed). guardFailed does not match it.
+ */
+export const failIfSecondStmt = (db: D1Database, companyId: string, cond: string, args: unknown[] = []) =>
+  db.prepare(`INSERT INTO mt_done (company_id, key, created_at) SELECT ?, '', NULL WHERE ${cond}`).bind(companyId, ...args);
+
+/** Whether a transaction failed on a failIfSecondStmt guard. */
+export const secondGuardFailed = (e: unknown) => /NOT NULL constraint failed: mt_done\.created_at/i.test(String((e as Error)?.message ?? e));
+
+/**
+ * Fails the transaction when the work order is no longer open (completed, closed or cancelled since it was read).
+ * `second`: with failIfSecondStmt's refusal, for a transaction that has another guard as well.
+ */
+export const woOutstandingGuard = (db: D1Database, companyId: string, woId: string, second = false) =>
+  (second ? failIfSecondStmt : failIfStmt)(db, companyId, `NOT EXISTS (SELECT 1 FROM mt_work_orders WHERE company_id = ? AND id = ? AND status IN (${sqlList(OUTSTANDING)}))`, [companyId, woId]);
 
 /** A line of history written only when `guard` (a SQL condition) holds in the same transaction. */
 export function eventIfStmt(db: D1Database, e: { companyId: string; actorId: string | null; action: string; assetId?: string | null; requestId?: string | null; workOrderId?: string | null; summary: string; before?: unknown; after?: unknown; at?: number }, guard: string, guardArgs: unknown[]) {

@@ -403,6 +403,49 @@ describe('change orders: segregation of duties and a concurrent release', () => 
     const report = await solo.json('GET', erp(own.id, '/reports/changes'));
     expect(report.exceptions).toBe(1);
   });
+
+  it('leaves a suspended member out of the count only while suspension is enforced (company_members_v2 on)', async () => {
+    const owner = await signup('Duo Owner');
+    const { company } = await registerCompany(owner, 'Duo Works');
+    const co = company.id;
+    const other = await signup('Duo Member');
+    await joinCompany(owner, co, other, 'member');
+    await owner.json('PUT', erp(co, `/roles/${other.userId}`), { roles: ['engineering_approver'] });
+    expect(await owner.json('GET', erp(co, '/me'))).toMatchObject({ solo: false });
+    const p = await product(owner, co, { name: 'Gear' });
+    const eco = await owner.json('POST', erp(co, '/change-orders'), { title: 'Gear A', productIds: [p.id] });
+    await owner.json('POST', erp(co, `/change-orders/${eco.id}/submit`), {});
+    expect((await owner.req('POST', erp(co, `/change-orders/${eco.id}/approve`), {})).status).toBe(403);
+    const v2 = (on: boolean) =>
+      on
+        ? env.DB.prepare("INSERT OR REPLACE INTO feature_flags (key, scope, scope_id, value, reason, updated_by, updated_at) VALUES ('company_members_v2', 'company', ?, 'on', 'test', 'test', 1)").bind(co).run()
+        : env.DB.prepare("DELETE FROM feature_flags WHERE key = 'company_members_v2' AND scope = 'company' AND scope_id = ?").bind(co).run();
+    // Suspended while the members work does not act for the company (or after its rollback): suspension is not
+    // enforced, the member works as before, so they still count and neither approves their own change order.
+    const p2 = await product(owner, co, { name: 'Pinion' });
+    const draft = await other.json('POST', erp(co, '/change-orders'), { title: 'Pinion A', productIds: [p2.id] });
+    await other.json('POST', erp(co, `/change-orders/${draft.id}/submit`), {});
+    await env.DB.prepare("UPDATE co_members SET status = 'suspended', suspended_at = ? WHERE company_id = ? AND user_id = ?").bind(Date.now(), co, other.userId).run();
+    expect(await owner.json('GET', erp(co, '/me'))).toMatchObject({ solo: false });
+    expect(await other.json('GET', erp(co, '/me'))).toMatchObject({ solo: false });
+    expect((await owner.req('POST', erp(co, `/change-orders/${eco.id}/approve`), {})).status).toBe(403);
+    expect((await other.req('POST', erp(co, `/change-orders/${draft.id}/approve`), {})).status).toBe(403);
+    // Where suspension is enforced, the suspended member is no longer another person to decide.
+    await v2(true);
+    expect(await owner.json('GET', erp(co, '/me'))).toMatchObject({ solo: true });
+    const approved = await owner.json('POST', erp(co, `/change-orders/${eco.id}/approve`), {});
+    expect(approved.sodException).toBe(true);
+    const h = (await owner.json('GET', erp(co, `/change-orders/${eco.id}`))).history;
+    expect(h.find((e: any) => e.action === 'change_order.approved').summary).toMatch(/recorded exception/);
+    // A suspended person is never alone where suspension is enforced (and the gate refuses them first).
+    const blocked = await other.req('GET', erp(co, '/me'));
+    expect(blocked.status).toBe(403);
+    // Switched off again (the rollback), the member counts again: the owner is not alone, and the member, working as
+    // before, still cannot approve their own change order.
+    await v2(false);
+    expect(await owner.json('GET', erp(co, '/me'))).toMatchObject({ solo: false });
+    expect((await other.req('POST', erp(co, `/change-orders/${draft.id}/approve`), {})).status).toBe(403);
+  });
 });
 
 describe('engineering documents', () => {

@@ -239,18 +239,31 @@ Released 21 Nov 2026: kevinjogin/bizomat-site#126 merged as 3b7eca6, deploy run 
 0042 applied at start-up. It is on for every company with the Maintenance module; email copies of alerts stay off
 (`maintenance_email_alerts`).
 
+A second review (22 Nov 2026, no migration) changed it in place and settled the decisions it had left open:
+- an inspection round's review follows the ERP's one-person rule (the owner's decision), where it used to let the one
+  supervisor or administrator of a company decide their own asset;
+- issuing and returning parts follow the Warehouse: stock switch, as reserving and stocktakes already did;
+- a maintenance store stays marked while it holds reservations for open work orders or a stocktake in progress;
+- Inventory refuses to release or issue a manufacturing order's reservation by hand, as it does a work order's.
+
+It also made more races fail cleanly (parts, requisitions, part lines, stores and request decisions), made a reading or
+an inspection round sent twice count once, put list dates and CSV times in the person's own time zone, and made the
+screens work with the keyboard and screen readers. Each change is described in its section below.
+
 Design records: `docs/maintenance/design/` (the gap analysis of MEX's field app against Maintenance, with its two checks,
 and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.ts` to `maintenance-D.test.ts`.
 
 ### Lists, the asset and requests (`lists.ts`, `asset-summary.ts`, `routes-requests.ts`)
 
-- **Work order list:** filters by date raised, due start, due finish and completed (the person's local day), department,
+- **Work order list:** filters by date raised, due start, due finish and completed (the person's local day: the browser
+  sends its time zone's name, so each date uses that zone's own offset and a day at a daylight saving change is 23 or 25
+  hours; the offset alone is the fallback), department,
   raised by, contractor, trade, job type, status, priority, asset with the assets under it, and site; quick lists My work,
   Outstanding, Due today, Due this week (today to Sunday), Overdue, Unassigned (managers) and All; sorts including due
   start; paging; CSV of the filtered list (up to 5,000 rows, formula cells made safe).
 - **Request list:** Needing approval (managers), Outstanding, My requests and All, with asset (and the assets under it),
   requester, department, site, status and priority filters; each row shows the other open requests and work orders on its
-  asset; CSV.
+  asset; CSV. The CSV files of both lists write times in the person's zone the same way.
 - **The asset on a job:** the work order and the request show the asset's identity, path and site, and the other open work
   on it. Counts and lists cover only what the person may see (managers see all), and an inspection round's open line counts
   as open work on its asset.
@@ -258,7 +271,8 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   blocks sending.
 - **Withdrawal:** the person who raised a request may withdraw it with a reason until it becomes or joins a work order
   (approved included). It is closed (the status list of 0018 is unchanged) with `withdrawn_at` and the reason, and shows
-  as Withdrawn. Whoever was deciding it is alerted when it was waiting for a decision.
+  as Withdrawn. Whoever was deciding it is alerted when it was waiting for a decision. A decision, attachment or answer
+  that loses to a withdrawal at the same moment is refused cleanly (409) and keeps nothing (see Races below).
 - **Dashboard:** "Requests to approve" now counts only requests awaiting approval, and shows only to supervisors and
   administrators; the Maintenance card on the ERP dashboard shows figures by role.
 
@@ -272,8 +286,20 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   release; issuing takes the work order's reservation first. Completing or cancelling the work order releases what is
   still reserved, in the same transaction, never through an ERP role. Inventory's own reservation screen refuses to release
   or issue a maintenance reservation. Reserving and releasing write no Finance record.
+- **Issuing and returning** parts follow the company's Warehouse: stock module switch, as reserving and stocktakes do:
+  with it off they answer 403 and the work order hides its Issue buttons and the issue and return form, saying why. What
+  is already reserved is still released, by hand or on completion or cancel. A required part's quantity cannot go below
+  what is issued plus what is still reserved for it (release first); with nothing reserved it may go below what is
+  issued, and the parts come back as returns.
 - **Requisitions** for what is short are Procurement's own (`createRequisition`), raised from the work order by someone
   who holds the ERP right `requisitions.raise`; `mt_wo_requisitions` links them. Procurement approves and orders them.
+- **Maintenance stores** stay marked while they hold stock reserved for open work orders or a stocktake in progress:
+  unmarking answers 409 STORE_IN_USE with the counts and what to do first. Each side checks the other in its own
+  transaction: a reservation or a stocktake started from Maintenance is refused (409) when the store was unmarked at the
+  same moment, and a reservation is refused when its line was lowered, removed or given another product at the same
+  moment. The other way round, lowering a line, giving it another product or removing it is refused (409, nothing kept)
+  when stock was reserved for it at the same moment, so whichever comes first, stock is never held beyond what the line
+  needs, for a product it no longer needs, or for a line that is gone.
 - **Stocktakes** are ERP Inventory counts of the maintenance stores, listed in Maintenance with a due date
   (`erp_counts.due_date`). Starting, submitting and cancelling one need the ERP right `inventory.operate` (owners and
   administrators are ERP administrators); technicians and above enter counted quantities without an ERP role. Only a
@@ -282,8 +308,11 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
 - **Changes in ERP Inventory itself** (`erp/inventory.ts`, for every count and reservation, not only maintenance's): a
   count may carry a due date; recording counts refuses a count other than 0 or 1 on a serial-numbered line (it used to be
   dropped silently); a count's submit or cancel that loses a race writes no history line; and Inventory's own reservation
-  screen refuses to release or issue a maintenance reservation. In Procurement, `createRequisition` takes an optional
-  extra statement (the work order link) in its own transaction.
+  screen refuses to release or issue a maintenance reservation. Since 22 Nov 2026 it refuses a manufacturing order's
+  reservation too (issued to the order, or released when it is completed or cancelled, in Manufacturing), and each
+  reservation says which order holds it (`heldBy`: a sales order, a work order or a manufacturing order), shown as "Held
+  by" on the product's stock page. In Procurement, `createRequisition` takes an optional extra statement (the work order
+  link) in its own transaction.
 
 ### Inspection rounds, readings and labels (`routes-rounds.ts`, `round-guard.ts`, `routes-meters.ts`, `routes-setup.ts`)
 
@@ -291,12 +320,22 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   (`mt_rounds`, `mt_round_assets`, `mt_round_results`). The work order keeps its timer, labour and photos, and cannot be
   completed while an asset is open. Lists: Incomplete, Exceptions (a failed item), Awaiting approval and Not approved, with
   an asset search. A failed asset makes its follow-up once per attempt. A supervisor or administrator who did not complete
-  an asset approves it or marks it not approved with a reason (which opens it again). When no other active supervisor or
-  administrator is in the company, the one there may decide their own, and the history records the exception (this
-  differs from the ERP's own one-person rule; see the decisions below). Approval never blocks completing the round.
+  an asset approves it or marks it not approved with a reason (which opens it again). The person who completed an asset
+  may decide it only when nobody else in the company counts (the ERP's rule, owner's decision of 22 Nov 2026; a person's
+  own and an example company always); the exception is recorded in the history. Otherwise another member with the
+  maintenance role supervisor or administrator reviews it. The ERP's rule (`companyAlone`, `ErpAccess.solo`) counts every
+  member whose account is not disabled. A suspended member stops counting only where suspension is enforced: while the
+  members work (`company_members_v2`) acts for the company, whose gate refuses a suspended member. With it off, or after
+  its rollback, a member left suspended works as before and still counts, and a suspended person is never alone. BIZOMAT
+  WHS keeps every membership in its own count, since a company of one person holds every WHS right there. Approval never
+  blocks completing the round.
+  A round sent twice with the same once-only key (the New inspection round form keeps one) is made once.
 - **Readings page:** every meter the person may update, with its last reading, filters (site, search, not read for N days)
   and one entry per row; several readings are saved at once with a result per row, each exactly as a single reading
-  (preventive maintenance by meter included).
+  (preventive maintenance by meter included). Each row keeps a once-only key for the value typed: sent again, it is
+  reported as already saved and never counted twice (a reset included). The single-reading forms (on the work order and
+  the asset's page) keep a key the same way and take the server's 409 READING_ALREADY_SAVED as saved: they say "Already
+  saved", clear the value and its key, and refresh.
 - **Labels** hold the asset's address in BIZOMAT ERP (`/erp/c/<company>/maintenance/scan?code=<number>`), so a phone's own
   camera opens it after sign-in; older labels holding `ASSET:<number>` still work with Scan an asset.
 
@@ -311,10 +350,13 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   reader, for example), the typed name alone, recorded as a typed sign-off. Required only when a maintenance administrator
   switches on "Completion needs a signature" (a typed sign-off counts). An earlier picture stays on record after a reopen
   but never shows as a photo. It records who signed on screen; it is not a verified electronic signature.
-- **Races between two people** fail cleanly (409) instead of leaving stuck records: a reservation made while its work
-  order is completed or cancelled, a round asset opened while its work order completes, a completion or cancel that
-  loses to another, and a request made into a work order while it is withdrawn. A cancel that loses such a race now
-  answers 409 rather than writing a second "cancelled" line.
+- **Races between two people** fail cleanly (409) instead of leaving stuck records: a reservation, an issue, a return
+  or a requisition made while its work order is completed or cancelled, a round asset opened while its work order
+  completes, a completion or cancel that loses to another, and a request made into a work order while it is withdrawn. A
+  cancel that loses such a race now answers 409 rather than writing a second "cancelled" line. A request approved,
+  declined, asked about, closed, attached or answered at the moment it is withdrawn (or otherwise changed) keeps no
+  comment, no line of history and sends no alert; the answer says what happened to it, and attaching names a work order
+  completed or cancelled at that moment.
 - **Work recorded after it was done:** supervisors and administrators (and technicians, when "Technicians can record work
   already done" is on) make and complete a work order in one step with the date done, time, downtime and notes. It counts
   in the reports like any completed work order. No parts are issued in that step.
@@ -323,6 +365,46 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   included), and requests completed. The Alerts button shows them only where the person has Maintenance in that company.
   Email copies are sent only when `maintenance_email_alerts` is on (it ships off) and never for the example company; no
   email carries an approve or decline action.
+
+### The screens for the keyboard and screen readers (22 Nov 2026)
+
+- **Dialogs** take the focus when they open (the dialog itself while its content loads), keep Tab inside, and give the
+  focus back on closing: to what opened them, else (Complete, Put on hold and Withdraw replace their button) the
+  record's title, else the page's heading. Only the dialog on top acts; Escape in a picker whose list is open closes the
+  list only. A click on plain text in a dialog, then Tab or Shift+Tab, goes on from where the click was (the box itself
+  takes the focus only while it has no field). Report a fault's sent message takes the focus; Report another goes back
+  to the form.
+- **Pickers** (asset, product, the issue form's search) are comboboxes with a status that says what was found (the issue
+  form's only once the person has typed in its search). Down in the search moves to the first result, Down and Up move
+  between results, Up from the first goes back to the search. The focus moves to Change after a choice or Keep, to the
+  search after Change or Remove, and Escape closes the list and goes back to where the person was (Change while an asset
+  stays chosen); choosing a part in the issue form moves the focus to its quantity. Change and Remove name what the
+  field is for and what is chosen ("Change parent asset (now ...)", "Change the product of part 2 (now ...)").
+- **The alerts panel** takes the focus when it opens, moves with the arrow keys, says "Unread:" before an unread alert and
+  gives the focus back to the bell on Escape. Tab leaves it as if it sat straight after the bell: Shift+Tab from its first
+  control goes back to the bell, Tab from its last goes on to what follows the bell, and the panel closes.
+- **Results and messages:** a prestart's and a round asset's result take the focus; the sign-off and downtime problems,
+  the duplicate warning's sentence and each stocktake count saved are read out from regions that are there before their
+  text; a reading's warnings are tied to its input, and the toast names the readings not saved.
+- **Names:** fields, row actions and checkboxes name the item they belong to (visible word first); the job card link says
+  it opens a new tab; the company switcher's name holds the company shown; overdue dates say "(overdue)".
+- **Looks:** focus rings show in forced colours (an outline in the system's colour) and inside scrolling lists; links in
+  running text are underlined; an empty list has a heading a level below its section's heading; avatar colours give
+  white initials 4.5 to 1.
+- **The ERP shell** (the dashboard, the company modules such as Maintenance, Reports and Administration): "Skip to
+  content" is the first Tab of each of its pages, and a new page puts the focus on what names it: the record's title (a
+  work order opened from the list, for example) or the page's own title (a form's, as "New work order"), else the page's
+  heading; a record still loading gets it when its title comes. In Maintenance each section at its own address (Overview,
+  Requests, Work orders, Assets, Readings, Settings and the others) has a heading of its own after the module's heading
+  "Maintenance", read by screen readers only because the side menu or the tabs show its name, so the focus lands on
+  "Requests" and not on "Maintenance" every time; Stocktakes has a visible one. The page, a heading or a dialog's box
+  takes the focus only for that moment (`apps/work/src/client/lib/focus.ts`): a click on plain text afterwards, then
+  Tab, goes on from where the click was, never back to the top of the page. The Tasks, CRM, Finance and Company tools
+  inside the ERP have their own layout, without the skip link yet. Other modules with section tabs still put the focus
+  on the module's heading. The job card has a main landmark and its own navigation.
+
+Tests: `apps/work/e2e/maintenance-a11y.spec.ts` (Playwright, the example company) and
+`apps/work/test-node/avatar-contrast.test.ts`.
 
 ### Example company
 
@@ -367,12 +449,10 @@ Stages M2 and M3:
 The field release:
 - it ships on for everyone inside the Maintenance module switch (the owner's "straight on for everyone"); only email copies
   of alerts sit behind a flag, off;
-- an inspection round's review: the one supervisor or administrator in a company may decide their own asset, recorded,
-  while the ERP's rule allows that only to the only person in the company; say which rule should hold;
-- M3's issue and return routes do not check the Warehouse: stock switch (reserving and stocktakes do);
-- Settings does not refuse to unmark a maintenance store that holds open work order reservations;
-- Inventory does not refuse to release manufacturing order reservations (as before this release);
-- counts and duplicate warnings cover only what each person may see (managers see all).
+- counts and duplicate warnings cover only what each person may see (managers see all);
+- stock reserved for a manufacturing order in progress can no longer be released by hand in Inventory: it is issued to
+  the order, or released when the order is completed or cancelled. Say whether Manufacturing should let someone release
+  part of an order's reserved stock while the order is in progress (for example a material no longer needed).
 
 ## Upgrade rehearsal (14 Nov 2026)
 

@@ -33,6 +33,10 @@ html[data-ui="new"] body { font-size: var(--bz-text-sm); line-height: var(--bz-l
 /* Focus from the keyboard: a solid 2px teal outline (at least 3:1, as WCAG 2.1 asks of a focus indicator); buttons, links
    and tabs add the brief's 30% ring around it. An outline is not a shadow, so no hover or variant hides it. */
 html[data-ui="new"] :focus-visible { outline: 2px solid var(--focus-color, var(--accent)); outline-offset: 2px; }
+/* Inside a scrolling list (a picker's results, the alerts) the outline is drawn inside the item, where it is not cut off. */
+html[data-ui="new"] .mt-picker-list button:focus-visible, html[data-ui="new"] .crm-notif:focus-visible { outline: 2px solid var(--focus-color, var(--accent)); outline-offset: -2px; }
+/* The page itself, focused by "Skip to content" or a page change, shows no outline: it is not a control. */
+html[data-ui="new"] main.main:focus { outline: none; }
 
 /* ---------------------------------------------------------------- buttons */
 html[data-ui="new"] .btn {
@@ -205,7 +209,7 @@ html[data-ui="new"] .ui-skeleton-line.w-75 { width: 75%; }
 html[data-ui="new"] .ui-skeleton-line.w-60 { width: 60%; }
 html[data-ui="new"] .empty { gap: var(--bz-space-3); padding: var(--bz-space-12) var(--bz-space-4); }
 html[data-ui="new"] .empty svg { color: var(--text-3); }
-html[data-ui="new"] .empty h3 { font-size: var(--bz-text-md); margin: 0; }
+html[data-ui="new"] .empty h2, html[data-ui="new"] .empty h3 { font-size: var(--bz-text-md); margin: 0; }
 /* A company switch (lib/ui.ts useCompanySwitchCover): the old company's content is never shown while the new one
    loads; a skeleton (a title and three lines, as Loading draws) stands in its place. */
 html[data-ui="new"][data-switching="1"] .main > * { opacity: 0; }

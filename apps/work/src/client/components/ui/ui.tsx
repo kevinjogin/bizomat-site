@@ -38,13 +38,15 @@ export function Loading({ label = 'Loading…' }: { label?: string }) {
   );
 }
 
-export function EmptyState({ icon = 'grid', title, children, action }: { icon?: string; title: string; children?: ReactNode; action?: ReactNode }) {
+/** `level`: the heading's level, 3 by default; 2 where the empty state sits directly under the page's own heading. */
+export function EmptyState({ icon = 'grid', title, children, action, level = 3 }: { icon?: string; title: string; children?: ReactNode; action?: ReactNode; level?: 2 | 3 }) {
+  const Heading = level === 2 ? 'h2' : 'h3';
   return (
     <div className="empty">
       <div className="empty-icon">
         <Icon name={icon} size={24} />
       </div>
-      <h3>{title}</h3>
+      <Heading>{title}</Heading>
       {children ? <div className="muted" style={{ maxWidth: 420 }}>{children}</div> : null}
       {action ? <div style={{ marginTop: 'var(--ui-s8, 8px)' }}>{action}</div> : null}
     </div>

@@ -15,6 +15,7 @@ import {
   JOB_TYPE_LABELS,
   PRIORITY_LABELS,
   REQUEST_STATUS_LABELS,
+  browserZone,
   dateText,
   dateTimeText,
   localToday,
@@ -31,7 +32,7 @@ import {
 } from './api';
 import { Comments, FileList, FilterPanel, History, ListPager, PriorityBadge, Props, RequestBadge, Section, UploadButton, WoBadge, options, uploadMtFile } from './common';
 import { AssetPicker, DepartmentField, PersonSelect, useAssetLabel, type PickedAsset } from './pickers';
-import { AssetPanel, OpenOnAsset, useAssetSummary } from './AssetPanel';
+import { AssetPanel, OpenOnAsset, openWorkSentence, useAssetSummary } from './AssetPanel';
 
 // ------------------------------------------------------------------ the request form (also the rail's "Report a fault")
 
@@ -90,6 +91,8 @@ export function RequestForm({ companyId, me, initialAsset, onDone, onCancel, com
         <span className="hint">This is the only thing you must fill in.</span>
       </div>
       <AssetPicker companyId={companyId} id="mtr-asset" label="Asset (if you know it)" value={asset} onChange={setAsset} />
+      {/* The duplicate warning's short sentence is read out from a region that is always there; the box with its links is not a live region. */}
+      <p id="mtr-dup-status" className="sr-only" role="status">{asset && onAsset.data && onAsset.data.asset.id === asset.id ? openWorkSentence(onAsset.data) : ''}</p>
       {asset && onAsset.data && onAsset.data.asset.id === asset.id ? <OpenOnAsset form companyId={companyId} summary={onAsset.data} linkMode={linkMode} /> : null}
       <div className="field">
         <label htmlFor="mtr-photos">Photos or documents</label>
@@ -143,7 +146,7 @@ export function NewRequestPage({ companyId, me }: { companyId: string; me: MtMe 
   const initial = asset.data ? { id: asset.data.asset.id, number: asset.data.asset.number, name: asset.data.asset.name } : null;
   return (
     <div className="stack">
-      <h2 className="crm-subhead">Report a fault or request work</h2>
+      <h2 data-page-title className="crm-subhead">Report a fault or request work</h2>
       <section className="card card-pad">
         <RequestForm companyId={companyId} me={me} initialAsset={initial} onDone={(r) => navigate(mtPage(companyId, `/requests/${r.id}`))} onCancel={() => navigate(-1)} />
       </section>
@@ -181,6 +184,7 @@ export function RequestsPage({ companyId, me }: { companyId: string; me: MtMe })
   const assetLabel = useAssetLabel(companyId, g('assetId'));
   const sites = useSites(companyId);
   const query = new URLSearchParams({ tzOffset: String(new Date().getTimezoneOffset()) });
+  if (browserZone()) query.set('tz', browserZone());
   if (view === 'approval') query.set('status', 'awaiting_approval');
   else if (view === 'outstanding') query.set('status', g('status') || 'outstanding');
   else if (g('status')) query.set('status', g('status'));
@@ -353,7 +357,7 @@ export function RequestDetail({ companyId, me }: { companyId: string; me: MtMe }
     <div className="stack">
       <div className="mt-head">
         <div>
-          <h2 className="mt-title">{r.number}</h2>
+          <h2 className="mt-title" tabIndex={-1}>{r.number}</h2>
           <div className="mt-badges"><RequestStatusBadge r={r} /><PriorityBadge priority={r.priority} /></div>
         </div>
         <div className="mt-head-actions">

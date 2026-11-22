@@ -333,7 +333,7 @@ export function NewSchedulePage({ companyId, me }: { companyId: string; me: MtMe
   if (!me.can.managePm) return <p className="muted">Only supervisors and administrators set up preventive maintenance.</p>;
   return (
     <div className="stack">
-      <h2 className="crm-subhead">New preventive maintenance schedule</h2>
+      <h2 data-page-title className="crm-subhead">New preventive maintenance schedule</h2>
       <section className="card card-pad stack">
         <AssetPicker companyId={companyId} id="pmf-asset" value={asset ?? preset} onChange={setAsset} allowNone={false} />
         <DefinitionFields companyId={companyId} me={me} f={f} setF={setF} edit={false} meters={assetId ? (meters.data?.meters ?? []) : null} />
@@ -537,7 +537,7 @@ export function NewTemplatePage({ companyId, me }: { companyId: string; me: MtMe
   if (!me.can.managePm) return <p className="muted">Only supervisors and administrators set up preventive maintenance.</p>;
   return (
     <div className="stack">
-      <h2 className="crm-subhead">New template for a class of assets</h2>
+      <h2 data-page-title className="crm-subhead">New template for a class of assets</h2>
       <section className="card card-pad stack">
         <div className="crm-form-grid">
           <div className="field">

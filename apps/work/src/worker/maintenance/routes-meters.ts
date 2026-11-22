@@ -16,7 +16,10 @@ import { SUBTREE_SQL, loadAsset } from './routes-assets';
 import { loadWorkOrder } from './routes-work';
 import { eventStmt, likeOf, zId, zText } from './util';
 import { generateDue } from './pm';
-import { DAY_MS, inSiteSql, isUnique, todayNear } from './m2util';
+import { DAY_MS, doneStmt, inSiteSql, isUnique, todayNear } from './m2util';
+
+/** A once-only key the page sends with a reading (one per value typed), so a reading sent twice is saved once. */
+const zKey = z.string().trim().min(8).max(80).optional();
 
 export const meterRoutes = new Hono<AppEnv>();
 
@@ -278,7 +281,7 @@ meterRoutes.get('/c/:company/meters/:id', async (c) => {
 meterRoutes.post('/c/:company/meters/:id/readings', async (c) => {
   const a = await requireMt(c);
   const db = c.env.DB;
-  const input = await body(c, z.object({ value: z.number().finite().min(-1e12).max(1e12), reset: z.boolean().optional(), readAt: z.number().int().positive().optional(), note: zText(500).optional(), workOrderId: zId.nullable().optional(), today: z.string().optional() }));
+  const input = await body(c, z.object({ value: z.number().finite().min(-1e12).max(1e12), reset: z.boolean().optional(), readAt: z.number().int().positive().optional(), note: zText(500).optional(), workOrderId: zId.nullable().optional(), today: z.string().optional(), requestKey: zKey }));
   const reading = await recordReading(db, a, c.req.param('id'), input);
   return c.json(reading, 201);
 });
@@ -291,7 +294,7 @@ meterRoutes.post('/c/:company/meters/:id/readings', async (c) => {
 meterRoutes.post('/c/:company/readings/batch', async (c) => {
   const a = await requireMt(c);
   const db = c.env.DB;
-  const entry = z.object({ meterId: zId, value: z.number().finite().min(-1e12).max(1e12), reset: z.boolean().optional(), readAt: z.number().int().positive().optional(), note: zText(500).optional() });
+  const entry = z.object({ meterId: zId, value: z.number().finite().min(-1e12).max(1e12), reset: z.boolean().optional(), readAt: z.number().int().positive().optional(), note: zText(500).optional(), requestKey: zKey });
   const input = await body(c, z.object({ entries: z.array(entry).min(1).max(50), today: z.string().optional() }));
   const seen = new Set<string>();
   for (const e of input.entries) {
@@ -301,10 +304,13 @@ meterRoutes.post('/c/:company/readings/batch', async (c) => {
   const results: Record<string, unknown>[] = [];
   for (const e of input.entries) {
     try {
-      const r = await recordReading(db, a, e.meterId, { value: e.value, reset: e.reset, readAt: e.readAt, note: e.note, today: input.today });
+      const r = await recordReading(db, a, e.meterId, { value: e.value, reset: e.reset, readAt: e.readAt, note: e.note, today: input.today, requestKey: e.requestKey });
       results.push({ meterId: e.meterId, ok: true, ...r });
     } catch (err) {
-      if (err instanceof HttpError) {
+      if (err instanceof HttpError && (err.details as { code?: string } | undefined)?.code === 'READING_ALREADY_SAVED') {
+        // Sent again (the answer to an earlier send was lost): it is saved, so the page clears the row and never sends it again.
+        results.push({ meterId: e.meterId, ok: true, alreadySaved: true });
+      } else if (err instanceof HttpError) {
         results.push({ meterId: e.meterId, ok: false, status: err.status, error: err.message });
       } else {
         // Never the value or the note: the meter and the kind of error only.
@@ -317,7 +323,16 @@ meterRoutes.post('/c/:company/readings/batch', async (c) => {
   return c.json({ saved, failed: results.length - saved, results });
 });
 
-export async function recordReading(db: D1Database, a: MtAccess, meterId: string, input: { value: number; reset?: boolean; readAt?: number; note?: string; workOrderId?: string | null; today?: string }) {
+/**
+ * Records one reading and makes the preventive work it triggers. With a requestKey (the page's own, for this value), the
+ * same reading sent twice is saved once: the second answers 409 READING_ALREADY_SAVED, checked before anything else
+ * (a reset sent again would otherwise count its usage twice) and in the reading's own transaction.
+ */
+export async function recordReading(db: D1Database, a: MtAccess, meterId: string, input: { value: number; reset?: boolean; readAt?: number; note?: string; workOrderId?: string | null; today?: string; requestKey?: string }) {
+  const key = input.requestKey ? `reading:${meterId}:${input.requestKey}` : null;
+  const alreadySaved = () => new HttpError(409, 'This reading was already saved: refresh to see it', { code: 'READING_ALREADY_SAVED' });
+  const keyUsed = async () => !!key && !!(await db.prepare('SELECT 1 AS x FROM mt_done WHERE company_id = ? AND key = ?').bind(a.companyId, key.slice(0, 200)).first());
+  if (await keyUsed()) throw alreadySaved();
   const m = await loadMeter(db, a.companyId, meterId);
   let source: ReadingInput['source'] = 'manual';
   if (input.workOrderId) {
@@ -327,8 +342,11 @@ export async function recordReading(db: D1Database, a: MtAccess, meterId: string
   }
   const r = readingStatements(db, a.companyId, a.userId, m, { value: input.value, reset: input.reset, readAt: input.readAt, note: input.note, source, workOrderId: input.workOrderId ?? null });
   try {
-    await db.batch(r.stmts);
+    await db.batch([...(key ? [doneStmt(db, a.companyId, key)] : []), ...r.stmts]);
   } catch (e) {
+    // Two refusals look alike: this reading's key already used (the same reading sent twice at once), or another
+    // reading of the meter taking the next number.
+    if (isUnique(e) && (await keyUsed())) throw alreadySaved();
     if (isUnique(e)) throw new HttpError(409, 'Someone entered a reading of this meter at the same moment. Refresh and try again.');
     throw e;
   }

@@ -677,11 +677,17 @@ const reservationDTO = (r: any) => ({
   open: q6(r.quantity - r.issued_qty - r.released_qty),
   status: r.status,
   reference: r.reference,
+  // The order that holds it (a sales order, a maintenance work order or a manufacturing order): such stock is issued or
+  // released there, never here.
+  heldBy: r.held_so ? { kind: 'sales_order', number: r.held_so } : r.held_wo ? { kind: 'work_order', number: r.held_wo } : r.held_mo ? { kind: 'manufacturing_order', number: r.held_mo } : null,
   byName: r.by_name ?? null,
   createdAt: r.created_at,
 });
 
-const RES_SELECT = `SELECT r.*, s.lot, s.serial, s.location_id, p.number AS product_number, p.name AS product_name, l.code AS location_code, w.code AS warehouse_code, u.name AS by_name
+const RES_SELECT = `SELECT r.*, s.lot, s.serial, s.location_id, p.number AS product_number, p.name AS product_name, l.code AS location_code, w.code AS warehouse_code, u.name AS by_name,
+    (SELECT so.number FROM erp_so_allocations xa JOIN erp_so_lines sl ON sl.company_id = xa.company_id AND sl.id = xa.so_line_id JOIN erp_sales_orders so ON so.company_id = sl.company_id AND so.id = sl.so_id WHERE xa.company_id = r.company_id AND xa.reservation_id = r.id) AS held_so,
+    (SELECT mw.number FROM mt_wo_reservations xw JOIN mt_work_orders mw ON mw.company_id = xw.company_id AND mw.id = xw.work_order_id WHERE xw.company_id = r.company_id AND xw.reservation_id = r.id) AS held_wo,
+    (SELECT mo.number FROM erp_mo_reservations xo JOIN erp_mfg_orders mo ON mo.company_id = xo.company_id AND mo.id = xo.mo_id WHERE xo.company_id = r.company_id AND xo.reservation_id = r.id) AS held_mo
   FROM erp_reservations r JOIN erp_stock s ON s.company_id = r.company_id AND s.id = r.stock_id JOIN erp_products p ON p.company_id = r.company_id AND p.id = r.product_id
   JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id JOIN erp_warehouses w ON w.company_id = l.company_id AND w.id = l.warehouse_id LEFT JOIN users u ON u.id = r.created_by`;
 
@@ -742,6 +748,13 @@ inventoryRoutes.post('/c/:company/reservations/:id/:action{release|issue}', asyn
   // work order, which keeps its required parts in step.
   const wo = await maintenanceReservationOf(db, a.companyId, r.id);
   if (wo) badState(`This stock is reserved for maintenance work order ${wo.number}: issue it or release it on the work order in Maintenance`);
+  // Release 3: materials reserved for a manufacturing order are issued to the order, or released when it is completed or
+  // cancelled. Released here as well, the order would lower the stock's reserved quantity a second time.
+  const mo = await db
+    .prepare('SELECT o.number FROM erp_mo_reservations mr JOIN erp_mfg_orders o ON o.company_id = mr.company_id AND o.id = mr.mo_id WHERE mr.company_id = ? AND mr.reservation_id = ?')
+    .bind(a.companyId, r.id)
+    .first<{ number: string }>();
+  if (mo) badState(`This stock is reserved for manufacturing order ${mo.number}: issue it to the order, or complete or cancel the order, in Manufacturing`);
   const open = q6(r.quantity - r.issued_qty - r.released_qty);
   const input = await body(c, z.object({ quantity: zQ.optional(), reason: zText(500).optional() }));
   const qn = input.quantity ?? open;

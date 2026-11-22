@@ -11,6 +11,7 @@
 //            movements; its posting to Finance is recorded as planned, as in Releases 2 and 3 (nothing is posted). The
 //            assigned technician issues to their own work orders, supervisors and administrators to any. StockOps needs
 //            an ERP access: it is resolved for the same person and company (loadErpAccess); no ERP role is given or needed.
+//            Issuing and returning need ERP Inventory (the Warehouse: stock module) switched on for the company.
 //   Labour   Stage 1's timer, plus time entered by hand; each line is priced when recorded (routes-setup.ts).
 //   Downtime when the asset was down, for the reliability reports.
 
@@ -29,7 +30,7 @@ import { assertPerson, deny, isManager, requireMt, type MtAccess } from './acces
 import { assertUnlocked, canWork, loadWorkOrder } from './routes-work';
 import { LOCKED, eventStmt, likeOf, validDate, zId, zText } from './util';
 import { STORE_FREE, STORE_STOCK_FROM, priceLabourStmt } from './routes-setup';
-import { doneStmt, guardFailed, isUnique, utcDate, woOutstandingGuard } from './m2util';
+import { assertModule, doneStmt, failIfStmt, guardFailed, isUnique, utcDate, woOutstandingGuard } from './m2util';
 import { inspectionsOf } from './routes-inspections';
 
 export const partsRoutes = new Hono<AppEnv>();
@@ -102,6 +103,7 @@ export function reservationTakenStmt(db: D1Database, companyId: string, reservat
 
 partsRoutes.post('/c/:company/work-orders/:id/stock/issue', async (c) => {
   const { a, w, db } = await workable(c);
+  await assertModule(db, a.companyId, 'inventory');
   const input = await body(c, z.object({ lines: z.array(line).min(1).max(50), requestKey: zKey }));
   const erp = await loadErpAccess(db, a.companyId, c.get('user'));
   const ops = new StockOps(db, erp, await loadSettings(db, a.companyId));
@@ -149,6 +151,7 @@ async function issuedUnitCost(db: D1Database, companyId: string, woId: string, p
 
 partsRoutes.post('/c/:company/work-orders/:id/stock/return', async (c) => {
   const { a, w, db } = await workable(c);
+  await assertModule(db, a.companyId, 'inventory');
   const input = await body(c, z.object({ lines: z.array(line.extend({ expiry: z.string().optional() })).min(1).max(50), reason: zText(500).optional(), requestKey: zKey }));
   const issued = new Map(((await db.prepare('SELECT product_id, issued_qty FROM mt_wo_stock WHERE company_id = ? AND work_order_id = ?').bind(a.companyId, w.id).all<{ product_id: string; issued_qty: number }>()).results).map((r) => [r.product_id, r.issued_qty]));
   const erp = await loadErpAccess(db, a.companyId, c.get('user'));
@@ -171,7 +174,10 @@ partsRoutes.post('/c/:company/work-orders/:id/stock/return', async (c) => {
     summary.push(`${x.quantity} ${p.uom} of ${p.number} ${p.name} to ${l.warehouse_code}/${l.code}`);
   }
   after.push(eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'parts.returned', assetId: w.asset_id, workOrderId: w.id, summary: `Parts returned: ${summary.join('; ')}`.slice(0, 500), after: { groupId: ops.groupId, lines: input.lines }, at: ops.t }));
-  await runParts(db, ops.all(before, after, { type: 'work_order', id: w.id, kind: 'finance.maintenance_posting' }));
+  // Nothing is returned to a work order completed or cancelled since it was read: a supervisor reopens it first, or the
+  // part goes back through Inventory.
+  after.push(woOutstandingGuard(db, a.companyId, w.id));
+  await runParts(db, ops.all(before, after, { type: 'work_order', id: w.id, kind: 'finance.maintenance_posting' }), `${w.number} was completed or cancelled at the same moment: nothing was returned. Refresh to see it.`);
   return c.json({ ok: true, groupId: ops.groupId }, 201);
 });
 
@@ -246,14 +252,21 @@ export function pmPartStmts(db: D1Database, companyId: string, woId: string, par
 
 const partLabel = (p: { quantity: number; part: string; productNumber?: string | null }) => `${p.quantity} × ${p.productNumber ? `${p.productNumber} ` : ''}${p.part}`;
 
-/** Whether stock is still reserved for this part line (then its product cannot change and the line cannot go). */
+// Whether stock is still reserved for a part line (bind: company, line): then its product cannot change and the line
+// cannot go.
+const LINE_RESERVED_SQL = "EXISTS (SELECT 1 FROM mt_wo_reservations x JOIN erp_reservations r ON r.company_id = x.company_id AND r.id = x.reservation_id AND r.status = 'open' WHERE x.company_id = ? AND x.part_id = ?)";
+
 async function lineReserved(db: D1Database, companyId: string, partId: string) {
-  const r = await db
-    .prepare("SELECT 1 AS x FROM mt_wo_reservations x JOIN erp_reservations r ON r.company_id = x.company_id AND r.id = x.reservation_id WHERE x.company_id = ? AND x.part_id = ? AND r.status = 'open' LIMIT 1")
-    .bind(companyId, partId)
-    .first();
-  return !!r;
+  const r = await db.prepare(`SELECT ${LINE_RESERVED_SQL} AS x`).bind(companyId, partId).first<{ x: number }>();
+  return !!r?.x;
 }
+
+/**
+ * Fails the transaction when stock is reserved for the line: checked again inside the change's own transaction, so a
+ * reservation made after the first check (at the same moment) is never left linked to a line that needs another
+ * product, or unlinked from a line that is removed.
+ */
+const lineReservedGuard = (db: D1Database, companyId: string, partId: string) => failIfStmt(db, companyId, LINE_RESERVED_SQL, [companyId, partId]);
 
 async function assertProductOnce(db: D1Database, companyId: string, w: { id: string; number: string }, line: PartLine, exceptId?: string) {
   if (!line.productId) return;
@@ -261,15 +274,26 @@ async function assertProductOnce(db: D1Database, companyId: string, w: { id: str
   if (other) throw new HttpError(409, `${line.productNumber} is already a required part of ${w.number}: change its quantity`);
 }
 
-/** Runs a part-line change; the one-line-per-product index refusing it (two people at once) answers 409. */
+/**
+ * Runs a part-line change; the one-line-per-product index refusing it (two people at once) answers 409, and so do the
+ * guards on a lowered quantity, a new product and a removal (stock reserved for the line at the same moment).
+ */
 async function runPartLine(db: D1Database, stmts: D1PreparedStatement[], line: PartLine, woNumber: string) {
   try {
     await db.batch(stmts);
   } catch (e) {
+    if (guardFailed(e)) throw new HttpError(409, 'Stock was reserved for this part at the same moment: refresh and try again.');
     if (isUnique(e) && line.productId) throw new HttpError(409, `${line.productNumber} is already a required part of ${woNumber}: change its quantity`);
     throw e;
   }
 }
+
+// What is still reserved for a part line (bind: company, line) and what the work order has been issued of its product
+// (bind: company, work order, product), for a lowered quantity and for reserving (routes-stock.ts).
+export const LINE_HELD_SQL = `(SELECT COALESCE(SUM(r.quantity - r.issued_qty - r.released_qty), 0) AS n FROM mt_wo_reservations x
+    JOIN erp_reservations r ON r.company_id = x.company_id AND r.id = x.reservation_id AND r.status = 'open'
+   WHERE x.company_id = ? AND x.part_id = ?)`;
+export const WO_ISSUED_SQL = '(SELECT COALESCE(SUM(issued_qty), 0) AS n FROM mt_wo_stock WHERE company_id = ? AND work_order_id = ? AND product_id = ?)';
 
 partsRoutes.post('/c/:company/work-orders/:id/parts', async (c) => {
   const { a, w, db } = await workable(c);
@@ -309,10 +333,22 @@ partsRoutes.patch('/c/:company/work-orders/:id/parts/:partId', async (c) => {
     next = { part: text || part.part, quantity: input.quantity ?? part.quantity, productId: part.product_id ?? null, productNumber: part.product_number ?? null };
   }
   const before = { part: part.part, quantity: part.quantity, productId: part.product_id ?? null, productNumber: part.product_number ?? null };
+  // A lower quantity never leaves stock reserved beyond what the line needs: what is issued plus what is still reserved
+  // is the least it can be while anything is reserved (release first). With nothing reserved it may go below what is
+  // issued: the parts already issued come back as returns.
+  const guard: D1PreparedStatement[] = productChanges ? [lineReservedGuard(db, a.companyId, part.id)] : [];
+  if (!productChanges && part.product_id && next.quantity < part.quantity - 1e-9) {
+    const [held, issued] = await db.batch<{ n: number }>([db.prepare(`SELECT ${LINE_HELD_SQL} AS n`).bind(a.companyId, part.id), db.prepare(`SELECT ${WO_ISSUED_SQL} AS n`).bind(a.companyId, w.id, part.product_id)]);
+    const h = q6(Number(held.results[0]?.n ?? 0));
+    const least = q6(h + Number(issued.results[0]?.n ?? 0));
+    if (h > 1e-9 && next.quantity < least - 1e-9) throw new HttpError(409, `${q6(Math.min(h, least - next.quantity))} are still reserved beyond the new quantity: release them first, or keep the quantity at ${least} or more.`);
+    guard.push(failIfStmt(db, a.companyId, `${LINE_HELD_SQL} > 1e-9 AND ? < ${LINE_HELD_SQL} + ${WO_ISSUED_SQL} - 1e-9`, [a.companyId, part.id, next.quantity, a.companyId, part.id, a.companyId, w.id, part.product_id]));
+  }
   await runPartLine(
     db,
     [
       db.prepare('UPDATE mt_wo_parts SET part = ?, quantity = ?, product_id = ? WHERE company_id = ? AND id = ?').bind(next.part, next.quantity, next.productId, a.companyId, part.id),
+      ...guard,
       eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'part.updated', assetId: w.asset_id, workOrderId: w.id, summary: `Part changed: ${partLabel(next)}`, before, after: next }),
     ],
     next,
@@ -326,12 +362,20 @@ partsRoutes.delete('/c/:company/work-orders/:id/parts/:partId', async (c) => {
   const part = await db.prepare('SELECT x.*, p.number AS product_number FROM mt_wo_parts x LEFT JOIN erp_products p ON p.company_id = x.company_id AND p.id = x.product_id WHERE x.company_id = ? AND x.work_order_id = ? AND x.id = ?').bind(a.companyId, w.id, c.req.param('partId')).first<any>();
   if (!part) throw notFound('Part line');
   if (await lineReserved(db, a.companyId, part.id)) throw new HttpError(409, 'Release the stock reserved for this part first');
-  await db.batch([
-    // The reservations' history stays; they no longer name the line (a composite key cannot set itself to NULL).
-    db.prepare('UPDATE mt_wo_reservations SET part_id = NULL WHERE company_id = ? AND part_id = ?').bind(a.companyId, part.id),
-    db.prepare('DELETE FROM mt_wo_parts WHERE company_id = ? AND id = ?').bind(a.companyId, part.id),
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'part.removed', assetId: w.asset_id, workOrderId: w.id, summary: `Part removed: ${partLabel({ quantity: part.quantity, part: part.part, productNumber: part.product_number })}`, before: { part: part.part, quantity: part.quantity, productId: part.product_id ?? null } }),
-  ]);
+  const line: PartLine = { part: part.part, quantity: part.quantity, productId: part.product_id ?? null, productNumber: part.product_number ?? null };
+  await runPartLine(
+    db,
+    [
+      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'part.removed', assetId: w.asset_id, workOrderId: w.id, summary: `Part removed: ${partLabel(line)}`, before: { part: part.part, quantity: part.quantity, productId: part.product_id ?? null } }),
+      // Before the line's reservations are unlinked below, or it would find none.
+      lineReservedGuard(db, a.companyId, part.id),
+      // The reservations' history stays; they no longer name the line (a composite key cannot set itself to NULL).
+      db.prepare('UPDATE mt_wo_reservations SET part_id = NULL WHERE company_id = ? AND part_id = ?').bind(a.companyId, part.id),
+      db.prepare('DELETE FROM mt_wo_parts WHERE company_id = ? AND id = ?').bind(a.companyId, part.id),
+    ],
+    line,
+    w.number,
+  );
   return c.json({ ok: true });
 });
 
@@ -666,6 +710,10 @@ export async function requiredPartsOf(db: D1Database, a: MtAccess, w: any) {
     })),
     can: {
       reserve: work && inventoryOn,
+      // Issuing and returning go through ERP Inventory too; what is already reserved is still released (unreserve, and
+      // on completion or cancel) with the module off, so stock held for a work order can always be freed.
+      issue: work && inventoryOn,
+      stockNote: work && !inventoryOn ? 'Warehouse: stock is switched off for this company, so parts cannot be issued or returned here.' : null,
       raiseRequisition: raise,
       requisitionNote: work && !raise ? (procurementOn ? REQUISITION_RIGHT_NOTE : 'Procurement is switched off for this company, so requisitions cannot be raised here.') : null,
     },

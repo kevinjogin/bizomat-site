@@ -473,7 +473,7 @@ function AssetFormDialog({ companyId, me, asset, parent, onClose }: { companyId:
               <textarea id="mtf-description" className="textarea" rows={2} maxLength={5000} value={f.description} onChange={field('description')} />
             </div>
           </div>
-          <AssetPicker companyId={companyId} id="mtf-parent" label="Sits under (parent asset)" value={parentAsset} onChange={setParentAsset} exclude={asset?.id} />
+          <AssetPicker companyId={companyId} id="mtf-parent" label="Sits under (parent asset)" what="parent asset" value={parentAsset} onChange={setParentAsset} exclude={asset?.id} />
         </fieldset>
         <fieldset className="mt-form-section">
           <legend>Make and identity</legend>

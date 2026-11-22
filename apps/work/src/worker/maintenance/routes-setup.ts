@@ -12,7 +12,7 @@ import { AppUrlError, appBase } from '../services/app-url';
 import { companyPeople, isManager, requireMt, workOrderScope } from './access';
 import { SUBTREE_SQL, loadAsset } from './routes-assets';
 import { OUTSTANDING, eventStmt, likeOf, sqlList, zId, zText } from './util';
-import { assertSite } from './m2util';
+import { assertSite, failIfStmt, guardFailed } from './m2util';
 
 export const setupRoutes = new Hono<AppEnv>();
 
@@ -224,19 +224,58 @@ setupRoutes.get('/c/:company/stores', async (c) => {
   });
 });
 
+// What a maintenance store still holds for Maintenance (bind: company, warehouse): stock reserved for work orders that is
+// not issued or released yet, and stocktakes of it in progress. While either is there it stays a maintenance store, so
+// a reservation can always be issued or released and a stocktake finished from Maintenance.
+const STORE_RESERVATIONS_SQL = `SELECT COUNT(*) AS n FROM mt_wo_reservations x
+    JOIN erp_reservations r ON r.company_id = x.company_id AND r.id = x.reservation_id AND r.status = 'open'
+    JOIN erp_stock s ON s.company_id = r.company_id AND s.id = r.stock_id
+    JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id
+   WHERE x.company_id = ? AND l.warehouse_id = ?`;
+const STORE_COUNTS_SQL = "SELECT COUNT(*) AS n FROM erp_counts WHERE company_id = ? AND warehouse_id = ? AND status IN ('open','submitted')";
+
+/** 409 STORE_IN_USE naming what the store still holds. */
+function storeInUse(code: string, reservations: number, stocktakes: number) {
+  const s = (n: number) => (n === 1 ? '' : 's');
+  const held = [reservations ? `${reservations} reservation${s(reservations)} for open work orders` : '', stocktakes ? `${stocktakes} stocktake${s(stocktakes)} in progress` : ''].filter(Boolean).join(' and ');
+  const todo = [reservations ? `Release or issue the reservation${s(reservations)}` : '', stocktakes ? `${reservations ? 'finish' : 'Finish'} or cancel the stocktake${s(stocktakes)}` : ''].filter(Boolean).join(', and ');
+  const message = held ? `${code} still holds ${held}. ${todo}${reservations && stocktakes ? ',' : ''} before it stops being a maintenance store.` : `Stock in ${code} was reserved, or a stocktake of it started, at the same moment: refresh and try again.`;
+  return new HttpError(409, message, { code: 'STORE_IN_USE', reservations, stocktakes });
+}
+
+async function storeHolds(db: D1Database, companyId: string, warehouseId: string) {
+  const [r, n] = await db.batch<{ n: number }>([db.prepare(STORE_RESERVATIONS_SQL).bind(companyId, warehouseId), db.prepare(STORE_COUNTS_SQL).bind(companyId, warehouseId)]);
+  return { reservations: Number(r.results[0]?.n ?? 0), stocktakes: Number(n.results[0]?.n ?? 0) };
+}
+
 setupRoutes.put('/c/:company/stores/:warehouseId', async (c) => {
   const a = await requireMt(c, 'admin');
   const db = c.env.DB;
   const wh = await db.prepare('SELECT id, code, name FROM erp_warehouses WHERE company_id = ? AND id = ?').bind(a.companyId, c.req.param('warehouseId')).first<{ id: string; code: string; name: string }>();
   if (!wh) throw notFound('Warehouse');
   const input = await body(c, z.object({ store: z.boolean() }));
+  if (!input.store) {
+    const held = await storeHolds(db, a.companyId, wh.id);
+    if (held.reservations || held.stocktakes) throw storeInUse(wh.code, held.reservations, held.stocktakes);
+  }
   const t = now();
-  await db.batch([
-    input.store
-      ? db.prepare('INSERT INTO mt_stores (company_id, warehouse_id, set_by, set_at) VALUES (?, ?, ?, ?) ON CONFLICT(company_id, warehouse_id) DO NOTHING').bind(a.companyId, wh.id, a.userId, t)
-      : db.prepare('DELETE FROM mt_stores WHERE company_id = ? AND warehouse_id = ?').bind(a.companyId, wh.id),
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'store.changed', summary: input.store ? `Warehouse ${wh.code} is a maintenance store` : `Warehouse ${wh.code} is no longer a maintenance store`, after: { warehouseId: wh.id, store: input.store }, at: t }),
-  ]);
+  try {
+    await db.batch([
+      ...(input.store
+        ? [db.prepare('INSERT INTO mt_stores (company_id, warehouse_id, set_by, set_at) VALUES (?, ?, ?, ?) ON CONFLICT(company_id, warehouse_id) DO NOTHING').bind(a.companyId, wh.id, a.userId, t)]
+        : [
+            db.prepare('DELETE FROM mt_stores WHERE company_id = ? AND warehouse_id = ?').bind(a.companyId, wh.id),
+            // A reservation or a stocktake made at the same moment keeps it a store: the whole change is refused (the
+            // batch is one transaction, so the check holds for the DELETE before it).
+            failIfStmt(db, a.companyId, `(${STORE_RESERVATIONS_SQL}) > 0 OR (${STORE_COUNTS_SQL}) > 0`, [a.companyId, wh.id, a.companyId, wh.id]),
+          ]),
+      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'store.changed', summary: input.store ? `Warehouse ${wh.code} is a maintenance store` : `Warehouse ${wh.code} is no longer a maintenance store`, after: { warehouseId: wh.id, store: input.store }, at: t }),
+    ]);
+  } catch (e) {
+    if (!guardFailed(e)) throw e;
+    const held = await storeHolds(db, a.companyId, wh.id);
+    throw storeInUse(wh.code, held.reservations, held.stocktakes);
+  }
   return c.json({ warehouseId: wh.id, store: input.store });
 });
 

@@ -24,15 +24,14 @@ import type { AppEnv } from '../env';
 import { HttpError, body, newId, notFound, now } from '../lib/util';
 import { can, type Capability, type ErpAccess } from '../erp/access';
 import { loadSettings } from '../erp/settings';
-import { StockOps, q6, unitCostOrNull, type StockKey } from '../erp/stock';
+import { StockOps, q6, runStock, unitCostOrNull, type StockKey } from '../erp/stock';
 import { COUNT_SELECT, closeCount, countDTO, countLinesOf, loadCount, loadStockProduct, openCount, recordCounted, stockKey } from '../erp/inventory';
 import { createRequisition } from '../erp/procurement';
-import { MODULES, moduleEnabled } from '../platform/flags';
 import { requireMt, type MtAccess } from './access';
 import { eventStmt, validDate, zDate, zId, zText } from './util';
-import { doneStmt, eventIfStmt, failIfStmt, guardFailed, todayNear, woOutstandingGuard } from './m2util';
+import { assertModule, doneStmt, eventIfStmt, failIfStmt, guardFailed, secondGuardFailed, todayNear, woOutstandingGuard } from './m2util';
 import { STORE_FREE, STORE_STOCK_FROM } from './routes-setup';
-import { REQUISITION_RIGHT_NOTE, erpAccessOrNone, openWoReservations, reservationTakenStmt, runParts, storeLocation, workable } from './routes-parts';
+import { LINE_HELD_SQL, REQUISITION_RIGHT_NOTE, WO_ISSUED_SQL, erpAccessOrNone, openWoReservations, reservationTakenStmt, runParts, storeLocation, workable } from './routes-parts';
 
 export const stockRoutes = new Hono<AppEnv>();
 
@@ -40,11 +39,6 @@ const zQ = z.number().positive().max(1e9);
 const zKey = z.string().trim().min(8).max(80).optional();
 
 // ------------------------------------------------------------------ shared
-
-/** 403 when a module this needs is switched off for the company (moduleSwitchGate does not cover /maintenance). */
-async function assertModule(db: D1Database, companyId: string, m: 'inventory' | 'procurement') {
-  if (!(await moduleEnabled(db, m, companyId))) throw new HttpError(403, `${MODULES[m].label} is switched off for this company. Ask BIZOMAT support if you need it.`, { code: 'MODULE_DISABLED', module: m });
-}
 
 const RIGHT_NEEDED: Partial<Record<Capability, string>> = {
   'inventory.operate': 'Starting, submitting or cancelling a stocktake needs an ERP role that may move stock (a warehouse manager or operator, or an ERP administrator). An ERP administrator gives ERP roles in Administration.',
@@ -193,12 +187,48 @@ stockRoutes.post('/c/:company/work-orders/:id/parts/:partId/reserve', async (c) 
     }),
   );
   // Nothing is reserved for a work order completed or cancelled since it was read: its completion would not release it.
-  after.push(woOutstandingGuard(db, a.companyId, w.id));
-  const before = input.requestKey ? [doneStmt(db, a.companyId, `wo-reserve:${input.requestKey}`, ops.t)] : [];
+  after.push(woOutstandingGuard(db, a.companyId, w.id, true));
+  const stockIds = [...new Set(picks.map((k) => k.stockId))];
+  const before = [
+    ...(input.requestKey ? [doneStmt(db, a.companyId, `wo-reserve:${input.requestKey}`, ops.t)] : []),
+    // Checked in the transaction, before anything is reserved, as the line's own changes check it the other way round
+    // (routes-parts.ts, the store's unmarking in routes-setup.ts): the line is still there with the same product and
+    // needs what is reserved now on top of what it holds and was issued, and every place taken from is still in a
+    // maintenance store. A change made at the same moment refuses the whole reservation.
+    failIfStmt(
+      db,
+      a.companyId,
+      `NOT EXISTS (SELECT 1 FROM mt_wo_parts pl WHERE pl.company_id = ? AND pl.id = ? AND pl.product_id = ? AND pl.quantity + 1e-9 >= ${LINE_HELD_SQL} + ${WO_ISSUED_SQL} + ?)
+       OR EXISTS (SELECT 1 FROM erp_stock s JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id
+                   WHERE s.company_id = ? AND s.id IN (${stockIds.map(() => '?').join(',')})
+                     AND NOT EXISTS (SELECT 1 FROM mt_stores ms WHERE ms.company_id = l.company_id AND ms.warehouse_id = l.warehouse_id))`,
+      [a.companyId, line.id, p.id, a.companyId, line.id, a.companyId, w.id, p.id, total, a.companyId, ...stockIds],
+    ),
+  ];
   // No posting kind: reserving moves no value, so no Finance posting is recorded.
-  await runParts(db, ops.all(before, after, { type: 'work_order', id: w.id }), `${w.number} was completed or cancelled at the same moment: nothing was reserved. Refresh to see it.`);
+  try {
+    await runStock(db, ops.all(before, after, { type: 'work_order', id: w.id }));
+  } catch (e) {
+    if (secondGuardFailed(e)) throw new HttpError(409, `${w.number} was completed or cancelled at the same moment: nothing was reserved. Refresh to see it.`);
+    if (guardFailed(e)) throw await reserveRefused(db, a.companyId, stockIds);
+    if (/mt_done/.test(String((e as Error)?.message ?? e))) throw new HttpError(409, 'This was already done: refresh to see it');
+    throw e;
+  }
   return c.json({ reserved, short: Math.max(0, q6(want - total)) }, 201);
 });
+
+/** 409 for a reservation refused in its own transaction: a store no longer marked, else the line changed. */
+async function reserveRefused(db: D1Database, companyId: string, stockIds: string[]) {
+  const gone = await db
+    .prepare(
+      `SELECT w.code AS wh FROM erp_stock s JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id JOIN erp_warehouses w ON w.company_id = l.company_id AND w.id = l.warehouse_id
+        WHERE s.company_id = ? AND s.id IN (${stockIds.map(() => '?').join(',')}) AND NOT EXISTS (SELECT 1 FROM mt_stores ms WHERE ms.company_id = w.company_id AND ms.warehouse_id = w.id) LIMIT 1`,
+    )
+    .bind(companyId, ...stockIds)
+    .first<{ wh: string }>();
+  if (gone) return new HttpError(409, `${gone.wh} stopped being a maintenance store at the same moment: nothing was reserved. Refresh to see it.`, { code: 'NOT_A_STORE' });
+  return new HttpError(409, 'This part line was changed, or stock reserved for it, at the same moment: nothing was reserved. Refresh and try again.', { code: 'LINE_CHANGED' });
+}
 
 stockRoutes.post('/c/:company/work-orders/:id/reservations/:reservationId/unreserve', async (c) => {
   const { a, w, db } = await workable(c);
@@ -274,9 +304,13 @@ stockRoutes.post('/c/:company/work-orders/:id/requisition', async (c) => {
       ...(input.requestKey ? [doneStmt(db, a.companyId, `wo-req:${input.requestKey}`, made.t)] : []),
       db.prepare('INSERT INTO mt_wo_requisitions (id, company_id, requisition_id, work_order_id, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(newId(), a.companyId, made.id, w.id, a.userId, made.t),
       eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'requisition.raised', assetId: w.asset_id, workOrderId: w.id, summary: `Requisition ${made.number} raised for ${lines.length} part line${lines.length === 1 ? '' : 's'}`, after: { requisitionId: made.id, lines: input.lines }, at: made.t }),
+      // Nothing is raised for a work order completed or cancelled since it was read: the requisition is in this batch.
+      woOutstandingGuard(db, a.companyId, w.id),
     ]);
     return c.json(r, 201);
   } catch (e) {
+    // guardFailed's refusal also names mt_done, so it is told apart first; the other is a repeated requestKey.
+    if (guardFailed(e)) throw new HttpError(409, `${w.number} was completed or cancelled at the same moment: no requisition was raised. Refresh to see it.`);
     if (/mt_done/.test(String((e as Error)?.message ?? e))) throw new HttpError(409, 'This was already done: refresh to see it');
     throw e;
   }
@@ -350,10 +384,20 @@ stockRoutes.post('/c/:company/stocktakes', async (c) => {
   if (!wh) throw notFound('Warehouse');
   if (!wh.store) throw new HttpError(400, `${wh.code} is not a maintenance store. An administrator marks maintenance stores in Maintenance settings.`);
   const t = now();
-  const r = await openCount(db, a, input, {
-    requireLines: true,
-    extra: [eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'stocktake.started', summary: `Stocktake of the maintenance store ${wh.code} started${input.dueDate ? `, due ${input.dueDate}` : ''}`, after: { warehouseId: input.warehouseId, locationId: input.locationId ?? null, kind: input.kind, dueDate: input.dueDate ?? null }, at: t })],
-  });
+  let r: Awaited<ReturnType<typeof openCount>>;
+  try {
+    r = await openCount(db, a, input, {
+      requireLines: true,
+      extra: [
+        // Started only while it is still a maintenance store: an unmarking at the same moment refuses the stocktake.
+        failIfStmt(db, a.companyId, 'NOT EXISTS (SELECT 1 FROM mt_stores WHERE company_id = ? AND warehouse_id = ?)', [a.companyId, input.warehouseId]),
+        eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'stocktake.started', summary: `Stocktake of the maintenance store ${wh.code} started${input.dueDate ? `, due ${input.dueDate}` : ''}`, after: { warehouseId: input.warehouseId, locationId: input.locationId ?? null, kind: input.kind, dueDate: input.dueDate ?? null }, at: t }),
+      ],
+    });
+  } catch (e) {
+    if (guardFailed(e)) throw new HttpError(409, `${wh.code} stopped being a maintenance store at the same moment: no stocktake was started. Refresh to see it.`, { code: 'NOT_A_STORE' });
+    throw e;
+  }
   return c.json({ id: r.id, number: r.number, lines: r.lines }, 201);
 });
 

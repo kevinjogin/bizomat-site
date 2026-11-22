@@ -14,13 +14,13 @@ import { requestDTO, workOrderDTO } from './dto';
 import { WO_SELECT, fromRequestSchema, loadWorkOrder, workOrderStatements } from './routes-work';
 // The field release (migration 0042): alerts to the people concerned, after each change is saved.
 import { alertInfoGiven, alertRequestDecided, alertRequestOnWorkOrder, alertRequestRaised, alertRequestWithdrawn, alertWorkOrderAssigned } from './alerts';
-import { OPEN_REQUESTS, OUTSTANDING, PRIORITY, PRIORITY_RANK, commentStmt, commentsOf, departmentName, eventDTO, eventStmt, filesOf, likeOf, nextNumber, searchText, sqlList, todayFrom, validDate, zDate, zId, zText, type RequestStatus } from './util';
+import { OPEN_REQUESTS, OUTSTANDING, PRIORITY, PRIORITY_RANK, commentStmt, commentsOf, departmentName, eventDTO, eventStmt, filesOf, likeOf, nextNumber, searchText, sqlList, todayFrom, zDate, zId, zText, type RequestStatus } from './util';
 // The field release, stream A: the list's extra filters, the other open work on each request's asset, the CSV file and
 // withdrawing a request.
 import { csvResponse } from '../erp/util';
 import { SUBTREE_SQL } from './routes-assets';
-import { doneStmt, eventIfStmt, isUnique } from './m2util';
-import { CSV_MAX, WITHDRAWABLE, dayStartMs, requestCsvRows, requestListColumns, requestListFilters } from './lists';
+import { doneStmt, eventIfStmt, failIfStmt, guardFailed, isUnique, secondGuardFailed, woOutstandingGuard } from './m2util';
+import { CSV_MAX, WITHDRAWABLE, dayRange, requestCsvRows, requestListColumns, requestListFilters } from './lists';
 
 export const requestRoutes = new Hono<AppEnv>();
 
@@ -122,15 +122,8 @@ requestRoutes.get('/c/:company/requests', async (c) => {
   }
   // The field release: requested by, department, site and the statuses outstanding, withdrawn and work order cancelled.
   const f = requestListFilters(qp);
-  // Dates: when the request was raised, from and to (inclusive, the person's own days with tzOffset, else UTC days).
-  if (validDate(qp('from'))) {
-    where.push('r.created_at >= ?');
-    args.push(dayStartMs(qp('from'), f.tz));
-  }
-  if (validDate(qp('to'))) {
-    where.push('r.created_at < ?');
-    args.push(dayStartMs(qp('to'), f.tz) + 86_400_000);
-  }
+  // Dates: when the request was raised, from and to (inclusive, the person's own days with tz and tzOffset, else UTC days).
+  dayRange(where, args, 'r.created_at', qp('from'), qp('to'), f.tz);
   if (qp('q').trim()) {
     where.push('(r.search LIKE ? OR a.search LIKE ?)');
     args.push(likeOf(qp('q')), likeOf(qp('q')));
@@ -259,20 +252,48 @@ requestRoutes.patch('/c/:company/requests/:id', async (c) => {
 
 // ------------------------------------------------------------------ decisions
 
-/** A status change by a supervisor or administrator, only from the statuses given; optional comment. */
+const CONVERTIBLE = ['submitted', 'awaiting_approval', 'approved'];
+
+/**
+ * Throws 409 REQUEST_CHANGED with what really happened to a request whose change lost to another at the same moment (a
+ * withdrawal, a work order made or attached, another decision), read again: withdrawn by the person who raised it, has a
+ * work order it did not have when `r` was read, or its status now. `verb` says what can no longer be done. With `still`,
+ * returns instead when the request is still in one of those statuses with no work order (it was not the request that
+ * changed).
+ */
+async function requestChanged(db: D1Database, a: MtAccess, r: { id: string; number: string; work_order_id?: string | null }, verb: string, still?: string[]): Promise<void> {
+  const cur = await db.prepare('SELECT work_order_id, status, withdrawn_at FROM mt_requests WHERE company_id = ? AND id = ?').bind(a.companyId, r.id).first<{ work_order_id: string | null; status: string; withdrawn_at: number | null }>();
+  const details = { code: 'REQUEST_CHANGED', status: cur?.status ?? null };
+  if (cur?.withdrawn_at) throw new HttpError(409, `${r.number} was withdrawn a moment ago by the person who raised it: ${verb}`, details);
+  // A converted or completed request had its work order already: what changed is its status (closed by someone else).
+  if (cur?.work_order_id && !r.work_order_id) throw new HttpError(409, `${r.number} already has a work order`, details);
+  if (cur && still?.includes(cur.status)) return;
+  throw new HttpError(409, `${r.number} is now ${(cur?.status ?? 'changed').replace(/_/g, ' ')}: ${verb}`, details);
+}
+
+/**
+ * A status change by a supervisor or administrator, only from the statuses given; optional comment. A change that lost
+ * to another at the same moment keeps nothing: no comment, no line of history, no alert.
+ */
 async function decide(c: any, opts: { from: RequestStatus[]; to: RequestStatus; action: string; summary: (r: any) => string; comment?: string; note?: string; notify?: (a: MtAccess, r: any, t: number) => Promise<unknown> }) {
   const a = await requireMt(c, 'supervisor');
   const db = c.env.DB as D1Database;
   const r = await loadRequest(db, a, c.req.param('id'));
   if (!opts.from.includes(r.status)) throw new HttpError(409, `${r.number} is ${r.status.replace(/_/g, ' ')}: that cannot be done now`);
   const t = now();
-  const res = await db.batch([
-    db.prepare(`UPDATE mt_requests SET status = ?, decided_by = ?, decided_at = ?, decision_note = COALESCE(?, decision_note), updated_at = ?, closed_at = CASE WHEN ? = 'closed' THEN ? ELSE closed_at END WHERE company_id = ? AND id = ? AND status IN (${sqlList(opts.from)})`)
-      .bind(opts.to, a.userId, t, opts.note ?? null, t, opts.to, t, a.companyId, r.id),
-    ...(opts.comment ? [commentStmt(db, { companyId: a.companyId, requestId: r.id, authorId: a.userId, body: opts.comment, at: t })] : []),
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: opts.action, assetId: r.asset_id, requestId: r.id, summary: opts.summary(r), before: { status: r.status }, after: { status: opts.to, ...(opts.note ? { note: opts.note } : {}) }, at: t }),
-  ]);
-  if (!res[0].meta.changes) throw new HttpError(409, `${r.number} changed while you were deciding`);
+  try {
+    await db.batch([
+      db.prepare(`UPDATE mt_requests SET status = ?, decided_by = ?, decided_at = ?, decision_note = COALESCE(?, decision_note), updated_at = ?, closed_at = CASE WHEN ? = 'closed' THEN ? ELSE closed_at END WHERE company_id = ? AND id = ? AND status IN (${sqlList(opts.from)})`)
+        .bind(opts.to, a.userId, t, opts.note ?? null, t, opts.to, t, a.companyId, r.id),
+      // The rest only when this decision was made: otherwise the whole transaction fails.
+      failIfStmt(db, a.companyId, 'NOT EXISTS (SELECT 1 FROM mt_requests WHERE company_id = ? AND id = ? AND status = ? AND decided_by = ? AND decided_at = ?)', [a.companyId, r.id, opts.to, a.userId, t]),
+      ...(opts.comment ? [commentStmt(db, { companyId: a.companyId, requestId: r.id, authorId: a.userId, body: opts.comment, at: t })] : []),
+      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: opts.action, assetId: r.asset_id, requestId: r.id, summary: opts.summary(r), before: { status: r.status }, after: { status: opts.to, ...(opts.note ? { note: opts.note } : {}) }, at: t }),
+    ]);
+  } catch (e) {
+    if (guardFailed(e)) await requestChanged(db, a, r, 'that cannot be done now');
+    throw e;
+  }
   if (opts.notify) await opts.notify(a, r, t);
   return c.json(requestDTO(await loadRequest(db, a, r.id)));
 }
@@ -311,12 +332,19 @@ requestRoutes.post('/c/:company/requests/:id/respond', async (c) => {
   const input = await body(c, z.object({ comment: zText(5000).min(1, 'Write the information asked for'), description: zText(5000).min(1).optional() }));
   const to: RequestStatus = (await requireApproval(db, a.companyId)) ? 'awaiting_approval' : 'submitted';
   const t = now();
-  const res = await db.batch([
-    db.prepare("UPDATE mt_requests SET status = ?, description = COALESCE(?, description), updated_at = ? WHERE company_id = ? AND id = ? AND status = 'info_requested'").bind(to, input.description ?? null, t, a.companyId, r.id),
-    commentStmt(db, { companyId: a.companyId, requestId: r.id, authorId: a.userId, body: input.comment, at: t }),
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'request.info_given', assetId: r.asset_id, requestId: r.id, summary: `Information given on ${r.number}`, before: { status: r.status }, after: { status: to }, at: t }),
-  ]);
-  if (res[0].meta.changes) await alertInfoGiven(c, a, r, input.comment, to, t);
+  try {
+    await db.batch([
+      db.prepare("UPDATE mt_requests SET status = ?, description = COALESCE(?, description), updated_at = ? WHERE company_id = ? AND id = ? AND status = 'info_requested'").bind(to, input.description ?? null, t, a.companyId, r.id),
+      // The answer is kept only when the request was still waiting for it: otherwise the whole transaction fails.
+      failIfStmt(db, a.companyId, 'NOT EXISTS (SELECT 1 FROM mt_requests WHERE company_id = ? AND id = ? AND status = ? AND updated_at = ?)', [a.companyId, r.id, to, t]),
+      commentStmt(db, { companyId: a.companyId, requestId: r.id, authorId: a.userId, body: input.comment, at: t }),
+      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'request.info_given', assetId: r.asset_id, requestId: r.id, summary: `Information given on ${r.number}`, before: { status: r.status }, after: { status: to }, at: t }),
+    ]);
+  } catch (e) {
+    if (guardFailed(e)) await requestChanged(db, a, r, 'it is no longer waiting for more information');
+    throw e;
+  }
+  await alertInfoGiven(c, a, r, input.comment, to, t);
   return c.json(requestDTO(await loadRequest(db, a, r.id)));
 });
 
@@ -384,7 +412,7 @@ requestRoutes.post('/c/:company/requests/:id/convert', async (c) => {
   const db = c.env.DB;
   const r = await loadRequest(db, a, c.req.param('id'));
   if (r.work_order_id) throw new HttpError(409, `${r.number} already has work order ${r.wo_number ?? ''}`.trim());
-  if (!['submitted', 'awaiting_approval', 'approved'].includes(r.status)) throw new HttpError(409, `${r.number} is ${r.status.replace(/_/g, ' ')}: it cannot be made into a work order`);
+  if (!CONVERTIBLE.includes(r.status)) throw new HttpError(409, `${r.number} is ${r.status.replace(/_/g, ' ')}: it cannot be made into a work order`);
   const input = await body(c, fromRequestSchema);
   const assetId = input.assetId ?? r.asset_id;
   if (!assetId) throw new HttpError(400, 'Choose the asset for the work order: the request does not name one');
@@ -405,11 +433,7 @@ requestRoutes.post('/c/:company/requests/:id/convert', async (c) => {
   } catch (e) {
     // The request changed a moment ago (made into a work order, withdrawn, declined or closed): the work order was not
     // made (its INSERT found the request no longer convertible) and the transaction is rolled back.
-    const cur = await db.prepare('SELECT work_order_id, status, withdrawn_at FROM mt_requests WHERE company_id = ? AND id = ?').bind(a.companyId, r.id).first<{ work_order_id: string | null; status: string; withdrawn_at: number | null }>();
-    if (cur?.work_order_id) throw new HttpError(409, `${r.number} already has a work order`);
-    if (cur && !['submitted', 'awaiting_approval', 'approved'].includes(cur.status)) {
-      throw new HttpError(409, cur.withdrawn_at ? `${r.number} was withdrawn a moment ago by the person who raised it: it cannot be made into a work order` : `${r.number} is ${cur.status.replace(/_/g, ' ')}: it cannot be made into a work order`, { code: 'REQUEST_CHANGED', status: cur.status });
-    }
+    await requestChanged(db, a, r, 'it cannot be made into a work order', CONVERTIBLE);
     throw e;
   }
   if (!res[0].meta.changes) throw new HttpError(409, `${r.number} already has a work order`);
@@ -425,17 +449,26 @@ requestRoutes.post('/c/:company/requests/:id/attach', async (c) => {
   const db = c.env.DB;
   const r = await loadRequest(db, a, c.req.param('id'));
   if (r.work_order_id) throw new HttpError(409, `${r.number} already has work order ${r.wo_number ?? ''}`.trim());
-  if (!['submitted', 'awaiting_approval', 'approved'].includes(r.status)) throw new HttpError(409, `${r.number} is ${r.status.replace(/_/g, ' ')}: it cannot be attached to a work order`);
+  if (!CONVERTIBLE.includes(r.status)) throw new HttpError(409, `${r.number} is ${r.status.replace(/_/g, ' ')}: it cannot be attached to a work order`);
   const input = await body(c, z.object({ workOrderId: zId }));
   const w = await db.prepare('SELECT * FROM mt_work_orders WHERE company_id = ? AND id = ?').bind(a.companyId, input.workOrderId).first<any>();
   if (!w) throw notFound('Work order');
   if (!(OUTSTANDING as string[]).includes(w.status)) throw new HttpError(409, `${w.number} is ${w.status.replace(/_/g, ' ')}: attach the request to an open work order`);
   const t = now();
-  const res = await db.batch([
-    db.prepare("UPDATE mt_requests SET status = 'converted', work_order_id = ?, decided_by = COALESCE(decided_by, ?), decided_at = COALESCE(decided_at, ?), updated_at = ? WHERE company_id = ? AND id = ? AND work_order_id IS NULL AND status IN ('submitted','awaiting_approval','approved')").bind(w.id, a.userId, t, t, a.companyId, r.id),
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'request.attached', assetId: r.asset_id ?? w.asset_id, requestId: r.id, workOrderId: w.id, summary: `Request ${r.number} attached to work order ${w.number}`, before: { status: r.status }, after: { status: 'converted', workOrder: w.number }, at: t }),
-  ]);
-  if (!res[0].meta.changes) throw new HttpError(409, `${r.number} already has a work order`);
+  try {
+    await db.batch([
+      db.prepare("UPDATE mt_requests SET status = 'converted', work_order_id = ?, decided_by = COALESCE(decided_by, ?), decided_at = COALESCE(decided_at, ?), updated_at = ? WHERE company_id = ? AND id = ? AND work_order_id IS NULL AND status IN ('submitted','awaiting_approval','approved')").bind(w.id, a.userId, t, t, a.companyId, r.id),
+      // Attached only when this change was made and the work order is still open: otherwise nothing is kept. The two
+      // guards refuse in ways told apart, so the answer says which changed.
+      failIfStmt(db, a.companyId, 'NOT EXISTS (SELECT 1 FROM mt_requests WHERE company_id = ? AND id = ? AND work_order_id = ? AND updated_at = ?)', [a.companyId, r.id, w.id, t]),
+      woOutstandingGuard(db, a.companyId, w.id, true),
+      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'request.attached', assetId: r.asset_id ?? w.asset_id, requestId: r.id, workOrderId: w.id, summary: `Request ${r.number} attached to work order ${w.number}`, before: { status: r.status }, after: { status: 'converted', workOrder: w.number }, at: t }),
+    ]);
+  } catch (e) {
+    if (secondGuardFailed(e)) throw new HttpError(409, `${w.number} was completed or cancelled a moment ago: ${r.number} was not attached`, { code: 'WORK_ORDER_CHANGED' });
+    if (guardFailed(e)) await requestChanged(db, a, r, 'it cannot be attached to a work order');
+    throw e;
+  }
   await alertRequestOnWorkOrder(c, a, r, { id: w.id, number: w.number }, 'attached');
   return c.json(requestDTO(await loadRequest(db, a, r.id)));
 });

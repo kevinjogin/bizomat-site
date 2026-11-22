@@ -2,7 +2,7 @@
 // uses, in one place, organised by company, with CAD Automation as its own section and, for the super admin, every
 // account and company with their activity. The server (src/worker/system) decides what each person may see; this
 // screen only shows it. Routes (inside the /system base): /, /c/:companyId/<home|cad|settings>, /admin/<section>.
-import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, errorMessage, get, patch, post } from '../lib/api';
@@ -10,6 +10,7 @@ import { lastWorkspace, useSession } from '../lib/session';
 import { currentCompany, setCurrentCompany, useCompanyToolPaths } from '../lib/company-context';
 import { SUITE, appUrl, toolUrl } from '../lib/base';
 import { applyTheme, storedTheme, usePageTitle, type ThemePref } from '../lib/hooks';
+import { focusFromScript } from '../lib/focus';
 import { BRAND, PLATFORM_URLS } from '../lib/brand';
 import { timeAgo } from '../lib/format';
 import { formatMoney } from '../../shared/crm/money';
@@ -451,11 +452,53 @@ function CompanyArea() {
 
 // ------------------------------------------------------------------ shell
 
+/** What names the page open: a record's title, or a page's own title (a form's, or a section's under its module). */
+const PAGE_TITLE = 'h2.mt-title, [data-page-title]';
+
 function Shell({ view, children }: { view?: CompanyView; children: ReactNode }) {
   const me = useMe().data;
   const [navOpen, setNavOpen] = useState(false);
   const location = useLocation();
   useEffect(() => setNavOpen(false), [location.pathname]);
+  // On a new page (not on the first one, not when only the query changes, not under a dialog) the focus goes to what
+  // names that page, so a screen reader starts reading there: the record's title (h2.mt-title, as dialogs give it back
+  // in overlays.tsx) or the page's own title (data-page-title: a form's, as "New work order", or a section's heading
+  // read by screen readers only, as "Requests" under the module's heading "Maintenance"); else the page's first
+  // heading; else the page itself. A record still loading gets the focus on its title when the title comes, unless the
+  // person moved it meanwhile. A control of the page that still has the focus (a tab of the same section) keeps it.
+  // Headings and the page take the focus only for that moment (focusFromScript), so a later click on plain text never
+  // sends Tab back to the top.
+  const mainRef = useRef<HTMLElement>(null);
+  const lastPath = useRef(location.pathname);
+  useEffect(() => {
+    if (lastPath.current === location.pathname) return;
+    lastPath.current = location.pathname;
+    let watch: MutationObserver | undefined;
+    let stop: ReturnType<typeof setTimeout> | undefined;
+    const t = requestAnimationFrame(() => {
+      const main = mainRef.current;
+      if (!main || document.querySelector('[aria-modal="true"]')) return;
+      const now = document.activeElement;
+      if (now && now !== document.body && main.contains(now)) return;
+      const title = () => main.querySelector<HTMLElement>(PAGE_TITLE);
+      const first = title() ?? main.querySelector<HTMLElement>('h1, h2') ?? main;
+      focusFromScript(first);
+      if (first.matches(PAGE_TITLE)) return;
+      watch = new MutationObserver(() => {
+        const h = title();
+        if (!h) return;
+        watch?.disconnect();
+        if (document.activeElement === first && !document.querySelector('[aria-modal="true"]')) focusFromScript(h);
+      });
+      watch.observe(main, { childList: true, subtree: true });
+      stop = setTimeout(() => watch?.disconnect(), 3000);
+    });
+    return () => {
+      cancelAnimationFrame(t);
+      watch?.disconnect();
+      clearTimeout(stop);
+    };
+  }, [location.pathname]);
   const id = view?.company.id ?? lastCompany() ?? me?.companies[0]?.id;
   const cadCompanies = useCadCompanies().data?.companies ?? [];
   const cadHere = !!id && cadCompanies.some((c) => c.id === id);
@@ -463,6 +506,8 @@ function Shell({ view, children }: { view?: CompanyView; children: ReactNode }) 
   const adminHere = !!id && adminCompanies.some((c) => c.id === id);
   return (
     <div className={`shell crm-shell co-shell sys-shell${SUITE_SHELL ? ' in-suite' : ''}${navOpen ? ' nav-open' : ''}`}>
+      {/* A button, not a link: with the ERP's base address a bare "#main" would load another page. */}
+      <button type="button" className="skip-link" onClick={() => mainRef.current && focusFromScript(mainRef.current)}>Skip to content</button>
       <SuiteRail />
       <ExamplePreparer />
       <header className="topbar">
@@ -512,7 +557,7 @@ function Shell({ view, children }: { view?: CompanyView; children: ReactNode }) 
         )}
         <PlatformFooter />
       </nav>
-      <main className="main" id="main">
+      <main className="main" id="main" ref={mainRef}>
         <ComplianceBanner />
         {children}
       </main>
@@ -596,9 +641,16 @@ function CompanySwitcher({ current }: { current?: string }) {
       width={320}
       label="Companies"
       trigger={(open, ref) => (
-        <button ref={ref} className="btn ws-switcher crm-org-switcher" onClick={open} aria-label={active ? `Company: ${active.name}. Switch company` : 'Choose a company'}>
+        <button ref={ref} className="btn ws-switcher crm-org-switcher" onClick={open}>
           <span className="crm-org-logo crm-org-initial" aria-hidden>{(active?.name ?? 'C')[0]?.toUpperCase()}</span>
-          <span className="ellipsis">{active?.name ?? 'Companies'}</span>
+          {/* The name read out holds the text shown: "Company: <name>. Switch company", in one piece (hidden pieces around
+              the name would put a space before the full stop). */}
+          {active ? (
+            <>
+              <span className="ellipsis" aria-hidden="true">{active.name}</span>
+              <span className="sr-only">Company: {active.name}. Switch company</span>
+            </>
+          ) : <span className="ellipsis">Choose a company</span>}
           <Icon name="chevronDown" size={14} />
         </button>
       )}
