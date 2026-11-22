@@ -171,7 +171,10 @@ partsRoutes.post('/c/:company/work-orders/:id/stock/return', async (c) => {
     summary.push(`${x.quantity} ${p.uom} of ${p.number} ${p.name} to ${l.warehouse_code}/${l.code}`);
   }
   after.push(eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'parts.returned', assetId: w.asset_id, workOrderId: w.id, summary: `Parts returned: ${summary.join('; ')}`.slice(0, 500), after: { groupId: ops.groupId, lines: input.lines }, at: ops.t }));
-  await runParts(db, ops.all(before, after, { type: 'work_order', id: w.id, kind: 'finance.maintenance_posting' }));
+  // Nothing is returned to a work order completed or cancelled since it was read: a supervisor reopens it first, or the
+  // part goes back through Inventory.
+  after.push(woOutstandingGuard(db, a.companyId, w.id));
+  await runParts(db, ops.all(before, after, { type: 'work_order', id: w.id, kind: 'finance.maintenance_posting' }), `${w.number} was completed or cancelled at the same moment: nothing was returned. Refresh to see it.`);
   return c.json({ ok: true, groupId: ops.groupId }, 201);
 });
 

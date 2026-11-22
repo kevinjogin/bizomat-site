@@ -856,4 +856,29 @@ describe('the second review of the field release: work orders, stores and reserv
     expect(ok.status).toBe(201);
     expect(await rows('mt_wo_requisitions', co)).toBe(1);
   });
+
+  it('returns nothing to a work order completed at the same moment', async () => {
+    const { owner, supervisor, tech, co } = await team('Race Return');
+    const { bin, product } = await store(owner, co);
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    expect((await tech.req('POST', mt(co, `/work-orders/${w.id}/stock/issue`), { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] })).status).toBe(201);
+    const issued = async () => (await env.DB.prepare('SELECT issued_qty FROM mt_wo_stock WHERE company_id = ? AND work_order_id = ? AND product_id = ?').bind(co, w.id, product.id).first<{ issued_qty: number }>())!.issued_qty;
+    expect(await issued()).toBe(1);
+    expect((await stockRow(co, product.id))!.on_hand).toBe(9);
+    await withTrigger(
+      't_race_return',
+      `CREATE TRIGGER t_race_return AFTER INSERT ON erp_stock_moves WHEN NEW.source_id = '${w.id}' AND NEW.move_type = 'maintenance_return'
+       BEGIN UPDATE mt_work_orders SET status = 'completed' WHERE company_id = '${co}' AND id = '${w.id}'; END`,
+      async () => {
+        const res = await tech.req('POST', mt(co, `/work-orders/${w.id}/stock/return`), { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] });
+        expect(res.status).toBe(409);
+        expect((await errorOf(res)).error).toBe(`${w.number} was completed or cancelled at the same moment: nothing was returned. Refresh to see it.`);
+      },
+    );
+    expect(await issued()).toBe(1);
+    expect((await stockRow(co, product.id))!.on_hand).toBe(9);
+    expect(await events(co, w.id, 'parts.returned')).toBe(0);
+    expect((await tech.req('POST', mt(co, `/work-orders/${w.id}/stock/return`), { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] })).status).toBe(201);
+    expect(await issued()).toBe(0);
+  });
 });
