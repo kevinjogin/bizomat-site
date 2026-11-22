@@ -60,7 +60,8 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   `maintenance_email_alerts`, off: never call them working or switch the flag on without the owner's approval. M4's AI
   scheduling assistant, workload planning and offline field work are planned; maintenance costs are not posted to
   Finance. Released 21 Nov 2026 (kevinjogin/bizomat-site#126, deploy run 60,
-  migration 0042 applied at start-up).
+  migration 0042 applied at start-up). Its second review (accessibility, edge cases, the one-person rule for
+  round reviews; no migration) was released 22 Nov 2026 (kevinjogin/bizomat-site#132, deploy run 62).
   **ERP Release 1** (owner's brief of 14 Nov 2026; `docs/erp/release-1.md`, status by release in
   `docs/erp/STATUS.md`; merged and deployed 14 Nov 2026): the product master
   with variants, revisions with change requests and change orders (approval and release with segregation of duties),
