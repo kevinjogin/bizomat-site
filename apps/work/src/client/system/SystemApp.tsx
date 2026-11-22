@@ -2,7 +2,7 @@
 // uses, in one place, organised by company, with CAD Automation as its own section and, for the super admin, every
 // account and company with their activity. The server (src/worker/system) decides what each person may see; this
 // screen only shows it. Routes (inside the /system base): /, /c/:companyId/<home|cad|settings>, /admin/<section>.
-import { lazy, Suspense, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, errorMessage, get, patch, post } from '../lib/api';
@@ -456,6 +456,25 @@ function Shell({ view, children }: { view?: CompanyView; children: ReactNode }) 
   const [navOpen, setNavOpen] = useState(false);
   const location = useLocation();
   useEffect(() => setNavOpen(false), [location.pathname]);
+  // On a new page (not on the first one, not when only the query changes, not under a dialog) the focus goes to the
+  // page's first heading, else the page itself, so a screen reader starts reading there. A control of the page that
+  // still has the focus (a tab of the same section) keeps it.
+  const mainRef = useRef<HTMLElement>(null);
+  const lastPath = useRef(location.pathname);
+  useEffect(() => {
+    if (lastPath.current === location.pathname) return;
+    lastPath.current = location.pathname;
+    const t = requestAnimationFrame(() => {
+      const main = mainRef.current;
+      if (!main || document.querySelector('[aria-modal="true"]')) return;
+      const now = document.activeElement;
+      if (now && now !== document.body && main.contains(now)) return;
+      const target = main.querySelector<HTMLElement>('h1, h2') ?? main;
+      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(t);
+  }, [location.pathname]);
   const id = view?.company.id ?? lastCompany() ?? me?.companies[0]?.id;
   const cadCompanies = useCadCompanies().data?.companies ?? [];
   const cadHere = !!id && cadCompanies.some((c) => c.id === id);
@@ -463,6 +482,8 @@ function Shell({ view, children }: { view?: CompanyView; children: ReactNode }) 
   const adminHere = !!id && adminCompanies.some((c) => c.id === id);
   return (
     <div className={`shell crm-shell co-shell sys-shell${SUITE_SHELL ? ' in-suite' : ''}${navOpen ? ' nav-open' : ''}`}>
+      {/* A button, not a link: with the ERP's base address a bare "#main" would load another page. */}
+      <button type="button" className="skip-link" onClick={() => mainRef.current?.focus()}>Skip to content</button>
       <SuiteRail />
       <ExamplePreparer />
       <header className="topbar">
@@ -512,7 +533,7 @@ function Shell({ view, children }: { view?: CompanyView; children: ReactNode }) 
         )}
         <PlatformFooter />
       </nav>
-      <main className="main" id="main">
+      <main className="main" id="main" ref={mainRef} tabIndex={-1}>
         <ComplianceBanner />
         {children}
       </main>

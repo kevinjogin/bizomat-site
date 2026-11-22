@@ -35,6 +35,8 @@ html[data-ui="new"] body { font-size: var(--bz-text-sm); line-height: var(--bz-l
 html[data-ui="new"] :focus-visible { outline: 2px solid var(--focus-color, var(--accent)); outline-offset: 2px; }
 /* Inside a scrolling list (a picker's results, the alerts) the outline is drawn inside the item, where it is not cut off. */
 html[data-ui="new"] .mt-picker-list button:focus-visible, html[data-ui="new"] .crm-notif:focus-visible { outline: 2px solid var(--focus-color, var(--accent)); outline-offset: -2px; }
+/* The page itself, focused by "Skip to content" or a page change, shows no outline: it is not a control. */
+html[data-ui="new"] main.main:focus { outline: none; }
 
 /* ---------------------------------------------------------------- buttons */
 html[data-ui="new"] .btn {
