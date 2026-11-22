@@ -476,6 +476,104 @@ describe('a work order made from a request withdrawn at the same moment', () => 
   });
 });
 
+describe('a request decided, attached or answered at the moment it is withdrawn', () => {
+  // The lost race: the request's own change is skipped (as if a withdrawal had changed it first), so the guarded
+  // transaction must keep nothing of the decision: no comment, no line of history on the request or the work order.
+  async function lost(id: string, fn: () => Promise<void>, extra?: string) {
+    await env.DB.prepare(`CREATE TRIGGER t_lost_${id.replace(/\W/g, '')} BEFORE UPDATE OF status ON mt_requests WHEN NEW.id = '${id}' BEGIN SELECT RAISE(IGNORE); END`).run();
+    if (extra) await env.DB.prepare(extra).run();
+    try {
+      await fn();
+    } finally {
+      await env.DB.prepare(`DROP TRIGGER IF EXISTS t_lost_${id.replace(/\W/g, '')}`).run();
+    }
+  }
+  const comments = async (co: string, id: string) => (await env.DB.prepare('SELECT COUNT(*) AS n FROM mt_comments WHERE company_id = ? AND request_id = ?').bind(co, id).first<{ n: number }>())!.n;
+  const lines = async (co: string, id: string) => (await env.DB.prepare("SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND request_id = ? AND action LIKE 'request.%'").bind(co, id).first<{ n: number }>())!.n;
+
+  it('keeps nothing of an approval, a decline, a request for information, a close or an answer that lost', async () => {
+    const t = await team('Lost Decide');
+    const a = await t.supervisor.json('POST', mt(t.co, '/assets'), { name: 'Bandsaw' });
+    const raise = () => t.requester.json('POST', mt(t.co, '/requests'), { description: 'Blade guide worn', assetId: a.id }) as Promise<any>;
+    const tries: [string, Record<string, unknown>][] = [
+      ['approve', { note: 'Go ahead' }],
+      ['decline', { reason: 'Not ours' }],
+      ['request-info', { comment: 'Which guide?' }],
+      ['close', { note: 'Done elsewhere' }],
+    ];
+    for (const [action, sent] of tries) {
+      const rq = await raise();
+      const before = [await comments(t.co, rq.id), await lines(t.co, rq.id)];
+      await lost(rq.id, async () => {
+        const res = await t.supervisor.req('POST', mt(t.co, `/requests/${rq.id}/${action}`), sent);
+        expect(res.status, action).toBe(409);
+        const body = (await res.json()) as any;
+        expect(body.error, action).toBe(`${rq.number} is now awaiting approval: that cannot be done now`);
+        expect(body.details).toMatchObject({ code: 'REQUEST_CHANGED', status: 'awaiting_approval' });
+      });
+      expect([await comments(t.co, rq.id), await lines(t.co, rq.id)], action).toEqual(before);
+      // Without the race it is made as before.
+      expect((await t.supervisor.req('POST', mt(t.co, `/requests/${rq.id}/${action}`), sent)).status, action).toBe(200);
+      expect(await lines(t.co, rq.id), action).toBe(before[1] + 1);
+    }
+    // An answer to a request for information that lost.
+    const rq = await raise();
+    await t.supervisor.json('POST', mt(t.co, `/requests/${rq.id}/request-info`), { comment: 'Which guide?' });
+    const before = [await comments(t.co, rq.id), await lines(t.co, rq.id)];
+    await lost(rq.id, async () => {
+      const res = await t.requester.req('POST', mt(t.co, `/requests/${rq.id}/respond`), { comment: 'The upper one' });
+      expect(res.status).toBe(409);
+      expect(((await res.json()) as any).error).toBe(`${rq.number} is now info requested: it is no longer waiting for more information`);
+    });
+    expect([await comments(t.co, rq.id), await lines(t.co, rq.id)]).toEqual(before);
+    const answered = await t.requester.req('POST', mt(t.co, `/requests/${rq.id}/respond`), { comment: 'The upper one' });
+    expect(answered.status).toBe(200);
+    expect(((await answered.json()) as any).status).toBe('awaiting_approval');
+    // A real withdrawal first: the answer says so.
+    const gone = await raise();
+    await t.supervisor.json('POST', mt(t.co, `/requests/${gone.id}/request-info`), { comment: 'Which one?' });
+    await env.DB.prepare('UPDATE mt_requests SET withdrawn_at = 1 WHERE company_id = ? AND id = ?').bind(t.co, gone.id).run();
+    await lost(gone.id, async () => {
+      const res = await t.supervisor.req('POST', mt(t.co, `/requests/${gone.id}/approve`), {});
+      expect(((await res.json()) as any).error).toBe(`${gone.number} was withdrawn a moment ago by the person who raised it: that cannot be done now`);
+    });
+  });
+
+  it('attaches nothing when the request changed or the work order was completed a moment ago', async () => {
+    const t = await team('Lost Attach');
+    const a = await t.supervisor.json('POST', mt(t.co, '/assets'), { name: 'Hoist' });
+    const w = await t.supervisor.json('POST', mt(t.co, '/work-orders'), { assetId: a.id, description: 'Inspect the hoist' });
+    const woLines = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND work_order_id = ? AND action LIKE 'request.%'").bind(t.co, w.id).first<{ n: number }>())!.n;
+    const linked = async (id: string) => (await env.DB.prepare('SELECT work_order_id FROM mt_requests WHERE company_id = ? AND id = ?').bind(t.co, id).first<{ work_order_id: string | null }>())!.work_order_id;
+    // The request's change was skipped.
+    const rq = await t.requester.json('POST', mt(t.co, '/requests'), { description: 'Hoist chain noisy', assetId: a.id });
+    await lost(rq.id, async () => {
+      const res = await t.supervisor.req('POST', mt(t.co, `/requests/${rq.id}/attach`), { workOrderId: w.id });
+      expect(res.status).toBe(409);
+      expect(((await res.json()) as any).error).toBe(`${rq.number} is now awaiting approval: it cannot be attached to a work order`);
+    });
+    expect(await linked(rq.id)).toBeNull();
+    expect(await woLines()).toBe(0);
+    // The work order was completed inside the attaching transaction.
+    const trig = 't_lost_attach_done';
+    await env.DB.prepare(`CREATE TRIGGER ${trig} AFTER UPDATE OF work_order_id ON mt_requests WHEN NEW.id = '${rq.id}' BEGIN UPDATE mt_work_orders SET status = 'completed' WHERE company_id = '${t.co}' AND id = '${w.id}'; END`).run();
+    try {
+      const res = await t.supervisor.req('POST', mt(t.co, `/requests/${rq.id}/attach`), { workOrderId: w.id });
+      expect(res.status).toBe(409);
+      expect(((await res.json()) as any).error).toBe(`${w.number} was completed or cancelled a moment ago: ${rq.number} was not attached`);
+    } finally {
+      await env.DB.prepare(`DROP TRIGGER IF EXISTS ${trig}`).run();
+    }
+    expect(await linked(rq.id)).toBeNull();
+    expect(await woLines()).toBe(0);
+    expect((await env.DB.prepare('SELECT status FROM mt_work_orders WHERE company_id = ? AND id = ?').bind(t.co, w.id).first<{ status: string }>())!.status).not.toBe('completed');
+    // Without either, it is attached as before.
+    expect((await t.supervisor.req('POST', mt(t.co, `/requests/${rq.id}/attach`), { workOrderId: w.id })).status).toBe(200);
+    expect(await linked(rq.id)).toBe(w.id);
+    expect(await woLines()).toBe(1);
+  });
+});
+
 describe('the overview: counts by role', () => {
   it('counts awaiting approval apart from new requests, and due today, this week and unassigned within each scope', async () => {
     const t = await team('Dash');
