@@ -92,7 +92,7 @@ Fly secrets are app-wide environment variables on every Machine (verified in Fly
 | CAD Automation's settings (`OPENSKETCH_*`, its Google client) | cad | `/data/cad/.secrets/` on the CAD volume, written by `bizomat.ps1 move cad` from the cados server (never printed); a Fly secret works too, passed only to the cad role by the entrypoint allowlist |
 | CAD data keys (`secret.keys`, `bridge-signing-key.pem`, `ai_keys.secret`) | cad | CAD volume only (never Fly secrets) |
 | `GOOGLE_CLIENT_ID` / `_SECRET` (each app) | work, cad | Fly secrets, per-role allowlist |
-| `CF_ACCOUNT_ID` / `CF_AI_TOKEN` | web | Fly secrets, per-role allowlist; the token needs only Workers AI read/run permission |
+| `CF_ACCOUNT_ID` / `CF_AI_TOKEN` | web | Repository secrets of the same names, staged by the deploy (never printed; the token needs the account id), then Fly secrets with the per-role allowlist; the token needs only Workers AI read/run permission and is used by nothing else (not the SEO or migration tokens) |
 | `WEB_DOWNLOADS_R2_ACCESS_KEY_ID` / `WEB_DOWNLOADS_R2_SECRET_ACCESS_KEY` | web | Repository secrets staged by the deploy (never printed); an R2 token with Object Read only, for the bucket `bizomat-downloads` alone, so it can read the public installers and nothing else |
 | `TURNSTILE_SECRET_KEY` | web | Fly secret, per-role allowlist |
 
