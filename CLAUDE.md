@@ -38,7 +38,9 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   at the earlier `/system`, answers 302 there (the API, files and `/finance/view/` stay); links between tools stay
   inside (`toolUrl`). People's tools are grouped by company (registered companies, plus an own company per person, not
   registered, made for every existing account by migration 0017; tools are worked out, never copied; a tool shared with
-  someone shows under its company as "Shared with you"). Engineering's CAD Automation is its setup and
+  someone shows under its company as "Shared with you"; an own company that holds no tool and no record is left out of
+  the list while its person works in a registered company, never deleted, behind the flag `hide_empty_own_company`,
+  off: owner, 22 Nov 2026, `docs/system/README.md`). Engineering's CAD Automation is its setup and
   company-scoped computers (owner and administrators see the company's, members their own, other companies nothing);
   computers appear only once CAD Automation reports (`/company/api/id/cad-status`, client `cad`): never present them as
   live before. **Maintenance** (Asset Management and Maintenance, owner's CMMS brief of 14 Nov 2026, MEX a functional
