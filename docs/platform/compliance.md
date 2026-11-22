@@ -54,6 +54,11 @@ Counts only, so the policy can be decided before anything is enforced.
   companies and of registered companies that allow it (company setting `export.personal_records`, off unless set).
 - A company's owner and administrators can export the company (Company settings): every company table, the Projects,
   CRM and Finance tools, and attached files up to 50 MB per export (the rest are listed).
+- The company export never holds WHS health records (medical treatment details) or confidential WHS reports, nor
+  anything that belongs to them (investigations, witness statements, revisions, notification records, comments, files,
+  alerts and history); they stay in BIZOMAT for the health officers and WHS staff who may read them, and the export's
+  `README.json` says so. One list in `export.ts` (`WHS_EXPORT`) says what of each WHS table goes in, and a test fails on
+  a WHS table it does not name. A personal export holds no WHS records at all.
 - JSON and CSV per module in a ZIP. Built by the 15-minute run, then downloadable for 7 days, only signed in as the
   person who asked. Asking, building and downloading are each in the audit log. Passwords, hashes, secrets and tokens
   are never exported.

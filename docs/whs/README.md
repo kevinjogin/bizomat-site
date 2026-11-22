@@ -208,6 +208,12 @@ Found and changed in this follow-up: WHS settings returned the hours worked to e
 people who only report; they now go only to people who read the WHS registers. Not a medical field, but company data a
 reporter does not need.
 
+Found and changed on 22 Nov 2026: the company export (Company settings, for the owner and administrators) copied every
+WHS table, health records and confidential reports included. It now leaves out the health records and every
+confidential report with what belongs to it, keeps the rest of the registers, and says so in its `README.json`
+(`WHS_EXPORT` in `apps/work/src/worker/compliance/export.ts`, tested in `apps/work/test/compliance.test.ts`); a
+personal export holds no WHS records.
+
 ## Example company
 
 `apps/work/src/worker/system/example.ts` adds, through the app's own API: hours for the site, the site's jurisdiction
