@@ -239,7 +239,7 @@ Released 21 Nov 2026: kevinjogin/bizomat-site#126 merged as 3b7eca6, deploy run 
 0042 applied at start-up. It is on for every company with the Maintenance module; email copies of alerts stay off
 (`maintenance_email_alerts`).
 
-A second review (22 Nov 2026, no migration) changed it in place and settled the decisions it had left open:
+A second review (22 Nov 2026, no migration; released that day in kevinjogin/bizomat-site#132, deploy run 62) changed it in place and settled the decisions it had left open:
 - an inspection round's review follows the ERP's one-person rule (the owner's decision), where it used to let the one
   supervisor or administrator of a company decide their own asset;
 - issuing and returning parts follow the Warehouse: stock switch, as reserving and stocktakes already did;
