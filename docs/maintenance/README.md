@@ -239,6 +239,17 @@ Released 21 Nov 2026: kevinjogin/bizomat-site#126 merged as 3b7eca6, deploy run 
 0042 applied at start-up. It is on for every company with the Maintenance module; email copies of alerts stay off
 (`maintenance_email_alerts`).
 
+A second review (22 Nov 2026, no migration) changed it in place and settled the decisions it had left open:
+- an inspection round's review follows the ERP's one-person rule (the owner's decision), where it used to let the one
+  supervisor or administrator of a company decide their own asset;
+- issuing and returning parts follow the Warehouse: stock switch, as reserving and stocktakes already did;
+- a maintenance store stays marked while it holds reservations for open work orders or a stocktake in progress;
+- Inventory refuses to release or issue a manufacturing order's reservation by hand, as it does a work order's.
+
+It also made more races fail cleanly (parts, requisitions, part lines, stores and request decisions), made a reading or
+an inspection round sent twice count once, put list dates and CSV times in the person's own time zone, and made the
+screens work with the keyboard and screen readers. Each change is described in its section below.
+
 Design records: `docs/maintenance/design/` (the gap analysis of MEX's field app against Maintenance, with its two checks,
 and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.ts` to `maintenance-D.test.ts`.
 
@@ -438,10 +449,7 @@ Stages M2 and M3:
 The field release:
 - it ships on for everyone inside the Maintenance module switch (the owner's "straight on for everyone"); only email copies
   of alerts sit behind a flag, off;
-- counts and duplicate warnings cover only what each person may see (managers see all).
-
-The second review of the field release (22 Nov 2026) settled the round review (the owner's decision: the ERP's rule)
-and fixed the rest; each is described in its section above. One question it left open:
+- counts and duplicate warnings cover only what each person may see (managers see all);
 - stock reserved for a manufacturing order in progress can no longer be released by hand in Inventory: it is issued to
   the order, or released when the order is completed or cancelled. Say whether Manufacturing should let someone release
   part of an order's reserved stock while the order is in progress (for example a material no longer needed).
