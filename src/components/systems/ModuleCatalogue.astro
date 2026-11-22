@@ -1,0 +1,64 @@
+---
+// Every module of BIZOMAT ERP on /systems/ (owner, 21 Nov 2026: "List all 97 modules on the Systems page"), in the
+// BIZOMAT ERP section, from the website's generated copy of the ERP's own catalogue (src/data/erp-modules.ts, written
+// by scripts/erp/website-modules.ts from apps/work/src/shared/erp-catalogue.ts). Each business area is a toggle; each
+// module says where it stands, what it does today and what it does not do yet. /systems/#module-<n> opens its area
+// (the page's script opens the toggle that holds an address's target).
+import { ERP_MODULES, MODULE_AREAS, MODULE_STATUS_LABELS, type ErpModule, type ModuleStatus } from '../../data/erp-modules.ts';
+
+// The catalogue's statuses on the Systems pages' badges: Live and Live, extended green, New blue, Partly built amber,
+// Planned plain (src/styles/product.css, src/styles/bizomat/components.css).
+const BADGE: Record<ModuleStatus, string> = { live: 'live', improved: 'live', new: 'connected', partial: 'in-development', planned: 'planned' };
+const ORDER: readonly ModuleStatus[] = ['live', 'improved', 'new', 'partial', 'planned'];
+const MEANING: Record<ModuleStatus, string> = {
+  live: 'works today',
+  improved: 'worked before, and has been extended',
+  new: 'newly built, and open for testing',
+  partial: 'some of it works; Not yet says what does not',
+  planned: 'designed, not built, and cannot be used',
+};
+const count = (list: readonly ErpModule[], st: ModuleStatus) => list.filter((m) => m.status === st).length;
+const shown = ORDER.filter((st) => count(ERP_MODULES, st) > 0);
+const summary = (list: readonly ErpModule[]) => ORDER.filter((st) => count(list, st)).map((st) => `${count(list, st)} ${MODULE_STATUS_LABELS[st]}`).join(' · ');
+const plural = (n: number) => `${n} ${n === 1 ? 'module' : 'modules'}`;
+---
+<div class="sys-modules" id="modules">
+  <div class="sys-modules__head">
+    <h3 id="modules-title">All {ERP_MODULES.length} modules</h3>
+    <p class="sys-body">Every module of BIZOMAT ERP by business area, with where it stands, what it does today and what it does not do yet. It is the same list as the All modules page inside the ERP.</p>
+    <ul class="sys-modules__counts" role="list" aria-label="Modules by status">
+      {shown.map((st) => <li><span class:list={['bz-badge', `bz-badge--${BADGE[st]}`]}>{MODULE_STATUS_LABELS[st]}</span> {count(ERP_MODULES, st)}</li>)}
+    </ul>
+    <p class="sys-modules__key">{shown.map((st) => `${MODULE_STATUS_LABELS[st]}: ${MEANING[st]}.`).join(' ')}</p>
+    <p class="sys-modules__actions">
+      <button type="button" class="bz-btn bz-btn--secondary bz-btn--sm" data-modules-all="open">Open every area</button>
+      <button type="button" class="bz-btn bz-btn--secondary bz-btn--sm" data-modules-all="close">Close every area</button>
+    </p>
+  </div>
+  <div class="sys-modules__areas">
+    {MODULE_AREAS.map((a) => {
+      const list = ERP_MODULES.filter((m) => m.area === a.id);
+      return (
+        <details class="sys-modules__area" id={`modules-${a.id.toLowerCase()}`}>
+          <summary>
+            <span class="sys-modules__area-name">{a.name}</span>
+            <span class="sys-modules__area-meta">{plural(list.length)} · {summary(list)}</span>
+          </summary>
+          <ol class="sys-modules__list" role="list">
+            {list.map((m) => (
+              <li id={`module-${m.n}`} class:list={['sys-module', { 'is-planned': m.status === 'planned' }]}>
+                <div class="sys-module__head">
+                  <span class="sys-module__n" aria-label={`Module ${m.n}`}>{m.n}</span>
+                  <h4 class="sys-module__name">{m.name}</h4>
+                  <span class:list={['bz-badge', `bz-badge--${BADGE[m.status]}`]}>{MODULE_STATUS_LABELS[m.status]}</span>
+                </div>
+                <p class="sys-module__now">{m.now}</p>
+                {m.gaps && <p class="sys-module__gaps"><strong>Not yet:</strong> {m.gaps}</p>}
+              </li>
+            ))}
+          </ol>
+        </details>
+      );
+    })}
+  </div>
+</div>

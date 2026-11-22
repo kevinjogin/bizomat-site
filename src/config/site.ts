@@ -2,6 +2,7 @@
 import { PRODUCTS, SOLUTIONS } from './products.ts';
 import { APP_LINKS, PLATFORM } from './platform.ts';
 import { SYSTEMS, SYSTEMS_HOME } from './systems.ts';
+import { ERP_MODULES } from '../data/erp-modules.ts';
 
 const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
 const siteUrl = /^https:\/\/[a-z0-9.-]+$/i.test(env.PUBLIC_SITE_URL ?? '') ? (env.PUBLIC_SITE_URL as string) : 'https://bizomat.ai';
@@ -116,6 +117,8 @@ export const NAV: readonly NavItem[] = [
       {
         label: 'Systems', children: [
           { label: 'All systems', href: SYSTEMS_HOME, description: 'Every system, on one page.' },
+          // Every module of BIZOMAT ERP, listed on /systems/ (owner, 21 Nov 2026; src/data/erp-modules.ts).
+          { label: `All ${ERP_MODULES.length} modules`, href: `${SYSTEMS_HOME}#modules`, description: 'Every ERP module and where it stands.' },
           ...SYSTEMS.map((s) => ({ label: s.name, href: s.url, description: s.kind, status: s.status === 'planned' ? 'Planned' : undefined })),
         ],
       },
