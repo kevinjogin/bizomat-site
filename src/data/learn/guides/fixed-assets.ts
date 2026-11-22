@@ -191,7 +191,11 @@ const guide: Guide = {
     },
     {
       q: 'Posting says the depreciation in Finance does not agree with its schedule. Why?',
-      a: 'Something changed the asset’s depreciation journals in Finance, for example one was reversed there. Reverse the asset’s Finance postings, post the depreciation again, then post the disposal.',
+      a: 'The depreciation the asset posted to Finance adds up to a different amount than its schedule, for example after a disposal of part of it was reversed in Finance itself once later months had been posted on what was left. Reverse the asset’s Finance postings, post the depreciation again, then post the disposal.',
+    },
+    {
+      q: 'Posting says the asset changed after the disposal was approved. What do I do?',
+      a: 'What is posted is what was approved. Another disposal of part of the same asset, posted or reversed since the approval, changes what this one takes, so it is refused, and its preview says so. Choose Back to draft and have it approved again. If the buyer’s draft invoice is made, void it in Finance, cancel the disposal and record it again.',
     },
     {
       q: 'Why can I not approve the disposal?',

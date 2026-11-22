@@ -3,7 +3,7 @@
 Generated from `src/data/learn/` by `node scripts/learn/coverage.ts`; do not edit by hand (`tests/learn.test.ts`
 fails when this file is out of step). The Knowledge Centre is at https://bizomat.ai/learn/.
 
-Totals: 34 guides, 15 workflows, 161 tutorials (885 steps), 415 questions, 293 buttons explained.
+Totals: 34 guides, 15 workflows, 161 tutorials (885 steps), 416 questions, 293 buttons explained.
 
 Columns: A what, B purpose, C who, D access path, E tutorials (steps), F buttons, G questions, H related guides,
 I workflows, J link into the ERP. "Not yet" counts the parts listed as planned or in development.
@@ -25,7 +25,7 @@ I workflows, J link into the ERP. "Not yet" counts the parts listed as planned o
 | [Dashboard and My Work](/learn/#dashboard) | Live | yes | 4 (18) | 6 | 7 | 7 | 3 | 1 | 2026-11-20 |
 | [Sales and CRM](/learn/#crm) | Live | yes | 5 (32) | 11 | 10 | 8 | 5 | 5 | 2026-11-20 |
 | [Finance and Accounting](/learn/#finance) | Live | yes | 5 (34) | 11 | 12 | 9 | 8 | 5 | 2026-11-22 |
-| [Fixed assets](/learn/#fixed-assets) | Live | yes | 3 (20) | 8 | 12 | 5 | 0 | 4 | 2026-11-22 |
+| [Fixed assets](/learn/#fixed-assets) | Live | yes | 3 (20) | 8 | 13 | 5 | 0 | 4 | 2026-11-22 |
 | [Project Management](/learn/#projects) | Live | yes | 5 (29) | 10 | 8 | 8 | 3 | 4 | 2026-11-20 |
 | [Product Management](/learn/#products) | Live | yes | 7 (34) | 15 | 11 | 7 | 4 | 7 | 2026-11-20 |
 | [Procurement](/learn/#procurement) | Live | yes | 5 (28) | 12 | 9 | 7 | 2 | 5 | 2026-11-20 |
