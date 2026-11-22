@@ -2,9 +2,10 @@
 // buyer's draft invoice carrying the GST, a scrapping with a loss, an asset on diminishing value sold for proceeds already
 // recorded, part of an asset disposed of with the rest depreciated on what is left, an asset disposed of with the old
 // step, a locked period, depreciation not posted yet, duplicates (posting twice, two requests at once, two disposals of
-// the same asset at once), reversal with a reason and posting again, a reversal in Finance itself, segregation of duties,
-// another company refused, an asset in another currency, and the Finance trial balance balancing throughout. Every
-// figure is worked out by hand in the comments.
+// the same asset at once), reversal with a reason and posting again, a reversal in Finance itself, segregation of duties
+// (what is posted is what was approved), a tax code checked before anything is posted, the posting run putting back a part
+// reversed in Finance, another company refused, an asset in another currency, and the Finance trial balance balancing
+// throughout. Every figure is worked out by hand in the comments.
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { signup, uniqueEmail, type Client } from './helpers';
@@ -494,6 +495,70 @@ describe('disposals of fixed assets', () => {
     expect(await balance(org, '710')).toBe(0);
     expect(await balance(org, '790')).toBe(0);
     expect(await balance(org, '280')).toBe(-100_000);
+    expect(await unbalanced(org)).toBe(0);
+    expect(await trialBalanced(owner, org)).toBe(true);
+  });
+
+  it('posts only what was approved, checks the tax code before posting, and the posting run notices a part reversed in Finance', async () => {
+    const t = await team('Dg');
+    const { owner, accountant, controller, co, fin: org } = t;
+    await accounts(t);
+    // 12,000.00 over 12 months (1,000.00 a month) from six months ago; five months posted (5,000.00).
+    const id = await asset(t, { name: 'Welding bay', acquisitionDate: `${ym(6)}-01`, cost: 1_200_000, usefulLifeMonths: 12 });
+    await postDepreciation(t, id, monthEnd(ym(2)));
+    // A quarter of it scrapped twice in the same month, both approved on all of the asset: cost 3,000.00 and depreciation
+    // 1,250.00 each.
+    const scrap = { asset: id, disposalType: 'scrapped', portionPct: 25, reason: 'Worn out', proceedsVia: 'none' };
+    const q1 = await create(controller, co, 'fa_disposal', { ...scrap, disposalDate: `${ym(1)}-05` });
+    const q2 = await create(controller, co, 'fa_disposal', { ...scrap, disposalDate: `${ym(1)}-10` });
+    expect(q2.record.data).toMatchObject({ cost: 300_000, accumulated: 125_000 });
+    await step(owner, co, 'fa_disposal', q1.record.id, 'approve');
+    await step(owner, co, 'fa_disposal', q2.record.id, 'approve');
+    await action(accountant, co, 'fa_disposal', q1.record.id, 'post');
+    // The first takes a quarter out, so the second would now take a quarter of what is left (cost 2,250.00, depreciation
+    // 937.50): not what was approved, so it is refused until it is approved again.
+    expect((await action(controller, co, 'fa_disposal', q2.record.id, 'preview')).message).toContain('changed after this disposal was approved');
+    const stale = await actionRes(accountant, co, 'fa_disposal', q2.record.id, 'post');
+    expect(stale.status).toBe(409);
+    expect(await errorOf(stale)).toContain('changed after this disposal was approved: it would now take a cost of 2250.00 and depreciation of 937.50, where 3000.00 and 1250.00 were approved');
+    expect(await journalsOf(org, q2.record.id)).toHaveLength(0);
+    await step(owner, co, 'fa_disposal', q2.record.id, 'reopen');
+    const again = await step(owner, co, 'fa_disposal', q2.record.id, 'approve');
+    expect(again.record.data).toMatchObject({ cost: 225_000, accumulated: 93_750, bookValue: 131_250, gainLoss: -131_250 });
+    await action(accountant, co, 'fa_disposal', q2.record.id, 'post');
+    expect(await linesOf((await journalsOf(org, q2.record.id))[0].id)).toEqual([
+      ['790', 93_750, 0],
+      ['710', 0, 225_000],
+      ['480', 131_250, 0],
+    ]);
+
+    // A tax code the Finance workspace does not have is refused before anything is posted (else the journal would be
+    // posted without the buyer's invoice).
+    const buyer = await owner.json('POST', fin(org, '/contacts'), { name: 'Scrap Metals', kind: 'customer' });
+    const rest = await create(controller, co, 'fa_disposal', { asset: id, disposalType: 'sale', disposalDate: `${ym(1)}-20`, reason: 'What is left of the bay sold', buyer: `fin:${buyer.id}`, proceedsVia: 'invoice', proceeds: 400_000, taxCode: 'XYZ' });
+    await step(owner, co, 'fa_disposal', rest.record.id, 'approve');
+    const badTax = await actionRes(accountant, co, 'fa_disposal', rest.record.id, 'post');
+    expect(badTax.status).toBe(409);
+    expect(await errorOf(badTax)).toContain('There is no tax code XYZ');
+    expect(await journalsOf(org, rest.record.id)).toHaveLength(0);
+    expect(await env.DB.prepare("SELECT COUNT(*) AS n FROM fin_docs WHERE org_id = ? AND kind = 'invoice'").bind(org).first<any>()).toMatchObject({ n: 0 });
+
+    // Half of a second asset disposed of, its journal then reversed in Finance itself: the run that posts every asset's
+    // depreciation puts the asset back first, so the months after are posted on all of it (1,000.00 each, not 500.00).
+    const two = await asset(t, { name: 'Two compressors', acquisitionDate: `${ym(4)}-01`, cost: 1_200_000, usefulLifeMonths: 12 });
+    await postDepreciation(t, two, monthEnd(ym(4)));
+    const half = await create(controller, co, 'fa_disposal', { asset: two, disposalType: 'scrapped', disposalDate: `${ym(3)}-15`, portionPct: 50, reason: 'One compressor failed', proceedsVia: 'none' });
+    await step(owner, co, 'fa_disposal', half.record.id, 'approve');
+    await action(accountant, co, 'fa_disposal', half.record.id, 'post');
+    expect((await accountant.json('GET', obj(co, 'fa_asset', `/${two}`))).record.data.heldPct).toBe(50);
+    await owner.json('POST', fin(org, `/journals/${(await journalsOf(org, half.record.id))[0].id}/reverse`), { memo: 'Reversed by hand' });
+    const run = await accountant.json('POST', erp(co, '/x/postings/run'), { kind: 'depreciation', upTo: monthEnd(ym(1)) });
+    expect(run.problems.filter((p: any) => p.title === 'Two compressors')).toEqual([]);
+    const deps = (await journalsOf(org, two)).filter((j: any) => !j.reversed_by_id);
+    expect(deps).toHaveLength(4);
+    for (const j of deps) expect((await linesOf(j.id)).map((l) => l[1]).filter(Boolean)).toEqual([100_000]);
+    expect((await accountant.json('GET', obj(co, 'fa_disposal', `/${half.record.id}`))).record.status).toBe('approved');
+    expect((await accountant.json('GET', obj(co, 'fa_asset', `/${two}`))).record.data.heldPct).toBeNull();
     expect(await unbalanced(org)).toBe(0);
     expect(await trialBalanced(owner, org)).toBe(true);
   });

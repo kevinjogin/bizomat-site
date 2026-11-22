@@ -234,6 +234,17 @@ function recordFigures(b: Basis, d: Data) {
   return { cost, accumulated, bookValue: cost - accumulated, proceeds, costs, gainLoss: proceeds - costs - (cost - accumulated) };
 }
 
+/**
+ * The asset's figures as they were approved, when they are no longer what this disposal would take (another disposal of
+ * part of the asset posted or reversed since the approval): null while they agree. Proceeds, costs, the share and the
+ * date cannot change after approval; only the asset can.
+ */
+function approvedMismatch(d: Data, current: { cost: number; accumulated: number }): { cost: number; accumulated: number } | null {
+  const was = d.approvedFigures as { cost?: unknown; accumulated?: unknown } | null | undefined;
+  if (!was || typeof was !== 'object' || typeof was.cost !== 'number' || typeof was.accumulated !== 'number') return null;
+  return was.cost !== current.cost || was.accumulated !== current.accumulated ? { cost: was.cost, accumulated: was.accumulated } : null;
+}
+
 function summaryOf(d: Data, assetLabel: string, bp: number) {
   return `${NOUN[str(d.disposalType)] ?? 'Disposal'} of ${assetLabel}${bp < 10000 ? ` (${pctText(bp)})` : ''}`.slice(0, 300);
 }
@@ -272,7 +283,8 @@ export async function disposalBeforeStep(ctx: StepCtx) {
     const b = await basisOf(ctx.db, ctx.a.companyId, d, addDays(ctx.today, 1), ctx.row.id);
     await depreciationCheck(ctx.db, ctx.a.companyId, b);
     const f = recordFigures(b, d);
-    Object.assign(d, { currency: str(b.asset.data.currency) || 'AUD', cost: f.cost, accumulated: f.accumulated, bookValue: f.bookValue, gainLoss: f.gainLoss });
+    // what the approver saw is what is posted: posting refuses when the asset's figures change meanwhile (approvedMismatch)
+    Object.assign(d, { currency: str(b.asset.data.currency) || 'AUD', cost: f.cost, accumulated: f.accumulated, bookValue: f.bookValue, gainLoss: f.gainLoss, approvedFigures: { cost: f.cost, accumulated: f.accumulated } });
   }
   if (ctx.t.key === 'reopen' || ctx.t.key === 'cancel') {
     const inv = await invoiceOf(ctx.db, ctx.a.companyId, ctx.row.id);
@@ -301,10 +313,12 @@ function taxCodeOf(chart: Chart, t: FinTarget, code: unknown): string | null {
   return tc.id;
 }
 
-/** Everything the invoice needs, checked before anything is posted: the buyer in Finance and the right to invoice. */
-async function invoiceReady(c: DisposalCtx, t: FinTarget, d: Data) {
+/** Everything the invoice needs, checked before anything is posted: the buyer in Finance, the tax code and the right to invoice. */
+async function invoiceReady(c: DisposalCtx, t: FinTarget, d: Data, chart: Chart) {
   if (!d.buyer) badState('Choose the buyer to invoice first');
   if (!t.fa.perms.sales.create) throw new HttpError(403, 'Your Finance role cannot create invoices, so the buyer cannot be invoiced from here: ask someone who can, or choose Already recorded in Finance');
+  // a tax code the workspace does not have would leave the journal posted without its invoice
+  taxCodeOf(chart, t, d.taxCode);
   const cust = await resolveCustomer(c.env.DB, c.a, c.user, customerInput(str(d.buyer)));
   if (!cust.finContactId) badState(cust.crmCompanyId && c.a.kind === 'registered' ? `Link ${cust.name} to its Finance customer first: open the company in the CRM, In Finance` : 'The buyer has no Finance customer record to invoice');
 }
@@ -344,8 +358,8 @@ export async function disposalInvoice(c: DisposalCtx): Promise<DisposalResult> {
   const d = c.data;
   if (d.proceedsVia !== 'invoice') badState('This disposal’s proceeds are not invoiced from here');
   const t = await financeTarget(c.env, c.a, c.user, 'view');
-  await invoiceReady(c, t, d);
   const chart = await chartOf(db, t.fa);
+  await invoiceReady(c, t, d, chart);
   const amount = await proceedsIn(db, c.a.companyId, t, d, str(d.currency) || t.fa.org.currency);
   const acc = needAccounts(await chosen(db, c.a.companyId, chart, t.org.id), 'disposal', { disp_proceeds: amount });
   const inv = await makeInvoice(c, t, d, c.row, chart, acc.disp_proceeds, amount);
@@ -463,6 +477,7 @@ export async function previewDisposal(c: DisposalCtx): Promise<DisposalResult> {
   const b = await basisOf(db, c.a.companyId, c.data, today, c.row.id);
   const p = await planOf(c, t, b, c.data, c.row);
   const notes: string[] = [];
+  if (c.row.status === 'approved' && approvedMismatch(c.data, recordFigures(b, c.data))) notes.push(`${b.asset.row.number} changed after this disposal was approved: send it back to draft and have it approved again before posting.`);
   if (p.moved) notes.push(`The books are locked up to ${t.fa.org.lock_date}, so it would post on the first open day.`);
   const bal = p.costAccount ? ((await accountBalances(db, t.org.id, { to: p.date, accountIds: [p.costAccount.id] })).get(p.costAccount.id) ?? 0) : 0;
   if (p.costAccount && bal < p.cost) notes.push(`${p.costAccount!.code} ${p.costAccount!.name} holds ${money(bal)} ${p.currency} on ${p.date}, less than the cost taken out: check the asset’s cost account.`);
@@ -482,17 +497,21 @@ export async function postDisposal(c: DisposalCtx): Promise<DisposalResult> {
   if (!row || row.status !== 'approved') badState('Only an approved disposal is posted: refresh');
   const d = parseJson<Data>(row.data_json, {});
   const b = await basisOf(db, co, d, today, row.id);
+  const rec = recordFigures(b, d);
+  const inv = d.proceedsVia === 'invoice' ? await invoiceOf(db, co, row.id) : null;
+  // what was approved is what is posted (segregation of duties): another disposal of part of the asset posted or reversed
+  // since the approval changes what this one takes
+  const was = approvedMismatch(d, rec);
+  if (was) badState(`${b.asset.row.number} changed after this disposal was approved: it would now take a cost of ${money(rec.cost)} and depreciation of ${money(rec.accumulated)}, where ${money(was.cost)} and ${money(was.accumulated)} were approved. ${inv && inv.live ? `Void the buyer’s draft invoice ${inv.number} in Finance, cancel this disposal and record it again` : 'Send it back to draft and have it approved again'}`);
   const p = await planOf(c, t, b, d, row);
   // the buyer's invoice: made already for the same amount, or everything it needs is there before anything is posted
-  const inv = d.proceedsVia === 'invoice' ? await invoiceOf(db, co, row.id) : null;
   if (inv && !inv.live) badState(`The buyer’s invoice ${inv.number} was voided or deleted in Finance: cancel this disposal and record it again`);
   if (inv && inv.subtotal !== p.proceeds) badState(`The buyer’s invoice ${inv.number} in Finance is for ${money(inv.subtotal)} before tax and the proceeds are ${money(p.proceeds)} ${p.currency}: make them agree before posting`);
-  if (d.proceedsVia === 'invoice' && !inv) await invoiceReady(c, t, d);
+  if (d.proceedsVia === 'invoice' && !inv) await invoiceReady(c, t, d, p.chart);
   validateJournal(t.fa, p.chart, p.date, p.lines);
 
   const asset = b.asset;
   const cur = str(asset.data.currency) || t.fa.org.currency;
-  const rec = recordFigures(b, d);
   const same = cur === t.fa.org.currency;
   // the figures the record keeps: the ledger's when the currencies are the same, else the asset's own currency
   const shown = same ? { cost: p.cost, accumulated: p.accumulated, bookValue: p.cost - p.accumulated, gainLoss: p.gainLoss } : { cost: rec.cost, accumulated: rec.accumulated, bookValue: rec.bookValue, gainLoss: rec.gainLoss };
@@ -596,10 +615,18 @@ export async function reverseDisposal(c: DisposalCtx, reason: string): Promise<D
     const after = [...(await depreciationPosted(db, co, live.asset_id)).months].filter((m) => m >= live.disposal_month).sort();
     if (after.length) badState(`The depreciation of what is left of ${n} is posted from ${monthName(after[0])}: reverse it first (the asset’s Reverse Finance postings), then this disposal`);
   }
+  // the asset's depreciation as it was checked: a month posted or reversed at the same moment (posting does not change
+  // the asset's version) would be worked out on the wrong cost once the asset is put back
+  const depKeys = Number((await db.prepare("SELECT COUNT(*) AS n FROM erp_integration_events WHERE company_id = ? AND source_type = 'fa_asset' AND source_id = ? AND kind = 'finance.journal'").bind(co, live.asset_id).first<{ n: number }>())?.n ?? 0);
   const r = await reverseRecord(c, reason, {
-    // nothing changed since it was read: the asset (another disposal posted or reversed, an edit), this disposal
-    guards: () => [versionGuard(db, co, asset.row.id, asset.row.version), failIfStmt(db, co, "NOT EXISTS (SELECT 1 FROM erp_objects WHERE company_id = ? AND id = ? AND status = 'posted')", [co, c.row.id])],
-    guardMessage: 'The asset or this disposal changed at the same moment: refresh and try again',
+    // nothing changed since it was read: the asset (another disposal posted or reversed, an edit), its depreciation, this
+    // disposal
+    guards: () => [
+      versionGuard(db, co, asset.row.id, asset.row.version),
+      failIfStmt(db, co, "(SELECT COUNT(*) FROM erp_integration_events WHERE company_id = ? AND source_type = 'fa_asset' AND source_id = ? AND kind = 'finance.journal') <> ?", [co, live.asset_id, depKeys]),
+      failIfStmt(db, co, "NOT EXISTS (SELECT 1 FROM erp_objects WHERE company_id = ? AND id = ? AND status = 'posted')", [co, c.row.id]),
+    ],
+    guardMessage: 'The asset, its depreciation or this disposal changed at the same moment: refresh and try again',
     extra: (journalId, reversalId) => {
       const at = now();
       return [

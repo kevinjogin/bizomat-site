@@ -47,6 +47,7 @@ import { consolidate } from './intercompany';
 import { customerRefsFor, loadPricing, suggest } from './pricing';
 import { CUSTOM_TYPES, CUSTOM_TYPE_LABELS, addCustom, changeCustom, listCustom, withCustom } from './custom';
 import { KIND_LABELS, POSTING_OF, financeTarget, postRecord, postingSettings, postingsOf, savePostingSettings, type PostingKind } from './postings';
+import { syncDisposals } from './disposals';
 
 export const objectRoutes = new Hono<AppEnv>();
 
@@ -773,14 +774,17 @@ objectRoutes.post('/c/:company/x/postings/run', async (c) => {
   let journals = 0;
   let records = 0;
   const problems: { number: string; title: string; message: string }[] = [];
-  for (const row of rows.results) {
+  for (const listed of rows.results) {
     try {
+      // a disposal of the asset whose journal was reversed in Finance itself is put back first, so the depreciation is
+      // worked out on what the asset holds (as the asset's own Post depreciation to Finance does)
+      const row = input.kind === 'depreciation' && (await syncDisposals(db, a, listed.id)).length ? await loadRow(db, a.companyId, def, listed.id) : listed;
       const r = await postRecord({ env: c.env, a, user: user(c), def, row, data: parseJson<Data>(row.data_json, {}) }, { upTo: input.upTo }, target);
       if (r.posted.length) records++;
       journals += r.posted.length;
     } catch (e) {
       if (!(e instanceof HttpError) || e.status >= 500) throw e;
-      problems.push({ number: row.number, title: row.title, message: e.message });
+      problems.push({ number: listed.number, title: listed.title, message: e.message });
     }
   }
   return c.json({ kind: input.kind, label: KIND_LABELS[input.kind], upTo: input.upTo, checked: rows.results.length, records, journals, problems, workspace: target.org, more: rows.results.length === 200, next: rows.results.length === 200 ? rows.results[rows.results.length - 1].number : null });

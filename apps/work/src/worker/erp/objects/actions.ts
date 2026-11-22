@@ -268,8 +268,10 @@ const ACTIONS: Record<string, Action> = {
   },
 
   'fa_asset.schedule': async (c) => {
-    const rows = depreciationSchedule(c.data);
-    return { record: c.row, message: rows.length ? `${rows.length} months of depreciation` : 'Give the cost, useful life and acquisition date first', result: rows };
+    // a disposal whose journal was reversed in Finance itself is put back first, so the schedule is the one that applies
+    const fresh = await freshAsset(c);
+    const rows = depreciationSchedule(fresh.data);
+    return { record: fresh.row, message: rows.length ? `${rows.length} months of depreciation` : 'Give the cost, useful life and acquisition date first', result: rows };
   },
 
   // ---------------------------------------------------------------- postings to Finance's ledger (postings.ts)

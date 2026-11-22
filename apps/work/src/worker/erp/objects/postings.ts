@@ -475,7 +475,7 @@ export async function postRecord(c: PostCtx, opts: { upTo?: string; part?: 'defe
   return out;
 }
 
-/** Reverses every journal the record posted that is not reversed yet (dated today where the original is locked). */
+/** What a reversal takes, and what it checks and changes with it (reverseRecord). */
 export interface ReverseOptions {
   /** Only the journals that post one of these parts (all of them by default). */
   only?: (part: string) => boolean;
@@ -486,6 +486,10 @@ export interface ReverseOptions {
   extra?: (journalId: string, reversalId: string) => D1PreparedStatement[];
 }
 
+/**
+ * Reverses every journal the record posted that is not reversed yet (or only those opts.only names), each dated the
+ * original's date, or the first open day where the original is in a locked period.
+ */
 export async function reverseRecord(c: PostCtx, reason: string, opts: ReverseOptions = {}): Promise<{ reversed: number; workspace: { id: string; name: string }; url: string }> {
   const db = c.env.DB;
   const t = await financeTarget(c.env, c.a, c.user, 'journal');
