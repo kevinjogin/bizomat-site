@@ -10,7 +10,7 @@ import { del, get, patch, post, put } from '../../lib/api';
 import { useDebounced } from '../../lib/hooks';
 import { Icon } from '../../components/ui/Icon';
 import { Modal, useConfirm, useToast } from '../../components/ui/overlays';
-import { dateText, dateTimeText, localToday, localToMs, minutesText, money, msToLocal, mtPage, mtPath, requestKey, type InspItem, type InspResult, type Meter, type MtMe, type WorkOrder } from './api';
+import { dateText, dateTimeText, localToday, localToMs, minutesText, money, msToLocal, mtPage, mtPath, readingSavedText, requestKey, saveReading, type InspItem, type InspResult, type Meter, type MtMe, type WorkOrder } from './api';
 import { Section } from './common';
 import { PersonSelect, foundText, listArrows, usePickerFocus } from './pickers';
 
@@ -803,7 +803,7 @@ export function ReadingsSection({ companyId, woId, assetId, d, canWork, act }: P
         </ul>
       ) : null}
       {canWork && meters.data?.meters.length ? (
-        <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void act(async () => { const r = await post<{ generated: { number: string }[] }>(mtPath(companyId, `/meters/${f.meterId}/readings`), { value: Number(f.value), reset: f.reset || undefined, workOrderId: woId, today: localToday(), ...(f.key ? { requestKey: f.key } : {}) }); if (r.generated.length) toast(`Preventive work order made: ${r.generated.map((g) => g.number).join(', ')}`); }, 'Reading saved').then((ok) => ok && setF((x) => ({ ...x, value: '', reset: false, key: '' }))); }}>
+        <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void act(async () => { toast(readingSavedText(await saveReading(companyId, f.meterId, { value: Number(f.value), reset: f.reset || undefined, workOrderId: woId, today: localToday(), ...(f.key ? { requestKey: f.key } : {}) }))); }).then((ok) => ok && setF((x) => ({ ...x, value: '', reset: false, key: '' }))); }}>
           <label className="sr-only" htmlFor="wo-meter">Meter</label>
           <select id="wo-meter" className="select" value={f.meterId} onChange={(e) => setF((x) => ({ ...x, meterId: e.target.value, key: requestKey() }))}>
             <option value="">Enter a reading…</option>

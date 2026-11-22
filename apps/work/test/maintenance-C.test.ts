@@ -12,6 +12,9 @@ import { assetLabelText, labelCode } from '../src/worker/maintenance/routes-setu
 import { roundForCard } from '../src/worker/maintenance/routes-rounds';
 import roundsSrc from '../src/client/system/maintenance/Rounds.tsx?raw';
 import readingsSrc from '../src/client/system/maintenance/Readings.tsx?raw';
+import mtApiSrc from '../src/client/system/maintenance/api.ts?raw';
+import woExtrasSrc from '../src/client/system/maintenance/WorkOrderExtras.tsx?raw';
+import assetExtrasSrc from '../src/client/system/maintenance/AssetExtras.tsx?raw';
 
 function newAbn(): string {
   for (;;) {
@@ -665,6 +668,15 @@ describe('the Readings page', () => {
     // The page keeps one key per value typed, sends it, and clears a row reported as already saved.
     expect(readingsSrc).toContain("...(entry(m.id).key ? { requestKey: entry(m.id).key } : {})");
     expect(readingsSrc).toContain('key: requestKey() } }));');
+    // The single-reading forms (the work order's and the asset's) treat the 409 as saved too: they clear the value and
+    // its key and refresh, never showing an error that would have the reading typed again as a new one.
+    expect(mtApiSrc).toContain("(err.details as { code?: string } | undefined)?.code === 'READING_ALREADY_SAVED') return { alreadySaved: true");
+    expect(mtApiSrc).toContain("r.alreadySaved ? 'Already saved'");
+    for (const src of [woExtrasSrc, assetExtrasSrc]) {
+      expect(src).toContain('saveReading(companyId, ');
+      expect(src).toContain('readingSavedText');
+      expect(src).not.toMatch(/post[^(]*\(mtPath\(companyId, `\/meters\/\$\{[^}]+\}\/readings`\)/);
+    }
   });
 });
 

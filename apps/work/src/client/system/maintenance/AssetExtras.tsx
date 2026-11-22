@@ -8,7 +8,7 @@ import { appUrl } from '../../lib/base';
 import { Icon } from '../../components/ui/Icon';
 import { Loading } from '../../components/ui/ui';
 import { Modal, useToast } from '../../components/ui/overlays';
-import { dateTimeText, localToday, mtPage, mtPath, nextDueText, requestKey, triggerText, useSites, type Meter, type Schedule } from './api';
+import { dateTimeText, localToday, mtPage, mtPath, nextDueText, readingSavedText, requestKey, saveReading, triggerText, useSites, type Meter, type Schedule } from './api';
 import { Section } from './common';
 
 export interface AssetExtrasData {
@@ -92,7 +92,7 @@ export function MetersSection({ companyId, assetId, meters, canManage, archived 
                   {m.lastReadAt ? `, read ${dateTimeText(m.lastReadAt)}` : ''}
                 </div>
                 {!archived ? (
-                  <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void run(companyId, () => post(mtPath(companyId, `/meters/${m.id}/readings`), { value: Number(v.value), reset: v.reset || undefined, today: localToday(), ...(v.key ? { requestKey: v.key } : {}) }), (r) => (r.generated.length ? `Reading saved; preventive work order ${r.generated.map((g: any) => g.number).join(', ')} made` : 'Reading saved')).then((ok) => ok && setVals((x) => ({ ...x, [m.id]: { value: '', reset: false, key: '' } }))); }}>
+                  <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void run(companyId, () => saveReading(companyId, m.id, { value: Number(v.value), reset: v.reset || undefined, today: localToday(), ...(v.key ? { requestKey: v.key } : {}) }), readingSavedText).then((ok) => ok && setVals((x) => ({ ...x, [m.id]: { value: '', reset: false, key: '' } }))); }}>
                     <label className="sr-only" htmlFor={`rd-${m.id}`}>New reading of {m.name}</label>
                     <input id={`rd-${m.id}`} className="input mt-qty" type="number" inputMode="decimal" step="any" placeholder="Reading" value={v.value} onChange={(e) => setVals((x) => ({ ...x, [m.id]: { ...v, value: e.target.value, key: requestKey() } }))} />
                     {m.rising ? <label className="checkbox small"><input type="checkbox" checked={v.reset} onChange={(e) => setVals((x) => ({ ...x, [m.id]: { ...v, reset: e.target.checked, key: requestKey() } }))} /> Reset or replaced<span className="sr-only">: {m.name}</span></label> : null}

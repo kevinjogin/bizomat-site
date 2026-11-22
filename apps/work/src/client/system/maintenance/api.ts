@@ -2,7 +2,7 @@
 // with their plain-language labels, and the data hooks. The server decides what each person may see and do; the
 // screens only show it.
 import { useQuery } from '@tanstack/react-query';
-import { get } from '../../lib/api';
+import { ApiError, get, post } from '../../lib/api';
 import { formatMoney } from '../../../shared/crm/money';
 
 export type MtRole = 'admin' | 'supervisor' | 'technician' | 'requester';
@@ -379,6 +379,25 @@ export function browserZone(): string {
 
 /** A random key for a phone submission, so the same tap sent twice is recorded once. */
 export const requestKey = () => `k-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+
+/**
+ * Saves one reading of a meter (the work order's and the asset's forms). Sent again with the same once-only key (the
+ * answer to the first send was lost), the server answers READING_ALREADY_SAVED: that reading is saved, so this answers
+ * alreadySaved instead of an error, and the form clears it as the Readings page does.
+ */
+export async function saveReading(companyId: string, meterId: string, input: { value: number; reset?: boolean; workOrderId?: string; today: string; requestKey?: string }) {
+  try {
+    const r = await post<{ generated: { number: string }[] }>(mtPath(companyId, `/meters/${meterId}/readings`), input);
+    return { alreadySaved: false, generated: r.generated ?? [] };
+  } catch (err) {
+    if (err instanceof ApiError && (err.details as { code?: string } | undefined)?.code === 'READING_ALREADY_SAVED') return { alreadySaved: true, generated: [] as { number: string }[] };
+    throw err;
+  }
+}
+
+/** What a form says after saveReading. */
+export const readingSavedText = (r: { alreadySaved: boolean; generated: { number: string }[] }) =>
+  r.alreadySaved ? 'Already saved' : r.generated.length ? `Reading saved; preventive work order ${r.generated.map((g) => g.number).join(', ')} made` : 'Reading saved';
 
 /** A local date and time (from a datetime-local field) as milliseconds, or null. */
 export const localToMs = (v: string) => (v ? new Date(v).getTime() : null);
