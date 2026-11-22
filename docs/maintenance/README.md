@@ -260,7 +260,8 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   blocks sending.
 - **Withdrawal:** the person who raised a request may withdraw it with a reason until it becomes or joins a work order
   (approved included). It is closed (the status list of 0018 is unchanged) with `withdrawn_at` and the reason, and shows
-  as Withdrawn. Whoever was deciding it is alerted when it was waiting for a decision.
+  as Withdrawn. Whoever was deciding it is alerted when it was waiting for a decision. A decision, attachment or answer
+  that loses to a withdrawal at the same moment is refused cleanly (409) and keeps nothing (see Races below).
 - **Dashboard:** "Requests to approve" now counts only requests awaiting approval, and shows only to supervisors and
   administrators; the Maintenance card on the ERP dashboard shows figures by role.
 
@@ -304,9 +305,11 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   completed while an asset is open. Lists: Incomplete, Exceptions (a failed item), Awaiting approval and Not approved, with
   an asset search. A failed asset makes its follow-up once per attempt. A supervisor or administrator who did not complete
   an asset approves it or marks it not approved with a reason (which opens it again). The person who completed an asset
-  decides it only when they are the only active member of the company (the ERP's own rule, owner's decision of
-  22 Nov 2026; a person's own and an example company always), and the history records the exception. Otherwise another
-  member with the maintenance role supervisor or administrator reviews it. Approval never blocks completing the round.
+  may decide it only when they are the company's only active member (the ERP's rule, owner's decision of 22 Nov 2026; a
+  person's own and an example company always); the exception is recorded in the history. Otherwise another member with
+  the maintenance role supervisor or administrator reviews it. The ERP's rule counts active members whose account is not
+  disabled, so a suspended member (Members, `company_members_v2`) does not count as another person, for ERP approvals as
+  well. Approval never blocks completing the round.
   A round sent twice with the same once-only key (the New inspection round form keeps one) is made once.
 - **Readings page:** every meter the person may update, with its last reading, filters (site, search, not read for N days)
   and one entry per row; several readings are saved at once with a result per row, each exactly as a single reading
@@ -341,6 +344,29 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   included), and requests completed. The Alerts button shows them only where the person has Maintenance in that company.
   Email copies are sent only when `maintenance_email_alerts` is on (it ships off) and never for the example company; no
   email carries an approve or decline action.
+
+### The screens for the keyboard and screen readers (22 Nov 2026)
+
+- **Dialogs** take the focus when they open (the dialog itself while its content loads), keep Tab inside, and give the
+  focus back on closing: to what opened them, else (Complete, Put on hold and Withdraw replace their button) the
+  record's title, else the page's heading. Only the dialog on top acts; Escape in a picker whose list is open closes the
+  list only. Report a fault's sent message takes the focus; Report another goes back to the form.
+- **Pickers** (asset, product, the issue form's search) are comboboxes with a status that says what was found; the focus
+  moves to Change once something is chosen, and back to the search after Change, Remove or Escape. Change and Remove name
+  the asset or product.
+- **The alerts panel** takes the focus when it opens, moves with the arrow keys, says "Unread:" before an unread alert and
+  gives the focus back to the bell on Escape.
+- **Results and messages:** a prestart's and a round asset's result take the focus; the sign-off and downtime problems,
+  the duplicate warning's sentence and each stocktake count saved are read out from regions that are there before their
+  text; a reading's warnings are tied to its input, and the toast names the readings not saved.
+- **Names:** fields, row actions and checkboxes name the item they belong to (visible word first); the job card link says
+  it opens a new tab; the company switcher's name holds the company shown; overdue dates say "(overdue)".
+- **Looks:** focus rings show in forced colours (an outline in the system's colour) and inside scrolling lists; links in
+  running text are underlined; empty lists have a level-2 heading; avatar colours give white initials 4.5 to 1.
+- **The ERP shell:** "Skip to content" is the first Tab of every page, and a new page puts the focus on its heading. The
+  job card has a main landmark and its own navigation.
+Tests: `apps/work/e2e/maintenance-a11y.spec.ts` (Playwright, the example company) and
+`apps/work/test-node/avatar-contrast.test.ts`.
 
 ### Example company
 
@@ -387,13 +413,11 @@ The field release:
   of alerts sit behind a flag, off;
 - counts and duplicate warnings cover only what each person may see (managers see all).
 
-Settled on 22 Nov 2026 (the second review of the field release):
-- an inspection round's review follows the ERP's rule (owner's decision): only the company's only active member decides
-  their own asset, recorded. The ERP's rule now counts active members whose account is not disabled, so a suspended
-  member (Members, `company_members_v2`) no longer counts as another person, for ERP approvals as well;
-- issuing and returning parts check the Warehouse: stock switch;
-- Settings refuses to unmark a maintenance store that holds open work order reservations or a stocktake in progress;
-- Inventory refuses to release or issue a manufacturing order's reservation by hand.
+The second review of the field release (22 Nov 2026) settled the round review (the owner's decision: the ERP's rule)
+and fixed the rest; each is described in its section above. One question it left open:
+- stock reserved for a manufacturing order in progress can no longer be released by hand in Inventory: it is issued to
+  the order, or released when the order is completed or cancelled. Say whether Manufacturing should let someone release
+  part of an order's reserved stock while the order is in progress (for example a material no longer needed).
 
 ## Upgrade rehearsal (14 Nov 2026)
 

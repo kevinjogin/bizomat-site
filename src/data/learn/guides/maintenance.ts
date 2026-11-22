@@ -135,7 +135,7 @@ const guide: Guide = {
         { title: 'Choose the checklist and the assets', body: 'Choose the Checklist for the round (required). Add assets by category and site with Add the matching assets, or one at a time, and choose the technician and the due date.', where: 'Checklist for the round (required)' },
         { title: 'Make the round', body: 'Choose Make the round. It is one work order of job type inspection, with its timer, labour and photos, and a line for each asset.', where: 'Make the round' },
         { title: 'Inspect each asset', body: 'Open the round, then each asset in turn. Answer every item (Pass or Fail, a number or text) and choose Complete this asset. A failed asset makes its follow-up once, as its checklist says.', where: 'Complete this asset' },
-        { title: 'Review the results', body: 'A supervisor or administrator who did not complete the asset chooses Approve, or Not approved with a reason, which opens the asset again to be corrected. Where nobody else can review, the history records the exception.', where: 'Approve' },
+        { title: 'Review the results', body: 'A supervisor or administrator who did not complete the asset chooses Approve, or Not approved with a reason, which opens the asset again to be corrected. In a company of one person the one who completed it may decide it, and the exception is recorded.', where: 'Approve' },
         { title: 'Complete the round', body: 'When every asset is done, complete the work order as any other. It cannot be completed while an asset is still open.', where: 'Complete' },
       ],
       after: 'The round lists show Incomplete, Exceptions, Awaiting approval and Not approved, with a search of the assets.',
