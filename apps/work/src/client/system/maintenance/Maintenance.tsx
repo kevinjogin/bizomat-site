@@ -219,7 +219,7 @@ function Overview({ companyId, me }: { companyId: string; me: MtMe }) {
                   <li key={w.id} className="row wrap">
                     <Link className="mt-num mt-primary" to={mtPage(companyId, `/work-orders/${w.id}`)}>{w.number}</Link>
                     <span className="grow small">{w.assetNumber} · {w.description}</span>
-                    {w.dueFinish ? <span className={`small${w.dueFinish < today ? ' mt-overdue' : ''}`}>{dateText(w.dueFinish)}</span> : null}
+                    {w.dueFinish ? <span className={`small${w.dueFinish < today ? ' mt-overdue' : ''}`}>{dateText(w.dueFinish)}{w.dueFinish < today ? ' (overdue)' : ''}</span> : null}
                     <WoBadge status={w.status} />
                   </li>
                 ))}
