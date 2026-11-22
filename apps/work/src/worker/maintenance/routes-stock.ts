@@ -274,9 +274,13 @@ stockRoutes.post('/c/:company/work-orders/:id/requisition', async (c) => {
       ...(input.requestKey ? [doneStmt(db, a.companyId, `wo-req:${input.requestKey}`, made.t)] : []),
       db.prepare('INSERT INTO mt_wo_requisitions (id, company_id, requisition_id, work_order_id, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(newId(), a.companyId, made.id, w.id, a.userId, made.t),
       eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'requisition.raised', assetId: w.asset_id, workOrderId: w.id, summary: `Requisition ${made.number} raised for ${lines.length} part line${lines.length === 1 ? '' : 's'}`, after: { requisitionId: made.id, lines: input.lines }, at: made.t }),
+      // Nothing is raised for a work order completed or cancelled since it was read: the requisition is in this batch.
+      woOutstandingGuard(db, a.companyId, w.id),
     ]);
     return c.json(r, 201);
   } catch (e) {
+    // guardFailed's refusal also names mt_done, so it is told apart first; the other is a repeated requestKey.
+    if (guardFailed(e)) throw new HttpError(409, `${w.number} was completed or cancelled at the same moment: no requisition was raised. Refresh to see it.`);
     if (/mt_done/.test(String((e as Error)?.message ?? e))) throw new HttpError(409, 'This was already done: refresh to see it');
     throw e;
   }

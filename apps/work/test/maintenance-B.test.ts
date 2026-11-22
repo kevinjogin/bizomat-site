@@ -823,3 +823,37 @@ describe('the review of the field release: requisitions and stocktakes', () => {
     expect(await lines(count.id)).toEqual(['count.submitted', 'stocktake.submitted']);
   });
 });
+
+// The second review of the field release: a requisition or a return that lands on a work order completed at the same
+// moment, the Warehouse: stock switch on issues and returns, a store still in use, and a lowered quantity still reserved.
+describe('the second review of the field release: work orders, stores and reserved lines', () => {
+  const rows = async (table: string, co: string) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE company_id = ?`).bind(co).first<{ n: number }>())!.n;
+  const events = async (co: string, woId: string, action: string) => (await env.DB.prepare('SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND work_order_id = ? AND action = ?').bind(co, woId, action).first<{ n: number }>())!.n;
+
+  it('raises no requisition for a work order completed or cancelled at the same moment', async () => {
+    const { owner, supervisor, tech, co } = await team('Race Req');
+    await store(owner, co);
+    await erpRole(owner, co, tech, 'warehouse_operator');
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const part = (await tech.json('POST', mt(co, `/work-orders/${w.id}/parts`), { part: 'Seal kit', quantity: 2 })).id;
+    // The completion commits inside the requisition's own transaction, after it read the work order open.
+    await withTrigger(
+      't_race_req',
+      `CREATE TRIGGER t_race_req AFTER INSERT ON erp_requisitions WHEN NEW.company_id = '${co}'
+       BEGIN UPDATE mt_work_orders SET status = 'completed' WHERE company_id = '${co}' AND id = '${w.id}'; END`,
+      async () => {
+        const res = await tech.req('POST', mt(co, `/work-orders/${w.id}/requisition`), { lines: [{ partId: part, quantity: 2 }], requestKey: 'race-req-key-1' });
+        expect(res.status).toBe(409);
+        expect((await errorOf(res)).error).toBe(`${w.number} was completed or cancelled at the same moment: no requisition was raised. Refresh to see it.`);
+      },
+    );
+    expect(await rows('erp_requisitions', co)).toBe(0);
+    expect(await rows('erp_requisition_lines', co)).toBe(0);
+    expect(await rows('mt_wo_requisitions', co)).toBe(0);
+    expect(await events(co, w.id, 'requisition.raised')).toBe(0);
+    // Without the race it is raised, and the same key (kept nowhere by the lost attempt) still works.
+    const ok = await tech.req('POST', mt(co, `/work-orders/${w.id}/requisition`), { lines: [{ partId: part, quantity: 2 }], requestKey: 'race-req-key-1' });
+    expect(ok.status).toBe(201);
+    expect(await rows('mt_wo_requisitions', co)).toBe(1);
+  });
+});
