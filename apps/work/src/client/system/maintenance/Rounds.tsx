@@ -317,7 +317,7 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
         <h3 className="crm-subhead">Assets</h3>
         <div className="crm-form-grid">
           <AssetPicker companyId={companyId} id="mtr-one" label="Add one asset" value={one} onChange={(a) => { setOne(null); if (a) add([a]); }} />
-          <AssetPicker companyId={companyId} id="mtr-tree" label="An asset and every asset under it" value={top} onChange={(a) => void addTree(a)} />
+          <AssetPicker companyId={companyId} id="mtr-tree" label="An asset and every asset under it" what="top asset" value={top} onChange={(a) => void addTree(a)} />
         </div>
         <div className="mt-filters" role="group" aria-label="By category and site">
           <div className="field">
@@ -369,7 +369,7 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
           <label htmlFor="mtr-desc">Description</label>
           <textarea id="mtr-desc" className="textarea" rows={2} maxLength={5000} value={form.description} onChange={f('description')} placeholder={`Inspection round: ${tplName || 'the checklist'}, ${plural(chosen.length, 'asset', 'assets')}`} />
         </div>
-        <AssetPicker companyId={companyId} id="mtr-wo-asset" label="Work order asset (optional: left empty, the nearest asset above all of them)" value={woAsset} onChange={setWoAsset} />
+        <AssetPicker companyId={companyId} id="mtr-wo-asset" what="work order asset" label="Work order asset (optional: left empty, the nearest asset above all of them)" value={woAsset} onChange={setWoAsset} />
         <div className="crm-form-grid">
           <PersonSelect me={me} id="mtr-tech" label="Technician" minRole="technician" value={form.assignedTo} onChange={(v) => setForm((x) => ({ ...x, assignedTo: v }))} empty="Not assigned yet" />
           <div className="field"><label htmlFor="mtr-priority">Priority</label><select id="mtr-priority" className="select" value={form.priority} onChange={f('priority')}>{options(PRIORITY_LABELS)}</select></div>

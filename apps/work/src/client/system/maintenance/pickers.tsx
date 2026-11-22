@@ -1,5 +1,5 @@
 // Pickers used by the maintenance forms: an asset (searched by number or name), a person and a department.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../../lib/api';
 import { useDebounced } from '../../lib/hooks';
@@ -37,6 +37,36 @@ export function usePickerFocus(id: string) {
   };
 }
 
+/**
+ * The arrow keys of a picker, as a combobox's are expected to work: Down in the search box moves to the first result,
+ * Down and Up move between the results, and Up from the first goes back to the search box. Each result is a button, so
+ * Enter or Space chooses it. Both handlers say whether they used the key.
+ */
+export function listArrows(inputId: string, listId: string) {
+  const items = () => Array.from(document.getElementById(listId)?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? []);
+  return {
+    input: (e: KeyboardEvent<HTMLElement>): boolean => {
+      if (e.key !== 'ArrowDown' || e.altKey) return false;
+      const first = items()[0];
+      if (!first) return false;
+      e.preventDefault();
+      first.focus();
+      return true;
+    },
+    list: (e: KeyboardEvent<HTMLElement>): boolean => {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return false;
+      const all = items();
+      const i = all.indexOf(document.activeElement as HTMLElement);
+      if (i < 0) return false;
+      e.preventDefault();
+      if (e.key === 'ArrowDown') all[Math.min(i + 1, all.length - 1)].focus();
+      else if (i === 0) document.getElementById(inputId)?.focus();
+      else all[i - 1].focus();
+      return true;
+    },
+  };
+}
+
 /** What a picker's live region says: searching, nothing found, or how many were found. */
 export function foundText(open: boolean, loading: boolean, n: number, one: string, many: string, none: string): string {
   if (!open) return '';
@@ -44,8 +74,12 @@ export function foundText(open: boolean, loading: boolean, n: number, one: strin
   return n ? `${n} ${n === 1 ? one : many} found` : none;
 }
 
-/** Choose an asset of the company by typing part of its number, name, maker, model, serial or location. */
-export function AssetPicker({ companyId, value, onChange, id, label = 'Asset', exclude, allowNone = true }: { companyId: string; value: PickedAsset | null; onChange: (a: PickedAsset | null) => void; id: string; label?: string; exclude?: string; allowNone?: boolean }) {
+/**
+ * Choose an asset of the company by typing part of its number, name, maker, model, serial or location. `what` names the
+ * asset in the Change and Remove buttons' names ("Change parent asset (now ...)"), so they keep the field's purpose
+ * where a form has more than one kind of asset.
+ */
+export function AssetPicker({ companyId, value, onChange, id, label = 'Asset', what = 'asset', exclude, allowNone = true }: { companyId: string; value: PickedAsset | null; onChange: (a: PickedAsset | null) => void; id: string; label?: string; what?: string; exclude?: string; allowNone?: boolean }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const term = useDebounced(q, 200);
@@ -57,6 +91,7 @@ export function AssetPicker({ companyId, value, onChange, id, label = 'Asset', e
   });
   const results = (list.data?.assets ?? []).filter((a) => a.id !== exclude);
   const listId = `${id}-list`;
+  const arrows = listArrows(id, listId);
   const close = () => {
     focus.after();
     setOpen(false);
@@ -70,8 +105,8 @@ export function AssetPicker({ companyId, value, onChange, id, label = 'Asset', e
         {status}
         <div className="mt-picked">
           <span className="grow"><strong>{value.number}</strong> {value.name}</span>
-          <button type="button" id={id} className="btn sm" aria-label={`Change asset (now ${value.number} ${value.name})`} onClick={() => { focus.after(true); setOpen(true); }}>Change</button>
-          {allowNone ? <button type="button" className="btn ghost sm" aria-label={`Remove asset ${value.number}`} onClick={() => { focus.after(); onChange(null); }}>Remove</button> : null}
+          <button type="button" id={id} className="btn sm" aria-label={`Change ${what} (now ${value.number} ${value.name})`} onClick={() => { focus.after(true); setOpen(true); }}>Change</button>
+          {allowNone ? <button type="button" className="btn ghost sm" aria-label={`Remove ${what} ${value.number} ${value.name}`} onClick={() => { focus.after(); onChange(null); }}>Remove</button> : null}
         </div>
       </div>
     );
@@ -95,11 +130,11 @@ export function AssetPicker({ companyId, value, onChange, id, label = 'Asset', e
           value={q}
           onFocus={() => { if (focus.opens()) setOpen(true); }}
           onChange={(e) => { setQ(e.target.value); setOpen(true); }}
-          onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.preventDefault(); close(); } }}
+          onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.preventDefault(); close(); } else if (open) arrows.input(e); }}
         />
       </div>
       {open ? (
-        <ul id={listId} className="mt-picker-list" aria-label="Matching assets" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } }}>
+        <ul id={listId} className="mt-picker-list" aria-label="Matching assets" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } else arrows.list(e); }}>
           {list.isLoading ? <li className="muted small crm-pad">Searching…</li> : null}
           {!list.isLoading && !results.length ? <li className="muted small crm-pad">No asset matches.</li> : null}
           {results.map((a) => (

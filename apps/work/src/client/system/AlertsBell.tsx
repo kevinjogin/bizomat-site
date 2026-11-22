@@ -24,6 +24,7 @@ interface ErpAlert {
 
 const short = (s: string) => (s.length > 140 ? `${s.slice(0, 139)}…` : s);
 const PANEL_ID = 'erp-alerts-panel';
+const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 export function AlertsBell({ companyId }: { companyId?: string }) {
   const navigate = useNavigate();
@@ -51,8 +52,31 @@ export function AlertsBell({ companyId }: { companyId?: string }) {
   const path = `/erp/c/${encodeURIComponent(companyId ?? '')}/x/alerts`;
   const q = useQuery({ queryKey: key, queryFn: () => get<{ alerts: ErpAlert[]; unread: number }>(path), enabled: !!companyId && !!mt.data, refetchInterval: 60_000, staleTime: 30_000, retry: false });
   if (!companyId || !mt.data || q.error) return null;
+  // The panel is drawn at the end of the page, but the focus moves as if it sat straight after the bell: Shift+Tab from
+  // its first control (or the panel itself) closes it and goes back to the bell, Tab from its last closes it and goes on
+  // to what follows the bell.
+  const tabOut = (e: KeyboardEvent<HTMLDivElement>) => {
+    const box = panel.current;
+    if (!box) return;
+    const inside = Array.from(box.querySelectorAll<HTMLElement>(TABBABLE));
+    const at = document.activeElement;
+    if (e.shiftKey) {
+      if (!inside.length || at === box || at === inside[0]) {
+        e.preventDefault();
+        close();
+      }
+      return;
+    }
+    if (inside.length && at !== inside[inside.length - 1]) return;
+    e.preventDefault();
+    setOpen(false);
+    const page = Array.from(document.querySelectorAll<HTMLElement>(TABBABLE)).filter((el) => !box.contains(el) && el.getClientRects().length > 0);
+    const after = anchor ? page[page.indexOf(anchor) + 1] : undefined;
+    (after ?? anchor)?.focus();
+  };
   // Up and down arrows move between the alerts.
   const arrows = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Tab') return tabOut(e);
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     const items = Array.from(panel.current?.querySelectorAll<HTMLElement>('.crm-notif') ?? []);
     if (!items.length) return;

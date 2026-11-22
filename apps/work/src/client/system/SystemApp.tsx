@@ -457,23 +457,44 @@ function Shell({ view, children }: { view?: CompanyView; children: ReactNode }) 
   const location = useLocation();
   useEffect(() => setNavOpen(false), [location.pathname]);
   // On a new page (not on the first one, not when only the query changes, not under a dialog) the focus goes to the
-  // page's first heading, else the page itself, so a screen reader starts reading there. A control of the page that
-  // still has the focus (a tab of the same section) keeps it.
+  // record's title (h2.mt-title, as dialogs give it back in overlays.tsx), else the page's first heading, else the page
+  // itself, so a screen reader starts reading there. A record still loading gets the focus on its title when the title
+  // comes, unless the person moved it meanwhile. A control of the page that still has the focus (a tab of the same
+  // section) keeps it.
   const mainRef = useRef<HTMLElement>(null);
   const lastPath = useRef(location.pathname);
   useEffect(() => {
     if (lastPath.current === location.pathname) return;
     lastPath.current = location.pathname;
+    let watch: MutationObserver | undefined;
+    let stop: ReturnType<typeof setTimeout> | undefined;
+    const put = (el: HTMLElement) => {
+      if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
+      el.focus({ preventScroll: true });
+    };
     const t = requestAnimationFrame(() => {
       const main = mainRef.current;
       if (!main || document.querySelector('[aria-modal="true"]')) return;
       const now = document.activeElement;
       if (now && now !== document.body && main.contains(now)) return;
-      const target = main.querySelector<HTMLElement>('h1, h2') ?? main;
-      if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-      target.focus({ preventScroll: true });
+      const title = () => main.querySelector<HTMLElement>('h2.mt-title');
+      const first = title() ?? main.querySelector<HTMLElement>('h1, h2') ?? main;
+      put(first);
+      if (first.matches('h2.mt-title')) return;
+      watch = new MutationObserver(() => {
+        const h = title();
+        if (!h) return;
+        watch?.disconnect();
+        if (document.activeElement === first && !document.querySelector('[aria-modal="true"]')) put(h);
+      });
+      watch.observe(main, { childList: true, subtree: true });
+      stop = setTimeout(() => watch?.disconnect(), 3000);
     });
-    return () => cancelAnimationFrame(t);
+    return () => {
+      cancelAnimationFrame(t);
+      watch?.disconnect();
+      clearTimeout(stop);
+    };
   }, [location.pathname]);
   const id = view?.company.id ?? lastCompany() ?? me?.companies[0]?.id;
   const cadCompanies = useCadCompanies().data?.companies ?? [];

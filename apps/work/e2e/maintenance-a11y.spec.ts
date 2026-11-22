@@ -43,9 +43,12 @@ const mt = (path = '') => `/api/maintenance/c/${co}${path}`;
 const screen = (path = '') => `/erp/c/${co}/maintenance${path}`;
 const key = () => `k-e2e-${unique()}`;
 
+/** Where playwright.config.ts keeps wrangler dev's local data (the Node run's stand-in npx ignores it). */
+const PERSIST = '.wrangler/e2e-state';
+
 /** SQL on the app's database (test-node/e2e/bin/npx applies it to the Node server's; on wrangler dev, Miniflare's D1). */
 function sql(command: string) {
-  execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--command', command], { stdio: 'pipe' });
+  execFileSync('npx', ['wrangler', 'd1', 'execute', 'DB', '--local', '--persist-to', PERSIST, '--command', command], { stdio: 'pipe' });
 }
 
 /** What has the focus, as a test reads it. */
@@ -160,7 +163,12 @@ test('the asset picker is a combobox that says what it found and keeps the focus
   // Once the search has run for what was typed (it waits for the typing to stop).
   await expect(page.locator('.mt-picker-list button').first()).toContainText('MC-0104');
   await expect(page.locator('.mt-picker [role="status"]')).toHaveText(/\d+ assets? found/);
-  await page.keyboard.press('Tab');
+  // The arrow keys, as a combobox's: Down to the first result, Up from it back to the search.
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('.mt-picker-list button').first()).toBeFocused();
+  await page.keyboard.press('ArrowUp');
+  await expect(input).toBeFocused();
+  await page.keyboard.press('ArrowDown');
   await page.keyboard.press('Enter');
   const picked = await active(page);
   expect(picked.tag).toBe('BUTTON');
@@ -197,6 +205,12 @@ test('an empty list says so in a level-2 heading under the page heading', async 
   const levels = await page.locator('#main').evaluate((m) => [...m.querySelectorAll('h1, h2, h3, h4')].map((h) => Number(h.tagName[1])));
   expect(levels[0]).toBe(1);
   expect(levels[1]).toBe(2);
+});
+
+test('a list under its own page heading keeps its empty state a level below it (before any stocktake)', async ({ page }) => {
+  await page.goto(screen('/stocktakes'));
+  await expect(page.getByRole('heading', { level: 2, name: 'Stocktakes' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'No stocktakes' })).toBeVisible();
 });
 
 // ------------------------------------------------------------------ MT-A11Y-01+05: completing a work order from the keyboard
@@ -269,6 +283,22 @@ test('the alerts panel takes the focus, moves with the arrows, says which are un
   await page.keyboard.press('Escape');
   await expect(panel).toHaveCount(0);
   await expect(bell).toBeFocused();
+  // Tab leaves the panel as if it sat straight after the bell: Shift+Tab from its first control goes back to the bell,
+  // Tab from its last goes on to what follows the bell, and the panel closes either way.
+  await page.keyboard.press('Enter');
+  await expect(panel.getByRole('button', { name: 'Mark all read' })).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(panel).toHaveCount(0);
+  await expect(bell).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(panel).toBeVisible();
+  await alerts.nth(1).focus();
+  await page.keyboard.press('Tab');
+  await expect(panel).toHaveCount(0);
+  expect(await bell.evaluate((b) => {
+    const at = document.activeElement;
+    return !!at && at !== b && at !== document.body && !!(b.compareDocumentPosition(at) & Node.DOCUMENT_POSITION_FOLLOWING) && !at.closest('.popover');
+  })).toBe(true);
 });
 
 // ------------------------------------------------------------------ MT-A11Y-06, 07+08: the prestart
@@ -400,6 +430,23 @@ test('a work order: row actions named with their part, the job card link says it
   expect(shown).toMatch(/^\d/);
   expect(await qty.evaluate((el) => el.textContent?.trim())).toMatch(new RegExp(`^${shown.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} of `));
   await expect(page.getByRole('link', { name: /Print job card.*new tab/ })).toBeVisible();
+  // The issue form's status says nothing until the search is used; then Down reaches the parts and Escape goes back.
+  const issueStatus = page.locator('.mt-issue [role="status"]').first();
+  await expect(page.locator('#wo-part-q-list button').first()).toBeVisible();
+  await expect(issueStatus).toHaveText('');
+  await page.locator('#wo-part-q').fill('arm');
+  await expect(issueStatus).toHaveText(/\d+ parts? found/);
+  await page.keyboard.press('ArrowDown');
+  await expect(page.locator('#wo-part-q-list button').first()).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#wo-part-q')).toBeFocused();
+  // A new required part's Change button names the line it belongs to.
+  await page.locator('#wo-add-part').fill('arm');
+  await page.locator('#wo-add-part-list button').first().waitFor();
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#wo-add-part')).toBeFocused();
+  expect(await page.locator('#wo-add-part').getAttribute('aria-label')).toMatch(/^Change the product of the new part \(now PRD-/);
   // Forced colours: the focus is an outline in the system's colour, on a button and on a field (outside forced colours
   // it stays the ring drawn with a shadow, and no outline).
   const outline = async (target: string) => {
@@ -449,11 +496,19 @@ test('Skip to content is the first Tab, and a new page puts the focus in the pag
   await expect(page.getByRole('button', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   expect((await active(page)).inMain).toBe(true);
-  await page.locator('td[data-label="Number"] a').first().click();
+  // A work order opened from the list with the keyboard: the focus is on its title, not the module's heading.
+  await page.locator('td[data-label="Number"] a').first().focus();
+  await page.keyboard.press('Enter');
   await expect(page.locator('h2.mt-title')).toBeVisible();
+  await expect(page.locator('h2.mt-title')).toBeFocused();
+  // A list page has no record title: its first heading takes the focus.
+  await page.goto(screen('/requests'));
+  await page.getByRole('link', { name: 'Work orders' }).first().focus();
+  await page.keyboard.press('Enter');
   await expect.poll(async () => (await active(page)).inMain).toBe(true);
   expect((await active(page)).tag).not.toBe('BODY');
 });
+
 
 // ------------------------------------------------------------------ MT-A11Y-20, 22
 

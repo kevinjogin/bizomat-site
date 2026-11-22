@@ -367,7 +367,6 @@ export function nextDueText(s: Schedule): string {
 
 export const useSites = (companyId: string) => useQuery({ queryKey: ['mt', companyId, 'sites'], queryFn: () => get<{ sites: Site[]; unplaced: number; can: { manage: boolean } }>(mtPath(companyId, '/sites')) });
 
-/** A random key for a phone submission, so the same tap sent twice is recorded once. */
 /** The browser's time zone name (IANA, such as Australia/Sydney), sent as tz beside tzOffset so date filters and CSV
  * times use each date's own offset; '' when the browser gives none. */
 export function browserZone(): string {
@@ -378,6 +377,7 @@ export function browserZone(): string {
   }
 }
 
+/** A random key for a phone submission, so the same tap sent twice is recorded once. */
 export const requestKey = () => `k-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 
 /** A local date and time (from a datetime-local field) as milliseconds, or null. */

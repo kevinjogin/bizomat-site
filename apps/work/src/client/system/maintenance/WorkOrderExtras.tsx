@@ -12,7 +12,7 @@ import { Icon } from '../../components/ui/Icon';
 import { Modal, useConfirm, useToast } from '../../components/ui/overlays';
 import { dateText, dateTimeText, localToday, localToMs, minutesText, money, msToLocal, mtPage, mtPath, requestKey, type InspItem, type InspResult, type Meter, type MtMe, type WorkOrder } from './api';
 import { Section } from './common';
-import { PersonSelect, foundText, usePickerFocus } from './pickers';
+import { PersonSelect, foundText, listArrows, usePickerFocus } from './pickers';
 
 export interface WoExtras {
   inspections: { id: string; templateId: string; templateName: string; status: 'open' | 'passed' | 'failed'; completedAt: number | null; completedByName: string | null; followUp: { kind: 'work_order' | 'request'; id: string; number: string } | null; items: InspItem[]; results: InspResult[]; failed: number }[];
@@ -202,8 +202,11 @@ export function partLinesBody(lines: PartLine[]) {
     .map((p) => (p.productId ? { productId: p.productId, part: p.part.trim() || undefined, quantity: Number(p.quantity) } : { part: p.part.trim(), quantity: Number(p.quantity) }));
 }
 
-/** Choose a product from ERP Inventory (from two characters typed), or keep the words typed as the part. */
-export function ProductOrText({ companyId, value, onChange, id, label = 'Part' }: { companyId: string; value: PartLine; onChange: (v: PartLine) => void; id: string; label?: string }) {
+/**
+ * Choose a product from ERP Inventory (from two characters typed), or keep the words typed as the part. `what` names the
+ * product in the Change button's name, with the line it belongs to ("Change the product of part 2 (now ...)").
+ */
+export function ProductOrText({ companyId, value, onChange, id, label = 'Part', what = 'product' }: { companyId: string; value: PartLine; onChange: (v: PartLine) => void; id: string; label?: string; what?: string }) {
   const [open, setOpen] = useState(false);
   const term = useDebounced(value.part.trim(), 250);
   const focus = usePickerFocus(id);
@@ -215,6 +218,7 @@ export function ProductOrText({ companyId, value, onChange, id, label = 'Part' }
   });
   const found = searching ? (search.data?.products ?? []) : [];
   const listId = `${id}-list`;
+  const arrows = listArrows(id, listId);
   const status = <span className="sr-only" role="status">{foundText(searching, search.isLoading, found.length, 'product', 'products', 'No product matches')}</span>;
   if (value.productId) {
     const product = value.productLabel || value.part;
@@ -222,7 +226,7 @@ export function ProductOrText({ companyId, value, onChange, id, label = 'Part' }
       <span className="mt-picked">
         {status}
         <span className="grow">{product}</span>
-        <button type="button" id={id} className="btn ghost sm" aria-label={`Change product (now ${product})`} onClick={() => { focus.after(true); onChange({ ...value, productId: null, productLabel: '' }); }}>Change</button>
+        <button type="button" id={id} className="btn ghost sm" aria-label={`Change ${what} (now ${product})`} onClick={() => { focus.after(true); onChange({ ...value, productId: null, productLabel: '' }); }}>Change</button>
       </span>
     );
   }
@@ -247,10 +251,10 @@ export function ProductOrText({ companyId, value, onChange, id, label = 'Part' }
         placeholder="Product number or name, or describe the part"
         onFocus={() => { if (focus.opens()) setOpen(true); }}
         onChange={(e) => { onChange({ ...value, part: e.target.value }); setOpen(true); }}
-        onKeyDown={(e) => { if (e.key === 'Escape' && found.length) { e.preventDefault(); close(false); } }}
+        onKeyDown={(e) => { if (e.key === 'Escape' && found.length) { e.preventDefault(); close(false); } else arrows.input(e); }}
       />
       {found.length ? (
-        <ul id={listId} className="mt-picker-list" aria-label="Products" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } }}>
+        <ul id={listId} className="mt-picker-list" aria-label="Products" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } else arrows.list(e); }}>
           {found.map((p) => (
             <li key={p.id}>
               <button type="button" onClick={() => { focus.after(); onChange({ ...value, productId: p.id, productLabel: `${p.number} ${p.name}`, part: p.name }); setOpen(false); }}>
@@ -275,7 +279,7 @@ export function PartLinesEditor({ companyId, value, onChange, idPrefix }: { comp
         <div className="mt-lines">
           {value.map((p, i) => (
             <div key={i} className="mt-line">
-              <ProductOrText companyId={companyId} id={`${idPrefix}-${i}`} label={`Part ${i + 1}`} value={p} onChange={(v) => set(i, v)} />
+              <ProductOrText companyId={companyId} id={`${idPrefix}-${i}`} label={`Part ${i + 1}`} what={`the product of part ${i + 1}`} value={p} onChange={(v) => set(i, v)} />
               <input className="input mt-qty" aria-label={`Quantity of part ${i + 1}`} type="number" inputMode="decimal" min="0" step="any" value={p.quantity} onChange={(e) => set(i, { ...p, quantity: e.target.value })} />
               <button type="button" className="btn ghost icon" aria-label={`Remove part ${i + 1}`} onClick={() => onChange(value.filter((_, j) => j !== i))}><Icon name="x" /></button>
             </div>
@@ -408,7 +412,7 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
       ) : <p className="muted small">No parts listed.</p>}
       {work ? (
         <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void addLine(); }}>
-          <ProductOrText companyId={companyId} id="wo-add-part" label="Add a part" value={adding} onChange={setAdding} />
+          <ProductOrText companyId={companyId} id="wo-add-part" label="Add a part" what="the product of the new part" value={adding} onChange={setAdding} />
           <label className="sr-only" htmlFor="wo-add-part-qty">Quantity</label>
           <input id="wo-add-part-qty" className="input mt-qty" type="number" inputMode="decimal" min="0" step="any" value={adding.quantity} onChange={(e) => setAdding((x) => ({ ...x, quantity: e.target.value }))} />
           <button className="btn" disabled={!(adding.productId || adding.part.trim()) || !(Number(adding.quantity) > 0)}>Add</button>
@@ -565,6 +569,10 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
   const [key, setKey] = useState(requestKey);
   // Escape in the search, or in the list of parts, closes the list; typing opens it again.
   const [listClosed, setListClosed] = useState(false);
+  // The live region speaks only once the person has typed in the search: not when the list first loads, nor after an
+  // issue or a part chosen from a required line.
+  const [searched, setSearched] = useState(false);
+  const issueArrows = listArrows('wo-part-q', 'wo-part-q-list');
   const issueQty = useRef<HTMLInputElement>(null);
   const issueForm = useRef<HTMLDivElement>(null);
   const issueSearch = useRef<HTMLInputElement>(null);
@@ -590,6 +598,7 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
     setPick(null);
     setQty(String(prefill.quantity));
     setListClosed(false);
+    setSearched(false);
     setPending(prefill);
     issueForm.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [prefill]);
@@ -629,7 +638,7 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
         <div className="mt-issue" ref={issueForm}>
           <div className="field">
             <label htmlFor="wo-part-q">Issue a part from a maintenance store</label>
-            <p className="sr-only" role="status">{foundText(!pick && !listClosed, stock.isLoading, Math.min(stock.data?.stock.length ?? 0, 30), 'part', 'parts', 'Nothing in the maintenance stores matches')}</p>
+            <p className="sr-only" role="status">{foundText(searched && !pick && !listClosed, stock.isLoading, Math.min(stock.data?.stock.length ?? 0, 30), 'part', 'parts', 'Nothing in the maintenance stores matches')}</p>
             <input
               id="wo-part-q"
               ref={issueSearch}
@@ -640,14 +649,14 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
               aria-expanded={listShown}
               aria-controls="wo-part-q-list"
               value={q}
-              onChange={(e) => { setQ(e.target.value); setOnlyProduct(''); setPick(null); setListClosed(false); }}
-              onKeyDown={(e) => { if (e.key === 'Escape' && listShown) { e.preventDefault(); setListClosed(true); } }}
+              onChange={(e) => { setQ(e.target.value); setOnlyProduct(''); setPick(null); setListClosed(false); setSearched(true); }}
+              onKeyDown={(e) => { if (e.key === 'Escape' && listShown) { e.preventDefault(); setListClosed(true); } else if (listShown) issueArrows.input(e); }}
               placeholder="Part number or name"
             />
           </div>
           {!pick && !listClosed && stock.data ? (
             stock.data.stock.length ? (
-              <ul id="wo-part-q-list" className="mt-picker-list" aria-label="Parts in the maintenance stores" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setListClosed(true); issueSearch.current?.focus(); } }}>
+              <ul id="wo-part-q-list" className="mt-picker-list" aria-label="Parts in the maintenance stores" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setListClosed(true); issueSearch.current?.focus(); } else issueArrows.list(e); }}>
                 {stock.data.stock.slice(0, 30).map((s) => {
                   const held = heldHere(s);
                   return (
@@ -664,7 +673,7 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
             ) : <p className="muted small">Nothing in the maintenance stores matches. An administrator marks warehouses as maintenance stores in Settings; stock is received in Inventory.</p>
           ) : null}
           {pick ? (
-            <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void act(() => post(`${base}/issue`, { lines: [{ productId: pick.productId, locationId: pick.locationId, lot: pick.lot || undefined, serial: pick.serial || undefined, quantity: Number(qty) }], requestKey: key }), 'Part issued').then((ok) => { if (ok) { setPick(null); setQ(''); setOnlyProduct(''); setKey(requestKey()); } }); }}>
+            <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void act(() => post(`${base}/issue`, { lines: [{ productId: pick.productId, locationId: pick.locationId, lot: pick.lot || undefined, serial: pick.serial || undefined, quantity: Number(qty) }], requestKey: key }), 'Part issued').then((ok) => { if (ok) { setPick(null); setQ(''); setOnlyProduct(''); setSearched(false); setKey(requestKey()); } }); }}>
               <span className="mt-picked grow"><span className="mt-num">{pick.productNumber}</span> {pick.productName} from {pick.location} ({pick.available} {pick.uom} free{heldHere(pick) > 1e-9 ? `, ${heldHere(pick)} reserved for this work order` : ''})</span>
               <label className="sr-only" htmlFor="wo-part-qty">Quantity</label>
               <input id="wo-part-qty" ref={issueQty} className="input mt-qty" type="number" inputMode="decimal" min="0" step="any" value={qty} onChange={(e) => setQty(e.target.value)} />
