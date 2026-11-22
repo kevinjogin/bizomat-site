@@ -172,8 +172,15 @@ describe('postings to Finance’s ledger', () => {
     expect(((await change.json()) as any).error).toContain('reverse the Finance postings');
     expect((await controller.json('PATCH', obj(co, 'fa_asset', `/${id}`), { data: { assetTag: 'CNC-1' }, version: detail.record.version })).record.data.assetTag).toBe('CNC-1');
     const now2 = await controller.json('GET', obj(co, 'fa_asset', `/${id}`));
-    await env.DB.prepare("UPDATE erp_objects SET data_json = json_set(data_json, '$.disposalDate', ?) WHERE company_id = ? AND id = ?").bind(`${ym(1)}-15`, co, id).run();
-    expect((await controller.req('POST', obj(co, 'fa_asset', `/${id}/step/dispose`), {})).status).toBe(409);
+    // the old disposal step is retired: a disposal is its own record, and one dated in a month whose depreciation is
+    // posted is not approved (test/erp-disposals.test.ts has the rest)
+    expect((await controller.req('POST', obj(co, 'fa_asset', `/${id}/step/dispose`), {})).status).toBe(404);
+    const draft = await action(controller, co, 'fa_asset', id, 'dispose', { disposalDate: `${ym(1)}-15`, reason: 'Sold to a dealer' });
+    const disposalId = draft.link.split('/').pop();
+    const refused = await owner.req('POST', obj(co, 'fa_disposal', `/${disposalId}/step/approve`), {});
+    expect(refused.status).toBe(409);
+    expect(((await refused.json()) as any).error).toContain('the disposal’s month or after');
+    await controller.json('POST', obj(co, 'fa_disposal', `/${disposalId}/step/cancel`), { note: 'Not sold after all' });
 
     // reversed: the locked originals are reversed today, the open one on its own date; the ledger nets to nothing
     expect((await actionRes(accountant, co, 'fa_asset', id, 'unpost', {})).status).toBe(400);

@@ -20,7 +20,7 @@
 //   GET  /x/alerts, POST /x/alerts/read   the person's ERP alerts
 //   GET  /x/payslips                      the person's own payslips
 //   GET  /x/price                         the price check (price lists and promotions)
-//   GET|PUT /x/postings                   the accounts depreciation, pay runs and revenue post to in Finance
+//   GET|PUT /x/postings                   the accounts depreciation, disposals, pay runs and revenue post to in Finance
 //   POST /x/postings/run                  post every asset's depreciation or every schedule's earned revenue up to a date
 //   GET  /x/consolidation                 the group's consolidated profit and loss and balance sheet (CSV with format=csv)
 //   GET|POST /x/fields/:object, PATCH /x/fields/:object/:key   custom fields (ERP administrators)
@@ -409,7 +409,7 @@ async function postingsDTO(db: D1Database, companyId: string, object: string, id
   // one row per journal (a catch-up journal covers several months, each its own key)
   const byJournal = new Map<string, { number: number | null; date: string | null; amount: number; covers: string[]; reversed: boolean; reversalNumber: number | null }>();
   for (const p of list) {
-    const label = p.part === 'whole' ? 'Pay run' : p.part === 'deferral' ? 'Moved to deferred revenue' : p.part;
+    const label = p.part === 'whole' ? 'Pay run' : p.part === 'deferral' ? 'Moved to deferred revenue' : p.part === 'disposal' ? 'Disposal' : p.part;
     const j = byJournal.get(p.journalId);
     if (j) {
       j.covers.unshift(label);
@@ -731,7 +731,7 @@ objectRoutes.get('/c/:company/x/price', async (c) => {
 
 // ------------------------------------------------------------------ postings to Finance's ledger
 
-const POSTING_OBJECTS: Record<PostingKind, string> = { depreciation: 'fa_asset', payroll: 'py_run', revenue: 'rr_schedule', allocation: 'ca_allocation' };
+const POSTING_OBJECTS: Record<PostingKind, string> = { depreciation: 'fa_asset', payroll: 'py_run', revenue: 'rr_schedule', allocation: 'ca_allocation', disposal: 'fa_disposal' };
 
 /** Who sets the posting accounts: an ERP administrator or a finance controller (with the chart in Finance). */
 const postingEditor = (a: ErpAccess) => a.roles.includes('erp_admin') || a.roles.includes('finance_controller');

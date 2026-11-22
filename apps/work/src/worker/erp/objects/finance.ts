@@ -17,6 +17,10 @@ export interface InvoiceLine {
   description: string;
   quantity: number;
   unitPrice: number;
+  /** The Finance account (default: the workspace's default revenue account). */
+  accountId?: string | null;
+  /** The Finance tax code (default: GST on income); null for none. */
+  taxCodeId?: string | null;
 }
 
 export interface DraftInvoice {
@@ -30,6 +34,8 @@ export interface DraftInvoice {
   key: string;
   sourceType: string;
   sourceId: string;
+  /** The invoice's date (default: today in the workspace's time zone). */
+  issueDate?: string;
 }
 
 export async function draftInvoice(env: Env, a: ErpAccess, user: { id: string; name: string }, d: DraftInvoice): Promise<{ invoiceId: string; orgId: string; existing: boolean; url: string }> {
@@ -69,11 +75,11 @@ export async function draftInvoice(env: Env, a: ErpAccess, user: { id: string; n
       const made = await createDoc(env, fa, {
         kind: 'invoice',
         contactId: cust.finContactId,
-        issueDate: todayIn(fa.org.timezone || 'Australia/Sydney'),
+        issueDate: d.issueDate ?? todayIn(fa.org.timezone || 'Australia/Sydney'),
         reference: d.reference.slice(0, 200),
         notes: d.notes.slice(0, 2000),
         action: 'draft',
-        lines: lines.map((l) => ({ itemCode: '', description: l.description.slice(0, 1000), unit: '', quantity: Math.round(l.quantity * 1000) / 1000, unitPrice: Math.round(l.unitPrice), discountBp: 0, accountId: sales?.id ?? null, taxCodeId: codes?.id ?? null })),
+        lines: lines.map((l) => ({ itemCode: '', description: l.description.slice(0, 1000), unit: '', quantity: Math.round(l.quantity * 1000) / 1000, unitPrice: Math.round(l.unitPrice), discountBp: 0, accountId: l.accountId ?? sales?.id ?? null, taxCodeId: l.taxCodeId !== undefined ? l.taxCodeId : (codes?.id ?? null) })),
       });
       invoiceId = made.id;
     }

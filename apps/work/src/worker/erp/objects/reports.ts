@@ -7,7 +7,7 @@ import { HttpError, parseJson } from '../../lib/util';
 import type { ErpAccess } from '../access';
 import type { ObjectDef, ReportDef } from '../../../shared/erp-objects';
 import { visibleSql, type ObjAccess, type Data } from './engine';
-import { accumulatedAt, addDays, depreciationSchedule, leaveLeft } from './hooks';
+import { addDays, depreciationSchedule, leaveLeft, positionAt } from './hooks';
 
 export interface ReportTable {
   key: string;
@@ -118,15 +118,17 @@ const CUSTOM: Record<string, Custom> = {
     const yearStart = `${today.slice(0, 4)}-01-01`;
     const out = rows.map((r) => {
       const d = parseJson<Data>(r.data_json, {});
-      const acc = r.status === 'in_service' ? accumulatedAt(d, today) : num(d.accumulated);
-      const thisYear = r.status === 'in_service' ? acc - accumulatedAt(d, yearStart) : 0;
-      return { id: r.id, asset: `${r.number} ${r.title}`, status: r.status, cost: num(d.cost), accumulated: acc, bookValue: num(d.cost) - acc, thisYear };
+      // in service: today's position on what it still holds (after part of it was disposed of); disposed of: nil
+      const at = positionAt(d, today);
+      const live = r.status === 'in_service';
+      const thisYear = live ? depreciationSchedule(d).filter((m) => m.month >= yearStart.slice(0, 7) && m.month < today.slice(0, 7)).reduce((s, m) => s + m.depreciation, 0) : 0;
+      return { id: r.id, asset: `${r.number} ${r.title}`, status: r.status, cost: live ? at.cost : num(d.cost), accumulated: live ? at.accumulated : num(d.accumulated), bookValue: live ? at.bookValue : r.status === 'draft' ? num(d.cost) : 0, thisYear };
     });
-    return { key: 'register', label: 'Asset register and depreciation', what: `Cost, depreciation to date and book value of every asset, and depreciation since ${yearStart}.`, columns: [{ key: 'asset', label: 'Asset' }, { key: 'cost', label: 'Cost', kind: 'money' }, { key: 'accumulated', label: 'Depreciation to date', kind: 'money' }, { key: 'bookValue', label: 'Book value', kind: 'money' }, { key: 'thisYear', label: 'This year', kind: 'money' }], rows: out, note: 'Not posted to Finance’s ledger: enter the depreciation journal in Finance.' };
+    return { key: 'register', label: 'Asset register and depreciation', what: `Cost still held, depreciation to date and book value of every asset, and depreciation since ${yearStart}.`, columns: [{ key: 'asset', label: 'Asset' }, { key: 'cost', label: 'Cost', kind: 'money' }, { key: 'accumulated', label: 'Depreciation to date', kind: 'money' }, { key: 'bookValue', label: 'Book value', kind: 'money' }, { key: 'thisYear', label: 'This year', kind: 'money' }], rows: out, note: 'Worked out from each asset’s schedule. What is posted to Finance’s ledger is on each asset’s Finance tab; a disposed asset’s book value is nil.' };
   },
   'rr_schedule.deferred': async (db, a, x) => {
     const rows = await visibleRows(db, a, x, 'rr_schedule', " AND e.status IN ('active','completed') ORDER BY e.number");
-    return { key: 'deferred', label: 'Earned and deferred', what: 'Earned to date and still deferred by schedule.', columns: [{ key: 'schedule', label: 'Schedule' }, { key: 'total', label: 'Amount', kind: 'money' }, { key: 'recognised', label: 'Earned', kind: 'money' }, { key: 'deferred', label: 'Deferred', kind: 'money' }], rows: rows.map((r) => ({ id: r.id, schedule: `${r.number} ${r.title}`, ...pickNums(parseJson<Data>(r.data_json, {}), ['total', 'recognised', 'deferred']) })), note: 'Not posted to Finance’s ledger.' };
+    return { key: 'deferred', label: 'Earned and deferred', what: 'Earned to date and still deferred by schedule.', columns: [{ key: 'schedule', label: 'Schedule' }, { key: 'total', label: 'Amount', kind: 'money' }, { key: 'recognised', label: 'Earned', kind: 'money' }, { key: 'deferred', label: 'Deferred', kind: 'money' }], rows: rows.map((r) => ({ id: r.id, schedule: `${r.number} ${r.title}`, ...pickNums(parseJson<Data>(r.data_json, {}), ['total', 'recognised', 'deferred']) })), note: 'Worked out from each schedule. What is posted to Finance’s ledger is on each schedule’s Finance tab.' };
   },
   'cal_instrument.due': async (db, a, x, today) => {
     const rows = await visibleRows(db, a, x, 'cal_instrument', " AND e.status = 'in_service' AND e.due_date IS NOT NULL AND e.due_date <= ? ORDER BY e.due_date", [addDays(today, 30)]);
