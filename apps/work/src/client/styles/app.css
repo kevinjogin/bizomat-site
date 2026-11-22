@@ -129,6 +129,10 @@ kbd {
 .btn.danger { background: var(--danger); border-color: var(--danger); color: var(--on-strong); font-weight: 600; }
 .btn.ghost { border-color: transparent; background: transparent; }
 .btn.ghost:hover { background: var(--surface-2); }
+/* A ghost button that deletes or turns something off: red text, no fill (the UI review of 21 Nov 2026 found
+   .btn.ghost.danger drawing white text on the card, so "Delete" and "Turn off" could not be read). */
+.btn.ghost.danger { background: transparent; border-color: transparent; color: var(--danger); }
+.btn.ghost.danger:hover { background: var(--danger-soft); color: var(--danger); }
 .btn.sm { height: 26px; padding: 0 8px; font-size: 13px; }
 .btn.lg { height: 40px; padding: 0 18px; font-size: 15px; }
 .btn.icon { width: 32px; padding: 0; }

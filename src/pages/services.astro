@@ -171,6 +171,8 @@ const catalog = {
   :global(html[data-ui="new"]) .models li:not(:first-child) { padding-left: var(--bz-space-6); }
   :global(html[data-ui="new"]) .models h3 { font-size: var(--bz-text-lg); }
   :global(html[data-ui="new"]) .models p { margin: var(--bz-space-2) 0 0; font-size: var(--bz-text-md); }
+  @media (max-width: 960px) { :global(html[data-ui="new"]) .models li:nth-child(3) { padding-left: 0; } }
+  @media (max-width: 560px) { :global(html[data-ui="new"]) .models li, :global(html[data-ui="new"]) .models li:not(:first-child) { padding-left: 0; } }
   :global(html[data-ui="new"]) .offer-note { margin: var(--bz-space-6) 0; }
   :global(html[data-ui="new"]) .scope-note { margin: var(--bz-space-8) 0 0; font-size: var(--bz-text-md); }
   /* ui-new:generated end */

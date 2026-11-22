@@ -165,6 +165,8 @@ const offer = {
   :global(html[data-ui="new"]) .ff-steps li:not(:first-child) { padding-left: var(--bz-space-6); }
   :global(html[data-ui="new"]) .ff-steps span { margin-bottom: var(--bz-space-5); font-size: var(--bz-text-base); }
   :global(html[data-ui="new"]) .ff-steps p { margin: var(--bz-space-2) 0 0; font-size: var(--bz-text-md); }
+  @media (max-width: 960px) { :global(html[data-ui="new"]) .ff-steps li:nth-child(3) { padding-left: 0; } }
+  @media (max-width: 560px) { :global(html[data-ui="new"]) .ff-steps li, :global(html[data-ui="new"]) .ff-steps li:not(:first-child) { padding-left: 0; } }
   :global(html[data-ui="new"]) .ff-assessment { margin-top: var(--bz-space-10); }
   :global(html[data-ui="new"]) .terms { margin: var(--bz-space-8) 0 0; font-size: var(--bz-text-md); }
   :global(html[data-ui="new"]) .faq div { gap: var(--bz-space-2) var(--bz-space-16); padding: var(--bz-space-6) 0; }

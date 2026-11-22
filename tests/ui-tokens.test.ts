@@ -204,3 +204,16 @@ test('focus from the keyboard is never taken away under the new UI', () => {
     }
   }
 });
+
+test('a media query’s own values survive the new UI (review of 21 Nov 2026)', () => {
+  // The phone's module bar resets the desktop's gap to 0; under the new UI the converted desktop gap must not win.
+  const erp = read('apps/work/src/client/styles/ui-new-generated.css');
+  assert.match(erp, /@media \(max-width: 760px\) \{ html\[data-ui="new"\] \.suite-rail \{ gap: 0;/);
+  // Print keeps its point sizes.
+  assert.match(read('src/styles/ui-new-generated.css'), /@media print \{ html\[data-ui="new"\] \.wr table \{ font-size: 9pt; \} \}/);
+});
+
+test('a ghost button that deletes is readable: red text on no fill, the new UI or not', () => {
+  const css = read('apps/work/src/client/styles/app.css');
+  assert.match(css, /\.btn\.ghost\.danger \{[^}]*background: transparent;[^}]*color: var\(--danger\);/);
+});

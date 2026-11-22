@@ -124,6 +124,8 @@ function motion(prop, value) {
 }
 
 const SPACING_PROPS = /^(padding|margin|gap|row-gap|column-gap|padding-(top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end)|margin-(top|right|bottom|left|inline|block|inline-start|inline-end|block-start|block-end))$/;
+/** Properties the generator puts on the scales; inside a media query they are carried even when not converted. */
+const CARRIED = new RegExp(`^${SPACING_PROPS.source.slice(1, -1)}$|^(font-size|border-radius)$`);
 function convert(prop, value) {
   const p = prop.trim().toLowerCase();
   if (SPACING_PROPS.test(p)) return spacing(value);
@@ -213,6 +215,10 @@ function overrides(css, scoped) {
       }
       const v = convert(prop, value);
       if (v) decls.push(`${prop}: ${v}`);
+      // Inside a media query, a value that is not converted (0, auto, a variable, a hairline) is written as it is: the
+      // override of the rule outside the query would otherwise win at every width (a phone's `gap: 0` lost to the
+      // desktop's converted gap). Review of 21 Nov 2026 (docs/ui/REVIEW-2026-11-21.md).
+      else if (b.at.length && CARRIED.test(prop.trim().toLowerCase()) && !/!important/.test(value)) decls.push(`${prop}: ${value}`);
     }
     if (!decls.length) continue;
     const sels = splitTop(b.selector, ',').map((x) => prefix(x, scoped)).filter(Boolean);
