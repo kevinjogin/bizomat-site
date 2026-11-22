@@ -4,6 +4,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { AI_SEARCH, CRUMB, FOOTER_NAV, LEARN_LINKS, NAV, QUOTE_CTA, SIGN_IN, menuLinks } from '../src/config/site.ts';
 import { SECTIONS } from '../src/data/learn/types.ts';
+import { ERP_MODULES } from '../src/data/erp-modules.ts';
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : /\.(astro|ts|md|mdx)$/.test(f) ? [p] : []; });
@@ -22,7 +23,7 @@ test('the main navigation reads Home, Systems, Resources, About, Contact, with L
   const pairs = (label: string) => group(label).map((c) => [c.label, c.href]);
   assert.deepEqual(systems.groups!.map((g) => g.label), ['Systems', 'Learn']);
   assert.equal(systems.children, undefined, 'the Systems menu is its two groups');
-  assert.deepEqual(pairs('Systems'), [['All systems', '/systems/'], ['BIZOMAT ERP', '/systems/#erp'], ['BIZOMAT CRM', '/systems/#crm'], ['BIZOMAT Finance', '/systems/#finance'], ['BIZOMAT Projects', '/systems/#projects'], ['BIZOMAT Engineering Automation', '/systems/#engineering'], ['BIZOMAT Manufacturing and Operations', '/systems/#manufacturing'], ['BIZOMAT WHS', '/systems/#whs']]);
+  assert.deepEqual(pairs('Systems'), [['All systems', '/systems/'], [`All ${ERP_MODULES.length} modules`, '/systems/#modules'], ['BIZOMAT ERP', '/systems/#erp'], ['BIZOMAT CRM', '/systems/#crm'], ['BIZOMAT Finance', '/systems/#finance'], ['BIZOMAT Projects', '/systems/#projects'], ['BIZOMAT Engineering Automation', '/systems/#engineering'], ['BIZOMAT Manufacturing and Operations', '/systems/#manufacturing'], ['BIZOMAT WHS', '/systems/#whs']]);
   assert.deepEqual([systems.action!.label, systems.action!.href, systems.action!.external], ['Open BIZOMAT ERP', 'https://bizomat.ai/erp/', true]);
   // A planned system says so in its menu entry. Manufacturing and Operations became Available with ERP Release 5 part A
   // (supply chain), the last of its modules: no system is labelled Planned now.
