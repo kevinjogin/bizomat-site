@@ -403,6 +403,26 @@ describe('change orders: segregation of duties and a concurrent release', () => 
     const report = await solo.json('GET', erp(own.id, '/reports/changes'));
     expect(report.exceptions).toBe(1);
   });
+
+  it('counts only active members: with the other member suspended, the one left approves their own change order', async () => {
+    const owner = await signup('Duo Owner');
+    const { company } = await registerCompany(owner, 'Duo Works');
+    const co = company.id;
+    const other = await signup('Duo Member');
+    await joinCompany(owner, co, other, 'member');
+    expect(await owner.json('GET', erp(co, '/me'))).toMatchObject({ solo: false });
+    const p = await product(owner, co, { name: 'Gear' });
+    const eco = await owner.json('POST', erp(co, '/change-orders'), { title: 'Gear A', productIds: [p.id] });
+    await owner.json('POST', erp(co, `/change-orders/${eco.id}/submit`), {});
+    expect((await owner.req('POST', erp(co, `/change-orders/${eco.id}/approve`), {})).status).toBe(403);
+    // Suspended (Members, flag company_members_v2): no longer another person to decide.
+    await env.DB.prepare("UPDATE co_members SET status = 'suspended', suspended_at = ? WHERE company_id = ? AND user_id = ?").bind(Date.now(), co, other.userId).run();
+    expect(await owner.json('GET', erp(co, '/me'))).toMatchObject({ solo: true });
+    const approved = await owner.json('POST', erp(co, `/change-orders/${eco.id}/approve`), {});
+    expect(approved.sodException).toBe(true);
+    const h = (await owner.json('GET', erp(co, `/change-orders/${eco.id}`))).history;
+    expect(h.find((e: any) => e.action === 'change_order.approved').summary).toMatch(/recorded exception/);
+  });
 });
 
 describe('engineering documents', () => {

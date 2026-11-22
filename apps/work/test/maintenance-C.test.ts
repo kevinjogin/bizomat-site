@@ -367,7 +367,7 @@ describe('inspection rounds', () => {
     await passLine(p.supervisor, p, w.id, m1.id);
     res = await decide(p.supervisor, m1.id, { decision: 'approved' });
     expect([res.status, await codeOf(res)]).toEqual([403, 'SEGREGATION']);
-    expect((await p.supervisor.json('GET', mt(p.co, `/work-orders/${w.id}/round/lines/${m1.id}`))).segregation).toBe('You completed this checklist, so another supervisor or administrator reviews it.');
+    expect((await p.supervisor.json('GET', mt(p.co, `/work-orders/${w.id}/round/lines/${m1.id}`))).segregation).toBe('You completed this checklist, so another member with the maintenance role supervisor or administrator reviews it.');
     res = await decide(p.owner, m1.id, { decision: 'approved' });
     expect(res.status).toBe(200);
     expect((await res.json()) as any).toMatchObject({ line: { review: 'approved', reviewedByName: 'Golf Owner' }, segregationException: false });
@@ -421,6 +421,50 @@ describe('inspection rounds', () => {
     const e = await env.DB.prepare("SELECT summary, after_json FROM mt_events WHERE company_id = ? AND action = 'round.approved'").bind(co).first<{ summary: string; after_json: string }>();
     expect(e!.summary).toContain('segregation exception');
     expect(JSON.parse(e!.after_json).segregationException).toBe(true);
+  });
+
+  it('lets a registered company’s only active member approve their own completion, and nobody else (the ERP’s rule)', async () => {
+    // A round over one pump, completed by `c`; the decision is left to the caller.
+    const selfReview = async (c: Client, co: string) => {
+      const pump = await c.json('POST', mt(co, '/assets'), { name: 'Pump' });
+      const tpl = await c.json('POST', mt(co, '/inspection-templates'), { name: 'Pump check', items: [{ label: 'No leaks', kind: 'pass_fail' }] });
+      const made = await c.json('POST', mt(co, '/inspection-rounds'), { templateId: tpl.id, assets: [{ assetId: pump.id }] });
+      const base = mt(co, `/work-orders/${made.workOrder.id}/round/lines`);
+      const line = (await c.json('GET', mt(co, `/work-orders/${made.workOrder.id}/round`))).lines[0];
+      await c.json('PUT', `${base}/${line.id}/results`, { results: [{ itemId: tpl.items[0].id, passed: true }] });
+      await c.json('POST', `${base}/${line.id}/complete`, {});
+      return { view: () => c.json('GET', `${base}/${line.id}`), decide: () => c.req('POST', `${base}/${line.id}/decide`, { decision: 'approved' }) };
+    };
+    const approvedLine = (co: string) => env.DB.prepare("SELECT summary, after_json FROM mt_events WHERE company_id = ? AND action = 'round.approved' ORDER BY created_at DESC, rowid DESC").bind(co).first<{ summary: string; after_json: string }>();
+    // (a) A registered company of one: the owner decides, and the exception is recorded.
+    const alone = await signup('Lone Registrant');
+    const lone = await registerCompany(alone, 'Lone Works');
+    let r = await selfReview(alone, lone);
+    expect((await r.view()).segregation).toBeNull();
+    let res = await r.decide();
+    expect(res.status).toBe(200);
+    expect((await res.json()) as any).toMatchObject({ line: { review: 'approved' }, segregationException: true });
+    expect((await approvedLine(lone))!.summary).toContain('(the only member of the company: the segregation exception is recorded)');
+    // (b) The owner and one requester, nobody else a supervisor: another member must review it.
+    const boss = await signup('Pair Owner');
+    const pair = await registerCompany(boss, 'Pair Works');
+    const operator = await signup('Pair Operator');
+    await joinCompany(boss, pair, operator);
+    r = await selfReview(boss, pair);
+    res = await r.decide();
+    expect(res.status).toBe(403);
+    const refused = (await res.json()) as any;
+    expect(refused.details.code).toBe('SEGREGATION');
+    expect(refused.error).toContain('so another member must review it: someone with the maintenance role supervisor or administrator (segregation of duties).');
+    expect((await r.view()).segregation).toBe('You completed this checklist, so another member with the maintenance role supervisor or administrator reviews it.');
+    expect(await approvedLine(pair)).toBeNull();
+    // (c) That requester suspended: the owner is the only active member again.
+    await env.DB.prepare("UPDATE co_members SET status = 'suspended', suspended_at = ? WHERE company_id = ? AND user_id = ?").bind(Date.now(), pair, operator.userId).run();
+    expect((await r.view()).segregation).toBeNull();
+    res = await r.decide();
+    expect(res.status).toBe(200);
+    expect((await res.json()) as any).toMatchObject({ segregationException: true });
+    expect((await approvedLine(pair))!.summary).toContain('segregation exception');
   });
 
   it('keeps rounds inside their company and shows each person only the rounds they may see', async () => {

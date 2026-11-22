@@ -260,13 +260,30 @@ export function effectiveRoles(companyRole: CompanyRole, chosen: string[]): ErpR
 const ROLES_OF = (company: string, user: string) =>
   `(SELECT group_concat(role) FROM (SELECT r.role FROM erp_user_roles r WHERE r.company_id = ${company} AND r.user_id = ${user} UNION SELECT g.role FROM erp_role_grants g WHERE g.company_id = ${company} AND g.user_id = ${user}))`;
 
+/**
+ * How many people count as another person in a registered company (`company`: a SQL expression or ?): active members
+ * whose account is not disabled. A suspended member (Members, flag company_members_v2) or a disabled account does not.
+ */
+const ACTIVE_PEOPLE = (company: string) => `(SELECT COUNT(*) FROM co_members x JOIN users u ON u.id = x.user_id WHERE x.company_id = ${company} AND x.status = 'active' AND u.disabled_at IS NULL)`;
+
+/**
+ * Whether the company has nobody else to decide (segregation of duties): a person's own company and an example company
+ * always, a registered company while it has one active member or none. ERP approvals (ErpAccess.solo) and the review of
+ * maintenance inspection rounds follow this one rule; the exception is recorded wherever it is used.
+ */
+export async function companyAlone(db: D1Database, kind: ErpAccess['kind'], companyId: string): Promise<boolean> {
+  if (kind !== 'registered') return true;
+  const r = await db.prepare(`SELECT ${ACTIVE_PEOPLE('?')} AS n`).bind(companyId).first<{ n: number }>();
+  return Number(r?.n ?? 0) <= 1;
+}
+
 export async function loadErpAccess(db: D1Database, companyId: string, user: { id: string; name: string }): Promise<ErpAccess> {
   if (typeof companyId !== 'string' || !companyId || companyId.length > 64) throw notFound('Company');
   const reg = await db
     .prepare(
       `SELECT co.id, co.name, co.suspended_at, m.role,
               ${ROLES_OF('co.id', 'm.user_id')} AS erp_roles,
-              (SELECT COUNT(*) FROM co_members x WHERE x.company_id = co.id) AS people
+              ${ACTIVE_PEOPLE('co.id')} AS people
          FROM co_companies co JOIN co_members m ON m.company_id = co.id AND m.user_id = ?
         WHERE co.id = ? AND co.deleted_at IS NULL`,
     )

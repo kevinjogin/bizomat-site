@@ -12,9 +12,10 @@
 //   Review       a supervisor or administrator approves each completed asset, or marks it not approved with a reason.
 //                Not approved opens it again (attempt + 1) with its results kept to be corrected; that needs the work
 //                order unlocked, so on a completed one a supervisor reopens it first. The person who completed an asset
-//                cannot decide it, unless no other active supervisor or administrator is in the company: the decision
-//                is then allowed and the history says so. Approvals never block completing the work order; an asset
-//                still open does (round-guard.ts).
+//                cannot decide it, unless they are the only active member of the company (the ERP's rule, companyAlone
+//                in erp/access.ts; a person's own and an example company always): the decision is then allowed and the
+//                history says so. Approvals never block completing the work order; an asset still open does
+//                (round-guard.ts).
 //
 // Words used on the screens: Exceptions are assets with at least one failed item (open or completed). Awaiting approval
 // is completed and not reviewed. Not approved is marked not approved (open again until it is completed). Progress is
@@ -31,7 +32,8 @@ import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { HttpError, body, newId, notFound, now } from '../lib/util';
-import { atLeast, companyPeople, deny, isManager, requireMt, workOrderScope, type MtAccess } from './access';
+import { companyAlone } from '../erp/access';
+import { deny, isManager, requireMt, workOrderScope, type MtAccess } from './access';
 import { workOrderDTO } from './dto';
 import { assertUnlocked, canWork, createSchema, loadWorkOrder, workOrderStatements } from './routes-work';
 import { evaluate, followUpStatements, itemDTO, resultDTO, resultInput, type FollowUp } from './routes-inspections';
@@ -186,9 +188,6 @@ async function nextOpen(db: D1Database, companyId: string, woId: string, positio
     .first<{ id: string; number: string; name: string }>();
   return r ? { lineId: r.id, assetNumber: r.number, assetName: r.name } : null;
 }
-
-/** True when nobody else active in the company holds the maintenance role supervisor or administrator. */
-const reviewerAlone = async (db: D1Database, a: MtAccess) => !(await companyPeople(db, a)).some((p) => p.id !== a.userId && atLeast(p, 'supervisor'));
 
 // ------------------------------------------------------------------ checks shared by making and adding
 
@@ -425,7 +424,7 @@ roundRoutes.get('/c/:company/work-orders/:id/round/lines/:lineId', async (c) => 
   const locked = isLocked(w);
   const work = canWork(a, w);
   const manager = isManager(a);
-  const segregation = manager && !open && l.completed_by === a.userId && !(await reviewerAlone(db, a)) ? 'You completed this checklist, so another supervisor or administrator reviews it.' : null;
+  const segregation = manager && !open && l.completed_by === a.userId && !(await companyAlone(db, a.kind, a.companyId)) ? 'You completed this checklist, so another member with the maintenance role supervisor or administrator reviews it.' : null;
   return c.json({
     line: lineDTO(l, a.companyId),
     round: { id: ro.id, workOrderId: w.id, number: w.number, description: w.description, status: w.status, locked },
@@ -646,11 +645,11 @@ roundRoutes.post('/c/:company/work-orders/:id/round/lines/:lineId/decide', async
   if (w.status === 'cancelled') throw refuse(409, `${w.number} is cancelled`, 'ROUND_CANCELLED');
   let exception = false;
   if (l.completed_by === a.userId) {
-    if (!(await reviewerAlone(db, a))) throw refuse(403, `You completed the checklist of ${l.asset_number}, so another supervisor or administrator must review it (segregation of duties)`, 'SEGREGATION');
+    if (!(await companyAlone(db, a.kind, a.companyId))) throw refuse(403, `You completed the checklist of ${l.asset_number}, so another member must review it: someone with the maintenance role supervisor or administrator (segregation of duties).`, 'SEGREGATION');
     exception = true;
   }
   const note = (input.note ?? '').trim();
-  const suffix = exception ? ' (no other supervisor or administrator: the segregation exception is recorded)' : '';
+  const suffix = exception ? ' (the only member of the company: the segregation exception is recorded)' : '';
   // The exception always fits in the line of history: a long note is cut before it.
   const summary = (text: string) => `${text.slice(0, 500 - suffix.length)}${suffix}`;
   const t = now();
