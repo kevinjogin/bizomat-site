@@ -92,7 +92,7 @@ const guide: Guide = {
         },
         {
           title: 'Use or free a reservation',
-          body: 'Under Reservations, choose Issue it to issue reserved stock, or Release to free it. A reservation that belongs to a sales order is released from the sales order instead.',
+          body: 'Under Reservations, choose Issue it to issue reserved stock, or Release to free it. A reservation held by a sales order, a maintenance work order or a manufacturing order shows Held by and its number instead: it is issued or released there.',
           where: 'Reservations',
         },
         {
@@ -231,7 +231,7 @@ const guide: Guide = {
     },
     {
       q: 'Why can I not release or issue a reservation?',
-      a: 'A reservation that belongs to a sales order is protected in Inventory. Release it from the sales order in Supply Chain with Release the allocation (see /learn/supply-chain/).',
+      a: 'A reservation held by an order shows Held by and the order’s number, and Inventory refuses to release or issue it. A sales order’s is released in Supply Chain with Release the allocation (see /learn/supply-chain/). A maintenance work order’s is issued or released on the work order in Maintenance (see /learn/maintenance/). A manufacturing order’s is issued to the order, or released when the order is completed or cancelled, in Manufacturing (see /learn/manufacturing/).',
     },
     {
       q: 'Is stock value posted to Finance’s ledger?',
