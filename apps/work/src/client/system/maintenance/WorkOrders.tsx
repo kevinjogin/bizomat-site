@@ -413,7 +413,7 @@ export function WorkOrderDetail({ companyId, me }: { companyId: string; me: MtMe
     <div className="stack">
       <div className="mt-head">
         <div>
-          <h2 className="mt-title">{w.number}</h2>
+          <h2 className="mt-title" tabIndex={-1}>{w.number}</h2>
           <div className="mt-badges"><WoBadge status={w.status} /><PriorityBadge priority={w.priority} /><span className="badge">{JOB_TYPE_LABELS[w.jobType] ?? w.jobType}</span></div>
         </div>
         <div className="mt-head-actions">

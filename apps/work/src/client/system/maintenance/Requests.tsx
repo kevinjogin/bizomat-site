@@ -355,7 +355,7 @@ export function RequestDetail({ companyId, me }: { companyId: string; me: MtMe }
     <div className="stack">
       <div className="mt-head">
         <div>
-          <h2 className="mt-title">{r.number}</h2>
+          <h2 className="mt-title" tabIndex={-1}>{r.number}</h2>
           <div className="mt-badges"><RequestStatusBadge r={r} /><PriorityBadge priority={r.priority} /></div>
         </div>
         <div className="mt-head-actions">

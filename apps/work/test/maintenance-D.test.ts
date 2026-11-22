@@ -853,9 +853,22 @@ describe('the review of the field release: reports, alerts and dialogs', () => {
     const modal = overlaysSrc.slice(overlaysSrc.indexOf('export function Modal('), overlaysSrc.indexOf('export function Drawer('));
     const drawer = overlaysSrc.slice(overlaysSrc.indexOf('export function Drawer('), overlaysSrc.indexOf('export function ConfirmProvider('));
     for (const part of [modal, drawer]) {
-      expect(part).toMatch(/prev\?\.focus\?\.\(\);\s*\};\s*\}, \[\]\);/);
+      // On closing, the focus goes back (restoreFocus: to what had it, else a fallback once the page has drawn).
+      expect(part).toMatch(/restoreFocus\(prev, returnRef\.current\?\.current\);\s*\};\s*\}, \[\]\);/);
       expect(part).toContain('closeRef.current();');
       expect(part).not.toContain('}, [onClose]);');
     }
+    // The focus never stays behind a dialog: a dialog with no field yet takes it itself, Tab from outside it comes back
+    // in, and only the dialog on top acts (a confirm over a dialog). Escape in a picker whose list is open closes the
+    // list only.
+    expect(modal).toContain('(first ?? ref.current)?.focus();');
+    expect(modal).toContain('tabIndex={-1}');
+    expect(modal).toContain('trapTab(e, ref.current)');
+    expect(modal).toContain('if (!onTop(overlay.current)) return;');
+    expect(modal).toContain('if (listOpen(e.target)');
+    const helpers = overlaysSrc.slice(0, overlaysSrc.indexOf('export function Modal('));
+    expect(helpers).toMatch(/if \(prev\?\.isConnected && prev !== document\.body\) \{\s*prev\.focus\?\.\(\);/);
+    expect(helpers).toContain("main?.querySelector<HTMLElement>('h2.mt-title')");
+    expect(helpers).toMatch(/if \(!box\.contains\(document\.activeElement\)\) \{\s*e\.preventDefault\(\);/);
   });
 });
