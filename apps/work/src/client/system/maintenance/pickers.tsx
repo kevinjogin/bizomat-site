@@ -1,5 +1,5 @@
 // Pickers used by the maintenance forms: an asset (searched by number or name), a person and a department.
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../../lib/api';
 import { useDebounced } from '../../lib/hooks';
@@ -12,25 +12,66 @@ export interface PickedAsset {
   name: string;
 }
 
+/**
+ * The focus of a picker, kept across its two faces (the search box and the chosen item): after a choice, Keep, Change,
+ * Remove or Escape, the element with the picker's id (the Change button once something is chosen, else the search box)
+ * takes it once the face has changed. Moving the focus there from a script does not open the list, except after Change.
+ */
+export function usePickerFocus(id: string) {
+  const refocus = useRef(false);
+  const skipOpen = useRef(false);
+  useEffect(() => {
+    if (!refocus.current) return;
+    refocus.current = false;
+    document.getElementById(id)?.focus();
+    skipOpen.current = false;
+  });
+  return {
+    /** Call with the change that switches the face; `openList` for Change, whose search box opens its list. */
+    after: (openList = false) => {
+      refocus.current = true;
+      skipOpen.current = !openList;
+    },
+    /** For the search box's onFocus: whether this focus opens the list. */
+    opens: () => !skipOpen.current,
+  };
+}
+
+/** What a picker's live region says: searching, nothing found, or how many were found. */
+export function foundText(open: boolean, loading: boolean, n: number, one: string, many: string, none: string): string {
+  if (!open) return '';
+  if (loading) return 'Searching';
+  return n ? `${n} ${n === 1 ? one : many} found` : none;
+}
+
 /** Choose an asset of the company by typing part of its number, name, maker, model, serial or location. */
 export function AssetPicker({ companyId, value, onChange, id, label = 'Asset', exclude, allowNone = true }: { companyId: string; value: PickedAsset | null; onChange: (a: PickedAsset | null) => void; id: string; label?: string; exclude?: string; allowNone?: boolean }) {
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(false);
   const term = useDebounced(q, 200);
+  const focus = usePickerFocus(id);
   const list = useQuery({
     queryKey: ['mt', companyId, 'asset-pick', term],
     queryFn: () => get<{ assets: Asset[] }>(mtPath(companyId, `/assets?limit=20&q=${encodeURIComponent(term)}`)),
     enabled: open,
   });
   const results = (list.data?.assets ?? []).filter((a) => a.id !== exclude);
+  const listId = `${id}-list`;
+  const close = () => {
+    focus.after();
+    setOpen(false);
+  };
+  // One region that says what the search found, on the page before its text (it keeps its place on both faces).
+  const status = <p className="sr-only" role="status">{foundText(open, list.isLoading, results.length, 'asset', 'assets', 'No asset matches')}</p>;
   if (value && !open) {
     return (
       <div className="field">
         <label htmlFor={id}>{label}</label>
+        {status}
         <div className="mt-picked">
           <span className="grow"><strong>{value.number}</strong> {value.name}</span>
-          <button type="button" id={id} className="btn sm" onClick={() => setOpen(true)}>Change</button>
-          {allowNone ? <button type="button" className="btn ghost sm" onClick={() => onChange(null)}>Remove</button> : null}
+          <button type="button" id={id} className="btn sm" aria-label={`Change asset (now ${value.number} ${value.name})`} onClick={() => { focus.after(true); setOpen(true); }}>Change</button>
+          {allowNone ? <button type="button" className="btn ghost sm" aria-label={`Remove asset ${value.number}`} onClick={() => { focus.after(); onChange(null); }}>Remove</button> : null}
         </div>
       </div>
     );
@@ -38,23 +79,38 @@ export function AssetPicker({ companyId, value, onChange, id, label = 'Asset', e
   return (
     <div className="field mt-picker">
       <label htmlFor={id}>{label}</label>
+      {status}
       <div className="crm-search">
         <Icon name="search" />
-        <input id={id} className="input" type="search" autoComplete="off" placeholder="Search by asset number or name" value={q} onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }} />
+        <input
+          id={id}
+          className="input"
+          type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={open}
+          aria-controls={listId}
+          autoComplete="off"
+          placeholder="Search by asset number or name"
+          value={q}
+          onFocus={() => { if (focus.opens()) setOpen(true); }}
+          onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+          onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.preventDefault(); close(); } }}
+        />
       </div>
       {open ? (
-        <ul className="mt-picker-list" aria-label="Matching assets">
+        <ul id={listId} className="mt-picker-list" aria-label="Matching assets" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(); } }}>
           {list.isLoading ? <li className="muted small crm-pad">Searching…</li> : null}
           {!list.isLoading && !results.length ? <li className="muted small crm-pad">No asset matches.</li> : null}
           {results.map((a) => (
             <li key={a.id}>
-              <button type="button" onClick={() => { onChange({ id: a.id, number: a.number, name: a.name }); setOpen(false); setQ(''); }}>
+              <button type="button" onClick={() => { focus.after(); onChange({ id: a.id, number: a.number, name: a.name }); setOpen(false); setQ(''); }}>
                 <strong className="mt-num">{a.number}</strong> <span className="grow">{a.name}</span>
                 {a.location ? <span className="muted small">{a.location}</span> : null}
               </button>
             </li>
           ))}
-          {value ? <li><button type="button" onClick={() => setOpen(false)}>Keep {value.number}</button></li> : null}
+          {value ? <li><button type="button" onClick={close}>Keep {value.number}</button></li> : null}
         </ul>
       ) : null}
     </div>

@@ -12,7 +12,7 @@ import { Icon } from '../../components/ui/Icon';
 import { Modal, useConfirm, useToast } from '../../components/ui/overlays';
 import { dateText, dateTimeText, localToday, localToMs, minutesText, money, msToLocal, mtPage, mtPath, requestKey, type InspItem, type InspResult, type Meter, type MtMe, type WorkOrder } from './api';
 import { Section } from './common';
-import { PersonSelect } from './pickers';
+import { PersonSelect, foundText, usePickerFocus } from './pickers';
 
 export interface WoExtras {
   inspections: { id: string; templateId: string; templateName: string; status: 'open' | 'passed' | 'failed'; completedAt: number | null; completedByName: string | null; followUp: { kind: 'work_order' | 'request'; id: string; number: string } | null; items: InspItem[]; results: InspResult[]; failed: number }[];
@@ -206,29 +206,54 @@ export function partLinesBody(lines: PartLine[]) {
 export function ProductOrText({ companyId, value, onChange, id, label = 'Part' }: { companyId: string; value: PartLine; onChange: (v: PartLine) => void; id: string; label?: string }) {
   const [open, setOpen] = useState(false);
   const term = useDebounced(value.part.trim(), 250);
+  const focus = usePickerFocus(id);
+  const searching = open && !value.productId && term.length >= 2;
   const search = useQuery({
     queryKey: ['mt', companyId, 'part-products', term],
     queryFn: () => get<{ products: PartProduct[] }>(mtPath(companyId, `/parts/products?q=${encodeURIComponent(term)}`)),
-    enabled: open && !value.productId && term.length >= 2,
+    enabled: searching,
   });
+  const found = searching ? (search.data?.products ?? []) : [];
+  const listId = `${id}-list`;
+  const status = <span className="sr-only" role="status">{foundText(searching, search.isLoading, found.length, 'product', 'products', 'No product matches')}</span>;
   if (value.productId) {
+    const product = value.productLabel || value.part;
     return (
       <span className="mt-picked">
-        <span className="grow">{value.productLabel || value.part}</span>
-        <button type="button" className="btn ghost sm" aria-label={`Change the product of ${label.toLowerCase()}`} onClick={() => onChange({ ...value, productId: null, productLabel: '' })}>Change</button>
+        {status}
+        <span className="grow">{product}</span>
+        <button type="button" id={id} className="btn ghost sm" aria-label={`Change product (now ${product})`} onClick={() => { focus.after(true); onChange({ ...value, productId: null, productLabel: '' }); }}>Change</button>
       </span>
     );
   }
-  const found = open && term.length >= 2 ? (search.data?.products ?? []) : [];
+  const close = (refocus: boolean) => {
+    if (refocus) focus.after();
+    setOpen(false);
+  };
   return (
     <div className="mt-part-pick">
       <label className="sr-only" htmlFor={id}>{label}</label>
-      <input id={id} className="input" maxLength={200} autoComplete="off" value={value.part} placeholder="Product number or name, or describe the part" onFocus={() => setOpen(true)} onChange={(e) => { onChange({ ...value, part: e.target.value }); setOpen(true); }} />
+      {status}
+      <input
+        id={id}
+        className="input"
+        maxLength={200}
+        autoComplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={found.length > 0}
+        aria-controls={listId}
+        value={value.part}
+        placeholder="Product number or name, or describe the part"
+        onFocus={() => { if (focus.opens()) setOpen(true); }}
+        onChange={(e) => { onChange({ ...value, part: e.target.value }); setOpen(true); }}
+        onKeyDown={(e) => { if (e.key === 'Escape' && found.length) { e.preventDefault(); close(false); } }}
+      />
       {found.length ? (
-        <ul className="mt-picker-list" aria-label="Products">
+        <ul id={listId} className="mt-picker-list" aria-label="Products" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } }}>
           {found.map((p) => (
             <li key={p.id}>
-              <button type="button" onClick={() => { onChange({ ...value, productId: p.id, productLabel: `${p.number} ${p.name}`, part: p.name }); setOpen(false); }}>
+              <button type="button" onClick={() => { focus.after(); onChange({ ...value, productId: p.id, productLabel: `${p.number} ${p.name}`, part: p.name }); setOpen(false); }}>
                 <span className="mt-num">{p.number}</span>
                 <span className="grow">{p.name}</span>
                 <span className="muted small">{p.stocked ? `${p.available} ${p.uom} in the stores` : 'Service'}</span>
@@ -538,8 +563,11 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
   const stockQuery = onlyProduct ? `productId=${encodeURIComponent(onlyProduct)}` : `q=${encodeURIComponent(term)}`;
   // Issuing and returning follow the Warehouse: stock module switch (the server says so in requiredParts.can).
   const canIssue = canWork && d.requiredParts.can.issue;
+  // Escape in the search, or in the list of parts, closes the list; typing opens it again.
+  const [listClosed, setListClosed] = useState(false);
   const stock = useQuery({ queryKey: ['mt', companyId, 'store-stock', stockQuery], queryFn: () => get<{ stock: StoreStock[] }>(mtPath(companyId, `/stores/stock?${stockQuery}`)), enabled: canIssue });
   const base = mtPath(companyId, `/work-orders/${woId}/stock`);
+  const issueSearch = useRef<HTMLInputElement>(null);
   const issued = d.stock.byProduct.filter((p) => p.issued > 1e-9);
   // Each place the part was issued from (location, lot and serial), so a part tracked by lot or serial goes back where it came from.
   const returnFrom = [...new Map(d.stock.moves.filter((m) => m.productId === ret.productId && m.type === 'maintenance_issue').map((m) => [`${m.locationId}|${m.lot}|${m.serial}`, m])).values()];
@@ -549,6 +577,7 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
   // for that product has loaded (the one at the reservation's location, lot and serial, or the only one).
   const [pending, setPending] = useState<IssuePrefill | null>(null);
   useEffect(() => {
+  const listShown = !pick && !listClosed && !!stock.data?.stock.length;
     if (!prefill) return;
     setQ(prefill.productNumber);
     setOnlyProduct(prefill.productId);
@@ -560,6 +589,7 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
   useEffect(() => {
     if (!pending || onlyProduct !== pending.productId || !stock.data || stock.isFetching) return;
     const rows = stock.data.stock.filter((s) => s.productId === pending.productId);
+    setListClosed(false);
     const match = rows.find((s) => (!pending.locationId || s.locationId === pending.locationId) && (pending.lot === undefined || s.lot === pending.lot) && (pending.serial === undefined || s.serial === pending.serial)) ?? (rows.length === 1 ? rows[0] : null);
     setPending(null);
     if (match) {
@@ -593,16 +623,30 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
         <div className="mt-issue" ref={issueForm}>
           <div className="field">
             <label htmlFor="wo-part-q">Issue a part from a maintenance store</label>
-            <input id="wo-part-q" className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setOnlyProduct(''); setPick(null); }} placeholder="Part number or name" />
+            <p className="sr-only" role="status">{foundText(!pick && !listClosed, stock.isLoading, Math.min(stock.data?.stock.length ?? 0, 30), 'part', 'parts', 'Nothing in the maintenance stores matches')}</p>
+            <input
+              id="wo-part-q"
+              ref={issueSearch}
+              className="input"
+              type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={listShown}
+              aria-controls="wo-part-q-list"
+              value={q}
+              onChange={(e) => { setQ(e.target.value); setOnlyProduct(''); setPick(null); setListClosed(false); }}
+              onKeyDown={(e) => { if (e.key === 'Escape' && listShown) { e.preventDefault(); setListClosed(true); } }}
+              placeholder="Part number or name"
+            />
           </div>
-          {!pick && stock.data ? (
+          {!pick && !listClosed && stock.data ? (
             stock.data.stock.length ? (
-              <ul className="mt-picker-list" aria-label="Parts in the maintenance stores">
+              <ul id="wo-part-q-list" className="mt-picker-list" aria-label="Parts in the maintenance stores" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setListClosed(true); issueSearch.current?.focus(); } }}>
                 {stock.data.stock.slice(0, 30).map((s) => {
                   const held = heldHere(s);
                   return (
                     <li key={`${s.productId}-${s.locationId}-${s.lot}-${s.serial}`}>
-                      <button type="button" onClick={() => { setPick(s); setQty('1'); }}>
+                      <button type="button" onClick={() => { setPick(s); setQty('1'); setTimeout(() => issueQty.current?.focus(), 0); }}>
                         <span className="mt-num">{s.productNumber}</span>
                         <span className="grow">{s.productName}</span>
                         <span className="muted small">{s.location}{s.lot ? ` lot ${s.lot}` : ''}{s.serial ? ` serial ${s.serial}` : ''}: {s.available} free{held > 1e-9 ? `, ${held} reserved for this work order` : ''}</span>
@@ -619,7 +663,7 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
               <label className="sr-only" htmlFor="wo-part-qty">Quantity</label>
               <input id="wo-part-qty" ref={issueQty} className="input mt-qty" type="number" inputMode="decimal" min="0" step="any" value={qty} onChange={(e) => setQty(e.target.value)} />
               <button className="btn primary" disabled={!(Number(qty) > 0)}>Issue</button>
-              <button type="button" className="btn ghost" onClick={() => setPick(null)}>Cancel</button>
+              <button type="button" className="btn ghost" onClick={() => { setPick(null); setTimeout(() => issueSearch.current?.focus(), 0); }}>Cancel</button>
             </form>
           ) : null}
           {issued.length ? (
