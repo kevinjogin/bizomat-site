@@ -87,7 +87,8 @@ async function confidentialHolders(db: D1Database, companyId: string): Promise<n
  * Whether the person is the company's one member for WHS: an own or example company, or a registered company with one
  * membership of any status. WHS gives that person every capability, health records included, so this counts every
  * membership: suspending a member or disabling an account never hands the remaining person WHS rights. ERP approvals
- * count active members only (ErpAccess.solo, companyAlone), which WHS does not follow here.
+ * leave out disabled accounts, and suspended members where suspension is enforced (ErpAccess.solo, companyAlone), which
+ * WHS does not follow here.
  */
 async function onlyMember(db: D1Database, a: ErpAccess): Promise<boolean> {
   if (a.kind !== 'registered') return true;

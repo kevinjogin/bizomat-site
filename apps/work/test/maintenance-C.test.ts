@@ -424,7 +424,7 @@ describe('inspection rounds', () => {
     expect(JSON.parse(e!.after_json).segregationException).toBe(true);
   });
 
-  it('lets a registered company’s only active member approve their own completion, and nobody else (the ERP’s rule)', async () => {
+  it('lets a registered company’s only member who counts approve their own completion, and nobody else (the ERP’s rule)', async () => {
     // A round over one pump, completed by `c`; the decision is left to the caller.
     const selfReview = async (c: Client, co: string) => {
       const pump = await c.json('POST', mt(co, '/assets'), { name: 'Pump' });
@@ -459,8 +459,12 @@ describe('inspection rounds', () => {
     expect(refused.error).toContain('so another member must review it: someone with the maintenance role supervisor or administrator (segregation of duties).');
     expect((await r.view()).segregation).toBe('You completed this checklist, so another member with the maintenance role supervisor or administrator reviews it.');
     expect(await approvedLine(pair)).toBeNull();
-    // (c) That requester suspended: the owner is the only active member again.
+    // (c) That requester suspended. While the members work (company_members_v2) does not act for the company, nothing
+    // enforces the suspension, so the requester still counts and the owner still cannot decide.
     await env.DB.prepare("UPDATE co_members SET status = 'suspended', suspended_at = ? WHERE company_id = ? AND user_id = ?").bind(Date.now(), pair, operator.userId).run();
+    expect((await r.decide()).status).toBe(403);
+    // Where it acts, the suspension is enforced: the owner is the only active member again.
+    await env.DB.prepare("INSERT OR REPLACE INTO feature_flags (key, scope, scope_id, value, reason, updated_by, updated_at) VALUES ('company_members_v2', 'company', ?, 'on', 'test', 'test', 1)").bind(pair).run();
     expect((await r.view()).segregation).toBeNull();
     res = await r.decide();
     expect(res.status).toBe(200);

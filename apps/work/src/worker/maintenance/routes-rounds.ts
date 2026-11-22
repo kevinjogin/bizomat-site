@@ -12,10 +12,10 @@
 //   Review       a supervisor or administrator approves each completed asset, or marks it not approved with a reason.
 //                Not approved opens it again (attempt + 1) with its results kept to be corrected; that needs the work
 //                order unlocked, so on a completed one a supervisor reopens it first. The person who completed an asset
-//                cannot decide it, unless they are the only active member of the company (the ERP's rule, companyAlone
-//                in erp/access.ts; a person's own and an example company always): the decision is then allowed and the
-//                history says so. Approvals never block completing the work order; an asset still open does
-//                (round-guard.ts).
+//                cannot decide it, unless nobody else in the company counts (the ERP's rule, companyAlone in
+//                erp/access.ts: a suspended member stops counting only while company_members_v2 acts for the company;
+//                a person's own and an example company always): the decision is then allowed and the history says so.
+//                Approvals never block completing the work order; an asset still open does (round-guard.ts).
 //
 // Words used on the screens: Exceptions are assets with at least one failed item (open or completed). Awaiting approval
 // is completed and not reviewed. Not approved is marked not approved (open again until it is completed). Progress is
@@ -435,7 +435,7 @@ roundRoutes.get('/c/:company/work-orders/:id/round/lines/:lineId', async (c) => 
   const locked = isLocked(w);
   const work = canWork(a, w);
   const manager = isManager(a);
-  const segregation = manager && !open && l.completed_by === a.userId && !(await companyAlone(db, a.kind, a.companyId)) ? 'You completed this checklist, so another member with the maintenance role supervisor or administrator reviews it.' : null;
+  const segregation = manager && !open && l.completed_by === a.userId && !(await companyAlone(db, a.kind, a.companyId, a.userId)) ? 'You completed this checklist, so another member with the maintenance role supervisor or administrator reviews it.' : null;
   return c.json({
     line: lineDTO(l, a.companyId),
     round: { id: ro.id, workOrderId: w.id, number: w.number, description: w.description, status: w.status, locked },
@@ -656,7 +656,7 @@ roundRoutes.post('/c/:company/work-orders/:id/round/lines/:lineId/decide', async
   if (w.status === 'cancelled') throw refuse(409, `${w.number} is cancelled`, 'ROUND_CANCELLED');
   let exception = false;
   if (l.completed_by === a.userId) {
-    if (!(await companyAlone(db, a.kind, a.companyId))) throw refuse(403, `You completed the checklist of ${l.asset_number}, so another member must review it: someone with the maintenance role supervisor or administrator (segregation of duties).`, 'SEGREGATION');
+    if (!(await companyAlone(db, a.kind, a.companyId, a.userId))) throw refuse(403, `You completed the checklist of ${l.asset_number}, so another member must review it: someone with the maintenance role supervisor or administrator (segregation of duties).`, 'SEGREGATION');
     exception = true;
   }
   const note = (input.note ?? '').trim();
