@@ -14,6 +14,9 @@ import signOffSrc from '../src/client/system/maintenance/SignOff.tsx?raw';
 import printSrc from '../src/client/system/maintenance/WorkOrderPrint.tsx?raw';
 import workOrdersSrc from '../src/client/system/maintenance/WorkOrders.tsx?raw';
 import overlaysSrc from '../src/client/components/ui/overlays.tsx?raw';
+import focusSrc from '../src/client/lib/focus.ts?raw';
+import shellSrc from '../src/client/system/SystemApp.tsx?raw';
+import mtAreaSrc from '../src/client/system/maintenance/Maintenance.tsx?raw';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4, 5, 6, 7, 8]);
 
@@ -858,17 +861,33 @@ describe('the review of the field release: reports, alerts and dialogs', () => {
       expect(part).toContain('closeRef.current();');
       expect(part).not.toContain('}, [onClose]);');
     }
-    // The focus never stays behind a dialog: a dialog with no field yet takes it itself, Tab from outside it comes back
-    // in, and only the dialog on top acts (a confirm over a dialog). Escape in a picker whose list is open closes the
-    // list only.
-    expect(modal).toContain('(first ?? ref.current)?.focus();');
-    expect(modal).toContain('tabIndex={-1}');
-    expect(modal).toContain('trapTab(e, ref.current)');
+    // The focus never stays behind a dialog: a dialog with no field yet takes it itself (only for that moment: the box
+    // is never focusable otherwise, so a click on its text never sends Tab back to its top), Tab from outside it comes
+    // back in after what was pressed or focused last, and only the dialog on top acts (a confirm over a dialog). Escape
+    // in a picker whose list is open closes the list only.
+    expect(modal).toContain('else if (ref.current) focusFromScript(ref.current);');
+    expect(modal).not.toContain('tabIndex={-1}');
+    expect(modal).toContain('trapTab(e, ref.current, from)');
+    expect(modal).toContain("document.addEventListener('pointerdown', mark, true);");
+    expect(modal).toContain("document.addEventListener('focusin', mark, true);");
     expect(modal).toContain('if (!onTop(overlay.current)) return;');
     expect(modal).toContain('if (listOpen(e.target)');
     const helpers = overlaysSrc.slice(0, overlaysSrc.indexOf('export function Modal('));
     expect(helpers).toMatch(/if \(prev\?\.isConnected && prev !== document\.body\) \{\s*prev\.focus\?\.\(\);/);
-    expect(helpers).toContain("main?.querySelector<HTMLElement>('h2.mt-title')");
+    expect(helpers).toContain("main?.querySelector<HTMLElement>('h2.mt-title, [data-page-title]')");
     expect(helpers).toMatch(/if \(!box\.contains\(document\.activeElement\)\) \{\s*e\.preventDefault\(\);/);
+    expect(helpers).toContain('nextControl(focusables, at, e.shiftKey)');
+    expect(helpers).not.toContain("setAttribute('tabindex'");
+    // The page itself, a heading or a dialog's box takes the focus only for the moment a script gives it: the tabindex
+    // goes when the focus leaves or the person presses anywhere (lib/focus.ts), and the page has none of its own.
+    expect(focusSrc).toContain("el.setAttribute('tabindex', '-1');");
+    expect(focusSrc).toContain("document.addEventListener('pointerdown', done, true);");
+    expect(focusSrc).toContain("if (el.getAttribute('tabindex') === '-1') el.removeAttribute('tabindex');");
+    expect(shellSrc).toContain('<main className="main" id="main" ref={mainRef}>');
+    expect(shellSrc).toContain('onClick={() => mainRef.current && focusFromScript(mainRef.current)}');
+    // A new page puts the focus on what names it: a record's or page's title, and in Maintenance a section's own heading
+    // (read by screen readers only) before the module's.
+    expect(shellSrc).toContain("const PAGE_TITLE = 'h2.mt-title, [data-page-title]';");
+    expect(mtAreaSrc).toContain('<h2 className="sr-only" data-page-title>{section[1]}</h2>');
   });
 });

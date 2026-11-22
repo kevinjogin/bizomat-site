@@ -146,7 +146,7 @@ export function NewRequestPage({ companyId, me }: { companyId: string; me: MtMe 
   const initial = asset.data ? { id: asset.data.asset.id, number: asset.data.asset.number, name: asset.data.asset.name } : null;
   return (
     <div className="stack">
-      <h2 className="crm-subhead">Report a fault or request work</h2>
+      <h2 data-page-title className="crm-subhead">Report a fault or request work</h2>
       <section className="card card-pad">
         <RequestForm companyId={companyId} me={me} initialAsset={initial} onDone={(r) => navigate(mtPage(companyId, `/requests/${r.id}`))} onCancel={() => navigate(-1)} />
       </section>
@@ -281,7 +281,7 @@ export function RequestsPage({ companyId, me }: { companyId: string; me: MtMe })
       {list.error ? <ErrorBox error={list.error} retry={() => list.refetch()} /> : null}
       <div className="card crm-table-card">
         {!list.data ? <Loading /> : !list.data.requests.length ? (
-          <EmptyState level={2} icon="inbox" title="No requests here">{view === 'approval' && !active ? 'Nothing is waiting for approval.' : active ? 'Try another list or remove a filter.' : 'Raise one with Report a fault.'}</EmptyState>
+          <EmptyState icon="inbox" title="No requests here">{view === 'approval' && !active ? 'Nothing is waiting for approval.' : active ? 'Try another list or remove a filter.' : 'Raise one with Report a fault.'}</EmptyState>
         ) : (
           <table className="data-table mt-table">
             <thead><tr><th>Number</th><th>Description</th><th>Asset</th><th>Priority</th><th>Status</th><th>Raised by</th><th>Raised</th></tr></thead>

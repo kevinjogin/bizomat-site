@@ -80,7 +80,7 @@ export function RecordWorkPage({ companyId, me }: { companyId: string; me: MtMe 
   };
   return (
     <form className="stack" onSubmit={submit}>
-      <h2 className="crm-subhead">Record work already done</h2>
+      <h2 data-page-title className="crm-subhead">Record work already done</h2>
       <p className="muted small">For work that is already finished: the work order is made and completed in one step, and counts in the reports like any completed work order.</p>
       <section className="card card-pad stack">
         <AssetPicker companyId={companyId} id="mtd-asset" label="Asset (required)" value={asset} onChange={setAsset} allowNone={false} />

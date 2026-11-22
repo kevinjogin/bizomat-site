@@ -6,7 +6,7 @@
 // The field release adds the printable job card (WorkOrderPrint.tsx, outside the ERP shell), the sign-off at completion
 // (SignOff.tsx) and recording work already done (RecordWork.tsx, with the Settings section for completing work orders).
 import { useState } from 'react';
-import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, errorMessage, get, patch, put } from '../../lib/api';
 import { usePageTitle } from '../../lib/hooks';
@@ -45,7 +45,11 @@ export function MaintenanceArea({ companyId, companyName }: { companyId: string;
     return <div className="page"><ErrorBox error={me.error} retry={() => me.refetch()} /></div>;
   }
   if (!me.data) return <Loading label="Opening maintenance…" />;
-  const m = me.data;
+  return <MaintenanceSections companyId={companyId} m={me.data} />;
+}
+
+function MaintenanceSections({ companyId, m }: { companyId: string; m: MtMe }) {
+  const { pathname } = useLocation();
   const tabs: [string, string, string][] = [
     ['', 'Overview', 'home'],
     ['/assets', 'Assets', 'layers'],
@@ -61,6 +65,10 @@ export function MaintenanceArea({ companyId, companyName }: { companyId: string;
     ...(m.can.reports ? ([['/reports', 'Reports', 'chart']] as [string, string, string][]) : []),
     ['/settings', 'Settings', 'settings'],
   ];
+  // The section open at its own address (not a record or a form under it) gets a heading of its own, read by screen
+  // readers only (the tabs or the side menu show its name), so the module's heading is not the only one that names the
+  // page and a new page puts the focus on it (SystemApp.tsx). Stocktakes has a visible one already.
+  const section = tabs.find(([to]) => pathname.replace(/\/+$/, '') === mtPage(companyId, to));
   return (
     <div className="page crm-page mt-module">
       <PageHeader title="Maintenance" subtitle={`Asset Management and Maintenance for ${m.company.name}. Your role: ${ROLE_LABELS[m.role]}.`} />
@@ -71,6 +79,7 @@ export function MaintenanceArea({ companyId, companyName }: { companyId: string;
           </NavLink>
         ))}
       </nav>
+      {section && section[0] !== '/stocktakes' ? <h2 className="sr-only" data-page-title>{section[1]}</h2> : null}
       <Routes>
         <Route index element={<Overview companyId={companyId} me={m} />} />
         <Route path="assets" element={<AssetsPage companyId={companyId} me={m} />} />

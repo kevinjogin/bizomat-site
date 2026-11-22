@@ -206,7 +206,7 @@ export function WorkOrdersPage({ companyId, me }: { companyId: string; me: MtMe 
       {list.error ? <ErrorBox error={list.error} retry={() => list.refetch()} /> : null}
       <div className="card crm-table-card">
         {!list.data ? <Loading /> : !list.data.workOrders.length ? (
-          <EmptyState level={2} icon="wrench" title="No work orders here">{(!active && EMPTY[view]) || 'Try another list or remove a filter.'}</EmptyState>
+          <EmptyState icon="wrench" title="No work orders here">{(!active && EMPTY[view]) || 'Try another list or remove a filter.'}</EmptyState>
         ) : (
           <div className="crm-table-scroll">
             <table className="data-table mt-table">
@@ -292,7 +292,7 @@ export function NewWorkOrderPage({ companyId, me }: { companyId: string; me: MtM
   };
   return (
     <form className="stack" onSubmit={submit}>
-      <h2 className="crm-subhead">New work order</h2>
+      <h2 data-page-title className="crm-subhead">New work order</h2>
       <section className="card card-pad stack">
         <AssetPicker companyId={companyId} id="mtn-asset" label="Asset (required)" value={asset} onChange={setAsset} allowNone={false} />
         <div className="field">

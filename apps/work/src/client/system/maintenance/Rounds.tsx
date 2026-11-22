@@ -171,7 +171,7 @@ export function RoundsPage({ companyId, me }: { companyId: string; me: MtMe }) {
       {list.error ? <ErrorBox error={list.error} retry={() => list.refetch()} /> : null}
       <div className="card crm-table-card">
         {!list.data ? <Loading /> : !list.data.rounds.length ? (
-          <EmptyState level={2} icon="target" title="No inspection rounds yet">{me.can.manageWork ? 'Make one with the checklist and the assets to inspect.' : 'Rounds given to you show here.'}</EmptyState>
+          <EmptyState icon="target" title="No inspection rounds yet">{me.can.manageWork ? 'Make one with the checklist and the assets to inspect.' : 'Rounds given to you show here.'}</EmptyState>
         ) : (
           <div className="crm-table-scroll">
             <table className="data-table mt-table">
@@ -302,7 +302,7 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
   const tooMany = chosen.length > MAX_PER_CALL;
   return (
     <form className="stack" onSubmit={submit}>
-      <h2 className="crm-subhead">New inspection round</h2>
+      <h2 data-page-title className="crm-subhead">New inspection round</h2>
       <section className="card card-pad stack">
         <div className="field">
           <label htmlFor="mtr-tpl">Checklist for the round (required)</label>
@@ -645,7 +645,7 @@ function LineScreen({ companyId, workOrderId, lineId }: { companyId: string; me:
   const header = (
     <section className="card card-pad stack">
       <div className="row wrap">
-        <h2 className="crm-subhead grow">{asset.number} {asset.name}</h2>
+        <h2 data-page-title className="crm-subhead grow">{asset.number} {asset.name}</h2>
         <AssetStatusBadge value={asset.status} />
       </div>
       <p className="muted small">{[asset.location, asset.siteCode].filter(Boolean).join(' · ')}{asset.location || asset.siteCode ? ' · ' : ''}Round <Link to={back}>{round.number}</Link></p>

@@ -291,7 +291,7 @@ function PrestartCheck({ companyId, assetId }: { companyId: string; assetId: str
     <div className="stack mt-phone">
       <section className="card card-pad stack">
         <div className="row wrap">
-          <h2 className="crm-subhead grow">{asset.number} {asset.name}</h2>
+          <h2 data-page-title className="crm-subhead grow">{asset.number} {asset.name}</h2>
           <AssetStatusBadge value={asset.status} />
         </div>
         <p className="muted small">{template.name}. A failed item raises a request; a failed critical item also sets the asset out of service.{q.data.last ? ` Last check: ${q.data.last.result === 'failed' ? 'failed' : 'passed'}, ${dateTimeText(q.data.last.performedAt)}.` : ''}</p>

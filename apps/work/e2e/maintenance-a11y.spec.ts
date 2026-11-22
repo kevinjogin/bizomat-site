@@ -199,12 +199,11 @@ test('the duplicate warning: one short sentence in a region that was there befor
 
 // ------------------------------------------------------------------ MT-A11Y-19: empty lists (before any work order is overdue)
 
-test('an empty list says so in a level-2 heading under the page heading', async ({ page }) => {
+test('an empty list says so in a heading under the section’s own heading', async ({ page }) => {
   await page.goto(screen('/work-orders?view=overdue'));
-  await expect(page.getByRole('heading', { level: 2, name: 'No work orders here' })).toBeVisible();
-  const levels = await page.locator('#main').evaluate((m) => [...m.querySelectorAll('h1, h2, h3, h4')].map((h) => Number(h.tagName[1])));
-  expect(levels[0]).toBe(1);
-  expect(levels[1]).toBe(2);
+  await expect(page.getByRole('heading', { level: 3, name: 'No work orders here' })).toBeVisible();
+  const headings = await page.locator('#main').evaluate((m) => [...m.querySelectorAll('h1, h2, h3, h4')].map((h) => `${h.tagName}:${h.textContent?.trim()}`));
+  expect(headings.slice(0, 3)).toEqual(['H1:Maintenance', 'H2:Work orders', 'H3:No work orders here']);
 });
 
 test('a list under its own page heading keeps its empty state a level below it (before any stocktake)', async ({ page }) => {
@@ -501,12 +500,59 @@ test('Skip to content is the first Tab, and a new page puts the focus in the pag
   await page.keyboard.press('Enter');
   await expect(page.locator('h2.mt-title')).toBeVisible();
   await expect(page.locator('h2.mt-title')).toBeFocused();
-  // A list page has no record title: its first heading takes the focus.
-  await page.goto(screen('/requests'));
-  await page.getByRole('link', { name: 'Work orders' }).first().focus();
+  // A list page opened from the side menu: the focus is on the section's own heading (read by screen readers only),
+  // which names the page, never on the module's heading that every section shares.
+  for (const [path, name] of [['/work-orders', 'Work orders'], ['/requests', 'Requests'], ['/readings', 'Readings'], ['/settings', 'Settings']]) {
+    await page.goto(screen(path === '/requests' ? '/work-orders' : '/requests'));
+    await page.locator('nav:not(#main nav)').getByRole('link', { name, exact: true }).first().focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(async () => (await active(page)).text, path).toBe(name);
+    expect((await active(page)).inMain).toBe(true);
+    expect((await active(page)).tag).toBe('H2');
+  }
+  // A form opened from a link: its own title.
+  await page.goto(screen('/work-orders'));
+  await page.getByRole('link', { name: 'New work order' }).first().focus();
   await page.keyboard.press('Enter');
-  await expect.poll(async () => (await active(page)).inMain).toBe(true);
-  expect((await active(page)).tag).not.toBe('BODY');
+  await expect.poll(async () => (await active(page)).text).toBe('New work order');
+  // The page and the heading take the focus only for that moment: the page has no tabindex of its own, and once the
+  // focus has moved on, neither does the heading.
+  expect(await page.locator('#main').getAttribute('tabindex')).toBeNull();
+  await page.keyboard.press('Tab');
+  expect(await page.getByRole('heading', { name: 'New work order' }).getAttribute('tabindex')).toBeNull();
+});
+
+test('a click on plain text, then Tab, goes on from where the click was, on a page and in a dialog', async ({ page }) => {
+  const w = await (async () => {
+    await page.goto(screen());
+    return workOrder(page, 'WO-00001');
+  })();
+  await page.goto(screen(`/work-orders/${w.id}`));
+  await expect(page.locator('h2.mt-title')).toHaveText('WO-00001');
+  // The Downtime heading is plain text: Tab goes to the first field after it, not to the top of the record.
+  await page.getByRole('heading', { name: 'Downtime', exact: true }).click();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#dt-start')).toBeFocused();
+  // Skip to content puts the focus on the page; a click on text there afterwards still goes on from the click.
+  await page.getByRole('button', { name: 'Skip to content' }).focus();
+  await page.keyboard.press('Enter');
+  expect((await active(page)).tag).toBe('MAIN');
+  await page.getByRole('heading', { name: 'Downtime', exact: true }).click();
+  expect((await active(page)).tag).not.toBe('MAIN');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#dt-start')).toBeFocused();
+  // Report a fault: the hint under the description is plain text; Tab goes to the asset field after it, Shift+Tab to
+  // the description before it, never to the dialog's Close button at the top.
+  await page.locator('.suite-fault').click();
+  const dialog = page.getByRole('dialog');
+  const hint = dialog.getByText('This is the only thing you must fill in.');
+  await hint.click();
+  await page.keyboard.press('Tab');
+  await expect(dialog.locator('#mtr-asset')).toBeFocused();
+  await hint.click();
+  await page.keyboard.press('Shift+Tab');
+  await expect(dialog.locator('#mtr-desc')).toBeFocused();
+  expect(await dialog.getAttribute('tabindex')).toBeNull();
 });
 
 

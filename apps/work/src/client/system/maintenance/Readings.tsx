@@ -192,7 +192,7 @@ export function ReadingsPage({ companyId }: { companyId: string; me: MtMe }) {
       </section>
       {list.error ? <ErrorBox error={list.error} retry={() => list.refetch()} /> : null}
       {!list.data ? <Loading /> : !rows.length ? (
-        <EmptyState level={2} icon="activity" title="No meters to read">{filters || g('assetId') ? 'Try another filter, or show every meter.' : 'Supervisors add meters and gauges on an asset’s page.'}</EmptyState>
+        <EmptyState icon="activity" title="No meters to read">{filters || g('assetId') ? 'Try another filter, or show every meter.' : 'Supervisors add meters and gauges on an asset’s page.'}</EmptyState>
       ) : (
         <div className="card crm-table-card">
           <div className="crm-table-scroll">
