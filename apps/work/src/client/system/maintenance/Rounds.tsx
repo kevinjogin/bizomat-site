@@ -3,7 +3,7 @@
 // asset under it, or by category and site); a round with its progress, filters and a scan to jump to an asset; one
 // asset's checklist on a phone (pass and fail buttons, numbers, notes) with a supervisor's approval; and the round's
 // section on its work order. The server decides who may see and do what; these screens follow its answers.
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { del, errorMessage, get, patch, post, put } from '../../lib/api';
@@ -571,6 +571,11 @@ function LineScreen({ companyId, workOrderId, lineId }: { companyId: string; me:
   const [done, setDone] = useState<Completed | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  // The result takes the focus when it shows: the checklist that had it is gone.
+  const resultRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (done) resultRef.current?.focus();
+  }, [done]);
   usePageTitle(q.data ? `${q.data.asset.number} on ${q.data.round.number}` : 'Round asset');
   if (q.error) return <ErrorBox error={q.error} retry={() => q.refetch()} />;
   if (!q.data) return <Loading />;
@@ -651,8 +656,8 @@ function LineScreen({ companyId, workOrderId, lineId }: { companyId: string; me:
     return (
       <div className="stack mt-phone">
         {header}
-        <section className={`card card-pad stack mt-result ${done.status}`} aria-live="polite">
-          <h2 className="crm-subhead">{done.status === 'failed' ? `Failed: ${plural(done.failed, 'item', 'items')}` : 'Passed: every item'}</h2>
+        <section className={`card card-pad stack mt-result ${done.status}`}>
+          <h2 className="crm-subhead" ref={resultRef} tabIndex={-1}>{done.status === 'failed' ? `Failed: ${plural(done.failed, 'item', 'items')}` : 'Passed: every item'}</h2>
           {done.followUp ? <p>Follow-up: <Link to={followUpLink(companyId, done.followUp)}>{done.followUp.kind === 'work_order' ? 'work order' : 'request'} {done.followUp.number}</Link>{done.followUpMade ? ' was made for the failure.' : ' (made earlier).'}</p> : null}
           <ProgressLine t={done.totals} />
           <div className="mt-big-actions">

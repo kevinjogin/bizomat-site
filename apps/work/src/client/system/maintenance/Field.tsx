@@ -231,6 +231,11 @@ function PrestartCheck({ companyId, assetId }: { companyId: string; assetId: str
   const [key] = useState(requestKey);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ prestart: any; request: { id: string; number: string } | null; outOfService: boolean } | null>(null);
+  // The result takes the focus when it shows: the form that had it is gone.
+  const resultRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    if (done) resultRef.current?.focus();
+  }, [done]);
   if (q.error) return <ErrorBox error={q.error} retry={() => q.refetch()} />;
   if (!q.data) return <Loading />;
   const { asset, template, meters } = q.data;
@@ -238,8 +243,8 @@ function PrestartCheck({ companyId, assetId }: { companyId: string; assetId: str
   if (done) {
     return (
       <div className="stack mt-phone">
-        <section className={`card card-pad stack mt-result ${done.prestart.result === 'failed' ? 'failed' : 'passed'}`} aria-live="polite">
-          <h2 className="crm-subhead">{done.prestart.result === 'failed' ? 'Prestart check failed' : 'Prestart check passed'}</h2>
+        <section className={`card card-pad stack mt-result ${done.prestart.result === 'failed' ? 'failed' : 'passed'}`}>
+          <h2 className="crm-subhead" ref={resultRef} tabIndex={-1}>{done.prestart.result === 'failed' ? 'Prestart check failed' : 'Prestart check passed'}</h2>
           <p>{asset.number} {asset.name}: {done.prestart.result === 'failed' ? `${done.prestart.failedItems} ${done.prestart.failedItems === 1 ? 'item' : 'items'} failed.` : 'every item passed.'}</p>
           {done.outOfService ? <p className="warn-box"><strong>The asset is now out of service</strong> because a critical item failed. Do not use it until a supervisor puts it back in service.</p> : null}
           {done.request ? <p>Request <Link to={mtPage(companyId, `/requests/${done.request.id}`)}>{done.request.number}</Link> was raised for the failure.</p> : null}
