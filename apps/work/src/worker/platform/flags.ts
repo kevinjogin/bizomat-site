@@ -337,6 +337,16 @@ const BASE: Record<string, FlagDef> = {
     enforcement: false,
     release: 'Maintenance',
   },
+  hide_empty_own_company: {
+    label: 'Hide an empty own company',
+    description:
+      'A person’s own company is left out of their list of companies (the company switcher, the ERP’s front page, reports and API tokens) while they work in a registered company and their own company holds nothing: no Project Management, CRM or Finance workspace of theirs outside a registered company, and no ERP, Maintenance or WHS records. Nothing is deleted: its address still opens, and it shows again as soon as it holds something. Set for everyone, or for one own company by its id.',
+    values: ONOFF,
+    scopes: ['global', 'company'],
+    risk: 'low',
+    enforcement: false,
+    release: 'Companies',
+  },
   billing_mode: {
     label: 'Billing mode',
     description: 'free: BIZOMAT is free for everyone. paid is refused while the server’s billing lock (BIZOMAT_BILLING_LOCK) is set.',

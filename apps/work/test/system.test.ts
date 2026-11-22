@@ -8,7 +8,8 @@ import { reauthenticate } from './helpers';
 import { createOrg, joinOrg } from './crm-helpers';
 import { createWs } from './fin-helpers';
 import { abnValid } from '../src/worker/company/verify';
-import { backfillOwnCompanies } from '../src/worker/system/system';
+import { NOT_RECORDS, backfillOwnCompanies } from '../src/worker/system/system';
+import { companyOwnedTables } from '../src/worker/platform/integrity';
 
 const CAD_AUTH = `Basic ${btoa('cad:test-cad-status-secret')}`;
 
@@ -291,5 +292,70 @@ describe('super admin console', () => {
     expect((await founder.json('POST', '/api/admin/system/backfill', {})).made).toBe(0);
     const audit = await env.DB.prepare("SELECT COUNT(*) AS n FROM audit_log WHERE actor_id = ? AND action LIKE 'system.%'").bind(founder.userId).first<{ n: number }>();
     expect(audit!.n).toBeGreaterThanOrEqual(4);
+  });
+});
+
+// An own company that holds nothing is left out of the person's list while they work in a registered company (flag
+// hide_empty_own_company, off by default; owner, 22 Nov 2026). Nothing is deleted, and it is listed again once it holds
+// a tool or a record.
+describe('an own company that holds nothing', () => {
+  const hideEmptyOwn = (value: 'on' | 'off', scope: 'global' | 'company' = 'global', id = '') =>
+    env.DB.prepare("INSERT OR REPLACE INTO feature_flags (key, scope, scope_id, value, reason, updated_by, updated_at) VALUES ('hide_empty_own_company', ?, ?, ?, 'test', 'test', 1)").bind(scope, id, value).run();
+  const kinds = async (c: Client) => ((await c.json('GET', '/api/system/me')).companies as { kind: string }[]).map((x) => x.kind);
+  /** A person with a registered company whose own company holds nothing: its sign-up workspace deleted. */
+  async function emptied(name: string) {
+    const c = await signup(name);
+    await registerCompany(c, `${name} Pty Ltd`);
+    const own = (await c.json('GET', '/api/system/me')).companies.find((x: any) => x.kind === 'own').id as string;
+    const ws = (await c.json('GET', `/api/system/companies/${own}`)).tools.find((t: any) => t.app === 'tasks');
+    await c.json('DELETE', `/api/workspaces/${ws.id}`, { confirmName: ws.name });
+    return { c, own };
+  }
+
+  it('is listed while the flag is off, then left out of the list but still opens, and comes back with a tool', async () => {
+    const { c, own } = await emptied('Hana Hidden');
+    expect(await kinds(c)).toEqual(['registered', 'own']);
+    await hideEmptyOwn('on');
+    expect(await kinds(c)).toEqual(['registered']);
+    // Never deleted: the address opens, and the company is still there.
+    const view = await c.json('GET', `/api/system/companies/${own}`);
+    expect(view.company).toMatchObject({ id: own, kind: 'own', hidden: true });
+    expect(await env.DB.prepare('SELECT id FROM sys_companies WHERE id = ?').bind(own).first()).not.toBeNull();
+    // A CRM of the person's own, linked to no registered company, is held by the own company: listed again.
+    await createOrg(c, 'Side Leads');
+    expect(await kinds(c)).toEqual(['registered', 'own']);
+  });
+
+  it('counts records, not the defaults a page makes or the numbering left behind', async () => {
+    const { c, own } = await emptied('Rita Records');
+    await hideEmptyOwn('on');
+    // Opening Health and Safety makes the company's risk matrix and settings: not records.
+    await c.json('GET', `/api/whs/c/${own}/me`);
+    expect(await env.DB.prepare('SELECT COUNT(*) AS n FROM whs_settings WHERE company_id = ?').bind(own).first<{ n: number }>()).toMatchObject({ n: 1 });
+    expect(await kinds(c)).toEqual(['registered']);
+    // A product is a record: listed again.
+    await c.json('POST', `/api/erp/c/${own}/products`, { type: 'component', number: 'BR-100', name: 'Bracket' });
+    expect(await kinds(c)).toEqual(['registered', 'own']);
+  });
+
+  it('is never left out for someone in no registered company, and the flag may be set for one own company', async () => {
+    const solo = await signup('Sol Solo');
+    const soloOwn = (await solo.json('GET', '/api/system/me')).companies.find((x: any) => x.kind === 'own');
+    const ws = (await solo.json('GET', `/api/system/companies/${soloOwn.id}`)).tools.find((t: any) => t.app === 'tasks');
+    await solo.json('DELETE', `/api/workspaces/${ws.id}`, { confirmName: ws.name });
+    await hideEmptyOwn('on');
+    expect(await kinds(solo)).toEqual(['own']);
+
+    await hideEmptyOwn('off');
+    const one = await emptied('Ona One');
+    const other = await emptied('Otto Other');
+    await hideEmptyOwn('on', 'company', one.own);
+    expect(await kinds(one.c)).toEqual(['registered']);
+    expect(await kinds(other.c)).toEqual(['registered', 'own']);
+  });
+
+  it('ignores only tables that exist', async () => {
+    const tables = await companyOwnedTables(env.DB);
+    for (const t of NOT_RECORDS) expect(tables, t).toContain(t);
   });
 });

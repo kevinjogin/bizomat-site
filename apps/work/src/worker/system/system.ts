@@ -10,6 +10,10 @@
 // The System never gives access to anything: every tool keeps its own members and permissions, and a figure from a
 // tool is shown only to someone whose role in that tool may see it (the rules of company/overview.ts).
 //
+// An own company that holds nothing is hidden from the person's list of companies while they work in a registered
+// company (flag hide_empty_own_company, off by default; owner, 22 Nov 2026). It is never deleted: companyFor still finds
+// it, so its address opens, and it is listed again as soon as it holds a tool or a record.
+//
 // CAD Automation reports each of its accounts (sys_cad_status). In a company, its owner and administrators see the CAD
 // computers, jobs and assistants of the company's people; every other person sees only their own. A report is matched
 // to a person by their BIZOMAT account id, or by their confirmed email when CAD Automation has proven it too.
@@ -20,6 +24,8 @@ import { loadAccess as crmAccess } from '../crm/access';
 import { hasPerm, loadAccess as finAccess } from '../fin/access';
 import { exampleSpaces } from './example';
 import { syncCompany } from '../company/identity';
+import { flagOn } from '../platform/flags';
+import { companyOwnedTables } from '../platform/integrity';
 
 export type SysApp = 'tasks' | 'crm' | 'finance';
 export const SYS_APPS: SysApp[] = ['tasks', 'crm', 'finance'];
@@ -47,6 +53,8 @@ export interface SysCompany {
   /** Registered companies: what the registration checks found (never more than that). */
   registration?: { abnStatus: string; emailConfirmed: boolean; suspended: boolean };
   tools: SysTool[];
+  /** The person's own company, holding nothing, left out of their list of companies (flag hide_empty_own_company). */
+  hidden?: boolean;
 }
 
 // Every tool opens inside the ERP workspace (src/worker/mount.ts).
@@ -188,9 +196,48 @@ export async function companiesFor(db: D1Database, user: AuthUser): Promise<SysC
     const { companyId: _c, ownerId: _o, ...tool } = t;
     holder.tools.push(tool);
   }
+  const mine = out.get(ownId)!;
+  if (!mine.tools.length && [...out.values()].some((c) => c.kind === 'registered' && c.role !== 'guest')) {
+    if ((await flagOn(db, 'hide_empty_own_company', { companyId: ownId })) && !(await companyHoldsRecords(db, ownId))) mine.hidden = true;
+  }
   // Registered companies first, then the person's own, then companies that shared tools, then the example company.
   const rank = (c: SysCompany) => (c.kind === 'demo' ? 3 : c.role === 'guest' ? 2 : c.kind === 'registered' ? 0 : 1);
   return [...out.values()].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+}
+
+/**
+ * Company tables whose rows are not records the company holds: settings and the defaults made when a page is first
+ * opened (WHS makes its risk matrix and settings that way), numbering counters, once-only keys, history and alerts, and
+ * people's roles. These outlive the records they were for. Every other table with a company_id counts, one added later
+ * too, so in any doubt a company stays in the list.
+ */
+export const NOT_RECORDS: readonly string[] = [
+  'company_settings', 'erp_settings', 'erp_mfg_settings', 'mt_settings', 'whs_settings', 'whs_matrices',
+  'erp_counters', 'erp_sequences', 'mt_counters', 'whs_counters',
+  'erp_done', 'mt_done',
+  'erp_events', 'mt_events', 'whs_events', 'co_audit', 'erp_purges', 'whs_purges', 'erp_integration_events', 'erp_alerts', 'whs_alerts',
+  'erp_role_grants', 'erp_user_roles', 'mt_roles',
+];
+
+// The schema does not change while the app runs (migrations are applied before it serves), so the list is read once.
+let recordTables: Promise<string[]> | null = null;
+
+/** Whether any of the company's own tables (ERP, Maintenance, WHS, company area) holds a record of the company. */
+export async function companyHoldsRecords(db: D1Database, companyId: string): Promise<boolean> {
+  recordTables ??= companyOwnedTables(db).then((all) => all.filter((t) => !NOT_RECORDS.includes(t)));
+  let tables: string[];
+  try {
+    tables = await recordTables;
+  } catch (e) {
+    recordTables = null;
+    throw e;
+  }
+  // One small statement a table (D1 refuses long compound SELECTs), fifty to a batch; a batch that finds a record ends it.
+  for (let i = 0; i < tables.length; i += 50) {
+    const found = await db.batch(tables.slice(i, i + 50).map((t) => db.prepare(`SELECT EXISTS (SELECT 1 FROM ${t} WHERE company_id = ?) AS x`).bind(companyId)));
+    if (found.some((r) => (r.results[0] as { x: number } | undefined)?.x)) return true;
+  }
+  return false;
 }
 
 /** One company as the person sees it, or 404 (also for a company they have nothing in). */
