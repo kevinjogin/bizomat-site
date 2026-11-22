@@ -917,4 +917,55 @@ describe('the second review of the field release: work orders, stores and reserv
     expect(extrasSrc).toContain('const canIssue = canWork && d.requiredParts.can.issue;');
     expect(extrasSrc).toContain('d.requiredParts.can.stockNote');
   });
+
+  it('keeps a warehouse a maintenance store while it holds reservations for open work orders or a stocktake in progress', async () => {
+    const { owner, supervisor, tech, co } = await team('Store Busy');
+    const { wh, product } = await store(owner, co);
+    await erpRole(owner, co, supervisor, 'warehouse_operator');
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const line = await tech.json('POST', mt(co, `/work-orders/${w.id}/parts`), { productId: product.id, quantity: 3 });
+    const rid = (await tech.json('POST', mt(co, `/work-orders/${w.id}/parts/${line.id}/reserve`), {})).reserved[0].reservationId as string;
+    const unmark = () => owner.req('PUT', mt(co, `/stores/${wh.id}`), { store: false });
+    const isStore = async () => !!(await env.DB.prepare('SELECT 1 AS x FROM mt_stores WHERE company_id = ? AND warehouse_id = ?').bind(co, wh.id).first());
+    let res = await unmark();
+    expect(res.status).toBe(409);
+    expect(await errorOf(res)).toMatchObject({
+      error: `${wh.code} still holds 1 reservation for open work orders. Release or issue the reservation before it stops being a maintenance store.`,
+      details: { code: 'STORE_IN_USE', reservations: 1, stocktakes: 0 },
+    });
+    expect(await isStore()).toBe(true);
+    expect((await tech.req('POST', mt(co, `/work-orders/${w.id}/reservations/${rid}/unreserve`), {})).status).toBe(200);
+    expect((await unmark()).status).toBe(200);
+    expect(await isStore()).toBe(false);
+    // A stocktake in progress keeps it a store too.
+    expect((await owner.req('PUT', mt(co, `/stores/${wh.id}`), { store: true })).status).toBe(200);
+    const count = await supervisor.json('POST', mt(co, '/stocktakes'), { warehouseId: wh.id });
+    res = await unmark();
+    expect(res.status).toBe(409);
+    expect(await errorOf(res)).toMatchObject({ error: `${wh.code} still holds 1 stocktake in progress. Finish or cancel the stocktake before it stops being a maintenance store.`, details: { code: 'STORE_IN_USE', reservations: 0, stocktakes: 1 } });
+    expect(await isStore()).toBe(true);
+    expect((await supervisor.req('POST', mt(co, `/stocktakes/${count.id}/cancel`), { reason: 'Started by mistake' })).status).toBe(200);
+    expect((await unmark()).status).toBe(200);
+    expect(await isStore()).toBe(false);
+    // A reservation made at the same moment (inside the unmarking's own transaction) keeps it a store, whole.
+    expect((await owner.req('PUT', mt(co, `/stores/${wh.id}`), { store: true })).status).toBe(200);
+    const rid2 = (await tech.json('POST', mt(co, `/work-orders/${w.id}/parts/${line.id}/reserve`), {})).reserved[0].reservationId as string;
+    const link = (await env.DB.prepare('SELECT id, part_id FROM mt_wo_reservations WHERE company_id = ? AND reservation_id = ?').bind(co, rid2).first<{ id: string; part_id: string }>())!;
+    await env.DB.prepare('DELETE FROM mt_wo_reservations WHERE company_id = ? AND id = ?').bind(co, link.id).run();
+    const changes = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND action = 'store.changed'").bind(co).first<{ n: number }>())!.n;
+    const n0 = await changes();
+    await withTrigger(
+      't_race_store',
+      `CREATE TRIGGER t_race_store AFTER DELETE ON mt_stores WHEN OLD.company_id = '${co}' AND OLD.warehouse_id = '${wh.id}'
+       BEGIN INSERT INTO mt_wo_reservations (id, company_id, reservation_id, work_order_id, part_id, created_by, created_at) VALUES ('${link.id}', '${co}', '${rid2}', '${w.id}', '${link.part_id}', NULL, 1); END`,
+      async () => {
+        const lost = await unmark();
+        expect(lost.status).toBe(409);
+        // The competing reservation went with the refused transaction here, so the answer names the moment.
+        expect(await errorOf(lost)).toMatchObject({ error: `Stock in ${wh.code} was reserved, or a stocktake of it started, at the same moment: refresh and try again.`, details: { code: 'STORE_IN_USE' } });
+      },
+    );
+    expect(await isStore()).toBe(true);
+    expect(await changes()).toBe(n0);
+  });
 });
