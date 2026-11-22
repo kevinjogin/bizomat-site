@@ -10,7 +10,7 @@ import { ORIGIN, PASSWORD, raw, randomIp, signup, uniqueEmail, type Client } fro
 import { abnValid } from '../src/worker/company/verify';
 import { base32Decode, hotp, stepAt } from '../src/worker/platform/totp';
 import { classify, runCompliance, saveSettings, DEFAULT_SETTINGS } from '../src/worker/compliance/core';
-import { runExports } from '../src/worker/compliance/export';
+import { WHS_EXPORT, WHS_EXPORT_NOTE, runExports } from '../src/worker/compliance/export';
 import { blockers, dryRun, runDeletion } from '../src/worker/compliance/deletion';
 import { bootstrapFounder } from '../src/worker/services/platform-admin';
 import { setGoogleExchangeForTests } from '../src/worker/auth/providers';
@@ -192,6 +192,172 @@ describe('data export (brief 7.6, test 18)', () => {
     expect(strFromU8(files['crm/crm_companies.json'])).toContain('Customer One');
     expect(Object.values(files).map((f) => strFromU8(f)).join('')).not.toContain(second.id);
   });
+});
+
+// BIZOMAT WHS in the company export (export.ts, WHS_EXPORT): never a health record, never a confidential report or
+// anything that belongs to one; every other WHS row as before. The company's owner and administrators who ask for it
+// read neither in the app once a WHS manager or health officer is appointed (whs/access.ts).
+describe('the company export and BIZOMAT WHS’s health and confidential records', () => {
+  const w = (co: string, path = '') => `/api/whs/c/${co}${path}`;
+  const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4, 5, 6, 7, 8]);
+  const upload = async (c: Client, co: string, kind: string, id: string, name: string) => {
+    const fd = new FormData();
+    fd.set('file', new File([PNG], name, { type: 'image/png' }));
+    fd.set('kind', kind);
+    fd.set('id', id);
+    const res = await c.req('POST', w(co, '/files'), fd);
+    if (res.status !== 201) throw new Error(`upload ${kind} ${res.status}: ${await res.text()}`);
+  };
+  /** Columns that tie a row to a WHS record whose visibility depends on it: such a table is never exported whole. */
+  const TIES = ['confidential', 'incident_id', 'investigation_id', 'ra_id', 'entity_id', 'a_id', 'b_id', 'source_id', 'treatment'];
+
+  it('lists every WHS table as exported, filtered or never exported, and never exports a table that points at a record whole', async () => {
+    const tables = (await env.DB.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'whs\\_%' ESCAPE '\\' ORDER BY name").all<{ name: string }>()).results.map((r) => r.name);
+    expect(tables.length).toBeGreaterThan(30);
+    const unclassified = tables.filter((t) => !Object.hasOwn(WHS_EXPORT, t) || !['all', 'filtered', 'never'].includes(WHS_EXPORT[t].export));
+    expect(unclassified, 'a WHS table the company export does not classify: add it to WHS_EXPORT in src/worker/compliance/export.ts').toEqual([]);
+    expect(Object.keys(WHS_EXPORT).filter((t) => !tables.includes(t)), 'WHS_EXPORT names a table that does not exist').toEqual([]);
+    expect(WHS_EXPORT.whs_health.export).toBe('never');
+    for (const t of tables) {
+      const cols = (await env.DB.prepare(`SELECT name FROM pragma_table_info('${t}')`).all<{ name: string }>()).results.map((r) => r.name);
+      const rule = WHS_EXPORT[t];
+      if (cols.some((c) => TIES.includes(c))) expect(rule.export, `${t} points at a WHS record: filter it or leave it out`).not.toBe('all');
+      if (!cols.includes('company_id')) expect(rule.export, `${t} has no company: never in a company export`).toBe('never');
+      // every filter runs on its table
+      if (rule.export === 'filtered') await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t} x WHERE x.company_id = ? AND (${rule.keep})`).bind('none').first();
+    }
+  });
+
+  it('leaves health records and confidential reports, and everything that belongs to them, out of the company export; keeps the rest', async () => {
+    const owner = await signup('Wx Owner');
+    const co = await registered(owner);
+    const join = async (name: string, role: string) => {
+      const p = await signup(name);
+      const inv = await owner.json('POST', `/api/company/c/${co.id}/invitations`, { email: p.email, role: 'employee' });
+      await p.json('POST', `/api/company/invitations/${decodeURIComponent(inv.url.split('/join/')[1])}/accept`, {});
+      await owner.json('PUT', `/api/erp/c/${co.id}/roles/${p.userId}`, { roles: [role] });
+      return p;
+    };
+    const manager = await join('Wx Manager', 'whs_manager');
+    const health = await join('Wx Health', 'health_officer');
+    const site = await owner.json('POST', `/api/maintenance/c/${co.id}/sites`, { code: 'WX', name: 'Wx site' });
+    await manager.json('PUT', w(co.id, `/sites/${site.id}/jurisdictions`), { packIds: ['au-nsw'] });
+    const today = new Date().toISOString().slice(0, 10);
+
+    /** One of each WHS record, confidential or not, every text marked with `tag`; medical details marked HEALTHX. */
+    const records = async (tag: 'CONFX' | 'OPENX', confidential: boolean) => {
+      const low = tag.toLowerCase();
+      const hz = await manager.json('POST', w(co.id, '/hazards'), { title: `${tag} hazard`, category: confidential ? 'psychosocial' : 'noise', confidential });
+      const ra = (await manager.json('POST', w(co.id, '/risk-assessments'), {
+        kind: confidential ? 'psychosocial' : 'task',
+        title: `${tag} assessment`,
+        confidential,
+        content: { steps: [{ key: 'a', step: `${tag} step` }], lines: [{ stepKey: 'a', hazard: `${tag} line`, likelihood: 2, consequence: 2, controls: [{ stage: 'existing', hierarchy: 'administrative', description: `${tag} control` }] }] },
+      })).assessment;
+      const kind = confidential ? 'psychosocial' : 'injury';
+      const inc = await manager.json('POST', w(co.id, '/incidents'), { kind, title: `${tag} incident`, description: `${tag} description`, occurredDate: today, siteId: site.id, confidential, health: { personName: `HEALTHX ${tag} person`, treatment: `HEALTHX ${tag} treatment` } });
+      await manager.json('POST', w(co.id, `/incidents/${inc.id}/classify`), { kind, severity: 'serious', outcome: 'medical_treatment', investigationRequired: true });
+      // a change after classification: tracked by the database (whs_incident_revisions)
+      await manager.json('PATCH', w(co.id, `/incidents/${inc.id}`), { description: `${tag} description, corrected` });
+      const inv = (await manager.json('POST', w(co.id, `/incidents/${inc.id}/investigation`), { team: [confidential ? health.userId : owner.userId] })).investigation;
+      await manager.json('POST', w(co.id, `/investigations/${inv.id}/timeline`), { at: `${today} 09:00`, description: `${tag} timeline` });
+      await manager.json('POST', w(co.id, `/investigations/${inv.id}/statements`), { witness: `${tag} witness`, statement: `${tag} statement` });
+      await manager.json('POST', w(co.id, '/comments'), { entityType: 'incident', entityId: inc.id, body: `${tag} comment` });
+      await manager.json('POST', w(co.id, '/comments'), { entityType: 'hazard', entityId: hz.id, body: `${tag} hazard comment` });
+      await upload(manager, co.id, 'incident', inc.id, `${low}-photo.png`);
+      await upload(manager, co.id, 'investigation', inv.id, `${low}-evidence.png`);
+      await upload(health, co.id, 'health', inc.id, `healthx-${low}-certificate.png`);
+      const notice = (await manager.json('POST', w(co.id, `/incidents/${inc.id}/notification/decision`), { packId: 'au-nsw', decision: 'assessing', reasons: `${tag} reasons` })).notices[0];
+      await upload(manager, co.id, 'notice', notice.id, `${low}-notice.png`);
+      const act = await manager.json('POST', w(co.id, '/actions'), { sourceType: 'incident', sourceId: inc.id, title: `${tag} action`, responsibleId: health.userId });
+      const invAct = await manager.json('POST', w(co.id, '/actions'), { sourceType: 'investigation', sourceId: inv.id, title: `${tag} investigation action`, responsibleId: owner.userId });
+      await manager.json('POST', w(co.id, '/links'), { fromType: 'hazard', fromId: hz.id, toType: 'incident', toId: inc.id });
+      return { hz, ra, inc, inv, notice, act, invAct };
+    };
+    const conf = await records('CONFX', true);
+    const open = await records('OPENX', false);
+    const confIds = [conf.hz.id, conf.ra.id, conf.inc.id, conf.inv.id, conf.notice.id, conf.act.id, conf.invAct.id];
+
+    // the rows to leave out are there
+    const n = async (sql: string, ...args: unknown[]) => Number((await env.DB.prepare(sql).bind(...args).first<{ n: number }>())!.n);
+    expect(await n('SELECT COUNT(*) AS n FROM whs_health WHERE company_id = ?', co.id)).toBe(2);
+    expect(await n("SELECT COUNT(*) AS n FROM whs_files WHERE company_id = ? AND entity_type = 'health'", co.id)).toBe(2);
+    for (const [t, col, id] of [['whs_incident_revisions', 'incident_id', conf.inc.id], ['whs_rule_checks', 'incident_id', conf.inc.id], ['whs_inv_statements', 'investigation_id', conf.inv.id], ['whs_inv_timeline', 'investigation_id', conf.inv.id], ['whs_inv_team', 'investigation_id', conf.inv.id], ['whs_alerts', 'entity_id', conf.inc.id], ['whs_alerts', 'entity_id', conf.inv.id], ['whs_alerts', 'entity_id', conf.act.id], ['whs_events', 'entity_id', conf.inc.id], ['whs_rule_checks', 'incident_id', open.inc.id]]) {
+      expect(await n(`SELECT COUNT(*) AS n FROM ${t} WHERE company_id = ? AND ${col} = ?`, co.id, id), `${t} ${col}`).toBeGreaterThan(0);
+    }
+    // an action raised from the investigation of a confidential incident has no flag of its own: it goes by its source
+    expect(await n('SELECT confidential AS n FROM whs_actions WHERE company_id = ? AND id = ?', co.id, conf.invAct.id)).toBe(0);
+    // the owner, an ERP administrator, reads neither in the app once a WHS manager and a health officer are appointed
+    expect((await owner.req('GET', w(co.id, `/incidents/${conf.inc.id}`))).status).toBe(404);
+    expect((await owner.req('GET', w(co.id, `/incidents/${open.inc.id}/health`))).status).toBe(403);
+
+    const x = await owner.json('POST', `/api/company/c/${co.id}/export`, {});
+    for (let i = 0; i < 20; i++) {
+      const s = await env.DB.prepare('SELECT status FROM data_exports WHERE id = ?').bind(x.id).first<{ status: string }>();
+      if (s?.status !== 'queued') break;
+      await runExports(env as any);
+    }
+    const res = await owner.req('GET', `/api/exports/${x.id}/download`);
+    expect(res.status).toBe(200);
+    const files = unzipSync(new Uint8Array(await res.arrayBuffer()));
+    const all = Object.values(files).map((f) => strFromU8(f)).join('\n');
+    const rows = (t: string): any[] => (files[`company/${t}.json`] ? JSON.parse(strFromU8(files[`company/${t}.json`])) : []);
+
+    // none of it: no health record, no confidential record, nothing of theirs, by text or by id
+    expect(Object.keys(files).filter((f) => f.includes('whs_health'))).toEqual([]);
+    expect(all.toLowerCase()).not.toContain('healthx');
+    expect(all.toLowerCase()).not.toContain('confx');
+    for (const id of confIds) expect(all, id).not.toContain(id);
+    expect(rows('whs_events').filter((e) => e.entity_type === 'health')).toEqual([]);
+    expect(rows('whs_files').filter((f) => f.entity_type === 'health')).toEqual([]);
+
+    // all of the rest
+    expect(rows('whs_hazards').map((r) => r.id)).toEqual([open.hz.id]);
+    expect(rows('whs_risk_assessments').map((r) => r.id)).toEqual([open.ra.id]);
+    expect(rows('whs_ra_steps').map((r) => r.step)).toEqual(['OPENX step']);
+    expect(rows('whs_ra_hazards').map((r) => r.hazard)).toEqual(['OPENX line']);
+    expect(rows('whs_ra_controls').map((r) => r.description)).toEqual(['OPENX control']);
+    expect(rows('whs_incidents').map((r) => r.id)).toEqual([open.inc.id]);
+    expect(rows('whs_incident_revisions').length).toBeGreaterThan(0);
+    expect(rows('whs_incident_revisions').every((r) => r.incident_id === open.inc.id)).toBe(true);
+    expect(rows('whs_investigations').map((r) => r.id)).toEqual([open.inv.id]);
+    expect(rows('whs_inv_team').map((r) => r.user_id).sort()).toEqual([manager.userId, owner.userId].sort());
+    expect(rows('whs_inv_timeline').map((r) => r.description)).toEqual(['OPENX timeline']);
+    expect(rows('whs_inv_statements').map((r) => r.statement)).toEqual(['OPENX statement']);
+    expect(rows('whs_comments').map((r) => r.body).sort()).toEqual(['OPENX comment', 'OPENX hazard comment']);
+    expect(rows('whs_files').map((r) => r.name).sort()).toEqual(['openx-evidence.png', 'openx-notice.png', 'openx-photo.png']);
+    expect(rows('whs_reg_notices').map((r) => r.id)).toEqual([open.notice.id]);
+    expect(rows('whs_rule_checks').length).toBe(await n('SELECT COUNT(*) AS n FROM whs_rule_checks WHERE company_id = ? AND incident_id = ?', co.id, open.inc.id));
+    expect(rows('whs_actions').map((r) => r.id).sort()).toEqual([open.act.id, open.invAct.id].sort());
+    expect(rows('whs_alerts').map((r) => r.entity_id)).toEqual(expect.arrayContaining([open.inv.id, open.act.id, open.invAct.id]));
+    expect(rows('whs_links').map((r) => [r.a_id, r.b_id])).toEqual([[open.hz.id, open.inc.id]]);
+    expect(rows('whs_events').map((r) => r.entity_id)).toEqual(expect.arrayContaining([open.hz.id, open.ra.id, open.inc.id, open.inv.id, open.act.id]));
+    // table by table: every row not tied to a confidential or health record is there, and no other
+    const tied = (r: Record<string, unknown>) => r.entity_type === 'health' || confIds.some((id) => JSON.stringify(r).includes(id)) || /confx|healthx/i.test(JSON.stringify(r));
+    for (const [t, rule] of Object.entries(WHS_EXPORT)) {
+      if (rule.export === 'never') continue;
+      const inDb = (await env.DB.prepare(`SELECT * FROM ${t} WHERE company_id = ?`).bind(co.id).all<Record<string, unknown>>()).results;
+      expect(rows(t).length, t).toBe(inDb.filter((r) => !tied(r)).length);
+    }
+    // the note says so, in plain words
+    const readme = JSON.parse(strFromU8(files['README.json']));
+    expect(readme.notes).toEqual([WHS_EXPORT_NOTE]);
+    expect(WHS_EXPORT_NOTE).toMatch(/not in this export/);
+
+    // personal exports hold no WHS records at all: neither the owner's nor the WHS manager's who made them
+    for (const who of [owner, manager]) {
+      const p = await who.json('POST', '/api/me/export', {});
+      for (let i = 0; i < 20; i++) {
+        const s = await env.DB.prepare('SELECT status FROM data_exports WHERE id = ?').bind(p.id).first<{ status: string }>();
+        if (s?.status !== 'queued') break;
+        await runExports(env as any);
+      }
+      const mine = unzipSync(new Uint8Array(await (await who.req('GET', `/api/exports/${p.id}/download`)).arrayBuffer()));
+      const text = Object.values(mine).map((f) => strFromU8(f)).join('\n').toLowerCase();
+      for (const marker of ['healthx', 'confx', 'openx']) expect(text, `${who.name}: ${marker}`).not.toContain(marker);
+      expect(Object.keys(mine).filter((f) => f.includes('whs'))).toEqual([]);
+    }
+  }, 120_000);
 });
 
 describe('the deletion gate (brief 7.5, 7.6, test 19)', () => {
