@@ -286,7 +286,9 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   unmarking answers 409 STORE_IN_USE with the counts and what to do first. Each side checks the other in its own
   transaction: a reservation or a stocktake started from Maintenance is refused (409) when the store was unmarked at the
   same moment, and a reservation is refused when its line was lowered, removed or given another product at the same
-  moment, so stock is never held beyond what the line needs.
+  moment. The other way round, lowering a line, giving it another product or removing it is refused (409, nothing kept)
+  when stock was reserved for it at the same moment, so whichever comes first, stock is never held beyond what the line
+  needs, for a product it no longer needs, or for a line that is gone.
 - **Stocktakes** are ERP Inventory counts of the maintenance stores, listed in Maintenance with a due date
   (`erp_counts.due_date`). Starting, submitting and cancelling one need the ERP right `inventory.operate` (owners and
   administrators are ERP administrators); technicians and above enter counted quantities without an ERP role. Only a
@@ -308,17 +310,21 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   completed while an asset is open. Lists: Incomplete, Exceptions (a failed item), Awaiting approval and Not approved, with
   an asset search. A failed asset makes its follow-up once per attempt. A supervisor or administrator who did not complete
   an asset approves it or marks it not approved with a reason (which opens it again). The person who completed an asset
-  may decide it only when they are the company's only active member (the ERP's rule, owner's decision of 22 Nov 2026; a
-  person's own and an example company always); the exception is recorded in the history. Otherwise another member with
-  the maintenance role supervisor or administrator reviews it. The ERP's rule counts active members whose account is not
-  disabled, so a suspended member (Members, `company_members_v2`) does not count as another person, for ERP approvals as
-  well. BIZOMAT WHS keeps every membership in its own count, since a company of one person holds every WHS right there.
-  Approval never blocks completing the round.
+  may decide it only when nobody else in the company counts (the ERP's rule, owner's decision of 22 Nov 2026; a person's
+  own and an example company always); the exception is recorded in the history. Otherwise another member with the
+  maintenance role supervisor or administrator reviews it. The ERP's rule (`companyAlone`, `ErpAccess.solo`) counts every
+  member whose account is not disabled. A suspended member stops counting only where suspension is enforced: while the
+  members work (`company_members_v2`) acts for the company, whose gate refuses a suspended member. With it off, or after
+  its rollback, a member left suspended works as before and still counts, and a suspended person is never alone. BIZOMAT
+  WHS keeps every membership in its own count, since a company of one person holds every WHS right there. Approval never
+  blocks completing the round.
   A round sent twice with the same once-only key (the New inspection round form keeps one) is made once.
 - **Readings page:** every meter the person may update, with its last reading, filters (site, search, not read for N days)
   and one entry per row; several readings are saved at once with a result per row, each exactly as a single reading
   (preventive maintenance by meter included). Each row keeps a once-only key for the value typed: sent again, it is
-  reported as already saved and never counted twice (a reset included); the single-reading forms do the same.
+  reported as already saved and never counted twice (a reset included). The single-reading forms (on the work order and
+  the asset's page) keep a key the same way and take the server's 409 READING_ALREADY_SAVED as saved: they say "Already
+  saved", clear the value and its key, and refresh.
 - **Labels** hold the asset's address in BIZOMAT ERP (`/erp/c/<company>/maintenance/scan?code=<number>`), so a phone's own
   camera opens it after sign-in; older labels holding `ASSET:<number>` still work with Scan an asset.
 
@@ -354,7 +360,9 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
 - **Dialogs** take the focus when they open (the dialog itself while its content loads), keep Tab inside, and give the
   focus back on closing: to what opened them, else (Complete, Put on hold and Withdraw replace their button) the
   record's title, else the page's heading. Only the dialog on top acts; Escape in a picker whose list is open closes the
-  list only. Report a fault's sent message takes the focus; Report another goes back to the form.
+  list only. A click on plain text in a dialog, then Tab or Shift+Tab, goes on from where the click was (the box itself
+  takes the focus only while it has no field). Report a fault's sent message takes the focus; Report another goes back
+  to the form.
 - **Pickers** (asset, product, the issue form's search) are comboboxes with a status that says what was found (the issue
   form's only once the person has typed in its search). Down in the search moves to the first result, Down and Up move
   between results, Up from the first goes back to the search. The focus moves to Change after a choice or Keep, to the
@@ -370,12 +378,19 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
 - **Names:** fields, row actions and checkboxes name the item they belong to (visible word first); the job card link says
   it opens a new tab; the company switcher's name holds the company shown; overdue dates say "(overdue)".
 - **Looks:** focus rings show in forced colours (an outline in the system's colour) and inside scrolling lists; links in
-  running text are underlined; empty lists have a level-2 heading; avatar colours give white initials 4.5 to 1.
+  running text are underlined; an empty list has a heading a level below its section's heading; avatar colours give
+  white initials 4.5 to 1.
 - **The ERP shell** (the dashboard, the company modules such as Maintenance, Reports and Administration): "Skip to
-  content" is the first Tab of each of its pages, and a new page puts the focus on the record's title (a work order
-  opened from the list, for example), else the page's heading; a record still loading gets it when its title comes.
-  The Tasks, CRM, Finance and Company tools inside the ERP have their own layout, without the skip link yet. The job card
-  has a main landmark and its own navigation.
+  content" is the first Tab of each of its pages, and a new page puts the focus on what names it: the record's title (a
+  work order opened from the list, for example) or the page's own title (a form's, as "New work order"), else the page's
+  heading; a record still loading gets it when its title comes. In Maintenance each section at its own address (Overview,
+  Requests, Work orders, Assets, Readings, Settings and the others) has a heading of its own after the module's heading
+  "Maintenance", read by screen readers only because the side menu or the tabs show its name, so the focus lands on
+  "Requests" and not on "Maintenance" every time; Stocktakes has a visible one. The page, a heading or a dialog's box
+  takes the focus only for that moment (`apps/work/src/client/lib/focus.ts`): a click on plain text afterwards, then
+  Tab, goes on from where the click was, never back to the top of the page. The Tasks, CRM, Finance and Company tools
+  inside the ERP have their own layout, without the skip link yet. Other modules with section tabs still put the focus
+  on the module's heading. The job card has a main landmark and its own navigation.
 
 Tests: `apps/work/e2e/maintenance-a11y.spec.ts` (Playwright, the example company) and
 `apps/work/test-node/avatar-contrast.test.ts`.
