@@ -15,6 +15,7 @@ import {
   JOB_TYPE_LABELS,
   PRIORITY_LABELS,
   REQUEST_STATUS_LABELS,
+  browserZone,
   dateText,
   dateTimeText,
   localToday,
@@ -181,6 +182,7 @@ export function RequestsPage({ companyId, me }: { companyId: string; me: MtMe })
   const assetLabel = useAssetLabel(companyId, g('assetId'));
   const sites = useSites(companyId);
   const query = new URLSearchParams({ tzOffset: String(new Date().getTimezoneOffset()) });
+  if (browserZone()) query.set('tz', browserZone());
   if (view === 'approval') query.set('status', 'awaiting_approval');
   else if (view === 'outstanding') query.set('status', g('status') || 'outstanding');
   else if (g('status')) query.set('status', g('status'));

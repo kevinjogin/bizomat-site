@@ -8,7 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { signup, uniqueEmail, type Client } from './helpers';
 import { abnValid } from '../src/worker/company/verify';
 import { WO_SELECT } from '../src/worker/maintenance/routes-work';
-import { dayStartMs, localStamp, tzOffsetFrom, weekEndOf } from '../src/worker/maintenance/lists';
+import { dayEndMs, dayStartMs, localStamp, tzFrom, tzOffsetFrom, weekEndOf } from '../src/worker/maintenance/lists';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4, 5, 6, 7, 8]);
 const TODAY = '2026-11-20';
@@ -86,11 +86,28 @@ describe('lists.ts: days in the person’s time zone and the week', () => {
     expect(tzOffsetFrom('841')).toBe(0);
     expect(tzOffsetFrom('x')).toBe(0);
     expect(tzOffsetFrom(undefined)).toBe(0);
-    expect(new Date(dayStartMs('2026-11-20', AEDT)).toISOString()).toBe('2026-11-19T13:00:00.000Z');
-    expect(localStamp(Date.parse('2026-11-19T14:00:00Z'), AEDT)).toBe('2026-11-20 01:00');
+    expect(new Date(dayStartMs('2026-11-20', { name: null, offset: AEDT })).toISOString()).toBe('2026-11-19T13:00:00.000Z');
+    expect(localStamp(Date.parse('2026-11-19T14:00:00Z'), { name: null, offset: AEDT })).toBe('2026-11-20 01:00');
     expect(weekEndOf('2026-11-20')).toBe('2026-11-22');
     expect(weekEndOf('2026-11-22')).toBe('2026-11-22');
     expect(weekEndOf('2026-11-23')).toBe('2026-11-29');
+  });
+
+  it('uses the zone’s own offset on each date when the browser names its zone', () => {
+    const sydney = tzFrom('Australia/Sydney', String(AEDT));
+    expect(sydney).toEqual({ name: 'Australia/Sydney', offset: AEDT });
+    // September is AEST (UTC+10), not the AEDT (UTC+11) of the offset sent in November.
+    expect(dayStartMs('2026-09-01', sydney)).toBe(Date.parse('2026-08-31T14:00:00Z'));
+    // The day daylight saving starts (2026-10-04) has 23 hours; the day it ends (2027-04-04) has 25.
+    expect(dayEndMs('2026-10-04', sydney) - dayStartMs('2026-10-04', sydney)).toBe(23 * 3_600_000);
+    expect(dayEndMs('2027-04-04', sydney) - dayStartMs('2027-04-04', sydney)).toBe(25 * 3_600_000);
+    expect(localStamp(Date.parse('2026-08-14T23:00:00Z'), sydney)).toBe('2026-08-15 09:00');
+    expect(localStamp(Date.parse('2026-11-19T14:00:00Z'), sydney)).toBe('2026-11-20 01:00');
+    // A name Intl does not know falls back to the offset.
+    const bad = tzFrom('Mars/Olympus', String(AEDT));
+    expect(bad).toEqual({ name: null, offset: AEDT });
+    expect(dayStartMs('2026-09-01', bad)).toBe(Date.parse('2026-08-31T13:00:00Z'));
+    expect(tzFrom(undefined, undefined)).toEqual({ name: null, offset: 0 });
   });
 });
 
@@ -126,6 +143,20 @@ describe('the work order list: filters, quick lists, paging and CSV', () => {
     expect(await q('dueFrom=2026-11-21&dueTo=2026-11-22')).toEqual([w.w1.id, w.w3.id]);
     expect(await q(`completedFrom=2026-11-20&completedTo=2026-11-20&tzOffset=${AEDT}`)).toEqual([w.w5.id]);
     expect(await q('completedFrom=2026-11-20&completedTo=2026-11-20&tzOffset=0')).toEqual([]);
+    // With the zone's name, a September day is September in Sydney (UTC+10), whatever offset November sends.
+    const before = { w2: (await env.DB.prepare('SELECT created_at FROM mt_work_orders WHERE company_id = ? AND id = ?').bind(t.co, w.w2.id).first<{ created_at: number }>())!.created_at, w3: (await env.DB.prepare('SELECT created_at FROM mt_work_orders WHERE company_id = ? AND id = ?').bind(t.co, w.w3.id).first<{ created_at: number }>())!.created_at };
+    await setDate('created_at', t.co, w.w2.id, Date.parse('2026-09-30T13:30:00Z'));
+    await setDate('created_at', t.co, w.w3.id, Date.parse('2026-08-31T13:30:00Z'));
+    try {
+      expect(await q(`raisedFrom=2026-09-01&raisedTo=2026-09-30&tz=Australia/Sydney&tzOffset=${AEDT}`)).toEqual([w.w2.id]);
+      // The offset alone puts both a day late.
+      expect(await q(`raisedFrom=2026-09-01&raisedTo=2026-09-30&tzOffset=${AEDT}`)).toEqual([w.w3.id]);
+      const csv = await s.req('GET', mt(t.co, `/work-orders?today=${TODAY}&sort=number&format=csv&raisedFrom=2026-09-01&raisedTo=2026-09-30&tz=Australia/Sydney&tzOffset=${AEDT}`));
+      expect(csvLines(await csv.text())[1]).toContain('2026-09-30 23:30');
+    } finally {
+      await setDate('created_at', t.co, w.w2.id, before.w2);
+      await setDate('created_at', t.co, w.w3.id, before.w3);
+    }
     // Dates that are not dates are left out, as before.
     expect(await q('raisedFrom=2026-13-40')).toHaveLength(5);
   });

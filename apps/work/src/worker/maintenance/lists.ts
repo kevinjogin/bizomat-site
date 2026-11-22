@@ -4,11 +4,14 @@
 // requester may withdraw their own request from. Every count stays within what the person may see: supervisors and
 // administrators see the whole company, others only their own work (access.ts).
 //
-// Dates: the browser sends getTimezoneOffset() as tzOffset, so "raised on 20 Nov" means the person's own 20 Nov. Without
-// it the dates are UTC days, as before. "Due this week" runs from today to the Sunday on or after it.
+// Dates: the browser sends its time zone's name as tz and getTimezoneOffset() as tzOffset, so "raised on 20 Nov" means
+// the person's own 20 Nov, with each date's own offset (a day at a daylight saving change is 23 or 25 hours). Without a
+// name Intl knows, the offset alone is used (today's, for every date); without either, the dates are UTC days. "Due
+// this week" runs from today to the Sunday on or after it.
 
 import { requestScope, workOrderScope, type MtAccess } from './access';
-import { DAY_MS, addDays, inSiteSql, r2 } from './m2util';
+import { validZone, zonedDayStart, zonedStamp } from '../lib/zone';
+import { addDays, inSiteSql, r2 } from './m2util';
 import { OPEN_REQUESTS, OUTSTANDING, likeOf, sqlList, validDate, type RequestStatus } from './util';
 
 /** A requester may withdraw their own request from these statuses, while it has no work order. */
@@ -24,11 +27,23 @@ export function tzOffsetFrom(q: string | undefined): number {
   return n >= -840 && n <= 840 ? n : 0;
 }
 
-/** The first millisecond of a local day (YYYY-MM-DD) in the time zone of the offset. */
-export const dayStartMs = (date: string, tz: number) => Date.parse(`${date}T00:00:00Z`) + tz * 60_000;
+/** The person's time zone: its name when Intl knows it, else the browser's offset (getTimezoneOffset(), minutes). */
+export interface Zone {
+  name: string | null;
+  offset: number;
+}
 
-/** A time as 'YYYY-MM-DD HH:MM' in the time zone of the offset. */
-export const localStamp = (t: number | null | undefined, tz: number) => (t ? new Date(t - tz * 60_000).toISOString().slice(0, 16).replace('T', ' ') : '');
+/** The zone from a list's query: tz (a name) and tzOffset (the fallback). */
+export const tzFrom = (tz: string | undefined, tzOffset: string | undefined): Zone => ({ name: validZone(tz?.trim()) ? tz!.trim() : null, offset: tzOffsetFrom(tzOffset) });
+
+/** The first millisecond of a local day (YYYY-MM-DD): in the named zone on that date, else at the offset. */
+export const dayStartMs = (date: string, zone: Zone) => (zone.name ? zonedDayStart(date, zone.name) : Date.parse(`${date}T00:00:00Z`) + zone.offset * 60_000);
+
+/** The first millisecond after a local day: the next day's start, so a 23 or 25 hour day ends where it should. */
+export const dayEndMs = (date: string, zone: Zone) => dayStartMs(addDays(date, 1), zone);
+
+/** A time as 'YYYY-MM-DD HH:MM' in the person's zone. */
+export const localStamp = (t: number | null | undefined, zone: Zone) => (!t ? '' : zone.name ? zonedStamp(t, zone.name) : new Date(t - zone.offset * 60_000).toISOString().slice(0, 16).replace('T', ' '));
 
 /** The Sunday on or after a date: the end of "due this week" (2026-11-20, a Friday, gives 2026-11-22). */
 export function weekEndOf(today: string): string {
@@ -56,14 +71,14 @@ const dueWindowSql = (alias: string) => `COALESCE(${alias}.due_start, ${alias}.d
 type Query = (k: string) => string;
 
 /** A range of days on a time column (from and to inclusive, in the person's own days). */
-function dayRange(where: string[], args: unknown[], column: string, from: string, to: string, tz: number) {
+export function dayRange(where: string[], args: unknown[], column: string, from: string, to: string, tz: Zone) {
   if (validDate(from)) {
     where.push(`${column} >= ?`);
     args.push(dayStartMs(from, tz));
   }
   if (validDate(to)) {
     where.push(`${column} < ?`);
-    args.push(dayStartMs(to, tz) + DAY_MS);
+    args.push(dayEndMs(to, tz));
   }
 }
 
@@ -79,10 +94,10 @@ function department(where: string[], args: unknown[], alias: string, qp: Query) 
 }
 
 /** The work order list's filters added by the field release (alias w, the asset a). */
-export function workOrderListFilters(qp: Query, today: string): { where: string[]; args: unknown[]; tz: number; weekEnd: string } {
+export function workOrderListFilters(qp: Query, today: string): { where: string[]; args: unknown[]; tz: Zone; weekEnd: string } {
   const where: string[] = [];
   const args: unknown[] = [];
-  const tz = tzOffsetFrom(qp('tzOffset'));
+  const tz = tzFrom(qp('tz'), qp('tzOffset'));
   const weekEnd = weekEndOf(today);
   if (validDate(qp('dueStartFrom'))) {
     where.push('w.due_start >= ?');
@@ -112,10 +127,10 @@ export function workOrderListFilters(qp: Query, today: string): { where: string[
 }
 
 /** The request list's filters added by the field release (alias r, the asset a, joined LEFT). */
-export function requestListFilters(qp: Query): { where: string[]; args: unknown[]; tz: number } {
+export function requestListFilters(qp: Query): { where: string[]; args: unknown[]; tz: Zone } {
   const where: string[] = [];
   const args: unknown[] = [];
-  const tz = tzOffsetFrom(qp('tzOffset'));
+  const tz = tzFrom(qp('tz'), qp('tzOffset'));
   if (qp('requestedBy')) {
     where.push('r.requested_by = ?');
     args.push(qp('requestedBy').slice(0, 64));
@@ -179,7 +194,7 @@ export const JOB_TYPE_TEXT: Record<string, string> = {
 const hours = (minutes: number | null | undefined) => (minutes === null || minutes === undefined ? '' : r2(minutes / 60));
 
 /** The work order list as CSV rows (header first). No costs. Rows from WO_LIST_SELECT. */
-export function workOrderCsvRows(rows: any[], tz: number): unknown[][] {
+export function workOrderCsvRows(rows: any[], tz: Zone): unknown[][] {
   return [
     ['Number', 'Description', 'Asset', 'Asset name', 'Site', 'Job type', 'Priority', 'Status', 'Trade', 'Technician', 'Contractor', 'Department', 'Raised by', 'Raised', 'Due start', 'Due finish', 'Completed', 'Estimated (h)', 'Recorded (h)'],
     ...rows.map((w) => [
@@ -207,7 +222,7 @@ export function workOrderCsvRows(rows: any[], tz: number): unknown[][] {
 }
 
 /** The request list as CSV rows (header first). A withdrawn request says Withdrawn, with its reason. */
-export function requestCsvRows(rows: any[], tz: number): unknown[][] {
+export function requestCsvRows(rows: any[], tz: Zone): unknown[][] {
   return [
     ['Number', 'Description', 'Status', 'Priority', 'Asset', 'Asset name', 'Site', 'Location', 'Department', 'Raised by', 'Raised', 'Requested-by date', 'Decided by', 'Decided', 'Decision or withdrawal note', 'Work order', 'Work order status', 'Completed', 'Closed'],
     ...rows.map((r) => [

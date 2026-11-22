@@ -15,6 +15,7 @@ import {
   JOB_TYPE_LABELS,
   PRIORITY_LABELS,
   WO_STATUS_LABELS,
+  browserZone,
   dateText,
   dateTimeText,
   localToday,
@@ -66,6 +67,7 @@ export function WorkOrdersPage({ companyId, me }: { companyId: string; me: MtMe 
   const assetLabel = useAssetLabel(companyId, g('assetId'));
   const sites = useSites(companyId);
   const query = new URLSearchParams({ today: localToday(), tzOffset: String(new Date().getTimezoneOffset()) });
+  if (browserZone()) query.set('tz', browserZone());
   if (view === 'overdue') query.set('status', 'overdue');
   else if (view === 'all') {
     if (g('status')) query.set('status', g('status'));

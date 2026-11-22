@@ -14,13 +14,13 @@ import { requestDTO, workOrderDTO } from './dto';
 import { WO_SELECT, fromRequestSchema, loadWorkOrder, workOrderStatements } from './routes-work';
 // The field release (migration 0042): alerts to the people concerned, after each change is saved.
 import { alertInfoGiven, alertRequestDecided, alertRequestOnWorkOrder, alertRequestRaised, alertRequestWithdrawn, alertWorkOrderAssigned } from './alerts';
-import { OPEN_REQUESTS, OUTSTANDING, PRIORITY, PRIORITY_RANK, commentStmt, commentsOf, departmentName, eventDTO, eventStmt, filesOf, likeOf, nextNumber, searchText, sqlList, todayFrom, validDate, zDate, zId, zText, type RequestStatus } from './util';
+import { OPEN_REQUESTS, OUTSTANDING, PRIORITY, PRIORITY_RANK, commentStmt, commentsOf, departmentName, eventDTO, eventStmt, filesOf, likeOf, nextNumber, searchText, sqlList, todayFrom, zDate, zId, zText, type RequestStatus } from './util';
 // The field release, stream A: the list's extra filters, the other open work on each request's asset, the CSV file and
 // withdrawing a request.
 import { csvResponse } from '../erp/util';
 import { SUBTREE_SQL } from './routes-assets';
 import { doneStmt, eventIfStmt, failIfStmt, guardFailed, isUnique, secondGuardFailed, woOutstandingGuard } from './m2util';
-import { CSV_MAX, WITHDRAWABLE, dayStartMs, requestCsvRows, requestListColumns, requestListFilters } from './lists';
+import { CSV_MAX, WITHDRAWABLE, dayRange, requestCsvRows, requestListColumns, requestListFilters } from './lists';
 
 export const requestRoutes = new Hono<AppEnv>();
 
@@ -122,15 +122,8 @@ requestRoutes.get('/c/:company/requests', async (c) => {
   }
   // The field release: requested by, department, site and the statuses outstanding, withdrawn and work order cancelled.
   const f = requestListFilters(qp);
-  // Dates: when the request was raised, from and to (inclusive, the person's own days with tzOffset, else UTC days).
-  if (validDate(qp('from'))) {
-    where.push('r.created_at >= ?');
-    args.push(dayStartMs(qp('from'), f.tz));
-  }
-  if (validDate(qp('to'))) {
-    where.push('r.created_at < ?');
-    args.push(dayStartMs(qp('to'), f.tz) + 86_400_000);
-  }
+  // Dates: when the request was raised, from and to (inclusive, the person's own days with tz and tzOffset, else UTC days).
+  dayRange(where, args, 'r.created_at', qp('from'), qp('to'), f.tz);
   if (qp('q').trim()) {
     where.push('(r.search LIKE ? OR a.search LIKE ?)');
     args.push(likeOf(qp('q')), likeOf(qp('q')));
