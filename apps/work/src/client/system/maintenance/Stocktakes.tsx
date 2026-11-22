@@ -127,7 +127,7 @@ export function StocktakesPage({ companyId }: { companyId: string; me: MtMe }) {
           </tbody>
         </table>
       ) : (
-        <EmptyState icon="archive" title="No stocktakes">{d.stores.length ? 'Someone who may move stock starts one for a maintenance store.' : 'There is no maintenance store yet. A maintenance administrator marks warehouses as maintenance stores in Settings.'}</EmptyState>
+        <EmptyState level={2} icon="archive" title="No stocktakes">{d.stores.length ? 'Someone who may move stock starts one for a maintenance store.' : 'There is no maintenance store yet. A maintenance administrator marks warehouses as maintenance stores in Settings.'}</EmptyState>
       )}
       {starting ? <StartDialog companyId={companyId} stores={d.stores} defaultStore={storeId} onClose={() => setStarting(false)} /> : null}
     </div>

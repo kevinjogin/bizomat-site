@@ -188,6 +188,7 @@ html[data-ui="new"] .toasts { gap: var(--bz-space-2); }
 html[data-ui="new"] .toast { padding: var(--bz-space-3) var(--bz-space-4); font-size: var(--bz-text-sm); gap: var(--bz-space-3); }
 html[data-ui="new"] .tab { padding: var(--bz-space-2) var(--bz-space-3); gap: var(--bz-space-2); }
 html[data-ui="new"] .empty { gap: var(--bz-space-2); padding: var(--bz-space-12) var(--bz-space-4); }
+html[data-ui="new"] .empty h2 { font-size: var(--bz-text-md); }
 html[data-ui="new"] .empty .empty-icon { border-radius: var(--bz-radius-lg); margin-bottom: var(--bz-space-1); }
 html[data-ui="new"] .center-fill { padding: var(--bz-space-12); }
 html[data-ui="new"] .error-box { padding: var(--bz-space-3) var(--bz-space-4); font-size: var(--bz-text-sm); }

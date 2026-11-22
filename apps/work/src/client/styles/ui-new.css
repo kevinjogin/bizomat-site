@@ -205,7 +205,7 @@ html[data-ui="new"] .ui-skeleton-line.w-75 { width: 75%; }
 html[data-ui="new"] .ui-skeleton-line.w-60 { width: 60%; }
 html[data-ui="new"] .empty { gap: var(--bz-space-3); padding: var(--bz-space-12) var(--bz-space-4); }
 html[data-ui="new"] .empty svg { color: var(--text-3); }
-html[data-ui="new"] .empty h3 { font-size: var(--bz-text-md); margin: 0; }
+html[data-ui="new"] .empty h2, html[data-ui="new"] .empty h3 { font-size: var(--bz-text-md); margin: 0; }
 /* A company switch (lib/ui.ts useCompanySwitchCover): the old company's content is never shown while the new one
    loads; a skeleton (a title and three lines, as Loading draws) stands in its place. */
 html[data-ui="new"][data-switching="1"] .main > * { opacity: 0; }

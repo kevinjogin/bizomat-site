@@ -171,7 +171,7 @@ export function RoundsPage({ companyId, me }: { companyId: string; me: MtMe }) {
       {list.error ? <ErrorBox error={list.error} retry={() => list.refetch()} /> : null}
       <div className="card crm-table-card">
         {!list.data ? <Loading /> : !list.data.rounds.length ? (
-          <EmptyState icon="target" title="No inspection rounds yet">{me.can.manageWork ? 'Make one with the checklist and the assets to inspect.' : 'Rounds given to you show here.'}</EmptyState>
+          <EmptyState level={2} icon="target" title="No inspection rounds yet">{me.can.manageWork ? 'Make one with the checklist and the assets to inspect.' : 'Rounds given to you show here.'}</EmptyState>
         ) : (
           <div className="crm-table-scroll">
             <table className="data-table mt-table">

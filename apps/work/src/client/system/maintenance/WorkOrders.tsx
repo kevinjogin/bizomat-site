@@ -206,7 +206,7 @@ export function WorkOrdersPage({ companyId, me }: { companyId: string; me: MtMe 
       {list.error ? <ErrorBox error={list.error} retry={() => list.refetch()} /> : null}
       <div className="card crm-table-card">
         {!list.data ? <Loading /> : !list.data.workOrders.length ? (
-          <EmptyState icon="wrench" title="No work orders here">{(!active && EMPTY[view]) || 'Try another list or remove a filter.'}</EmptyState>
+          <EmptyState level={2} icon="wrench" title="No work orders here">{(!active && EMPTY[view]) || 'Try another list or remove a filter.'}</EmptyState>
         ) : (
           <div className="crm-table-scroll">
             <table className="data-table mt-table">
