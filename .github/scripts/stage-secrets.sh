@@ -12,9 +12,13 @@
 #   WEB_DOWNLOADS_R2_SECRET_ACCESS_KEY  src/node/bindings.ts): an R2 API token with Object Read only, for that bucket
 #   WEB_DOWNLOADS_R2_ACCOUNT_ID         alone; the two key values go together; the account id is needed only when the
 #                                       Fly secret CF_ACCOUNT_ID is not set
+#   CF_ACCOUNT_ID                AI search (src/node/bindings.ts, owner 22 Nov 2026): Cloudflare Workers AI over its
+#   CF_AI_TOKEN                  REST API, with an API token limited to Workers AI (docs/BIZOMAT-SECURITY.md). The token
+#                                needs the account id: the token alone stops the step; the account id alone stages
+#                                nothing. Without both on Fly, AI search answers on keywords.
 #
 # Environment: APP, CONFIG, FLY_API_TOKEN, and the secrets above as CAD_CLIENT_SECRET, STRIPE_SECRET,
-# STRIPE_PUBLISHABLE, STRIPE_WEBHOOK, R2_KEY_ID, R2_SECRET, R2_ACCOUNT.
+# STRIPE_PUBLISHABLE, STRIPE_WEBHOOK, R2_KEY_ID, R2_SECRET, R2_ACCOUNT, AI_ACCOUNT, AI_TOKEN.
 set -euo pipefail
 : "${APP:?}" "${CONFIG:?}"
 
@@ -74,6 +78,19 @@ if [ -n "${R2_ACCOUNT:-}" ]; then
   [[ "$R2_ACCOUNT" =~ ^[0-9a-fA-F]{32}$ ]] || fail "WEB_DOWNLOADS_R2_ACCOUNT_ID is not a Cloudflare account id (32 hexadecimal characters)."
   lines+=("WEB_DOWNLOADS_R2_ACCOUNT_ID=$R2_ACCOUNT")
   summary "Downloads: staged WEB_DOWNLOADS_R2_ACCOUNT_ID"
+fi
+
+# AI search: the account id and the Workers AI token, staged together (the web role alone receives them,
+# infrastructure/fly/entrypoint.sh).
+if [ -n "${AI_TOKEN:-}" ]; then
+  [ -n "${AI_ACCOUNT:-}" ] || fail "CF_AI_TOKEN needs CF_ACCOUNT_ID: set both as repository secrets."
+  [[ "$AI_ACCOUNT" =~ ^[0-9a-fA-F]{32}$ ]] || fail "CF_ACCOUNT_ID is not a Cloudflare account id (32 hexadecimal characters)."
+  [[ "$AI_TOKEN" =~ ^[A-Za-z0-9_-]{30,200}$ ]] || fail "CF_AI_TOKEN is not a Cloudflare API token."
+  lines+=("CF_ACCOUNT_ID=$AI_ACCOUNT" "CF_AI_TOKEN=$AI_TOKEN")
+  summary "AI search: staged CF_ACCOUNT_ID and CF_AI_TOKEN (Workers AI)"
+elif [ -n "${AI_ACCOUNT:-}" ]; then
+  [[ "$AI_ACCOUNT" =~ ^[0-9a-fA-F]{32}$ ]] || fail "CF_ACCOUNT_ID is not a Cloudflare account id (32 hexadecimal characters)."
+  summary "AI search: CF_AI_TOKEN is not set in GitHub, so nothing is staged for it (a value already on Fly is kept; without one, AI search answers on keywords)"
 fi
 
 if [ "${#lines[@]}" -eq 0 ]; then
