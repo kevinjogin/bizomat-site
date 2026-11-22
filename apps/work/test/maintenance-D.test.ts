@@ -619,6 +619,30 @@ describe('email copies of alerts', () => {
     }
   });
 
+  it('go only for the company whose flag is on', async () => {
+    // The owner pilots the flag on one company in the Control Centre: company scope comes before stage and everyone, so
+    // nothing reaches another company's people.
+    const A = await team('MailA');
+    const B = await team('MailB');
+    setEmailProviderForTests(new FakeProvider());
+    await env.DB.prepare("INSERT INTO feature_flags (key, scope, scope_id, value, reason, updated_by, updated_at) VALUES ('maintenance_email_alerts', 'company', ?, 'on', 'test', 'test', ?)").bind(A.co, Date.now()).run();
+    try {
+      expect(await flagOn(env.DB, 'maintenance_email_alerts', { companyId: A.co })).toBe(true);
+      expect(await flagOn(env.DB, 'maintenance_email_alerts', { companyId: B.co })).toBe(false);
+      const rb = await B.requester.json('POST', mt(B.co, '/requests'), { description: 'A fault in B' });
+      const ra = await A.requester.json('POST', mt(A.co, '/requests'), { description: 'A fault in A' });
+      expect(await until(async () => (await outboxFor(A.supervisor.email)) === 1)).toBe(true);
+      const bRows = await env.DB.prepare('SELECT emailed FROM erp_alerts WHERE company_id = ? AND record_id = ?').bind(B.co, rb.id).all<{ emailed: number }>();
+      expect(bRows.results.length).toBeGreaterThan(0);
+      expect(bRows.results.every((x) => x.emailed === 0)).toBe(true);
+      expect(await outboxFor(B.supervisor.email)).toBe(0);
+      expect(await until(async () => (await env.DB.prepare('SELECT emailed FROM erp_alerts WHERE company_id = ? AND record_id = ? AND user_id = ?').bind(A.co, ra.id, A.supervisor.userId).first<{ emailed: number }>())?.emailed === 1)).toBe(true);
+    } finally {
+      await env.DB.prepare("DELETE FROM feature_flags WHERE key = 'maintenance_email_alerts' AND scope = 'company' AND scope_id = ?").bind(A.co).run();
+      setEmailProviderForTests(null);
+    }
+  });
+
   it('never go from the example company', async () => {
     const a = await signup('Mail Example Owner');
     const built = (await a.json('POST', '/api/system/demo', {})) as any;
