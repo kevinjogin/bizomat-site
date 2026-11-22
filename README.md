@@ -161,8 +161,10 @@ The whole platform (router, website, Project Management, and a stand-in or the r
 
 ```bash
 docker compose -f infrastructure/local/compose.yml up --build
-node infrastructure/smoke/smoke.mjs
+node infrastructure/smoke/smoke.mjs http://127.0.0.1:8080
 ```
+
+With no address the smoke test runs in live mode against production (`infrastructure/README.md`).
 
 Local secrets live only in ignored files (`.env`, `.dev.vars`): never commit them. The example files list the names.
 

@@ -6,8 +6,9 @@
 //   afterwards (`.\cloudflare.ps1 deploy website`, which sets BIZOMAT_DEPLOY=website).
 // - A deploy goes through only from the laptop tool, from a checkout with no changes that is exactly origin/main:
 //   on 8 Oct 2026 a manual deploy from a checkout 145 commits behind replaced the site with an old design.
-// - The configuration must be the Worker `bizomat` and never take kevos.com, which stays the KEVOS site on its own
-//   Worker (throbbing-block-6c61).
+// - The configuration must be the Worker `bizomat` and never take kevos.com: kevos.com is BIZOMAT's former domain,
+//   which is to reach the Fly app `bizomat`, whose proxy redirects it to bizomat.ai with the path kept (the approved
+//   plan, docs/BIZOMAT-DEPLOYMENT.md, section 6). No Worker of this repository answers for it.
 
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
@@ -42,7 +43,7 @@ try {
 const name = /^name\s*=\s*"([^"]*)"/m.exec(toml)?.[1];
 if (name !== WORKER) refuse([`wrangler.toml names the Worker "${name ?? ''}"; this site is the Worker "${WORKER}".`]);
 if (/kevos\.com/i.test(toml.split('\n').filter((l) => /pattern|zone_name|custom_domain/.test(l) && !l.trim().startsWith('#')).join('\n'))) {
-  refuse(['wrangler.toml routes kevos.com: kevos.com stays the KEVOS site on its own Worker.']);
+  refuse(['wrangler.toml routes kevos.com: kevos.com is the former domain and reaches the Fly app bizomat, never this Worker (docs/BIZOMAT-DEPLOYMENT.md, section 6).']);
 }
 
 if (env.npm_lifecycle_event === 'preview') process.exit(0);

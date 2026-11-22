@@ -5,7 +5,8 @@
 #
 # Deploys come from the owner's laptop only (`.\cloudflare.ps1 deploy website`): [build] runs
 # scripts/deploy-guard.mjs, which refuses Cloudflare's Workers Builds and any checkout that is not exactly
-# origin/main. kevos.com is not here: it stays the KEVOS site on its own Worker (throbbing-block-6c61).
+# origin/main. kevos.com is not here: it is BIZOMAT's former domain and is to reach the Fly app bizomat, whose proxy
+# redirects it to bizomat.ai with the path kept (docs/BIZOMAT-DEPLOYMENT.md, section 6), never this Worker.
 name = "bizomat"
 main = "src/worker.ts"
 compatibility_date = "2025-09-01"

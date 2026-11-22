@@ -94,14 +94,74 @@ resolved), so the website never has an application's request to pass on.
 ## 5. Checks before any DNS change
 
 1. `fly status -a bizomat`: four Machines started, every check passing.
-2. Smoke test against the preview host: `node infrastructure/smoke/smoke.mjs https://bizomat.fly.dev --mode preview`.
-   It checks the website, `/cad/` and `/tasks/` there by path, and the old addresses through the preview cookie.
+2. Smoke test against the preview host: `node infrastructure/smoke/smoke.mjs https://bizomat.fly.dev --mode preview`
+   (only while the app runs with `BIZOMAT_PREVIEW_ROUTING=1`; production runs without it, and the script says so).
+   It checks the website, `/cad/` and `/tasks/` there by path, and the legacy CAD hostname through the preview cookie.
 3. In a browser on `https://bizomat.fly.dev`: the website; `/cad/` (CAD Automation's product page and sign-in, every
    link under `/cad`) and `/tasks/` (Project Management's sign-in page); then `/__preview/cad` and `/__preview/work`
    show each app at the root, as `cados.kevos.com` and `work.kevos.com` serve it; `/__preview/clear` to return.
 4. For data cutovers, the migration reports show no unexplained difference (`BIZOMAT-MIGRATION.md`).
 
 ## 6. Domains, in order
+
+### Domains on 22 Nov 2026, and the approved plan
+
+Owner, 22 Nov 2026: everything is BIZOMAT; no separate KEVOS brand or website is kept. bizomat.ai is the only
+production domain; the other names answer for it, serve existing integrations or are retired. What public DNS and the
+hosts answered on 22 Nov 2026 (read from outside: the Cloudflare, Brevo and Fly settings themselves were not visible):
+
+| Name | DNS on 22 Nov 2026 | What answers | Plan |
+| --- | --- | --- | --- |
+| `bizomat.ai` | A `66.241.125.221`, AAAA `2a09:8280:1::1eb:4879:0`, DNS only (the addresses of `bizomat.fly.dev`) | The Fly app `bizomat` | In place |
+| `kevos.com`, `www.kevos.com` | Cloudflare addresses (`104.21.62.165`, `172.67.137.137` and two IPv6): proxied | Cloudflare itself: 301 to `https://bizomat.ai/` for every path, method and scheme (the homepage; path and query dropped), Cloudflare's own redirect page, no HSTS. A redirect set up in the kevos.com zone; its kind (redirect rule, Page Rule or Bulk Redirect) cannot be seen from outside | Approved: move to the Fly app `bizomat` (below) |
+| `www.bizomat.ai` | CNAME `www-bizomat-ai.brand.brevosend.com` (Brevo); `r.www` and `img.www` are Brevo's link-tracking and image names; `_acme-challenge.www.bizomat.ai` is a CNAME to Fly, in the same target zone as `_acme-challenge.bizomat.ai` | Brevo, not a website: connections to its address timed out from outside on 22 Nov 2026 | Waits for Brevo (below) |
+| `cados.kevos.com` | A `66.241.125.206`, DNS only (the address of `cados.fly.dev`) | The Fly app `cados`: CAD Automation's legacy hostname (pages 301 to `bizomat.ai/cad`, programs answer) | Stays until its integrations have moved |
+| `work.kevos.com` | No record (NXDOMAIN) | Nothing | Retired (owner, 22 Nov 2026) |
+
+`node infrastructure/smoke/smoke.mjs` (live mode) reads the same DNS at every run: it reports the checks on
+`www.bizomat.ai`, `kevos.com` and `www.kevos.com` as BLOCKED while those names do not point at the app, with the
+addresses found, and as FAIL or PASS once they do. A redirect is done only when its checks pass there.
+
+**kevos.com and www.kevos.com: approved plan (owner, 22 Nov 2026).** Both names move to the Fly app `bizomat`, whose
+proxy already answers them (`infrastructure/proxy/routes.mjs`, tested in CI): GET and HEAD 301 to the same path and
+query on `https://bizomat.ai`, `/cad` and `/cad/` to `/systems/?<query>#engineering`, other methods 308, HSTS on
+every answer. The `kevos.com/api/*` exception (passed to the website, not redirected, for old cached forms) stays until
+the contact form's and any other callers' use of it has been looked into. The steps are the owner's (Cloudflare and
+Fly), in this order:
+
+1. Write down every record of the kevos.com zone that will change (the cutover log; it is the rollback).
+2. `fly certs add kevos.com -a bizomat` and `fly certs add www.kevos.com -a bizomat`; add the `_acme-challenge`
+   CNAMEs that `fly certs setup <name> -a bizomat` shows, DNS only; wait until `fly certs show <name> -a bizomat` says
+   the certificate is issued for both (DNS validation: nothing moves before this).
+3. `kevos.com` A and AAAA to the addresses `fly ips list -a bizomat` shows, DNS only; `www.kevos.com` a DNS-only CNAME
+   to `bizomat.fly.dev`. Change nothing else in the zone.
+4. `node infrastructure/smoke/smoke.mjs`: the kevos.com checks pass (none BLOCKED); in a browser,
+   `https://kevos.com/reados/` lands on `https://bizomat.ai/reados/`.
+5. Then remove the Cloudflare redirect (DNS-only records no longer pass through it) and whatever is left of the old
+   Worker `throbbing-block-6c61` and its route `kevos.com/*`.
+
+Rollback: the records back to their logged values (proxied); the Cloudflare redirect answers again. Never change
+kevos.com's mail records (MX, SPF, DKIM, DMARC) in this work. Seen on 22 Nov 2026 and left as it is: kevos.com's SPF
+record contains the text `include:<value Cloudflare shows>`, which is not a valid SPF mechanism; correcting it is a
+separate mail task for the owner. An interim change to the Cloudflare redirect itself (a dynamic target that keeps the
+path and the query) is possible but not approved.
+
+**www.bizomat.ai: waits for Brevo.** `www` is the branded subdomain of BIZOMAT's email sending in Brevo, so repointing
+it first would break Brevo's return path and the authentication of that subdomain. In order: (1) in Brevo, move the
+branded subdomain to another name (for example `mail.bizomat.ai`, with the DNS-only records Brevo lists) or remove it,
+and wait until Brevo shows it authenticated; (2) test with the founder console's test email and "Check an email link"
+(`docs/email/brevo-invitation-link-troubleshooting.md`); (3) confirm the certificate with `fly certs show
+www.bizomat.ai -a bizomat` (not checked from here); (4) only then make `www` a DNS-only CNAME to `bizomat.fly.dev`,
+whose proxy answers 301 to the same path on bizomat.ai; keep `r.www` and `img.www` (separate names, unaffected) for at
+least 30 days so links in emails already sent keep working; (5) run the smoke test.
+
+**cados.kevos.com stays** until the integrations set up with it (AI connectors registered with
+`https://cados.kevos.com/mcp`, add-ins and Companions older than the one that moves its address to
+`https://bizomat.ai/cad`) have moved and been verified; its retirement is planned in kevinjogin/bizomat-cad, which
+deploys `cados`. **work.kevos.com is retired:** no record is added back; the proxy's rule for it stays in the code until
+a later clean-up, and Project Management is unchanged at `bizomat.ai/tasks` and inside the ERP.
+
+### The earlier cutover plan (6 Nov 2026)
 
 bizomat.ai carries all three products by path, so the step that moves bizomat.ai also moves CAD Automation's live
 address (`https://bizomat.ai/cad`: AI apps' connectors and paired computers use it since CADOS#14) and Project
@@ -116,14 +176,14 @@ certificate and Fly refuses it on `bizomat`, remove it there in the same window 
 
 Before changing any record, write down its current value in the cutover log; that value is the rollback. Lower the
 TTL of each record that will change to 60 seconds a day before. Never change the kevos.com MX, SPF, DKIM or DMARC
-records. After each step: `node infrastructure/smoke/smoke.mjs https://bizomat.fly.dev --mode live`. The exact
+records. After each step: `node infrastructure/smoke/smoke.mjs` (live mode, the default). The exact
 per-host steps are in `infrastructure/README.md`, "DNS cutover".
 
 | Step | Host | Change | When |
 | --- | --- | --- | --- |
-| 1 | `work.kevos.com` | Project Management data cutover (`BIZOMAT-MIGRATION.md`), then: remove the custom domain from the `workos-platform-preview` Worker and add a DNS-only CNAME `work` to `bizomat.fly.dev`. If the website's `TASKS` service binding was made (section 6a, step 5), comment it out and merge first, so that `bizomat.ai/tasks` sends people to `work.kevos.com` (now the bizomat app) and not to the old Worker | After its data is imported and verified |
-| 2 | `bizomat.ai`, `www.bizomat.ai`, `cados.kevos.com` | One window. CAD Automation data cutover (`BIZOMAT-MIGRATION.md`, `infrastructure/migrate/cad/README.md`: the `cados` app is frozen first). Then: `_acme-challenge.bizomat.ai`, `_acme-challenge.www.bizomat.ai` and `_acme-challenge.cados.kevos.com` to the targets `fly certs setup` shows for `bizomat`, and wait for the three certificates; the `bizomat.ai` A and AAAA records to the app's addresses (`fly ips list -a bizomat`; a dedicated IPv4 with `fly ips allocate-v4` if the shared one is not wanted), **DNS only** (proxied until now if section 6a was followed: the Worker then stops seeing bizomat.ai); `www.bizomat.ai` a DNS-only CNAME to `bizomat.fly.dev`; the DNS-only CNAME `cados` from `cados.fly.dev` to `bizomat.fly.dev`. Check: `/`, `/cad/`, `/tasks/`, an AI app connected with `https://bizomat.ai/cad/mcp` and one with `https://cados.kevos.com/mcp` both list the tools, a paired computer reconnects | After step 1, and after CAD's data is imported and verified. `apps/cad` does not have CADOS#11 yet (no server password, setup mode, suspension), which the `cados` app runs: take it in, or check its data against this code, before the CAD data moves (`BIZOMAT-PROJECT-STATUS.md`, section 6) |
-| 3 | `kevos.com`, `www.kevos.com` | Recommended (option A): Cloudflare redirect rules on the kevos.com zone (Rules, Redirect Rules). First, when the hostname is `kevos.com` or `www.kevos.com` and the path is `/cad` or `/cad/` (the old CAD Automation page; on bizomat.ai `/cad` is the application): static redirect to `https://bizomat.ai/cad-automation/`, status 301, query string preserved. Then, for the same hostnames when the path does not start with `/api/` (cached pages may still post forms there; the Worker keeps answering them): dynamic redirect to `concat("https://bizomat.ai", http.request.uri.path)`, status 301, query string preserved. Option B: move both records to Fly (DNS only) and let the proxy redirect (it has both rules) | When the owner decides kevos.com should become bizomat.ai |
+| 1 | `work.kevos.com` | **Retired (owner, 22 Nov 2026; no record on 22 Nov): not carried out; Project Management moved into `bizomat` at `bizomat.ai/tasks` on 6 Nov (section 6c).** Planned then: Project Management data cutover (`BIZOMAT-MIGRATION.md`), then: remove the custom domain from the `workos-platform-preview` Worker and add a DNS-only CNAME `work` to `bizomat.fly.dev`. If the website's `TASKS` service binding was made (section 6a, step 5), comment it out and merge first, so that `bizomat.ai/tasks` sends people to `work.kevos.com` (now the bizomat app) and not to the old Worker | After its data is imported and verified |
+| 2 | `bizomat.ai`, `www.bizomat.ai`, `cados.kevos.com` | **On 22 Nov 2026: `bizomat.ai` points at `bizomat`; `www.bizomat.ai` waits for Brevo; `cados.kevos.com` stays on `cados`, where CAD stays (above).** Planned then: one window. CAD Automation data cutover (`BIZOMAT-MIGRATION.md`, `infrastructure/migrate/cad/README.md`: the `cados` app is frozen first). Then: `_acme-challenge.bizomat.ai`, `_acme-challenge.www.bizomat.ai` and `_acme-challenge.cados.kevos.com` to the targets `fly certs setup` shows for `bizomat`, and wait for the three certificates; the `bizomat.ai` A and AAAA records to the app's addresses (`fly ips list -a bizomat`; a dedicated IPv4 with `fly ips allocate-v4` if the shared one is not wanted), **DNS only** (proxied until now if section 6a was followed: the Worker then stops seeing bizomat.ai); `www.bizomat.ai` a DNS-only CNAME to `bizomat.fly.dev`; the DNS-only CNAME `cados` from `cados.fly.dev` to `bizomat.fly.dev`. Check: `/`, `/cad/`, `/tasks/`, an AI app connected with `https://bizomat.ai/cad/mcp` and one with `https://cados.kevos.com/mcp` both list the tools, a paired computer reconnects | After step 1, and after CAD's data is imported and verified. `apps/cad` does not have CADOS#11 yet (no server password, setup mode, suspension), which the `cados` app runs: take it in, or check its data against this code, before the CAD data moves (`BIZOMAT-PROJECT-STATUS.md`, section 6) |
+| 3 | `kevos.com`, `www.kevos.com` | **Owner, 22 Nov 2026: option B, the approved plan above.** Considered then (option A): Cloudflare redirect rules on the kevos.com zone (Rules, Redirect Rules). First, when the hostname is `kevos.com` or `www.kevos.com` and the path is `/cad` or `/cad/` (the old CAD Automation page; on bizomat.ai `/cad` is the application): static redirect to `https://bizomat.ai/cad-automation/`, status 301, query string preserved. Then, for the same hostnames when the path does not start with `/api/` (cached pages may still post forms there; the Worker keeps answering them): dynamic redirect to `concat("https://bizomat.ai", http.request.uri.path)`, status 301, query string preserved. Option B: move both records to Fly (DNS only) and let the proxy redirect (it has both rules) | When the owner decides kevos.com should become bizomat.ai |
 
 Rollback of step 2: the four records back to their logged values (bizomat.ai and www to the `cados` app, proxied again
 if they were; `cados` back to `cados.fly.dev`), `freeze.sh cont` on `cados`; anything written on `bizomat` since the
@@ -179,6 +239,9 @@ This is today's deployment. The single-app plan routes the same paths in the biz
 section 6, step 2, bizomat.ai's records point at the bizomat app (DNS only) and this Worker serves kevos.com alone.
 
 ### 6b. The website on Fly.io (owner's decision, 6 Nov 2026; replaces the Cloudflare routing of 6a)
+
+_A record of 6 Nov 2026. kevos.com no longer shows a KEVOS site: see "Domains on 22 Nov 2026" at the start of
+section 6._
 
 The owner chose Fly.io for the BIZOMAT website, deploys from the laptop (CADOS `tools/laptop/bizomat.ps1`), and the
 old KEVOS site back on kevos.com.

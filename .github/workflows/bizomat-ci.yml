@@ -228,7 +228,7 @@ jobs:
       - name: Start the local stack (the same image)
         run: docker compose -f infrastructure/local/compose.yml up -d --wait --wait-timeout 300 --no-build
       - name: Smoke test through the proxy
-        run: node infrastructure/smoke/smoke.mjs http://127.0.0.1:8080
+        run: node infrastructure/smoke/smoke.mjs http://127.0.0.1:8080 --mode hosts
       - name: Secret isolation (each service holds only its own settings)
         run: bash infrastructure/local/check-isolation.sh
       - name: Service logs

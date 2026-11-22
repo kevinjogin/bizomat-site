@@ -433,17 +433,41 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   DNS changes (bizomat.ai, www.bizomat.ai, kevos.com, cados.kevos.com, work.kevos.com) are made by hand only after the
   new app passes its smoke tests; never automate them from CI. Its proxy routes bizomat.ai by path as the Worker does
   (`infrastructure/proxy/routes.mjs`; `CAD_PATHS` is one list, checked equal by the proxy's tests): `/cad` to cad,
-  `/tasks` to work, the rest to web; `cados.kevos.com` and `work.kevos.com` (the old addresses) by host. The apps take
-  their prefix off themselves (`apps/cad/opensketch/canonical.py`, `apps/work/src/worker/mount.ts`).
-- **kevos.com is the KEVOS site again (Stage 0, owner's decision of 6 Nov 2026):** Cloudflare Worker
-  `throbbing-block-6c61` (account `Kevinjogin@protonmail.com's Account`, route `kevos.com/*`) runs the KEVOS site built
-  from `c79e297`, put back with the laptop's `bizomat.ps1 restore kevos`. Nothing from this repository publishes there:
-  `wrangler.toml` is the Worker `bizomat`, and `scripts/deploy-guard.mjs` (its `[build]`) refuses any other name and any
-  kevos.com route. Today the BIZOMAT website runs on Fly (`fly.website.toml`, `bizomat.ps1 deploy website`).
+  `/tasks` to work, the rest to web; `kevos.com`, `www.kevos.com` and `www.bizomat.ai` with 301 to the same path on
+  bizomat.ai, and `cados.kevos.com` and the retired `work.kevos.com` by host (that rule stays in the code until a later
+  clean-up). The apps take their prefix off themselves (`apps/cad/opensketch/canonical.py`,
+  `apps/work/src/worker/mount.ts`).
+- **Domains (owner, 22 Nov 2026: everything is BIZOMAT; no separate KEVOS brand or website is kept).** bizomat.ai is
+  the only production domain; the other names answer for it, serve existing integrations or are retired. The state below
+  is what public DNS and the hosts answered on 22 Nov 2026; `docs/BIZOMAT-DEPLOYMENT.md`, section 6, has the detail and
+  the steps. DNS, Cloudflare, Brevo and Fly certificates are changed by the owner only, never from CI or this repository.
+  - `bizomat.ai`: DNS only to the Fly app `bizomat` (the BIZOMAT platform).
+  - `kevos.com`, `www.kevos.com` (the former domain): proxied by Cloudflare, which answers every address with 301 to
+    `https://bizomat.ai/`, the homepage: the path and the query are dropped (a redirect set up in the kevos.com zone; its
+    kind cannot be seen from outside). **Approved plan (owner, 22 Nov 2026):** both names move to the Fly app `bizomat`
+    (certificates first, then DNS only), whose proxy already answers them with 301 to the same path and query on
+    bizomat.ai (`/cad/` to `/systems/#engineering`) and HSTS (`infrastructure/proxy/routes.mjs`, tested in CI); then the
+    Cloudflare redirect and whatever is left of the old Worker `throbbing-block-6c61` and its route are removed. The
+    `kevos.com/api/*` exception (passed to the website, not redirected) stays until the contact form's and other
+    callers' use of it has been looked into. Never call the path-preserving redirect done before the smoke test's
+    kevos.com checks pass in live mode. Never change kevos.com's mail records (MX, SPF, DKIM, DMARC) in this work.
+  - `www.bizomat.ai`: a CNAME to Brevo, because `www` is the branded subdomain of BIZOMAT's email sending in Brevo
+    (`r.www` and `img.www` are its link-tracking and image names), so it serves no website. Never repoint it until
+    Brevo's branded subdomain has moved to another name and the email links have been tested
+    (`docs/email/brevo-invitation-link-troubleshooting.md`); then it becomes a DNS-only CNAME to `bizomat.fly.dev`,
+    whose proxy answers 301 to bizomat.ai.
+  - `cados.kevos.com`: CAD Automation's legacy hostname, DNS only to the Fly app `cados`. It stays until the
+    integrations set up with it (AI connectors registered with `https://cados.kevos.com/mcp`, older add-ins and
+    Companions) have moved to `https://bizomat.ai/cad` and been verified.
+  - `work.kevos.com`: retired (no DNS record on 22 Nov 2026). Project Management is at `bizomat.ai/tasks` and inside the
+    ERP, unchanged.
+  - Nothing from this repository publishes to Cloudflare: `wrangler.toml` is the Worker `bizomat` (not deployed), and
+    `scripts/deploy-guard.mjs` (its `[build]`) refuses any other name and any kevos.com route, because kevos.com is to
+    reach the Fly proxy, never a Worker of this repository. The BIZOMAT website runs on Fly (`fly.website.toml`).
 - **Cloudflare migration (owner's request, 6 Nov 2026; plan and progress in `docs/BIZOMAT-CLOUDFLARE-MIGRATION.md`):**
   bizomat.ai, CAD Automation in a Cloudflare Container, Project Management as its own Worker. **Production addresses
   (owner, 7 Nov 2026), the single source of truth (that doc, "Production addresses"):** the website `https://bizomat.ai`
-  (Worker `bizomat`; www answers 301 there), CAD Automation `https://bizomat.ai/cad`, its MCP endpoint
+  (Worker `bizomat`; www to answer 301 there, once Brevo has left it: Domains, above), CAD Automation `https://bizomat.ai/cad`, its MCP endpoint
   `https://mcp.bizomat.ai/mcp` (Worker `bizomat-mcp`, its own subdomain: the one exception to "no subdomains"),
   Project Management `https://bizomat.ai/tasks`. bizomat.ai only, no other domain. `wrangler.toml` is the
   Worker `bizomat`: zone routes `bizomat.ai/*` and `www.bizomat.ai/*`, which do nothing while those records are DNS only
@@ -467,8 +491,10 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   `docs/BIZOMAT-DEPLOYMENT.md`, section 6a (today) and section 6 (the single app).
 - **Incident, 8 Oct 2026:** a manual `wrangler deploy` from a stale checkout (145 commits behind) replaced the site
   with the old GoCore design. That is why manual deploys are restricted as above.
-- Keep the old deployments (the kevos.com Worker, the `workos-platform-preview` Worker behind work.kevos.com, the
-  `cados` Fly app) running until BIZOMAT is verified and the rollback window has passed (`docs/BIZOMAT-ROLLBACK.md`).
+- Keep the `cados` Fly app and `cados.kevos.com` running until their integrations have moved (Domains, above) and the
+  rollback window has passed (`docs/BIZOMAT-ROLLBACK.md`). The Cloudflare redirect on kevos.com stays until kevos.com
+  reaches the BIZOMAT app. work.kevos.com is retired; whether the old `workos-platform-preview` Worker still exists in
+  Cloudflare was not checked, and removing it is the owner's decision.
 
 ## Change control
 
@@ -509,7 +535,8 @@ npm run brand:check    # brand copies in step across the website and both apps
 
 Applications: `cd apps/work && npm run check` (and `npm run test:node`, `npm run test:e2e`);
 `cd apps/cad && pytest -q && npm test` (and `bash solidworks/build.sh test` with the .NET 8 SDK).
-Platform: `docker compose -f infrastructure/local/compose.yml up --build`, then `node infrastructure/smoke/smoke.mjs`.
+Platform: `docker compose -f infrastructure/local/compose.yml up --build`, then
+`node infrastructure/smoke/smoke.mjs http://127.0.0.1:8080` (hosts mode, chosen for a local address).
 
 ## After any production change
 
@@ -527,6 +554,9 @@ Confirm the BIZOMAT wordmark and favicon, the navigation **Home, Systems, Resour
 14 Nov 2026; 20 Nov 2026: Learn is a group of the Systems menu, beside the systems) with **AI Search** and one **Sign in** (BIZOMAT ERP only, owner 20 Nov 2026: one account, one sign-in;
 never a second sign-in on the website), that a new visit opens in the
 computer's system theme, and that AI
-search answers. For the apps (`/cad/`, `/erp/`, and `/tasks/`, `/crm/`, `/finance/`, `/company/`, `/system/` on bizomat.ai, and their old hosts),
-run the smoke test (`infrastructure/smoke/smoke.mjs`) against each host. Do not report anything as live until its
-public URL has been checked.
+search answers. For the apps (`/cad/`, `/erp/`, and `/tasks/`, `/crm/`, `/finance/`, `/company/`, `/system/` on bizomat.ai) and the
+other hosts, run the smoke test: `node infrastructure/smoke/smoke.mjs` (live mode, the default: every public host by
+its real name, and the proxy's own health and readiness on `https://bizomat.fly.dev`, the only place they answer).
+FAIL is a fault; BLOCKED is a check on a host still waiting for the owner's DNS or external change (today
+`www.bizomat.ai` and kevos.com, Domains above), whose expectation stays as intended; it exits 1 on a failure and 2
+when only blocked checks remain. Do not report anything as live until its public URL has been checked.

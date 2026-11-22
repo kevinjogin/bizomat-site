@@ -65,11 +65,11 @@ default):
    - the Gantt shows the critical path;
    - Project controls opens from the board header;
    - an existing report still generates.
-3. Run the smoke test: `node infrastructure/smoke/smoke.mjs https://bizomat.ai --mode live`. Compare it with the run
-   after the 12 Nov 2026 deploy:
-   - every website, CAD and Project Management check on bizomat.ai passed;
-   - the router's `/__proxy/health` and `/__proxy/ready` answered 404 from outside;
-   - the old kevos.com addresses could not be reached from that test machine.
+3. Run the smoke test: `node infrastructure/smoke/smoke.mjs` (live mode, the default). Every website, CAD and
+   Project Management check on bizomat.ai passes; the router's `/__proxy/health` and `/__proxy/ready` are checked on
+   `https://bizomat.fly.dev`, the only place they answer (on bizomat.ai they reach the website's 404 page, by design).
+   Checks on `www.bizomat.ai`, `kevos.com` and `www.kevos.com` show BLOCKED while those names do not point at the
+   app (`docs/BIZOMAT-DEPLOYMENT.md`, section 6); a FAIL anywhere is a fault.
 4. Run the public page checks in `CLAUDE.md` ("After any production change").
 
 ## 4. First use, per project

@@ -43,7 +43,7 @@ test('plain HTTP page requests on the production domain are upgraded to HTTPS', 
   assert.equal(res.status, 301);
   assert.equal(res.headers.get('Location'), 'https://bizomat.ai/services/?a=1');
   assert.equal((await worker.fetch(new Request('https://bizomat.ai/services/'), env())).status, 200);
-  // kevos.com is the KEVOS site on its own Worker: this one does not answer for it as a production host
+  // kevos.com is BIZOMAT's former domain, redirected by the Fly proxy: this Worker does not answer for it as a production host
   assert.equal((await worker.fetch(new Request('http://kevos.com/services/'), env())).status, 200);
 });
 
