@@ -62,7 +62,7 @@ export function MaintenanceArea({ companyId, companyName }: { companyId: string;
     ['/settings', 'Settings', 'settings'],
   ];
   return (
-    <div className="page crm-page">
+    <div className="page crm-page mt-module">
       <PageHeader title="Maintenance" subtitle={`Asset Management and Maintenance for ${m.company.name}. Your role: ${ROLE_LABELS[m.role]}.`} />
       <nav className="tabs mt-tabs erp-area-tabs" aria-label="Maintenance sections">
         {tabs.map(([to, label, icon]) => (

@@ -263,3 +263,7 @@
   .mt-reading-input { width: 100%; min-height: 48px; font-size: 16px; }
   .mt-round-photo { width: 56px; height: 56px; }
 }
+
+/* Links in running text, lists and table cells are underlined, so they are not told apart by colour alone (buttons and
+   the record numbers that start a row are not). */
+.mt-module p a:not(.btn), .mt-module .small a:not(.btn), .mt-module td a:not(.btn):not(.mt-primary) { text-decoration: underline; text-underline-offset: 2px; }
