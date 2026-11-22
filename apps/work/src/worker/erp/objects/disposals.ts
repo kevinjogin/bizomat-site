@@ -53,6 +53,8 @@ export interface DisposalResult {
   message: string;
   link?: string;
   result?: unknown;
+  /** The currency of the journal's amounts: the Finance workspace's. */
+  currency?: string;
 }
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -464,7 +466,7 @@ export async function previewDisposal(c: DisposalCtx): Promise<DisposalResult> {
   if (p.moved) notes.push(`The books are locked up to ${t.fa.org.lock_date}, so it would post on the first open day.`);
   const bal = p.costAccount ? ((await accountBalances(db, t.org.id, { to: p.date, accountIds: [p.costAccount.id] })).get(p.costAccount.id) ?? 0) : 0;
   if (p.costAccount && bal < p.cost) notes.push(`${p.costAccount!.code} ${p.costAccount!.name} holds ${money(bal)} ${p.currency} on ${p.date}, less than the cost taken out: check the asset’s cost account.`);
-  return { message: `The journal would post on ${p.date} in ${t.org.name}, with ${gainText(p.gainLoss, p.currency)}.${notes.length ? ` ${notes.join(' ')}` : ''}`, result: linesTable(p.chart, p.lines) };
+  return { message: `The journal would post on ${p.date} in ${t.org.name}, with ${gainText(p.gainLoss, p.currency)}.${notes.length ? ` ${notes.join(' ')}` : ''}`, result: linesTable(p.chart, p.lines), currency: p.currency };
 }
 
 /** The action Post the disposal to Finance: one journal, once, with the asset and the disposal in the same transaction. */
@@ -553,7 +555,7 @@ export async function postDisposal(c: DisposalCtx): Promise<DisposalResult> {
   }
   const number = (await db.prepare('SELECT number FROM fin_journals WHERE id = ? AND org_id = ?').bind(jid, t.org.id).first<{ number: number }>())?.number;
   let invoiceNote = '';
-  let link = `/erp/finance/o/${t.org.id}/accounting/journals`;
+  let link = `/erp/finance/o/${t.org.id}/accounting/journals?source=${encodeURIComponent(row.id)}`;
   if (d.proceedsVia === 'invoice') {
     if (inv) invoiceNote = ` The buyer’s draft invoice ${inv.number} was made before.`;
     else {
@@ -568,7 +570,7 @@ export async function postDisposal(c: DisposalCtx): Promise<DisposalResult> {
       }
     }
   }
-  return { message: `Journal ${number ?? ''} posted in ${t.org.name} on ${p.date}, with ${gainText(p.gainLoss, p.currency)}.${invoiceNote}`.replace(/\s+/g, ' ').trim(), link, result: linesTable(p.chart, p.lines) };
+  return { message: `Journal ${number ?? ''} posted in ${t.org.name} on ${p.date}, with ${gainText(p.gainLoss, p.currency)}.${invoiceNote}`.replace(/\s+/g, ' ').trim(), link, result: linesTable(p.chart, p.lines), currency: p.currency };
 }
 
 /**

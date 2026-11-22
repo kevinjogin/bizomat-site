@@ -26,6 +26,8 @@ export interface ActionResult {
   /** An ERP page or a Finance address to open. */
   link?: string;
   result?: unknown;
+  /** The currency of the amounts in a result table, when it is not the record's (a journal in the Finance workspace's). */
+  currency?: string;
 }
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
@@ -367,7 +369,7 @@ async function draftDisposal(c: Ctx, type: 'sale' | 'scrapped'): Promise<ActionR
 }
 
 function disposed(c: Ctx, r: DisposalResult): ActionResult {
-  return { record: c.row, message: r.message, link: r.link, result: r.result };
+  return { record: c.row, message: r.message, link: r.link, result: r.result, currency: r.currency };
 }
 
 export async function runAction(env: Env, a: ErpAccess, user: User, def: ObjectDef, id: string, key: string, input: Data, waitUntil?: (p: Promise<unknown>) => void, session = false): Promise<ActionResult> {

@@ -165,7 +165,7 @@ describe('postings to Finance’s ledger', () => {
     // the record shows its journals; changes that would contradict the ledger are refused
     const detail = await accountant.json('GET', obj(co, 'fa_asset', `/${id}`));
     expect(detail.postings.journals).toHaveLength(9);
-    expect(detail.postings.url).toBe(`/erp/finance/o/${fin}/accounting/journals`);
+    expect(detail.postings.url).toBe(`/erp/finance/o/${fin}/accounting/journals?source=${id}`);
     expect(detail.record.data.accumulated).toBe(1_000_000);
     const change = await controller.req('PATCH', obj(co, 'fa_asset', `/${id}`), { data: { cost: 3_000_000 }, version: detail.record.version });
     expect(change.status).toBe(409);

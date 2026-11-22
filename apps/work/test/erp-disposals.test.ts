@@ -167,6 +167,8 @@ describe('disposals of fixed assets', () => {
     // the preview: the journal line by line, nothing posted
     const preview = await action(controller, co, 'fa_disposal', did, 'preview');
     expect(preview.message).toContain('a gain of 1200.00 AUD');
+    // the journal's amounts are in the Finance workspace's currency, which the screen names
+    expect(preview.currency).toBe('AUD');
     expect(preview.result.map((r: any) => [r.account.slice(0, 3), r.debit, r.credit])).toEqual([
       ['790', 900_000, ''],
       ['735', 1_650_000, ''],
@@ -190,6 +192,10 @@ describe('disposals of fixed assets', () => {
     // posted by two people at the same moment: one journal
     const both = await Promise.all([actionRes(accountant, co, 'fa_disposal', did, 'post'), actionRes(owner, co, 'fa_disposal', did, 'post')]);
     expect(both.map((r) => r.status).sort()).toEqual([200, 409]);
+    const done = (await both.find((r) => r.status === 200)!.json()) as any;
+    expect(done.currency).toBe('AUD');
+    expect(done.result).toHaveLength(5);
+    expect(done.link).toBe(`/erp/finance/o/${org}/accounting/journals?source=${did}`);
     const js = await journalsOf(org, did);
     expect(js).toHaveLength(1);
     expect(js[0]).toMatchObject({ date: `${ym(1)}-12`, source_type: 'manual' });
@@ -230,6 +236,18 @@ describe('disposals of fixed assets', () => {
     expect(d.record.data.invoice).toContain('INV');
     expect(d.postings.journals).toHaveLength(1);
     expect(d.postings.journals[0].covers).toBe('Disposal');
+    expect(d.postings).toMatchObject({ url: `/erp/finance/o/${org}/accounting/journals?source=${did}`, amountCurrency: 'AUD' });
+    // Finance's journal list names the ERP record behind each journal and filters by it; a journal entered in Finance
+    // itself names none
+    const listed = await owner.json('GET', `${fin(org, '/journals')}?source=${did}`);
+    expect(listed).toHaveLength(1);
+    expect(listed[0].erp).toEqual({ label: 'Disposal FAD-00001', path: `/c/${co}/m/fixed_assets/fa_disposal/${did}` });
+    const deps = await owner.json('GET', `${fin(org, '/journals')}?source=${id}`);
+    expect(deps).toHaveLength(9);
+    expect(deps.every((j: any) => j.erp?.label === 'Fixed asset FA-00001')).toBe(true);
+    const everything = await owner.json('GET', fin(org, '/journals'));
+    expect(everything.find((j: any) => j.memo === 'Removal contractor').erp).toBeNull();
+    expect(everything.find((j: any) => j.memo === 'Purchase of CNC router').erp).toBeNull();
     const a = await accountant.json('GET', obj(co, 'fa_asset', `/${id}`));
     expect(a.record.status).toBe('disposed');
     expect(a.record.data).toMatchObject({ disposalDate: `${ym(1)}-12`, disposalProceeds: 1_650_000, gainLoss: 120_000, bookValue: 0, disposal: did });
@@ -453,6 +471,10 @@ describe('disposals of fixed assets', () => {
     expect(wd.record.status).toBe('approved');
     expect(wd.record.data.posted).toBeNull();
     expect(wd.history.some((h: any) => String(h.summary).includes('Dealer cancelled'))).toBe(true);
+    // the reversal names the disposal in Finance too
+    const pair = await owner.json('GET', `${fin(org, '/journals')}?source=${won}`);
+    expect(pair).toHaveLength(2);
+    expect(pair.every((j: any) => j.erp?.path === `/c/${co}/m/fixed_assets/fa_disposal/${won}`)).toBe(true);
 
     // posted again, once
     await action(accountant, co, 'fa_disposal', won, 'post');
@@ -493,7 +515,10 @@ describe('disposals of fixed assets', () => {
     await step(owner, co, 'fa_disposal', d.record.id, 'approve');
     // the rate on the disposal's date: the latest on or before it
     await create(controller, co, 'fx_rate', { fromCurrency: 'USD', toCurrency: 'AUD', rate: 1.6, date: `${ym(1)}-01` });
+    // the preview and the Finance tab name the workspace's currency, not the asset's
+    expect((await action(controller, co, 'fa_disposal', d.record.id, 'preview')).currency).toBe('AUD');
     await action(accountant, co, 'fa_disposal', d.record.id, 'post');
+    expect((await accountant.json('GET', obj(co, 'fa_disposal', `/${d.record.id}`))).postings).toMatchObject({ amountCurrency: 'AUD', journals: [{ amount: 171_000 }] });
     const [j] = await journalsOf(org, d.record.id);
     expect(await linesOf(j.id)).toEqual([
       ['790', 75_000, 0],

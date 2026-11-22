@@ -417,8 +417,9 @@ async function postingsDTO(db: D1Database, companyId: string, object: string, id
     } else byJournal.set(p.journalId, { number: p.number, date: p.date, amount: p.amount, covers: [label], reversed: p.reversed, reversalNumber: p.reversalNumber });
   }
   const cur = org ? await db.prepare('SELECT currency FROM fin_orgs WHERE id = ?').bind(org.target_org_id).first<{ currency: string }>() : null;
-  // amounts are in the record's currency; a record without one (a cost allocation) posts in the workspace's
-  return { journals: [...byJournal.values()].map((j) => ({ ...j, covers: j.covers.sort().join(', ') })), url: org ? `/erp/finance/o/${org.target_org_id}/accounting/journals` : null, currency: cur?.currency ?? null };
+  // amounts are in the record's currency; a record without one (a cost allocation) posts in the workspace's, and a
+  // disposal's amount is its journal's total, in the workspace's (amountCurrency)
+  return { journals: [...byJournal.values()].map((j) => ({ ...j, covers: j.covers.sort().join(', ') })), url: org ? `/erp/finance/o/${org.target_org_id}/accounting/journals?source=${encodeURIComponent(id)}` : null, currency: cur?.currency ?? null, amountCurrency: object === 'fa_disposal' ? (cur?.currency ?? null) : null };
 }
 
 async function visibleRow(c: Context<AppEnv>, a: ErpAccess, def: ObjectDef, id: string) {
@@ -453,7 +454,7 @@ objectRoutes.post('/c/:company/x/o/:object/:id/action/:action', async (c) => {
   const input = await body(c, z.object({ input: z.record(z.string(), z.unknown()).optional() }));
   const r = await runAction(c.env, a, user(c), def, c.req.param('id'), c.req.param('action'), (input.input ?? {}) as Data, (p) => c.executionCtx.waitUntil(p), !!c.get('session'));
   const row = r.record ? await loadRow(c.env.DB, a.companyId, def, r.record.id) : null;
-  return c.json({ message: r.message, link: r.link ?? null, result: r.result ?? null, detail: row ? await detail(c, a, def, row) : null });
+  return c.json({ message: r.message, link: r.link ?? null, result: r.result ?? null, currency: r.currency ?? null, detail: row ? await detail(c, a, def, row) : null });
 });
 
 objectRoutes.delete('/c/:company/x/o/:object/:id', async (c) => {
