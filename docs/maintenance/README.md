@@ -283,7 +283,10 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
 - **Requisitions** for what is short are Procurement's own (`createRequisition`), raised from the work order by someone
   who holds the ERP right `requisitions.raise`; `mt_wo_requisitions` links them. Procurement approves and orders them.
 - **Maintenance stores** stay marked while they hold stock reserved for open work orders or a stocktake in progress:
-  unmarking answers 409 STORE_IN_USE with the counts and what to do first.
+  unmarking answers 409 STORE_IN_USE with the counts and what to do first. Each side checks the other in its own
+  transaction: a reservation or a stocktake started from Maintenance is refused (409) when the store was unmarked at the
+  same moment, and a reservation is refused when its line was lowered, removed or given another product at the same
+  moment, so stock is never held beyond what the line needs.
 - **Stocktakes** are ERP Inventory counts of the maintenance stores, listed in Maintenance with a due date
   (`erp_counts.due_date`). Starting, submitting and cancelling one need the ERP right `inventory.operate` (owners and
   administrators are ERP administrators); technicians and above enter counted quantities without an ERP role. Only a
@@ -309,7 +312,8 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   person's own and an example company always); the exception is recorded in the history. Otherwise another member with
   the maintenance role supervisor or administrator reviews it. The ERP's rule counts active members whose account is not
   disabled, so a suspended member (Members, `company_members_v2`) does not count as another person, for ERP approvals as
-  well. Approval never blocks completing the round.
+  well. BIZOMAT WHS keeps every membership in its own count, since a company of one person holds every WHS right there.
+  Approval never blocks completing the round.
   A round sent twice with the same once-only key (the New inspection round form keeps one) is made once.
 - **Readings page:** every meter the person may update, with its last reading, filters (site, search, not read for N days)
   and one entry per row; several readings are saved at once with a result per row, each exactly as a single reading
@@ -351,11 +355,15 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   focus back on closing: to what opened them, else (Complete, Put on hold and Withdraw replace their button) the
   record's title, else the page's heading. Only the dialog on top acts; Escape in a picker whose list is open closes the
   list only. Report a fault's sent message takes the focus; Report another goes back to the form.
-- **Pickers** (asset, product, the issue form's search) are comboboxes with a status that says what was found; the focus
-  moves to Change once something is chosen, and back to the search after Change, Remove or Escape. Change and Remove name
-  the asset or product.
+- **Pickers** (asset, product, the issue form's search) are comboboxes with a status that says what was found (the issue
+  form's only once the person has typed in its search). Down in the search moves to the first result, Down and Up move
+  between results, Up from the first goes back to the search. The focus moves to Change after a choice or Keep, to the
+  search after Change or Remove, and Escape closes the list and goes back to where the person was (Change while an asset
+  stays chosen); choosing a part in the issue form moves the focus to its quantity. Change and Remove name what the
+  field is for and what is chosen ("Change parent asset (now ...)", "Change the product of part 2 (now ...)").
 - **The alerts panel** takes the focus when it opens, moves with the arrow keys, says "Unread:" before an unread alert and
-  gives the focus back to the bell on Escape.
+  gives the focus back to the bell on Escape. Tab leaves it as if it sat straight after the bell: Shift+Tab from its first
+  control goes back to the bell, Tab from its last goes on to what follows the bell, and the panel closes.
 - **Results and messages:** a prestart's and a round asset's result take the focus; the sign-off and downtime problems,
   the duplicate warning's sentence and each stocktake count saved are read out from regions that are there before their
   text; a reading's warnings are tied to its input, and the toast names the readings not saved.
@@ -363,8 +371,12 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   it opens a new tab; the company switcher's name holds the company shown; overdue dates say "(overdue)".
 - **Looks:** focus rings show in forced colours (an outline in the system's colour) and inside scrolling lists; links in
   running text are underlined; empty lists have a level-2 heading; avatar colours give white initials 4.5 to 1.
-- **The ERP shell:** "Skip to content" is the first Tab of every page, and a new page puts the focus on its heading. The
-  job card has a main landmark and its own navigation.
+- **The ERP shell** (the dashboard, the company modules such as Maintenance, Reports and Administration): "Skip to
+  content" is the first Tab of each of its pages, and a new page puts the focus on the record's title (a work order
+  opened from the list, for example), else the page's heading; a record still loading gets it when its title comes.
+  The Tasks, CRM, Finance and Company tools inside the ERP have their own layout, without the skip link yet. The job card
+  has a main landmark and its own navigation.
+
 Tests: `apps/work/e2e/maintenance-a11y.spec.ts` (Playwright, the example company) and
 `apps/work/test-node/avatar-contrast.test.ts`.
 

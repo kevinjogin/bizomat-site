@@ -46,8 +46,10 @@ accounts and session. No new app, Machine, database or sign-in. One additive mig
   the ERP administrator.
 - **Segregation of duties** (`segregation` in `access.ts`): nobody approves or releases a change order they drafted, or
   approves a supplier they created (403). The one exception is a company of one person (own and example companies, a
-  registered company with one member): the approval goes through and is recorded on the record (`sod_exception`), in
-  its history and in the revisions and changes report.
+  registered company with one active member: a suspended member or a disabled account does not count, since
+  22 Nov 2026; `companyAlone` and `ErpAccess.solo`): the approval goes through and is recorded on the record
+  (`sod_exception`), in its history and in the revisions and changes report. BIZOMAT WHS keeps its own rule, every
+  membership counted, because a company of one person holds every WHS right there (`whs/access.ts`).
 
 ## Products
 
