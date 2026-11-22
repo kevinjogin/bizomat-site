@@ -222,7 +222,7 @@ function ProductStock({ companyId }: { companyId: string }) {
   const { productId = '' } = useParams();
   const q = useQuery({ queryKey: ['erp', companyId, 'product-stock', productId], queryFn: () => get<ProductStockView>(erpPath(companyId, `/products/${productId}/stock`)), retry: false });
   const moves = useQuery({ queryKey: ['erp', companyId, 'moves', 'product', productId], queryFn: () => get<{ moves: Move[] }>(erpPath(companyId, `/movements?productId=${productId}&limit=20`)) });
-  const res = useQuery({ queryKey: ['erp', companyId, 'reservations'], queryFn: () => get<{ reservations: { id: string; productId: string; locationCode: string; warehouseCode: string; lot: string; serial: string; quantity: number; open: number; reference: string; byName: string | null; createdAt: number }[] }>(erpPath(companyId, '/reservations')) });
+  const res = useQuery({ queryKey: ['erp', companyId, 'reservations'], queryFn: () => get<{ reservations: { id: string; productId: string; locationCode: string; warehouseCode: string; lot: string; serial: string; quantity: number; open: number; reference: string; heldBy: { kind: 'sales_order' | 'work_order' | 'manufacturing_order'; number: string } | null; byName: string | null; createdAt: number }[] }>(erpPath(companyId, '/reservations')) });
   const [op, setOp] = useState<{ op: Op; row?: StockRow } | null>(null);
   const [editing, setEditing] = useState(false);
   const refresh = useRefresh(companyId);
@@ -302,7 +302,7 @@ function ProductStock({ companyId }: { companyId: string }) {
             {mine.map((r) => (
               <li key={r.id} className="row wrap">
                 <span className="grow">{qty(r.open)} of {qty(r.quantity)} at {r.warehouseCode}/{r.locationCode}{r.lot ? `, lot ${r.lot}` : ''} for <strong>{r.reference}</strong> <span className="muted small">{dayText(r.createdAt)}{r.byName ? ` by ${r.byName}` : ''}</span></span>
-                {v.can.operate ? <><button className="btn sm" onClick={() => void resAct(r.id, 'issue')}>Issue it</button><button className="btn ghost sm" onClick={() => void resAct(r.id, 'release')}>Release</button></> : null}
+                {r.heldBy ? <span className="muted small">Held by {r.heldBy.number}</span> : v.can.operate ? <><button className="btn sm" onClick={() => void resAct(r.id, 'issue')}>Issue it</button><button className="btn ghost sm" onClick={() => void resAct(r.id, 'release')}>Release</button></> : null}
               </li>
             ))}
           </ul>
