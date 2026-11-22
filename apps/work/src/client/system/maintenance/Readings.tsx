@@ -37,6 +37,8 @@ interface RowResult {
   pmPending?: boolean;
   /** Saved by an earlier send of the same reading (its answer was lost): saved once, never twice. */
   alreadySaved?: boolean;
+  /** The reading saved; outOfRange when it is outside the meter's expected range (allowed, and recorded as such). */
+  reading?: { outOfRange: boolean };
 }
 
 /** A row's typed reading, with the once-only key of that value and Reset tick (a new key whenever either changes). */
@@ -58,15 +60,24 @@ function readText(t: number | null) {
   return `${dateTimeText(t)} (${days <= 0 ? 'today' : days === 1 ? '1 day ago' : `${days} days ago`})`;
 }
 
+/**
+ * A value lower than the last reading of a meter that rises, without Reset ticked: the server refuses it. (A reading
+ * outside the expected range is allowed: it is recorded as outside the range.)
+ */
+const refused = (m: ReadingRow, raw: string, reset: boolean) => raw.trim() !== '' && Number.isFinite(Number(raw)) && m.rising && !reset && m.lastValue !== null && Number(raw) < m.lastValue;
+
 /** What to say about a value as it is typed: outside the expected range, or lower than the last reading of a meter. */
 function hint(m: ReadingRow, raw: string, reset: boolean): string {
   if (raw.trim() === '' || !Number.isFinite(Number(raw))) return '';
   const v = Number(raw);
   const notes: string[] = [];
   if ((m.expectedMin !== null && v < m.expectedMin) || (m.expectedMax !== null && v > m.expectedMax)) notes.push(`Outside ${m.expectedMin ?? '…'} to ${m.expectedMax ?? '…'}`);
-  if (m.rising && !reset && m.lastValue !== null && v < m.lastValue) notes.push('Lower than the last reading: tick Reset if the meter was reset or replaced');
+  if (refused(m, raw, reset)) notes.push('Lower than the last reading: tick Reset if the meter was reset or replaced');
   return notes.join('. ');
 }
+
+/** The meter of a row, as the toast names it. */
+const rowName = (m: ReadingRow) => `${m.name} on ${m.assetNumber}`;
 
 export function ReadingsPage({ companyId }: { companyId: string; me: MtMe }) {
   usePageTitle('Readings');
@@ -128,8 +139,11 @@ export function ReadingsPage({ companyId }: { companyId: string; me: MtMe }) {
         return n;
       });
       const saved = got.filter((r) => r.ok).length;
-      const failed = got.length - saved;
-      toast(failed ? `${saved} saved, ${failed} not saved: see the rows marked` : `${saved} ${saved === 1 ? 'reading' : 'readings'} saved`, failed ? 'error' : undefined);
+      const failed = got.filter((r) => !r.ok);
+      // The rows not saved are named (three at most), so the one message says which they are.
+      const names = failed.slice(0, 3).map((r) => { const m = rows.find((x) => x.id === r.meterId); return m ? rowName(m) : 'a meter'; });
+      const more = failed.length > 3 ? ` and ${failed.length - 3} more` : '';
+      toast(failed.length ? `${saved} saved, ${failed.length} not saved: ${names.join(', ')}${more}` : `${saved} ${saved === 1 ? 'reading' : 'readings'} saved`, failed.length ? 'error' : undefined);
     }
     setBusy(false);
     if (got.length) await qc.invalidateQueries({ queryKey: ['mt', companyId] });
@@ -189,26 +203,28 @@ export function ReadingsPage({ companyId }: { companyId: string; me: MtMe }) {
                   const e = entry(m.id);
                   const h = hint(m, e.value, e.reset);
                   const r = results[m.id];
+                  const expected = m.expectedMin !== null || m.expectedMax !== null;
+                  const describedBy = [h ? `rd-h-${m.id}` : '', expected ? `rd-e-${m.id}` : ''].filter(Boolean).join(' ') || undefined;
                   return (
                     <tr key={m.id}>
                       <td data-label="Asset"><Link to={mtPage(companyId, `/assets/${m.assetId}`)}><strong className="mt-num">{m.assetNumber}</strong> {m.assetName}</Link>{m.siteCode ? <span className="muted small"> · {m.siteCode}</span> : null}</td>
                       <td data-label="Meter">
                         {m.name}
                         {!m.rising ? <span className="badge"> Gauge</span> : null}
-                        {m.expectedMin !== null || m.expectedMax !== null ? <div className="muted small">Expected {m.expectedMin ?? '…'} to {m.expectedMax ?? '…'}{m.unit ? ` ${m.unit}` : ''}</div> : null}
+                        {expected ? <div className="muted small" id={`rd-e-${m.id}`}>Expected {m.expectedMin ?? '…'} to {m.expectedMax ?? '…'}{m.unit ? ` ${m.unit}` : ''}</div> : null}
                       </td>
                       <td data-label="Last reading" className={m.lastOutOfRange ? 'mt-overdue' : ''}>{m.lastValue !== null ? withUnit(m.lastValue, m.unit) : <span className="muted">None</span>}{m.lastOutOfRange ? ' (outside the range)' : ''}</td>
                       <td data-label="Read" className="small">{readText(m.lastReadAt)}</td>
                       <td data-label="New reading">
                         <label className="sr-only" htmlFor={`rd-v-${m.id}`}>New reading of {m.name} on {m.assetNumber}</label>
-                        <input id={`rd-v-${m.id}`} className="input mt-reading-input" type="number" inputMode="decimal" step="any" value={e.value} onChange={(ev) => setEntry(m.id, { value: ev.target.value })} placeholder={m.unit || 'Value'} />
-                        {m.rising ? <label className="checkbox small"><input type="checkbox" checked={e.reset} onChange={(ev) => setEntry(m.id, { reset: ev.target.checked })} /> Reset or replaced</label> : null}
-                        {h ? <div className="mt-reading-hint">{h}</div> : null}
+                        <input id={`rd-v-${m.id}`} className="input mt-reading-input" type="number" inputMode="decimal" step="any" aria-describedby={describedBy} aria-invalid={refused(m, e.value, e.reset) || undefined} value={e.value} onChange={(ev) => setEntry(m.id, { value: ev.target.value })} placeholder={m.unit || 'Value'} />
+                        {m.rising ? <label className="checkbox small"><input type="checkbox" checked={e.reset} onChange={(ev) => setEntry(m.id, { reset: ev.target.checked })} /> Reset or replaced<span className="sr-only">: {m.name} on {m.assetNumber}</span></label> : null}
+                        {h ? <div className="mt-reading-hint" id={`rd-h-${m.id}`}>{h}</div> : null}
                       </td>
-                      <td data-label="Result" aria-live="polite">
+                      <td data-label="Result">
                         {r ? (
                           r.ok ? (
-                            <span className="mt-reading-ok small"><Icon name="check" size={14} /> {r.alreadySaved ? 'Already saved' : 'Saved'}{r.generated?.length ? `; made work order ${r.generated.map((x) => x.number).join(', ')}` : ''}{r.pmPending ? '; preventive maintenance is checked again by the scheduled run' : ''}</span>
+                            <span className="mt-reading-ok small"><Icon name="check" size={14} /> {r.alreadySaved ? 'Already saved' : r.reading?.outOfRange ? 'Saved (outside the expected range)' : 'Saved'}{r.generated?.length ? `; made work order ${r.generated.map((x) => x.number).join(', ')}` : ''}{r.pmPending ? '; preventive maintenance is checked again by the scheduled run' : ''}</span>
                           ) : (
                             <span className="mt-reading-error small">{r.error}</span>
                           )

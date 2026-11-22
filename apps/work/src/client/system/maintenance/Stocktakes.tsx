@@ -210,6 +210,8 @@ export function StocktakeDetail({ companyId }: { companyId: string; me: MtMe }) 
   const [found, setFound] = useState<string | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [busy, setBusy] = useState(false);
+  // What a screen reader hears after each count is saved (an error is said by its toast).
+  const [said, setSaid] = useState('');
   const inputs = useRef(new Map<string, HTMLInputElement>());
   const linesRef = useRef<CountLine[]>([]);
   const path = mtPath(companyId, `/stocktakes/${countId}`);
@@ -246,6 +248,9 @@ export function StocktakeDetail({ companyId }: { companyId: string; me: MtMe }) 
     try {
       await put(`${path}/counted`, { lines: [{ id: line.id, counted }] });
       await qc.invalidateQueries({ queryKey: ['mt', companyId, 'stocktake', countId] });
+      const now = qc.getQueryData<{ stocktake: Stocktake }>(['mt', companyId, 'stocktake', countId])?.stocktake;
+      const progress = now ? ` ${now.counted} of ${now.lines} counted.` : '';
+      setSaid(`${line.productNumber} at ${line.locationCode} ${counted === null ? 'count cleared' : `counted ${counted}`}.${progress}`);
       // The box shows what the server holds from now on.
       setValues((x) => {
         const n = { ...x };
@@ -341,6 +346,7 @@ export function StocktakeDetail({ companyId }: { companyId: string; me: MtMe }) 
       </section>
 
       <Section title="Lines">
+        <p className="sr-only" role="status">{said}</p>
         <form className="mt-scan-row" onSubmit={(e) => { e.preventDefault(); look(find, lines); }}>
           <div className="field grow">
             <label htmlFor="st-find">Type or scan a part or a location</label>
