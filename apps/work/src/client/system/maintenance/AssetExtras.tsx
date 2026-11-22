@@ -95,7 +95,7 @@ export function MetersSection({ companyId, assetId, meters, canManage, archived 
                   <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void run(companyId, () => post(mtPath(companyId, `/meters/${m.id}/readings`), { value: Number(v.value), reset: v.reset || undefined, today: localToday(), ...(v.key ? { requestKey: v.key } : {}) }), (r) => (r.generated.length ? `Reading saved; preventive work order ${r.generated.map((g: any) => g.number).join(', ')} made` : 'Reading saved')).then((ok) => ok && setVals((x) => ({ ...x, [m.id]: { value: '', reset: false, key: '' } }))); }}>
                     <label className="sr-only" htmlFor={`rd-${m.id}`}>New reading of {m.name}</label>
                     <input id={`rd-${m.id}`} className="input mt-qty" type="number" inputMode="decimal" step="any" placeholder="Reading" value={v.value} onChange={(e) => setVals((x) => ({ ...x, [m.id]: { ...v, value: e.target.value, key: requestKey() } }))} />
-                    {m.rising ? <label className="checkbox small"><input type="checkbox" checked={v.reset} onChange={(e) => setVals((x) => ({ ...x, [m.id]: { ...v, reset: e.target.checked, key: requestKey() } }))} /> Reset or replaced</label> : null}
+                    {m.rising ? <label className="checkbox small"><input type="checkbox" checked={v.reset} onChange={(e) => setVals((x) => ({ ...x, [m.id]: { ...v, reset: e.target.checked, key: requestKey() } }))} /> Reset or replaced<span className="sr-only">: {m.name}</span></label> : null}
                     <button className="btn sm" disabled={v.value === ''}>Save</button>
                   </form>
                 ) : null}

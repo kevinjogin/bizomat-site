@@ -314,18 +314,18 @@ function PrestartCheck({ companyId, assetId }: { companyId: string; assetId: str
                 </div>
               ) : i.kind === 'number' ? (
                 <div className="field">
-                  <label htmlFor={`ps-${i.id}`}>{i.unit ? `Value (${i.unit})` : 'Value'}{i.min != null || i.max != null ? `, ${i.min ?? '…'} to ${i.max ?? '…'}` : ''}</label>
+                  <label htmlFor={`ps-${i.id}`}><span className="sr-only">{i.label}: </span>{i.unit ? `Value (${i.unit})` : 'Value'}{i.min != null || i.max != null ? `, ${i.min ?? '…'} to ${i.max ?? '…'}` : ''}</label>
                   <input id={`ps-${i.id}`} className="input" type="number" inputMode="decimal" step="any" value={a.value ?? ''} onChange={(e) => set(i.id, { value: e.target.value })} />
                 </div>
               ) : (
                 <div className="field">
-                  <label htmlFor={`ps-${i.id}`}>Notes</label>
+                  <label htmlFor={`ps-${i.id}`}><span className="sr-only">{i.label}: </span>Notes</label>
                   <input id={`ps-${i.id}`} className="input" maxLength={2000} value={a.text ?? ''} onChange={(e) => set(i.id, { text: e.target.value })} />
                 </div>
               )}
               {a.passed === false ? (
                 <div className="field">
-                  <label htmlFor={`ps-n-${i.id}`}>What is wrong?</label>
+                  <label htmlFor={`ps-n-${i.id}`}>What is wrong<span className="sr-only"> with {i.label}</span>?</label>
                   <input id={`ps-n-${i.id}`} className="input" maxLength={1000} value={a.note ?? ''} onChange={(e) => set(i.id, { note: e.target.value })} />
                 </div>
               ) : null}

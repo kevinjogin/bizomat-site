@@ -137,7 +137,7 @@ export function TradesSection({ companyId }: { companyId: string; me: MtMe }) {
                     <span className="row wrap">
                       {q.data!.trades.filter((t) => !t.archived).map((t) => (
                         <label key={t.id} className="checkbox small">
-                          <input type="checkbox" checked={p.tradeIds.includes(t.id)} onChange={(e) => void run(() => put(mtPath(companyId, `/technicians/${p.id}`), { tradeIds: e.target.checked ? [...p.tradeIds, t.id] : p.tradeIds.filter((x) => x !== t.id) }), 'Trades saved')} /> {t.name}
+                          <input type="checkbox" checked={p.tradeIds.includes(t.id)} onChange={(e) => void run(() => put(mtPath(companyId, `/technicians/${p.id}`), { tradeIds: e.target.checked ? [...p.tradeIds, t.id] : p.tradeIds.filter((x) => x !== t.id) }), 'Trades saved')} /> {t.name}<span className="sr-only"> for {p.name}</span>
                         </label>
                       ))}
                     </span>
@@ -169,7 +169,13 @@ export function StoresSection({ companyId }: { companyId: string; me: MtMe }) {
               <tr key={w.id}>
                 <td data-label="Warehouse"><span className="mt-num">{w.code}</span> {w.name}{w.archived ? <span className="badge"> Archived</span> : null}</td>
                 <td data-label="Maintenance store">
-                  {q.data!.can.manage ? <label className="checkbox"><input type="checkbox" checked={w.isStore} onChange={(e) => void run(() => put(mtPath(companyId, `/stores/${w.id}`), { store: e.target.checked }), e.target.checked ? 'Marked as a maintenance store' : 'No longer a maintenance store')} /> {w.isStore ? 'Yes' : 'No'}</label> : w.isStore ? 'Yes' : 'No'}
+                  {q.data!.can.manage ? (
+                    // The checkbox's name stays the same whatever its state (the state is its own); Yes or No beside it is for the eye.
+                    <span className="row">
+                      <label className="checkbox"><input type="checkbox" checked={w.isStore} onChange={(e) => void run(() => put(mtPath(companyId, `/stores/${w.id}`), { store: e.target.checked }), e.target.checked ? 'Marked as a maintenance store' : 'No longer a maintenance store')} /><span className="sr-only">{w.code} {w.name} is a maintenance store</span></label>
+                      <span aria-hidden="true">{w.isStore ? 'Yes' : 'No'}</span>
+                    </span>
+                  ) : w.isStore ? 'Yes' : 'No'}
                 </td>
                 <td data-label="Stocktakes">
                   {w.isStore ? (
