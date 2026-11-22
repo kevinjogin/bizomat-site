@@ -25,6 +25,10 @@ describe('avatar colours', () => {
     }
   });
 
+  it('leave out the brand colours', () => {
+    for (const brand of ['#0a1f33', '#0f766e', '#14b8a6']) expect(AVATAR_COLORS.map((c) => c.toLowerCase())).not.toContain(brand);
+  });
+
   it('are the only colours an avatar takes', () => {
     for (const id of ['a', 'user-1', 'u_9f8e7d', 'someone@example.com', '']) expect(AVATAR_COLORS).toContain(colorFor(id));
   });

@@ -6,9 +6,10 @@ export function initials(name: string): string {
 
 /**
  * The people avatars' colours, behind white initials: each is dark enough for at least 4.5 to 1 with white (WCAG AA for
- * text; test-node/avatar-contrast.test.ts checks it). Darker shades of the earlier hues; the brand colours are not here.
+ * text; test-node/avatar-contrast.test.ts checks it). Darker shades of the earlier hues; the brand colours (navy #0a1f33,
+ * teal #0f766e, mark #14b8a6) are not here, so an avatar never reads as a brand element.
  */
-export const AVATAR_COLORS = ['#4338ca', '#047857', '#b91c1c', '#b45309', '#0369a1', '#7e22ce', '#be185d', '#0f766e', '#c2410c', '#475569'];
+export const AVATAR_COLORS = ['#4338ca', '#047857', '#b91c1c', '#b45309', '#0369a1', '#7e22ce', '#be185d', '#115e59', '#c2410c', '#475569'];
 export function colorFor(id: string): string {
   let h = 0;
   for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
