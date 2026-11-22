@@ -11,7 +11,7 @@ import { useDebounced, usePageTitle } from '../../lib/hooks';
 import { Icon } from '../../components/ui/Icon';
 import { EmptyState, ErrorBox, Loading } from '../../components/ui/ui';
 import { useToast } from '../../components/ui/overlays';
-import { dateTimeText, localToMs, localToday, mtPage, mtPath, useSites, type Meter, type MtMe } from './api';
+import { dateTimeText, localToMs, localToday, mtPage, mtPath, requestKey, useSites, type Meter, type MtMe } from './api';
 import { CodeField } from './Field';
 import { useAssetLabel } from './pickers';
 
@@ -35,6 +35,15 @@ interface RowResult {
   generated?: { number: string; workOrderId: string }[];
   /** Saved, but the preventive maintenance it may trigger is checked again by the scheduled run. */
   pmPending?: boolean;
+  /** Saved by an earlier send of the same reading (its answer was lost): saved once, never twice. */
+  alreadySaved?: boolean;
+}
+
+/** A row's typed reading, with the once-only key of that value and Reset tick (a new key whenever either changes). */
+interface Entry {
+  value: string;
+  reset: boolean;
+  key: string;
 }
 
 const PAGE = 200;
@@ -87,20 +96,21 @@ export function ReadingsPage({ companyId }: { companyId: string; me: MtMe }) {
       return n < last.total ? n : undefined;
     },
   });
-  const [entries, setEntries] = useState<Record<string, { value: string; reset: boolean }>>({});
+  const [entries, setEntries] = useState<Record<string, Entry>>({});
   const [results, setResults] = useState<Record<string, RowResult>>({});
   const [takenAt, setTakenAt] = useState('');
   const [busy, setBusy] = useState(false);
   const rows = list.data?.pages.flatMap((p) => p.meters) ?? [];
   const total = list.data?.pages[0]?.total ?? 0;
-  const entry = (id: string) => entries[id] ?? { value: '', reset: false };
-  const setEntry = (id: string, e: Partial<{ value: string; reset: boolean }>) => setEntries((x) => ({ ...x, [id]: { ...entry(id), ...e } }));
+  const entry = (id: string): Entry => entries[id] ?? { value: '', reset: false, key: '' };
+  // The key is kept until the row is saved, so sending the same reading again saves it once.
+  const setEntry = (id: string, e: Partial<Omit<Entry, 'key'>>) => setEntries((x) => ({ ...x, [id]: { ...(x[id] ?? { value: '', reset: false }), ...e, key: requestKey() } }));
   const ready = rows.filter((m) => entry(m.id).value.trim() !== '' && Number.isFinite(Number(entry(m.id).value)));
   const filters = ['siteId', 'kind', 'notRead', 'q'].filter((k) => g(k)).length;
   const send = async () => {
     setBusy(true);
     const readAt = localToMs(takenAt) ?? undefined;
-    const all = ready.map((m) => ({ meterId: m.id, value: Number(entry(m.id).value), ...(m.rising && entry(m.id).reset ? { reset: true } : {}), ...(readAt ? { readAt } : {}) }));
+    const all = ready.map((m) => ({ meterId: m.id, value: Number(entry(m.id).value), ...(m.rising && entry(m.id).reset ? { reset: true } : {}), ...(readAt ? { readAt } : {}), ...(entry(m.id).key ? { requestKey: entry(m.id).key } : {}) }));
     const got: RowResult[] = [];
     try {
       for (let i = 0; i < all.length; i += CHUNK) {
@@ -198,7 +208,7 @@ export function ReadingsPage({ companyId }: { companyId: string; me: MtMe }) {
                       <td data-label="Result" aria-live="polite">
                         {r ? (
                           r.ok ? (
-                            <span className="mt-reading-ok small"><Icon name="check" size={14} /> Saved{r.generated?.length ? `; made work order ${r.generated.map((x) => x.number).join(', ')}` : ''}{r.pmPending ? '; preventive maintenance is checked again by the scheduled run' : ''}</span>
+                            <span className="mt-reading-ok small"><Icon name="check" size={14} /> {r.alreadySaved ? 'Already saved' : 'Saved'}{r.generated?.length ? `; made work order ${r.generated.map((x) => x.number).join(', ')}` : ''}{r.pmPending ? '; preventive maintenance is checked again by the scheduled run' : ''}</span>
                           ) : (
                             <span className="mt-reading-error small">{r.error}</span>
                           )

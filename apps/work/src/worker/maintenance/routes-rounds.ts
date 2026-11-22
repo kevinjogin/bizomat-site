@@ -51,6 +51,8 @@ const refuse = (status: number, message: string, code: string, extra: Record<str
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 const lineInput = z.object({ assetId: zId, templateId: zId.optional() });
+/** A once-only key the New inspection round dialog keeps until it closes or a round is made: sent twice, one round. */
+const zKey = z.string().trim().min(8).max(80).optional();
 const assetList = z.array(lineInput).min(1).max(MAX_PER_CALL);
 
 /** A new round: a work order's fields (createSchema, without its asset, description and job type) plus the assets. */
@@ -60,6 +62,7 @@ const buildRoundSchema = () =>
     assets: assetList,
     assetId: zId.optional(),
     description: zText(5000).optional(),
+    requestKey: zKey,
   });
 let roundSchemaMemo: ReturnType<typeof buildRoundSchema> | null = null;
 const roundSchema = () => (roundSchemaMemo ??= buildRoundSchema());
@@ -242,7 +245,7 @@ roundRoutes.post('/c/:company/inspection-rounds', async (c) => {
   const a = await requireMt(c, 'supervisor');
   const db = c.env.DB;
   const input = await body(c, roundSchema());
-  const { templateId, assets, assetId, description, ...rest } = input;
+  const { templateId, assets, assetId, description, requestKey, ...rest } = input;
   await checkAssets(db, a.companyId, assets);
   const templates = await checkTemplates(db, a.companyId, [templateId, ...assets.map((x) => x.templateId ?? templateId)]);
   const tpl = templates.get(templateId)!;
@@ -256,15 +259,23 @@ roundRoutes.post('/c/:company/inspection-rounds', async (c) => {
   const made = await workOrderStatements(db, a, { ...rest, assetId: woAsset, description: description?.trim() || `Inspection round: ${tpl.name}, ${plural(n, 'asset', 'assets')}`, jobType: 'inspection' });
   const roundId = newId();
   const t = made.at;
-  await db.batch([
-    ...made.stmts,
-    db.prepare('INSERT INTO mt_rounds (id, company_id, work_order_id, template_id, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(roundId, a.companyId, made.id, tpl.id, a.userId, t),
-    ...assets.map((x, i) => {
-      const lt = templates.get(x.templateId ?? templateId)!;
-      return lineInsert(db, a.companyId, a.userId, { roundId, woId: made.id, assetId: x.assetId, templateId: lt.id, templateName: lt.name, position: i + 1, t });
-    }),
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'round.created', assetId: woAsset, workOrderId: made.id, summary: `Inspection round made: ${plural(n, 'asset', 'assets')}, checklist "${tpl.name}"`, after: { roundId, templateId: tpl.id, assets: n }, at: t }),
-  ]);
+  const key = requestKey ? `round-make:${requestKey}` : null;
+  try {
+    await db.batch([
+      // Once only: the same round sent twice (a lost answer, a double tap) is made once; the second keeps nothing.
+      ...(key ? [doneStmt(db, a.companyId, key, t)] : []),
+      ...made.stmts,
+      db.prepare('INSERT INTO mt_rounds (id, company_id, work_order_id, template_id, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)').bind(roundId, a.companyId, made.id, tpl.id, a.userId, t),
+      ...assets.map((x, i) => {
+        const lt = templates.get(x.templateId ?? templateId)!;
+        return lineInsert(db, a.companyId, a.userId, { roundId, woId: made.id, assetId: x.assetId, templateId: lt.id, templateName: lt.name, position: i + 1, t });
+      }),
+      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'round.created', assetId: woAsset, workOrderId: made.id, summary: `Inspection round made: ${plural(n, 'asset', 'assets')}, checklist "${tpl.name}"`, after: { roundId, templateId: tpl.id, assets: n }, at: t }),
+    ]);
+  } catch (e) {
+    if (key && isUnique(e) && (await db.prepare('SELECT 1 AS x FROM mt_done WHERE company_id = ? AND key = ?').bind(a.companyId, key.slice(0, 200)).first())) throw refuse(409, 'This round was already made: refresh to see it', 'ROUND_ALREADY_MADE');
+    throw e;
+  }
   const w = await loadWorkOrder(db, a, made.id);
   if (w.assigned_to) await alertWorkOrderAssigned(c, a, w, t);
   return c.json({ workOrder: workOrderDTO(w), roundId, assets: n }, 201);

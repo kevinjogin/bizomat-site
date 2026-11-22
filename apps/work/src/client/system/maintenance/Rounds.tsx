@@ -12,7 +12,7 @@ import { useDebounced, usePageTitle } from '../../lib/hooks';
 import { Icon } from '../../components/ui/Icon';
 import { EmptyState, ErrorBox, Loading } from '../../components/ui/ui';
 import { useToast } from '../../components/ui/overlays';
-import { PRIORITY_LABELS, dateText, dateTimeText, minutesText, mtPage, mtPath, useSites, type InspItem, type InspResult, type MtEvent, type MtMe, type Priority, type WorkOrder } from './api';
+import { PRIORITY_LABELS, dateText, dateTimeText, minutesText, mtPage, mtPath, requestKey, useSites, type InspItem, type InspResult, type MtEvent, type MtMe, type Priority, type WorkOrder } from './api';
 import { AssetStatusBadge, History, Section, WoBadge, options } from './common';
 import { CodeField } from './Field';
 import { AssetPicker, PersonSelect, type PickedAsset } from './pickers';
@@ -225,6 +225,8 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
   const [woAsset, setWoAsset] = useState<PickedAsset | null>(null);
   const [form, setForm] = useState({ description: '', assignedTo: '', priority: 'medium' as Priority, dueStart: '', dueFinish: '', hours: '', instructions: '', safety: '' });
   const [busy, setBusy] = useState(false);
+  // One once-only key while this form is open, until a round is made: sent twice (a lost answer, a double tap), one round.
+  const [key, setKey] = useState(requestKey);
   if (!me.can.manageWork) return <p className="muted">Only maintenance supervisors and administrators make inspection rounds.</p>;
   const live = (templates.data?.templates ?? []).filter((t) => !t.archived);
   const tplName = live.find((t) => t.id === templateId)?.name ?? '';
@@ -286,7 +288,9 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
         estimatedHours: form.hours ? Number(form.hours) : null,
         instructions: form.instructions,
         safety: form.safety,
+        requestKey: key,
       });
+      setKey(requestKey());
       toast(`Inspection round ${r.workOrder.number} made with ${plural(r.assets, 'asset', 'assets')}`);
       navigate(mtPage(companyId, `/rounds/${r.workOrder.id}`));
     } catch (err) {

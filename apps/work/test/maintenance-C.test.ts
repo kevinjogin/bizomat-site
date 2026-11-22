@@ -11,6 +11,7 @@ import { qrSvg } from '../src/worker/erp/qr';
 import { assetLabelText, labelCode } from '../src/worker/maintenance/routes-setup';
 import { roundForCard } from '../src/worker/maintenance/routes-rounds';
 import roundsSrc from '../src/client/system/maintenance/Rounds.tsx?raw';
+import readingsSrc from '../src/client/system/maintenance/Readings.tsx?raw';
 
 function newAbn(): string {
   for (;;) {
@@ -467,6 +468,24 @@ describe('inspection rounds', () => {
     expect((await approvedLine(pair))!.summary).toContain('segregation exception');
   });
 
+  it('makes a round sent twice with the same key once', async () => {
+    const p = await plant('Kilo Keys');
+    const sent = { templateId: p.G.id, assets: [{ assetId: p.m1.id }, { assetId: p.m2.id }], assignedTo: p.tech.userId, requestKey: 'round-key-0001' };
+    const count = async (table: string) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE company_id = ?`).bind(p.co).first<{ n: number }>())!.n;
+    expect((await p.supervisor.req('POST', mt(p.co, '/inspection-rounds'), sent)).status).toBe(201);
+    const again = await p.supervisor.req('POST', mt(p.co, '/inspection-rounds'), sent);
+    expect(again.status).toBe(409);
+    expect((await again.json()) as any).toMatchObject({ error: 'This round was already made: refresh to see it', details: { code: 'ROUND_ALREADY_MADE' } });
+    expect(await count('mt_rounds')).toBe(1);
+    expect(await count('mt_work_orders')).toBe(1);
+    expect(await count('mt_round_assets')).toBe(2);
+    // Another key makes another round.
+    expect((await p.supervisor.req('POST', mt(p.co, '/inspection-rounds'), { ...sent, requestKey: 'round-key-0002' })).status).toBe(201);
+    expect(await count('mt_rounds')).toBe(2);
+    // The New inspection round form keeps one key until a round is made.
+    expect(roundsSrc).toContain('requestKey: key,');
+  });
+
   it('keeps rounds inside their company and shows each person only the rounds they may see', async () => {
     const A = await plant('Hotel');
     const B = await team('India');
@@ -611,6 +630,37 @@ describe('the Readings page', () => {
     expect(out.results[0].generated[0].number).toMatch(/^WO-/);
     out = (await (await batch([{ meterId: c1Hours.id, value: 130 }])).json()) as any;
     expect(out.results[0].generated).toEqual([]);
+  });
+
+  it('saves a reading sent twice with the same key once, and reports the second as saved', async () => {
+    const p = await plant('Juliet Keys');
+    const { supervisor, requester, co } = p;
+    const hours = await supervisor.json('POST', mt(co, '/meters'), { assetId: p.m1.id, name: 'Spindle hours', unit: 'h' });
+    await requester.json('POST', mt(co, `/meters/${hours.id}/readings`), { value: 500, readAt: Date.now() - DAY });
+    const rows = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM mt_readings WHERE company_id = ? AND meter_id = ?').bind(co, hours.id).first<{ n: number }>())!.n;
+    const total = async () => (await env.DB.prepare('SELECT last_total FROM mt_meters WHERE company_id = ? AND id = ?').bind(co, hours.id).first<{ last_total: number }>())!.last_total;
+    // A reset sent again would count its usage twice: the key stops it.
+    const entry = { meterId: hours.id, value: 20, reset: true, requestKey: 'reading-key-0001' };
+    const first = (await requester.json('POST', mt(co, '/readings/batch'), { entries: [entry], today: today() })) as any;
+    expect(first.results[0]).toMatchObject({ ok: true, reading: { delta: 20, total: 520 } });
+    const again = (await requester.json('POST', mt(co, '/readings/batch'), { entries: [entry], today: today() })) as any;
+    expect(again).toMatchObject({ saved: 1, failed: 0 });
+    expect(again.results[0]).toEqual({ meterId: hours.id, ok: true, alreadySaved: true });
+    expect(await rows()).toBe(2);
+    expect(await total()).toBe(520);
+    // One reading at a time with a key: the second answers 409.
+    const one = { value: 30, requestKey: 'reading-key-0002' };
+    expect((await requester.req('POST', mt(co, `/meters/${hours.id}/readings`), one)).status).toBe(201);
+    const twice = await requester.req('POST', mt(co, `/meters/${hours.id}/readings`), one);
+    expect(twice.status).toBe(409);
+    expect((await twice.json()) as any).toMatchObject({ error: 'This reading was already saved: refresh to see it', details: { code: 'READING_ALREADY_SAVED' } });
+    expect(await rows()).toBe(3);
+    // A new key is a new reading.
+    expect((await requester.req('POST', mt(co, `/meters/${hours.id}/readings`), { value: 30, requestKey: 'reading-key-0003' })).status).toBe(201);
+    expect(await rows()).toBe(4);
+    // The page keeps one key per value typed, sends it, and clears a row reported as already saved.
+    expect(readingsSrc).toContain("...(entry(m.id).key ? { requestKey: entry(m.id).key } : {})");
+    expect(readingsSrc).toContain('key: requestKey() } }));');
   });
 });
 
