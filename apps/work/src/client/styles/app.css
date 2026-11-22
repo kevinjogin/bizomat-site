@@ -566,3 +566,10 @@ tr:hover .name-cell .open-btn { opacity: 1; }
   .crm-start.in-suite { padding-left: 0; padding-bottom: var(--rail-h); }
   .crm-start.in-suite > .suite-rail { top: auto; right: 0; width: auto; }
 }
+
+/* Focus in forced colours (Windows contrast themes), where a box-shadow is not drawn: an outline in the system's own
+   highlight colour. Nothing changes outside forced colours. */
+@media (forced-colors: active) {
+  :focus-visible, .input:focus, .select:focus, .textarea:focus, .board-title:focus, .cell-input:focus, .add-row input:focus, .palette-input:focus, .doc-title:focus { outline: 2px solid Highlight !important; outline-offset: 2px; }
+  .switch input:focus-visible + span { outline: 2px solid Highlight; outline-offset: 2px; }
+}
