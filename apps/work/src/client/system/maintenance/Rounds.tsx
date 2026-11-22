@@ -342,7 +342,7 @@ export function NewRoundPage({ companyId, me }: { companyId: string; me: MtMe })
         {chosen.length ? (
           <div className="crm-table-scroll">
             <table className="data-table mt-table">
-              <thead><tr><th>Asset</th><th>Checklist</th><th /></tr></thead>
+              <thead><tr><th>Asset</th><th>Checklist</th><th><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {chosen.map((c, i) => (
                   <tr key={c.assetId}>
@@ -497,7 +497,7 @@ export function RoundPage({ companyId }: { companyId: string; me: MtMe }) {
         ) : (
           <div className="crm-table-scroll">
             <table className="data-table mt-table">
-              <thead><tr><th>Asset</th><th>Checklist</th><th>Questions</th><th>Progress</th><th>Result</th><th>Approval</th><th>Follow-up</th><th /></tr></thead>
+              <thead><tr><th>Asset</th><th>Checklist</th><th>Questions</th><th>Progress</th><th>Result</th><th>Approval</th><th>Follow-up</th><th><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {lines.map((l) => (
                   <tr key={l.id}>
@@ -515,7 +515,7 @@ export function RoundPage({ companyId }: { companyId: string; me: MtMe }) {
                     <td data-label="Follow-up">{l.followUp ? <Link to={followUpLink(companyId, l.followUp)}>{l.followUp.number}</Link> : null}</td>
                     <td>
                       <span className="row">
-                        <Link className="btn sm" to={mtPage(companyId, `/rounds/${workOrderId}/lines/${l.id}`)}>Open</Link>
+                        <Link className="btn sm" to={mtPage(companyId, `/rounds/${workOrderId}/lines/${l.id}`)}>Open<span className="sr-only"> {l.assetNumber}</span></Link>
                         {can.manage && l.status === 'open' && l.answered === 0 ? <button className="btn ghost icon sm" disabled={busy} aria-label={`Take ${l.assetNumber} off the round`} onClick={() => void run(() => del(roundsPath(companyId, workOrderId, `/lines/${l.id}`)), `${l.assetNumber} taken off the round`)}><Icon name="trash" size={14} /></button> : null}
                       </span>
                     </td>

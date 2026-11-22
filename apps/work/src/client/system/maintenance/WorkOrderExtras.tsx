@@ -301,6 +301,11 @@ export interface IssuePrefill {
   nonce: number;
 }
 
+/** A required part as a button names it: its product number, if any, and the part. */
+const partName = (l: RequiredLine) => `${l.productNumber ? `${l.productNumber} ` : ''}${l.part}`;
+/** A reservation as a button names it: the product at its store location, with the lot or serial. */
+const reservationName = (r: RequiredParts['reservations'][number]) => `${r.productNumber} at ${r.location}${r.lot ? `, lot ${r.lot}` : ''}${r.serial ? `, serial ${r.serial}` : ''}`;
+
 const PART_TONE: Record<string, string> = { issued: 'success', reserved: 'success', in_stores: 'accent', on_requisition: 'warning', short: 'danger', not_stocked: '', service: '', needed: '' };
 
 /** Required parts, what is reserved for them, the requisitions raised for them, and the parts used, on a work order. */
@@ -331,7 +336,8 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
       const r = await post<{ reserved: { quantity: number }[]; short: number }>(`${base}/parts/${l.id}/reserve`, { requestKey: requestKey() });
       const total = Math.round(r.reserved.reduce((n, x) => n + x.quantity, 0) * 1e6) / 1e6;
       const unit = l.uom ? ` ${l.uom}` : '';
-      toast(r.short ? `Reserved ${total}${unit}; ${r.short} short` : `Reserved ${total}${unit}`);
+      const of = ` of ${partName(l)}`;
+      toast(r.short ? `Reserved ${total}${unit}${of}; ${r.short} short` : `Reserved ${total}${unit}${of}`);
     });
   const issue = (l: RequiredLine) => {
     const held = openFor(l)[0];
@@ -374,7 +380,7 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
                         <button type="button" className="btn ghost sm" onClick={() => setEditing(null)}>Cancel</button>
                       </form>
                     ) : work ? (
-                      <button type="button" className="btn ghost sm" aria-label={`Change the quantity of ${l.part}`} onClick={() => setEditing({ id: l.id, value: String(l.quantity) })}>{l.quantity} {l.uom ?? ''}</button>
+                      <button type="button" className="btn ghost sm" onClick={() => setEditing({ id: l.id, value: String(l.quantity) })}>{l.quantity}{l.uom ? ` ${l.uom}` : ''}<span className="sr-only"> of {l.part}: change the quantity</span></button>
                     ) : `${l.quantity} ${l.uom ?? ''}`}
                   </td>
                   <td data-label="Issued" className="mt-num">{l.productId ? l.issued : ''}</td>
@@ -387,9 +393,9 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
                   <td>
                     {work ? (
                       <span className="row wrap">
-                        {rp.can.reserve && l.stocked && toFind > 1e-9 && (l.available ?? 0) > 1e-9 ? <button className="btn sm" onClick={() => void reserve(l)}>Reserve</button> : null}
-                        {rp.can.issue && l.stocked && l.outstanding > 1e-9 ? <button className="btn sm" onClick={() => issue(l)}>Issue</button> : null}
-                        {!l.productId && linking?.id !== l.id ? <button className="btn ghost sm" onClick={() => setLinking({ id: l.id, line: { part: '', quantity: String(l.quantity), productId: null, productLabel: '' } })}>Link to a product</button> : null}
+                        {rp.can.reserve && l.stocked && toFind > 1e-9 && (l.available ?? 0) > 1e-9 ? <button className="btn sm" onClick={() => void reserve(l)}>Reserve<span className="sr-only"> {partName(l)}</span></button> : null}
+                        {rp.can.issue && l.stocked && l.outstanding > 1e-9 ? <button className="btn sm" onClick={() => issue(l)}>Issue<span className="sr-only"> {partName(l)}</span></button> : null}
+                        {!l.productId && linking?.id !== l.id ? <button className="btn ghost sm" onClick={() => setLinking({ id: l.id, line: { part: '', quantity: String(l.quantity), productId: null, productLabel: '' } })}>Link to a product<span className="sr-only">: {partName(l)}</span></button> : null}
                         <button className="btn ghost icon sm" aria-label={`Remove ${l.part}`} onClick={async () => { if (await confirm({ title: 'Remove this part line?', message: `${l.quantity} × ${l.productNumber ? `${l.productNumber} ` : ''}${l.part}`, confirmLabel: 'Remove', danger: true })) await act(() => del(`${base}/parts/${l.id}`), 'Part line removed'); }}><Icon name="trash" size={14} /></button>
                       </span>
                     ) : null}
@@ -427,8 +433,8 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
                   <td>
                     {work && r.status === 'open' && r.open > 1e-9 ? (
                       <span className="row wrap">
-                        {rp.can.issue ? <button className="btn sm" onClick={() => onIssue({ productId: r.productId, productNumber: r.productNumber, locationId: r.locationId, lot: r.lot, serial: r.serial, quantity: r.open })}>Issue</button> : null}
-                        <button className="btn ghost sm" onClick={async () => { if (await confirm({ title: 'Release this reservation?', message: `${r.open} ${r.uom} of ${r.productNumber} at ${r.location} go back to free stock.`, confirmLabel: 'Release' })) await act(() => post(`${base}/reservations/${r.id}/unreserve`, { requestKey: requestKey() }), 'Reservation released'); }}>Release</button>
+                        {rp.can.issue ? <button className="btn sm" onClick={() => onIssue({ productId: r.productId, productNumber: r.productNumber, locationId: r.locationId, lot: r.lot, serial: r.serial, quantity: r.open })}>Issue<span className="sr-only"> {reservationName(r)}</span></button> : null}
+                        <button className="btn ghost sm" onClick={async () => { if (await confirm({ title: 'Release this reservation?', message: `${r.open} ${r.uom} of ${r.productNumber} at ${r.location} go back to free stock.`, confirmLabel: 'Release' })) await act(() => post(`${base}/reservations/${r.id}/unreserve`, { requestKey: requestKey() }), 'Reservation released'); }}>Release<span className="sr-only"> {reservationName(r)}</span></button>
                       </span>
                     ) : null}
                   </td>
@@ -557,39 +563,39 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
   const [qty, setQty] = useState('1');
   const [ret, setRet] = useState<{ productId: string; from: string; qty: string }>({ productId: '', from: '', qty: '1' });
   const [key, setKey] = useState(requestKey);
+  // Escape in the search, or in the list of parts, closes the list; typing opens it again.
+  const [listClosed, setListClosed] = useState(false);
   const issueQty = useRef<HTMLInputElement>(null);
   const issueForm = useRef<HTMLDivElement>(null);
+  const issueSearch = useRef<HTMLInputElement>(null);
   // One product's rows when the form was filled in from a required part; else what the search matches.
   const stockQuery = onlyProduct ? `productId=${encodeURIComponent(onlyProduct)}` : `q=${encodeURIComponent(term)}`;
   // Issuing and returning follow the Warehouse: stock module switch (the server says so in requiredParts.can).
   const canIssue = canWork && d.requiredParts.can.issue;
-  // Escape in the search, or in the list of parts, closes the list; typing opens it again.
-  const [listClosed, setListClosed] = useState(false);
   const stock = useQuery({ queryKey: ['mt', companyId, 'store-stock', stockQuery], queryFn: () => get<{ stock: StoreStock[] }>(mtPath(companyId, `/stores/stock?${stockQuery}`)), enabled: canIssue });
   const base = mtPath(companyId, `/work-orders/${woId}/stock`);
-  const issueSearch = useRef<HTMLInputElement>(null);
   const issued = d.stock.byProduct.filter((p) => p.issued > 1e-9);
   // Each place the part was issued from (location, lot and serial), so a part tracked by lot or serial goes back where it came from.
   const returnFrom = [...new Map(d.stock.moves.filter((m) => m.productId === ret.productId && m.type === 'maintenance_issue').map((m) => [`${m.locationId}|${m.lot}|${m.serial}`, m])).values()];
+  const listShown = !pick && !listClosed && !!stock.data?.stock.length;
   const heldHere = (s: StoreStock) => d.requiredParts.reservations.filter((r) => r.status === 'open' && r.productId === s.productId && r.locationId === s.locationId && r.lot === s.lot && r.serial === s.serial).reduce((n, r) => n + r.open, 0);
 
   // "Issue" on a required part or a reservation: this form, filled in. The matching stock row is picked once the list
   // for that product has loaded (the one at the reservation's location, lot and serial, or the only one).
   const [pending, setPending] = useState<IssuePrefill | null>(null);
   useEffect(() => {
-  const listShown = !pick && !listClosed && !!stock.data?.stock.length;
     if (!prefill) return;
     setQ(prefill.productNumber);
     setOnlyProduct(prefill.productId);
     setPick(null);
     setQty(String(prefill.quantity));
+    setListClosed(false);
     setPending(prefill);
     issueForm.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [prefill]);
   useEffect(() => {
     if (!pending || onlyProduct !== pending.productId || !stock.data || stock.isFetching) return;
     const rows = stock.data.stock.filter((s) => s.productId === pending.productId);
-    setListClosed(false);
     const match = rows.find((s) => (!pending.locationId || s.locationId === pending.locationId) && (pending.lot === undefined || s.lot === pending.lot) && (pending.serial === undefined || s.serial === pending.serial)) ?? (rows.length === 1 ? rows[0] : null);
     setPending(null);
     if (match) {
@@ -720,7 +726,7 @@ export function LabourSection({ companyId, me, woId, d, canWork, seeCosts, act }
                 <td data-label="How">{l.entry === 'timer' ? 'Timer' : 'Entered'}</td>
                 {seeCosts ? <td data-label="Rate">{l.rateCents != null ? `${money(l.rateCents)} an hour (${RATE_SOURCE[l.rateSource ?? '']})` : <span className="muted">{RATE_SOURCE['']}</span>}</td> : null}
                 {seeCosts ? <td data-label="Cost" className="mt-num">{money(l.costCents)}</td> : null}
-                <td>{canWork && l.entry === 'manual' && (l.userId === me.user.id || me.can.manageWork) ? <button className="btn ghost icon sm" aria-label="Remove this time entry" onClick={() => act(() => del(`${base}/${l.labourId}`), 'Time entry removed')}><Icon name="trash" size={14} /></button> : null}</td>
+                <td>{canWork && l.entry === 'manual' && (l.userId === me.user.id || me.can.manageWork) ? <button className="btn ghost icon sm" aria-label={`Remove the time entry of ${l.userName ?? 'someone'}, ${dateText(l.workDate)}`} onClick={() => act(() => del(`${base}/${l.labourId}`), 'Time entry removed')}><Icon name="trash" size={14} /></button> : null}</td>
               </tr>
             ))}
           </tbody>

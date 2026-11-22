@@ -47,7 +47,7 @@ export function SitesSection({ companyId, me }: { companyId: string; me: MtMe })
                     <td data-label="Code" className="mt-num">{s.code}</td>
                     <td data-label="Name">{s.name}{s.address ? <div className="muted small">{s.address}</div> : null}{s.archived ? <span className="badge"> Archived</span> : null}</td>
                     <td data-label="Assets" className="mt-num">{s.assets}</td>
-                    <td>{me.can.manageSetup ? <button className="btn ghost sm" onClick={() => run(() => patch(mtPath(companyId, `/sites/${s.id}`), { archived: !s.archived }), s.archived ? 'Restored' : 'Archived')}>{s.archived ? 'Restore' : 'Archive'}</button> : null}</td>
+                    <td>{me.can.manageSetup ? <button className="btn ghost sm" onClick={() => run(() => patch(mtPath(companyId, `/sites/${s.id}`), { archived: !s.archived }), s.archived ? 'Restored' : 'Archived')}>{s.archived ? 'Restore' : 'Archive'}<span className="sr-only"> {s.code}</span></button> : null}</td>
                   </tr>
                 ))}
               </tbody>
@@ -98,12 +98,12 @@ export function TradesSection({ companyId }: { companyId: string; me: MtMe }) {
                   <td data-label="Hourly rate">
                     <form className="row" onSubmit={(e) => { e.preventDefault(); void run(() => patch(mtPath(companyId, `/trades/${t.id}`), { rateCents: cents(rates[`t-${t.id}`] ?? dollarsText(t.rateCents)) }), 'Rate saved'); }}>
                       <input className="input mt-qty" aria-label={`Hourly rate of ${t.name} in dollars`} type="number" min="0" step="0.01" value={rates[`t-${t.id}`] ?? dollarsText(t.rateCents)} onChange={(e) => setRates((x) => ({ ...x, [`t-${t.id}`]: e.target.value }))} />
-                      <button className="btn sm">Save</button>
+                      <button className="btn sm">Save<span className="sr-only"> the rate of {t.name}</span></button>
                     </form>
                   </td>
                 ) : null}
                 <td data-label="People" className="mt-num">{t.people}</td>
-                <td>{manage ? <button className="btn ghost sm" onClick={() => run(() => patch(mtPath(companyId, `/trades/${t.id}`), { archived: !t.archived }), t.archived ? 'Restored' : 'Archived')}>{t.archived ? 'Restore' : 'Archive'}</button> : null}</td>
+                <td>{manage ? <button className="btn ghost sm" onClick={() => run(() => patch(mtPath(companyId, `/trades/${t.id}`), { archived: !t.archived }), t.archived ? 'Restored' : 'Archived')}>{t.archived ? 'Restore' : 'Archive'}<span className="sr-only"> {t.name}</span></button> : null}</td>
               </tr>
             ))}
           </tbody>
@@ -128,7 +128,7 @@ export function TradesSection({ companyId }: { companyId: string; me: MtMe }) {
                   <td data-label="Own hourly rate">
                     <form className="row" onSubmit={(e) => { e.preventDefault(); void run(() => put(mtPath(companyId, `/technicians/${p.id}`), { rateCents: cents(rates[`p-${p.id}`] ?? dollarsText(p.rateCents)) }), 'Rate saved'); }}>
                       <input className="input mt-qty" aria-label={`Hourly rate of ${p.name} in dollars`} type="number" min="0" step="0.01" placeholder={p.rateCents == null ? 'None' : ''} value={rates[`p-${p.id}`] ?? dollarsText(p.rateCents)} onChange={(e) => setRates((x) => ({ ...x, [`p-${p.id}`]: e.target.value }))} />
-                      <button className="btn sm">Save</button>
+                      <button className="btn sm">Save<span className="sr-only"> the rate of {p.name}</span></button>
                     </form>
                   </td>
                 ) : null}
@@ -180,7 +180,7 @@ export function StoresSection({ companyId }: { companyId: string; me: MtMe }) {
                 <td data-label="Stocktakes">
                   {w.isStore ? (
                     <span className="small">
-                      {w.counts.length ? w.counts.map((k) => `${k.number} (${k.status}, ${dateTimeText(k.createdAt)})`).join('; ') : 'None yet'} · <Link to={mtPage(companyId, `/stocktakes?storeId=${encodeURIComponent(w.id)}`)}>Stocktakes</Link>
+                      {w.counts.length ? w.counts.map((k) => `${k.number} (${k.status}, ${dateTimeText(k.createdAt)})`).join('; ') : 'None yet'} · <Link to={mtPage(companyId, `/stocktakes?storeId=${encodeURIComponent(w.id)}`)}>Stocktakes<span className="sr-only"> of {w.code}</span></Link>
                     </span>
                   ) : null}
                 </td>

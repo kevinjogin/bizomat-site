@@ -417,7 +417,7 @@ export function WorkOrderDetail({ companyId, me }: { companyId: string; me: MtMe
           <div className="mt-badges"><WoBadge status={w.status} /><PriorityBadge priority={w.priority} /><span className="badge">{JOB_TYPE_LABELS[w.jobType] ?? w.jobType}</span></div>
         </div>
         <div className="mt-head-actions">
-          <Link className="btn" to={mtPage(companyId, `/work-orders/${w.id}/print`)} target="_blank" rel="noopener"><Icon name="file" /> Print job card</Link>
+          <Link className="btn" to={mtPage(companyId, `/work-orders/${w.id}/print`)} target="_blank" rel="noopener"><Icon name="file" /> Print job card<span className="sr-only"> (opens in a new tab)</span></Link>
           {d.can.edit ? <button className="btn" onClick={() => setDialog('edit')}><Icon name="edit" /> Edit</button> : null}
           {d.can.work && w.status !== 'on_hold' ? <button className="btn" onClick={() => setDialog('hold')}>Put on hold</button> : null}
           {d.can.work && w.status === 'on_hold' ? <button className="btn" onClick={() => act(() => post(`${base}/status`, { status: 'in_progress' }), 'Resumed')}>Resume</button> : null}
