@@ -1007,4 +1007,59 @@ describe('the second review of the field release: work orders, stores and reserv
     expect((await tech.req('POST', mt(co, `/work-orders/${w2.id}/stock/issue`), { lines: [{ productId: product.id, locationId: bin.id, quantity: 3 }] })).status).toBe(201);
     expect((await tech.req('PATCH', mt(co, `/work-orders/${w2.id}/parts/${line2.id}`), { quantity: 2 })).status).toBe(200);
   });
+
+  it('refuses a reservation that lost to a lowered quantity or an unmarked store, and a stocktake that lost to an unmarking', async () => {
+    const { owner, supervisor, tech, co } = await team('Reserve Late');
+    const { wh, product } = await store(owner, co, { name: 'Drive belt', qty: 20, cost: 900 });
+    await erpRole(owner, co, supervisor, 'warehouse_operator');
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const base = mt(co, `/work-orders/${w.id}`);
+    const line = await tech.json('POST', `${base}/parts`, { productId: product.id, quantity: 10 });
+    let n = 0;
+    const reserve = () => tech.req('POST', `${base}/parts/${line.id}/reserve`, { requestKey: `late-reserve-${++n}` });
+    const held = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM mt_wo_reservations WHERE company_id = ? AND work_order_id = ?').bind(co, w.id).first<{ n: number }>())!.n;
+    const reservedLines = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM mt_events WHERE company_id = ? AND work_order_id = ? AND action = 'parts.reserved'").bind(co, w.id).first<{ n: number }>())!.n;
+    // The competing change lands at the start of the reservation's transaction (its once-only key), after its reads.
+    const atReserve = (name: string, change: string) =>
+      `CREATE TRIGGER ${name} AFTER INSERT ON mt_done WHEN NEW.company_id = '${co}' AND NEW.key LIKE 'wo-reserve:late-reserve-%' BEGIN ${change}; END`;
+    const lineChanged = { error: 'This part line was changed, or stock reserved for it, at the same moment: nothing was reserved. Refresh and try again.', details: { code: 'LINE_CHANGED' } };
+    // The line lowered to 4 (it was read at 10): reserving 10 would hold more than it needs.
+    await withTrigger('t_late_lower', atReserve('t_late_lower', `UPDATE mt_wo_parts SET quantity = 4 WHERE company_id = '${co}' AND id = '${line.id}'`), async () => {
+      const lost = await reserve();
+      expect(lost.status).toBe(409);
+      expect(await errorOf(lost)).toMatchObject(lineChanged);
+    });
+    expect([await held(), await reservedLines(), (await stockRow(co, product.id))!.reserved]).toEqual([0, 0, 0]);
+    // The store unmarked: nothing is reserved in a warehouse that is no longer a maintenance store. (The unmarking went
+    // with the refused transaction here, so the answer cannot name the store; after a real one it does.)
+    await withTrigger('t_late_unmark', atReserve('t_late_unmark', `DELETE FROM mt_stores WHERE company_id = '${co}' AND warehouse_id = '${wh.id}'`), async () => {
+      const lost = await reserve();
+      expect(lost.status).toBe(409);
+      expect(await errorOf(lost)).toMatchObject(lineChanged);
+    });
+    expect([await held(), await reservedLines(), (await stockRow(co, product.id))!.reserved]).toEqual([0, 0, 0]);
+    // The line removed: refused the same way, never a broken link to a line that is gone.
+    await withTrigger('t_late_remove', atReserve('t_late_remove', `DELETE FROM mt_wo_parts WHERE company_id = '${co}' AND id = '${line.id}'`), async () => {
+      expect((await reserve()).status).toBe(409);
+    });
+    expect([await held(), await reservedLines()]).toEqual([0, 0]);
+    // Without any of them, the reservation is made as before.
+    expect((await reserve()).status).toBe(201);
+    expect(await held()).toBe(1);
+    expect((await stockRow(co, product.id))!.reserved).toBe(10);
+    // A stocktake started from Maintenance as the store is unmarked: nothing is started.
+    const counts = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM erp_counts WHERE company_id = ? AND warehouse_id = ?').bind(co, wh.id).first<{ n: number }>())!.n;
+    await withTrigger(
+      't_late_count',
+      `CREATE TRIGGER t_late_count AFTER INSERT ON erp_counts WHEN NEW.company_id = '${co}'
+       BEGIN DELETE FROM mt_stores WHERE company_id = '${co}' AND warehouse_id = '${wh.id}'; END`,
+      async () => {
+        const lost = await supervisor.req('POST', mt(co, '/stocktakes'), { warehouseId: wh.id });
+        expect(lost.status).toBe(409);
+        expect(await errorOf(lost)).toMatchObject({ error: `${wh.code} stopped being a maintenance store at the same moment: no stocktake was started. Refresh to see it.`, details: { code: 'NOT_A_STORE' } });
+      },
+    );
+    expect(await counts()).toBe(0);
+    expect((await supervisor.req('POST', mt(co, '/stocktakes'), { warehouseId: wh.id })).status).toBe(201);
+  });
 });

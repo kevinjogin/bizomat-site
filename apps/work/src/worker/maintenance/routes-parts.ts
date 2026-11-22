@@ -282,11 +282,11 @@ async function runPartLine(db: D1Database, stmts: D1PreparedStatement[], line: P
 }
 
 // What is still reserved for a part line (bind: company, line) and what the work order has been issued of its product
-// (bind: company, work order, product), for a lowered quantity.
-const LINE_HELD_SQL = `(SELECT COALESCE(SUM(r.quantity - r.issued_qty - r.released_qty), 0) AS n FROM mt_wo_reservations x
+// (bind: company, work order, product), for a lowered quantity and for reserving (routes-stock.ts).
+export const LINE_HELD_SQL = `(SELECT COALESCE(SUM(r.quantity - r.issued_qty - r.released_qty), 0) AS n FROM mt_wo_reservations x
     JOIN erp_reservations r ON r.company_id = x.company_id AND r.id = x.reservation_id AND r.status = 'open'
    WHERE x.company_id = ? AND x.part_id = ?)`;
-const WO_ISSUED_SQL = '(SELECT COALESCE(SUM(issued_qty), 0) AS n FROM mt_wo_stock WHERE company_id = ? AND work_order_id = ? AND product_id = ?)';
+export const WO_ISSUED_SQL = '(SELECT COALESCE(SUM(issued_qty), 0) AS n FROM mt_wo_stock WHERE company_id = ? AND work_order_id = ? AND product_id = ?)';
 
 partsRoutes.post('/c/:company/work-orders/:id/parts', async (c) => {
   const { a, w, db } = await workable(c);
