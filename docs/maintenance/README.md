@@ -244,13 +244,15 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
 
 ### Lists, the asset and requests (`lists.ts`, `asset-summary.ts`, `routes-requests.ts`)
 
-- **Work order list:** filters by date raised, due start, due finish and completed (the person's local day), department,
+- **Work order list:** filters by date raised, due start, due finish and completed (the person's local day: the browser
+  sends its time zone's name, so each date uses that zone's own offset and a day at a daylight saving change is 23 or 25
+  hours; the offset alone is the fallback), department,
   raised by, contractor, trade, job type, status, priority, asset with the assets under it, and site; quick lists My work,
   Outstanding, Due today, Due this week (today to Sunday), Overdue, Unassigned (managers) and All; sorts including due
   start; paging; CSV of the filtered list (up to 5,000 rows, formula cells made safe).
 - **Request list:** Needing approval (managers), Outstanding, My requests and All, with asset (and the assets under it),
   requester, department, site, status and priority filters; each row shows the other open requests and work orders on its
-  asset; CSV.
+  asset; CSV. The CSV files of both lists write times in the person's zone the same way.
 - **The asset on a job:** the work order and the request show the asset's identity, path and site, and the other open work
   on it. Counts and lists cover only what the person may see (managers see all), and an inspection round's open line counts
   as open work on its asset.
@@ -272,8 +274,15 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   release; issuing takes the work order's reservation first. Completing or cancelling the work order releases what is
   still reserved, in the same transaction, never through an ERP role. Inventory's own reservation screen refuses to release
   or issue a maintenance reservation. Reserving and releasing write no Finance record.
+- **Issuing and returning** parts follow the company's Warehouse: stock module switch, as reserving and stocktakes do:
+  with it off they answer 403 and the work order hides its Issue buttons and the issue and return form, saying why. What
+  is already reserved is still released, by hand or on completion or cancel. A required part's quantity cannot go below
+  what is issued plus what is still reserved for it (release first); with nothing reserved it may go below what is
+  issued, and the parts come back as returns.
 - **Requisitions** for what is short are Procurement's own (`createRequisition`), raised from the work order by someone
   who holds the ERP right `requisitions.raise`; `mt_wo_requisitions` links them. Procurement approves and orders them.
+- **Maintenance stores** stay marked while they hold stock reserved for open work orders or a stocktake in progress:
+  unmarking answers 409 STORE_IN_USE with the counts and what to do first.
 - **Stocktakes** are ERP Inventory counts of the maintenance stores, listed in Maintenance with a due date
   (`erp_counts.due_date`). Starting, submitting and cancelling one need the ERP right `inventory.operate` (owners and
   administrators are ERP administrators); technicians and above enter counted quantities without an ERP role. Only a
@@ -282,8 +291,11 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
 - **Changes in ERP Inventory itself** (`erp/inventory.ts`, for every count and reservation, not only maintenance's): a
   count may carry a due date; recording counts refuses a count other than 0 or 1 on a serial-numbered line (it used to be
   dropped silently); a count's submit or cancel that loses a race writes no history line; and Inventory's own reservation
-  screen refuses to release or issue a maintenance reservation. In Procurement, `createRequisition` takes an optional
-  extra statement (the work order link) in its own transaction.
+  screen refuses to release or issue a maintenance reservation. Since 22 Nov 2026 it refuses a manufacturing order's
+  reservation too (issued to the order, or released when it is completed or cancelled, in Manufacturing), and each
+  reservation says which order holds it (`heldBy`: a sales order, a work order or a manufacturing order), shown as "Held
+  by" on the product's stock page. In Procurement, `createRequisition` takes an optional extra statement (the work order
+  link) in its own transaction.
 
 ### Inspection rounds, readings and labels (`routes-rounds.ts`, `round-guard.ts`, `routes-meters.ts`, `routes-setup.ts`)
 
@@ -291,12 +303,15 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   (`mt_rounds`, `mt_round_assets`, `mt_round_results`). The work order keeps its timer, labour and photos, and cannot be
   completed while an asset is open. Lists: Incomplete, Exceptions (a failed item), Awaiting approval and Not approved, with
   an asset search. A failed asset makes its follow-up once per attempt. A supervisor or administrator who did not complete
-  an asset approves it or marks it not approved with a reason (which opens it again). When no other active supervisor or
-  administrator is in the company, the one there may decide their own, and the history records the exception (this
-  differs from the ERP's own one-person rule; see the decisions below). Approval never blocks completing the round.
+  an asset approves it or marks it not approved with a reason (which opens it again). The person who completed an asset
+  decides it only when they are the only active member of the company (the ERP's own rule, owner's decision of
+  22 Nov 2026; a person's own and an example company always), and the history records the exception. Otherwise another
+  member with the maintenance role supervisor or administrator reviews it. Approval never blocks completing the round.
+  A round sent twice with the same once-only key (the New inspection round form keeps one) is made once.
 - **Readings page:** every meter the person may update, with its last reading, filters (site, search, not read for N days)
   and one entry per row; several readings are saved at once with a result per row, each exactly as a single reading
-  (preventive maintenance by meter included).
+  (preventive maintenance by meter included). Each row keeps a once-only key for the value typed: sent again, it is
+  reported as already saved and never counted twice (a reset included); the single-reading forms do the same.
 - **Labels** hold the asset's address in BIZOMAT ERP (`/erp/c/<company>/maintenance/scan?code=<number>`), so a phone's own
   camera opens it after sign-in; older labels holding `ASSET:<number>` still work with Scan an asset.
 
@@ -311,10 +326,13 @@ and the four work streams' designs). Tests: `apps/work/test/maintenance-A.test.t
   reader, for example), the typed name alone, recorded as a typed sign-off. Required only when a maintenance administrator
   switches on "Completion needs a signature" (a typed sign-off counts). An earlier picture stays on record after a reopen
   but never shows as a photo. It records who signed on screen; it is not a verified electronic signature.
-- **Races between two people** fail cleanly (409) instead of leaving stuck records: a reservation made while its work
-  order is completed or cancelled, a round asset opened while its work order completes, a completion or cancel that
-  loses to another, and a request made into a work order while it is withdrawn. A cancel that loses such a race now
-  answers 409 rather than writing a second "cancelled" line.
+- **Races between two people** fail cleanly (409) instead of leaving stuck records: a reservation, an issue, a return
+  or a requisition made while its work order is completed or cancelled, a round asset opened while its work order
+  completes, a completion or cancel that loses to another, and a request made into a work order while it is withdrawn. A
+  cancel that loses such a race now answers 409 rather than writing a second "cancelled" line. A request approved,
+  declined, asked about, closed, attached or answered at the moment it is withdrawn (or otherwise changed) keeps no
+  comment, no line of history and sends no alert; the answer says what happened to it, and attaching names a work order
+  completed or cancelled at that moment.
 - **Work recorded after it was done:** supervisors and administrators (and technicians, when "Technicians can record work
   already done" is on) make and complete a work order in one step with the date done, time, downtime and notes. It counts
   in the reports like any completed work order. No parts are issued in that step.
@@ -367,12 +385,15 @@ Stages M2 and M3:
 The field release:
 - it ships on for everyone inside the Maintenance module switch (the owner's "straight on for everyone"); only email copies
   of alerts sit behind a flag, off;
-- an inspection round's review: the one supervisor or administrator in a company may decide their own asset, recorded,
-  while the ERP's rule allows that only to the only person in the company; say which rule should hold;
-- M3's issue and return routes do not check the Warehouse: stock switch (reserving and stocktakes do);
-- Settings does not refuse to unmark a maintenance store that holds open work order reservations;
-- Inventory does not refuse to release manufacturing order reservations (as before this release);
 - counts and duplicate warnings cover only what each person may see (managers see all).
+
+Settled on 22 Nov 2026 (the second review of the field release):
+- an inspection round's review follows the ERP's rule (owner's decision): only the company's only active member decides
+  their own asset, recorded. The ERP's rule now counts active members whose account is not disabled, so a suspended
+  member (Members, `company_members_v2`) no longer counts as another person, for ERP approvals as well;
+- issuing and returning parts check the Warehouse: stock switch;
+- Settings refuses to unmark a maintenance store that holds open work order reservations or a stocktake in progress;
+- Inventory refuses to release or issue a manufacturing order's reservation by hand.
 
 ## Upgrade rehearsal (14 Nov 2026)
 
