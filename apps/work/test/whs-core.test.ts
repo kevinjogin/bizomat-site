@@ -488,6 +488,24 @@ describe('BIZOMAT WHS rules', () => {
     expect(roles.roles.map((r: any) => r.value)).toEqual(expect.arrayContaining(['whs_manager', 'whs_officer', 'whs_investigator', 'whs_hsr', 'health_officer']));
   });
 
+  it('never gives the one person left every WHS right when the other member is suspended or their account disabled', async () => {
+    const owner = await signup('Pair Owner');
+    const co = await registerCompany(owner, 'Pair Works');
+    const employee = await signup('Pair Employee');
+    await joinCompany(owner, co, employee);
+    const reportOnly = { report: true, view: false, approve: false, manage: false, health: false, confidential: false };
+    expect(await employee.json('GET', w(co, '/me'))).toMatchObject({ solo: false, can: reportOnly });
+    // The owner's account disabled (a platform administrator, or a deletion): the employee is the only active member.
+    await env.DB.prepare('UPDATE users SET disabled_at = ? WHERE id = ?').bind(Date.now(), owner.userId).run();
+    expect(await employee.json('GET', `/api/erp/c/${co}/me`)).toMatchObject({ solo: true }); // ERP approvals: alone
+    expect(await employee.json('GET', w(co, '/me'))).toMatchObject({ solo: false, can: reportOnly, healthOfficers: 0 });
+    await env.DB.prepare('UPDATE users SET disabled_at = NULL WHERE id = ?').bind(owner.userId).run();
+    // The employee suspended (Members): the owner keeps an administrator's rights, never a health officer's.
+    await env.DB.prepare("UPDATE co_members SET status = 'suspended', suspended_at = ? WHERE company_id = ? AND user_id = ?").bind(Date.now(), co, employee.userId).run();
+    const ownerMe = await owner.json('GET', w(co, '/me'));
+    expect(ownerMe).toMatchObject({ solo: false, can: { approve: true, manage: true, health: false }, healthOfficers: 0 });
+  });
+
   it('escalates overdue actions once, in the app, and lists what is assigned in My Work', async () => {
     const t = await team('Overdue');
     const hz = await t.worker.json('POST', w(t.co, '/hazards'), { title: 'Frayed cable', category: 'electrical' });

@@ -24,7 +24,8 @@
 // body part, nature of injury, severity) is enough to manage it and to decide whether it is notifiable, and keeping
 // medical records with the one role that needs them follows the brief (section 20: supervisors never, private health
 // information apart from ordinary reporting). In a company of one person (own and example companies, or a registered
-// company of one) that person holds every WHS capability.
+// company with one membership: a suspended member or a disabled account still counts) that person holds every WHS
+// capability.
 
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
@@ -82,8 +83,21 @@ async function confidentialHolders(db: D1Database, companyId: string): Promise<n
   return Number(r?.n ?? 0);
 }
 
+/**
+ * Whether the person is the company's one member for WHS: an own or example company, or a registered company with one
+ * membership of any status. WHS gives that person every capability, health records included, so this counts every
+ * membership: suspending a member or disabling an account never hands the remaining person WHS rights. ERP approvals
+ * count active members only (ErpAccess.solo, companyAlone), which WHS does not follow here.
+ */
+async function onlyMember(db: D1Database, a: ErpAccess): Promise<boolean> {
+  if (a.kind !== 'registered') return true;
+  const r = await db.prepare('SELECT COUNT(*) AS n FROM co_members WHERE company_id = ?').bind(a.companyId).first<{ n: number }>();
+  return Number(r?.n ?? 0) <= 1;
+}
+
 export async function loadWhsAccess(db: D1Database, companyId: string, user: { id: string; name: string }): Promise<WhsAccess> {
-  const a = await loadErpAccess(db, companyId, user);
+  const erp = await loadErpAccess(db, companyId, user);
+  const a: ErpAccess = { ...erp, solo: await onlyMember(db, erp) };
   const roles = a.roles as readonly string[];
   const can = Object.fromEntries((Object.keys(WHS_CAPABILITIES) as (keyof typeof WHS_CAPABILITIES)[]).map((k) => [k, a.solo || k === 'report' || has(roles, WHS_CAPABILITIES[k])])) as Record<WhsCapability, boolean>;
   can.health = a.solo || roles.includes('health_officer');
