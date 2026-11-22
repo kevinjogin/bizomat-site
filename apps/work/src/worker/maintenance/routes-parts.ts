@@ -11,6 +11,7 @@
 //            movements; its posting to Finance is recorded as planned, as in Releases 2 and 3 (nothing is posted). The
 //            assigned technician issues to their own work orders, supervisors and administrators to any. StockOps needs
 //            an ERP access: it is resolved for the same person and company (loadErpAccess); no ERP role is given or needed.
+//            Issuing and returning need ERP Inventory (the Warehouse: stock module) switched on for the company.
 //   Labour   Stage 1's timer, plus time entered by hand; each line is priced when recorded (routes-setup.ts).
 //   Downtime when the asset was down, for the reliability reports.
 
@@ -29,7 +30,7 @@ import { assertPerson, deny, isManager, requireMt, type MtAccess } from './acces
 import { assertUnlocked, canWork, loadWorkOrder } from './routes-work';
 import { LOCKED, eventStmt, likeOf, validDate, zId, zText } from './util';
 import { STORE_FREE, STORE_STOCK_FROM, priceLabourStmt } from './routes-setup';
-import { doneStmt, guardFailed, isUnique, utcDate, woOutstandingGuard } from './m2util';
+import { assertModule, doneStmt, guardFailed, isUnique, utcDate, woOutstandingGuard } from './m2util';
 import { inspectionsOf } from './routes-inspections';
 
 export const partsRoutes = new Hono<AppEnv>();
@@ -102,6 +103,7 @@ export function reservationTakenStmt(db: D1Database, companyId: string, reservat
 
 partsRoutes.post('/c/:company/work-orders/:id/stock/issue', async (c) => {
   const { a, w, db } = await workable(c);
+  await assertModule(db, a.companyId, 'inventory');
   const input = await body(c, z.object({ lines: z.array(line).min(1).max(50), requestKey: zKey }));
   const erp = await loadErpAccess(db, a.companyId, c.get('user'));
   const ops = new StockOps(db, erp, await loadSettings(db, a.companyId));
@@ -149,6 +151,7 @@ async function issuedUnitCost(db: D1Database, companyId: string, woId: string, p
 
 partsRoutes.post('/c/:company/work-orders/:id/stock/return', async (c) => {
   const { a, w, db } = await workable(c);
+  await assertModule(db, a.companyId, 'inventory');
   const input = await body(c, z.object({ lines: z.array(line.extend({ expiry: z.string().optional() })).min(1).max(50), reason: zText(500).optional(), requestKey: zKey }));
   const issued = new Map(((await db.prepare('SELECT product_id, issued_qty FROM mt_wo_stock WHERE company_id = ? AND work_order_id = ?').bind(a.companyId, w.id).all<{ product_id: string; issued_qty: number }>()).results).map((r) => [r.product_id, r.issued_qty]));
   const erp = await loadErpAccess(db, a.companyId, c.get('user'));
@@ -669,6 +672,10 @@ export async function requiredPartsOf(db: D1Database, a: MtAccess, w: any) {
     })),
     can: {
       reserve: work && inventoryOn,
+      // Issuing and returning go through ERP Inventory too; what is already reserved is still released (unreserve, and
+      // on completion or cancel) with the module off, so stock held for a work order can always be freed.
+      issue: work && inventoryOn,
+      stockNote: work && !inventoryOn ? 'Warehouse: stock is switched off for this company, so parts cannot be issued or returned here.' : null,
       raiseRequisition: raise,
       requisitionNote: work && !raise ? (procurementOn ? REQUISITION_RIGHT_NOTE : 'Procurement is switched off for this company, so requisitions cannot be raised here.') : null,
     },

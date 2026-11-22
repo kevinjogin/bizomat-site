@@ -27,10 +27,9 @@ import { loadSettings } from '../erp/settings';
 import { StockOps, q6, unitCostOrNull, type StockKey } from '../erp/stock';
 import { COUNT_SELECT, closeCount, countDTO, countLinesOf, loadCount, loadStockProduct, openCount, recordCounted, stockKey } from '../erp/inventory';
 import { createRequisition } from '../erp/procurement';
-import { MODULES, moduleEnabled } from '../platform/flags';
 import { requireMt, type MtAccess } from './access';
 import { eventStmt, validDate, zDate, zId, zText } from './util';
-import { doneStmt, eventIfStmt, failIfStmt, guardFailed, todayNear, woOutstandingGuard } from './m2util';
+import { assertModule, doneStmt, eventIfStmt, failIfStmt, guardFailed, todayNear, woOutstandingGuard } from './m2util';
 import { STORE_FREE, STORE_STOCK_FROM } from './routes-setup';
 import { REQUISITION_RIGHT_NOTE, erpAccessOrNone, openWoReservations, reservationTakenStmt, runParts, storeLocation, workable } from './routes-parts';
 
@@ -40,11 +39,6 @@ const zQ = z.number().positive().max(1e9);
 const zKey = z.string().trim().min(8).max(80).optional();
 
 // ------------------------------------------------------------------ shared
-
-/** 403 when a module this needs is switched off for the company (moduleSwitchGate does not cover /maintenance). */
-async function assertModule(db: D1Database, companyId: string, m: 'inventory' | 'procurement') {
-  if (!(await moduleEnabled(db, m, companyId))) throw new HttpError(403, `${MODULES[m].label} is switched off for this company. Ask BIZOMAT support if you need it.`, { code: 'MODULE_DISABLED', module: m });
-}
 
 const RIGHT_NEEDED: Partial<Record<Capability, string>> = {
   'inventory.operate': 'Starting, submitting or cancelling a stocktake needs an ERP role that may move stock (a warehouse manager or operator, or an ERP administrator). An ERP administrator gives ERP roles in Administration.',

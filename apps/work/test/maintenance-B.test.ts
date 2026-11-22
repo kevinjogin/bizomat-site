@@ -881,4 +881,40 @@ describe('the second review of the field release: work orders, stores and reserv
     expect((await tech.req('POST', mt(co, `/work-orders/${w.id}/stock/return`), { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] })).status).toBe(201);
     expect(await issued()).toBe(0);
   });
+
+  it('issues and returns parts only while Warehouse: stock is switched on, and still frees what is reserved', async () => {
+    const { owner, supervisor, tech, co } = await team('Stock Off');
+    const { bin, product } = await store(owner, co);
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const base = mt(co, `/work-orders/${w.id}`);
+    const line = await tech.json('POST', `${base}/parts`, { productId: product.id, quantity: 4 });
+    const rid = (await tech.json('POST', `${base}/parts/${line.id}/reserve`, { quantity: 2 })).reserved[0].reservationId as string;
+    expect((await tech.req('POST', `${base}/stock/issue`, { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] })).status).toBe(201);
+    let view = await tech.json('GET', base);
+    expect(view.requiredParts.can).toMatchObject({ issue: true, stockNote: null });
+    const moves = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM erp_stock_moves WHERE company_id = ? AND product_id = ?').bind(co, product.id).first<{ n: number }>())!.n;
+    const n0 = await moves();
+    const before = await stockRow(co, product.id);
+    await switchOff('inventory', co);
+    try {
+      for (const path of ['/stock/issue', '/stock/return']) {
+        const res = await tech.req('POST', `${base}${path}`, { lines: [{ productId: product.id, locationId: bin.id, quantity: 1 }] });
+        expect(res.status).toBe(403);
+        expect((await errorOf(res)).details).toMatchObject({ code: 'MODULE_DISABLED', module: 'inventory' });
+      }
+      expect(await moves()).toBe(n0);
+      expect(await stockRow(co, product.id)).toEqual(before);
+      view = await tech.json('GET', base);
+      expect(view.requiredParts.can).toMatchObject({ reserve: false, issue: false, stockNote: 'Warehouse: stock is switched off for this company, so parts cannot be issued or returned here.' });
+      // What is already reserved can still be released.
+      expect((await tech.req('POST', `${base}/reservations/${rid}/unreserve`, {})).status).toBe(200);
+      expect((await stockRow(co, product.id))!.reserved).toBe(0);
+    } finally {
+      await switchOn('inventory', co);
+    }
+    // The screen hides the buttons and the form on the server's word.
+    expect(extrasSrc).toContain('rp.can.issue && l.stocked && l.outstanding > 1e-9');
+    expect(extrasSrc).toContain('const canIssue = canWork && d.requiredParts.can.issue;');
+    expect(extrasSrc).toContain('d.requiredParts.can.stockNote');
+  });
 });

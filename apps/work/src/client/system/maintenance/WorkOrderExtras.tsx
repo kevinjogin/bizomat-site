@@ -52,7 +52,7 @@ export interface WoExtras {
     }[];
     reservations: { id: string; partId: string | null; productId: string; productNumber: string; productName: string; uom: string; locationId: string; location: string; lot: string; serial: string; quantity: number; issued: number; released: number; open: number; status: 'open' | 'issued' | 'released'; statusLabel: string; reference: string; byName: string | null; createdAt: number }[];
     requisitions: { id: string; number: string; title: string; status: string; statusLabel: string; requiredDate: string | null; lineCount: number; purchaseOrders: { id: string; number: string; status: string; statusLabel: string }[]; byName: string | null; createdAt: number }[];
-    can: { reserve: boolean; raiseRequisition: boolean; requisitionNote: string | null };
+    can: { reserve: boolean; issue: boolean; stockNote: string | null; raiseRequisition: boolean; requisitionNote: string | null };
   };
 }
 
@@ -363,7 +363,7 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
                     {work ? (
                       <span className="row wrap">
                         {rp.can.reserve && l.stocked && toFind > 1e-9 && (l.available ?? 0) > 1e-9 ? <button className="btn sm" onClick={() => void reserve(l)}>Reserve</button> : null}
-                        {l.stocked && l.outstanding > 1e-9 ? <button className="btn sm" onClick={() => issue(l)}>Issue</button> : null}
+                        {rp.can.issue && l.stocked && l.outstanding > 1e-9 ? <button className="btn sm" onClick={() => issue(l)}>Issue</button> : null}
                         {!l.productId && linking?.id !== l.id ? <button className="btn ghost sm" onClick={() => setLinking({ id: l.id, line: { part: '', quantity: String(l.quantity), productId: null, productLabel: '' } })}>Link to a product</button> : null}
                         <button className="btn ghost icon sm" aria-label={`Remove ${l.part}`} onClick={async () => { if (await confirm({ title: 'Remove this part line?', message: `${l.quantity} × ${l.productNumber ? `${l.productNumber} ` : ''}${l.part}`, confirmLabel: 'Remove', danger: true })) await act(() => del(`${base}/parts/${l.id}`), 'Part line removed'); }}><Icon name="trash" size={14} /></button>
                       </span>
@@ -402,7 +402,7 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
                   <td>
                     {work && r.status === 'open' && r.open > 1e-9 ? (
                       <span className="row wrap">
-                        <button className="btn sm" onClick={() => onIssue({ productId: r.productId, productNumber: r.productNumber, locationId: r.locationId, lot: r.lot, serial: r.serial, quantity: r.open })}>Issue</button>
+                        {rp.can.issue ? <button className="btn sm" onClick={() => onIssue({ productId: r.productId, productNumber: r.productNumber, locationId: r.locationId, lot: r.lot, serial: r.serial, quantity: r.open })}>Issue</button> : null}
                         <button className="btn ghost sm" onClick={async () => { if (await confirm({ title: 'Release this reservation?', message: `${r.open} ${r.uom} of ${r.productNumber} at ${r.location} go back to free stock.`, confirmLabel: 'Release' })) await act(() => post(`${base}/reservations/${r.id}/unreserve`, { requestKey: requestKey() }), 'Reservation released'); }}>Release</button>
                       </span>
                     ) : null}
@@ -536,7 +536,9 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
   const issueForm = useRef<HTMLDivElement>(null);
   // One product's rows when the form was filled in from a required part; else what the search matches.
   const stockQuery = onlyProduct ? `productId=${encodeURIComponent(onlyProduct)}` : `q=${encodeURIComponent(term)}`;
-  const stock = useQuery({ queryKey: ['mt', companyId, 'store-stock', stockQuery], queryFn: () => get<{ stock: StoreStock[] }>(mtPath(companyId, `/stores/stock?${stockQuery}`)), enabled: canWork });
+  // Issuing and returning follow the Warehouse: stock module switch (the server says so in requiredParts.can).
+  const canIssue = canWork && d.requiredParts.can.issue;
+  const stock = useQuery({ queryKey: ['mt', companyId, 'store-stock', stockQuery], queryFn: () => get<{ stock: StoreStock[] }>(mtPath(companyId, `/stores/stock?${stockQuery}`)), enabled: canIssue });
   const base = mtPath(companyId, `/work-orders/${woId}/stock`);
   const issued = d.stock.byProduct.filter((p) => p.issued > 1e-9);
   // Each place the part was issued from (location, lot and serial), so a part tracked by lot or serial goes back where it came from.
@@ -586,7 +588,8 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
         </table>
       ) : <p className="muted small">No parts issued from the stores yet.</p>}
       {seeCosts && d.stock.moves.length ? <p className="small"><strong>Parts cost: {money(d.stock.costCents)}</strong> (issued less returned, at the stock value of each movement). {d.stock.financePosting}</p> : null}
-      {canWork ? (
+      {d.requiredParts.can.stockNote ? <p className="muted small">{d.requiredParts.can.stockNote}</p> : null}
+      {canIssue ? (
         <div className="mt-issue" ref={issueForm}>
           <div className="field">
             <label htmlFor="wo-part-q">Issue a part from a maintenance store</label>
