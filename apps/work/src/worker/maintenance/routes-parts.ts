@@ -30,7 +30,7 @@ import { assertPerson, deny, isManager, requireMt, type MtAccess } from './acces
 import { assertUnlocked, canWork, loadWorkOrder } from './routes-work';
 import { LOCKED, eventStmt, likeOf, validDate, zId, zText } from './util';
 import { STORE_FREE, STORE_STOCK_FROM, priceLabourStmt } from './routes-setup';
-import { assertModule, doneStmt, guardFailed, isUnique, utcDate, woOutstandingGuard } from './m2util';
+import { assertModule, doneStmt, failIfStmt, guardFailed, isUnique, utcDate, woOutstandingGuard } from './m2util';
 import { inspectionsOf } from './routes-inspections';
 
 export const partsRoutes = new Hono<AppEnv>();
@@ -267,15 +267,26 @@ async function assertProductOnce(db: D1Database, companyId: string, w: { id: str
   if (other) throw new HttpError(409, `${line.productNumber} is already a required part of ${w.number}: change its quantity`);
 }
 
-/** Runs a part-line change; the one-line-per-product index refusing it (two people at once) answers 409. */
+/**
+ * Runs a part-line change; the one-line-per-product index refusing it (two people at once) answers 409, and so does the
+ * guard on a lowered quantity (stock reserved for the line at the same moment).
+ */
 async function runPartLine(db: D1Database, stmts: D1PreparedStatement[], line: PartLine, woNumber: string) {
   try {
     await db.batch(stmts);
   } catch (e) {
+    if (guardFailed(e)) throw new HttpError(409, 'Stock was reserved for this part at the same moment: refresh and try again.');
     if (isUnique(e) && line.productId) throw new HttpError(409, `${line.productNumber} is already a required part of ${woNumber}: change its quantity`);
     throw e;
   }
 }
+
+// What is still reserved for a part line (bind: company, line) and what the work order has been issued of its product
+// (bind: company, work order, product), for a lowered quantity.
+const LINE_HELD_SQL = `(SELECT COALESCE(SUM(r.quantity - r.issued_qty - r.released_qty), 0) AS n FROM mt_wo_reservations x
+    JOIN erp_reservations r ON r.company_id = x.company_id AND r.id = x.reservation_id AND r.status = 'open'
+   WHERE x.company_id = ? AND x.part_id = ?)`;
+const WO_ISSUED_SQL = '(SELECT COALESCE(SUM(issued_qty), 0) AS n FROM mt_wo_stock WHERE company_id = ? AND work_order_id = ? AND product_id = ?)';
 
 partsRoutes.post('/c/:company/work-orders/:id/parts', async (c) => {
   const { a, w, db } = await workable(c);
@@ -315,10 +326,22 @@ partsRoutes.patch('/c/:company/work-orders/:id/parts/:partId', async (c) => {
     next = { part: text || part.part, quantity: input.quantity ?? part.quantity, productId: part.product_id ?? null, productNumber: part.product_number ?? null };
   }
   const before = { part: part.part, quantity: part.quantity, productId: part.product_id ?? null, productNumber: part.product_number ?? null };
+  // A lower quantity never leaves stock reserved beyond what the line needs: what is issued plus what is still reserved
+  // is the least it can be while anything is reserved (release first). With nothing reserved it may go below what is
+  // issued: the parts already issued come back as returns.
+  const guard: D1PreparedStatement[] = [];
+  if (!productChanges && part.product_id && next.quantity < part.quantity - 1e-9) {
+    const [held, issued] = await db.batch<{ n: number }>([db.prepare(`SELECT ${LINE_HELD_SQL} AS n`).bind(a.companyId, part.id), db.prepare(`SELECT ${WO_ISSUED_SQL} AS n`).bind(a.companyId, w.id, part.product_id)]);
+    const h = q6(Number(held.results[0]?.n ?? 0));
+    const least = q6(h + Number(issued.results[0]?.n ?? 0));
+    if (h > 1e-9 && next.quantity < least - 1e-9) throw new HttpError(409, `${q6(Math.min(h, least - next.quantity))} are still reserved beyond the new quantity: release them first, or keep the quantity at ${least} or more.`);
+    guard.push(failIfStmt(db, a.companyId, `${LINE_HELD_SQL} > 1e-9 AND ? < ${LINE_HELD_SQL} + ${WO_ISSUED_SQL} - 1e-9`, [a.companyId, part.id, next.quantity, a.companyId, part.id, a.companyId, w.id, part.product_id]));
+  }
   await runPartLine(
     db,
     [
       db.prepare('UPDATE mt_wo_parts SET part = ?, quantity = ?, product_id = ? WHERE company_id = ? AND id = ?').bind(next.part, next.quantity, next.productId, a.companyId, part.id),
+      ...guard,
       eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'part.updated', assetId: w.asset_id, workOrderId: w.id, summary: `Part changed: ${partLabel(next)}`, before, after: next }),
     ],
     next,

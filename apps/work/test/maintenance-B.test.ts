@@ -968,4 +968,43 @@ describe('the second review of the field release: work orders, stores and reserv
     expect(await isStore()).toBe(true);
     expect(await changes()).toBe(n0);
   });
+
+  it('refuses lowering a required part below what is issued and still reserved for it', async () => {
+    const { owner, supervisor, tech, co } = await team('Lower Qty');
+    const { bin, product } = await store(owner, co, { name: 'Hydraulic filter', qty: 20, cost: 1250 });
+    const { w } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const base = mt(co, `/work-orders/${w.id}`);
+    const line = await tech.json('POST', `${base}/parts`, { productId: product.id, quantity: 10 });
+    const rid = (await tech.json('POST', `${base}/parts/${line.id}/reserve`, {})).reserved[0].reservationId as string;
+    const lower = (q: number) => tech.req('PATCH', `${base}/parts/${line.id}`, { quantity: q });
+    const qty = async () => (await env.DB.prepare('SELECT quantity FROM mt_wo_parts WHERE company_id = ? AND id = ?').bind(co, line.id).first<{ quantity: number }>())!.quantity;
+    let res = await lower(2);
+    expect(res.status).toBe(409);
+    expect((await errorOf(res)).error).toBe('8 are still reserved beyond the new quantity: release them first, or keep the quantity at 10 or more.');
+    expect(await qty()).toBe(10);
+    expect((await tech.req('POST', `${base}/reservations/${rid}/unreserve`, { quantity: 8 })).status).toBe(200);
+    res = await lower(2);
+    expect(res.status).toBe(200);
+    expect(await qty()).toBe(2);
+    // A reservation made at the same moment (inside the change's own transaction) refuses it, whole.
+    expect((await tech.req('PATCH', `${base}/parts/${line.id}`, { quantity: 6 })).status).toBe(200);
+    await withTrigger(
+      't_race_lower',
+      `CREATE TRIGGER t_race_lower AFTER UPDATE OF quantity ON mt_wo_parts WHEN NEW.company_id = '${co}' AND NEW.id = '${line.id}'
+       BEGIN UPDATE erp_reservations SET quantity = quantity + 4 WHERE company_id = '${co}' AND id = '${rid}'; END`,
+      async () => {
+        const lost = await lower(3);
+        expect(lost.status).toBe(409);
+        expect((await errorOf(lost)).error).toBe('Stock was reserved for this part at the same moment: refresh and try again.');
+      },
+    );
+    expect(await qty()).toBe(6);
+    // Nothing reserved: lowering below what is issued is allowed (returns handle the parts already issued).
+    const other = await tech.json('POST', `${base}/parts`, { part: 'Spare', quantity: 1 });
+    expect(other.id).toBeTruthy();
+    const { w: w2 } = await workOrder(supervisor, co, { assignedTo: tech.userId });
+    const line2 = await tech.json('POST', mt(co, `/work-orders/${w2.id}/parts`), { productId: product.id, quantity: 5 });
+    expect((await tech.req('POST', mt(co, `/work-orders/${w2.id}/stock/issue`), { lines: [{ productId: product.id, locationId: bin.id, quantity: 3 }] })).status).toBe(201);
+    expect((await tech.req('PATCH', mt(co, `/work-orders/${w2.id}/parts/${line2.id}`), { quantity: 2 })).status).toBe(200);
+  });
 });
