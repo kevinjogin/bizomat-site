@@ -118,11 +118,13 @@ const CUSTOM: Record<string, Custom> = {
     const yearStart = `${today.slice(0, 4)}-01-01`;
     const out = rows.map((r) => {
       const d = parseJson<Data>(r.data_json, {});
-      // in service: today's position on what it still holds (after part of it was disposed of); disposed of: nil
+      // in service, or still a draft: today's position on what it still holds (after part of it was disposed of), as the
+      // record's own figures; this year's depreciation only once it is in service; disposed of: nil
       const at = positionAt(d, today);
       const live = r.status === 'in_service';
+      const current = live || r.status === 'draft';
       const thisYear = live ? depreciationSchedule(d).filter((m) => m.month >= yearStart.slice(0, 7) && m.month < today.slice(0, 7)).reduce((s, m) => s + m.depreciation, 0) : 0;
-      return { id: r.id, asset: `${r.number} ${r.title}`, status: r.status, cost: live ? at.cost : num(d.cost), accumulated: live ? at.accumulated : num(d.accumulated), bookValue: live ? at.bookValue : r.status === 'draft' ? num(d.cost) : 0, thisYear };
+      return { id: r.id, asset: `${r.number} ${r.title}`, status: r.status, cost: current ? at.cost : num(d.cost), accumulated: current ? at.accumulated : num(d.accumulated), bookValue: current ? at.bookValue : 0, thisYear };
     });
     return { key: 'register', label: 'Asset register and depreciation', what: `Cost still held, depreciation to date and book value of every asset, and depreciation since ${yearStart}.`, columns: [{ key: 'asset', label: 'Asset' }, { key: 'cost', label: 'Cost', kind: 'money' }, { key: 'accumulated', label: 'Depreciation to date', kind: 'money' }, { key: 'bookValue', label: 'Book value', kind: 'money' }, { key: 'thisYear', label: 'This year', kind: 'money' }], rows: out, note: 'Worked out from each asset’s schedule. What is posted to Finance’s ledger is on each asset’s Finance tab; a disposed asset’s book value is nil.' };
   },

@@ -62,7 +62,8 @@ asset accounts (710 Office equipment first); an asset may name its own (Cost acc
 - **Disposals** (a record of Fixed assets, `fa_disposal`: sold, traded in, scrapped, retired from use, lost or stolen,
   given away, other; with its date, reason, buyer, proceeds before tax, costs, tax code, files, and the share of what the
   asset still holds, 100% by default): drafted by a finance controller (or with the asset's Record a disposal or Write
-  off), approved by someone else (segregation of duties; alone in the company, the exception is recorded), then Post the
+  off), approved by someone who neither started it nor changed its draft (segregation of duties: the history's
+  `record.updated` lines say who changed it; alone in the company, the exception is recorded), then Post the
   disposal to Finance makes one journal dated the disposal's date (the first open day when it is locked):
 
   | Line | Debit | Credit |
@@ -92,7 +93,10 @@ asset accounts (710 Office equipment first); an asset may name its own (Cost acc
   GST with the tax, like any sale, so the BAS worksheet counts it on either basis. With Already recorded in Finance, the
   money received is entered in Finance against the clearing account. The costs' bill or payment is entered in Finance
   against the costs clearing account. While a draft invoice is made, the disposal cannot go back to draft or be
-  cancelled (void it in Finance first), and posting checks that the invoice's amount before tax is the proceeds.
+  cancelled (void it in Finance first), and posting checks that the invoice's amount before tax is the proceeds. The
+  invoice is made once per disposal: once voided it is not made again, so a disposal invoiced from here is posted as it
+  is, or its invoice voided and the disposal cancelled and recorded again. Made after posting, the invoice is for the
+  proceeds the journal posted (in the workspace's currency), never converted again.
 - **Part of an asset:** a share below 100% takes that share of the cost, of the residual value and of the depreciation
   to the disposal's month; from that month the asset is depreciated on what is left (Share still held), and its schedule
   shows it. The last part is disposed of at 100%.
@@ -113,8 +117,8 @@ asset accounts (710 Office equipment first); an asset may name its own (Cost acc
   day, and the memo says so. A pay run in a locked period is posted on the first open day the same way.
 - **Currency:** a record in another currency than the workspace's is converted at the company's own exchange rate (Organisation structure, Exchange rates) on the record's own date (the asset's acquisition, the revenue's start, the pay date), the same rate for every journal of it, so the accounts it posts to net to nothing; the memo names the rate; with no rate it is refused (`docs/erp/consolidation.md`).
 - **Reversing:** Reverse Finance postings reverses each journal once (a second request at the same moment is refused)
-  through Finance's `reversalStmts`, dated the original's date, or the first open day where the original is in a locked
-  period, and frees the record's keys, so it can be posted again. A journal reversed in Finance itself no longer counts
+  through Finance's `reversalStmts`, dated the original's date, or today where the original is in a locked period (the
+  first open day when today is locked too), and frees the record's keys, so it can be posted again. A journal reversed in Finance itself no longer counts
   for the guards at once, and its month is posted again by the next posting, however many times that happens.
 - **Reversing a disposal:** Reverse the disposal (a reason is needed) reverses its journal the same way and, in the same
   transaction, puts the disposal back to approved and the asset back as it was (in service, or as an asset disposed of
@@ -123,21 +127,32 @@ asset accounts (710 Office equipment first); an asset may name its own (Cost acc
   then, with no second reversal. A reversal also refuses when the asset's depreciation was posted or reversed at the
   same moment. The buyer's draft invoice stays in Finance. A part is reversed only once the depreciation worked out on
   what was left is reversed (the asset's Reverse Finance postings then reverses only the months from that part on), and
-  only the latest disposal of an asset first.
+  only the latest disposal of an asset first. A journal reversed in Finance itself is put back in the same order: while
+  a later disposal of the asset is posted, or (for a part) depreciation from its month on, the disposal stays posted in
+  the ERP and is said to wait; the asset's depreciation, the postings run for it and its other disposals' approval,
+  preview and posting are refused with what to reverse first. Reverse the disposal on the later one and the asset's
+  Reverse Finance postings stay open, and the disposal is put back at the next action after them (both do it at once).
+  Each of these orders is checked again inside the transaction that puts it back.
 - **Guards:** a fixed asset with posted depreciation, or with part of it disposed of, cannot change its cost, residual
   value, life, method, rate or dates until those are reversed. A disposal is approved and posted only while the asset's
   depreciation is posted for every month before the disposal's month and for none from it on, and posting also refuses
   when the depreciation in Finance does not agree with the schedule. What is posted is what was approved: approving
   keeps the cost and depreciation the disposal takes, and posting refuses (and the preview says so) when another
-  disposal of part of the asset, posted or reversed since, changes them, until the disposal is approved again. With the
+  disposal of part of the asset, posted or reversed since, changes them, until the disposal is approved again. Approval
+  is refused to anyone who started the disposal or changed its draft. With the
   buyer to be invoiced, the buyer, the right to create invoices and the tax code are checked before anything is posted.
   The journal, its key, what it took (`erp_fa_disposals`), the disposal's and the asset's new state and the checks that
-  none of them, nor the asset's depreciation, changed meanwhile are one transaction; the database refuses a second live
+  none of them, nor the asset's depreciation, changed meanwhile are one transaction (a month of depreciation posted for
+  the disposal's month or later at any moment fails it, and so does one posted after a part's month when that part is
+  reversed); the database refuses a second live
   disposal of all of an asset. While all of an asset is disposed of, its depreciation is not reversed. A posted pay run
   cannot go back to worked out, and a revenue schedule with journals cannot be cancelled, until reversed.
 - **Assets disposed of with the old step** (Record disposal and Write off, retired with this release: they now make or
   open a draft disposal) keep their status; a disposal of them may be posted, dated in the month recorded and at 100%,
-  and reversing it leaves them as they were.
+  and reversing it leaves them as they were. A disposal date or proceeds typed with the old step on an asset still in
+  service no longer applies: it is cleared at the asset's next save (and when a disposal of it is reversed), and its
+  history keeps the old value. Migration 0043 changes no rows (it only adds a table), so rows are not cleared before
+  then: until that save the asset's page still shows them, but no check or posting uses them while it is in service.
 - **History:** each posting and reversal is in the record's history; changes to the posting accounts in the ERP's
   history (`postings.accounts`).
 

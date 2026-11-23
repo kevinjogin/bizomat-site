@@ -3,7 +3,7 @@
 // posting the module makes (Fixed assets: depreciation and disposals), and, for depreciation and earned revenue, posting
 // every record up to a date at once. The server (src/worker/erp/objects/postings.ts, disposals.ts) checks every account,
 // role and Finance permission again.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { errorMessage, get, post, put } from '../../../lib/api';
 import { appUrl } from '../../../lib/base';
@@ -65,11 +65,30 @@ export function PostingsTab({ companyId, kinds }: { companyId: string; kinds: Ki
   });
   const [run, setRun] = useState<RunResult | null>(null);
   const kindKey = kinds.join(',');
+  // each choice follows what the server says (saved, else suggested), except one the person changed and has not saved
+  // yet: saving one section takes the server's answer for it and keeps the other section's changes as they are
+  const resetKind = useRef<Kind | null>(null);
+  const shownFrom = useRef<Settings | null>(null);
   useEffect(() => {
     if (!q.data) return;
-    const next: Record<string, string> = {};
-    for (const r of q.data.roles) if (kinds.includes(r.kind)) next[r.role] = r.account?.id ?? r.suggested?.id ?? '';
-    setPick(next);
+    const data = q.data;
+    const was = shownFrom.current;
+    const reset = resetKind.current;
+    shownFrom.current = data;
+    resetKind.current = null;
+    const fromServer = (s: Settings | null, role: string) => {
+      const r = s?.roles.find((x) => x.role === role);
+      return r ? (r.account?.id ?? r.suggested?.id ?? '') : undefined;
+    };
+    setPick((prev) => {
+      const next: Record<string, string> = {};
+      for (const r of data.roles) {
+        if (!kinds.includes(r.kind)) continue;
+        const changed = r.role in prev && prev[r.role] !== fromServer(was, r.role);
+        next[r.role] = changed && r.kind !== reset ? prev[r.role] : (fromServer(data, r.role) ?? '');
+      }
+      return next;
+    });
   }, [q.data, kindKey]);
   if (q.error) return <ErrorBox error={q.error} retry={() => q.refetch()} />;
   if (!q.data) return <Loading label="Reading the Finance workspace…" />;
@@ -82,6 +101,7 @@ export function PostingsTab({ companyId, kinds }: { companyId: string; kinds: Ki
     setBusy(true);
     try {
       const next = await put<Settings>(xPath(companyId, '/postings'), { accounts: Object.fromEntries(rolesOf(k).map((r) => [r.role, pick[r.role] || null])) });
+      resetKind.current = k;
       qc.setQueryData(['erp', companyId, 'x', 'postings'], next);
       toast(`${labelOf(s, k)}: posting accounts saved`);
     } catch (e) {
@@ -166,7 +186,7 @@ export function PostingsTab({ companyId, kinds }: { companyId: string; kinds: Ki
               {run.problems.length ? <ul className="erp-list small">{run.problems.slice(0, 50).map((p) => <li key={p.number}><span className="mt-num">{p.number}</span> {p.title}: <span className="warning-text">{p.message}</span></li>)}</ul> : null}
             </div>
           ) : null}
-          {kinds.includes('disposal') ? <p className="muted small">A disposal is posted from its own page (Disposals tab) with Post the disposal to Finance, after someone other than the person who drafted it approves it. Post the asset’s depreciation up to the month before the disposal first.</p> : null}
+          {kinds.includes('disposal') ? <p className="muted small">A disposal is posted from its own page (Disposals tab) with Post the disposal to Finance, after someone who neither started nor changed it approves it. Post the asset’s depreciation up to the month before the disposal first.</p> : null}
         </Section>
       ) : <p className="muted small">Each approved pay run is posted from its own page with Post to Finance.</p>}
     </div>

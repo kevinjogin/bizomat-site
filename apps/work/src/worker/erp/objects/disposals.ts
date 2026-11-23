@@ -1,6 +1,6 @@
 // Disposals of fixed assets (catalogue 18; batch 3, workstream 1; docs/erp/postings.md): an asset, or a share of what it
-// still holds, sold, traded in, scrapped, retired, lost or given away (fa_disposal records), approved by someone other
-// than the person who drafted it, then posted to the company's Finance business workspace as one balanced journal
+// still holds, sold, traded in, scrapped, retired, lost or given away (fa_disposal records), approved by someone who
+// neither started nor changed it, then posted to the company's Finance business workspace as one balanced journal
 // through Finance's own ledger code:
 //
 //   Dr each accumulated depreciation account, with what this asset's own depreciation journals credited it (its share)
@@ -16,8 +16,10 @@
 // The journal, its key, the record of what it took (erp_fa_disposals), the disposal's and the asset's new state and the
 // checks that nothing changed meanwhile are one transaction. A share of an asset stays on it as a cut (schedule.ts): the
 // rest goes on being depreciated. Reversing puts everything back; a journal reversed in Finance itself is noticed at the
-// next action on the asset or the disposal, and the same is put back then. Posting and reversing use the posting
-// service's own pieces (postings.ts): the accounts, the lock date rule, the keys and reverseRecord.
+// next action on the asset or the disposal, and the same is put back then, in the order a reversal from here allows (the
+// latest disposal first, a part once the depreciation after it is reversed): until then the disposal stays posted here
+// and nothing more of the asset is posted. Posting and reversing use the posting service's own pieces (postings.ts): the
+// accounts, the lock date rule, the keys and reverseRecord.
 
 import type { Env } from '../../env';
 import { HttpError, newId, now, parseJson } from '../../lib/util';
@@ -26,7 +28,7 @@ import { auditStmt } from '../../fin/util';
 import { todayIn } from '../../../shared/fin/dates';
 import { codeFits } from '../../../shared/fin/tax';
 import type { ObjectDef } from '../../../shared/erp-objects';
-import type { ErpAccess } from '../access';
+import { segregationOf, type ErpAccess } from '../access';
 import { badState, eventStmt } from '../util';
 import { resolveCustomer } from '../sales';
 import type { Data, RecordRow } from './engine';
@@ -127,6 +129,9 @@ function restoredAsset(asset: { row: RecordRow; data: Data }, live: Pick<LiveRow
   if (live.portion_bp === 10000) for (const k of ASSET_FIELDS) data[k] = before[k] ?? null;
   const status = str(before.status) || asset.row.status;
   if (status === 'in_service' || status === 'draft') {
+    // an asset in service has no disposal of all of it: a date typed with the old step before disposals were posted
+    // is not carried back (its history keeps it)
+    for (const k of ['disposalDate', 'disposalProceeds', 'gainLoss', 'disposal'] as const) data[k] = null;
     const at = positionAt(data, today);
     data.accumulated = at.accumulated;
     data.bookValue = at.bookValue;
@@ -146,21 +151,65 @@ function restoreStmts(db: D1Database, companyId: string, asset: { row: RecordRow
   ];
 }
 
+/** Fails its transaction while the asset's depreciation is posted to Finance (and not reversed) for a month from `month` on. */
+const depreciationFromGuard = (db: D1Database, companyId: string, assetId: string, month: string) =>
+  failIfStmt(
+    db,
+    companyId,
+    "EXISTS (SELECT 1 FROM erp_integration_events ev WHERE ev.company_id = ? AND ev.source_type = 'fa_asset' AND ev.source_id = ? AND ev.kind = 'finance.journal' AND ev.idempotency_key >= ? AND NOT EXISTS (SELECT 1 FROM fin_journals j WHERE j.id = ev.target_ref AND j.org_id = ev.target_org_id AND j.reversed_by_id IS NOT NULL))",
+    [companyId, assetId, keyOf(companyId, 'fa_asset', assetId, month)],
+  );
+
+/** A disposal whose journal was reversed in Finance itself but which is not put back yet, and what to reverse first. */
+export interface BlockedDisposal {
+  disposalId: string;
+  number: string;
+  message: string;
+}
+
+/** What syncDisposals found: the disposals put back, and those that wait (still posted here). */
+export interface DisposalSync {
+  restored: { id: string; number: string }[];
+  blocked: BlockedDisposal[];
+}
+
 /**
  * Disposals of the asset whose journal was reversed in Finance itself: each is approved again and the asset put back,
  * once (the same key as a reversal from here). Called at the start of every action on the asset or its disposals.
- * Returns the disposals put back.
+ *
+ * They are put back only in the order Reverse the disposal allows: never while a later disposal of the asset is still
+ * posted, and a part never while depreciation of what was left is posted from its month on (else the schedule would
+ * no longer say what the ledger holds). Such a disposal stays posted here and is returned as blocked: the asset's
+ * depreciation and its other disposals are then refused (refuseWhileBlocked) until those are reversed, and the next
+ * sync puts it back. The checks are made again in the transaction that puts it back.
  */
-export async function syncDisposals(db: D1Database, a: Pick<ErpAccess, 'companyId' | 'userId'>, assetId: string): Promise<string[]> {
-  if (!assetId) return [];
+export async function syncDisposals(db: D1Database, a: Pick<ErpAccess, 'companyId' | 'userId'>, assetId: string): Promise<DisposalSync> {
+  const out: DisposalSync = { restored: [], blocked: [] };
+  if (!assetId) return out;
   const rows = await db
-    .prepare('SELECT d.disposal_id, d.portion_bp, d.asset_before_json, d.journal_id, d.fin_org_id, j.reversed_by_id AS rev, j.number AS jnum, e.number AS number FROM erp_fa_disposals d JOIN fin_journals j ON j.id = d.journal_id AND j.org_id = d.fin_org_id LEFT JOIN erp_objects e ON e.company_id = d.company_id AND e.id = d.disposal_id WHERE d.company_id = ? AND d.asset_id = ? AND d.reversed_at IS NULL AND j.reversed_by_id IS NOT NULL ORDER BY d.posted_at DESC')
+    .prepare('SELECT d.disposal_id, d.portion_bp, d.disposal_month, d.posted_at, d.asset_before_json, d.journal_id, d.fin_org_id, j.reversed_by_id AS rev, j.number AS jnum, e.number AS number FROM erp_fa_disposals d JOIN fin_journals j ON j.id = d.journal_id AND j.org_id = d.fin_org_id LEFT JOIN erp_objects e ON e.company_id = d.company_id AND e.id = d.disposal_id WHERE d.company_id = ? AND d.asset_id = ? AND d.reversed_at IS NULL AND j.reversed_by_id IS NOT NULL ORDER BY d.posted_at DESC')
     .bind(a.companyId, assetId)
-    .all<{ disposal_id: string; portion_bp: number; asset_before_json: string; journal_id: string; fin_org_id: string; rev: string; jnum: number; number: string | null }>();
-  const out: string[] = [];
+    .all<{ disposal_id: string; portion_bp: number; disposal_month: string; posted_at: number; asset_before_json: string; journal_id: string; fin_org_id: string; rev: string; jnum: number; number: string | null }>();
   for (const r of rows.results) {
     const asset = await assetOf(db, a.companyId, assetId);
     if (!asset) break;
+    const n = asset.row.number;
+    const dn = r.number ?? 'a disposal';
+    const until = `then ${dn} is put back. Until then no depreciation or disposal of ${n} is posted`;
+    // the latest disposal first (the later ones are put back before this one in this loop, when they can be)
+    const later = (await liveDisposals(db, a.companyId, assetId)).find((l) => l.disposal_id !== r.disposal_id && l.posted_at > r.posted_at);
+    if (later) {
+      out.blocked.push({ disposalId: r.disposal_id, number: dn, message: `Disposal ${dn}’s journal was reversed in Finance itself, but a later disposal of ${n} is still posted (${later.number ?? 'another disposal'}): reverse that disposal first (Reverse the disposal), ${until}` });
+      continue;
+    }
+    // a part: what was left was depreciated on the smaller cost from its month on, and those months go first
+    if (r.portion_bp < 10000) {
+      const after = [...(await depreciationPosted(db, a.companyId, assetId)).months].filter((m) => m >= r.disposal_month).sort();
+      if (after.length) {
+        out.blocked.push({ disposalId: r.disposal_id, number: dn, message: `Disposal ${dn}’s journal was reversed in Finance itself, but the depreciation of what was left of ${n} is posted from ${monthName(after[0])}: reverse it first (the asset’s Reverse Finance postings), ${until}` });
+        continue;
+      }
+    }
     const at = now();
     const summary = `Finance journal ${r.jnum} of disposal ${r.number ?? ''} was reversed in Finance itself: the disposal is approved again and the asset is back as it was`.replace(/\s+/g, ' ');
     try {
@@ -168,6 +217,9 @@ export async function syncDisposals(db: D1Database, a: Pick<ErpAccess, 'companyI
         // once, like a reversal from here: a second request at the same moment fails here and changes nothing
         db.prepare('INSERT INTO erp_done (company_id, key, created_at) VALUES (?, ?, ?)').bind(a.companyId, `fin-reverse:${r.journal_id}`, at),
         versionGuard(db, a.companyId, asset.row.id, asset.row.version),
+        // the same order, checked in this transaction: no later disposal posted, no depreciation from a part's month on
+        failIfStmt(db, a.companyId, 'EXISTS (SELECT 1 FROM erp_fa_disposals WHERE company_id = ? AND asset_id = ? AND reversed_at IS NULL AND posted_at > ? AND disposal_id <> ?)', [a.companyId, assetId, r.posted_at, r.disposal_id]),
+        ...(r.portion_bp < 10000 ? [depreciationFromGuard(db, a.companyId, assetId, r.disposal_month)] : []),
         db.prepare("UPDATE erp_integration_events SET kind = 'finance.reversed', idempotency_key = idempotency_key || '#rev:finance:' || id, last_error = 'Reversed in Finance', updated_at = ? WHERE company_id = ? AND kind = 'finance.journal' AND target_ref = ?").bind(at, a.companyId, r.journal_id),
         db.prepare("UPDATE erp_fa_disposals SET reversed_at = ?, reversal_journal_id = ?, reversal_reason = 'Reversed in Finance' WHERE company_id = ? AND disposal_id = ? AND reversed_at IS NULL").bind(at, r.rev, a.companyId, r.disposal_id),
         db.prepare("UPDATE erp_objects SET status = 'approved', status_at = ?, data_json = json_set(data_json, '$.posted', NULL), version = version + 1, updated_at = ? WHERE company_id = ? AND id = ? AND status = 'posted'").bind(at, at, a.companyId, r.disposal_id),
@@ -175,14 +227,27 @@ export async function syncDisposals(db: D1Database, a: Pick<ErpAccess, 'companyI
         eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'record.unposted', entityType: 'record', entityId: r.disposal_id, summary, at }),
         eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'record.restored', entityType: 'record', entityId: assetId, summary, at }),
       ]);
-      out.push(r.disposal_id);
+      out.restored.push({ id: r.disposal_id, number: dn });
     } catch (e) {
-      // another request put it back at the same moment
+      // another request put it back at the same moment, or posted a disposal or depreciation that makes it wait: the
+      // next sync sees which
       if (guardFailed(e) || /UNIQUE constraint failed/i.test(String((e as Error)?.message ?? e))) continue;
       throw e;
     }
   }
   return out;
+}
+
+/** Refuses, with what to reverse first, while a disposal of the asset reversed in Finance itself cannot be put back. */
+export function refuseWhileBlocked(s: DisposalSync) {
+  if (s.blocked.length) badState(s.blocked[0].message);
+}
+
+/** The disposals put back, in a sentence (empty when none). */
+export function restoredText(s: DisposalSync): string {
+  if (!s.restored.length) return '';
+  const names = s.restored.map((r) => r.number).join(', ');
+  return `${s.restored.length === 1 ? `Disposal ${names}, whose journal was` : `Disposals ${names}, whose journals were`} reversed in Finance itself, ${s.restored.length === 1 ? 'is' : 'are'} approved again and the asset is back as it was.`;
 }
 
 // ------------------------------------------------------------------ the record's own checks
@@ -270,7 +335,8 @@ export async function disposalCompute(ctx: HookCtx) {
   // the date is checked again against the Finance workspace's own today when it is posted
   const b = await basisOf(ctx.db, ctx.a.companyId, d, addDays(ctx.today, 1), ctx.recordId);
   const f = recordFigures(b, d);
-  Object.assign(d, { currency: str(b.asset.data.currency) || 'AUD', cost: f.cost, accumulated: f.accumulated, bookValue: f.bookValue, gainLoss: f.gainLoss });
+  // the asset's own currency; an asset with none is in the Finance workspace's, which posting writes here
+  Object.assign(d, { currency: str(b.asset.data.currency) || null, cost: f.cost, accumulated: f.accumulated, bookValue: f.bookValue, gainLoss: f.gainLoss });
   d.summary = summaryOf(d, ctx.labels.asset || `${b.asset.row.number} ${b.asset.row.title}`, b.bp);
 }
 
@@ -278,17 +344,26 @@ export async function disposalCompute(ctx: HookCtx) {
 export async function disposalBeforeStep(ctx: StepCtx) {
   const d = ctx.data;
   if (ctx.t.key === 'approve') {
-    await syncDisposals(ctx.db, ctx.a, str(d.asset));
+    // segregation of duties covers the figures too: whoever changed the draft (its proceeds, buyer, share or kind) does not
+    // approve it, as whoever started it does not (takeStep). Alone in the company, the exception is recorded.
+    const edited = await ctx.db.prepare("SELECT 1 AS x FROM erp_events WHERE company_id = ? AND entity_type = 'record' AND entity_id = ? AND action = 'record.updated' AND actor_id = ? LIMIT 1").bind(ctx.a.companyId, ctx.row.id, ctx.a.userId).first();
+    if (edited && segregationOf(ctx.a, [[ctx.a.userId, `changed this ${ctx.def.label.toLowerCase()}`]], ctx.t.label.toLowerCase())) ctx.sod = true;
+    refuseWhileBlocked(await syncDisposals(ctx.db, ctx.a, str(d.asset)));
     if (d.proceedsVia === 'invoice' && !d.buyer) badState('Choose the buyer to invoice first');
     const b = await basisOf(ctx.db, ctx.a.companyId, d, addDays(ctx.today, 1), ctx.row.id);
     await depreciationCheck(ctx.db, ctx.a.companyId, b);
     const f = recordFigures(b, d);
     // what the approver saw is what is posted: posting refuses when the asset's figures change meanwhile (approvedMismatch)
-    Object.assign(d, { currency: str(b.asset.data.currency) || 'AUD', cost: f.cost, accumulated: f.accumulated, bookValue: f.bookValue, gainLoss: f.gainLoss, approvedFigures: { cost: f.cost, accumulated: f.accumulated } });
+    Object.assign(d, { currency: str(b.asset.data.currency) || null, cost: f.cost, accumulated: f.accumulated, bookValue: f.bookValue, gainLoss: f.gainLoss, approvedFigures: { cost: f.cost, accumulated: f.accumulated } });
   }
   if (ctx.t.key === 'reopen' || ctx.t.key === 'cancel') {
     const inv = await invoiceOf(ctx.db, ctx.a.companyId, ctx.row.id);
-    if (inv && inv.live) badState(`The buyer’s draft invoice ${inv.number} is made in Finance for these figures: void or delete it there first`);
+    // a voided invoice is not made again (its key is used), so a disposal invoiced from here is not changed and posted
+    // again: it is posted as it is, or cancelled and recorded again
+    if (inv && inv.live) {
+      if (ctx.t.key === 'cancel') badState(`The buyer’s draft invoice ${inv.number} is made in Finance for these figures: void or delete it there first`);
+      badState(`The buyer’s draft invoice ${inv.number} is made in Finance for these figures, and it is not made again: post the disposal as it is, or void or delete the invoice there, then cancel this disposal and record it again`);
+    }
   }
 }
 
@@ -355,12 +430,21 @@ async function proceedsIn(db: D1Database, companyId: string, t: FinTarget, d: Da
 /** The action Make the buyer's draft invoice. */
 export async function disposalInvoice(c: DisposalCtx): Promise<DisposalResult> {
   const db = c.env.DB;
+  const co = c.a.companyId;
   const d = c.data;
   if (d.proceedsVia !== 'invoice') badState('This disposal’s proceeds are not invoiced from here');
+  const sync = await syncDisposals(db, c.a, str(d.asset));
+  const blocked = sync.blocked.find((x) => x.disposalId === c.row.id);
+  if (blocked) badState(blocked.message);
   const t = await financeTarget(c.env, c.a, c.user, 'view');
   const chart = await chartOf(db, t.fa);
   await invoiceReady(c, t, d, chart);
-  const amount = await proceedsIn(db, c.a.companyId, t, d, str(d.currency) || t.fa.org.currency);
+  // once posted, the invoice is for what the journal debited to the proceeds clearing account, never converted again
+  // (a rate entered since would leave the clearing account with a difference)
+  const live = await db.prepare('SELECT proceeds_cents, fin_org_id FROM erp_fa_disposals WHERE company_id = ? AND disposal_id = ? AND reversed_at IS NULL').bind(co, c.row.id).first<{ proceeds_cents: number; fin_org_id: string }>();
+  if (live && live.fin_org_id !== t.org.id) badState(`This disposal is posted in another Finance workspace than ${t.org.name}: its buyer’s invoice is not made from here`);
+  const asset = live ? null : await assetOf(db, co, d.asset);
+  const amount = live ? live.proceeds_cents : await proceedsIn(db, co, t, d, str(asset?.data.currency) || t.fa.org.currency);
   const acc = needAccounts(await chosen(db, c.a.companyId, chart, t.org.id), 'disposal', { disp_proceeds: amount });
   const inv = await makeInvoice(c, t, d, c.row, chart, acc.disp_proceeds, amount);
   return { message: inv.existing ? `The buyer’s draft invoice ${inv.number} was already made` : `Draft invoice ${inv.number} made in ${t.org.name} for ${money(amount)} before tax: approve it there`, link: inv.url };
@@ -395,6 +479,9 @@ async function planOf(c: DisposalCtx, t: FinTarget, b: Basis, d: Data, row: Reco
   const an = `${asset.row.number} ${asset.row.title}`;
   const chart = await chartOf(db, t.fa);
   const set = await chosen(db, co, chart, t.org.id);
+  // what the guards compare in the posting's transaction, read before the checks it protects: a month posted or reversed
+  // after this changes the count (and a month from the disposal's on fails its own guard, depreciationFromGuard)
+  const keys = await db.prepare("SELECT COUNT(*) AS n FROM erp_integration_events WHERE company_id = ? AND source_type = 'fa_asset' AND source_id = ? AND kind = 'finance.journal'").bind(co, asset.row.id).first<{ n: number }>();
   const posted = await depreciationCheck(db, co, b);
   if ([...posted.orgs].some((o) => o !== t.org.id)) badState(`Some of ${asset.row.number}’s depreciation is posted in another Finance workspace: reverse it and post it again in ${t.org.name}`);
   // what this asset's own depreciation journals credited, account by account (not reversed), less what earlier
@@ -455,7 +542,6 @@ async function planOf(c: DisposalCtx, t: FinTarget, b: Basis, d: Data, row: Reco
   const buyer = d.buyer ? await db.prepare("SELECT label FROM erp_object_refs WHERE company_id = ? AND record_id = ? AND field = 'buyer'").bind(co, row.id).first<{ label: string }>() : null;
   const rates = cur === ws ? '' : ` (${cur}: the cost at ${Number(r0.rate.toPrecision(8))}, exchange rate ${r0.source}${rawProceeds || rawCosts ? `; proceeds and costs at ${Number(r1.rate.toPrecision(8))}, exchange rate ${r1.source}` : ''})`;
   const memo = `BIZOMAT ERP: disposal ${dn} of Fixed asset ${an}${b.bp < 10000 ? ` (${pctText(b.bp)} of it)` : ''}, ${DONE[str(d.disposalType)] ?? 'disposed of'}${buyer?.label ? ` to ${buyer.label}` : ''} on ${b.date}: cost ${money(cost)}, accumulated depreciation ${money(accumulated)}, book value ${money(cost - accumulated)}, proceeds ${money(proceeds)}, costs ${money(costs)}, ${gainLoss >= 0 ? 'gain' : 'loss'} ${money(Math.abs(gainLoss))} ${ws}${when.moved ? ` (the books are locked up to ${t.fa.org.lock_date}, so it is posted on the first open day)` : ''}${rates}`.slice(0, 500);
-  const keys = await db.prepare("SELECT COUNT(*) AS n FROM erp_integration_events WHERE company_id = ? AND source_type = 'fa_asset' AND source_id = ? AND kind = 'finance.journal'").bind(co, asset.row.id).first<{ n: number }>();
   return { date: when.date, moved: when.moved, memo, lines, cost, accumulated, proceeds, costs, gainLoss, currency: ws, costAccount, chart, depreciationKeys: Number(keys?.n ?? 0) };
 }
 
@@ -472,7 +558,7 @@ export async function previewDisposal(c: DisposalCtx): Promise<DisposalResult> {
   const db = c.env.DB;
   const t = await financeTarget(c.env, c.a, c.user, 'view');
   const today = todayIn(t.fa.org.timezone || 'Australia/Sydney');
-  await syncDisposals(db, c.a, str(c.data.asset));
+  refuseWhileBlocked(await syncDisposals(db, c.a, str(c.data.asset)));
   await syncReversed(db, c.a.companyId, 'fa_asset', str(c.data.asset));
   const b = await basisOf(db, c.a.companyId, c.data, today, c.row.id);
   const p = await planOf(c, t, b, c.data, c.row);
@@ -491,7 +577,7 @@ export async function postDisposal(c: DisposalCtx): Promise<DisposalResult> {
   const t = await financeTarget(c.env, c.a, c.user, 'journal');
   const today = todayIn(t.fa.org.timezone || 'Australia/Sydney');
   const assetId = str(c.data.asset);
-  await syncDisposals(db, c.a, assetId);
+  refuseWhileBlocked(await syncDisposals(db, c.a, assetId));
   await syncReversed(db, co, 'fa_asset', assetId);
   const row = await db.prepare("SELECT * FROM erp_objects WHERE company_id = ? AND object = 'fa_disposal' AND id = ?").bind(co, c.row.id).first<RecordRow>();
   if (!row || row.status !== 'approved') badState('Only an approved disposal is posted: refresh');
@@ -544,6 +630,8 @@ export async function postDisposal(c: DisposalCtx): Promise<DisposalResult> {
       "(SELECT COUNT(*) FROM erp_integration_events ev WHERE ev.company_id = ? AND ev.source_type = 'fa_asset' AND ev.source_id = ? AND ev.kind = 'finance.journal') <> ? OR EXISTS (SELECT 1 FROM erp_integration_events ev JOIN fin_journals j ON j.id = ev.target_ref AND j.org_id = ev.target_org_id WHERE ev.company_id = ? AND ev.source_type = 'fa_asset' AND ev.source_id = ? AND ev.kind = 'finance.journal' AND j.reversed_by_id IS NOT NULL) OR (SELECT COUNT(*) FROM erp_fa_disposals d JOIN fin_journals j ON j.id = d.journal_id AND j.org_id = d.fin_org_id WHERE d.company_id = ? AND d.asset_id = ? AND d.reversed_at IS NULL AND j.reversed_by_id IS NULL) <> ?",
       [co, asset.row.id, p.depreciationKeys, co, asset.row.id, co, asset.row.id, b.live.length],
     ),
+    // and none of its depreciation posted for the disposal's month or later, whenever it was posted
+    depreciationFromGuard(db, co, asset.row.id, b.month),
     // the database refuses a second live posting of this disposal, and a second live disposal of all of the asset
     db
       .prepare('INSERT INTO erp_fa_disposals (company_id, disposal_id, asset_id, portion_bp, disposal_month, fin_org_id, journal_id, currency, cost_cents, accumulated_cents, proceeds_cents, costs_cents, gain_loss_cents, asset_before_json, posted_by, posted_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -594,37 +682,44 @@ export async function postDisposal(c: DisposalCtx): Promise<DisposalResult> {
 
 /**
  * The action Reverse the disposal: its journal reversed in Finance through the posting service's reverseRecord (dated the
- * original's date, or the first open day when that is locked), and in the same transaction the disposal approved again
- * and the asset put back.
+ * original's date, or today where the original is in a locked period: the first open day when today is locked too),
+ * and in the same transaction the disposal approved again and the asset put back. Only the latest disposal of an asset,
+ * and a part only once the depreciation after it is reversed; both are checked again in that transaction.
  */
 export async function reverseDisposal(c: DisposalCtx, reason: string): Promise<DisposalResult> {
   const db = c.env.DB;
   const co = c.a.companyId;
   const assetId = str(c.data.asset);
-  if ((await syncDisposals(db, c.a, assetId)).includes(c.row.id)) return { message: 'Its journal was already reversed in Finance: the disposal is approved again and the asset is back as it was' };
+  const sync = await syncDisposals(db, c.a, assetId);
+  if (sync.restored.some((x) => x.id === c.row.id)) return { message: 'Its journal was already reversed in Finance: the disposal is approved again and the asset is back as it was' };
+  // its journal was reversed in Finance itself, and it waits for what is to be reversed before it
+  const blocked = sync.blocked.find((x) => x.disposalId === c.row.id);
+  if (blocked) badState(blocked.message);
   const live = await db.prepare('SELECT disposal_id, asset_id, portion_bp, disposal_month, fin_org_id, journal_id, cost_cents, posted_at, asset_before_json FROM erp_fa_disposals WHERE company_id = ? AND disposal_id = ? AND reversed_at IS NULL').bind(co, c.row.id).first<LiveRow>();
   if (!live) badState('Nothing of this disposal is posted to Finance');
   const asset = await assetOf(db, co, live.asset_id);
   if (!asset) badState('The asset of this disposal is no longer in the company');
   const n = asset.row.number;
+  await syncReversed(db, co, 'fa_asset', live.asset_id);
+  // the asset's depreciation as it is checked, read before the checks: a month posted or reversed at the same moment
+  // (posting does not change the asset's version) would be worked out on the wrong cost once the asset is put back
+  const depKeys = Number((await db.prepare("SELECT COUNT(*) AS n FROM erp_integration_events WHERE company_id = ? AND source_type = 'fa_asset' AND source_id = ? AND kind = 'finance.journal'").bind(co, live.asset_id).first<{ n: number }>())?.n ?? 0);
   const later = (await liveDisposals(db, co, live.asset_id)).find((r) => r.disposal_id !== live.disposal_id && r.posted_at > live.posted_at);
   if (later) badState(`A later disposal of ${n} is posted (${later.number ?? 'another disposal'}): reverse it first`);
-  if (live.portion_bp < 10000) {
+  const part = live.portion_bp < 10000;
+  if (part) {
     // what is left was depreciated on the smaller cost from the disposal's month on: those months go first
-    await syncReversed(db, co, 'fa_asset', live.asset_id);
     const after = [...(await depreciationPosted(db, co, live.asset_id)).months].filter((m) => m >= live.disposal_month).sort();
     if (after.length) badState(`The depreciation of what is left of ${n} is posted from ${monthName(after[0])}: reverse it first (the asset’s Reverse Finance postings), then this disposal`);
   }
-  // the asset's depreciation as it was checked: a month posted or reversed at the same moment (posting does not change
-  // the asset's version) would be worked out on the wrong cost once the asset is put back
-  const depKeys = Number((await db.prepare("SELECT COUNT(*) AS n FROM erp_integration_events WHERE company_id = ? AND source_type = 'fa_asset' AND source_id = ? AND kind = 'finance.journal'").bind(co, live.asset_id).first<{ n: number }>())?.n ?? 0);
   const r = await reverseRecord(c, reason, {
     // nothing changed since it was read: the asset (another disposal posted or reversed, an edit), its depreciation, this
-    // disposal
+    // disposal; and, for a part, no depreciation posted from its month on, whenever it was posted
     guards: () => [
       versionGuard(db, co, asset.row.id, asset.row.version),
       failIfStmt(db, co, "(SELECT COUNT(*) FROM erp_integration_events WHERE company_id = ? AND source_type = 'fa_asset' AND source_id = ? AND kind = 'finance.journal') <> ?", [co, live.asset_id, depKeys]),
       failIfStmt(db, co, "NOT EXISTS (SELECT 1 FROM erp_objects WHERE company_id = ? AND id = ? AND status = 'posted')", [co, c.row.id]),
+      ...(part ? [depreciationFromGuard(db, co, live.asset_id, live.disposal_month)] : []),
     ],
     guardMessage: 'The asset, its depreciation or this disposal changed at the same moment: refresh and try again',
     extra: (journalId, reversalId) => {
@@ -638,14 +733,20 @@ export async function reverseDisposal(c: DisposalCtx, reason: string): Promise<D
     },
   });
   if (!r.reversed) badState('The disposal’s journal was already reversed: refresh');
+  // an earlier disposal whose journal was reversed in Finance itself, waiting for this one, is put back now (or says what
+  // it still waits for)
+  const resync = await syncDisposals(db, c.a, live.asset_id);
+  const note = [restoredText(resync), resync.blocked[0] ? `${resync.blocked[0].message}.` : ''].filter(Boolean).join(' ');
   const inv = await invoiceOf(db, co, c.row.id);
-  return { message: `The disposal’s journal is reversed in ${r.workspace.name}; the disposal is approved again and ${n} is back as it was.${inv && inv.live ? ` The buyer’s invoice ${inv.number} stays in Finance: void it there if it is no longer wanted.` : ''}`, link: assetPage(co, asset.row.id) };
+  return { message: `The disposal’s journal is reversed in ${r.workspace.name}; the disposal is approved again and ${n} is back as it was.${inv && inv.live ? ` The buyer’s draft invoice ${inv.number} stays in Finance, and it is not made again: post the disposal again as it is, or void the invoice there, then cancel this disposal and record it again.` : ''}${note ? ` ${note}` : ''}`, link: assetPage(co, asset.row.id) };
 }
 
 // ------------------------------------------------------------------ the asset's side
 
 /** An asset's depreciation reversal: refused while all of it is disposed of; after a part, only from that part on. */
 export async function assetReversalScope(db: D1Database, a: Pick<ErpAccess, 'companyId' | 'userId'>, assetId: string): Promise<{ from: string | null; version: number; live: number }> {
+  // never refused for a disposal reversed in Finance itself that waits: reversing these months is the way to put it back,
+  // so it counts as posted here (from its month on)
   await syncDisposals(db, a, assetId);
   const asset = await assetOf(db, a.companyId, assetId);
   if (!asset) badState('Fixed asset not found');

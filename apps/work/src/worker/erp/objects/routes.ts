@@ -47,7 +47,7 @@ import { consolidate } from './intercompany';
 import { customerRefsFor, loadPricing, suggest } from './pricing';
 import { CUSTOM_TYPES, CUSTOM_TYPE_LABELS, addCustom, changeCustom, listCustom, withCustom } from './custom';
 import { KIND_LABELS, POSTING_OF, financeTarget, postRecord, postingSettings, postingsOf, savePostingSettings, type PostingKind } from './postings';
-import { syncDisposals } from './disposals';
+import { refuseWhileBlocked, syncDisposals } from './disposals';
 
 export const objectRoutes = new Hono<AppEnv>();
 
@@ -777,8 +777,14 @@ objectRoutes.post('/c/:company/x/postings/run', async (c) => {
   for (const listed of rows.results) {
     try {
       // a disposal of the asset whose journal was reversed in Finance itself is put back first, so the depreciation is
-      // worked out on what the asset holds (as the asset's own Post depreciation to Finance does)
-      const row = input.kind === 'depreciation' && (await syncDisposals(db, a, listed.id)).length ? await loadRow(db, a.companyId, def, listed.id) : listed;
+      // worked out on what the asset holds (as the asset's own Post depreciation to Finance does); while one cannot be put
+      // back yet, the asset is listed with what to reverse first and nothing of it is posted
+      let row = listed;
+      if (input.kind === 'depreciation') {
+        const sync = await syncDisposals(db, a, listed.id);
+        refuseWhileBlocked(sync);
+        if (sync.restored.length) row = await loadRow(db, a.companyId, def, listed.id);
+      }
       const r = await postRecord({ env: c.env, a, user: user(c), def, row, data: parseJson<Data>(row.data_json, {}) }, { upTo: input.upTo }, target);
       if (r.posted.length) records++;
       journals += r.posted.length;
