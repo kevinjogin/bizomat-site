@@ -24,7 +24,7 @@ const guide: Guide = {
   ],
   who: [
     'Finance controllers, who add assets, record disposals and post them',
-    'A second finance controller or an ERP administrator, who approves what someone else drafted',
+    'A second finance controller or an ERP administrator, who approves a disposal they neither started nor changed',
     'Accountants and bookkeepers, who choose the posting accounts and check the journals in Finance',
     'Executives and viewers, who read the register and its reports',
   ],
@@ -82,7 +82,7 @@ const guide: Guide = {
       id: 'dispose-and-post',
       title: 'Dispose of an asset and post it to Finance',
       outcome: 'The disposal is approved and posted as one balanced journal that clears the asset’s cost and depreciation and records the gain or loss.',
-      needs: 'A finance controller or an ERP administrator drafts and posts it; someone other than the person who drafted it approves it. Posting and reversing need a Finance role that may post journals; invoicing the buyer needs a Finance role that may create invoices.',
+      needs: 'A finance controller or an ERP administrator drafts and posts it; someone who neither started nor changed it approves it. Posting and reversing need a Finance role that may post journals; invoicing the buyer needs a Finance role that may create invoices.',
       steps: [
         {
           title: 'Post the depreciation first',
@@ -106,7 +106,7 @@ const guide: Guide = {
         },
         {
           title: 'Check the figures',
-          body: 'Cost disposed of, Depreciation to the date, Book value and Gain or loss are worked out by BIZOMAT from the asset and its posted depreciation; you never type them.',
+          body: 'Cost disposed of, Depreciation to the date, Book value and Gain or loss are worked out by BIZOMAT from the asset and its depreciation schedule up to the end of the month before the disposal, in the asset’s own currency; you never type them. Approving and posting check that this depreciation is posted to Finance; the journal’s amounts are in the Finance workspace’s currency (Preview the journal).',
           where: 'Gain or loss',
         },
         {
@@ -116,7 +116,7 @@ const guide: Guide = {
         },
         {
           title: 'Have it approved',
-          body: 'Someone other than the person who drafted it opens the disposal and chooses Approve. The asset’s Details tab shows the approved disposal waiting to be posted.',
+          body: 'Someone who neither started nor changed the disposal opens it and chooses Approve. The asset’s Details tab shows the approved disposal waiting to be posted.',
           where: 'Approve',
         },
         {
@@ -140,12 +140,12 @@ const guide: Guide = {
       steps: [
         {
           title: 'Before it is posted',
-          body: 'An approved disposal goes Back to draft to be changed, or is cancelled with Cancel and a note. Both are refused while the buyer’s draft invoice exists in Finance: void or delete it there first.',
+          body: 'An approved disposal goes Back to draft to be changed, or is cancelled with Cancel and a note. Once the buyer’s draft invoice is made in Finance, both are refused: post the disposal as it is, or void or delete the invoice in Finance, then Cancel the disposal and record it again. A voided invoice is not made again, so the same disposal with Invoice the buyer from here cannot be posted after it.',
           where: 'Back to draft',
         },
         {
           title: 'After it is posted',
-          body: 'Choose Reverse the disposal and give a reason. Its journal is reversed in Finance (dated the original’s date, or the first open day when that is locked), the asset is put back as it was and the disposal is approved again.',
+          body: 'Choose Reverse the disposal and give a reason. Its journal is reversed in Finance (dated the original’s date, or today when the original is in a locked period: the first open day when today is locked too), the asset is put back as it was and the disposal is approved again.',
           where: 'Reverse the disposal',
         },
         {
@@ -155,11 +155,11 @@ const guide: Guide = {
         },
         {
           title: 'Post it again, or cancel it',
-          body: 'Change the disposal if needed (Back to draft, Edit, Approve), then Post the disposal to Finance again; or Cancel it. The buyer’s draft invoice stays in Finance until you void it there.',
+          body: 'Post the disposal to Finance again as it is: a buyer’s draft invoice already made is used. To change it without an invoice made from here, choose Back to draft, Edit, have it approved again and post it. With the buyer’s draft invoice made, void or delete the invoice in Finance first, then Cancel the disposal and record it again: the invoice is not made again, so posting the same disposal would be refused.',
           where: 'Post the disposal to Finance',
         },
       ],
-      after: 'A disposal’s journal reversed in Finance itself is noticed at the next action on the asset or the disposal, and both are put back then, with no second reversal.',
+      after: 'A disposal’s journal reversed in Finance itself is noticed at the next action on the asset or the disposal, and both are put back then, with no second reversal, in the same order as above: while a later disposal of the asset is posted, or depreciation of what was left after a part is posted from its month on, the disposal stays posted in BIZOMAT ERP and no depreciation or disposal of the asset is posted. Reverse the later disposal, or the asset’s Finance postings, and it is put back then.',
     },
   ],
   buttons: [
@@ -167,10 +167,10 @@ const guide: Guide = {
     { label: 'Post depreciation to Finance', does: 'Posts one journal in Finance for each month of depreciation up to the date that is not posted yet.', when: 'Each month, or before a disposal: up to the month before it.', after: 'The asset’s Finance tab lists the journals; Reverse Finance postings takes them back.' },
     { label: 'Record a disposal / Write off', does: 'Makes a draft disposal of the asset (Write off: scrapped, with no proceeds), or opens the one already being prepared.', when: 'When the asset, or part of it, has been sold, traded in, scrapped, retired, lost or given away. A future date is refused.', after: 'Complete the draft, then someone else approves it.' },
     { label: 'Preview the journal', does: 'Shows the journal the disposal would post, line by line, with its totals and the gain or loss. Nothing is posted.', when: 'On a draft or approved disposal, before approving or posting.', after: 'Change the disposal if a line or warning is not what you expect.' },
-    { label: 'Approve', does: 'Approves the disposal. The person who drafted it cannot, unless alone in the company, when the exception is recorded.', when: 'After checking the figures and the preview.', after: 'It can be posted; Back to draft returns it for changes.' },
+    { label: 'Approve', does: 'Approves the disposal. Nobody who started or changed it can, unless alone in the company, when the exception is recorded.', when: 'After checking the figures and the preview.', after: 'It can be posted; Back to draft returns it for changes.' },
     { label: 'Post the disposal to Finance', does: 'Posts one balanced journal in Finance, once, and marks the asset disposed of, written off or, for part of it, depreciated on what is left.', when: 'After approval, with the depreciation posted up to the month before the disposal.', after: 'The posted lines show with Open in Finance; the disposal shows Posted.' },
     { label: 'Make the buyer’s draft invoice', does: 'Makes one draft invoice to the buyer in Finance for the proceeds before tax, on the disposal proceeds account, with the tax code given.', when: 'When Proceeds is Invoice the buyer from here; posting makes it too if it is not made yet.', after: 'Approve and send it in Finance; it carries the tax.' },
-    { label: 'Reverse the disposal', does: 'Reverses the disposal’s journal in Finance and puts the asset back as it was; the disposal is approved again.', when: 'When a posted disposal was wrong or did not happen.', after: 'Change it and post it again, or cancel it.' },
+    { label: 'Reverse the disposal', does: 'Reverses the disposal’s journal in Finance and puts the asset back as it was; the disposal is approved again.', when: 'When a posted disposal was wrong or did not happen. With several disposals of one asset, the latest first.', after: 'Post it again, change it (Back to draft) or cancel it; with the buyer’s draft invoice made, post it as it is, or void the invoice, cancel it and record it again.' },
   ],
   faqs: [
     {
@@ -191,7 +191,11 @@ const guide: Guide = {
     },
     {
       q: 'Posting says the depreciation in Finance does not agree with its schedule. Why?',
-      a: 'The depreciation the asset posted to Finance adds up to a different amount than its schedule, for example after a disposal of part of it was reversed in Finance itself once later months had been posted on what was left. Reverse the asset’s Finance postings, post the depreciation again, then post the disposal.',
+      a: 'The depreciation the asset posted to Finance adds up to a different amount than its schedule says it should. Reverse the asset’s Finance postings, post the depreciation again, then post the disposal.',
+    },
+    {
+      q: 'Posting depreciation says a disposal’s journal was reversed in Finance. What do I do?',
+      a: 'A disposal’s journal reversed in Finance itself is put back in BIZOMAT ERP only in the order Reverse the disposal allows. While a later disposal of the asset is posted, or depreciation of what was left after a part is posted from that part’s month on, it stays posted here, and no depreciation or disposal of the asset is posted, so the schedule and the ledger never disagree. The message names what to reverse first: the later disposal (Reverse the disposal), or the asset’s Reverse Finance postings. Once that is done, the disposal is put back and the depreciation can be posted again.',
     },
     {
       q: 'Posting says the asset changed after the disposal was approved. What do I do?',
@@ -199,7 +203,7 @@ const guide: Guide = {
     },
     {
       q: 'Why can I not approve the disposal?',
-      a: 'The person who drafted a disposal cannot approve it (segregation of duties); a second finance controller or an ERP administrator does. If you are alone in the company you may, and the exception is recorded. Approving also needs the asset’s depreciation posted up to the month before. (see /learn/roles-and-permissions/)',
+      a: 'Nobody who started a disposal or changed its draft can approve it (segregation of duties); a second finance controller or an ERP administrator does. If you are alone in the company you may, and the exception is recorded. Approving also needs the asset’s depreciation posted up to the month before. (see /learn/roles-and-permissions/)',
     },
     {
       q: 'The disposal accounts list has no gain, loss or clearing account. Why?',
@@ -211,7 +215,7 @@ const guide: Guide = {
     },
     {
       q: 'Why can I not send an approved disposal back to draft or cancel it?',
-      a: 'The buyer’s draft invoice is made in Finance for its figures. Void or delete the invoice in Finance first, then choose Back to draft or Cancel.',
+      a: 'The buyer’s draft invoice is made in Finance for its figures, and it is not made again. Post the disposal as it is, or void or delete the invoice in Finance, then Cancel the disposal and record it again. Back to draft works too once the invoice is voided, but the disposal cannot then be posted with Invoice the buyer from here.',
     },
     {
       q: 'Can I dispose of part of an asset?',
@@ -266,7 +270,7 @@ const guide: Guide = {
     'apps/work/e2e/erp-disposals.spec.ts',
     'docs/erp/postings.md',
   ],
-  updated: '2026-11-22',
+  updated: '2026-11-23',
 };
 
 export default guide;
