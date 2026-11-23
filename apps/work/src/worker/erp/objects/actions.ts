@@ -15,7 +15,7 @@ import { loadRow, objAccess, parseValue, relation, type Data, type Line, type Re
 import { addDays, addMonths, depreciationSchedule, getObj, workingDays } from './hooks';
 import { draftInvoice } from './finance';
 import { postRecord, reverseRecord, type PostResult } from './postings';
-import { assetReversalScope, disposalInvoice, disposalPage, noDisposalChangeGuard, openDisposalOf, postDisposal, previewDisposal, reverseDisposal, syncDisposals, type DisposalResult } from './disposals';
+import { assetReversalScope, disposalInvoice, disposalPage, noDisposalChangeGuard, openDisposalOf, postDisposal, previewDisposal, refuseWhileBlocked, restoredText, reverseDisposal, syncDisposals, type DisposalResult, type DisposalSync } from './disposals';
 import { versionGuard } from './guards';
 import { intercompanyDocuments } from './intercompany';
 import { linesOf, saveRecord, statusStmts, todayUtc, type User } from './store';
@@ -268,16 +268,20 @@ const ACTIONS: Record<string, Action> = {
   },
 
   'fa_asset.schedule': async (c) => {
-    // a disposal whose journal was reversed in Finance itself is put back first, so the schedule is the one that applies
-    const fresh = await freshAsset(c);
+    // a disposal whose journal was reversed in Finance itself is put back first, so the schedule is the one that applies;
+    // one that cannot be put back yet still counts, and the message says what to reverse first
+    const { c: fresh, sync } = await freshAsset(c);
     const rows = depreciationSchedule(fresh.data);
-    return { record: fresh.row, message: rows.length ? `${rows.length} months of depreciation` : 'Give the cost, useful life and acquisition date first', result: rows };
+    const waiting = sync.blocked[0] ? ` ${sync.blocked[0].message}.` : '';
+    return { record: fresh.row, message: `${rows.length ? `${rows.length} months of depreciation` : 'Give the cost, useful life and acquisition date first'}${waiting}`, result: rows };
   },
 
   // ---------------------------------------------------------------- postings to Finance's ledger (postings.ts)
   'fa_asset.post': async (c) => {
-    // a disposal whose journal was reversed in Finance itself is put back first, so the schedule is the right one
-    const fresh = await freshAsset(c);
+    // a disposal whose journal was reversed in Finance itself is put back first, so the schedule is the right one; while
+    // one cannot be put back yet, nothing is posted (it would be worked out on a schedule the ledger no longer holds)
+    const { c: fresh, sync } = await freshAsset(c);
+    refuseWhileBlocked(sync);
     return posted(fresh, await postRecord(fresh, { upTo: upTo(c) }), 'month of depreciation');
   },
   'rr_schedule.post': async (c) => posted(c, await postRecord(c, { upTo: upTo(c) }), 'earned month'),
@@ -287,12 +291,16 @@ const ACTIONS: Record<string, Action> = {
     const scope = await assetReversalScope(c.env.DB, c.a, c.row.id);
     const db = c.env.DB;
     // after part of the asset was disposed of, only the months from that disposal on (worked out on what is left)
-    return unposted(c, {
+    const r = await unposted(c, {
       only: scope.from ? (part) => part >= scope.from! : undefined,
       guards: () => [versionGuard(db, c.a.companyId, c.row.id, scope.version), noDisposalChangeGuard(db, c.a.companyId, c.row.id, scope.live)],
       guardMessage: 'The asset changed at the same moment (a disposal was posted or reversed): refresh and try again',
       none: scope.from ? `Nothing to reverse from ${scope.from} on: the depreciation before the disposal of part of it stays, as that disposal used it` : undefined,
     });
+    // a disposal of part of it whose journal was reversed in Finance itself, waiting for these months, is put back now
+    const again = await syncDisposals(db, c.a, c.row.id);
+    if (!again.restored.length) return r;
+    return { ...r, record: await loadRow(db, c.a.companyId, c.def, c.row.id), message: `${r.message}. ${restoredText(again)}` };
   },
   'fa_asset.dispose': async (c) => draftDisposal(c, 'sale'),
   'fa_asset.write_off': async (c) => draftDisposal(c, 'scrapped'),
@@ -349,11 +357,12 @@ async function unposted(c: Ctx, opts: Parameters<typeof reverseRecord>[2] & { no
   return { record: c.row, message: r.reversed ? `${r.reversed === 1 ? 'One journal' : `${r.reversed} journals`} reversed in ${r.workspace.name}` : (opts.none ?? 'The journals were already reversed in Finance') };
 }
 
-/** The asset as it is after any disposal reversed in Finance itself was put back. */
-async function freshAsset(c: Ctx): Promise<Ctx> {
-  if (!(await syncDisposals(c.env.DB, c.a, c.row.id)).length) return c;
+/** The asset as it is after any disposal reversed in Finance itself was put back, and what the sync found. */
+async function freshAsset(c: Ctx): Promise<{ c: Ctx; sync: DisposalSync }> {
+  const sync = await syncDisposals(c.env.DB, c.a, c.row.id);
+  if (!sync.restored.length) return { c, sync };
   const row = await loadRow(c.env.DB, c.a.companyId, c.def, c.row.id);
-  return { ...c, row, data: parseJson<Data>(row.data_json, {}) };
+  return { c: { ...c, row, data: parseJson<Data>(row.data_json, {}) }, sync };
 }
 
 /** Record a disposal and Write off: a draft disposal of the asset, or the one already being prepared. */

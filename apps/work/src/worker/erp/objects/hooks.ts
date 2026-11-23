@@ -33,6 +33,8 @@ export interface StepCtx extends HookCtx {
   t: TransitionDef;
   row: RecordRow;
   note: string | null;
+  /** Set by a step's own segregation check when the person is alone in the company (the exception is recorded). */
+  sod?: boolean;
 }
 
 // ------------------------------------------------------------------ dates and numbers
@@ -242,9 +244,11 @@ const COMPUTE: Record<string, Compute> = {
     if (inputsChanged && cutsOf(d).length) badState('Part of this asset was disposed of and posted to Finance: reverse that disposal before changing its cost, life, method or dates');
     if (num(d.residualValue) > num(d.cost)) throw new HttpError(400, 'The residual value is more than the cost');
     if (typeof d.costAccount === 'string') d.costAccount = d.costAccount.trim() || null;
-    order(d.acquisitionDate, d.disposalDate, 'The disposal is before the acquisition');
     // an asset still being changed is in draft or in service: its figures are today's, on what it still holds (a
-    // disposal's own date and figures are written when the disposal is posted, never typed here)
+    // disposal's own date and figures are written when the disposal of all of it is posted, never typed here). A date
+    // or proceeds typed with the old step before disposals were posted no longer apply, and are cleared at its next
+    // save (the history keeps them).
+    for (const k of ['disposalDate', 'disposalProceeds', 'gainLoss', 'disposal']) d[k] = null;
     const at = positionAt(d, ctx.today);
     d.accumulated = at.accumulated;
     d.bookValue = at.bookValue;

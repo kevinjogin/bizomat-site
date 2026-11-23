@@ -488,7 +488,7 @@ export interface ReverseOptions {
 
 /**
  * Reverses every journal the record posted that is not reversed yet (or only those opts.only names), each dated the
- * original's date, or the first open day where the original is in a locked period.
+ * original's date, or today where the original is in a locked period (the first open day when today is locked too).
  */
 export async function reverseRecord(c: PostCtx, reason: string, opts: ReverseOptions = {}): Promise<{ reversed: number; workspace: { id: string; name: string }; url: string }> {
   const db = c.env.DB;

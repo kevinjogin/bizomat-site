@@ -92,9 +92,17 @@ test('a disposal: its accounts chosen, drafted from the asset, previewed, approv
   await expect(page.locator('#pa-disp_proceeds option:checked')).toHaveText('735 Disposal proceeds clearing');
   await expect(page.locator('#pa-disp_gain option:checked')).toHaveText('280 Gain on disposal of assets');
   await expect(page.getByText('Suggested from your chart: 735 Disposal proceeds clearing (not saved yet).').first()).toBeVisible();
+  // a depreciation account changed and not saved yet stays as chosen when the disposal accounts are saved
+  const depExpense = page.locator('#pa-dep_expense');
+  const suggestedDep = await depExpense.inputValue();
+  const otherDep = await depExpense.locator('option').evaluateAll((os, cur) => (os as HTMLOptionElement[]).map((o) => o.value).find((v) => v && v !== cur) ?? '', suggestedDep);
+  expect(otherDep).not.toBe('');
+  await depExpense.selectOption(otherDep);
   await page.getByRole('button', { name: 'Save the accounts for disposals of fixed assets' }).click();
   await expect(page.getByText('Disposals of fixed assets: posting accounts saved')).toBeVisible();
   await expect(page.getByText('Suggested from your chart: 735 Disposal proceeds clearing (not saved yet).')).toHaveCount(0);
+  await expect(depExpense).toHaveValue(otherDep);
+  await expect(page.getByText('Not saved yet: Save keeps these choices.')).toHaveCount(1);
 
   // The asset's page lists its disposals; Record a disposal makes a draft one and opens it.
   await page.goto(`${base}/fa_asset/${assetId}`);

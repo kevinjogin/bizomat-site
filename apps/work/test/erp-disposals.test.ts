@@ -4,13 +4,14 @@
 // step, a locked period, depreciation not posted yet, duplicates (posting twice, two requests at once, two disposals of
 // the same asset at once), reversal with a reason and posting again, a reversal in Finance itself, segregation of duties
 // (what is posted is what was approved), a tax code checked before anything is posted, the posting run putting back a part
-// reversed in Finance, another company refused, an asset in another currency, and the Finance trial balance balancing
-// throughout. Every figure is worked out by hand in the comments.
+// reversed in Finance, a disposal reversed in Finance itself waiting (with nothing more of the asset posted) while a
+// later disposal or depreciation of what was left is posted, an approver who changed the draft refused, another company
+// refused, an asset in another currency, and the Finance trial balance balancing throughout. Every figure is worked out by hand in the comments.
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { signup, uniqueEmail, type Client } from './helpers';
 import { abnValid } from '../src/worker/company/verify';
-import { addDays, monthEnd } from '../src/worker/erp/objects/schedule';
+import { addDays, monthEnd, monthName } from '../src/worker/erp/objects/schedule';
 
 function newAbn(): string {
   for (;;) {
@@ -188,7 +189,10 @@ describe('disposals of fixed assets', () => {
     expect((await action(accountant, co, 'fa_disposal', did, 'invoice')).message).toContain('for 16500.00 before tax');
     const reopen = await stepRes(accountant, co, 'fa_disposal', did, 'reopen');
     expect(reopen.status).toBe(409);
-    expect(await errorOf(reopen)).toContain('void or delete it there first');
+    expect(await errorOf(reopen)).toContain('post the disposal as it is, or void or delete the invoice there, then cancel this disposal and record it again');
+    const cancel = await stepRes(controller, co, 'fa_disposal', did, 'cancel', 'Changed our mind');
+    expect(cancel.status).toBe(409);
+    expect(await errorOf(cancel)).toContain('void or delete it there first');
 
     // posted by two people at the same moment: one journal
     const both = await Promise.all([actionRes(accountant, co, 'fa_disposal', did, 'post'), actionRes(owner, co, 'fa_disposal', did, 'post')]);
@@ -561,6 +565,108 @@ describe('disposals of fixed assets', () => {
     expect((await accountant.json('GET', obj(co, 'fa_asset', `/${two}`))).record.data.heldPct).toBeNull();
     expect(await unbalanced(org)).toBe(0);
     expect(await trialBalanced(owner, org)).toBe(true);
+  });
+
+  // The review's example: 12,000.00 by straight line over 12 months (1,000.00 a month) from eleven months ago, the first
+  // three months posted (3,000.00), half of it scrapped in the fourth month (cost 6,000.00, depreciation 1,500.00, a loss
+  // of 4,500.00), and the next three months posted on what was left (500.00 each).
+  async function halfScrapped(t: Awaited<ReturnType<typeof team>>) {
+    const { owner, accountant, controller, co } = t;
+    const id = await asset(t, { name: 'Twin presses', acquisitionDate: `${ym(11)}-01`, cost: 1_200_000, usefulLifeMonths: 12 });
+    expect((await postDepreciation(t, id, monthEnd(ym(9)))).result).toHaveLength(3);
+    const half = await create(controller, co, 'fa_disposal', { asset: id, disposalType: 'scrapped', disposalDate: `${ym(8)}-10`, portionPct: 50, reason: 'One press failed', proceedsVia: 'none' });
+    expect(half.record.data).toMatchObject({ cost: 600_000, accumulated: 150_000, gainLoss: -450_000 });
+    // someone who changed the draft does not approve it (segregation of duties), as the person who started it does not
+    await accountant.json('PATCH', obj(co, 'fa_disposal', `/${half.record.id}`), { data: { reason: 'One press failed beyond repair' }, version: half.record.version });
+    const edited = await stepRes(accountant, co, 'fa_disposal', half.record.id, 'approve');
+    expect(edited.status).toBe(403);
+    expect(await errorOf(edited)).toContain('You changed this disposal, so someone else must approve');
+    expect((await step(owner, co, 'fa_disposal', half.record.id, 'approve')).record.sodException).toBe(false);
+    await action(accountant, co, 'fa_disposal', half.record.id, 'post');
+    expect((await postDepreciation(t, id, monthEnd(ym(6)))).result.map((r: any) => r.amount)).toEqual([50_000, 50_000, 50_000]);
+    return { id, half: half.record.id as string };
+  }
+
+  /** At the end the ledger holds what the schedule says: eleven months of 1,000.00, the cost whole, no loss left. */
+  async function ledgerAgrees(t: Awaited<ReturnType<typeof team>>, id: string) {
+    const { accountant, co, fin: org } = t;
+    expect((await postDepreciation(t, id, monthEnd(ym(1)))).result.map((r: any) => r.amount)).toEqual(Array(8).fill(100_000));
+    const sch = await action(accountant, co, 'fa_asset', id, 'schedule');
+    const scheduled = sch.result.filter((r: any) => r.month < ym(0)).reduce((s: number, r: any) => s + r.depreciation, 0);
+    expect(scheduled).toBe(1_100_000);
+    expect(await balance(org, '790')).toBe(-scheduled);
+    expect(await balance(org, '416')).toBe(scheduled);
+    expect(await balance(org, '710')).toBe(1_200_000);
+    expect(await balance(org, '480')).toBe(0);
+    const a = await accountant.json('GET', obj(co, 'fa_asset', `/${id}`));
+    expect(a.record.status).toBe('in_service');
+    expect(a.record.data).toMatchObject({ accumulated: scheduled, heldPct: null });
+    expect(await unbalanced(org)).toBe(0);
+    expect(await trialBalanced(t.owner, org)).toBe(true);
+  }
+
+  it('a part reversed in Finance itself waits while depreciation of what was left is posted, then is put back once it is reversed', async () => {
+    const t = await team('Dh');
+    const { owner, accountant, co, fin: org } = t;
+    await accounts(t);
+    const { id, half } = await halfScrapped(t);
+    await owner.json('POST', fin(org, `/journals/${(await journalsOf(org, half))[0].id}/reverse`), { memo: 'Reversed by hand' });
+
+    // not put back: the three months at 500.00 would stay posted while the schedule went back to 1,000.00 a month, and
+    // the ledger would end 1,500.00 short. Nothing more of the asset is posted until they are reversed.
+    const waits = `the depreciation of what was left of FA-00001 is posted from ${monthName(ym(8))}: reverse it first (the asset’s Reverse Finance postings), then FAD-00001 is put back`;
+    const refused = await actionRes(accountant, co, 'fa_asset', id, 'post', { upTo: monthEnd(ym(1)) });
+    expect(refused.status).toBe(409);
+    expect(await errorOf(refused)).toContain(waits);
+    const run = await accountant.json('POST', erp(co, '/x/postings/run'), { kind: 'depreciation', upTo: monthEnd(ym(1)) });
+    expect(run.problems.find((p: any) => p.title === 'Twin presses').message).toContain(waits);
+    expect((await action(accountant, co, 'fa_asset', id, 'schedule')).message).toContain(waits);
+    const self = await actionRes(accountant, co, 'fa_disposal', half, 'unpost', { reason: 'Check' });
+    expect(self.status).toBe(409);
+    expect(await errorOf(self)).toContain(waits);
+    expect((await accountant.json('GET', obj(co, 'fa_disposal', `/${half}`))).record.status).toBe('posted');
+    expect((await accountant.json('GET', obj(co, 'fa_asset', `/${id}`))).record.data.heldPct).toBe(50);
+    expect(await balance(org, '416')).toBe(450_000);
+
+    // the way out: the asset's Reverse Finance postings takes the three months back, and the disposal is put back with it
+    const back = await action(accountant, co, 'fa_asset', id, 'unpost', { reason: 'Half scrapping reversed in Finance' });
+    expect(back.message).toContain('3 journals reversed');
+    expect(back.message).toContain('Disposal FAD-00001, whose journal was reversed in Finance itself, is approved again');
+    expect((await accountant.json('GET', obj(co, 'fa_disposal', `/${half}`))).record.status).toBe('approved');
+    await ledgerAgrees(t, id);
+  });
+
+  it('a disposal reversed in Finance itself waits while a later disposal of the asset is posted, and the asset stays written off', async () => {
+    const t = await team('Di');
+    const { owner, accountant, controller, co, fin: org } = t;
+    await accounts(t);
+    const { id, half } = await halfScrapped(t);
+    // The rest scrapped in the seventh month: cost 6,000.00, depreciation 1,500.00 + 3 x 500.00 = 3,000.00, a loss of
+    // 3,000.00. The asset is written off.
+    const rest = await create(controller, co, 'fa_disposal', { asset: id, disposalType: 'scrapped', disposalDate: `${ym(5)}-05`, reason: 'The other press is worn out', proceedsVia: 'none' });
+    expect(rest.record.data).toMatchObject({ cost: 600_000, accumulated: 300_000, gainLoss: -300_000 });
+    await step(owner, co, 'fa_disposal', rest.record.id, 'approve');
+    await action(accountant, co, 'fa_disposal', rest.record.id, 'post');
+    expect((await accountant.json('GET', obj(co, 'fa_asset', `/${id}`))).record.status).toBe('written_off');
+    await owner.json('POST', fin(org, `/journals/${(await journalsOf(org, half))[0].id}/reverse`), { memo: 'Reversed by hand' });
+
+    // not put back while the later disposal is posted: the asset stays written off, and nothing more of it is posted
+    const refused = await actionRes(accountant, co, 'fa_asset', id, 'post', { upTo: monthEnd(ym(1)) });
+    expect(refused.status).toBe(409);
+    expect(await errorOf(refused)).toContain('a later disposal of FA-00001 is still posted (FAD-00002): reverse that disposal first (Reverse the disposal), then FAD-00001 is put back');
+    const a = await accountant.json('GET', obj(co, 'fa_asset', `/${id}`));
+    expect(a.record.status).toBe('written_off');
+    expect((await accountant.json('GET', obj(co, 'fa_disposal', `/${half}`))).record.status).toBe('posted');
+
+    // the way out, in order: the later disposal (the first then waits for the months after it), then those months
+    const later = await action(accountant, co, 'fa_disposal', rest.record.id, 'unpost', { reason: 'Press repaired after all' });
+    expect(later.message).toContain(`the depreciation of what was left of FA-00001 is posted from ${monthName(ym(8))}`);
+    const mid = await accountant.json('GET', obj(co, 'fa_asset', `/${id}`));
+    expect(mid.record.status).toBe('in_service');
+    expect(mid.record.data.heldPct).toBe(50);
+    const back = await action(accountant, co, 'fa_asset', id, 'unpost', { reason: 'Half scrapping reversed in Finance' });
+    expect(back.message).toContain('Disposal FAD-00001, whose journal was reversed in Finance itself, is approved again');
+    await ledgerAgrees(t, id);
   });
 
   it('posts an asset in another currency: the cost at the rate the depreciation used, the proceeds at the disposal’s date', async () => {
