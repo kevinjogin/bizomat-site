@@ -8,6 +8,8 @@ import { appUrl } from '../../lib/base';
 export const whsPath = (companyId: string, path = '') => `/whs/c/${encodeURIComponent(companyId)}${path}`;
 /** A WHS page inside the ERP (router paths, under /erp). */
 export const whsPage = (companyId: string, path = '') => `/c/${encodeURIComponent(companyId)}/whs${path}`;
+/** A printable register page, outside the ERP's frame (Print.tsx): open it in a new tab. */
+export const whsPrintPage = (companyId: string, path: string) => `/c/${encodeURIComponent(companyId)}/whs/print${path}`;
 export const csvHref = (companyId: string, path: string) => appUrl(`/api${whsPath(companyId, path)}${path.includes('?') ? '&' : '?'}format=csv`);
 
 export type Labels = Record<string, string>;
@@ -37,6 +39,8 @@ export interface WhsCan {
   consult: boolean;
   confidential: boolean;
   health: boolean;
+  /** Release W2: keep the registers (WHS managers, WHS officers, ERP administrators). Everyone reads them (report). */
+  registers: boolean;
 }
 
 export interface SitePack {
@@ -87,8 +91,132 @@ export interface WhsMe {
     priorities: Labels;
     instrumentKinds: Labels;
     instrumentNotes: Labels;
+    /** Release W2: every fixed list of the registers (src/worker/whs/lists-w2.ts REGISTER_LISTS). */
+    registers: RegisterLists;
   };
   notice: string;
+}
+
+/** One register interval: BIZOMAT's suggestion in months and the Not verified reference it comes from. */
+export interface RegisterIntervalDef {
+  label: string;
+  months: number;
+  source: string;
+}
+
+/** The registers' fixed lists with their labels (lists-w2.ts REGISTER_LISTS). */
+export interface RegisterLists {
+  reviewKinds: Labels;
+  /** Why a record was reviewed, by kind of record (reviewKinds' keys). */
+  reviewTriggers: Record<string, Labels>;
+  copyKinds: Labels;
+  copyPurposes: Labels;
+  copyMethods: Labels;
+  labelKinds: Labels;
+  labelResults: Labels;
+  noticeFollowups: Labels;
+  noticeGiven: Labels;
+  releasedHow: Labels;
+  involvement: Labels;
+  employerKinds: Labels;
+  codeLists: Labels;
+  personFields: Labels;
+  chemicalExceptions: Labels;
+  chemicalStatus: Labels;
+  chemicalViews: Labels;
+  sdsStatus: Labels;
+  hazchem: Labels;
+  asbestosStatus: Labels;
+  asbestosBasis: Labels;
+  asbestosFriable: Labels;
+  asbestosConditions: Labels;
+  asbestosHeldBy: Labels;
+  builtBy2003: Labels;
+  asbestosRegisterStatus: Labels;
+  asbestosPlans: Labels;
+  planStatus: Labels;
+  planRoles: Labels;
+  wardenRoles: string[];
+  planProcedures: Labels;
+  planConsidered: Labels;
+  drillKinds: Labels;
+  faAssessment: Labels;
+  firstAiderStatus: Labels;
+  kitKinds: Labels;
+  kitStatus: Labels;
+  kitCheckReasons: Labels;
+  referrals: Labels;
+  workRelated: Labels;
+  healthNeedKinds: Labels;
+  consentHow: Labels;
+  healthNeedStatus: Labels;
+  consultMethods: Labels;
+  consultParts: Labels;
+  talkStatus: Labels;
+  signOnHow: Labels;
+  intervals: Record<string, RegisterIntervalDef>;
+  keepsEverything: string;
+}
+
+/**
+ * How long the law read would have a record kept (lists-w2.ts retentionOf), as every register record shows it: "Kept at
+ * least until <date> (Not verified: <pinpoint>)", "Held: ...", "No period found in the law read (...)". BIZOMAT keeps
+ * every record (keeps); nothing is deleted automatically.
+ */
+export interface Retention {
+  text: string;
+  until: string | null;
+  held: boolean;
+  reference: string | null;
+  keeps: string;
+}
+
+/** A review of a register record (whs_reviews, append-only; util.ts reviewDTO). */
+export interface WhsReview {
+  id: string;
+  entityType: string;
+  entityId: string;
+  siteId: string | null;
+  reviewedOn: string;
+  trigger: string;
+  reason: string;
+  hsrConsulted: boolean;
+  consulted: string;
+  outcome: string;
+  changesMade: boolean;
+  contactUserId: string | null;
+  contactName: string;
+  reviewedById: string | null;
+  reviewedByName: string;
+  createdAt: number;
+}
+
+/** A copy given of an asbestos register or plan or an emergency plan (whs_copies_given; util.ts copyDTO). */
+export interface WhsCopyGiven {
+  id: string;
+  entityType: string;
+  entityId: string;
+  givenOn: string;
+  purpose: string;
+  toSupplierId: string | null;
+  toName: string;
+  method: string;
+  note: string;
+  givenByName: string;
+  createdAt: number;
+}
+
+/** A label or sign check (whs_label_checks; util.ts labelCheckDTO). */
+export interface WhsLabelCheck {
+  id: string;
+  entityType: string;
+  entityId: string;
+  placeId: string | null;
+  checkedOn: string;
+  result: string;
+  note: string;
+  checkedByName: string;
+  createdAt: number;
 }
 
 export const useWhsMe = (companyId: string) => useQuery({ queryKey: ['whs', companyId, 'me'], queryFn: () => get<WhsMe>(whsPath(companyId, '/me')), retry: false, enabled: !!companyId });
