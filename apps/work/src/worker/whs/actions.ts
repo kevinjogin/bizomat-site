@@ -105,10 +105,30 @@ export function actionDTO(x: any, today: string) {
   };
 }
 
+/**
+ * The table of each source an action can come from (ACTION_SOURCES). Release W2 adds drills and consultations (which
+ * raise their actions) and the registers that name theirs. A consultation's confidential flag carries to its actions,
+ * as a confidential report's does (the tables without the column are never confidential).
+ */
+export const ACTION_SOURCE_TABLES: Record<string, string> = {
+  hazard: 'whs_hazards',
+  incident: 'whs_incidents',
+  investigation: 'whs_investigations',
+  risk_assessment: 'whs_risk_assessments',
+  drill: 'whs_drills',
+  consultation: 'whs_consultations',
+  chemical: 'whs_chemicals',
+  asbestos_register: 'whs_asbestos_registers',
+  emergency_plan: 'whs_emergency_plans',
+  fa_kit: 'whs_fa_kits',
+};
+/** The sources whose table has a confidential column. */
+const CONFIDENTIAL_SOURCES: readonly string[] = ['hazard', 'incident', 'risk_assessment', 'consultation'];
+
 /** The number of the record an action came from, when it is a WHS record of the company. */
 async function sourceNumber(db: D1Database, companyId: string, type: string, id: string | null): Promise<string | null> {
   if (!id) return null;
-  const table = type === 'hazard' ? 'whs_hazards' : type === 'incident' ? 'whs_incidents' : type === 'investigation' ? 'whs_investigations' : type === 'risk_assessment' ? 'whs_risk_assessments' : null;
+  const table = Object.hasOwn(ACTION_SOURCE_TABLES, type) ? ACTION_SOURCE_TABLES[type] : null;
   if (!table) return null;
   const r = await db.prepare(`SELECT number FROM ${table} WHERE company_id = ? AND id = ?`).bind(companyId, id).first<{ number: string }>();
   return r?.number ?? null;
@@ -215,10 +235,11 @@ actionRoutes.post('/c/:company/actions', async (c) => {
   let confidential = false;
   if (input.sourceType !== 'other') {
     if (!input.sourceId) throw new HttpError(400, 'Say which record the action comes from');
-    const table = { hazard: 'whs_hazards', incident: 'whs_incidents', investigation: 'whs_investigations', risk_assessment: 'whs_risk_assessments' }[input.sourceType as 'hazard'];
+    const table = ACTION_SOURCE_TABLES[input.sourceType];
+    if (!table) throw new HttpError(400, 'Choose a valid source');
     const src = await db.prepare(`SELECT * FROM ${table} WHERE company_id = ? AND id = ?`).bind(a.companyId, input.sourceId).first<any>();
     if (!src) throw new HttpError(400, 'The source record must be one of this company’s');
-    if (src.confidential) {
+    if (CONFIDENTIAL_SOURCES.includes(input.sourceType) && src.confidential) {
       assertWhs(a, 'confidential');
       confidential = true;
     }

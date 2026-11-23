@@ -73,6 +73,14 @@ class Bundle {
 //     when its source record does (an action raised from the investigation of a confidential incident has no flag of
 //     its own);
 //   - a link, comment, file, alert or history line that cannot be tied to a record found in the company is left out.
+// Release W2 (the registers; migrations/0043_whs_registers.sql): the registers are exported (chemicals, asbestos,
+// emergency plans and drills, first aiders and kits, safety talks; every member reads them in the app), consultations
+// that are not confidential with their people, and the reviews, copies given and label checks of an exported record;
+// the people of an incident, its preservation record and its notice follow-ups only with an incident that is not
+// confidential; never health information: first aid treatment (whs_fa_treatments), the health information people share
+// for emergencies (whs_health_needs, whs_health_need_sites) and a person of an incident's health details
+// (whs_incident_people_health), which only health officers, the person and the named wardens or first aiders read.
+// Safety data sheets (erp_sds) go with the ERP's tables: they hold nothing confidential.
 // Every other WHS row is exported as before. Witness statements of an incident that is not confidential stay in: they
 // are for investigators and approvers, and the people who may ask for a company export (the owner and administrators)
 // are ERP administrators, who investigate and approve in WHS. Every whs_ table is in this list
@@ -94,17 +102,24 @@ const ofOpenIncident = (table: string, id: string) =>
   `EXISTS (SELECT 1 FROM ${table} ov JOIN whs_incidents oi ON oi.company_id = ov.company_id AND oi.id = ov.incident_id WHERE ov.company_id = x.company_id AND ov.id = ${id} AND oi.confidential = 0)`;
 
 /** SQL: an action's source record (columns `type` and `id`), when it is a WHS record, is not confidential. */
-const openSource = (type: string, id: string) => `(${id} IS NULL OR ${type} NOT IN ('hazard', 'incident', 'risk_assessment', 'investigation') OR CASE ${type}
+const openSource = (type: string, id: string) => `(${id} IS NULL OR ${type} NOT IN ('hazard', 'incident', 'risk_assessment', 'investigation', 'consultation') OR CASE ${type}
     WHEN 'hazard' THEN ${openIn('whs_hazards', id)}
     WHEN 'incident' THEN ${openIn('whs_incidents', id)}
     WHEN 'risk_assessment' THEN ${openIn('whs_risk_assessments', id)}
+    WHEN 'consultation' THEN ${openIn('whs_consultations', id)}
     ELSE ${ofOpenIncident('whs_investigations', id)} END)`;
 
 /** SQL: the action of row alias `a` is not confidential, and neither is its source. */
 const openAction = (a: string) => `(${a}.confidential = 0 AND ${openSource(`${a}.source_type`, `${a}.source_id`)})`;
 
-/** Records that are never confidential: WHS settings, sites, company policies and Maintenance work orders (links). */
-const COMPANY_LEVEL = "('settings', 'site', 'policy', 'work_order')";
+/**
+ * Records that are never confidential: WHS settings, sites, company policies and Maintenance work orders (links); and,
+ * from Release W2, the registers every member reads (chemicals and their sites' registers, safety data sheets, asbestos
+ * registers, entries and plans, emergency plans and drills, first aid arrangements, first aiders, kits and kit checks,
+ * safety talks), Maintenance assets (links), the company's code lists and the warehouse to site mapping.
+ */
+const COMPANY_LEVEL =
+  "('settings', 'site', 'policy', 'work_order', 'chemical', 'chemical_register', 'sds', 'asbestos_register', 'asbestos_item', 'asbestos_plan', 'emergency_plan', 'drill', 'fa_arrangement', 'first_aider', 'fa_kit', 'kit_check', 'talk', 'asset', 'code_list', 'warehouse')";
 
 /**
  * SQL: the record a link, comment, file, alert or history line points at (columns `type` and `id`) is found in the
@@ -118,6 +133,8 @@ const openRecord = (type: string, id: string) => `(CASE
     WHEN ${type} = 'investigation' THEN ${ofOpenIncident('whs_investigations', id)}
     WHEN ${type} = 'notice' THEN ${ofOpenIncident('whs_reg_notices', id)}
     WHEN ${type} = 'action' THEN EXISTS (SELECT 1 FROM whs_actions oa WHERE oa.company_id = x.company_id AND oa.id = ${id} AND ${openAction('oa')})
+    WHEN ${type} = 'consultation' THEN ${openIn('whs_consultations', id)}
+    WHEN ${type} = 'incident_person' THEN ${ofOpenIncident('whs_incident_people', id)}
     ELSE 0 END)`;
 
 const PLATFORM = 'platform data (jurisdiction packs, their instruments and rules, and their legal history), not the company’s';
@@ -155,8 +172,37 @@ export const WHS_EXPORT: Record<string, WhsExport> = {
   whs_alerts: keep(openRecord('x.entity_type', 'x.entity_id')),
   whs_events: keep(openRecord('x.entity_type', 'x.entity_id')),
   whs_links: keep(`${openRecord('x.a_type', 'x.a_id')} AND ${openRecord('x.b_type', 'x.b_id')}`),
+  // Release W2, the registers (migrations/0043_whs_registers.sql)
+  whs_done: ALL,
+  whs_warehouse_sites: ALL,
+  whs_code_lists: ALL,
+  whs_reviews: keep(openRecord('x.entity_type', 'x.entity_id')),
+  whs_label_checks: keep(openRecord('x.entity_type', 'x.entity_id')),
+  whs_copies_given: keep(openRecord('x.entity_type', 'x.entity_id')),
+  whs_notice_followups: keep(openIn('whs_incidents', 'x.incident_id')),
+  whs_incident_preservation: keep(openIn('whs_incidents', 'x.incident_id')),
+  whs_incident_people: keep(openIn('whs_incidents', 'x.incident_id')),
+  whs_chemicals: ALL,
+  whs_chemical_places: ALL,
+  whs_asbestos_registers: ALL,
+  whs_asbestos_items: ALL,
+  whs_emergency_plans: ALL,
+  whs_plan_people: ALL,
+  whs_drills: ALL,
+  whs_fa_arrangements: ALL,
+  whs_first_aiders: ALL,
+  whs_fa_kits: ALL,
+  whs_fa_kit_checks: ALL,
+  whs_consultations: keep('x.confidential = 0'),
+  whs_consultation_people: keep(openIn('whs_consultations', 'x.consultation_id')),
+  whs_talks: ALL,
+  whs_talk_attendees: ALL,
   // never
   whs_health: never('medical treatment details: only health officers read them (whs/access.ts)'),
+  whs_incident_people_health: never('health information: a person of an incident’s health details, read only by health officers (whs/access.ts)'),
+  whs_fa_treatments: never('health information: first aid treatment, read only by health officers, the first aider while active and the person treated (whs/access.ts treatmentScope)'),
+  whs_health_needs: never('health information shared for emergencies with consent: read only by the person, health officers and the named wardens or first aiders of their sites (whs/access.ts healthNeedScope)'),
+  whs_health_need_sites: never('belongs to the health information shared for emergencies (whs_health_needs)'),
   whs_packs: never(PLATFORM),
   whs_instruments: never(PLATFORM),
   whs_rules: never(PLATFORM),
@@ -165,7 +211,7 @@ export const WHS_EXPORT: Record<string, WhsExport> = {
 };
 
 export const WHS_EXPORT_NOTE =
-  'Confidential health and safety records are not in this export. Health records (medical treatment details), records marked confidential (such as psychosocial reports) and everything that belongs to them stay in BIZOMAT WHS, for the health officers and WHS staff who may read them.';
+  'Confidential health and safety records are not in this export. Health records (medical treatment details, first aid treatment and the health information people share for emergencies), records marked confidential (such as psychosocial reports) and everything that belongs to them stay in BIZOMAT WHS, for the health officers and WHS staff who may read them.';
 
 async function columns(db: D1Database, table: string): Promise<string[]> {
   return (await db.prepare(`SELECT name FROM pragma_table_info('${table}')`).all<{ name: string }>()).results.map((r) => r.name);
