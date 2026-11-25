@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // BIZOMAT Finance under /finance (the same build and server as Project Management and the CRM): sign-up, a GST-registered
 // business workspace, a customer, a posted expense with GST, an invoice with a payment, and the reports computed from
-// the ledger, staying under /finance and /tasks (the shared sign-in) only.
+// the ledger, staying inside the ERP (/erp/finance; Finance's own /finance answers 302 there) and Finance's public pages only.
 const password = 'e2e-Password-123!';
 
 // An address of its own for the sign-up limit (192.0.2.0/24 is reserved for documentation), as the CRM specs do.
@@ -19,35 +19,36 @@ async function choose(page: Page, label: string, text: string) {
 
 async function signIn(page: Page) {
   await page.goto('/finance/');
-  await expect(page).toHaveURL(/\/finance\/login/);
+  // Finance's own address leads into the ERP, and signed out to its one sign-in
+  await expect(page).toHaveURL(/\/erp\/login\?next=%2Ffinance%2F/);
   await page.getByLabel('Email').fill(EMAIL);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL(/\/finance\/(start|o\/)/, { timeout: 5000 }).catch(async () => {
-    await page.goto('/finance/signup');
+  await page.waitForURL(/\/erp\/finance\/(start|o\/)/, { timeout: 5000 }).catch(async () => {
+    await page.goto('/erp/finance/signup');
     await page.getByLabel('Full name').fill('Finance User');
     await page.getByLabel('Work email').fill(EMAIL);
     await page.getByLabel('Password').fill(password);
     await page.getByRole('button', { name: 'Create account' }).click();
   });
-  await expect(page).toHaveURL(/\/finance\/(start|o\/[^/]+\/dashboard)/);
+  await expect(page).toHaveURL(/\/erp\/finance\/(start|o\/[^/]+\/dashboard)/);
 }
 
 test('a new account creates a business workspace, records an expense and an invoice, and reads the reports', async ({ page }) => {
   const outside: string[] = [];
   page.on('request', (r) => {
     const u = new URL(r.url());
-    if (u.hostname === 'localhost' && !/^\/(finance|tasks)\//.test(u.pathname)) outside.push(u.pathname);
+    if (u.hostname === 'localhost' && !/^\/(erp|finance)\//.test(u.pathname) && u.pathname !== '/tasks/api/app-carry') outside.push(u.pathname);
   });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await signIn(page);
-  if (/\/finance\/o\//.test(page.url())) await page.goto('/finance/start');
+  if (/\/erp\/finance\/o\//.test(page.url())) await page.goto('/erp/finance/start');
   await page.getByRole('radio', { name: /Business/ }).check();
   await page.getByLabel('Workspace name').fill('E2E Design Pty Ltd');
   await page.getByLabel(/Registered for GST/).check();
   await page.getByRole('button', { name: 'Create workspace' }).click();
-  await expect(page).toHaveURL(/\/finance\/o\/[^/]+\/dashboard/);
+  await expect(page).toHaveURL(/\/erp\/finance\/o\/[^/]+\/dashboard/);
   const ws = page.url().replace(/\/dashboard.*$/, '');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
@@ -101,11 +102,11 @@ test('a new account creates a business workspace, records an expense and an invo
 
 test('a personal workspace on a phone: the menu, a category and a transaction @mobile', async ({ page }) => {
   await signIn(page);
-  await page.goto('/finance/start');
+  await page.goto('/erp/finance/start');
   await page.getByRole('radio', { name: /Personal/ }).check();
   await page.getByLabel('Workspace name').fill('My money');
   await page.getByRole('button', { name: 'Create workspace' }).click();
-  await expect(page).toHaveURL(/\/finance\/o\/[^/]+\/dashboard/);
+  await expect(page).toHaveURL(/\/erp\/finance\/o\/[^/]+\/dashboard/);
   const ws = page.url().replace(/\/dashboard.*$/, '');
   await page.getByRole('button', { name: 'Toggle navigation' }).click();
   await page.getByRole('link', { name: 'Transactions' }).click();

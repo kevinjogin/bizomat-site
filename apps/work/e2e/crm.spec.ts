@@ -1,7 +1,8 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// BIZOMAT CRM under /crm (the same build and server as Project Management): sign-up, an organisation, records, the
-// pipeline board, activities and the dashboard, staying under /crm and /tasks (the shared sign-in) only.
+// BIZOMAT CRM inside BIZOMAT ERP, at /erp/crm (the same build and server as Project Management; the CRM's own address
+// /crm answers 302 there, CLAUDE.md "BIZOMAT ERP"): the ERP's one sign-in, an organisation, records, the pipeline board,
+// activities and the dashboard, staying under /erp only.
 const password = 'e2e-Password-123!';
 
 // The suite's other specs already use the ten sign-ups an address may make per hour, so the CRM specs come from an
@@ -10,34 +11,36 @@ const password = 'e2e-Password-123!';
 test.use({ extraHTTPHeaders: { 'CF-Connecting-IP': '192.0.2.44', 'X-Forwarded-For': '192.0.2.44' } });
 const EMAIL = 'e2e.crm.owner@example.com';
 
-/** Sign in (or, the first time in a run, sign up) under /crm, and open an organisation (created when there is none). */
+/** Sign in at the ERP's one sign-in (or, the first time in a run, sign up), and open an organisation (created when there is none). */
 async function signUpAndCreateOrg(page: Page, orgName: string) {
+  // the CRM's own address leads into the ERP, and signed out to its one sign-in
   await page.goto('/crm/');
-  await expect(page).toHaveURL(/\/crm\/login/);
+  await expect(page).toHaveURL(/\/erp\/login\?next=%2Fcrm%2F/);
   await page.getByLabel('Email').fill(EMAIL);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL(/\/crm\/(start|o\/)/, { timeout: 5000 }).catch(async () => {
-    await page.goto('/crm/signup');
+  await page.waitForURL(/\/erp\/crm\/(start|o\/)/, { timeout: 5000 }).catch(async () => {
+    await page.goto('/erp/crm/signup');
     await page.getByLabel('Full name').fill('Crm User');
     await page.getByLabel('Work email').fill(EMAIL);
     await page.getByLabel('Password').fill(password);
     await page.getByRole('button', { name: 'Create account' }).click();
   });
-  await expect(page).toHaveURL(/\/crm\/(start|o\/[^/]+\/overview)/);
-  if (/\/crm\/start/.test(page.url())) {
+  await expect(page).toHaveURL(/\/erp\/crm\/(start|o\/[^/]+\/overview)/);
+  if (/\/erp\/crm\/start/.test(page.url())) {
     await page.getByLabel('Organisation name').fill(orgName);
     await page.getByRole('button', { name: 'Create organisation' }).click();
   }
-  await expect(page).toHaveURL(/\/crm\/o\/[^/]+\/overview/);
+  await expect(page).toHaveURL(/\/erp\/crm\/o\/[^/]+\/overview/);
   return page.url().replace(/\/overview.*$/, '');
 }
 
-test('a new account creates an organisation and works with contacts, deals and activities under /crm', async ({ page }) => {
+test('a new account creates an organisation and works with contacts, deals and activities inside the ERP', async ({ page }) => {
   const outside: string[] = [];
   page.on('request', (r) => {
     const u = new URL(r.url());
-    if (u.hostname === 'localhost' && !/^\/(crm|tasks)\//.test(u.pathname)) outside.push(u.pathname);
+    // the CRM's own address once (it answers 302 into the ERP), and the session carry under /tasks (src/worker/app.ts)
+    if (u.hostname === 'localhost' && !/^\/erp\//.test(u.pathname) && u.pathname !== '/crm/' && u.pathname !== '/tasks/api/app-carry') outside.push(u.pathname);
   });
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

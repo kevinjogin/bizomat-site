@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './visitor';
 
 // Disposals of fixed assets on screen (src/client/system/erp/objects; the posting itself is tested in
 // test/erp-disposals.test.ts): the Finance postings tab's disposal accounts, a disposal drafted from the asset's page,

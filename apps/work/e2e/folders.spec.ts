@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './visitor';
 
 test('documents can be organised into coloured folders', async ({ page }) => {
   const email = `folders.${Date.now().toString(36)}@example.com`;
