@@ -24,12 +24,13 @@ interface Report {
   from: string;
   to: string;
   currency: string;
-  entities: { id: string; number: string; name: string; workspace: string; currency: string; rate: number; rateSource: string; ownershipPct: number | null }[];
+  entities: { id: string; number: string; name: string; workspace: string; currency: string; rate: number; rateSource: string; averageRate: number; averageSource: string; openingRate: number; openingSource: string; ownershipPct: number | null }[];
   excluded: { id: string; number: string; name: string; reason: string }[];
   profitAndLoss: Row[];
   balanceSheet: Row[];
   totals: Record<'revenue' | 'expenses' | 'profit' | 'assets' | 'liabilities' | 'equity', Record<string, number>>;
   intercompanyDifference: { profitAndLoss: number; balanceSheet: number };
+  attribution: { profit: { owners: number; nonControlling: number }; equity: { owners: number; nonControlling: number }; byEntity: { id: string; ownershipPct: number; profit: number; equity: number }[] };
   notes: string[];
 }
 
@@ -96,13 +97,27 @@ function ReportView({ r }: { r: Report }) {
       <Section title="Entities">
         {cols.length ? (
           <ul className="erp-list small">
-            {cols.map((e) => <li key={e.id}><span className="mt-num">{e.number}</span> {e.name}: {e.workspace} in {e.currency}{e.currency !== r.currency ? `, at ${Number(e.rate.toPrecision(8))} (${e.rateSource})` : ''}{e.ownershipPct !== null && e.ownershipPct < 100 ? `, ${e.ownershipPct}% owned (consolidated in full)` : ''}</li>)}
+            {cols.map((e) => <li key={e.id}><span className="mt-num">{e.number}</span> {e.name}: {e.workspace} in {e.currency}{e.currency !== r.currency ? `: closing rate ${Number(e.rate.toPrecision(8))} (${e.rateSource}), average ${Number(e.averageRate.toPrecision(8))} (${e.averageSource}), opening ${Number(e.openingRate.toPrecision(8))} (${e.openingSource})` : ''}{e.ownershipPct !== null && e.ownershipPct < 100 ? `, ${e.ownershipPct}% owned` : ''}</li>)}
           </ul>
         ) : <p className="muted small">No legal entity can be consolidated yet: name each entity’s Finance workspace in Organisation structure, Legal entities.</p>}
         {r.excluded.length ? <ul className="erp-list small">{r.excluded.map((e) => <li key={e.id}><span className="mt-num">{e.number}</span> {e.name}: <span className="warning-text">left out. {e.reason}</span></li>)}</ul> : null}
       </Section>
       {table(`Profit and loss, ${r.from} to ${r.to}`, r.profitAndLoss, [['Total income', r.totals.revenue], ['Total expenses', r.totals.expenses], ['Profit', r.totals.profit]])}
       {table(`Balance sheet at ${r.to}`, r.balanceSheet, [['Total assets', r.totals.assets], ['Total liabilities', r.totals.liabilities], ['Total equity', r.totals.equity]])}
+      {r.attribution.byEntity.length ? (
+        <Section title="Attributable to">
+          <div className="crm-table-scroll">
+            <table className="data-table">
+              <thead><tr><th>Group</th><th className="num">Profit</th><th className="num">Equity</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">The group’s owners</th><td className="num">{m(r.attribution.profit.owners)}</td><td className="num">{m(r.attribution.equity.owners)}</td></tr>
+                <tr><th scope="row">Non-controlling interests</th><td className="num">{m(r.attribution.profit.nonControlling)}</td><td className="num">{m(r.attribution.equity.nonControlling)}</td></tr>
+                {r.attribution.byEntity.map((x) => <tr key={x.id}><td className="muted small">of which in {cols.find((e) => e.id === x.id)?.name ?? x.id} ({100 - x.ownershipPct}% held by others)</td><td className="num small">{m(x.profit)}</td><td className="num small">{m(x.equity)}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </Section>
+      ) : null}
       {r.intercompanyDifference.profitAndLoss || r.intercompanyDifference.balanceSheet ? (
         <p className="warning-text small">The two sides of the intercompany balances differ by {m(r.intercompanyDifference.balanceSheet)} on the balance sheet and {m(r.intercompanyDifference.profitAndLoss)} in profit and loss: check that both entities recorded the same amounts, and remember that each is translated at its own rate.</p>
       ) : null}

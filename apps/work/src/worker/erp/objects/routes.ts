@@ -839,7 +839,14 @@ objectRoutes.get('/c/:company/x/consolidation', async (c) => {
   if (wantsCsv(c)) {
     const head = ['Statement', 'Type', 'Code', 'Account', ...r.entities.map((e) => `${e.name} (${currency})`), 'Eliminations', 'Consolidated'];
     const body = [...r.profitAndLoss.map((x) => ['Profit and loss', x]), ...r.balanceSheet.map((x) => ['Balance sheet', x])].map(([st, x]: any) => [st, x.type, x.code, x.name, ...r.entities.map((e) => (x.amounts[e.id] ?? 0) / 100), x.eliminated / 100, x.total / 100]);
-    return csvResponse(`consolidation-${from}-to-${to}`, [head, ...body]);
+    const blank = r.entities.map(() => '');
+    const attribution = [
+      ['Attribution', '', '', 'Profit attributable to the group’s owners', ...blank, '', r.attribution.profit.owners / 100],
+      ['Attribution', '', '', 'Profit attributable to non-controlling interests', ...blank, '', r.attribution.profit.nonControlling / 100],
+      ['Attribution', '', '', 'Equity attributable to the group’s owners', ...blank, '', r.attribution.equity.owners / 100],
+      ['Attribution', '', '', 'Non-controlling interests', ...blank, '', r.attribution.equity.nonControlling / 100],
+    ];
+    return csvResponse(`consolidation-${from}-to-${to}`, [head, ...body, ...attribution]);
   }
   return c.json(r);
 });
