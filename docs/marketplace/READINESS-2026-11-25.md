@@ -120,5 +120,24 @@ is lost); the pre-migration copy is the last resort.
 
 ## 8. Test and build results
 
-Filled in from the runs of 25 Nov 2026 on the branch (this container, Node 22.23.5): see the pull request or the final
-report of the session for the exact counts.
+Runs of 25 Nov 2026 on the branch, in the build container (Node 22.23.5):
+
+| Suite | Command | Result |
+| --- | --- | --- |
+| Website: type check | `astro check` | 0 errors |
+| Website: tests | `npm test` | 1,592 of 1,592 pass (including `tests/marketplace-pages.test.ts`, the updated `navigation` and `homepage` tests, and `ui-tokens`, which checks the generated UI overrides are current) |
+| Website: build and page gate | `npm run build` (in `npm run verify`) | 4,633 pages built and verified (metadata, one H1, links, images, JSON-LD); CSP hashes written |
+| Work app: lint and type checks | `npm run lint`, `npm run typecheck` | Pass |
+| Work app on workerd (D1) | `npm test` | 91 files, 882 of 882 pass |
+| Work app on Node | `npm run test:node` | 127 files, 1,083 of 1,083 pass (after the fix below) |
+| Work app: build | `npm run build` (client, Worker, Node server) | Pass |
+| CAD Automation copy | `node scripts/sync-cad.mjs check` | `apps/cad` is CADOS 8950424 exactly (unchanged) |
+| Visual check | Playwright, the built app and the built website behind a local proxy, example data through the API | 10 screens at 1,440 and 390 px: no horizontal overflow, no console errors. Fixed from it: the public pages' buttons now use the website's Button component |
+
+The first Node run found 2 failures in the existing `test-node/whs-registers.test.ts`: it applied every migration and
+expected only 0044's changes, which held only while 0044 was the newest. It now applies migrations up to and including
+0044 (its intent); all 9 of its tests pass.
+
+New tests: `test/marketplace.test.ts` (11), `test/marketplace-rfq.test.ts` (6), `test/marketplace-console.test.ts` (6),
+`test/intelligence.test.ts` (6), `test-node/marketplace-migration.test.ts` (7), `test-node/marketplace-restore.test.ts`
+(1), `tests/marketplace-pages.test.ts` (3).
