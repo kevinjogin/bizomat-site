@@ -391,6 +391,8 @@ inventoryRoutes.put('/c/:company/products/:id/stock-settings', async (c) => {
     // both allowed: a serial number within a lot
   }
   if (next.minQty !== null && next.maxQty !== null && next.minQty > next.maxQty) throw new HttpError(400, 'The minimum is above the maximum');
+  // replenishment orders up to the maximum: one below the reorder point would never lift stock above it (review of 25 Nov 2026)
+  if (next.reorderPoint !== null && next.maxQty !== null && next.maxQty < next.reorderPoint) throw new HttpError(400, 'The maximum level is below the reorder point');
   if (next.defaultLocationId) await loadLocation(db, a.companyId, next.defaultLocationId);
   const t = now();
   await db.batch([
