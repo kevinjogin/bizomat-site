@@ -22,6 +22,7 @@ import { OBJECTS, type FieldDef } from '../../../../shared/erp-objects';
 import { FieldInput, RefPicker } from './fields';
 import { POSTING_KINDS_OF_MODULE, PostingsTab, RecordPostings } from './Postings';
 import { ConsolidationTab } from './Consolidation';
+import { CashForecastTab } from './CashForecast';
 import { CustomFieldsDialog } from './CustomFields';
 import { TONE_CLASS, favourites, modulePage, moneyText, noteRecent, recordPage, toggleFavourite, useModule, valueText, xHref, xPath, type Detail, type ObjectFull, type Rec, type ReportTable } from './api';
 
@@ -79,6 +80,7 @@ export function ModuleArea({ companyId, companyName }: { companyId: string; comp
         {module === 'service' ? <NavLink to={`${base}/dispatch`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="calendar" size={14} /> Dispatch board</NavLink> : null}
         {module === 'pricing' ? <NavLink to={`${base}/price`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="search" size={14} /> Price check</NavLink> : null}
         {module === 'hr' || module === 'payroll' ? <NavLink to={`${base}/payslips`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="dollar" size={14} /> My payslips</NavLink> : null}
+        {module === 'cash' ? <NavLink to={`${base}/forecast`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="chart" size={14} /> Forecast</NavLink> : null}
         {module === 'consolidation' ? <NavLink to={`${base}/consolidated`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="layers" size={14} /> Consolidated report</NavLink> : null}
         {POSTING_KINDS_OF_MODULE[module] ? <NavLink to={`${base}/postings`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="dollar" size={14} /> Finance postings</NavLink> : null}
         <NavLink to={`${base}/reports`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}><Icon name="chart" size={14} /> Reports</NavLink>
@@ -90,6 +92,7 @@ export function ModuleArea({ companyId, companyName }: { companyId: string; comp
         <Route path="dispatch" element={<DispatchBoard companyId={companyId} />} />
         <Route path="price" element={<PriceCheck companyId={companyId} />} />
         <Route path="payslips" element={<Payslips companyId={companyId} />} />
+        {module === 'cash' ? <Route path="forecast" element={<CashForecastTab companyId={companyId} />} /> : null}
         {module === 'consolidation' ? <Route path="consolidated" element={<ConsolidationTab companyId={companyId} />} /> : null}
         {POSTING_KINDS_OF_MODULE[module] ? <Route path="postings" element={<PostingsTab companyId={companyId} kinds={POSTING_KINDS_OF_MODULE[module]} />} /> : null}
         <Route path=":object" element={<ObjectList companyId={companyId} module={module} />} />

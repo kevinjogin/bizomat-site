@@ -22,6 +22,7 @@
 //   GET  /x/price                         the price check (price lists and promotions)
 //   GET|PUT /x/postings                   the accounts depreciation, disposals, pay runs and revenue post to in Finance
 //   POST /x/postings/run                  post every asset's depreciation or every schedule's earned revenue up to a date
+//   GET  /x/cash/:id                      a cash scenario beside the forecast as it stands (CSV with format=csv)
 //   GET  /x/consolidation                 the group's consolidated profit and loss and balance sheet (CSV with format=csv)
 //   GET|POST /x/fields/:object, PATCH /x/fields/:object/:key   custom fields (ERP administrators)
 // Records are the company's only (404 otherwise); sensitive fields are left out for people who may not read them.
@@ -44,6 +45,7 @@ import { linesOf, removeRecord, saveRecord, takeStep, todayUtc, unarchiveRecord 
 import { runAction } from './actions';
 import { reportsOf, runReport } from './reports';
 import { consolidate } from './intercompany';
+import { scenarioForecast } from './cash';
 import { customerRefsFor, loadPricing, suggest } from './pricing';
 import { CUSTOM_TYPES, CUSTOM_TYPE_LABELS, addCustom, changeCustom, listCustom, withCustom } from './custom';
 import { KIND_LABELS, POSTING_OF, financeTarget, postRecord, postingSettings, postingsOf, savePostingSettings, type PostingKind } from './postings';
@@ -820,6 +822,22 @@ objectRoutes.patch('/c/:company/x/fields/:object/:key', async (c) => {
   const fields = await changeCustom(c.env.DB, a.companyId, def.key, c.req.param('key'), input);
   await eventStmt(c.env.DB, { companyId: a.companyId, actorId: a.userId, action: 'fields.changed', entityType: 'settings', entityId: a.companyId, summary: `Custom field ${c.req.param('key').slice(0, 40)} of ${def.plural.toLowerCase()} ${input.archived ? 'archived' : input.archived === false ? 'restored' : 'changed'}` }).run();
   return c.json({ fields });
+});
+
+// ------------------------------------------------------------------ cash scenarios
+
+objectRoutes.get('/c/:company/x/cash/:id', async (c) => {
+  const def = OBJECT_BY_KEY.cash_scenario;
+  const a = await enter(c, def);
+  if (!objAccess(a, def).view) throw new HttpError(403, 'Your ERP roles do not include cash scenarios');
+  await rateLimit(c.env.DB, `erp-cash:${a.userId}`, 60, 60_000);
+  const row = await visibleRow(c, a, def, c.req.param('id'));
+  const r = await scenarioForecast(c.env, a, user(c), row, !!c.get('session'));
+  if (wantsCsv(c)) {
+    const head = ['Week', `Forecast as it stands (${r.scenario.currency})`, `Scenario (${r.scenario.currency})`, 'Difference'];
+    return csvResponse(`cash-scenario-${row.number}`, [head, ...r.weeks.map((w) => [w.label, w.base / 100, w.scenario / 100, w.difference / 100])]);
+  }
+  return c.json(r);
 });
 
 // ------------------------------------------------------------------ consolidation
