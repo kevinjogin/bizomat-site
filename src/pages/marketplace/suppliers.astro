@@ -6,6 +6,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import Container from '../../components/Container.astro';
+import Button from '../../components/Button.astro';
 
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }, { label: 'Find suppliers', href: '/marketplace/suppliers/' }];
 const states = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'];
@@ -21,7 +22,7 @@ const states = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'];
         <div class="ms-field ms-field--wide"><label for="ms-q">Words</label><input id="ms-q" name="q" type="search" maxlength="120" placeholder="Capability, material, product or place" /></div>
         <div class="ms-field"><label for="ms-category">Category</label><select id="ms-category" name="category"><option value="">Every category</option></select></div>
         <div class="ms-field"><label for="ms-state">State</label><select id="ms-state" name="state"><option value="">Every state</option>{states.map((s) => <option value={s}>{s}</option>)}</select></div>
-        <div class="ms-field ms-field--button"><button class="button button--primary" type="submit">Search</button></div>
+        <div class="ms-field ms-field--button"><Button type="submit">Search</Button></div>
       </form>
       <p class="ms-status" data-ms-status role="status" aria-live="polite"></p>
       <ol class="ms-results" data-ms-results></ol>
@@ -78,9 +79,9 @@ const states = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'];
       }
       const pages = Math.ceil(data.total / data.pageSize);
       if (pages > 1) {
-        if (page > 1) { const b = el('button', { type: 'button', class: 'button button--secondary', text: 'Previous' }); b.onclick = () => search(page - 1); pager.append(b); }
+        if (page > 1) { const b = el('button', { type: 'button', class: 'ms-page', text: 'Previous' }); b.onclick = () => search(page - 1); pager.append(b); }
         pager.append(el('span', { text: ` Page ${page} of ${pages} ` }));
-        if (page < pages) { const b = el('button', { type: 'button', class: 'button button--secondary', text: 'Next' }); b.onclick = () => search(page + 1); pager.append(b); }
+        if (page < pages) { const b = el('button', { type: 'button', class: 'ms-page', text: 'Next' }); b.onclick = () => search(page + 1); pager.append(b); }
       }
     }
     form.addEventListener('submit', (e) => { e.preventDefault(); void search(1); });
@@ -106,6 +107,7 @@ const states = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'];
   .ms-results :global(h3) { margin: 0 0 0.25rem; }
   .ms-results :global(.ms-meta) { margin: 0 0 0.5rem; color: var(--bz-muted); font-size: 0.9rem; }
   .ms-pager { display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem; }
+  .ms-pager :global(.ms-page) { min-height: 40px; padding: 0 1rem; border: 1px solid var(--bz-line-strong); border-radius: var(--bz-radius-sm); background: var(--bz-surface); color: var(--bz-ink); font: inherit; cursor: pointer; }
   .ms-note { margin-top: 2rem; color: var(--bz-muted); font-size: 0.9rem; }
   @media (max-width: 760px) {
     .ms-form { grid-template-columns: 1fr; }
@@ -122,6 +124,7 @@ const states = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'];
   :global(html[data-ui="new"]) .ms-results :global(h3) { margin: 0 0 var(--bz-space-1); }
   :global(html[data-ui="new"]) .ms-results :global(.ms-meta) { margin: 0 0 var(--bz-space-2); font-size: var(--bz-text-base); }
   :global(html[data-ui="new"]) .ms-pager { gap: var(--bz-space-2); margin-top: var(--bz-space-4); }
+  :global(html[data-ui="new"]) .ms-pager :global(.ms-page) { padding: 0 var(--bz-space-4); }
   :global(html[data-ui="new"]) .ms-note { margin-top: var(--bz-space-8); font-size: var(--bz-text-base); }
   /* ui-new:generated end */
 </style>

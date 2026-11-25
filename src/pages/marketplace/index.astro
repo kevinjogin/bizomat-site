@@ -28,7 +28,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
         <label for="mk-q">What do you need?</label>
         <div class="mk-search__row">
           <input id="mk-q" name="q" type="search" maxlength="120" placeholder="For example: CNC milling Newcastle" />
-          <button class="button button--primary" type="submit">Search</button>
+          <Button type="submit">Search</Button>
         </div>
       </form>
       <p class="mk-status" data-mk-status hidden></p>
@@ -133,7 +133,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
   .mk-status { margin-top: 1rem; color: var(--bz-muted); }
   .mk-cats { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .mk-cats :global(a) { display: inline-block; padding: 0.35rem 0.75rem; border: 1px solid var(--bz-line); border-radius: 999px; text-decoration: none; color: var(--bz-ink); background: var(--bz-surface); }
-  .mk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+  .mk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 1.5rem; }
   .mk-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .mk-grid ol { padding-left: 1.25rem; display: grid; gap: 0.5rem; }
   .mk-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; }
@@ -150,7 +150,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
   :global(html[data-ui="new"]) .mk-status { margin-top: var(--bz-space-4); }
   :global(html[data-ui="new"]) .mk-cats { margin: var(--bz-space-5) 0 0; gap: var(--bz-space-2); }
   :global(html[data-ui="new"]) .mk-cats :global(a) { padding: var(--bz-space-1) var(--bz-space-3); border-radius: var(--bz-radius-full); }
-  :global(html[data-ui="new"]) .mk-grid { gap: var(--bz-space-8); }
+  :global(html[data-ui="new"]) .mk-grid { gap: var(--bz-space-8); margin-top: var(--bz-space-6); }
   :global(html[data-ui="new"]) .mk-grid ol { padding-left: var(--bz-space-5); gap: var(--bz-space-2); }
   :global(html[data-ui="new"]) .mk-actions { gap: var(--bz-space-3); margin-top: var(--bz-space-5); }
   /* ui-new:generated end */

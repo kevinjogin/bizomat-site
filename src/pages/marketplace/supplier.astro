@@ -7,6 +7,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import Container from '../../components/Container.astro';
+import Button from '../../components/Button.astro';
 
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }, { label: 'Find suppliers', href: '/marketplace/suppliers/' }, { label: 'Supplier', href: '/marketplace/supplier/' }];
 ---
@@ -24,7 +25,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
         <p data-sp-description></p>
         <dl class="sp-facts" data-sp-facts></dl>
         <div class="sp-cta">
-          <a class="button button--primary" href="https://bizomat.ai/erp/marketplace/rfqs/new">Ask for a quotation</a>
+          <Button href="https://bizomat.ai/erp/marketplace/rfqs/new">Ask for a quotation</Button>
           <span class="sp-muted">Sign in to BIZOMAT ERP. Requests are free.</span>
         </div>
         <h3>Locations</h3>
@@ -87,8 +88,8 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
         if (p.publicEmail) fact('Email', el('a', { href: `mailto:${p.publicEmail}`, text: p.publicEmail }));
         fact('Phone', p.publicPhone);
         fill('[data-sp-locations]', p.locations.map((l) => el('li', { text: `${l.kindLabel}${l.label ? `: ${l.label}` : ''}. ${l.suburb} ${l.state} ${l.postcode}${l.country !== 'AU' ? `, ${l.country}` : ''}` })), 'None listed.');
-        fill('[data-sp-capabilities]', p.capabilities.map((c) => el('li', {}, el('strong', { text: c.title }), el('span', { class: 'sp-muted', text: ` ${c.category.name}` }), c.description ? el('div', { text: c.description }) : null, c.materials ? el('div', { text: `Materials: ${c.materials}` }) : null, c.capacity ? el('div', { text: `Capacity: ${c.capacity}` }) : null, c.standards ? el('div', { text: `Standards (declared by the business): ${c.standards}` }) : null)), 'None listed.');
-        fill('[data-sp-listings]', listings.map((l) => el('li', {}, el('strong', { text: l.title }), el('span', { class: 'sp-muted', text: ` ${l.kind === 'product' ? 'Product' : 'Service'}, ${l.category.name}` }), l.summary ? el('div', { text: l.summary }) : null)), 'None listed.');
+        fill('[data-sp-capabilities]', p.capabilities.map((c) => el('li', {}, el('strong', { text: c.title }), el('span', { class: 'sp-muted', text: ` · ${c.category.name}` }), c.description ? el('div', { text: c.description }) : null, c.materials ? el('div', { text: `Materials: ${c.materials}` }) : null, c.capacity ? el('div', { text: `Capacity: ${c.capacity}` }) : null, c.standards ? el('div', { text: `Standards (declared by the business): ${c.standards}` }) : null)), 'None listed.');
+        fill('[data-sp-listings]', listings.map((l) => el('li', {}, el('strong', { text: l.title }), el('span', { class: 'sp-muted', text: ` · ${l.kind === 'product' ? 'Product' : 'Service'}, ${l.category.name}` }), l.summary ? el('div', { text: l.summary }) : null)), 'None listed.');
         fill('[data-sp-identity]', checks.identity.map((c) => el('li', { text: `${c.label} (checked ${day(c.checkedAt)})` })), 'None recorded yet.');
         fill('[data-sp-documents]', checks.documents.map((c) => el('li', { text: `${c.label}: ${c.subject}${c.issuer ? `, issued by ${c.issuer}` : ''}${c.expiresOn ? `, valid until ${day(c.expiresOn)}` : ''}` })), 'None recorded.');
         $('[data-sp-disclaimer]').textContent = disclaimer;
