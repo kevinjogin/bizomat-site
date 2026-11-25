@@ -1,4 +1,4 @@
-// ERP core additions (catalogue 1, 6, 8, 10, 18, 21, 22): the organisation's structure (legal entities with country,
+// ERP core additions (catalogue 1, 6, 8, 10, 14, 18, 21, 22): cash scenarios on Finance's cash forecast, the organisation's structure (legal entities with country,
 // currency, fiscal year, time zone and language; business units; locations), exchange rates, controlled documents with
 // review and retention, workflow rules (notify and escalate on any module's status), fixed assets with depreciation, and
 // revenue schedules. Depreciation, disposals and earned revenue post journals to Finance's ledger
@@ -319,6 +319,33 @@ export const CORE_OBJECTS: ObjectDef[] = [
     actions: [{ key: 'documents', label: 'Make the invoice and the bill', what: 'Makes a draft invoice in the seller’s Finance workspace to the buyer, and a draft bill in the buyer’s to the seller, once each. You need to be able to create invoices in the first and bills in the second.', cap: 'edit', statuses: ['approved'], confirm: 'Make the draft invoice and the draft bill?' }],
   },
   {
+    key: 'cash_scenario',
+    module: 'cash',
+    label: 'Cash scenario',
+    plural: 'Cash scenarios',
+    prefix: 'CS-',
+    title: 'name',
+    what: 'A saved what-if on a Finance workspace’s cash forecast: customers or the business paying later, only part of what customers owe coming in, recurring items left out, and one-off amounts in or out. Shown beside the forecast as it stands.',
+    notice: 'A scenario changes nothing in Finance: it is worked out each time from the workspace’s open invoices, bills and recurring items. Amounts are in the workspace’s currency.',
+    fields: [
+      F.text('name', 'Name', { required: true, max: 120, list: true }),
+      F.select('case', 'Case', { best: 'Best case', expected: 'Expected case', worst: 'Worst case', other: 'Other' }, { default: 'expected', list: true }),
+      F.ref('finWorkspace', 'Finance workspace', 'fin_workspace', { required: true, list: true, help: 'One whose books you may read in Finance.' }),
+      F.int('weeks', 'Weeks ahead', { min: 4, max: 26, default: 13, required: true }),
+      F.int('receiptDelayDays', 'Customers pay this many days late', { max: 365, default: 0 }),
+      F.int('paymentDelayDays', 'You pay suppliers this many days late', { max: 365, default: 0 }),
+      F.pct('collectPct', 'Share of what customers owe that comes in (%)', { default: 100 }),
+      F.bool('includeRecurring', 'Include recurring invoices, bills and transactions', { default: true }),
+      F.long('assumptions', 'Assumptions', { max: 3000 }),
+    ],
+    lines: { label: 'One-off amounts', fields: [F.date('date', 'Date', { required: true }), F.text('description', 'What', { required: true, max: 200 }), F.select('direction', 'In or out', { in: 'Money in', out: 'Money out' }, { required: true, filter: false }), F.money('amount', 'Amount', { required: true })], max: 200 },
+    statuses: [S('active', 'In use', 'success'), S('archived', 'Not used', 'neutral')],
+    initial: 'active',
+    transitions: [T('retire', 'Stop using', ['active'], 'archived'), T('reuse', 'Use again', ['archived'], 'active')],
+    access: { view: R.FIN_READ, edit: R.FIN },
+    reports: [byStatus(), byField('case', 'Case')],
+  },
+  {
     key: 'ca_allocation',
     module: 'cost_allocation',
     label: 'Cost allocation',
@@ -393,6 +420,7 @@ export const CORE_MODULES: ModuleDef[] = [
   { key: 'organisation', label: 'Organisation structure', area: 'core', catalogue: [1], summary: 'Legal entities with country, currency, fiscal year, time zone and language; business units; locations; exchange rates.', icon: 'building', objects: ['org_entity', 'org_unit', 'org_location', 'fx_rate'], switch: 'organisation' },
   { key: 'documents', label: 'Controlled documents', area: 'core', catalogue: [8], summary: 'Policies, procedures and forms with versions, approval by someone else, review reminders and retention dates.', icon: 'doc', objects: ['doc_controlled'], switch: 'organisation' },
   { key: 'workflow', label: 'Workflow rules', area: 'core', catalogue: [6], summary: 'Tell a role or person when any record reaches a status, and escalate when it stays there too long; one approval inbox.', icon: 'refresh', objects: ['wf_rule'], switch: 'organisation', limits: ['Rules notify and escalate; they do not change records by themselves.'] },
+  { key: 'cash', label: 'Cash scenarios', area: 'finance', catalogue: [14], summary: 'Saved what-ifs on a Finance workspace’s cash forecast, shown week by week beside the forecast as it stands, with the lowest cash and when.', icon: 'dollar', objects: ['cash_scenario'], switch: 'finance_plus', limits: ['A scenario is worked out from Finance’s own records each time: nothing is posted, and no bank feed or market data is read.', 'Amounts are in the workspace’s currency; one workspace per scenario.', 'Up to 26 weeks ahead.'] },
   { key: 'consolidation', label: 'Consolidation and intercompany', area: 'finance', catalogue: [21], summary: 'Consolidated profit and loss and balance sheet across the legal entities’ Finance workspaces, translated at your exchange rates, with intercompany balances eliminated; intercompany sales as a draft invoice and a draft bill.', icon: 'layers', objects: ['ic_transaction'], switch: 'finance_plus', limits: ['Assets and liabilities at the closing rate, profit and loss at the average rate, equity at the opening rate; the translation reserve covers the period chosen. Goodwill and acquisition adjustments are not worked out.', 'Intercompany balances are recognised by the Finance contact that stands for another entity.', 'One currency within each Finance workspace.'] },
   { key: 'cost_allocation', label: 'Cost allocation', area: 'finance', catalogue: [20], summary: 'Overhead costs spread across departments by percentage, approved by someone else and posted to Finance’s ledger.', icon: 'chart', objects: ['ca_allocation'], switch: 'finance_plus', limits: ['Shares by percentage only; no allocation by headcount, floor area or hours yet.'] },
   { key: 'fixed_assets', label: 'Fixed assets', area: 'finance', catalogue: [18], summary: 'Asset register with straight-line or diminishing-value depreciation, book values, and disposals of all or part of an asset posted to Finance’s ledger.', icon: 'archive', objects: ['fa_asset', 'fa_disposal'], switch: 'finance_plus', limits: ['Depreciation is by whole months: none in the month an asset is disposed of, and no part-month amounts.', 'An asset in another currency than the Finance workspace’s posts its depreciation and cost at your exchange rate on the day it was acquired; a disposal’s proceeds and costs at your rate on the disposal’s date.', 'Tax on a disposal is on the buyer’s draft invoice in Finance, never in the disposal’s journal. The gain or loss is the accounting one, not a tax calculation.', 'A disposal to another entity of the group is posted like any sale; its gain is not eliminated in the consolidation.'] },

@@ -517,19 +517,46 @@ export async function budgetActual(db: D1Database, a: FinAccess, p: ReportParams
 
 // ------------------------------------------------------------------ cash flow forecast
 
-export async function cashForecast(db: D1Database, a: FinAccess, p: ReportParams, today: string): Promise<Report> {
+/**
+ * A what-if on the cash forecast (BIZOMAT ERP's cash scenarios, apps/work/src/worker/erp/objects/cash.ts): customers and
+ * the business pay some days after the due date, only a share of what customers owe comes in, recurring items are left
+ * out, and one-off items are added (a positive amount comes in, a negative one goes out). Nothing is posted.
+ */
+export interface CashScenario {
+  receiptDelayDays: number;
+  paymentDelayDays: number;
+  /** The share of open invoices and recurring receipts that comes in, 0 to 100. */
+  collectPct: number;
+  includeRecurring: boolean;
+  adjustments: { date: string; amount: number; description: string }[];
+}
+
+export async function cashForecast(db: D1Database, a: FinAccess, p: ReportParams, today: string, scenario?: CashScenario): Promise<Report> {
   const weeks = Math.min(Math.max(p.weeks ?? 13, 4), 26);
+  const sc: CashScenario = scenario ?? { receiptDelayDays: 0, paymentDelayDays: 0, collectPct: 100, includeRecurring: true, adjustments: [] };
+  const collect = (cents: number) => Math.round((cents * Math.min(100, Math.max(0, sc.collectPct))) / 100);
   const chart = await chartOf(db, a);
   const cashIds = [...chart.accounts.values()].filter((x) => CASH_SUBTYPES.includes(x.subtype)).map((x) => x.id);
   const bal = await sums(db, a.orgId, null, today);
   let cash = cashIds.reduce((n, id) => n + (bal.get(id) ?? 0), 0);
   const end = addDays(today, weeks * 7 - 1);
   const docs = await db.prepare("SELECT kind, number, due_date, total - amount_paid AS due FROM fin_docs WHERE org_id = ? AND deleted_at IS NULL AND status IN ('approved','part_paid') AND kind IN ('invoice','bill','expense_claim') AND (due_date IS NULL OR due_date <= ?)").bind(a.orgId, end).all<any>();
-  const recurring = await db.prepare("SELECT kind, template_json, frequency, next_date, end_date, remaining FROM fin_recurring WHERE org_id = ? AND active = 1 AND next_date <= ?").bind(a.orgId, end).all<any>();
+  const recurring = sc.includeRecurring ? await db.prepare("SELECT kind, template_json, frequency, next_date, end_date, remaining FROM fin_recurring WHERE org_id = ? AND active = 1 AND next_date <= ?").bind(a.orgId, end).all<any>() : { results: [] as any[] };
   const weekOf = (d: string | null) => Math.max(0, Math.min(weeks - 1, d ? Math.floor(daysBetween(today, d) / 7) : 0));
   const inflow = Array(weeks).fill(0);
   const outflow = Array(weeks).fill(0);
-  for (const d of docs.results) (d.kind === 'invoice' ? inflow : outflow)[weekOf(d.due_date)] += d.due;
+  // a delay moves a payment later; one moved past the forecast's end is left out
+  const later = (d: string | null, days: number) => (d && days ? addDays(d, days) : d);
+  let movedOut = 0;
+  for (const d of docs.results) {
+    const isIn = d.kind === 'invoice';
+    const when = later(d.due_date, isIn ? sc.receiptDelayDays : sc.paymentDelayDays);
+    if (when && when > end) {
+      movedOut++;
+      continue;
+    }
+    (isIn ? inflow : outflow)[weekOf(when)] += isIn ? collect(d.due) : d.due;
+  }
   for (const r of recurring.results) {
     const t = parseJson<any>(r.template_json, {});
     const amount = r.kind === 'transaction' ? (t.kind === 'transfer' ? 0 : (t.lines ?? []).reduce((n: number, l: any) => n + (Number(l.amount) || 0), 0)) : (t.lines ?? []).reduce((n: number, l: any) => n + Math.round(((Number(l.unitPrice) || 0) * (Number(l.quantity) || 1))), 0);
@@ -539,11 +566,21 @@ export async function cashForecast(db: D1Database, a: FinAccess, p: ReportParams
     let left = r.remaining ?? 1e9;
     for (let i = 0; i < 60 && d <= end && left > 0 && (!r.end_date || d <= r.end_date); i++, left--) {
       if (d >= today) {
-        const due = r.kind === 'transaction' ? d : addDays(d, a.settings.termsDays);
-        if (due <= end) (isIn ? inflow : outflow)[weekOf(due)] += amount;
+        const due = later(r.kind === 'transaction' ? d : addDays(d, a.settings.termsDays), isIn ? sc.receiptDelayDays : sc.paymentDelayDays)!;
+        if (due <= end) (isIn ? inflow : outflow)[weekOf(due)] += isIn ? collect(amount) : amount;
       }
       d = nextDate(d, r.frequency, Number(t.anchorDay) || undefined);
     }
+  }
+  // one-off items of a scenario, in the week of their date (one dated before today or after the end is left out)
+  let outside = 0;
+  for (const x of sc.adjustments) {
+    if (x.date < today || x.date > end) {
+      outside++;
+      continue;
+    }
+    if (x.amount >= 0) inflow[weekOf(x.date)] += x.amount;
+    else outflow[weekOf(x.date)] += -x.amount;
   }
   const rows: ReportRow[] = [];
   const series: { label: string; value: number }[] = [];
@@ -567,8 +604,14 @@ export async function cashForecast(db: D1Database, a: FinAccess, p: ReportParams
     columns: [{ label: 'Week' }, { label: 'Opening cash', align: 'right' }, { label: 'Money in', align: 'right' }, { label: 'Money out', align: 'right' }, { label: 'Closing cash', align: 'right' }],
     rows,
     chart: { kind: 'line', series },
-    summary: { lowest: low, lowestWeek: lowWeek },
-    notes: ['A forecast, not a promise: it assumes customers and you pay on the due dates, and recurring items run as set.'],
+    summary: { lowest: low, lowestWeek: lowWeek, closing: cash, movedOut, adjustmentsOutside: outside },
+    notes: scenario
+      ? [
+          'A what-if, not a promise: nothing is posted, and the business’s own records are unchanged.',
+          ...(movedOut ? [`${movedOut} open document${movedOut === 1 ? '' : 's'} move past the forecast’s end with the delays and ${movedOut === 1 ? 'is' : 'are'} left out.`] : []),
+          ...(outside ? [`${outside} one-off item${outside === 1 ? ' is' : 's are'} dated before today or after the forecast’s end and left out.`] : []),
+        ]
+      : ['A forecast, not a promise: it assumes customers and you pay on the due dates, and recurring items run as set.'],
   };
 }
 

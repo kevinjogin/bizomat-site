@@ -4,7 +4,7 @@ Generated from `apps/work/src/shared/erp-catalogue.ts` by `npx tsx scripts/erp/m
 (`apps/work/test-node/erp-modules-doc.test.ts` fails when this file is out of step). The same catalogue is the ERP's
 All modules page (`/erp/c/<company>/modules`) and its API (`GET /api/erp/c/<company>/catalogue`).
 
-Totals: 97 modules; 45 live, 13 live and extended, 34 new, 5 partly built, 0 planned.
+Totals: 97 modules; 45 live, 14 live and extended, 34 new, 4 partly built, 0 planned.
 
 Statuses: Live (built, tested and live before 20 Nov 2026), Live, extended (extended on 20 Nov 2026), New (built on
 20 Nov 2026 on the modules framework, `apps/work/src/shared/erp-objects`), Partly built (what is missing is named),
@@ -33,7 +33,7 @@ Planned (not built). Implemented 20 Nov 2026 for New and extended modules; produ
 | 11 | General ledger and accounting | Live | `/finance/` | Chart of accounts, journals that must balance, posted journals locked, trial balance, profit and loss, balance sheet, cash flow, general ledger report. | One lock date per workspace rather than financial periods; no year-end closing journal. |  | test/fin-ledger.test.ts |
 | 12 | Accounts payable | Live | `/finance/` | Supplier bills with approval and payments recorded; purchase orders and goods receipts to draft bills. | No payment files for the bank. | 11 | test/fin-sales.test.ts, test/erp-r2.test.ts |
 | 13 | Accounts receivable | Live | `/finance/` | Invoices, payments, credit notes with refunds, aged receivables, overdue reminders to the team. | No customer statements or automatic reminders to customers. | 11 | test/fin-sales.test.ts |
-| 14 | Cash management | Partly built | `/finance/` | Cash and debt on the dashboard, a 4 to 26 week cash forecast from open documents and recurring items. | Saved forecasts and scenarios. | 11, 15 | test/fin-ledger.test.ts |
+| 14 | Cash management | Live, extended | `/erp/c/{co}/m/cash` | Cash and debt on the dashboard, a 4 to 26 week cash forecast from open documents and recurring items, and saved cash scenarios by case (best, expected, worst: customers or you paying later, part of what customers owe coming in, recurring items left out, one-off amounts), shown week by week beside the forecast as it stands or compared side by side. Records: cash scenarios. | No bank feed; amounts in one workspace’s currency; nothing in a scenario is posted. | 11, 15 | test/fin-ledger.test.ts, test/erp-cash-scenarios.test.ts |
 | 15 | Bank management and reconciliation | Live | `/finance/` | Bank accounts, statement import (CSV, OFX, QIF) with duplicate checks, suggested matches, reconciliation records. | No live bank feeds. |  | test/fin-banking.test.ts |
 | 16 | Budgeting and financial planning | Live | `/finance/` | Budgets by account and month (up to 36), by department, project or cost centre, from last year’s actuals, budget against actual, alerts. | Budget versions, scenarios and approval. |  | test/fin-ledger.test.ts |
 | 17 | Expense management | Live | `/finance/` | Expense claims with receipts, approval and reimbursement recorded. | Policy limits, mileage, receipt reading. |  | test/fin-sales.test.ts |
