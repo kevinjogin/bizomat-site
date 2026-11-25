@@ -259,6 +259,24 @@ whsRoutes.get('/my-work', async (c) => {
       const acc = await loadWhsAccess(db, co.id, user).catch(() => null);
       if (acc?.can.approve) toApprove = waiting;
     }
+    // Release W2: kit checks due for kits one is responsible for, open talks one presents, and one's own health
+    // information for emergencies to look at again (the item never holds the information itself)
+    const [kitsDue, talksOpen, needsDue] = await db.batch([
+      db.prepare("SELECT k.id, k.number, k.location, k.check_months, (SELECT MAX(x.checked_on) FROM whs_fa_kit_checks x WHERE x.company_id = k.company_id AND x.kit_id = k.id) AS last, date(k.created_at / 1000, 'unixepoch') AS made FROM whs_fa_kits k WHERE k.company_id = ? AND k.responsible_user_id = ? AND k.status = 'active' LIMIT 50").bind(co.id, user.id),
+      db.prepare("SELECT id, number, topics, held_on FROM whs_talks WHERE company_id = ? AND presenter_user_id = ? AND status = 'open' LIMIT 50").bind(co.id, user.id),
+      db.prepare("SELECT id, review_on FROM whs_health_needs WHERE company_id = ? AND person_user_id = ? AND status = 'active' AND review_on IS NOT NULL AND review_on <= ? LIMIT 10").bind(co.id, user.id, today),
+    ]);
+    if ((kitsDue.results as any[]).length) {
+      const { registerIntervals } = await import('./util');
+      const { addMonths } = await import('./lists-w2');
+      const iv = await registerIntervals(db, co.id);
+      for (const k of kitsDue.results as any[]) {
+        const due = k.last ? addMonths(k.last, k.check_months ?? iv.kitCheckMonths) : k.made;
+        if (due <= addMonths(today, 1)) items.push({ type: 'kit_check', id: k.id, number: k.number, title: `Check the first aid kit: ${k.location}`, due, overdue: due < today, status: 'active', link: `/c/${co.id}/whs/first-aid/kits/${k.id}/check` });
+      }
+    }
+    for (const x of talksOpen.results as any[]) items.push({ type: 'talk', id: x.id, number: x.number, title: `Safety talk to close: ${String(x.topics).slice(0, 80)}`, due: x.held_on, overdue: x.held_on < today, status: 'open', link: `/c/${co.id}/whs/talks/${x.id}` });
+    for (const x of needsDue.results as any[]) items.push({ type: 'health_need', id: x.id, number: '', title: 'Check the information you shared for emergencies', due: x.review_on, overdue: false, status: 'active', link: `/c/${co.id}/whs/first-aid/mine` });
     const unread = Number((alerts.results[0] as any)?.n ?? 0);
     if (items.length || toApprove || unread) out.push({ company: co, items, toApprove, unreadAlerts: unread });
   }

@@ -124,11 +124,11 @@ export async function optionalBody<T>(c: Context, schema: ZodType<T>): Promise<T
   return r.data;
 }
 
-/** The jurisdiction pack codes of a site (au-nsw, au-vic, ...), for the retention words of its records. */
+/** The jurisdiction packs of a site by id (au-nsw, au-vic, ...), for the retention words of its records. */
 export async function sitePacks(db: D1Database, companyId: string, siteId: string | null | undefined): Promise<string[]> {
   if (!siteId) return [];
-  const rows = await db.prepare('SELECT p.code FROM whs_site_packs sp JOIN whs_packs p ON p.id = sp.pack_id WHERE sp.company_id = ? AND sp.site_id = ? ORDER BY p.sort').bind(companyId, siteId).all<{ code: string }>();
-  return rows.results.map((r) => r.code);
+  const rows = await db.prepare('SELECT sp.pack_id FROM whs_site_packs sp JOIN whs_packs p ON p.id = sp.pack_id WHERE sp.company_id = ? AND sp.site_id = ? ORDER BY p.sort').bind(companyId, siteId).all<{ pack_id: string }>();
+  return rows.results.map((r) => r.pack_id);
 }
 
 /** A whole number of the next sequence in a list (MAX + 1), for lists kept unique by (parent, seq). */
