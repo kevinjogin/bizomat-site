@@ -57,6 +57,10 @@ test('no WHS page, catalogue entry or screen claims compliance, certification or
     // The guide moved into the Knowledge Centre (owner, 20 Nov 2026), with the workflow from an incident to its actions.
     ['src/data/learn/guides/whs.ts', read('src/data/learn/guides/whs.ts')],
     ['src/data/learn/workflows/incident-to-action.ts', read('src/data/learn/workflows/incident-to-action.ts')],
+    ['src/data/learn/workflows/chemical-to-register.ts', read('src/data/learn/workflows/chemical-to-register.ts')],
+    // Release W2: the safety data sheets live in the ERP's product master and its screens
+    ['apps/work/src/worker/erp/sds.ts', read('apps/work/src/worker/erp/sds.ts')],
+    ['apps/work/src/client/system/erp/ProductSds.tsx', read('apps/work/src/client/system/erp/ProductSds.tsx')],
     ['src/config/systems.ts (whs)', JSON.stringify(sys)],
     ['src/pages/systems/index.astro (whs)', detailsBlock()],
     ['src/data/screenshots.ts (WHS screens)', JSON.stringify(screenshots('erp').filter((s) => s.src.includes('/erp-whs')))],
@@ -84,10 +88,15 @@ test('the WHS pages say what the product does not do, and label what is planned'
   assert.match(page, /not legal advice/);
   // Each part the brief keeps for later is listed with the Planned label, never as Live.
   const planned = page.slice(page.indexOf('const planned: Item[]'), page.indexOf('];', page.indexOf('const planned: Item[]')));
-  for (const part of ['inspections and audits', 'SWMS acknowledgement', 'Permits to work', 'Contractor and visitor', 'Training', 'Chemicals', 'Plant and equipment', 'PPE', 'Emergency', 'consultation', 'Health surveillance', 'compliance and obligations register']) {
+  for (const part of ['inspections and audits', 'SWMS acknowledgement', 'Permits to work', 'Contractor and visitor', 'Training', 'Plant and equipment', 'PPE', 'committees', 'Health surveillance', 'compliance and obligations register']) {
     assert.match(planned, new RegExp(part, 'i'), `${part} is listed`);
   }
   assert.doesNotMatch(planned, /st: '(live|connected|in-development)'/, 'every later part is labelled Planned');
+  // Release W2: the registers are live, each saying what BIZOMAT does not do
+  const registers = page.slice(page.indexOf("id: 'registers'"), page.indexOf("id: 'jurisdictions'"));
+  assert.match(registers, /Not verified/);
+  assert.match(registers, /does not classify chemicals/);
+  assert.match(registers, /sends nothing to anyone/);
   // Every product screen is a real screen of the example company, labelled as one.
   assert.match(read('src/components/systems/full/Whs.astro'), /viz__tag viz__tag--real">Product screen/);
   // The Knowledge Centre's guide says the same: BIZOMAT never works out a deadline from an unverified rule, and sending a

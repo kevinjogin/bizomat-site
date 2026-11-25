@@ -829,7 +829,16 @@ purchasingRoutes.post('/c/:company/purchase-orders/:id/receipts', async (c) => {
     if (/FOREIGN KEY constraint failed/i.test(msg)) badState(`${o.number} changed at the same moment and cannot be received now: refresh`);
     stockError(e);
   }
-  return c.json({ id, number, inspectionRequired: inspection, onTime: onTime === null ? null : !!onTime }, 201);
+  // WHS Release W2: a hazardous chemical received with no current safety data sheet alerts WHS staff in the app. After the
+  // receipt has committed: it never blocks or changes a receipt, and a failure here leaves the receipt as it is.
+  let sdsNeeded: { id: string; number: string; name: string }[] = [];
+  try {
+    const { sdsNeededAfterReceipt } = await import('./sds');
+    sdsNeeded = await sdsNeededAfterReceipt(c.env, a, lines.filter((l: any) => input.lines.some((x) => x.poLineId === l.id && x.received > 0)).map((l: any) => l.product_id));
+  } catch {
+    sdsNeeded = [];
+  }
+  return c.json({ id, number, inspectionRequired: inspection, onTime: onTime === null ? null : !!onTime, sdsNeeded }, 201);
 });
 
 purchasingRoutes.get('/c/:company/receipts', async (c) => {

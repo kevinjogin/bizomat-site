@@ -37,6 +37,7 @@ import { ChangeOrderDetail, ChangeRequestDetail, ChangesPage, NewChangeDialog } 
 import { DocumentDetail, DocumentsPage, NewDocumentDialog } from './Documents';
 import { RevisionCadPanel } from '../cad/Cad';
 import { SalesAnalysis, StockAnalysis } from './Analysis';
+import { ProductSds } from './ProductSds';
 
 export function ProductsArea({ companyId, companyName, cad }: { companyId: string; companyName: string; cad: ReactNode }) {
   const me = useErpMe(companyId);
@@ -449,6 +450,7 @@ const DETAIL_TABS: [string, string][] = [
   ['where-used', 'Where used'],
   ['documents', 'Documents'],
   ['suppliers', 'Suppliers'],
+  ['safety', 'Safety data sheets'],
   ['history', 'History'],
 ];
 
@@ -523,6 +525,7 @@ function ProductDetail({ companyId, me }: { companyId: string; me: ErpMe }) {
       {tab === 'where-used' ? <WhereUsed companyId={companyId} productId={p.id} /> : null}
       {tab === 'documents' ? <ProductDocuments companyId={companyId} me={me} v={v} /> : null}
       {tab === 'suppliers' ? <ProductSuppliers companyId={companyId} v={v} refresh={refresh} /> : null}
+      {tab === 'safety' ? <ProductSds companyId={companyId} productId={p.id} productNumber={p.number} /> : null}
       {tab === 'history' ? <Section title="History"><History events={v.history as any} /></Section> : null}
       {dialog === 'edit' ? <ProductFormDialog companyId={companyId} product={p} onClose={() => setDialog('')} /> : null}
       {dialog === 'variant' ? <VariantDialog companyId={companyId} base={p} onClose={() => setDialog('')} /> : null}

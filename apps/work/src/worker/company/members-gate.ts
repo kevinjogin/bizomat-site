@@ -73,6 +73,12 @@ const WHS_RECORDS: Record<string, { table: string; owner: string }> = {
   incidents: { table: 'whs_incidents', owner: 'reported_by' },
   'risk-assessments': { table: 'whs_risk_assessments', owner: 'drafted_by' },
   actions: { table: 'whs_actions', owner: 'created_by' },
+  // Release W2, the registers
+  chemicals: { table: 'whs_chemicals', owner: 'created_by' },
+  asbestos: { table: 'whs_asbestos_registers', owner: 'created_by' },
+  emergency: { table: 'whs_emergency_plans', owner: 'created_by' },
+  consultations: { table: 'whs_consultations', owner: 'created_by' },
+  talks: { table: 'whs_talks', owner: 'created_by' },
 };
 
 /** For a change to one record: whether it was made by the person (or their team, for team scope). Null: not a record. */
@@ -92,6 +98,18 @@ async function madeByScope(db: D1Database, a: MemberAccess, ctx: RequestContext,
  * request may take it back, read-only members included. The route lets only the person who raised it do so.
  */
 const maintenanceWithdrawal = (segments: string[]) => segments[0] === 'maintenance' && segments[3] === 'requests' && segments.length === 6 && segments[5] === 'withdraw';
+
+/**
+ * BIZOMAT WHS Release W2's own safety steps, open to every member as reporting is, read-only members included: signing
+ * oneself on to a safety talk (POST /whs/c/<id>/talks/<id>/sign-on), sharing one's own health information for
+ * emergencies (POST /whs/c/<id>/health-needs/mine) and withdrawing that consent (POST /whs/c/<id>/health-needs/<id>/withdraw;
+ * the route lets only the person or a health officer withdraw).
+ */
+const whsSafetyStep = (segments: string[]) =>
+  segments[0] === 'whs' &&
+  ((segments[3] === 'talks' && segments.length === 6 && segments[5] === 'sign-on') ||
+    (segments[3] === 'health-needs' && segments.length === 5 && segments[4] === 'mine') ||
+    (segments[3] === 'health-needs' && segments.length === 6 && segments[5] === 'withdraw'));
 
 const isExportAnswer = (res: Response) => {
   const type = (res.headers.get('Content-Type') ?? '').toLowerCase();
@@ -133,7 +151,8 @@ export const memberAccessGate: MiddlewareHandler<AppEnv> = async (c, next) => {
       method === 'POST' &&
       ((segments[0] === 'whs' && (segments[3] === 'hazards' || segments[3] === 'incidents') && segments.length === 4) ||
         (segments[0] === 'maintenance' && segments[3] === 'requests' && segments.length === 4) ||
-        maintenanceWithdrawal(segments));
+        maintenanceWithdrawal(segments) ||
+        whsSafetyStep(segments));
     if (!safety) {
       if (!roleAllows(a.role, 'create_edit')) throw new HttpError(403, 'Your company role can view but not change anything.', { code: 'READ_ONLY' });
       if ((method === 'DELETE' || DELETE_LIKE.has(last)) && !roleAllows(a.role, 'delete')) throw new HttpError(403, 'Your company role cannot delete records.', { code: 'ROLE_FORBIDS', capability: 'delete' });

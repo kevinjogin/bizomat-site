@@ -18,6 +18,12 @@
 //   POST /c/:company/comments                      notes and consultation comments
 //   GET  /c/:company/alerts, POST /alerts/read     in-app alerts
 //   hazards.ts, risk.ts, incidents.ts, actions.ts: the registers
+//
+// Release W2, the registers (migrations/0044_whs_registers.sql; docs/whs/design/design-w2.md), each stream in its own
+// file: registers.ts (overview, Safety information, reviews, copies given, label checks, QR, intervals, code lists),
+// incident-records.ts (the notifiable incident record), chemicals.ts and chemicals-import.ts, asbestos.ts, emergency.ts,
+// first-aid.ts, health-needs.ts and consultation.ts; their files through file-kinds.ts; reminders.ts from the 15-minute
+// run and the dashboard. Fixed lists: lists-w2.ts (LISTS.registers).
 
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -35,6 +41,18 @@ import { incidentRoutes } from './incidents';
 import { ensureSeed, legalRoutes, packDTO, VERIFY_NOTICE } from './legal';
 import { dashboard, filtersFrom } from './dashboard';
 import { hoursRoutes, hoursView } from './hours';
+import { REGISTER_LISTS } from './lists-w2';
+import { registerRoutes } from './registers';
+import { registerReminders } from './reminders';
+import { incidentRecordRoutes } from './incident-records';
+import { chemicalImportRoutes } from './chemicals-import';
+import { chemicalRoutes } from './chemicals';
+import { asbestosRoutes } from './asbestos';
+import { emergencyRoutes } from './emergency';
+import { firstAidRoutes } from './first-aid';
+import { healthNeedRoutes } from './health-needs';
+import { consultationRoutes } from './consultation';
+import { HEALTH_FILE_KINDS, W2_COMMENT_KINDS, W2_FILE_KINDS, isW2FileKind, w2FileAccess, type W2FileKind } from './file-kinds';
 import {
   ACTION_KINDS,
   ACTION_SOURCES,
@@ -102,6 +120,8 @@ export const LISTS = {
   priorities: PRIORITIES,
   instrumentKinds: INSTRUMENT_KINDS,
   instrumentNotes: INSTRUMENT_NOTES,
+  // Release W2: every fixed list of the registers, the register intervals and the retention words (lists-w2.ts)
+  registers: REGISTER_LISTS,
 };
 
 whsRoutes.get('/c/:company/me', async (c) => {
@@ -153,8 +173,10 @@ async function sitesWithPacks(db: D1Database, companyId: string) {
 whsRoutes.get('/c/:company/dashboard', async (c) => {
   const a = await requireWhs(c, 'view');
   const today = todayFrom(c.req.query('today'));
-  // overdue actions are escalated as the dashboard opens, not only on the 15-minute run
+  // overdue actions are escalated, and the register reminders made, as the dashboard opens, not only on the 15-minute run
   await escalateOverdue(c.env, today, a.companyId, 50);
+  // reminders by the server's own date: a date sent by the browser never makes future reminders now
+  await registerReminders(c.env, new Date(now()).toISOString().slice(0, 10), a.companyId);
   return c.json(await dashboard(c.env.DB, a, filtersFrom((k) => c.req.query(k), today)));
 });
 
@@ -238,6 +260,38 @@ whsRoutes.get('/my-work', async (c) => {
       const acc = await loadWhsAccess(db, co.id, user).catch(() => null);
       if (acc?.can.approve) toApprove = waiting;
     }
+    // Release W2: kit checks due for kits one is responsible for, open talks one presents, and one's own health
+    // information for emergencies to look at again (the item never holds the information itself)
+    const [kitsDue, talksOpen, needsDue, drills, renewals] = await db.batch([
+      db.prepare("SELECT k.id, k.number, k.location, k.check_months, (SELECT MAX(x.checked_on) FROM whs_fa_kit_checks x WHERE x.company_id = k.company_id AND x.kit_id = k.id) AS last, date(k.created_at / 1000, 'unixepoch') AS made FROM whs_fa_kits k WHERE k.company_id = ? AND k.responsible_user_id = ? AND k.status = 'active' LIMIT 50").bind(co.id, user.id),
+      db.prepare("SELECT id, number, topics, held_on FROM whs_talks WHERE company_id = ? AND presenter_user_id = ? AND status = 'open' LIMIT 50").bind(co.id, user.id),
+      db.prepare("SELECT id, review_on FROM whs_health_needs WHERE company_id = ? AND person_user_id = ? AND status = 'active' AND review_on IS NOT NULL AND review_on <= ? LIMIT 10").bind(co.id, user.id, today),
+      // drills of plans one coordinates, and one's own first aid qualification and CPR
+      db.prepare("SELECT p.id, p.number, p.title, p.drill_months, (SELECT MAX(d.held_on) FROM whs_drills d WHERE d.company_id = p.company_id AND d.plan_id = p.id) AS last, date(p.activated_at / 1000, 'unixepoch') AS since FROM whs_emergency_plans p WHERE p.company_id = ? AND p.coordinator_user_id = ? AND p.status = 'active' LIMIT 50").bind(co.id, user.id),
+      db.prepare("SELECT id, cpr_on, attained_on FROM whs_first_aiders WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 10").bind(co.id, user.id),
+    ]);
+    if ((kitsDue.results as any[]).length || (drills.results as any[]).length || (renewals.results as any[]).length) {
+      const { registerIntervals } = await import('./util');
+      const { addMonths } = await import('./lists-w2');
+      const iv = await registerIntervals(db, co.id);
+      for (const k of kitsDue.results as any[]) {
+        const due = k.last ? addMonths(k.last, k.check_months ?? iv.kitCheckMonths) : k.made;
+        if (due <= addMonths(today, 1)) items.push({ type: 'kit_check', id: k.id, number: k.number, title: `Check the first aid kit: ${k.location}`, due, overdue: due < today, status: 'active', link: `/c/${co.id}/whs/first-aid/kits/${k.id}/check` });
+      }
+      for (const p of drills.results as any[]) {
+        const due = p.last ? addMonths(p.last, p.drill_months ?? iv.drillMonths) : p.since;
+        if (due <= addMonths(today, 1)) items.push({ type: 'drill', id: p.id, number: p.number, title: `Emergency drill due: ${String(p.title).slice(0, 80)}`, due, overdue: due < today, status: 'active', link: `/c/${co.id}/whs/emergency/${p.id}` });
+      }
+      for (const f of renewals.results as any[]) {
+        for (const [date, months, what] of [[f.cpr_on, iv.cprMonths, 'CPR refresher'], [f.attained_on, iv.firstAidRenewalMonths, 'First aid qualification renewal']] as const) {
+          if (!date) continue;
+          const due = addMonths(date, months);
+          if (due <= addMonths(today, 1)) items.push({ type: 'first_aid_renewal', id: `${f.id}:${what.slice(0, 3)}`, number: '', title: `${what} due`, due, overdue: due < today, status: 'active', link: `/c/${co.id}/whs/first-aid` });
+        }
+      }
+    }
+    for (const x of talksOpen.results as any[]) items.push({ type: 'talk', id: x.id, number: x.number, title: `Safety talk to close: ${String(x.topics).slice(0, 80)}`, due: x.held_on, overdue: x.held_on < today, status: 'open', link: `/c/${co.id}/whs/talks/${x.id}` });
+    for (const x of needsDue.results as any[]) items.push({ type: 'health_need', id: x.id, number: '', title: 'Check the information you shared for emergencies', due: x.review_on, overdue: false, status: 'active', link: `/c/${co.id}/whs/first-aid/mine` });
     const unread = Number((alerts.results[0] as any)?.n ?? 0);
     if (items.length || toApprove || unread) out.push({ company: co, items, toApprove, unreadAlerts: unread });
   }
@@ -353,14 +407,16 @@ whsRoutes.patch('/c/:company/policies/:id', async (c) => {
 
 // ------------------------------------------------------------------ files
 
-type FileKind = 'hazard' | 'incident' | 'risk_assessment' | 'investigation' | 'action' | 'notice' | 'health';
-const FILE_KINDS: readonly FileKind[] = ['hazard', 'incident', 'risk_assessment', 'investigation', 'action', 'notice', 'health'];
+type FileKind = 'hazard' | 'incident' | 'risk_assessment' | 'investigation' | 'action' | 'notice' | 'health' | W2FileKind;
+const FILE_KINDS: readonly FileKind[] = ['hazard', 'incident', 'risk_assessment', 'investigation', 'action', 'notice', 'health', ...W2_FILE_KINDS];
 
 /**
  * Whether the person may see (and, with `write`, add to) the record a file belongs to. Every check is the record's own
  * visibility rule: a confidential report's files only for confidential readers, health files only for health officers.
  */
 async function fileAccess(db: D1Database, a: WhsAccess, kind: FileKind, id: string, write: boolean): Promise<{ label: string; entity: string; locked: boolean }> {
+  // Release W2: each register's own rule (file-kinds.ts)
+  if (isW2FileKind(kind)) return w2FileAccess(db, a, kind, id, write);
   if (kind === 'hazard') {
     const s = hazardScope(a, 'h');
     const h = await db.prepare(`SELECT h.number, h.status, h.reported_by, h.responsible_id FROM whs_hazards h WHERE h.company_id = ? AND h.id = ? AND ${s.sql}`).bind(a.companyId, id, ...s.args).first<any>();
@@ -432,7 +488,7 @@ whsRoutes.post('/c/:company/files', async (c) => {
   await db.batch([
     db.prepare('INSERT INTO whs_files (id, company_id, entity_type, entity_id, name, mime, size, r2_key, uploaded_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(id, a.companyId, kind, entityId, name, type, bytes.byteLength, key, a.userId, t),
     // the history never names a health file
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'file.added', entityType: target.entity as any, entityId: kind === 'notice' ? (await db.prepare('SELECT incident_id FROM whs_reg_notices WHERE company_id = ? AND id = ?').bind(a.companyId, entityId).first<{ incident_id: string }>())!.incident_id : entityId, summary: kind === 'health' ? 'A confidential health document was added' : `File added to ${target.label}: ${name}`, after: kind === 'health' ? undefined : { file: id, name, size: bytes.byteLength }, at: t }),
+    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'file.added', entityType: target.entity as any, entityId: kind === 'notice' ? (await db.prepare('SELECT incident_id FROM whs_reg_notices WHERE company_id = ? AND id = ?').bind(a.companyId, entityId).first<{ incident_id: string }>())!.incident_id : entityId, summary: HEALTH_FILE_KINDS.includes(kind) ? 'A confidential health document was added' : `File added to ${target.label}: ${name}`, after: HEALTH_FILE_KINDS.includes(kind) ? undefined : { file: id, name, size: bytes.byteLength }, at: t }),
   ]);
   return c.json(fileDTO({ id, company_id: a.companyId, name, mime: type, size: bytes.byteLength, uploaded_by: a.userId, uploader: a.userName, created_at: t }), 201);
 });
@@ -443,7 +499,7 @@ async function loadFile(c: any) {
   if (!f || !FILE_KINDS.includes(f.entity_type)) throw notFound('File');
   const target = await fileAccess(c.env.DB, a, f.entity_type, f.entity_id, false).catch((e) => {
     // a file of a record the person may not see answers as not found
-    if (e instanceof HttpError && e.status === 403 && f.entity_type !== 'health') throw notFound('File');
+    if (e instanceof HttpError && e.status === 403 && !HEALTH_FILE_KINDS.includes(f.entity_type)) throw notFound('File');
     throw e;
   });
   return { a, f, target };
@@ -481,7 +537,7 @@ whsRoutes.delete('/c/:company/files/:id', async (c) => {
   const t = now();
   await c.env.DB.batch([
     c.env.DB.prepare('UPDATE whs_files SET deleted_at = ? WHERE company_id = ? AND id = ?').bind(t, a.companyId, f.id),
-    eventStmt(c.env.DB, { companyId: a.companyId, actorId: a.userId, action: 'file.removed', entityType: target.entity as any, entityId: f.entity_type === 'notice' ? null : f.entity_id, summary: f.entity_type === 'health' ? 'A confidential health document was removed' : `File removed from ${target.label}: ${f.name}`, at: t }),
+    eventStmt(c.env.DB, { companyId: a.companyId, actorId: a.userId, action: 'file.removed', entityType: target.entity as any, entityId: f.entity_type === 'notice' ? null : f.entity_id, summary: HEALTH_FILE_KINDS.includes(f.entity_type) ? 'A confidential health document was removed' : `File removed from ${target.label}: ${f.name}`, at: t }),
   ]);
   c.executionCtx.waitUntil(c.env.FILES.delete(f.r2_key));
   return c.json({ ok: true });
@@ -492,7 +548,7 @@ whsRoutes.delete('/c/:company/files/:id', async (c) => {
 whsRoutes.post('/c/:company/comments', async (c) => {
   const a = await requireWhs(c);
   const db = c.env.DB;
-  const input = await body(c, z.object({ entityType: z.enum(['hazard', 'incident', 'risk_assessment', 'action']), entityId: z.string().max(64), kind: z.enum(['note', 'consultation']).default('note'), body: zLong(5000).min(1) }));
+  const input = await body(c, z.object({ entityType: z.enum(['hazard', 'incident', 'risk_assessment', 'action', ...W2_COMMENT_KINDS]), entityId: z.string().max(64), kind: z.enum(['note', 'consultation']).default('note'), body: zLong(5000).min(1) }));
   if (input.kind === 'consultation') assertWhs(a, 'consult');
   const kind: FileKind = input.entityType;
   await fileAccess(db, a, kind, input.entityId, false);
@@ -509,5 +565,16 @@ whsRoutes.route('/', hazardRoutes);
 whsRoutes.route('/', riskRoutes);
 whsRoutes.route('/', incidentRoutes);
 whsRoutes.route('/', actionRoutes);
+// Release W2, the registers: each stream's routes in its own file (the import before the register, whose /:id would
+// otherwise take its address)
+whsRoutes.route('/', registerRoutes);
+whsRoutes.route('/', incidentRecordRoutes);
+whsRoutes.route('/', chemicalImportRoutes);
+whsRoutes.route('/', chemicalRoutes);
+whsRoutes.route('/', asbestosRoutes);
+whsRoutes.route('/', emergencyRoutes);
+whsRoutes.route('/', firstAidRoutes);
+whsRoutes.route('/', healthNeedRoutes);
+whsRoutes.route('/', consultationRoutes);
 
 export { loadWhsAccess };

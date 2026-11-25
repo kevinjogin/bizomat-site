@@ -21,6 +21,7 @@ import type { AppEnv } from '../env';
 import { HttpError, body, newId, notFound, now, parseJson } from '../lib/util';
 import { SEED_PACKS, SEED_VERSION } from './seed';
 import { INSTRUMENT_KINDS, INSTRUMENT_NOTES, INCIDENT_KINDS, OUTCOMES, RULE_KINDS, RULE_STATUS, SEVERITIES, VERIFICATION, WHS_KIND_LABEL, badState, validDate, zDate, zKind, zList, zLong, zText, zUrl } from './util';
+import { PERSON_FIELDS } from './lists-w2';
 
 // ------------------------------------------------------------------ seeding
 
@@ -141,6 +142,8 @@ export interface Criteria {
   kinds?: string[];
   outcomes?: string[];
   severities?: string[];
+  /** A rule of kind record_fields (Release W2): the fields of a person of an incident shown for the pack's sites. */
+  fields?: string[];
 }
 
 export function ruleDTO(r: any, admin = false) {
@@ -482,6 +485,7 @@ const zCriteria = z.object({
   kinds: z.array(zKind(INCIDENT_KINDS, 'incident kind')).max(20).optional(),
   outcomes: z.array(zKind(OUTCOMES, 'outcome')).max(20).optional(),
   severities: z.array(zKind(SEVERITIES, 'severity')).max(10).optional(),
+  fields: z.array(zKind(PERSON_FIELDS, 'field')).max(20).optional(),
 });
 
 const zRule = z.object({

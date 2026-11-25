@@ -8,8 +8,10 @@ import { appBase } from '../services/app-url';
 import { enqueueEmail, processOutbox } from '../services/email/outbox';
 import { emailConfig } from '../services/email/provider';
 import { emailEnv } from '../services/email/settings';
-import type { Env } from '../env';
-import { hazardScope, incidentScope, raScope, type WhsAccess } from './access';
+import type { Context, Hono } from 'hono';
+import type { AppEnv, Env } from '../env';
+import { consultationScope, hazardScope, incidentScope, raScope, requireWhs, type WhsAccess } from './access';
+import { intervalsOf, type RegisterIntervals } from './lists-w2';
 
 export { zDate, zText, zId, validDate, likeOf, searchText, todayFrom } from '../maintenance/util';
 
@@ -161,9 +163,16 @@ export const ACTION_SOURCES = {
   meeting: 'Safety meeting',
   contractor: 'Contractor issue',
   regulatory: 'Regulatory finding',
+  // Release W2 (the registers): drills and consultations raise their actions; the registers name theirs
+  drill: 'Emergency drill',
+  consultation: 'Consultation',
+  chemical: 'Hazardous chemical',
+  asbestos_register: 'Asbestos register',
+  emergency_plan: 'Emergency plan',
+  fa_kit: 'First aid kit',
   other: 'Other',
 } as const;
-export const LIVE_ACTION_SOURCES = ['hazard', 'incident', 'investigation', 'risk_assessment', 'other'] as const;
+export const LIVE_ACTION_SOURCES = ['hazard', 'incident', 'investigation', 'risk_assessment', 'drill', 'consultation', 'other'] as const;
 export const OPEN_ACTION = ['open', 'in_progress'] as const;
 
 export const INSTRUMENT_KINDS = {
@@ -191,6 +200,8 @@ export const RULE_KINDS = {
   site_preservation: 'Site preservation',
   retention: 'Record retention',
   exposure_limits: 'Exposure limits',
+  // Release W2: the fields a jurisdiction adds to a person of an incident (criteria_json.fields; lists-w2.ts PERSON_FIELDS)
+  record_fields: 'Fields shown for this jurisdiction',
   other: 'Other obligation',
 } as const;
 export const RULE_STATUS = { draft: 'Draft', in_review: 'In review', reviewed: 'Reviewed, to activate', active: 'Active', withdrawn: 'Withdrawn' } as const;
@@ -226,6 +237,15 @@ const NUMBERING = {
   investigation: { table: 'whs_investigations', prefix: 'INV-', width: 5 },
   action: { table: 'whs_actions', prefix: 'ACT-', width: 5 },
   policy: { table: 'whs_policies', prefix: 'POL-', width: 4 },
+  // Release W2 (the registers)
+  chemical: { table: 'whs_chemicals', prefix: 'CHM-', width: 5 },
+  asbestos_register: { table: 'whs_asbestos_registers', prefix: 'ASB-', width: 5 },
+  emergency_plan: { table: 'whs_emergency_plans', prefix: 'EP-', width: 4 },
+  drill: { table: 'whs_drills', prefix: 'DRL-', width: 5 },
+  kit: { table: 'whs_fa_kits', prefix: 'KIT-', width: 4 },
+  treatment: { table: 'whs_fa_treatments', prefix: 'FA-', width: 5 },
+  consultation: { table: 'whs_consultations', prefix: 'CON-', width: 5 },
+  talk: { table: 'whs_talks', prefix: 'TLK-', width: 5 },
 } as const;
 export type WhsNumberKind = keyof typeof NUMBERING;
 
@@ -247,7 +267,42 @@ export async function nextNumber(db: D1Database, companyId: string, kind: WhsNum
 
 // ------------------------------------------------------------------ history
 
-export type WhsEntity = 'hazard' | 'risk_assessment' | 'incident' | 'health' | 'investigation' | 'notice' | 'action' | 'settings' | 'site' | 'policy' | 'file' | 'comment' | 'link';
+export type WhsEntity =
+  | 'hazard'
+  | 'risk_assessment'
+  | 'incident'
+  | 'health'
+  | 'investigation'
+  | 'notice'
+  | 'action'
+  | 'settings'
+  | 'site'
+  | 'policy'
+  | 'file'
+  | 'comment'
+  | 'link'
+  // Release W2 (the registers). The health kinds (fa_treatment, health_need, person_health) never carry values in
+  // their history, only which fields changed; the company export leaves them out (compliance/export.ts).
+  | 'chemical'
+  | 'chemical_register'
+  | 'sds'
+  | 'asbestos_register'
+  | 'asbestos_item'
+  | 'asbestos_plan'
+  | 'emergency_plan'
+  | 'drill'
+  | 'fa_arrangement'
+  | 'first_aider'
+  | 'fa_kit'
+  | 'kit_check'
+  | 'consultation'
+  | 'talk'
+  | 'incident_person'
+  | 'code_list'
+  | 'warehouse'
+  | 'fa_treatment'
+  | 'health_need'
+  | 'person_health';
 
 export interface WhsEvent {
   companyId: string;
@@ -419,7 +474,21 @@ export async function matrixById(db: D1Database, companyId: string, id: string |
 
 // ------------------------------------------------------------------ links
 
-export const LINK_TYPES = { hazard: 'Hazard', incident: 'Incident', risk_assessment: 'Risk assessment', work_order: 'Maintenance work order', action: 'Action', investigation: 'Investigation' } as const;
+export const LINK_TYPES = {
+  hazard: 'Hazard',
+  incident: 'Incident',
+  risk_assessment: 'Risk assessment',
+  work_order: 'Maintenance work order',
+  action: 'Action',
+  investigation: 'Investigation',
+  // Release W2 (the registers)
+  chemical: 'Hazardous chemical',
+  asbestos_register: 'Asbestos register',
+  emergency_plan: 'Emergency plan',
+  consultation: 'Consultation',
+  asset: 'Maintenance asset',
+  doc: 'Controlled document',
+} as const;
 
 export function linkStmt(db: D1Database, companyId: string, a: [string, string], b: [string, string], actorId: string | null, t = now()) {
   return db.prepare('INSERT OR IGNORE INTO whs_links (company_id, a_type, a_id, b_type, b_id, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(companyId, a[0], a[1], b[0], b[1], actorId, t);
@@ -451,12 +520,39 @@ export async function linksOf(db: D1Database, a: WhsAccess, type: string, id: st
             ? scoped("SELECT number || ' rev ' || revision AS number, title, status FROM whs_risk_assessments x WHERE x.company_id = ? AND x.id = ?", raScope(a, 'x'))
             : r.type === 'work_order'
               ? { sql: 'SELECT number, description AS title, status FROM mt_work_orders WHERE company_id = ? AND id = ?', args: [] as unknown[] }
-              : null;
+              : (linkedRegisterQuery(a, r.type) ?? null);
     if (!q) continue;
     const x = await db.prepare(q.sql).bind(companyId, r.id, ...q.args).first<{ number: string; title: string; status: string }>();
     if (x) out.push({ type: r.type, typeLabel: WHS_KIND_LABEL(LINK_TYPES, r.type), id: r.id, number: x.number, title: String(x.title).slice(0, 200), status: x.status });
   }
   return out;
+}
+
+/**
+ * Release W2: the records of the registers a link may name. Every member reads the chemicals, asbestos and emergency
+ * registers (report); a consultation only within consultationScope; a Maintenance asset by number and name (as a work
+ * order); a Controlled document only when everyone in the company may read it (its "Who may read it"), so a link never
+ * shows the title of a document the person could not open in Controlled documents.
+ */
+function linkedRegisterQuery(a: WhsAccess, type: string): { sql: string; args: unknown[] } | null {
+  switch (type) {
+    case 'chemical':
+      return { sql: 'SELECT x.number, COALESCE(p.name, x.name) AS title, x.status FROM whs_chemicals x LEFT JOIN erp_products p ON p.company_id = x.company_id AND p.id = x.product_id WHERE x.company_id = ? AND x.id = ?', args: [] };
+    case 'asbestos_register':
+      return { sql: 'SELECT number, building AS title, status FROM whs_asbestos_registers WHERE company_id = ? AND id = ?', args: [] };
+    case 'emergency_plan':
+      return { sql: 'SELECT number, title, status FROM whs_emergency_plans WHERE company_id = ? AND id = ?', args: [] };
+    case 'consultation': {
+      const s = consultationScope(a, 'x');
+      return { sql: `SELECT x.number, x.matter AS title, 'recorded' AS status FROM whs_consultations x WHERE x.company_id = ? AND x.id = ? AND ${s.sql}`, args: s.args };
+    }
+    case 'asset':
+      return { sql: 'SELECT number, name AS title, status FROM mt_assets WHERE company_id = ? AND id = ?', args: [] };
+    case 'doc':
+      return { sql: "SELECT number, title, status FROM erp_objects WHERE company_id = ? AND id = ? AND object = 'doc_controlled' AND COALESCE(json_extract(data_json, '$.confidentiality'), 'internal') IN ('public', 'internal')", args: [] };
+    default:
+      return null;
+  }
 }
 
 // ------------------------------------------------------------------ alerts (in the app, and email where it is set up)
@@ -466,7 +562,20 @@ export interface AlertInput {
   companyName: string;
   demo: boolean;
   userIds: string[];
-  kind: 'serious_incident' | 'potentially_notifiable' | 'overdue_action' | 'assigned' | 'notification_due';
+  kind:
+    | 'serious_incident'
+    | 'potentially_notifiable'
+    | 'overdue_action'
+    | 'assigned'
+    | 'notification_due'
+    // Release W2: register reminders (whs/reminders.ts) and the safety data sheet prompts (erp/sds.ts, the goods receipt)
+    | 'review_due'
+    | 'kit_check_due'
+    | 'drill_due'
+    | 'qualification_due'
+    | 'sds_review'
+    | 'sds_needed'
+    | 'health_info_review';
   title: string;
   body?: string;
   /** An ERP page, such as /c/<company>/whs/incidents/<id>. */
@@ -606,3 +715,137 @@ export const REF_JOINS = (alias: string) => `
   LEFT JOIN co_departments wd ON wd.company_id = ${alias}.company_id AND wd.id = ${alias}.department_id
   LEFT JOIN mt_assets wa ON wa.company_id = ${alias}.company_id AND wa.id = ${alias}.asset_id`;
 export const REF_COLUMNS = 'ws.name AS site_name, wd.name AS department_name, wa.number AS asset_number, wa.name AS asset_name';
+
+// ------------------------------------------------------------------ Release W2: shared by the registers' routes
+
+/** The company's register intervals in months (whs_settings.registers_json, else BIZOMAT's suggestions). */
+export async function registerIntervals(db: D1Database, companyId: string): Promise<RegisterIntervals> {
+  const r = await db.prepare('SELECT registers_json FROM whs_settings WHERE company_id = ?').bind(companyId).first<{ registers_json: string }>();
+  return intervalsOf(r?.registers_json);
+}
+
+export function reviewDTO(r: any) {
+  return {
+    id: r.id,
+    entityType: r.entity_type,
+    entityId: r.entity_id,
+    siteId: r.site_id,
+    reviewedOn: r.reviewed_on,
+    trigger: r.review_trigger,
+    reason: r.reason,
+    hsrConsulted: !!r.hsr_consulted,
+    consulted: r.consulted,
+    outcome: r.outcome,
+    changesMade: !!r.changes_made,
+    contactUserId: r.contact_user_id,
+    contactName: r.contact_name || r.contact_user_name || '',
+    reviewedById: r.reviewed_by,
+    reviewedByName: r.reviewed_by_name,
+    createdAt: r.created_at,
+  };
+}
+
+/** The reviews of one register record, newest first (whs_reviews: append-only). */
+export async function reviewsOf(db: D1Database, companyId: string, entityType: string, entityId: string, limit = 100) {
+  const rows = await db
+    .prepare('SELECT r.*, u.name AS contact_user_name FROM whs_reviews r LEFT JOIN users u ON u.id = r.contact_user_id WHERE r.company_id = ? AND r.entity_type = ? AND r.entity_id = ? ORDER BY r.reviewed_on DESC, r.created_at DESC LIMIT ?')
+    .bind(companyId, entityType, entityId, limit)
+    .all<any>();
+  return rows.results.map(reviewDTO);
+}
+
+/** The latest review date of each record of a kind (for next due dates): entity id to YYYY-MM-DD. */
+export async function lastReviews(db: D1Database, companyId: string, entityType: string): Promise<Map<string, string>> {
+  const rows = await db.prepare('SELECT entity_id, MAX(reviewed_on) AS last FROM whs_reviews WHERE company_id = ? AND entity_type = ? GROUP BY entity_id').bind(companyId, entityType).all<{ entity_id: string; last: string }>();
+  return new Map(rows.results.map((r) => [r.entity_id, r.last]));
+}
+
+export function copyDTO(r: any) {
+  return {
+    id: r.id,
+    entityType: r.entity_type,
+    entityId: r.entity_id,
+    givenOn: r.given_on,
+    purpose: r.purpose,
+    toSupplierId: r.to_supplier_id,
+    toName: r.to_name || r.supplier_name || '',
+    method: r.method,
+    note: r.note,
+    givenByName: r.given_by_name,
+    createdAt: r.created_at,
+  };
+}
+
+/** The copies given of one record, newest first (whs_copies_given: append-only). For WHS readers (view) only. */
+export async function copiesOf(db: D1Database, companyId: string, entityType: string, entityId: string, limit = 100) {
+  const rows = await db
+    .prepare('SELECT g.*, s.legal_name AS supplier_name FROM whs_copies_given g LEFT JOIN erp_suppliers s ON s.company_id = g.company_id AND s.id = g.to_supplier_id WHERE g.company_id = ? AND g.entity_type = ? AND g.entity_id = ? ORDER BY g.given_on DESC, g.created_at DESC LIMIT ?')
+    .bind(companyId, entityType, entityId, limit)
+    .all<any>();
+  return rows.results.map(copyDTO);
+}
+
+export function labelCheckDTO(r: any) {
+  return { id: r.id, entityType: r.entity_type, entityId: r.entity_id, placeId: r.place_id, checkedOn: r.checked_on, result: r.result, note: r.note, checkedByName: r.checked_by_name, createdAt: r.created_at };
+}
+
+/** The label and sign checks of one record, newest first (whs_label_checks: append-only). */
+export async function labelChecksOf(db: D1Database, companyId: string, entityType: string, entityId: string, limit = 100) {
+  const rows = await db.prepare('SELECT * FROM whs_label_checks WHERE company_id = ? AND entity_type = ? AND entity_id = ? ORDER BY checked_on DESC, created_at DESC LIMIT ?').bind(companyId, entityType, entityId, limit).all<any>();
+  return rows.results.map(labelCheckDTO);
+}
+
+/** A once-only key of WHS (whs_done, as Maintenance's mt_done): a second transaction writing the same key fails whole. */
+export const doneStmt = (db: D1Database, companyId: string, key: string, t = now()) => db.prepare('INSERT INTO whs_done (company_id, key, created_at) VALUES (?, ?, ?)').bind(companyId, key.slice(0, 300), t);
+
+/** Whether a transaction failed on a once-only key already written (doneStmt). */
+export const doneRepeated = (e: unknown) => /UNIQUE constraint failed: whs_done/i.test(String((e as Error)?.message ?? e));
+
+/**
+ * A statement that makes its whole transaction fail when `cond` (a SQL condition) holds, and writes nothing otherwise
+ * (a D1 batch commits every statement it holds, so a check made in the same transaction stops the rest this way): it
+ * writes a once-only key without a name, which whs_done refuses. guardFailed tells that refusal apart.
+ */
+export const failIfStmt = (db: D1Database, companyId: string, cond: string, args: unknown[] = []) =>
+  db.prepare(`INSERT INTO whs_done (company_id, key, created_at) SELECT ?, NULL, 0 WHERE ${cond}`).bind(companyId, ...args);
+
+/** Whether a transaction failed on a failIfStmt guard. */
+export const guardFailed = (e: unknown) => /NOT NULL constraint failed: whs_done\.key/i.test(String((e as Error)?.message ?? e));
+
+/** The same refusal as failIfStmt, told apart from it (created_at left empty), for a transaction with two guards. */
+export const failIfSecondStmt = (db: D1Database, companyId: string, cond: string, args: unknown[] = []) =>
+  db.prepare(`INSERT INTO whs_done (company_id, key, created_at) SELECT ?, '', NULL WHERE ${cond}`).bind(companyId, ...args);
+
+/** Whether a transaction failed on a failIfSecondStmt guard. */
+export const secondGuardFailed = (e: unknown) => /NOT NULL constraint failed: whs_done\.created_at/i.test(String((e as Error)?.message ?? e));
+
+/**
+ * Release W2 scaffold: the addresses of a register still being built answer 501 (after the company check, so people
+ * outside the company still get 404). Each stream replaces its stub router with the real one.
+ */
+export const BEING_BUILT = 'This part of Health and Safety is being built';
+export function stubRoutes(router: Hono<AppEnv>, paths: readonly string[]): Hono<AppEnv> {
+  const answer = async (c: Context<AppEnv>): Promise<Response> => {
+    await requireWhs(c);
+    throw new HttpError(501, BEING_BUILT);
+  };
+  for (const p of paths) router.all(`/c/:company/${p}`, answer);
+  return router;
+}
+
+/**
+ * Release W2: the three rules migration 0044 cannot hold with a trigger (it has no INSERT trigger: the move to Cloudflare
+ * replays rows as plain INSERTs). Each is a failIfStmt for the same batch as the insert, before it; the batch then fails
+ * whole (guardFailed) and the route answers 409 with its own words.
+ */
+export const W2_INSERT_GUARDS = {
+  /** A safety data sheet of a register entry (erp_sds.chemical_id) while the entry names a product: its sheets are the product's. */
+  sdsOfProductEntry: (db: D1Database, companyId: string, chemicalId: string) =>
+    failIfStmt(db, companyId, 'EXISTS (SELECT 1 FROM whs_chemicals c WHERE c.company_id = ? AND c.id = ? AND c.product_id IS NOT NULL)', [companyId, chemicalId]),
+  /** An asbestos entry while the register states that no asbestos is identified. */
+  asbestosItemWhileNone: (db: D1Database, companyId: string, registerId: string) =>
+    failIfStmt(db, companyId, 'EXISTS (SELECT 1 FROM whs_asbestos_registers r WHERE r.company_id = ? AND r.id = ? AND r.none_identified = 1)', [companyId, registerId]),
+  /** A sign-on (or an added name) to a closed safety talk. */
+  attendeeOfClosedTalk: (db: D1Database, companyId: string, talkId: string) =>
+    failIfStmt(db, companyId, "EXISTS (SELECT 1 FROM whs_talks t WHERE t.company_id = ? AND t.id = ? AND t.status = 'closed')", [companyId, talkId]),
+};

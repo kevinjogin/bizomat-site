@@ -183,17 +183,31 @@ function menu(module: ErpModule, o: { cad: boolean; admin: boolean; mtReports: b
         },
       ];
     case 'whs':
+      // Release W2: everyone reads Safety information and the five registers (WHS staff see their edit controls there);
+      // All registers and the setup are for WHS readers.
       return [
         {
           items: [
             { to: 'whs', label: 'Overview', icon: 'home', match: exact('whs') },
+            { to: 'whs/safety-info', label: 'Safety information', icon: 'shield' },
             { to: 'whs/hazards', label: 'Hazards', icon: 'alert' },
             { to: 'whs/incidents', label: 'Incidents', icon: 'flag' },
             ...(o.whsView ? [{ to: 'whs/risk', label: 'Risk assessments', icon: 'target' }] : []),
             { to: 'whs/actions', label: 'Actions', icon: 'checkSquare' },
-            ...(o.whsView ? [{ to: 'whs/jurisdictions', label: 'Jurisdictions', icon: 'globe' }, { to: 'whs/settings', label: 'Settings', icon: 'settings' }] : []),
           ],
         },
+        {
+          heading: 'Registers',
+          items: [
+            { to: 'whs/chemicals', label: 'Hazardous chemicals', icon: 'droplet' },
+            { to: 'whs/asbestos', label: 'Asbestos', icon: 'building' },
+            { to: 'whs/emergency', label: 'Emergency plans', icon: 'bell' },
+            { to: 'whs/first-aid', label: 'First aid', icon: 'plus' },
+            { to: 'whs/consultation', label: 'Consultation and talks', icon: 'message', match: /^whs\/(consultation|talks)(\/|$)/ },
+            ...(o.whsView ? [{ to: 'whs/registers', label: 'All registers', icon: 'list' }] : []),
+          ],
+        },
+        ...(o.whsView ? [{ heading: 'Setup', items: [{ to: 'whs/jurisdictions', label: 'Jurisdictions', icon: 'globe' }, { to: 'whs/settings', label: 'Settings', icon: 'settings' }] }] : []),
       ];
     case 'people':
       return [{ items: PEOPLE.map((k) => ({ to: `m/${k}`, label: LABELS[k] ?? k, icon: k === 'hr' ? 'users' : k === 'payroll' ? 'dollar' : k === 'training' ? 'target' : 'user' })) }];

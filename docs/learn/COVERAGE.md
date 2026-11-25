@@ -3,7 +3,7 @@
 Generated from `src/data/learn/` by `node scripts/learn/coverage.ts`; do not edit by hand (`tests/learn.test.ts`
 fails when this file is out of step). The Knowledge Centre is at https://bizomat.ai/learn/.
 
-Totals: 34 guides, 15 workflows, 161 tutorials (885 steps), 419 questions, 293 buttons explained.
+Totals: 34 guides, 16 workflows, 171 tutorials (925 steps), 427 questions, 299 buttons explained.
 
 Columns: A what, B purpose, C who, D access path, E tutorials (steps), F buttons, G questions, H related guides,
 I workflows, J link into the ERP. "Not yet" counts the parts listed as planned or in development.
@@ -27,14 +27,14 @@ I workflows, J link into the ERP. "Not yet" counts the parts listed as planned o
 | [Finance and Accounting](/learn/#finance) | Live | yes | 5 (34) | 11 | 12 | 9 | 8 | 5 | 2026-11-22 |
 | [Fixed assets](/learn/#fixed-assets) | Live | yes | 3 (20) | 8 | 14 | 5 | 0 | 4 | 2026-11-23 |
 | [Project Management](/learn/#projects) | Live | yes | 5 (29) | 10 | 8 | 8 | 3 | 4 | 2026-11-20 |
-| [Product Management](/learn/#products) | Live | yes | 7 (34) | 15 | 11 | 7 | 4 | 7 | 2026-11-20 |
-| [Procurement](/learn/#procurement) | Live | yes | 5 (28) | 12 | 9 | 7 | 2 | 5 | 2026-11-20 |
+| [Product Management](/learn/#products) | Live | yes | 7 (34) | 15 | 12 | 7 | 5 | 7 | 2026-11-20 |
+| [Procurement](/learn/#procurement) | Live | yes | 5 (28) | 12 | 9 | 7 | 3 | 5 | 2026-11-20 |
 | [Warehouse: Stock](/learn/#inventory) | Live | yes | 5 (25) | 11 | 10 | 7 | 7 | 4 | 2026-11-20 |
 | [Manufacturing](/learn/#manufacturing) | Live | yes | 5 (25) | 12 | 11 | 7 | 5 | 6 | 2026-11-20 |
 | [Quality](/learn/#quality) | Live | yes | 4 (25) | 12 | 10 | 7 | 3 | 5 | 2026-11-20 |
 | [Warehouse: Orders and dispatch](/learn/#supply-chain) | Live | yes | 5 (28) | 12 | 11 | 7 | 4 | 6 | 2026-11-20 |
 | [Maintenance](/learn/#maintenance) | Live | yes | 10 (51) | 21 | 15 | 7 | 2 | 10 | 2026-11-21 |
-| [Health and Safety](/learn/#whs) | Live | yes | 5 (33) | 12 | 10 | 6 | 1 | 10 | 2026-11-20 |
+| [Health and Safety](/learn/#whs) | Live | yes | 14 (68) | 18 | 14 | 6 | 2 | 10 | 2026-11-25 |
 | [People and HR](/learn/#people-hr) | Live | yes | 3 (13) | 6 | 7 | 4 | 0 | 2 | 2026-11-20 |
 | [Reports](/learn/#reports) | Live | yes | 4 (18) | 6 | 7 | 9 | 7 | 2 | 2026-11-20 |
 | [All modules](/learn/#all-modules) | Live | yes | 5 (21) | 5 | 7 | 4 | 0 | 2 | 2026-11-20 |
@@ -90,4 +90,5 @@ I workflows, J link into the ERP. "Not yet" counts the parts listed as planned o
 | [Maintenance request to work order](/learn/#workflow-maintenance-request-to-work-order) | Live | Report a fault > Approval > Work order > Parts > Completion and close > Reliability and costs | 9 | 5 | 2026-11-20 |
 | [Preventive maintenance](/learn/#workflow-preventive-maintenance) | Live | Assets and meters > Checklists > Schedule > Generation > The work > Parts > Calendar and reports | 9 | 5 | 2026-11-20 |
 | [Incident to action](/learn/#workflow-incident-to-action) | Live | Report > Response and classification > Investigation > Regulator notification record > Actions > Verification and closure > Registers and dashboard | 10 | 5 | 2026-11-20 |
+| [Chemical to register](/learn/#workflow-chemical-to-register) | Live | The product > Bought and received > The safety data sheet > The register entry > Labels and the risk assessment > Control reviews | 5 | 3 | 2026-11-25 |
 | [From a CAD model to a product record](/learn/#workflow-cad-to-product) | In development | Design and export > Engineering document > Bill of materials and release > Review task | 8 | 5 | 2026-11-20 |

@@ -25,6 +25,7 @@ import type { AppEnv, AuthUser, Env } from '../env';
 import { HttpError, clientIp, newId, now, randomToken, sha256Hex } from '../lib/util';
 import { auditStmt } from '../services/audit';
 import { syncCompany, syncCompanyStatements } from '../company/identity';
+import { whsRegisterExamples } from '../whs/examples';
 
 export const EXAMPLE_NAME = 'Acme Studio (example)';
 export type ExampleStatus = 'building' | 'ready' | 'failed' | 'removed';
@@ -174,43 +175,19 @@ async function clearSpaces(c: Context<AppEnv>, userId: string, companyId: string
   const files = await db.prepare('SELECT r2_key FROM mt_files WHERE company_id = ?').bind(companyId).all<{ r2_key: string }>();
   // BIZOMAT WHS (migrations/0026_whs_core.sql) first: its site jurisdictions point at Maintenance's sites. Incidents,
   // health records, rule checks, notices and the history refuse deletion except for a whole-company removal written to
-  // whs_purges in the same transaction (taken out at the end).
+  // whs_purges in the same transaction (taken out at the end). Release W2's registers (0044) go first of all: they point
+  // at the incidents, at Maintenance's sites, assets and work orders, and at the ERP's products, suppliers, locations,
+  // warehouses and records; the safety data sheets' files go with the rest.
   try {
     const whsFiles = await db.prepare('SELECT r2_key FROM whs_files WHERE company_id = ?').bind(companyId).all<{ r2_key: string }>();
     files.results.push(...whsFiles.results);
+    const sdsFiles = await db
+      .prepare('SELECT r2_key FROM erp_sds WHERE company_id = ?1 UNION ALL SELECT translation_r2_key AS r2_key FROM erp_sds WHERE company_id = ?1 AND translation_r2_key IS NOT NULL')
+      .bind(companyId)
+      .all<{ r2_key: string }>();
+    files.results.push(...sdsFiles.results);
     stmts.push(db.prepare('INSERT INTO whs_purges (company_id, started_at) VALUES (?, ?) ON CONFLICT(company_id) DO NOTHING').bind(companyId, t));
-    for (const table of [
-      'whs_alerts',
-      'whs_comments',
-      'whs_files',
-      'whs_links',
-      'whs_events',
-      'whs_rule_checks',
-      'whs_reg_notices',
-      'whs_inv_statements',
-      'whs_inv_timeline',
-      'whs_inv_team',
-      'whs_investigations',
-      'whs_health',
-      'whs_incident_revisions',
-      'whs_incidents',
-      'whs_actions',
-      'whs_ra_controls',
-      'whs_ra_hazards',
-      'whs_ra_steps',
-      'whs_risk_assessments',
-      'whs_hazards',
-      'whs_site_packs',
-      'whs_hours_revisions',
-      'whs_hours',
-      'whs_policies',
-      'whs_settings',
-      'whs_matrices',
-      'whs_counters',
-      'whs_purges',
-    ]) {
-      stmts.push(db.prepare(`DELETE FROM ${table} WHERE company_id = ?`).bind(companyId));
-    }
+    for (const table of WHS_PURGE_ORDER) stmts.push(db.prepare(`DELETE FROM ${table} WHERE company_id = ?`).bind(companyId));
   } catch {
     // before migration 0026 (a test database without it): no WHS records
   }
@@ -352,6 +329,72 @@ async function clearSpaces(c: Context<AppEnv>, userId: string, companyId: string
   }
 }
 
+/**
+ * The order BIZOMAT WHS's tables are emptied in when an example company is removed (children before parents; whs_purges
+ * last, which lets the protected tables' rows go in this one transaction). Release W2's registers first.
+ */
+export const WHS_PURGE_ORDER: readonly string[] = [
+  // Release W2, the registers (migrations/0044_whs_registers.sql)
+  'erp_sds',
+  'whs_talk_attendees',
+  'whs_talks',
+  'whs_consultation_people',
+  'whs_consultations',
+  'whs_health_need_sites',
+  'whs_health_needs',
+  'whs_fa_treatments',
+  'whs_fa_kit_checks',
+  'whs_fa_kits',
+  'whs_first_aiders',
+  'whs_fa_arrangements',
+  'whs_drills',
+  'whs_plan_people',
+  'whs_emergency_plans',
+  'whs_asbestos_items',
+  'whs_asbestos_registers',
+  'whs_chemical_places',
+  'whs_chemicals',
+  'whs_incident_people_health',
+  'whs_incident_people',
+  'whs_incident_preservation',
+  'whs_notice_followups',
+  'whs_code_lists',
+  'whs_warehouse_sites',
+  'whs_copies_given',
+  'whs_label_checks',
+  'whs_reviews',
+  'whs_done',
+  // Release 1 (migrations/0026_whs_core.sql, 0028)
+  'whs_alerts',
+  'whs_comments',
+  'whs_files',
+  'whs_links',
+  'whs_events',
+  'whs_rule_checks',
+  'whs_reg_notices',
+  'whs_inv_statements',
+  'whs_inv_timeline',
+  'whs_inv_team',
+  'whs_investigations',
+  'whs_health',
+  'whs_incident_revisions',
+  'whs_incidents',
+  'whs_actions',
+  'whs_ra_controls',
+  'whs_ra_hazards',
+  'whs_ra_steps',
+  'whs_risk_assessments',
+  'whs_hazards',
+  'whs_site_packs',
+  'whs_hours_revisions',
+  'whs_hours',
+  'whs_policies',
+  'whs_settings',
+  'whs_matrices',
+  'whs_counters',
+  'whs_purges',
+];
+
 class ExampleStepError extends Error {}
 
 type Api = <T = any>(step: string, method: string, path: string, body?: unknown) => Promise<T>;
@@ -385,10 +428,12 @@ async function withApi<T>(c: Context<AppEnv>, user: AuthUser, fn: (api: Api) => 
   }
   const api: Api = async (step, method, path, body) => {
     const headers: Record<string, string> = { Authorization: `Bearer ${token}`, Accept: 'application/json' };
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    // a file (the example safety data sheet) goes as a form, as the screens send it; everything else as JSON
+    const form = body instanceof FormData;
+    if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
     const ip = c.req.header('CF-Connecting-IP');
     if (ip) headers['CF-Connecting-IP'] = ip;
-    const res = await app.fetch(new Request(`http://example-company.internal${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }), c.env, ctx);
+    const res = await app.fetch(new Request(`http://example-company.internal${path}`, { method, headers, body: body === undefined ? undefined : form ? body : JSON.stringify(body) }), c.env, ctx);
     if (!res.ok) throw new ExampleStepError(`${step} step failed (HTTP ${res.status})`);
     const text = await res.text();
     return (text ? JSON.parse(text) : null) as any;
@@ -1071,6 +1116,22 @@ async function makeExample(c: Context<AppEnv>, user: AuthUser, companyId: string
     await api('WHS', 'POST', w(`/incidents/${injury.id}/notification/decision`), { packId: 'au-nsw', decision: 'notifiable', reasons: 'Example data: recorded to show how a decision and a submission are kept. In a real case a WHS manager decides from the verified rule and the regulator’s guidance.', responsibleId: user.id });
     const nv = await api('WHS', 'GET', w(`/incidents/${injury.id}/notification`));
     await api('WHS', 'POST', w(`/incidents/${injury.id}/notification/${nv.notices[0].id}/submission`), { method: 'online', submittedAt: at2(-4, 16), submittedById: user.id, reference: 'EXAMPLE-0001 (invented)', notes: 'Example data only: no notification was made to any regulator.' });
+
+    // ---------------------------------------------------------------- Health and Safety, Release W2 (the registers)
+    // Each stream's example records (src/worker/whs/examples/*.ts), made through the same API: the incident record, the
+    // hazardous chemicals, asbestos and the emergency plan, first aid and consultation. All invented; no email.
+    await whsRegisterExamples({
+      api,
+      companyId,
+      user: { id: user.id, name: user.name },
+      d,
+      at: at2,
+      w,
+      e,
+      makeObject: make,
+      stepObject: go,
+      refs: { siteId: mtSite.id, warehouseId: wh.id, storeLocationId: store.id, pressBrakeId: brake.id, hazardId: hz.id, injuryId: injury.id, noticeId: nv.notices[0].id, firstAidCourseId: firstAid },
+    });
   });
 }
 

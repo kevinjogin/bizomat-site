@@ -228,6 +228,35 @@ describe('the company export and BIZOMAT WHS’s health and confidential records
     }
   });
 
+  it('never exports the health information of the registers (Release W2), nor a confidential consultation or its people', async () => {
+    // the four health tables of the registers, never
+    for (const t of ['whs_incident_people_health', 'whs_fa_treatments', 'whs_health_needs', 'whs_health_need_sites']) expect(WHS_EXPORT[t].export, t).toBe('never');
+    // the registers every member reads, whole; what belongs to an incident or a record, only an open one's
+    for (const t of ['whs_chemicals', 'whs_chemical_places', 'whs_asbestos_registers', 'whs_asbestos_items', 'whs_emergency_plans', 'whs_plan_people', 'whs_drills', 'whs_fa_arrangements', 'whs_first_aiders', 'whs_fa_kits', 'whs_fa_kit_checks', 'whs_talks', 'whs_talk_attendees', 'whs_done', 'whs_warehouse_sites', 'whs_code_lists']) expect(WHS_EXPORT[t].export, t).toBe('all');
+    for (const t of ['whs_reviews', 'whs_label_checks', 'whs_copies_given', 'whs_notice_followups', 'whs_incident_preservation', 'whs_incident_people', 'whs_consultations', 'whs_consultation_people']) expect(WHS_EXPORT[t].export, t).toBe('filtered');
+    // the filters, on rows of a company
+    const co = `w2x-${crypto.randomUUID()}`;
+    const t = Date.now();
+    const run = (sql: string, ...args: unknown[]) => env.DB.prepare(sql).bind(...args).run();
+    await run("INSERT INTO whs_consultations (id, company_id, number, held_on, led_by_name, matter, confidential, created_at, updated_at) VALUES ('w2-open', ?, 'CON-00001', '2026-11-20', 'Lead', 'A guard', 0, ?, ?)", co, t, t);
+    await run("INSERT INTO whs_consultations (id, company_id, number, held_on, led_by_name, matter, confidential, created_at, updated_at) VALUES ('w2-conf', ?, 'CON-00002', '2026-11-20', 'Lead', 'A confidential matter', 1, ?, ?)", co, t, t);
+    for (const [id, con] of [['w2-p-open', 'w2-open'], ['w2-p-conf', 'w2-conf']]) await run("INSERT INTO whs_consultation_people (id, company_id, consultation_id, name, created_at) VALUES (?, ?, ?, 'Someone', ?)", id, co, con, t);
+    // a review of a register record is exported; one of a health record or an unknown kind is not
+    for (const [id, type] of [['w2-r-plan', 'emergency_plan'], ['w2-r-chem', 'chemical_register'], ['w2-r-health', 'health_need'], ['w2-r-unknown', 'something_else']]) await run("INSERT INTO whs_reviews (id, company_id, entity_type, entity_id, reviewed_on, reviewed_by_name, created_at) VALUES (?, ?, ?, 'x', '2026-11-20', 'Pat', ?)", id, co, type, t);
+    // an action raised from a confidential consultation is left out with it
+    for (const [id, src] of [['w2-a-open', 'w2-open'], ['w2-a-conf', 'w2-conf']]) await run("INSERT INTO whs_actions (id, company_id, number, title, source_type, source_id, created_at, updated_at) VALUES (?, ?, ?, 'Do it', 'consultation', ?, ?, ?)", id, co, `ACT-${id}`, src, t, t);
+    const kept = async (table: string) => {
+      const rule = WHS_EXPORT[table];
+      const where = rule.export === 'filtered' ? ` AND (${rule.keep})` : '';
+      return (await env.DB.prepare(`SELECT x.id FROM ${table} x WHERE x.company_id = ?${where} ORDER BY x.id`).bind(co).all<{ id: string }>()).results.map((r) => r.id);
+    };
+    expect(await kept('whs_consultations')).toEqual(['w2-open']);
+    expect(await kept('whs_consultation_people')).toEqual(['w2-p-open']);
+    expect(await kept('whs_reviews')).toEqual(['w2-r-chem', 'w2-r-plan']);
+    expect(await kept('whs_actions')).toEqual(['w2-a-open']);
+    // (these rows cannot be deleted outside an example company’s removal, so they stay in the test’s own company)
+  });
+
   it('leaves health records and confidential reports, and everything that belongs to them, out of the company export; keeps the rest', async () => {
     const owner = await signup('Wx Owner');
     const co = await registered(owner);

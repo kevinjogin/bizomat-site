@@ -139,7 +139,7 @@ export function incidentDTO(i: any, full: boolean) {
   };
 }
 
-async function loadIncident(db: D1Database, a: WhsAccess, id: string) {
+export async function loadIncident(db: D1Database, a: WhsAccess, id: string) {
   const scope = incidentScope(a, 'i');
   const i = await db.prepare(`${INCIDENT_SELECT} WHERE i.company_id = ? AND i.id = ? AND ${scope.sql}`).bind(a.companyId, id, ...scope.args).first<any>();
   if (!i) throw notFound('Incident');
@@ -147,7 +147,7 @@ async function loadIncident(db: D1Database, a: WhsAccess, id: string) {
 }
 
 /** Whether the person sees the whole incident (a WHS reader, or on its investigation, or responsible for a notification). */
-async function seesAll(db: D1Database, a: WhsAccess, i: any): Promise<boolean> {
+export async function seesAll(db: D1Database, a: WhsAccess, i: any): Promise<boolean> {
   if (a.can.view) return true;
   const r = await db
     .prepare(
@@ -958,14 +958,17 @@ incidentRoutes.post('/c/:company/incidents/:id/notification/:notice/submission',
   const n = await loadNotice(db, a, i.id, c.req.param('notice'));
   if (n.status === 'submitted') badState('The submission is already recorded');
   if (n.decision !== 'notifiable') badState('Record the decision that it is notifiable first');
-  const input = await body(c, z.object({ method: zKind(SUBMISSION_METHODS, 'method'), submittedAt: z.number().int().positive(), submittedById: z.string().max(64), reference: zText(200).min(1, 'Give the regulator’s reference'), notes: zLong(3000).optional() }));
+  const input = await body(c, z.object({ method: zKind(SUBMISSION_METHODS, 'method'), submittedAt: z.number().int().positive(), submittedById: z.string().max(64), reference: zText(200).min(1, 'Give the regulator’s reference'), notes: zLong(3000).optional(), phoneDetails: zLong(5000).optional() }));
+  // Release W2: the details given by telephone (s 38(4)(a)), asked for when notice was given by phone; frozen with the
+  // submission (trigger whs_reg_notices_phone_frozen)
+  if (input.method === 'phone' && !(input.phoneDetails ?? '').trim()) throw new HttpError(400, 'Write the details given by telephone');
   await assertPerson(db, a, input.submittedById, 'The person who submitted it');
   const t = now();
   if (input.submittedAt > t + 5 * 60_000) throw new HttpError(400, 'The submission cannot be in the future');
   const res = await db.batch([
     db
-      .prepare("UPDATE whs_reg_notices SET status = 'submitted', method = ?, submitted_at = ?, submitted_by = ?, reference = ?, submission_notes = ?, recorded_by = ?, recorded_at = ?, updated_at = ? WHERE company_id = ? AND id = ? AND status = 'to_submit'")
-      .bind(input.method, input.submittedAt, input.submittedById, input.reference, input.notes ?? '', a.userId, t, t, a.companyId, n.id),
+      .prepare("UPDATE whs_reg_notices SET phone_details = ?, status = 'submitted', method = ?, submitted_at = ?, submitted_by = ?, reference = ?, submission_notes = ?, recorded_by = ?, recorded_at = ?, updated_at = ? WHERE company_id = ? AND id = ? AND status = 'to_submit'")
+      .bind((input.phoneDetails ?? '').trim(), input.method, input.submittedAt, input.submittedById, input.reference, input.notes ?? '', a.userId, t, t, a.companyId, n.id),
     notificationStatusStmt(db, a.companyId, i.id, t),
     eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'notification.submitted', entityType: 'incident', entityId: i.id, summary: `${i.number}: submission to ${n.regulator} recorded (${WHS_KIND_LABEL(SUBMISSION_METHODS, input.method).toLowerCase()}, reference ${input.reference})`, after: { method: input.method, submittedAt: input.submittedAt, reference: input.reference }, at: t }),
   ]);
