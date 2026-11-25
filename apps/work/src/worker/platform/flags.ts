@@ -347,6 +347,66 @@ const BASE: Record<string, FlagDef> = {
     enforcement: false,
     release: 'WHS registers',
   },
+  // BIZOMAT Marketplace, Phase 1 (docs/marketplace/README.md): free for every business; never billed.
+  marketplace_enabled: {
+    label: 'Marketplace: supplier registration and profiles',
+    description:
+      'A registered company’s owner or administrators register it as a supplier, build its profile, locations, capabilities, listings and documents, and submit it for BIZOMAT’s review. Off: the supplier pages and their API answer that the Marketplace is not open for this company. Platform admins can always review.',
+    values: ONOFF,
+    scopes: ['global', 'stage', 'country', 'company'],
+    risk: 'medium',
+    enforcement: false,
+    release: 'Marketplace 1',
+  },
+  marketplace_public: {
+    label: 'Marketplace: public supplier search and profiles',
+    description:
+      'Anyone, without signing in, can search the approved suppliers and open their profiles at bizomat.ai/marketplace/. Only the fields a platform admin approved are shown; documents and notes never are. Off: the public search answers that the Marketplace is not open yet.',
+    values: ONOFF,
+    scopes: ['global'],
+    risk: 'medium',
+    enforcement: false,
+    release: 'Marketplace 1',
+  },
+  marketplace_rfq: {
+    label: 'Marketplace: requests for quotation',
+    description:
+      'Buyers in a registered company send requests for quotation, with requirements and drawings, to suppliers they choose; suppliers ask questions and quote. BIZOMAT takes no payment and is not a party to any contract. Needs marketplace_enabled for the company. Off: the RFQ pages and their API answer that requests are not open.',
+    values: ONOFF,
+    scopes: ['global', 'stage', 'country', 'company'],
+    risk: 'medium',
+    enforcement: false,
+    release: 'Marketplace 2',
+  },
+  marketplace_email: {
+    label: 'Marketplace: email notifications',
+    description:
+      'Marketplace notifications (invitations, questions, quotations, decisions) always show in the ERP’s Alerts. On, each is also sent by email where email is set up, within the daily email limit. Every attempt is recorded with what happened.',
+    values: ONOFF,
+    scopes: ['global', 'stage', 'company'],
+    risk: 'medium',
+    enforcement: false,
+    release: 'Marketplace 2',
+  },
+  intelligence_enabled: {
+    label: 'Intelligence: voluntary surveys',
+    description:
+      'Signed-in people see open BIZOMAT research surveys and may answer them, with consent, and withdraw at any time. Taking part is never a condition of using BIZOMAT. Off: surveys answer as not found to participants (staff can still prepare them).',
+    values: ONOFF,
+    scopes: ['global'],
+    risk: 'medium',
+    enforcement: false,
+    release: 'Intelligence 1',
+  },
+  intelligence_public: {
+    label: 'Intelligence: public research publications',
+    description: 'Anyone can read the approved research publications and their source references at bizomat.ai/intelligence/. Off: the public pages answer that research is not published yet.',
+    values: ONOFF,
+    scopes: ['global'],
+    risk: 'medium',
+    enforcement: false,
+    release: 'Intelligence 1',
+  },
   billing_mode: {
     label: 'Billing mode',
     description: 'free: BIZOMAT is free for everyone. paid is refused while the server’s billing lock (BIZOMAT_BILLING_LOCK) is set.',
