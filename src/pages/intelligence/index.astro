@@ -1,0 +1,81 @@
+---
+// BIZOMAT Intelligence: research for everyone (/intelligence/). The approved publications, from public datasets and
+// voluntary surveys, from the ERP's public API (/erp/api/intelligence-public), which answers only while the owner's flag
+// intelligence_public is on. How BIZOMAT does research: public data with its licence recorded, voluntary surveys with
+// consent, small groups never shown, and no ERP data.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Container from '../../components/Container.astro';
+
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }, { label: 'Research and insights', href: '/intelligence/' }];
+---
+<BaseLayout title="BIZOMAT Intelligence: industry research" description="Research on Australian industry from public datasets and voluntary surveys, with every source, method and limitation published alongside it." breadcrumbs={crumbs}>
+  <Hero eyebrow="BIZOMAT Intelligence" title="Research and insights" lead="Findings from public datasets and voluntary surveys. Each publication names its sources, its method, its sample and its limits.">
+    <Breadcrumb items={crumbs} slot="before" />
+  </Hero>
+  <section class="in-section" aria-labelledby="in-list-title">
+    <Container>
+      <h2 id="in-list-title">Publications</h2>
+      <p class="in-status" data-in-status role="status">Loading</p>
+      <ul class="in-list" data-in-list></ul>
+    </Container>
+  </section>
+  <section class="in-section in-section--alt" aria-labelledby="in-how-title">
+    <Container>
+      <h2 id="in-how-title">How BIZOMAT does research</h2>
+      <ul class="in-points">
+        <li><strong>Public data</strong>: every dataset is recorded with its publisher, address, licence, version and the date it was collected, and reviewed before it is used.</li>
+        <li><strong>Voluntary surveys</strong>: you choose whether to take part, with consent to a stated purpose, and you can withdraw your answers. Taking part is never a condition of using BIZOMAT.</li>
+        <li><strong>Privacy</strong>: results are published only for groups large enough that no business can be picked out. Free-text answers are never published.</li>
+        <li><strong>No ERP data</strong>: the records businesses keep in BIZOMAT ERP are never used for research or benchmarking.</li>
+        <li><strong>Review</strong>: each publication passes a source review, data validation and a privacy review, and is approved by someone who did not prepare it.</li>
+      </ul>
+    </Container>
+  </section>
+  <script is:inline type="module">
+    const status = document.querySelector('[data-in-status]');
+    const list = document.querySelector('[data-in-list]');
+    const el = (tag, props = {}, ...kids) => {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+      for (const k of kids) if (k) n.append(k);
+      return n;
+    };
+    try {
+      const r = await fetch('/erp/api/intelligence-public/publications', { headers: { Accept: 'application/json' } });
+      if (!r.ok) status.textContent = 'BIZOMAT research is not published yet.';
+      else {
+        const { publications } = await r.json();
+        status.textContent = publications.length ? '' : 'No publications yet.';
+        status.hidden = !!publications.length;
+        for (const p of publications) {
+          const meta = [p.dataPeriod ? `Data: ${p.dataPeriod}` : '', p.sampleSize ? `Sample: ${p.sampleSize}` : '', p.publishedOn ? `Published ${p.publishedOn}` : '', p.superseded ? 'Superseded' : ''].filter(Boolean).join(' · ');
+          list.append(el('li', { class: 'in-card' }, el('h3', {}, el('a', { href: `/intelligence/publication/?p=${encodeURIComponent(p.slug)}`, text: p.title })), el('p', { class: 'in-meta', text: meta }), el('p', { text: p.summary })));
+        }
+      }
+    } catch {
+      status.textContent = 'Research could not be loaded just now.';
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .in-section { padding: 2.5rem 0; }
+  .in-section--alt { background: var(--bz-paper-2); }
+  .in-status { color: var(--bz-muted); }
+  .in-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+  .in-list :global(.in-card) { padding: 1rem 1.25rem; border: 1px solid var(--bz-line); border-radius: var(--bz-radius); background: var(--bz-surface); }
+  .in-list :global(h3) { margin: 0 0 0.25rem; }
+  .in-list :global(.in-meta) { color: var(--bz-muted); font-size: 0.9rem; margin: 0 0 0.5rem; }
+  .in-points { display: grid; gap: 0.75rem; padding-left: 1.25rem; }
+
+  /* ui-new:generated begin (scripts/ui/gen-overrides.mjs; do not edit) */
+  :global(html[data-ui="new"]) .in-section { padding: var(--bz-space-10) 0; }
+  :global(html[data-ui="new"]) .in-list { gap: var(--bz-space-3); }
+  :global(html[data-ui="new"]) .in-list :global(.in-card) { padding: var(--bz-space-4) var(--bz-space-5); }
+  :global(html[data-ui="new"]) .in-list :global(h3) { margin: 0 0 var(--bz-space-1); }
+  :global(html[data-ui="new"]) .in-list :global(.in-meta) { font-size: var(--bz-text-base); margin: 0 0 var(--bz-space-2); }
+  :global(html[data-ui="new"]) .in-points { gap: var(--bz-space-3); padding-left: var(--bz-space-5); }
+  /* ui-new:generated end */
+</style>

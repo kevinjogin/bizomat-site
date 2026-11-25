@@ -106,7 +106,7 @@ export const LEARN_LINKS: readonly NavChild[] = [
 ];
 
 export const NAV: readonly NavItem[] = [
-  // Home | Systems | Resources | About | Contact (owner, 14 Nov 2026; 20 Nov 2026: "SYSTEMS as a single menu item, with
+  // Home | Systems | Marketplace | Resources | About | Contact (owner, 14 Nov 2026; Marketplace 25 Nov 2026; 20 Nov 2026: "SYSTEMS as a single menu item, with
   // LEARN as a submenu under SYSTEMS"). Systems is BIZOMAT's business software on one page (src/config/systems.ts), and
   // its menu holds two groups: the systems, and Learn (the Knowledge Centre, one page). The applications open inside
   // BIZOMAT ERP. Resources stay free and public.
@@ -125,6 +125,16 @@ export const NAV: readonly NavItem[] = [
       { label: 'Learn', children: LEARN_LINKS },
     ],
     action: { label: 'Open BIZOMAT ERP', href: APP_LINKS.erp.home, description: 'Sign in to your company\'s workspace.', external: true },
+  },
+  // BIZOMAT Marketplace and Intelligence (owner's brief "BIZOMAT Marketplace, Phase 1", 25 Nov 2026: "Marketplace
+  // navigation and public landing page"): free supplier search and requests for quotation; research for everyone.
+  {
+    label: 'Marketplace', href: '/marketplace/', children: [
+      { label: 'Find suppliers', href: '/marketplace/suppliers/', description: 'Industrial suppliers by capability, category and state.' },
+      { label: 'List your business', href: '/marketplace/#list', description: 'A free supplier profile, reviewed by BIZOMAT.' },
+      { label: 'Research and insights', href: '/intelligence/', description: 'Findings from public data and voluntary surveys.' },
+      { label: 'About the Marketplace', href: '/marketplace/', description: 'How it works, what BIZOMAT checks, and what it does not.' },
+    ],
   },
   {
     label: 'Resources', href: '/resources/', children: [

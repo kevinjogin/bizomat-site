@@ -10,14 +10,16 @@ const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : /\.(astro|ts|md|mdx)$/.test(f) ? [p] : []; });
 
 // BIZOMAT navigation (owner, 14 Nov 2026; 20 Nov 2026: "SYSTEMS as a single menu item, with LEARN as a submenu under
-// SYSTEMS"): Home | Systems | Resources | About | Contact, with AI Search and Sign in on the right (one sign-in, BIZOMAT
+// SYSTEMS"; Marketplace 25 Nov 2026): Home | Systems | Marketplace | Resources | About | Contact, with AI Search and Sign in on the right (one sign-in, BIZOMAT
 // ERP, owner 20 Nov 2026). Systems is BIZOMAT's business software on one page (src/config/systems.ts); its menu holds
 // two groups, the systems and Learn (the ERP Knowledge Centre, one page at /learn/, src/data/learn/), with Open BIZOMAT
 // ERP across its foot. The applications open inside BIZOMAT ERP. Resources stay free and public. (Before: Learn was a
 // top-level menu of its own, 20 Nov 2026; one menu per product, 13 Nov 2026.)
-test('the main navigation reads Home, Systems, Resources, About, Contact, with Learn inside the Systems menu', () => {
-  assert.deepEqual(NAV.map((n) => [n.label, n.href]), [['Home', '/'], ['Systems', '/systems/'], ['Resources', '/resources/'], ['About', '/engine-room/'], ['Contact', '/contact/']]);
+test('the main navigation reads Home, Systems, Marketplace, Resources, About, Contact, with Learn inside the Systems menu', () => {
+  assert.deepEqual(NAV.map((n) => [n.label, n.href]), [['Home', '/'], ['Systems', '/systems/'], ['Marketplace', '/marketplace/'], ['Resources', '/resources/'], ['About', '/engine-room/'], ['Contact', '/contact/']]);
   const menu = (label: string) => (NAV.find((n) => n.label === label)?.children ?? []).map((c) => [c.label, c.href]);
+  // The Marketplace (owner, 25 Nov 2026): finding suppliers, listing a business, and research, all free and public.
+  assert.deepEqual(menu('Marketplace'), [['Find suppliers', '/marketplace/suppliers/'], ['List your business', '/marketplace/#list'], ['Research and insights', '/intelligence/'], ['About the Marketplace', '/marketplace/']]);
   const systems = NAV.find((n) => n.label === 'Systems')!;
   const group = (label: string) => (systems.groups?.find((g) => g.label === label)?.children ?? []);
   const pairs = (label: string) => group(label).map((c) => [c.label, c.href]);

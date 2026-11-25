@@ -42,6 +42,9 @@ const ProcurementArea = lazy(() => import('./erp/Suppliers').then((m) => ({ defa
 const ErpRolesPage = lazy(() => import('./erp/Roles').then((m) => ({ default: m.ErpRolesPage })));
 const ErpReportsArea = lazy(() => import('./erp/Reports').then((m) => ({ default: m.ErpReportsArea })));
 const SupplierPortalArea = lazy(() => import('./erp/SupplierPortal').then((m) => ({ default: m.SupplierPortalArea })));
+const MarketplaceArea = lazy(() => import('./marketplace/MarketplaceArea').then((m) => ({ default: m.MarketplaceArea })));
+const StaffConsole = lazy(() => import('./marketplace/StaffConsole').then((m) => ({ default: m.StaffConsole })));
+const SurveysArea = lazy(() => import('./marketplace/Surveys').then((m) => ({ default: m.SurveysArea })));
 // ERP Release 2: /c/<company>/inventory and the purchasing and inventory settings.
 const InventoryArea = lazy(() => import('./erp/Inventory').then((m) => ({ default: m.InventoryArea })));
 const ErpSettingsPage = lazy(() => import('./erp/ErpSettings').then((m) => ({ default: m.ErpSettingsPage })));
@@ -252,6 +255,10 @@ export function SystemRoutes() {
       <Route path="/admin/*" element={<Shell><AdminArea /></Shell>} />
       {/* A supplier's own people (flag supplier_portal): src/client/system/erp/SupplierPortal.tsx */}
       <Route path="/supplier-portal/*" element={<Shell><Suspense fallback={<Loading />}><SupplierPortalArea /></Suspense></Shell>} />
+      {/* BIZOMAT Marketplace and Intelligence: the staff console (staff roles, two-factor sign-in) and research surveys. */}
+      <Route path="/mkt-admin/*" element={<Shell><Suspense fallback={<Loading />}><StaffConsole /></Suspense></Shell>} />
+      <Route path="/surveys/*" element={<Shell><Suspense fallback={<Loading />}><SurveysArea /></Suspense></Shell>} />
+      <Route path="/marketplace/*" element={<CompanyRedirect section="marketplace" />} />
       {/* CAD Automation: in the company used last where it works in the ERP (the Companion's pairing page included). */}
       <Route path="/cad/*" element={<CadRedirect />} />
       {/* Company Admin: the console of the company used last where the person is the owner or an administrator. */}
@@ -323,7 +330,7 @@ function MaintenanceRedirect() {
 }
 
 /** /products, /procurement, /inventory and /manufacturing: the same section of the company used last, else the first one. */
-function CompanyRedirect({ section }: { section: 'products' | 'engineering' | 'procurement' | 'warehouse' | 'inventory' | 'manufacturing' | 'quality' | 'supply-chain' | 'whs' | 'modules' | 'inbox' | 'm' }) {
+function CompanyRedirect({ section }: { section: 'marketplace' | 'products' | 'engineering' | 'procurement' | 'warehouse' | 'inventory' | 'manufacturing' | 'quality' | 'supply-chain' | 'whs' | 'modules' | 'inbox' | 'm' }) {
   const location = useLocation();
   const q = useMe();
   if (q.error) return <div className="page"><ErrorBox error={q.error} retry={() => q.refetch()} /></div>;
@@ -443,6 +450,7 @@ function CompanyArea() {
         <Route path="quality/*" element={<Suspense fallback={<Loading />}><QualityArea companyId={q.data.company.id} companyName={q.data.company.name} /></Suspense>} />
         <Route path="supply-chain/*" element={<Suspense fallback={<Loading />}><SupplyChainArea companyId={q.data.company.id} companyName={q.data.company.name} /></Suspense>} />
         <Route path="whs/*" element={<Suspense fallback={<Loading />}><WhsArea companyId={q.data.company.id} companyName={q.data.company.name} /></Suspense>} />
+        <Route path="marketplace/*" element={<Suspense fallback={<Loading />}><MarketplaceArea companyId={q.data.company.id} companyName={q.data.company.name} /></Suspense>} />
         <Route path="billing" element={<Suspense fallback={<Loading />}><BillingPage companyId={q.data.company.id} companyName={q.data.company.name} /></Suspense>} />
         <Route path="modules" element={<Suspense fallback={<Loading />}><ModulesHome companyId={q.data.company.id} companyName={q.data.company.name} /></Suspense>} />
         <Route path="inbox" element={<Suspense fallback={<Loading />}><InboxPage companyId={q.data.company.id} /></Suspense>} />

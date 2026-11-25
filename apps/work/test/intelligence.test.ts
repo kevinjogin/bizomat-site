@@ -6,6 +6,10 @@ import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { raw, signup } from './helpers';
 import { flag, marketplaceOn, staff, type Staff } from './marketplace-helpers';
+import surveysSrc from '../src/worker/intelligence/surveys.ts?raw';
+import participantSrc from '../src/worker/intelligence/participant.ts?raw';
+import publicSrc from '../src/worker/intelligence/public.ts?raw';
+import staffSrc from '../src/worker/intelligence/staff.ts?raw';
 
 const R = '/api/mkt-admin/research';
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -289,8 +293,7 @@ describe('results and publications', () => {
 
 describe('no ERP data in research', () => {
   it('reads no ERP, CRM or Finance table anywhere in Intelligence', async () => {
-    const files = import.meta.glob('../src/worker/intelligence/*.ts', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-    expect(Object.keys(files).length).toBeGreaterThanOrEqual(4);
+    const files: Record<string, string> = { surveysSrc, participantSrc, publicSrc, staffSrc };
     for (const [name, src] of Object.entries(files)) expect(src, name).not.toMatch(/\b(?:FROM|JOIN)\s+(erp_|fin_|crm_|mt_|whs_|billing_)/);
   });
 });

@@ -21,6 +21,7 @@ import { rateLimit } from '../auth/rate-limit';
 import { auditStmt } from '../services/audit';
 import { requireCompany } from '../company/access';
 import { deny, makeLink, storeDocument } from './files';
+import { searchSuppliers } from './public';
 import {
   AU_STATES,
   CHECK_TYPES,
@@ -621,4 +622,12 @@ supplierRoutes.get('/c/:company/events', async (c) => {
   const a = await requireSupplier(c, 'view');
   const rows = await c.env.DB.prepare('SELECT id, actor_name, actor_kind, action, entity_type, entity_id, summary, created_at FROM mkt_events WHERE company_id = ? ORDER BY created_at DESC, id DESC LIMIT 200').bind(a.companyId).all();
   return c.json({ events: rows.results.map(eventDTO) });
+});
+
+/** The directory a signed-in buyer chooses suppliers from: the listed suppliers, as the public search finds them, while
+ * the Marketplace is open for the company (whether or not the public directory is). */
+supplierRoutes.get('/c/:company/directory', async (c) => {
+  const a = await requireSupplier(c, 'view');
+  await rateLimit(c.env.DB, `mkt-directory:${a.userId}`, 300, 60_000);
+  return c.json(await searchSuppliers(c.env.DB, c.req.query()));
 });

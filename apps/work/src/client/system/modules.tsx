@@ -11,7 +11,7 @@ import { MODULE_DEFS } from '../../shared/erp-objects';
 import { useMtMe } from './maintenance/api';
 import { useWhsMe } from './whs/api';
 
-export type ErpModule = 'dashboard' | 'product' | 'engineering' | 'procurement' | 'warehouse' | 'maintenance' | 'whs' | 'people' | 'catalogue';
+export type ErpModule = 'dashboard' | 'product' | 'engineering' | 'procurement' | 'warehouse' | 'maintenance' | 'whs' | 'people' | 'catalogue' | 'marketplace';
 
 // People and HR's modules (the modules framework, /c/<company>/m/<key>); every other /m/<key> is in All modules.
 const PEOPLE = ['hr', 'recruitment', 'onboarding', 'training', 'performance', 'payroll'];
@@ -26,6 +26,7 @@ export function moduleOf(rest: string): ErpModule {
   if (/^(inventory|supply-chain|warehouse)(\/|$)/.test(r)) return 'warehouse';
   if (/^maintenance(\/|$)/.test(r)) return 'maintenance';
   if (/^whs(\/|$)/.test(r)) return 'whs';
+  if (/^marketplace(\/|$)/.test(r)) return 'marketplace';
   if (new RegExp(`^m/(${PEOPLE.join('|')})(/|$)`).test(r)) return 'people';
   if (/^(modules|inbox|m)(\/|$)/.test(r)) return 'catalogue';
   return 'dashboard';
@@ -41,6 +42,7 @@ export const MODULE_TITLES: Record<ErpModule, string> = {
   whs: 'Health and Safety',
   people: 'People and HR',
   catalogue: 'All modules',
+  marketplace: 'Marketplace',
 };
 
 /** Each module's guide in the Knowledge Centre. */
@@ -54,6 +56,8 @@ const GUIDES: Record<ErpModule, string> = {
   whs: 'whs',
   people: 'people-hr',
   catalogue: 'all-modules',
+  // No Knowledge Centre guide for the Marketplace yet: the dashboard's guide.
+  marketplace: 'dashboard',
 };
 
 interface Item {
@@ -208,6 +212,26 @@ function menu(module: ErpModule, o: { cad: boolean; admin: boolean; mtReports: b
           ],
         },
         ...(o.whsView ? [{ heading: 'Setup', items: [{ to: 'whs/jurisdictions', label: 'Jurisdictions', icon: 'globe' }, { to: 'whs/settings', label: 'Settings', icon: 'settings' }] }] : []),
+      ];
+    case 'marketplace':
+      return [
+        { items: [{ to: 'marketplace', label: 'Overview', icon: 'home', match: exact('marketplace') }] },
+        {
+          heading: 'Your supplier profile',
+          items: [
+            { to: 'marketplace/profile', label: 'Profile', icon: 'building' },
+            { to: 'marketplace/listings', label: 'Products and services', icon: 'diamond' },
+            { to: 'marketplace/documents', label: 'Documents and checks', icon: 'shield' },
+          ],
+        },
+        {
+          heading: 'Requests for quotation',
+          items: [
+            { to: 'marketplace/rfqs', label: 'Requests sent', icon: 'message' },
+            { to: 'marketplace/invitations', label: 'Requests received', icon: 'inbox' },
+          ],
+        },
+        { items: [{ to: 'marketplace/history', label: 'History', icon: 'history' }] },
       ];
     case 'people':
       return [{ items: PEOPLE.map((k) => ({ to: `m/${k}`, label: LABELS[k] ?? k, icon: k === 'hr' ? 'users' : k === 'payroll' ? 'dollar' : k === 'training' ? 'target' : 'user' })) }];

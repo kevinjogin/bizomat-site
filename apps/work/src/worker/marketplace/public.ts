@@ -61,10 +61,9 @@ const searchSchema = z.object({
 
 const like = (term: string) => `%${term.replace(/[\\%_]/g, (m) => `\\${m}`)}%`;
 
-marketplacePublicRoutes.get('/suppliers', async (c) => {
-  await open(c);
-  const db = c.env.DB;
-  const parsed = searchSchema.safeParse(c.req.query());
+/** The search of listed suppliers: the public's, and the signed-in directory buyers choose suppliers from. */
+export async function searchSuppliers(db: D1Database, query: Record<string, string>) {
+  const parsed = searchSchema.safeParse(query);
   if (!parsed.success) throw new HttpError(400, 'Check the search');
   const q = parsed.data;
   const where: string[] = [];
@@ -102,8 +101,7 @@ marketplacePublicRoutes.get('/suppliers', async (c) => {
   ]);
   const cats = await categoryRows(db);
   const name = (id: string | null) => (id ? (cats.find((x) => x.id === id)?.name ?? '') : '');
-  cache(c);
-  return c.json({
+  return {
     total: Number((total.results[0] as { n: number } | undefined)?.n ?? 0),
     page: q.page,
     pageSize: PAGE,
@@ -115,7 +113,14 @@ marketplacePublicRoutes.get('/suppliers', async (c) => {
       states: String(r.states).split(',').filter(Boolean),
       listings: Number(r.listings ?? 0),
     })),
-  });
+  };
+}
+
+marketplacePublicRoutes.get('/suppliers', async (c) => {
+  await open(c);
+  const out = await searchSuppliers(c.env.DB, c.req.query());
+  cache(c);
+  return c.json(out);
 });
 
 marketplacePublicRoutes.get('/suppliers/:slug', async (c) => {
