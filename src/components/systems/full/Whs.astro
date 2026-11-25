@@ -84,6 +84,19 @@ const modules: Module[] = [
     ],
   },
   {
+    id: 'registers', name: 'The registers', st: 'live',
+    x: 'Hazardous chemicals with their safety data sheets (from the product master or WHS\'s own entries), asbestos registers and plans, emergency plans and drills, first aid with first aiders, kits and treatment records, and consultation records with safety talks. Everyone in the company reads each site\'s Safety information; WHS staff keep the registers. Each record shows how long the law read would have it kept, Not verified, and BIZOMAT keeps every record. BIZOMAT does not classify chemicals, decide whether material is asbestos or whether anything is adequate, and sends nothing to anyone.',
+    items: [
+      { t: 'Hazardous chemicals register and safety data sheet versions kept as obtained', st: 'live' },
+      { t: 'Asbestos registers, with entries or a dated statement that none is identified, never both', st: 'live' },
+      { t: 'Emergency plans, wardens and drills recorded on a phone', st: 'live' },
+      { t: 'First aiders, kits and kit checks; treatment records read only by health officers, the person and the first aider', st: 'live' },
+      { t: 'Health information for emergencies, shared only with consent and cleared when withdrawn', st: 'live' },
+      { t: 'Consultation records and safety talks with sign-on from a phone', st: 'live' },
+      { t: 'Reminders by the company\'s own intervals, in the app (email copies behind a flag that is off)', st: 'live' },
+    ],
+  },
+  {
     id: 'jurisdictions', name: 'Jurisdictions and legal content', st: 'live',
     x: 'Each site is given its jurisdictions. Packs list the regulator and the instruments (legislation, regulations, approved codes of practice, standards, government guidance and model laws, each labelled for what it is) and versioned rules with effective dates. A company adds its own policies beside them. Every instrument and rule is shown as Not verified until a competent person verifies it against the official source.',
     items: [
@@ -109,11 +122,11 @@ const planned: Item[] = [
   { t: 'Permits to work', st: 'planned' },
   { t: 'Contractor and visitor safety', st: 'planned' },
   { t: 'Training, competency and licences', st: 'planned' },
-  { t: 'Chemicals and safety data sheets', st: 'planned' },
+  { t: 'Chemicals: exposure standards, air and health monitoring, the manifest and placards', st: 'planned' },
   { t: 'Plant and equipment safety', st: 'planned' },
   { t: 'PPE management', st: 'planned' },
-  { t: 'Emergency management', st: 'planned' },
-  { t: 'Worker consultation and safety committees (consultation comments on records work today)', st: 'planned' },
+  { t: 'Emergency management beyond plans and drills: alarm systems and major hazard facilities', st: 'planned' },
+  { t: 'Safety committees and HSR work groups (consultation records and safety talks work today)', st: 'planned' },
   { t: 'Health surveillance', st: 'planned' },
   { t: 'The compliance and obligations register', st: 'planned' },
 ];

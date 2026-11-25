@@ -285,6 +285,7 @@ const guide: Guide = {
     { label: 'Show as a table', does: 'Lists the months of the chart with their sales, margin and the comparison period’s sales.', when: 'To read exact figures, or with a screen reader.' },
   ],
   faqs: [
+    { q: 'Where do a product\'s safety data sheets go?', a: 'On the product\'s Safety data sheets tab: set Hazardous chemical, then Add a version with the sheet as obtained and what it says. Engineers, engineering approvers and WHS staff add versions; a new one supersedes the old, which is kept. It is not under change orders: a sheet describes the material as supplied. BIZOMAT classifies nothing (see /learn/#whs).' },
     {
       q: 'Why can I not see New product or Add a line?',
       a: 'Changing products needs the Engineer or Engineering approver ERP role (or ERP administrator). Other members of a registered company are viewers until an ERP administrator gives them roles in Administration, ERP roles (see /learn/roles-and-permissions/).',
