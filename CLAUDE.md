@@ -113,6 +113,16 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   surveillance and the compliance register are planned. Hours worked by site and month (reasoned, append-only history)
   and LTIFR/TRIFR, which show "Cannot be calculated" when hours are missing, are live since 15 Nov 2026
   (kevinjogin/bizomat-site#77, migration 0028, deploy run 40).
+  **Release W2, the registers** (owner's decisions of 22 Nov 2026; `docs/whs/README.md`, "Release W2"; released
+  25 Nov 2026, kevinjogin/bizomat-site#141, deploy run 66, migration 0044 applied at start-up), inside the Health and
+  Safety module switch: the registers overview, Safety information by site, hazardous chemicals with safety data sheet
+  versions on the product master (`erp/sds.ts`), asbestos registers, emergency plans and drills, first aid, health
+  information for emergencies only with consent (readers named, withdrawal final), consultation records and safety
+  talks, the notifiable incident record, reminders in the app. Three rules are guards in the same transaction, never
+  INSERT triggers (`W2_INSERT_GUARDS`): no own safety data sheet for an entry that names a product, no asbestos entry
+  while "none identified" is stated, no sign-on to a closed talk. WHS staff never appoint themselves first aider or
+  warden (it would open health information). Email copies of reminders sit behind `whs_reminder_emails`, off: never
+  call them working or switch the flag on without the owner's approval.
   **Free mode (owner, 19 Nov 2026, Stage 1): BIZOMAT is free for every customer**, and it supersedes the selling
   decisions in the next paragraph. Billing is locked on the server (`BIZOMAT_BILLING_LOCK`; production sets
   `WORK_BIZOMAT_BILLING_LOCK = "true"` and the entrypoint locks it by default): nobody can subscribe or be refused for
@@ -315,7 +325,7 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   (`docs/erp/consolidation.md`): legal entities name their Finance workspaces (another company's only where the person is
   its owner or administrator), intercompany sales approved by someone else make a draft invoice and a draft bill at the
   company's rate, one remembered contact per entity and workspace, and the consolidated profit and loss and balance sheet
-  at closing rates with the eliminations (no translation reserve, no minority interest); records in another currency
+  with the eliminations, the foreign currency translation reserve and non-controlling interests (Phase 3, 25 Nov 2026; no goodwill or acquisition adjustments); records in another currency
   post at the company's rates, never converted without one; **custom fields** on every kind of record of the modules
   framework (choices keep their keys); **price lists on sales orders** (one rule with the price check, each line says
   where its price came from); **OEE**, **replenishment** to maximum levels, **putaway** suggestions. **Two-factor sign-in

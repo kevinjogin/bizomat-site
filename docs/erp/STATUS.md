@@ -146,7 +146,7 @@ substance.
 | Supplier portal (41; `docs/erp/supplier-portal.md`) | Built behind the flag `supplier_portal`, **off**: buyers invite a supplier's people, who sign in with their own accounts and see only that supplier's sent orders and requests; they answer orders, send quotations and add documents | `apps/work/test/supplier-portal.test.ts` |
 | Partly built modules (20, 49, 53, 64) | Cost allocation by department percentage posted to Finance; putaway suggestions used by receipts; replenishment to maximum levels on one draft requisition, never for a product already on an open requisition, request for quotation or purchase order; the OEE report from shop-floor records, saying when it cannot be calculated | `apps/work/test/erp-postings.test.ts`, `test/erp-r3.test.ts` |
 
-Not done in this batch (disposals were posted in batch 3, 23 Nov 2026): translation reserves and minority interest, one
+Not done in this batch (disposals were posted in batch 3, 23 Nov 2026): translation reserves and minority interest (built on 25 Nov 2026), one
 currency within a workspace, cash forecast scenarios (14; built on 25 Nov 2026, `docs/erp/cash-scenarios.md`), tax rules outside Australia (19), configure-to-order (63),
 machines sending data, scheduled replenishment, and supplier invoices or catalogues in the portal. Turning on
 `account_two_factor` and `supplier_portal` is the owner's decision.
@@ -200,9 +200,25 @@ application; BIZOMAT does not submit notifications to regulators.
 | Dashboard | Real counts with filters, monthly trends, sites and departments; injury rates only with hours worked entered | Escalation, My Work and rates test |
 | Example company | NSW site, a hazard through assessment, a JSA with controls, a near miss and an injury with an investigation, actions, an example notification record; no email | Example company tests (workerd and Node) |
 
-Planned: inspections and audits, documents and SWMS acknowledgement, permits, contractors and visitors, training,
-chemicals, plant safety, PPE, emergency management, consultation, health surveillance, the compliance register,
-electronic submission to regulators and verified legal content.
+## BIZOMAT WHS, Release W2: the registers
+
+Live since 25 Nov 2026 (kevinjogin/bizomat-site#141, deploy run 66, image `838cc31-run66`, migration 0044). Details:
+`docs/whs/README.md`, "Release W2".
+
+| Area | What | Evidence |
+| --- | --- | --- |
+| Registers overview and Safety information | Counts, what is due by the company's own intervals, what is missing (never a score); Safety information by site for every member, read only | `test/whs-registers.test.ts` |
+| Hazardous chemicals | Register entries naming a product or WHS-only, places, views, CSV import with a dry run; safety data sheet versions on the product master (`erp/sds.ts`) | `test/whs-chemicals.test.ts` |
+| Asbestos, emergency plans, drills | Entries or a dated "none identified" statement, never both; one plan in use per site and area; drills on a phone, once per key | `test/whs-asbestos-emergency.test.ts` |
+| First aid, health information, consultation, talks | First aiders, kits and checks, treatment records; health information for emergencies only with consent; consultation records; safety talks with sign-on | `test/whs-first-aid-consultation.test.ts` |
+| Notifiable incident record | Telephone details with the submission, what followed, site preservation, people of the incident | `test/whs-incident-records.test.ts` |
+| Review fixes | Self-appointment refused, classification never raised by adding a person, confidential actions, reminders added | `test/whs-w2-review.test.ts` |
+
+Off: email copies of register reminders (`whs_reminder_emails`).
+
+Planned: inspections and audits, documents and SWMS acknowledgement, permits, contractors and visitors, training, plant
+safety, PPE, safety committees, health surveillance, exposure standards and monitoring for chemicals, the compliance
+register, electronic submission to regulators and verified legal content.
 
 ## In development
 
@@ -239,7 +255,8 @@ rate-based repetitive schedules.
 - Batch 2's two flags, both off: `account_two_factor` (two-factor sign-in offered to every account) and `supplier_portal`
   (suppliers' own people invited to answer orders and requests). Switching either on, for a company or everyone, is the
   owner's decision in the Control Centre.
-- Consolidation has no translation reserve or minority interest: batch 3 builds them (workstream 2).
+- Consolidation: the translation reserve and non-controlling interests are built (Phase 3, 25 Nov 2026); goodwill,
+  acquisition adjustments, unrealised intercompany profit and the equity method are not.
 - Email of purchase orders and requests for quotation with the PDF attached needs attachments in the email outbox: a
   change to the email service, not built.
 - Stock value postings to Finance: which accounts (inventory, cost of goods, stock adjustments) and when (Release 3).

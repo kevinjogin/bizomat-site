@@ -23,7 +23,7 @@ import type { ErpAccess } from '../access';
 import { badState } from '../util';
 import { maybeFin } from '../suppliers';
 import type { Data, RecordRow } from './engine';
-import { convert, noRate, rateFor } from './fx';
+import { averageRate, convert, dayBefore, noRate, rateFor } from './fx';
 import { entityWorkspaces } from './refs';
 
 /**
@@ -218,7 +218,8 @@ export interface Consolidation {
   from: string;
   to: string;
   currency: string;
-  entities: { id: string; number: string; name: string; workspace: string; currency: string; rate: number; rateSource: string; ownershipPct: number | null }[];
+  /** rate: the closing rate (assets and liabilities); averageRate: profit and loss; openingRate: equity at the start. */
+  entities: { id: string; number: string; name: string; workspace: string; currency: string; rate: number; rateSource: string; averageRate: number; averageSource: string; openingRate: number; openingSource: string; ownershipPct: number | null }[];
   excluded: { id: string; number: string; name: string; reason: string }[];
   profitAndLoss: Row[];
   balanceSheet: Row[];
@@ -231,6 +232,15 @@ export interface Consolidation {
     equity: Record<string, number>;
   };
   intercompanyDifference: { profitAndLoss: number; balanceSheet: number };
+  /**
+   * The profit and the equity attributable to the group's owners and to non-controlling interests: an entity owned less
+   * than 100% leaves the rest of its own profit and equity (as translated, before eliminations) to the other owners.
+   */
+  attribution: {
+    profit: { owners: number; nonControlling: number };
+    equity: { owners: number; nonControlling: number };
+    byEntity: { id: string; ownershipPct: number; profit: number; equity: number }[];
+  };
   notes: string[];
 }
 
@@ -253,9 +263,11 @@ async function contactBalances(db: D1Database, orgId: string, contactIds: string
 export async function consolidate(env: Env, a: ErpAccess, user: User, opts: { from: string; to: string; currency: string; session?: boolean }): Promise<Consolidation> {
   const db = env.DB;
   const group = (await entities(db, a.companyId)).filter((e) => e.status === 'active');
-  const out: Consolidation = { from: opts.from, to: opts.to, currency: opts.currency, entities: [], excluded: [], profitAndLoss: [], balanceSheet: [], totals: { revenue: {}, expenses: {}, profit: {}, assets: {}, liabilities: {}, equity: {} }, intercompanyDifference: { profitAndLoss: 0, balanceSheet: 0 }, notes: [] };
+  const out: Consolidation = { from: opts.from, to: opts.to, currency: opts.currency, entities: [], excluded: [], profitAndLoss: [], balanceSheet: [], totals: { revenue: {}, expenses: {}, profit: {}, assets: {}, liabilities: {}, equity: {} }, intercompanyDifference: { profitAndLoss: 0, balanceSheet: 0 }, attribution: { profit: { owners: 0, nonControlling: 0 }, equity: { owners: 0, nonControlling: 0 }, byEntity: [] }, notes: [] };
   const seen = new Set<string>();
-  const members: { e: Entity; fa: FinAccess; rate: number }[] = [];
+  const members: { e: Entity; fa: FinAccess; rate: number; avg: number; open: number }[] = [];
+  const opening = dayBefore(opts.from);
+  const openingNotes: string[] = [];
   for (const e of group) {
     if (!e.orgId) {
       out.excluded.push({ id: e.id, number: e.number, name: e.name, reason: 'No Finance workspace is named for it' });
@@ -280,9 +292,18 @@ export async function consolidate(env: Env, a: ErpAccess, user: User, opts: { fr
       out.excluded.push({ id: e.id, number: e.number, name: e.name, reason: noRate(fa.org.currency, opts.currency, opts.to) });
       continue;
     }
+    // profit and loss at the period's average rate; equity at the start at the opening rate (AASB 121 / IAS 21, paras
+    // 39 and 40: the average as an approximation of the rates on the days of the transactions)
+    const avg = (await averageRate(db, a.companyId, fa.org.currency, opts.currency, opts.from, opts.to)) ?? r;
+    let open = await rateFor(db, a.companyId, fa.org.currency, opts.currency, opening);
+    if (!open) {
+      // no rate before the period: its first rate stands for the opening one, and the report says so
+      open = { ...avg, source: `${avg.source}, as no rate is dated on or before ${opening}` };
+      openingNotes.push(`${e.name}: no rate from ${fa.org.currency} to ${opts.currency} is dated on or before ${opening}, so its equity at the start is translated at the period's average rate.`);
+    }
     seen.add(e.orgId);
-    members.push({ e, fa, rate: r.rate });
-    out.entities.push({ id: e.id, number: e.number, name: e.name, workspace: fa.org.name, currency: fa.org.currency, rate: r.rate, rateSource: r.source, ownershipPct: e.ownershipPct });
+    members.push({ e, fa, rate: r.rate, avg: avg.rate, open: open.rate });
+    out.entities.push({ id: e.id, number: e.number, name: e.name, workspace: fa.org.name, currency: fa.org.currency, rate: r.rate, rateSource: r.source, averageRate: avg.rate, averageSource: avg.source, openingRate: open.rate, openingSource: open.source, ownershipPct: e.ownershipPct });
   }
   // the contacts that stand for a group member, in each workspace: remembered ones, and ones with an entity's name
   const names = new Map<string, string>();
@@ -306,37 +327,68 @@ export async function consolidate(env: Env, a: ErpAccess, user: User, opts: { fr
       const other = names.get(c.name.toLowerCase());
       if (other && other !== m.e.id) ic.add(c.id);
     }
-    const [pl, bs, icPl, icBs] = await Promise.all([
+    const [pl, bs, before, icPl, icBs, icBefore] = await Promise.all([
       accountBalances(db, m.fa.orgId, { from: opts.from, to: opts.to }),
       accountBalances(db, m.fa.orgId, { to: opts.to }),
+      accountBalances(db, m.fa.orgId, { to: opening }),
       contactBalances(db, m.fa.orgId, [...ic], { from: opts.from, to: opts.to }),
       contactBalances(db, m.fa.orgId, [...ic], { to: opts.to }),
+      contactBalances(db, m.fa.orgId, [...ic], { to: opening }),
     ]);
     // a payment between entities is still cash, and GST is still owed to the tax office; an intercompany loan is not
     const eliminable = (acc: AccountRow) => !['bank', 'cash', 'credit_card', 'tax'].includes(acc.subtype);
-    // the balance sheet at the end of the period; earnings not yet closed to retained earnings sit in equity
+    // the balance sheet at the end of the period; earnings not yet closed to retained earnings sit in equity.
+    // Assets and liabilities at the closing rate; equity at the opening rate for what it was at the start and at the
+    // average rate for what changed in the period (the period's profit included); the translation reserve is what is
+    // left, so each entity's balance sheet balances (AASB 121 / IAS 21, para 39(c)).
     const earnings = rowOf(bsRows, 'equity', '', 'Earnings to date (not yet closed)');
+    let netAssets = 0;
+    let equityTranslated = 0;
     for (const [accId, bal] of bs) {
       const acc = chart.accounts.get(accId);
       if (!acc) continue;
       const elim = eliminable(acc) ? (icBs.get(accId) ?? 0) : 0;
-      const r = PL.includes(acc.type) ? earnings : rowOf(bsRows, acc.type, acc.code, acc.name);
+      const isPl = PL.includes(acc.type);
+      const r = isPl ? earnings : rowOf(bsRows, acc.type, acc.code, acc.name);
       // earnings read credit-positive, like equity
-      const nat = (b: number) => (PL.includes(acc.type) ? -b : natural(acc.type, b));
-      add(r.amounts, m.e.id, convert(nat(bal), m.rate));
-      r.eliminated -= convert(nat(elim), m.rate);
-      out.intercompanyDifference.balanceSheet += convert(elim, m.rate);
+      const nat = (b: number) => (isPl ? -b : natural(acc.type, b));
+      let v: number;
+      let e: number;
+      if (isPl || acc.type === 'equity') {
+        // the eliminations at the same rates as the amounts they take out
+        const was = before.get(accId) ?? 0;
+        const elimWas = eliminable(acc) ? (icBefore.get(accId) ?? 0) : 0;
+        v = convert(nat(was), m.open) + convert(nat(bal - was), m.avg);
+        e = convert(nat(elimWas), m.open) + convert(nat(elim - elimWas), m.avg);
+        equityTranslated += v;
+      } else {
+        v = convert(nat(bal), m.rate);
+        e = convert(nat(elim), m.rate);
+        netAssets += acc.type === 'asset' ? v : -v;
+      }
+      add(r.amounts, m.e.id, v);
+      r.eliminated -= e;
+      // back to debit minus credit, as the two sides are added (nat(1) is 1 or -1: the account's natural sign)
+      out.intercompanyDifference.balanceSheet += nat(1) * e;
     }
-    // profit and loss for the period
+    const reserve = netAssets - equityTranslated;
+    if (reserve !== 0) add(rowOf(bsRows, 'equity', '', 'Foreign currency translation reserve').amounts, m.e.id, reserve);
+    // profit and loss for the period, at the average rate
+    let profit = 0;
     for (const [accId, bal] of pl) {
       const acc = chart.accounts.get(accId);
       if (!acc || !PL.includes(acc.type)) continue;
       const r = rowOf(plRows, acc.type, acc.code, acc.name);
       const elim = eliminable(acc) ? (icPl.get(accId) ?? 0) : 0;
-      add(r.amounts, m.e.id, convert(natural(acc.type, bal), m.rate));
-      r.eliminated -= convert(natural(acc.type, elim), m.rate);
-      out.intercompanyDifference.profitAndLoss += convert(elim, m.rate);
+      const v = convert(natural(acc.type, bal), m.avg);
+      add(r.amounts, m.e.id, v);
+      profit += acc.type === 'revenue' ? v : -v;
+      r.eliminated -= convert(natural(acc.type, elim), m.avg);
+      out.intercompanyDifference.profitAndLoss += convert(elim, m.avg);
     }
+    // non-controlling interests: the other owners' share of the entity's own profit and net assets
+    const pct = m.e.ownershipPct === null ? 100 : Math.min(100, Math.max(0, m.e.ownershipPct));
+    if (pct < 100) out.attribution.byEntity.push({ id: m.e.id, ownershipPct: pct, profit: Math.round((profit * (100 - pct)) / 100), equity: Math.round((netAssets * (100 - pct)) / 100) });
   }
   const rows = new Map<string, Row>([...[...plRows].map(([k, v]) => [`pl:${k}`, { ...v, key: `pl:${k}` }] as [string, Row]), ...bsRows]);
   for (const r of rows.values()) r.total = Object.values(r.amounts).reduce((s, v) => s + v, 0) + r.eliminated;
@@ -346,13 +398,25 @@ export async function consolidate(env: Env, a: ErpAccess, user: User, opts: { fr
   out.balanceSheet = [...rows.values()].filter((r) => !r.key.startsWith('pl:') && nonZero(r)).sort(sort);
   const col = (r: Row, k: string) => (k === '__elim' ? r.eliminated : k === '__total' ? r.total : (r.amounts[k] ?? 0));
   for (const k of [...out.entities.map((e) => e.id), '__elim', '__total']) {
+    // every total is there, 0 when nothing is posted (a group with no liabilities still has a total of 0)
+    for (const t of Object.values(out.totals)) t[k] = t[k] ?? 0;
     for (const r of out.profitAndLoss) add(r.type === 'revenue' ? out.totals.revenue : out.totals.expenses, k, col(r, k));
     out.totals.profit[k] = (out.totals.revenue[k] ?? 0) - (out.totals.expenses[k] ?? 0);
     for (const r of out.balanceSheet) add(r.type === 'asset' ? out.totals.assets : r.type === 'liability' ? out.totals.liabilities : out.totals.equity, k, col(r, k));
   }
+  const nci = out.attribution.byEntity;
+  out.attribution.profit.nonControlling = nci.reduce((x, e) => x + e.profit, 0);
+  out.attribution.profit.owners = (out.totals.profit.__total ?? 0) - out.attribution.profit.nonControlling;
+  out.attribution.equity.nonControlling = nci.reduce((x, e) => x + e.equity, 0);
+  out.attribution.equity.owners = (out.totals.equity.__total ?? 0) - out.attribution.equity.nonControlling;
+  const small = nci.filter((e) => e.ownershipPct <= 50).map((e) => out.entities.find((x) => x.id === e.id)?.name ?? e.id);
   out.notes.push(
-    `Every amount is translated into ${opts.currency} at the closing rate on or before ${opts.to}; no translation reserve is worked out, so a group with more than one currency may not balance to the cent.`,
-    'Every entity is consolidated in full, whatever its ownership: no minority interest is worked out.',
+    `Assets and liabilities are translated into ${opts.currency} at the closing rate on or before ${opts.to}, profit and loss at the period’s average rate (each rate weighted by the days it was in use), and equity at the opening rate for what it was on ${opening} and at the average rate for what changed since. The difference is the foreign currency translation reserve, in equity. Differences from before ${opts.from} are part of the equity at the start: choose an earlier From date to see them in the reserve.`,
+    ...openingNotes,
+    nci.length
+      ? 'An entity owned less than 100% is consolidated in full; the other owners’ share of its own profit and net assets (as translated, before eliminations) is shown as non-controlling interests. Goodwill, fair value adjustments at acquisition and unrealised profit on intercompany sales are not worked out.'
+      : 'Every entity is owned 100%: there are no non-controlling interests.',
+    ...(small.length ? [`Owned 50% or less, still consolidated in full: ${small.join(', ')}. Whether it is controlled, or should be accounted for with the equity method instead, is for the company to decide.`] : []),
     'Intercompany balances are those posted against a Finance contact that stands for another entity of the group (remembered from intercompany transactions, or with the entity’s name), except bank, cash, card and tax accounts. A difference between the two sides can come from what each entity recorded, or from translating them at different rates.',
   );
   return out;
