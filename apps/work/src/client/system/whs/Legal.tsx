@@ -1,6 +1,7 @@
 // BIZOMAT WHS, Release 1: the jurisdiction packs as a company sees them (read only, with each instrument's and rule's
 // verification status and what was checked), the company's own policies, and the WHS settings: the jurisdictions of
 // each site, the risk matrix (versioned), and the hours worked that injury frequency rates need.
+import { RegisterSettings } from './RegisterSettings';
 import { useState, type ReactNode } from 'react';
 import { Link, Route, Routes, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -230,6 +231,7 @@ export function WhsSettings({ companyId, me }: { companyId: string; me: WhsMe })
       <SitesSection companyId={companyId} view={s} />
       <MatrixSection companyId={companyId} view={s} />
       <HoursSection companyId={companyId} view={s} />
+      {me.can.view ? <RegisterSettings companyId={companyId} me={me} /> : null}
       <Section title="Roles">
         <p className="small">WHS roles are ERP roles: WHS manager, WHS officer or supervisor, incident investigator, health and safety representative, and health officer. Everyone in the company reports hazards and incidents without a role.</p>
         <p className="muted small">Only health officers read medical details. Confidential reports are read by WHS managers and health officers.</p>

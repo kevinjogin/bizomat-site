@@ -9,7 +9,7 @@ import { day, errorOf, team, w } from './whs-w2-helpers';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 1, 0, 0, 0, 1, 8, 6, 0, 0, 0, 0x1f, 0x15, 0xc4, 0x89]);
 
-async function notifiable(t: Awaited<ReturnType<typeof team>>, site: string, method: 'phone' | 'online') {
+async function notifiable(t: Awaited<ReturnType<typeof team>>, site: string) {
   const inc = await t.worker.json('POST', w(t.co, '/incidents'), { kind: 'injury', title: 'Arm caught in a roller', occurredDate: day(-1), siteId: site, outcome: 'first_aid', severity: 'moderate' });
   const n = await t.manager.json('POST', w(t.co, `/incidents/${inc.id}/notification/decision`), { packId: 'au-nsw', decision: 'notifiable', reasons: 'Decided by the WHS manager (test)', responsibleId: t.officer.userId });
   const notice = n.notices[0];
@@ -26,7 +26,7 @@ describe('BIZOMAT WHS W2: the notifiable incident record', () => {
   it('keeps the telephone details with the submission, works out how notice was given, and records what followed', async () => {
     const t = await team('Notice record');
     await t.manager.json('PUT', w(t.co, `/sites/${t.siteA}/jurisdictions`), { packIds: ['au-nsw'] });
-    const { inc, notice } = await notifiable(t, t.siteA, 'phone');
+    const { inc, notice } = await notifiable(t, t.siteA);
     // follow-ups wait for the submission's method; the details given by phone are asked for
     expect((await t.officer.req('POST', w(t.co, `/incidents/${inc.id}/notification/${notice.id}/submission`), { method: 'phone', submittedAt: Date.now() - 60_000, submittedById: t.officer.userId, reference: 'NSW-1' })).status).toBe(400);
     await t.officer.json('POST', w(t.co, `/incidents/${inc.id}/notification/${notice.id}/submission`), { method: 'phone', submittedAt: Date.now() - 60_000, submittedById: t.officer.userId, reference: 'NSW-1', phoneDetails: 'Told the inspector what happened, who was hurt and where' });

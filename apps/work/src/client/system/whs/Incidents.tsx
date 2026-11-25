@@ -4,6 +4,7 @@
 // evidence, five whys, fishbone, contributing factors, failed controls, approval), the regulatory notification record
 // (the rules of the site's jurisdictions, the decision by an authorised person, the checklist and the submission as it
 // was made) and the confidential health record for health officers.
+import { IncidentRecordTab } from './IncidentRecord';
 import { useState } from 'react';
 import { Link, NavLink, Route, Routes, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -105,6 +106,7 @@ export function IncidentDetail({ companyId, me }: { companyId: string; me: WhsMe
           {tab('', 'Details')}
           {tab('/investigation', `Investigation${v.investigation ? '' : ''}`)}
           {tab('/notification', 'Regulator notification')}
+          {tab('/record', 'Record')}
           {v.can.health ? tab('/health', 'Health (confidential)') : null}
         </nav>
       ) : null}
@@ -113,6 +115,7 @@ export function IncidentDetail({ companyId, me }: { companyId: string; me: WhsMe
         <Route path="investigation" element={<InvestigationTab companyId={companyId} me={me} view={v} />} />
         <Route path="notification" element={<NotificationTab companyId={companyId} me={me} incidentId={i.id} />} />
         <Route path="health" element={<HealthTab companyId={companyId} me={me} incident={i} />} />
+        <Route path="record" element={<IncidentRecordTab companyId={companyId} me={me} incidentId={i.id} />} />
       </Routes>
     </div>
   );
