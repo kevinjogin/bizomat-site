@@ -131,6 +131,8 @@ const send = [
   :global(html[data-ui="new"]) .models li:not(:first-child) { padding-left: var(--bz-space-6); }
   :global(html[data-ui="new"]) .models h3 { font-size: var(--bz-text-lg); }
   :global(html[data-ui="new"]) .models p { margin: var(--bz-space-2) 0 0; font-size: var(--bz-text-md); }
+  @media (max-width: 960px) { :global(html[data-ui="new"]) .models li:nth-child(3) { padding-left: 0; } }
+  @media (max-width: 560px) { :global(html[data-ui="new"]) .models li, :global(html[data-ui="new"]) .models li:not(:first-child) { padding-left: 0; } }
   :global(html[data-ui="new"]) .note { margin: var(--bz-space-8) 0 var(--bz-space-5); font-size: var(--bz-text-md); }
   :global(html[data-ui="new"]) .send-list li { padding: var(--bz-space-4) 0; }
   /* ui-new:generated end */

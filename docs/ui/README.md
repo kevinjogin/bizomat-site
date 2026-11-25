@@ -89,8 +89,10 @@ used by buttons, links and body text, light and dark.
    (200), up to 400 ms slow (300), the easing ease-standard (transitions) or ease-out (animations). Only the longhands
    are written (`transition-duration`, `transition-timing-function` and the animation ones), so a new-UI rule that
    names what moves keeps its list; buttons' own transitions are left to the button rules; longer animations (spinners,
-   pulses, drawings), `linear` and delays stay. ERP 893 rules, website stylesheets 615, Astro components 649 (21 Nov).
-   Rerun it after changing a stylesheet.
+   pulses, drawings), `linear` and delays stay. Inside a media query (a phone's, a tablet's, print) every spacing, font
+   size and radius is written, converted or as it is, so a responsive rule that resets a value (`gap: 0`) still wins
+   over the converted desktop rule (review of 21 Nov 2026). ERP 935 rules, website stylesheets 630, Astro components
+   666. Rerun it after changing a stylesheet.
 2. **Inline values in the ERP** (`scripts/ui/inline-styles.mjs`; `--check` in CI): inline spacing numbers became
    `var(--ui-sN, Npx)`, and since 21 Nov inline font sizes `var(--ui-fN, Npx)` and corners `var(--ui-rN, Npx)` (24 more
    in 13 screens): the old value while the flag is off, a token under the new UI. `tests/ui-tokens.test.ts` fails on a
@@ -147,6 +149,14 @@ repository is public and screenshots are not source); they were delivered in the
 The behaviour (a closed dialog leaves only an inert copy that goes within a moment, and none with the flag off; a
 company switch never shows the old company's heading uncovered) is checked by `apps/work/e2e/ui-new.spec.ts`
 (`npm run test:e2e:node`, run locally; the work app's end-to-end specs are not part of CI).
+
+## Review across the ERP (21 Nov 2026)
+
+`docs/ui/REVIEW-2026-11-21.md`: 125 ERP screens checked with the new UI off and on, on a desktop (light, dark,
+Compact) and a phone. Nothing found on a desktop; the phone fixes it led to (the module bar's 10 px labels, stacked
+table rows without a fixed height and with wrapping actions, 16 px card padding and a title on its own line) are in
+`apps/work/src/client/styles/ui-new.css`, "phones". It also fixed `btn ghost danger` (white text on the card) for
+everyone.
 
 ## Released
 
