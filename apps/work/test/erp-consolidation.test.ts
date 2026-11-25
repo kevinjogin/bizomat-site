@@ -121,7 +121,12 @@ describe('consolidation and intercompany', () => {
     expect(r.totals.liabilities).toMatchObject({ [S]: 100_000, __elim: -100_000, __total: 0 });
     expect(r.totals.assets.__total).toBe(r.totals.liabilities.__total + r.totals.equity.__total);
     expect(r.intercompanyDifference).toEqual({ profitAndLoss: 0, balanceSheet: 0 });
-    expect(r.notes.join(' ')).toContain('no minority interest');
+    // the subsidiary is 80% owned: the other 20% of its own profit and net assets go to non-controlling interests
+    expect(r.attribution.byEntity).toEqual([{ id: S, ownershipPct: 80, profit: -20_000, equity: -20_000 }]);
+    expect(r.attribution.profit).toEqual({ owners: 70_000, nonControlling: -20_000 });
+    expect(r.attribution.equity.owners + r.attribution.equity.nonControlling).toBe(r.totals.equity.__total);
+    // one rate in use: nothing to put in the translation reserve
+    expect(r.balanceSheet.find((x: any) => x.name === 'Foreign currency translation reserve')).toBeUndefined();
 
     // the controller reads only the parent's books: the owner's own workspace is left out, with the reason
     const limited = await controller.json('GET', erp(co, `/x/consolidation?from=${day(-60)}&to=${day(0)}&currency=AUD`));
@@ -138,6 +143,54 @@ describe('consolidation and intercompany', () => {
     // another company cannot open it
     const stranger = await signup('Pa Stranger');
     expect((await stranger.req('GET', erp(co, '/x/consolidation'))).status).toBe(404);
+  });
+
+  it('translates profit at the average rate and opening equity at the opening rate, with the reserve and non-controlling interests worked out by hand', async () => {
+    const owner = await signup('Pc Owner');
+    const { company, tools } = await registerCompany(owner, 'Pc Group');
+    const co = company.id;
+    const fc = (await owner.json('POST', '/api/fin/orgs', { name: 'Pc NZ books', kind: 'business', currency: 'NZD', country: 'New Zealand', timezone: 'Pacific/Auckland' })).id as string;
+    await create(owner, co, 'org_entity', { name: 'Pc Parent', entityType: 'parent', country: 'AU', currency: 'AUD', finWorkspace: tools.finance });
+    const sub = await create(owner, co, 'org_entity', { name: 'Pc NZ Ltd', entityType: 'subsidiary', country: 'NZ', currency: 'NZD', finWorkspace: fc, ownershipPct: 60 });
+    // 0.80 until 31 days ago, then 0.90
+    await create(owner, co, 'fx_rate', { fromCurrency: 'NZD', toCurrency: 'AUD', rate: 0.8, date: day(-100) });
+    await create(owner, co, 'fx_rate', { fromCurrency: 'NZD', toCurrency: 'AUD', rate: 0.9, date: day(-30) });
+    const acc = async (subtype: string) => (await env.DB.prepare('SELECT id FROM fin_accounts WHERE org_id = ? AND subtype = ? ORDER BY code LIMIT 1').bind(fc, subtype).first<{ id: string }>())!.id;
+    const bank = await acc('bank');
+    const equity = await acc('equity');
+    const revenue = await acc('revenue');
+    // before the period: 1,000.00 put in by the owners; in it: 500.00 of sales
+    await owner.json('POST', `/api/fin/orgs/${fc}/journals`, { date: day(-80), memo: 'Capital', lines: [{ accountId: bank, debit: 100_000 }, { accountId: equity, credit: 100_000 }] });
+    await owner.json('POST', `/api/fin/orgs/${fc}/journals`, { date: day(-10), memo: 'Sales', lines: [{ accountId: bank, debit: 50_000 }, { accountId: revenue, credit: 50_000 }] });
+
+    const r = await owner.json('GET', erp(co, `/x/consolidation?from=${day(-60)}&to=${day(0)}&currency=AUD`));
+    const S = sub.record.id;
+    const e = r.entities.find((x: any) => x.id === S);
+    // 30 days at 0.80 and 31 at 0.90 over the 61 days of the period
+    const avg = (0.8 * 30 + 0.9 * 31) / 61;
+    expect(e.rate).toBe(0.9);
+    expect(e.openingRate).toBe(0.8);
+    expect(e.averageRate).toBeCloseTo(avg, 10);
+    const profit = Math.round(50_000 * avg);
+    expect(r.totals.revenue[S]).toBe(profit);
+    // the bank at the closing rate; the capital at the opening rate; the profit at the average rate; the rest is the reserve
+    expect(r.totals.assets[S]).toBe(135_000);
+    const row = (name: string) => r.balanceSheet.find((x: any) => x.name === name);
+    expect(row('Foreign currency translation reserve').amounts[S]).toBe(135_000 - 80_000 - profit);
+    expect(row('Earnings to date (not yet closed)').amounts[S]).toBe(profit);
+    expect(r.totals.equity[S]).toBe(135_000);
+    expect(r.totals.assets.__total).toBe(r.totals.liabilities.__total + r.totals.equity.__total);
+    // 40% held by others
+    expect(r.attribution.byEntity).toEqual([{ id: S, ownershipPct: 60, profit: Math.round(profit * 0.4), equity: 54_000 }]);
+    expect(r.attribution.profit.owners).toBe(r.totals.profit.__total - Math.round(profit * 0.4));
+    expect(r.notes.join(' ')).toContain('translation reserve');
+    expect(r.notes.join(' ')).toContain('non-controlling interests');
+    // the CSV carries the attribution
+    expect(await (await owner.req('GET', erp(co, `/x/consolidation?from=${day(-60)}&to=${day(0)}&currency=AUD&format=csv`))).text()).toContain('Non-controlling interests');
+    // a period starting before any rate: its first rate stands for the opening one, and the report says so
+    const early = await owner.json('GET', erp(co, `/x/consolidation?from=${day(-200)}&to=${day(0)}&currency=AUD`));
+    expect(early.notes.join(' ')).toContain('no rate from NZD to AUD is dated on or before');
+    expect(early.totals.assets.__total).toBe(early.totals.liabilities.__total + early.totals.equity.__total);
   });
 
   it('posts depreciation of an asset in another currency at the company’s rate, and refuses without one', async () => {

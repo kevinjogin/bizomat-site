@@ -325,7 +325,7 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   (`docs/erp/consolidation.md`): legal entities name their Finance workspaces (another company's only where the person is
   its owner or administrator), intercompany sales approved by someone else make a draft invoice and a draft bill at the
   company's rate, one remembered contact per entity and workspace, and the consolidated profit and loss and balance sheet
-  at closing rates with the eliminations (no translation reserve, no minority interest); records in another currency
+  with the eliminations, the foreign currency translation reserve and non-controlling interests (Phase 3, 25 Nov 2026; no goodwill or acquisition adjustments); records in another currency
   post at the company's rates, never converted without one; **custom fields** on every kind of record of the modules
   framework (choices keep their keys); **price lists on sales orders** (one rule with the price check, each line says
   where its price came from); **OEE**, **replenishment** to maximum levels, **putaway** suggestions. **Two-factor sign-in

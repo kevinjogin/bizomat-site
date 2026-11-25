@@ -45,17 +45,33 @@ duties), then **Make the invoice and the bill**:
 
 - each entity's profit and loss for the period and balance sheet at its end, from its workspace's posted journals;
   earnings not yet closed to retained earnings are shown in equity, so each balance sheet balances;
-- every amount translated at the **closing rate** (the rate on or before the period's end);
+- **translation** (Phase 3, 25 Nov 2026; the method of AASB 121 / IAS 21, paragraphs 39 and 40): assets and liabilities
+  at the **closing rate** (on or before the period's end); profit and loss at the period's **average rate**, each rate
+  weighted by the days it was in use (`averageRate` in `fx.ts`); equity at the **opening rate** (on or before the day
+  before the period) for what it was then, and at the average rate for what changed in the period. With no rate before
+  the period, its average stands for the opening rate and the report says so;
+- the **foreign currency translation reserve** is what is left, so each entity's balance sheet balances. It covers the
+  period chosen: differences from before it are part of the equity at the start, translated at the opening rate, so an
+  earlier From date shows more of them;
 - **eliminations**: the balances posted against a contact that stands for another entity of the group, on every
   account except bank, cash, card and tax accounts (a payment between entities is still cash, and GST is still owed to
   the tax office; an intercompany loan is eliminated on both sides). The difference between the two sides, if any, is
   shown;
 - the consolidated column is the entities' amounts plus the eliminations.
+- **non-controlling interests**: an entity owned less than 100% (its Ownership on the legal entity) is consolidated in
+  full; the other owners' share of its own profit and net assets, as translated and before eliminations, is shown as
+  profit and equity attributable to non-controlling interests, and the rest to the group's owners (the method of
+  AASB 10 / IFRS 10, B94; on screen under "Attributable to" and in the CSV). An entity owned 50% or less is still
+  consolidated in full and named in the notes: whether it is controlled, or belongs under the equity method, is the
+  company's decision.
 
 ## Not done
 
-- No translation reserve: a group with more than one currency may not balance to the cent after translation.
-- No minority interest: every entity is consolidated in full, whatever its ownership (the report shows the ownership).
+- Goodwill, fair value adjustments at acquisition and the non-controlling interests' share of them.
+- Unrealised profit on intercompany sales of stock or assets (eliminated balances are the invoices and bills only).
+- The equity method for associates and joint ventures.
+- A cumulative translation reserve from the date each entity joined the group: the reserve covers the period chosen.
 - One currency within each Finance workspace, as before.
 - Intercompany loans, dividends and management fees are recorded as ordinary invoices and bills, or as journals in
   Finance.
+- The consolidated figures are a report: nothing is posted to any workspace's ledger.

@@ -146,7 +146,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
       cap('Cash management', 'live', 'Money accounts, statement import (CSV, OFX, QIF), matching, rules and reconciliation. No bank connection.'),
       cap('Bank feeds', 'planned', 'Needs an approved provider. None is chosen, and Finance never connects to a bank today.'),
       cap('Treasury', 'planned', 'No payments, investments, borrowing or hedging.'),
-      cap('Financial consolidation', 'live', 'A consolidated profit and loss and balance sheet across the legal entities’ Finance workspaces, translated at the closing rate, with intercompany balances eliminated. No translation reserve or minority interest is worked out.'),
+      cap('Financial consolidation', 'live', 'A consolidated profit and loss and balance sheet across the legal entities’ Finance workspaces, with assets and liabilities at the closing rate, profit and loss at the average rate and the foreign currency translation reserve, intercompany balances eliminated, and the profit and equity of non-controlling interests. Goodwill and acquisition adjustments are not worked out.'),
       cap('Management accounting', 'live', 'Reports filtered by department, project and cost centre.'),
       cap('Cost accounting', 'live', 'Overhead costs spread across departments by percentage and posted to Finance’s ledger (BIZOMAT ERP, Cost allocation). Allocation by headcount, floor area or activity rates is planned.'),
       cap('Profitability analysis', 'live', 'Profit and loss by department, project or cost centre. By product or customer is planned.'),
