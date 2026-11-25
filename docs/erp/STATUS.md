@@ -146,7 +146,7 @@ substance.
 | Supplier portal (41; `docs/erp/supplier-portal.md`) | Built behind the flag `supplier_portal`, **off**: buyers invite a supplier's people, who sign in with their own accounts and see only that supplier's sent orders and requests; they answer orders, send quotations and add documents | `apps/work/test/supplier-portal.test.ts` |
 | Partly built modules (20, 49, 53, 64) | Cost allocation by department percentage posted to Finance; putaway suggestions used by receipts; replenishment to maximum levels on one draft requisition, never for a product already on an open requisition, request for quotation or purchase order; the OEE report from shop-floor records, saying when it cannot be calculated | `apps/work/test/erp-postings.test.ts`, `test/erp-r3.test.ts` |
 
-Not done in this batch (disposals were posted in batch 3, 23 Nov 2026): translation reserves and minority interest, one
+Not done in this batch (disposals were posted in batch 3, 23 Nov 2026): translation reserves and minority interest (built on 25 Nov 2026), one
 currency within a workspace, cash forecast scenarios (14), tax rules outside Australia (19), configure-to-order (63),
 machines sending data, scheduled replenishment, and supplier invoices or catalogues in the portal. Turning on
 `account_two_factor` and `supplier_portal` is the owner's decision.
@@ -239,7 +239,8 @@ rate-based repetitive schedules.
 - Batch 2's two flags, both off: `account_two_factor` (two-factor sign-in offered to every account) and `supplier_portal`
   (suppliers' own people invited to answer orders and requests). Switching either on, for a company or everyone, is the
   owner's decision in the Control Centre.
-- Consolidation has no translation reserve or minority interest: batch 3 builds them (workstream 2).
+- Consolidation: the translation reserve and non-controlling interests are built (Phase 3, 25 Nov 2026); goodwill,
+  acquisition adjustments, unrealised intercompany profit and the equity method are not.
 - Email of purchase orders and requests for quotation with the PDF attached needs attachments in the email outbox: a
   change to the email service, not built.
 - Stock value postings to Finance: which accounts (inventory, cost of goods, stock adjustments) and when (Release 3).
