@@ -147,7 +147,7 @@ substance.
 | Partly built modules (20, 49, 53, 64) | Cost allocation by department percentage posted to Finance; putaway suggestions used by receipts; replenishment to maximum levels on one draft requisition, never for a product already on an open requisition, request for quotation or purchase order; the OEE report from shop-floor records, saying when it cannot be calculated | `apps/work/test/erp-postings.test.ts`, `test/erp-r3.test.ts` |
 
 Not done in this batch (disposals were posted in batch 3, 23 Nov 2026): translation reserves and minority interest (built on 25 Nov 2026), one
-currency within a workspace, cash forecast scenarios (14), tax rules outside Australia (19), configure-to-order (63),
+currency within a workspace, cash forecast scenarios (14), tax rules outside Australia (19; blocked on 25 Nov 2026: the countries and their official sources are needed), configure-to-order (63; its open decisions in `docs/erp/configure-to-order.md`),
 machines sending data, scheduled replenishment, and supplier invoices or catalogues in the portal. Turning on
 `account_two_factor` and `supplier_portal` is the owner's decision.
 
