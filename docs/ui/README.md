@@ -161,7 +161,8 @@ everyone.
 ## Released
 
 19 Nov 2026 with Stage 1 (kevinjogin/bizomat-site#91, deploy run 42); phases 2 to 6 on 21 Nov 2026
-(kevinjogin/bizomat-site#123, deploy run 59). Both with the flag off.
+(kevinjogin/bizomat-site#123, deploy run 59); the review's fixes on 25 Nov 2026 (kevinjogin/bizomat-site#129, deploy run
+65). All with the flag off.
 
 ## Switching it on
 

@@ -214,7 +214,8 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   Released 21 Nov 2026 with the flag off (kevinjogin/bizomat-site#123, deploy run 59).
   Reviewed the same day across 125 ERP screens, off and on, desktop (light, dark, Compact) and phone
   (`docs/ui/REVIEW-2026-11-21.md`): the phone fixes it led to are in `ui-new.css` ("phones"), and `btn ghost danger`
-  (white text on the card, with the flag off too) is now red text.
+  (white text on the card, with the flag off too) is now red text. Released 25 Nov 2026 with the flag off
+  (kevinjogin/bizomat-site#129, deploy run 65).
   **CAD Automation inside the ERP** (owner's brief and approved audit of 19 Nov 2026; `docs/cad/README.md`, and
   kevinjogin/bizomat-cad `docs/ERP-MODULE.md`; migration 0037; flags `cad_in_erp`, `cad_redirect`, `cad_products`,
   `cad_bom`, `cad_manufacturing`, `cad_quality`, `cad_projects`, all off): the screens, accounts, computers, history and
