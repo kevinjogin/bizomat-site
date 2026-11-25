@@ -240,12 +240,93 @@ made again; removal deletes the WHS records through `whs_purges`.
   and the example company's removal.
 - `tests/whs-claims.test.ts` (website): no compliance or certification claims; planned parts labelled Planned.
 
+## Release W2: the registers
+
+The owner's decisions of 22 Nov 2026 (design records `docs/whs/design/design-w2.md` and `design-w2.json`; migration
+`apps/work/migrations/0044_whs_registers.sql`, reverse in `migrations-reverse/`). Everything ships inside the Health and
+Safety module switch; the only new flag is `whs_reminder_emails` (email copies of register reminders), **off**.
+
+**What it adds.** All registers (counts, what is due by the company's own intervals and what is missing, never a score);
+Safety information by site for every member (read only, no quantities on hand, no health information); the hazardous
+chemicals register (entries that name an ERP product, whose identity and safety data sheets are the product master's,
+or WHS-only entries; places by site or Inventory location; live quantities only for WHS and Inventory readers; views;
+CSV import with a dry run, applied once); safety data sheet versions in `apps/work/src/worker/erp/sds.ts` (kept as
+obtained, one current per product or entry, superseded ones frozen, a stale version refused) and a Safety data sheets
+tab on products; asbestos registers (entries or a dated statement that none is identified, never both; removal final;
+plans as Controlled documents every member may read; handover writing its copy given); emergency plans (one in use per
+site and area, wardens and contacts, a warning before an unapproved document goes in use) and drills on a phone (once
+per key, actions in the same transaction); first aid (first aiders with dates for WHS readers and themselves, site
+arrangements, kits and kit checks on a phone with a typed name and an optional drawn picture of a signature, never called
+a verified electronic signature; treatment records); health information for emergencies shared only with consent;
+consultation records and safety talks with sign-on from a phone; the notifiable incident record (telephone details
+frozen with the submission, how notice was given worked out, what followed, the site preservation record, people of the
+incident with jurisdiction fields where the site's pack adds them and health details for health officers only);
+reminders (in the app, once per due date and person, never carrying health information); retention words on each
+record ("Kept at least until ...", Not verified); printable pages (browser print only) and QR labels holding the ERP
+address (sign-in needed).
+
+**Three rules held by guards, not triggers.** Migration 0044 has no INSERT trigger, because the move of the data to
+Cloudflare replays rows as plain INSERTs. Three rules are therefore guards in the same transaction as the insert
+(`W2_INSERT_GUARDS` in `apps/work/src/worker/whs/util.ts`), each tested by a batch that must fail whole and write
+nothing:
+1. A register entry that names a product never gets safety data sheets of its own: its sheets are the product's
+   (`sdsOfProductEntry`, used by `erp/sds.ts` `addSds`). Linking an entry to a product moves its sheet rows in one
+   transaction (never copies), and a trigger refuses the link while any row still names the entry.
+2. No asbestos entry is added while the register states that no asbestos is identified (`asbestosItemWhileNone`); the
+   statement itself is refused by a trigger while an entry is not removed.
+3. Nobody signs on to, or is added to, a closed safety talk (`attendeeOfClosedTalk`); a closed talk and its sign-ons
+   are kept as they are by triggers.
+Guard and trigger refusals answer 409 with plain words (`runW2` in `whs/w2.ts`), never 500.
+
+**Who reads health information.** Treatment records: health officers, the person treated, and the first aider who gave
+or recorded it while they are an active first aider. Shared needs: the person, health officers, and the wardens (help to
+evacuate) or active first aiders (first aid needs) of the sites the person chose. Withdrawing consent clears the text in
+the same statement and is final. Per-person incident health: health officers only. None of it is in history lines,
+alerts, My Work, search text, CSV, Safety information or the company export (`compliance/export.ts`).
+
+**Example company.** Invented records in every register, made through the app's own API; an example sheet is a PDF that
+says it is not one; no shared health information; no email.
+
+**Tests.** Workerd: `test/whs-registers.test.ts`, `whs-w2-review.test.ts`, `whs-incident-records.test.ts`, `whs-chemicals.test.ts`,
+`whs-asbestos-emergency.test.ts`, `whs-first-aid-consultation.test.ts`, `compliance.test.ts`; Node:
+`test-node/whs-registers.test.ts` (migration additive and reversible, triggers on node:sqlite),
+`test-node/company-queries.test.ts`; website: `tests/whs-claims.test.ts`, `tests/learn.test.ts`.
+
+**Review fixes (25 Nov 2026).** Two independent reviews before release led to these changes, each with a regression
+test in `test/whs-w2-review.test.ts` or the stream's own file:
+- Health information is never opened by someone's own choice: WHS staff cannot appoint themselves first aider or name
+  themselves warden (a contact is fine); another officer or manager does it. A company of one person does it itself.
+- A person's outcome more serious than the incident's classification is refused while the incident can still be
+  classified (Classify again first, which re-checks seriousness and the notification rules); once it is past
+  classification the person's outcome is kept and the history says it is more serious. Adding a person never raises the
+  incident's classification by itself.
+- A telephone submission needs the details given by telephone (the dialog asks for them).
+- A consultation's actions follow its confidential flag in the same transaction; a closed talk and its files are for WHS
+  readers, its presenter and the people who signed on.
+- Confirming health information for emergencies unchanged (an empty request) moves the next ask a full interval on, by
+  the server's date; nothing is written once consent is withdrawn.
+- Treatment records show an incident's number only to people who may open that incident.
+- A kit check or drill sent twice by a phone is answered with the first one only for the same kit or plan; a key used for
+  another kit or plan is refused.
+- Reminders and the overview cover each site's chemicals register, a linked asbestos management plan and safety data
+  sheets older than the company's age to look at again; the overview counts a record due on its due day, as reminders
+  do, and the dashboard makes reminders by the server's date. My Work shows drills to their coordinator and a first
+  aider's own CPR and qualification dates.
+- Linking an entry to a product works out whether to supersede its sheet inside the transaction; an exception needs a
+  reason of at least 3 characters; the CSV import checks each column's length and quantity, refuses the whole import when
+  a product was marked not hazardous since the dry run, and writes a line in the product's own history.
+- Clearing a text on an edit clears it; the chemical forms say when the product list could not be loaded.
+
+**Not done in W2.** Email copies of reminders while the flag is off; exposure standards, air and health monitoring, the
+manifest and placards; a removalist's own records and regulator notices for asbestos; alarm systems; people and HR
+training records for first aiders (WHS keeps their dates itself); a server PDF.
+
 ## Planned (not built)
 
 Inspections and audits; safe work procedures, document control and SWMS acknowledgement; permits to work; contractor
-and visitor safety; training, competency and licences; chemicals and safety data sheets; plant and equipment safety;
-PPE; emergency management; consultation and safety committees (consultation comments on records work today); health
-surveillance; the compliance and obligations register; electronic submission to regulators; verified legal content.
+and visitor safety; training, competency and licences; plant and equipment safety; PPE; safety committees and HSR work
+groups; health surveillance; exposure standards and monitoring for chemicals; the compliance and obligations register;
+electronic submission to regulators; verified legal content.
 
 ## Decisions for the owner
 

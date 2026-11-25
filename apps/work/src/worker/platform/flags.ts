@@ -337,6 +337,16 @@ const BASE: Record<string, FlagDef> = {
     enforcement: false,
     release: 'Maintenance',
   },
+  whs_reminder_emails: {
+    label: 'Health and Safety: email copies of register reminders',
+    description:
+      'Register reminders of Health and Safety (reviews due, kit checks, drills, first aid qualifications, safety data sheets to look at again, health information to ask about again) always show in the ERP and in My Work. On, each reminder is also sent by email where email is set up. Never for the example company, and never with health information in it.',
+    values: ONOFF,
+    scopes: ['global', 'stage', 'company'],
+    risk: 'medium',
+    enforcement: false,
+    release: 'WHS registers',
+  },
   billing_mode: {
     label: 'Billing mode',
     description: 'free: BIZOMAT is free for everyone. paid is refused while the server’s billing lock (BIZOMAT_BILLING_LOCK) is set.',

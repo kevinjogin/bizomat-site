@@ -33,6 +33,8 @@ import { AlertsBell } from './AlertsBell';
 const MaintenanceArea = lazy(() => import('./maintenance/Maintenance').then((m) => ({ default: m.MaintenanceArea })));
 // A work order's printable job card, outside the shell (no rail or side menu on paper).
 const WorkOrderPrintPage = lazy(() => import('./maintenance/WorkOrderPrint').then((m) => ({ default: m.WorkOrderPrintPage })));
+// Health and Safety's printable register pages (Release W2), outside the shell as the job card is.
+const WhsPrintPage = lazy(() => import('./whs/Print').then((m) => ({ default: m.WhsPrintPage })));
 // ERP Release 1 (src/client/system/erp): Product Management at /c/<company>/products, Procurement (suppliers) at
 // /c/<company>/procurement, ERP roles and the products, engineering and supplier reports; loaded when opened.
 const ProductsArea = lazy(() => import('./erp/Products').then((m) => ({ default: m.ProductsArea })));
@@ -245,6 +247,7 @@ export function SystemRoutes() {
       <Route path="/" element={<SystemHome />} />
       {/* More specific than the company area, so the job card prints without the shell. */}
       <Route path="/c/:companyId/maintenance/work-orders/:workOrderId/print" element={<Suspense fallback={<Loading label="Preparing the job card…" />}><WorkOrderPrintPage /></Suspense>} />
+      <Route path="/c/:companyId/whs/print/*" element={<Suspense fallback={<Loading label="Preparing the printable page…" />}><WhsPrintPage /></Suspense>} />
       <Route path="/c/:companyId/*" element={<CompanyArea />} />
       <Route path="/admin/*" element={<Shell><AdminArea /></Shell>} />
       {/* A supplier's own people (flag supplier_portal): src/client/system/erp/SupplierPortal.tsx */}

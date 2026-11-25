@@ -13,8 +13,15 @@
 //   notification amendments apply to no site by themselves (a reference pack) and wait as a draft version in each
 //   harmonised jurisdiction until it enacts them; Victoria has its own pack under its own Act; the workplace exposure
 //   limits change is a second version effective from 1 December 2026 (the date the brief gives).
+//
+// Version 2 (Release W2, the registers, 22 Nov 2026; docs/whs/design/design-w2.md): each harmonised pack's record
+// retention rule gains a second version as a draft on the Act (s 38(7): the duty is in the Act, not the regulations
+// version 1 names; version 1 is not edited); New South Wales gains the fields of its register of injuries (a rule of
+// kind record_fields, active and Not verified: showing optional fields decides nothing); the model codes the registers
+// rely on join the model pack as references; and the ACT-approved codes the research read join the ACT pack, every one
+// Not verified. INSERT OR IGNORE as before: what a platform administrator changed is never overwritten.
 
-export const SEED_VERSION = 1;
+export const SEED_VERSION = 2;
 
 export interface SeedInstrument {
   id: string;
@@ -31,7 +38,7 @@ export interface SeedInstrument {
 export interface SeedRule {
   key: string;
   version: number;
-  kind: 'notification' | 'site_preservation' | 'retention' | 'exposure_limits' | 'other';
+  kind: 'notification' | 'site_preservation' | 'retention' | 'exposure_limits' | 'record_fields' | 'other';
   title: string;
   instrument?: string;
   provision?: string;
@@ -39,7 +46,8 @@ export interface SeedRule {
   from?: string;
   to?: string;
   body: string;
-  criteria?: { kinds?: string[]; outcomes?: string[]; severities?: string[] };
+  /** For a notification rule, which incidents it covers; for a record_fields rule, `fields` (lists-w2.ts PERSON_FIELDS). */
+  criteria?: { kinds?: string[]; outcomes?: string[]; severities?: string[]; fields?: string[] };
   deadlineText?: string;
   requiredInfo?: string[];
   sitePreservation?: string;
@@ -71,6 +79,8 @@ export interface SeedPack {
 }
 
 const CHECKED_ON = '15 Nov 2026';
+/** When the research for Release W2 (the registers) read its sources. */
+const W2_READ_ON = '21 and 22 Nov 2026';
 const refused = (host: string) => `Not reached on ${CHECKED_ON}: the network of the session that wrote this record refused the connection to ${host}. Nothing here was checked against the source.`;
 const NOT_CHECKED = `Not checked on ${CHECKED_ON}: written from the brief and general knowledge only.`;
 
@@ -216,8 +226,103 @@ function harmonisedPack(h: Harmonised): SeedPack {
         status: 'active',
         check: refused(h.regs.host),
       },
+      retentionV2(h.id, h.name, act, h.act.url, h.id === 'au-act' ? ACT_S38_READ : null, h.act.host),
     ],
   };
+}
+
+/** The words of s 38(7) as read in the Commonwealth Act (compilation 16) and the ACT Act (republication 30). */
+const S38_7 = '“A person conducting a business or undertaking must keep a record of each notifiable incident for at least 5 years from the day that notice of the incident is given to the regulator under this section.”';
+const CTH_S38_READ = `Read on 22 Nov 2026 in the Federal Register of Legislation: the Work Health and Safety Act 2011 (Cth), compilation 16 (C2024C00243, in force from 1 July 2024), section 38(7) reads ${S38_7} This is not a verification.`;
+const ACT_S38_READ = `Read on 21 Nov 2026 in the ACT Legislation Register: the Work Health and Safety Act 2011 (ACT), republication 30 (effective 26 November 2025), section 38(7), in the same words as the Commonwealth Act's: ${S38_7} This is not a verification.`;
+const RETENTION_V2_TEXT = 'Draft, not verified: at least 5 years from the day notice of the incident is given to the regulator (s 38(7)). BIZOMAT keeps every record and deletes nothing.';
+
+/**
+ * Version 2 of a harmonised pack's retention rule: a draft on the Act with pinpoint s 38(7), for a verifier to confirm
+ * (version 1, on the regulations, stays the active record until a platform administrator activates this one). `read`:
+ * what was read for this jurisdiction, else the model numbering with this jurisdiction's provision not checked.
+ */
+function retentionV2(pack: string, name: string, act: string, url: string, read: string | null, host: string): SeedRule {
+  return {
+    key: `${pack}.retention`,
+    version: 2,
+    kind: 'retention',
+    title: 'Keeping records of notifiable incidents (the Act, s 38(7))',
+    instrument: act,
+    provision: read ? 'Work Health and Safety Act 2011, s 38(7)' : 's 38(7) in the model numbering: this jurisdiction’s provision not checked',
+    url,
+    body: `Draft for review, not verified. The duty to keep a record of each notifiable incident is in the Act (s 38(7) in the Commonwealth and model numbering), not in the regulations that version 1 names. ${read ? `The text was read for ${name}.` : `${name}'s own Act was not read: confirm its provision.`} A competent person confirms it against the Act in force before it is activated and verified; until then version 1 stays the record shown. BIZOMAT keeps every record: no retention rule deletes anything.`,
+    retention: RETENTION_V2_TEXT,
+    status: 'draft',
+    changeNote: 'Release W2: the retention duty cited on the Act, s 38(7), instead of the regulations.',
+    check: read ?? `Not read for ${name} on ${W2_READ_ON}: the pinpoint follows the Commonwealth Act's numbering, which enacts the model WHS Act. ${refused(host)}`,
+  };
+}
+
+/** New South Wales: the register of injuries' fields, as SafeWork NSW states them (the Act itself was not reached). */
+const NSW_W2: { instruments: SeedInstrument[]; rules: SeedRule[] } = {
+  instruments: [
+    {
+      id: 'au-nsw.wim',
+      kind: 'legislation',
+      title: 'Workplace Injury Management and Workers Compensation Act 1998 (NSW)',
+      url: 'https://legislation.nsw.gov.au/view/html/inforce/current/act-1998-086',
+      industry: 'Employers in New South Wales (a workers compensation law, not a WHS law)',
+      summary: 'SafeWork NSW says employers keep a register of injuries under section 63. Confirm the section and its fields.',
+      check: `Not read on ${W2_READ_ON}: legislation.nsw.gov.au refused the connection (403) from the research session's network. What it says about the register of injuries comes from SafeWork NSW's guidance, as the research read it. Nothing here was checked against the Act.`,
+    },
+  ],
+  rules: [
+    {
+      key: 'au-nsw.injury_register',
+      version: 1,
+      kind: 'record_fields',
+      title: 'Register of injuries: the fields shown for a person of an incident',
+      instrument: 'au-nsw.wim',
+      provision: 'Section 63, as stated by SafeWork NSW (not read)',
+      url: 'https://legislation.nsw.gov.au/view/html/inforce/current/act-1998-086',
+      body: 'Not verified. SafeWork NSW says an employer keeps a register of injuries, with each injured worker’s address, age at the time of the injury, occupation and industry, and the date the injury was reported to the insurer. For sites in New South Wales, BIZOMAT shows these fields beside a person of an incident so they can be recorded (WHS staff only). Showing them decides nothing: confirm what the register must hold with SafeWork NSW or icare.',
+      criteria: { fields: ['address', 'age_at_injury', 'occupation', 'industry', 'insurer_reported_on'] },
+      regulator: 'SafeWork NSW',
+      notifyUrl: 'https://www.safework.nsw.gov.au/',
+      status: 'active',
+      check: `Not read on ${W2_READ_ON}: legislation.nsw.gov.au refused the connection (403). The fields are SafeWork NSW's statement of the register of injuries, as the research read it, and are not verified.`,
+    },
+  ],
+};
+
+const ACT_REGISTER = 'https://www.legislation.act.gov.au/DownloadFile/ni';
+const ACT_CODE_CHECK = (ni: string, extra = '') =>
+  `Read on ${W2_READ_ON} from the ACT Legislation Register (notifiable instrument ${ni}): the approval and the code it approves, for the design of the WHS registers. ${extra}safeworkaustralia.gov.au could not be reached, so the code was not compared with the model code as revised since. This is not a verification.`;
+
+/** The ACT-approved codes of practice the registers' research read (approved under the ACT Act, s 274). */
+const ACT_CODES_W2: SeedInstrument[] = [
+  { id: 'au-act.code.first-aid', kind: 'code_of_practice', title: 'First Aid in the Workplace Code of Practice (ACT)', citation: 'NI2020-543', url: `${ACT_REGISTER}/2020-543/current/PDF/2020-543.PDF`, summary: 'Approved in 2020; based on the Safe Work Australia model code.', check: ACT_CODE_CHECK('NI2020-543') },
+  { id: 'au-act.code.hazardous-chemicals', kind: 'code_of_practice', title: 'Managing Risks of Hazardous Chemicals in the Workplace Code of Practice (ACT)', citation: 'NI2022-687', url: `${ACT_REGISTER}/2022-687/current/PDF/2022-687.PDF`, summary: 'Approved in December 2022; based on the Safe Work Australia model code.', check: ACT_CODE_CHECK('NI2022-687') },
+  { id: 'au-act.code.asbestos', kind: 'code_of_practice', title: 'How to Manage and Control Asbestos in the Workplace Code of Practice (ACT)', citation: 'NI2022-691', url: `${ACT_REGISTER}/2022-691/current/PDF/2022-691.PDF`, summary: 'Approved in 2022, with amendments for the ACT (an asbestos risk assessment under the ACT regulation).', check: ACT_CODE_CHECK('NI2022-691', 'It has amendments of the ACT’s own; the research read the code’s content in the New South Wales copy of the model code. ') },
+  { id: 'au-act.code.work-environment', kind: 'code_of_practice', title: 'Managing the Work Environment and Facilities Code of Practice (ACT)', citation: 'NI2025-444', url: `${ACT_REGISTER}/2025-444/current/PDF/2025-444.PDF`, summary: 'Approved in November 2025; based on the Safe Work Australia model code.', check: ACT_CODE_CHECK('NI2025-444') },
+  { id: 'au-act.code.consultation', kind: 'code_of_practice', title: 'Work Health and Safety Consultation, Cooperation and Coordination Code of Practice (ACT)', citation: 'NI2023-632', url: `${ACT_REGISTER}/2023-632/current/PDF/2023-632.PDF`, summary: 'Approved in October 2023; based on the Safe Work Australia model code.', check: ACT_CODE_CHECK('NI2023-632') },
+];
+
+const SWA_CODES = 'https://www.safeworkaustralia.gov.au/law-and-regulation/codes-practice';
+const MODEL_CODE_CHECK = `Not reached on ${W2_READ_ON}: safeworkaustralia.gov.au refused or dropped the connection from the research session's network. The model code was read only through a jurisdiction's approved copy (the ACT's, or New South Wales's for asbestos), which may differ from it. Nothing here was checked against the model code.`;
+const MODEL_CODE = 'A model code: an approved code of practice only where a jurisdiction approves it.';
+
+/** The model codes the registers rely on, as references of the model pack (they apply to no site). */
+const MODEL_CODES_W2: SeedInstrument[] = [
+  { id: 'au-model.code.first-aid', kind: 'model_law', title: 'Model Code of Practice: First aid in the workplace', url: SWA_CODES, summary: MODEL_CODE, check: MODEL_CODE_CHECK },
+  { id: 'au-model.code.hazardous-chemicals', kind: 'model_law', title: 'Model Code of Practice: Managing risks of hazardous chemicals in the workplace', url: SWA_CODES, summary: MODEL_CODE, check: MODEL_CODE_CHECK },
+  { id: 'au-model.code.asbestos', kind: 'model_law', title: 'Model Code of Practice: How to manage and control asbestos in the workplace', url: SWA_CODES, summary: MODEL_CODE, check: MODEL_CODE_CHECK },
+  { id: 'au-model.code.work-environment', kind: 'model_law', title: 'Model Code of Practice: Managing the work environment and facilities', url: SWA_CODES, summary: MODEL_CODE, check: MODEL_CODE_CHECK },
+  { id: 'au-model.code.consultation', kind: 'model_law', title: 'Model Code of Practice: Work health and safety consultation, cooperation and coordination', url: SWA_CODES, summary: MODEL_CODE, check: MODEL_CODE_CHECK },
+];
+
+/** Seed version 2's additions to the packs of version 1 (appended, so the earlier records keep their order). */
+function withW2(p: SeedPack): SeedPack {
+  if (p.id === 'au-nsw') return { ...p, instruments: [...p.instruments, ...NSW_W2.instruments], rules: [...p.rules, ...NSW_W2.rules] };
+  if (p.id === 'au-act') return { ...p, instruments: [...p.instruments, ...ACT_CODES_W2] };
+  if (p.id === 'au-model') return { ...p, instruments: [...p.instruments, ...MODEL_CODES_W2] };
+  return p;
 }
 
 const skeletonRule = (pack: string, title: string, url: string, host: string, regulator: string, law: string): SeedRule => ({
@@ -239,7 +344,7 @@ const skeletonRule = (pack: string, title: string, url: string, host: string, re
   check: refused(host),
 });
 
-export const SEED_PACKS: SeedPack[] = [
+export const SEED_PACKS: SeedPack[] = ([
   {
     id: 'au-model',
     code: 'AU-MODEL',
@@ -357,6 +462,7 @@ export const SEED_PACKS: SeedPack[] = [
         status: 'active',
         check: CTH_REGS_CHECK,
       },
+      retentionV2('au-cth', 'the Commonwealth', 'au-cth.act', 'https://www.legislation.gov.au/C2011A00137/latest/text', CTH_S38_READ, 'www.legislation.gov.au'),
     ],
   },
   ...HARMONISED.map(harmonisedPack),
@@ -566,4 +672,4 @@ export const SEED_PACKS: SeedPack[] = [
     ],
     rules: [skeletonRule('za', 'Incident reporting (South Africa)', 'https://www.gov.za/documents/occupational-health-and-safety-act', 'www.gov.za', 'Department of Employment and Labour', 'South Africa has its own incident reporting requirements under the OHS Act 85 of 1993 and its regulations.')],
   },
-];
+] satisfies SeedPack[]).map(withW2);

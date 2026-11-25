@@ -3,6 +3,10 @@
 // reporting a hazard or an incident from a phone, the hazard register, risk assessments and the risk register,
 // incidents with investigations and regulatory notification records, the actions register, the jurisdictions and the
 // WHS settings. The server (src/worker/whs) decides who may see and do what; these screens follow its answers.
+// Release W2 (the registers; docs/whs/design/design-w2.md, section 7): Safety information for everyone, the hazardous
+// chemicals, asbestos, emergency plans, first aid and consultation registers (everyone reads them; WHS staff keep them)
+// and All registers for WHS readers. The side menu carries the registers; the tab bar gains Registers for WHS readers.
+// Their printable pages are outside the ERP's frame (Print.tsx, routed in SystemApp.tsx).
 import { useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
@@ -21,6 +25,15 @@ import { IncidentDetail, IncidentsPage } from './Incidents';
 import { NewRiskAssessment, RiskAssessmentDetail, RiskAssessmentsPage, RiskRegister } from './Risk';
 import { ActionDetail, ActionsPage } from './Actions';
 import { JurisdictionsPage, WhsSettings } from './Legal';
+import { RegistersPage } from './Registers';
+import { SafetyInfoPage } from './SafetyInfo';
+import { ChemicalDetail, ChemicalsImportPage, ChemicalsPage, NewChemicalPage } from './Chemicals';
+import { AsbestosItemDetail, AsbestosPage, AsbestosRegisterDetail } from './Asbestos';
+import { DrillPage, EmergencyPage, EmergencyPlanDetail } from './Emergency';
+import { FirstAidPage, KitCheckPage, KitDetail, TreatmentsPage } from './FirstAid';
+import { MyHealthNeedsPage } from './HealthNeeds';
+import { ConsultationDetail, ConsultationsPage } from './Consultation';
+import { TalkDetail } from './Talks';
 
 export function WhsArea({ companyId, companyName }: { companyId: string; companyName: string }) {
   const me = useWhsMe(companyId);
@@ -49,6 +62,7 @@ export function WhsArea({ companyId, companyName }: { companyId: string; company
         {tab('/incidents', 'flag', 'Incidents')}
         {m.can.view ? tab('/risk', 'target', 'Risk assessments') : null}
         {tab('/actions', 'checkSquare', 'Actions')}
+        {m.can.view ? tab('/registers', 'list', 'Registers') : null}
         {m.can.view ? tab('/jurisdictions', 'globe', 'Jurisdictions') : null}
         {m.can.view ? tab('/settings', 'settings', 'Settings') : null}
       </nav>
@@ -68,6 +82,28 @@ export function WhsArea({ companyId, companyName }: { companyId: string; company
         <Route path="actions/:id" element={<ActionDetail companyId={companyId} me={m} />} />
         <Route path="jurisdictions/*" element={<JurisdictionsPage companyId={companyId} me={m} />} />
         <Route path="settings" element={<WhsSettings companyId={companyId} me={m} />} />
+        {/* Release W2, the registers */}
+        <Route path="registers" element={<RegistersPage companyId={companyId} me={m} />} />
+        <Route path="safety-info" element={<SafetyInfoPage companyId={companyId} me={m} />} />
+        <Route path="safety-info/:siteId" element={<SafetyInfoPage companyId={companyId} me={m} />} />
+        <Route path="chemicals" element={<ChemicalsPage companyId={companyId} me={m} />} />
+        <Route path="chemicals/new" element={<NewChemicalPage companyId={companyId} me={m} />} />
+        <Route path="chemicals/import" element={<ChemicalsImportPage companyId={companyId} me={m} />} />
+        <Route path="chemicals/:id" element={<ChemicalDetail companyId={companyId} me={m} />} />
+        <Route path="asbestos" element={<AsbestosPage companyId={companyId} me={m} />} />
+        <Route path="asbestos/:id" element={<AsbestosRegisterDetail companyId={companyId} me={m} />} />
+        <Route path="asbestos/:id/items/:itemId" element={<AsbestosItemDetail companyId={companyId} me={m} />} />
+        <Route path="emergency" element={<EmergencyPage companyId={companyId} me={m} />} />
+        <Route path="emergency/:id" element={<EmergencyPlanDetail companyId={companyId} me={m} />} />
+        <Route path="emergency/:id/drill" element={<DrillPage companyId={companyId} me={m} />} />
+        <Route path="first-aid" element={<FirstAidPage companyId={companyId} me={m} />} />
+        <Route path="first-aid/kits/:id" element={<KitDetail companyId={companyId} me={m} />} />
+        <Route path="first-aid/kits/:id/check" element={<KitCheckPage companyId={companyId} me={m} />} />
+        <Route path="first-aid/treatments" element={<TreatmentsPage companyId={companyId} me={m} />} />
+        <Route path="first-aid/mine" element={<MyHealthNeedsPage companyId={companyId} me={m} />} />
+        <Route path="consultation" element={<ConsultationsPage companyId={companyId} me={m} />} />
+        <Route path="consultation/:id" element={<ConsultationDetail companyId={companyId} me={m} />} />
+        <Route path="talks/:id" element={<TalkDetail companyId={companyId} me={m} />} />
         <Route path="*" element={<Navigate to={whsPage(companyId)} replace />} />
       </Routes>
     </div>

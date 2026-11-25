@@ -814,7 +814,9 @@ describe('the example company', () => {
     expect(built.status).toBe('ready');
     const co = built.companyId;
     const list = await ex.json('GET', erp(co, '/products?limit=100'));
-    expect(list.total).toBe(8);
+    // eight from Release 1, and WHS Release W2's hazardous product (whs/examples/chemicals.ts)
+    expect(list.total).toBe(9);
+    expect(list.products.filter((p: any) => p.hazchem === 'yes').map((p: any) => p.name)).toEqual(['Solvent degreaser (example)']);
     const kit = list.products.find((p: any) => p.sku === 'SBK-100');
     expect(kit).toMatchObject({ releasedRevision: 'A', lifecycle: 'active' });
     const ex1 = await ex.json('GET', erp(co, `/revisions/${kit.releasedRevisionId}/explosion`));

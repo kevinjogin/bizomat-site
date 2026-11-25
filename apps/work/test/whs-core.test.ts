@@ -556,7 +556,9 @@ describe('the example company in BIZOMAT WHS', () => {
     expect(n.notices[0]).toMatchObject({ status: 'submitted', example: true, reference: 'EXAMPLE-0001 (invented)', dueAt: null, dueNote: 'Deadline not verified: check with the regulator.' });
     expect(n.notices[0].submissionNotes).toMatch(/no notification was made/);
     const actions = (await a.json('GET', w(co, '/actions'))).actions;
-    expect(actions.length).toBe(5);
+    // five from Release 1, and Release W2's drill finding (whs/examples/asbestos-emergency.ts)
+    expect(actions.length).toBe(6);
+    expect(actions.filter((x: any) => x.sourceType === 'drill')).toHaveLength(1);
     expect(actions.filter((x: any) => x.overdue).length).toBe(1);
     const dash = await a.json('GET', w(co, '/dashboard'));
     expect(dash.rates).toMatchObject({ available: true, ltifr: 0 });

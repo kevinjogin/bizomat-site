@@ -14,6 +14,12 @@
 //   whs_hsr          health and safety representative: reads the registers and adds consultation comments.
 //   health_officer   the only role that reads confidential health information (medical treatment details), and the
 //                    confidential reports.
+// Release W2 (the registers; docs/whs/design/): every person in the company reads the hazardous chemicals register and
+// safety data sheets, the asbestos registers and plans, the emergency plans, the first aiders and kits and the open
+// safety talks (report); WHS managers, WHS officers and ERP administrators keep the registers (registers). Health
+// information (first aid treatment, help to evacuate, first aid needs, a person of an incident's health details) is read
+// only by health officers, the person themself and, for the two kinds of need they chose to share, the named wardens or
+// first aiders of their sites (the scopes at the end of this file).
 // Every person in the company may report a hazard or an incident and follows their own reports, and sees what is
 // assigned to them (a hazard or action they are responsible for, an investigation they are on, a notification they are
 // to make). ERP administrators (the company's owner and administrators) may do what a WHS manager does except read
@@ -30,7 +36,8 @@
 import type { Context } from 'hono';
 import type { AppEnv } from '../env';
 import { HttpError } from '../lib/util';
-import { companyPeople, loadErpAccess, type ErpAccess, type ErpRole } from '../erp/access';
+import { can as erpCan, companyPeople, loadErpAccess, type ErpAccess, type ErpRole } from '../erp/access';
+import { WARDEN_ROLES } from './lists-w2';
 
 export const WHS_ROLES = ['whs_manager', 'whs_officer', 'whs_investigator', 'whs_hsr', 'health_officer'] as const;
 export type WhsRole = (typeof WHS_ROLES)[number];
@@ -52,6 +59,12 @@ export const WHS_CAPABILITIES = {
   manage: ['whs_manager', 'erp_admin'],
   /** Consultation comments on records. */
   consult: ['whs_manager', 'whs_officer', 'whs_investigator', 'whs_hsr', 'health_officer', 'erp_admin'],
+  /**
+   * Release W2: keep the registers (hazardous chemicals, asbestos, emergency plans, first aid, consultation and safety
+   * talks): add and change their entries, record reviews, copies given, label checks, drills, kit checks, talks and
+   * consultations, and link safety data sheets and products. Every person in the company reads them (report).
+   */
+  registers: ['whs_manager', 'whs_officer', 'erp_admin'],
 } as const satisfies Record<string, readonly (ErpRole | WhsRole)[]>;
 export type WhsCapability = keyof typeof WHS_CAPABILITIES | 'confidential' | 'health';
 
@@ -68,6 +81,7 @@ const NEEDED: Record<WhsCapability, string> = {
   notify: 'Only WHS managers and ERP administrators can record a notification decision or submission',
   manage: 'Only WHS managers and ERP administrators can change the WHS settings',
   consult: 'Only WHS staff, health and safety representatives and ERP administrators can add consultation comments',
+  registers: 'Only WHS officers, WHS managers and ERP administrators can change the health and safety registers',
   confidential: 'This report is confidential: only WHS managers and health officers can read it',
   health: 'Health details are confidential: only health officers can read them',
 };
@@ -186,4 +200,145 @@ export function segregation(a: WhsAccess, parties: [string | null | undefined, s
   if (!hit) return false;
   if (a.solo) return true;
   throw new HttpError(403, `You ${hit[1]}, so someone else must ${decision} (segregation of duties)`);
+}
+
+// ------------------------------------------------------------------ Release W2: the registers' per-record rights
+//
+// Worked out on the server from the records, never from the client. Every statement names the company (company_id).
+
+const inList = (ids: readonly string[]) => ids.map(() => '?').join(', ');
+
+/** The sites where the person is a warden (a chief warden, deputy or warden named with their account on an active plan). */
+export async function wardenSites(db: D1Database, a: Pick<WhsAccess, 'companyId' | 'userId'>): Promise<string[]> {
+  const rows = await db
+    .prepare(
+      `SELECT DISTINCT p.site_id FROM whs_plan_people pp JOIN whs_emergency_plans p ON p.company_id = pp.company_id AND p.id = pp.plan_id
+        WHERE pp.company_id = ? AND pp.user_id = ? AND pp.removed_at IS NULL AND p.status = 'active' AND pp.role IN (${inList(WARDEN_ROLES)})`,
+    )
+    .bind(a.companyId, a.userId, ...WARDEN_ROLES)
+    .all<{ site_id: string }>();
+  return rows.results.map((r) => r.site_id);
+}
+
+/** The sites where the person is an active first aider (a whs_first_aiders row with their account). */
+export async function firstAiderSites(db: D1Database, a: Pick<WhsAccess, 'companyId' | 'userId'>): Promise<string[]> {
+  const rows = await db.prepare("SELECT DISTINCT site_id FROM whs_first_aiders WHERE company_id = ? AND user_id = ? AND status = 'active'").bind(a.companyId, a.userId).all<{ site_id: string }>();
+  return rows.results.map((r) => r.site_id);
+}
+
+/** Whether the person is an active first aider anywhere in the company (they record treatment, and read their own). */
+export async function activeFirstAider(db: D1Database, a: Pick<WhsAccess, 'companyId' | 'userId'>): Promise<boolean> {
+  return !!(await db.prepare("SELECT 1 FROM whs_first_aiders WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 1").bind(a.companyId, a.userId).first());
+}
+
+/**
+ * Health information for emergencies (whs_health_needs, alias `alias`): health officers read all of it; the person their
+ * own (withdrawn ones too, which hold no text); the wardens of a chosen site the help to evacuate shared for it, and the
+ * active first aiders of a chosen site the first aid needs shared for it, while consent stands. `sites` comes from
+ * wardenSites and firstAiderSites.
+ */
+export function healthNeedScope(a: WhsAccess, sites: { warden: readonly string[]; firstAid: readonly string[] }, alias = 'n'): { sql: string; args: unknown[] } {
+  if (a.can.health) return { sql: '1', args: [] };
+  const parts = [`${alias}.person_user_id = ?`];
+  const args: unknown[] = [a.userId];
+  const ofSites = (kind: string, ids: readonly string[]) => {
+    if (!ids.length) return;
+    parts.push(
+      `(${alias}.status = 'active' AND ${alias}.kind = '${kind}' AND EXISTS (SELECT 1 FROM whs_health_need_sites hs WHERE hs.company_id = ${alias}.company_id AND hs.need_id = ${alias}.id AND hs.site_id IN (${inList(ids)})))`,
+    );
+    args.push(...ids);
+  };
+  ofSites('evacuation', sites.warden);
+  ofSites('first_aid', sites.firstAid);
+  return { sql: `(${parts.join(' OR ')})`, args };
+}
+
+/**
+ * First aid treatment (whs_fa_treatments, alias `alias`): health officers read every record; the person treated their
+ * own; the first aider who gave or recorded it, only while they are an active first aider of the company. Nobody else
+ * (WHS readers see counts by month, without names).
+ */
+export function treatmentScope(a: WhsAccess, alias = 't'): { sql: string; args: unknown[] } {
+  if (a.can.health) return { sql: '1', args: [] };
+  return {
+    sql: `(${alias}.person_user_id = ? OR ((${alias}.first_aider_user_id = ? OR ${alias}.recorded_by = ?) AND EXISTS (SELECT 1 FROM whs_first_aiders fa WHERE fa.company_id = ${alias}.company_id AND fa.user_id = ? AND fa.status = 'active')))`,
+    args: [a.userId, a.userId, a.userId, a.userId],
+  };
+}
+
+/**
+ * Consultation records (whs_consultations, alias `alias`): WHS readers read every record that is not confidential,
+ * confidential readers every record; everyone else the ones displayed for the site's workers. The people who took part
+ * (whs_consultation_people with their account), led or recorded one always read it, confidential or not.
+ */
+export function consultationScope(a: WhsAccess, alias = 'k'): { sql: string; args: unknown[] } {
+  if (a.can.view && a.can.confidential) return { sql: '1', args: [] };
+  const mine = `(${alias}.led_by = ? OR ${alias}.created_by = ? OR EXISTS (SELECT 1 FROM whs_consultation_people cp WHERE cp.company_id = ${alias}.company_id AND cp.consultation_id = ${alias}.id AND cp.user_id = ? AND cp.removed_at IS NULL))`;
+  const args = [a.userId, a.userId, a.userId];
+  if (a.can.view) return { sql: `(${alias}.confidential = 0 OR ${mine})`, args };
+  return { sql: `((${alias}.displayed = 1 AND ${alias}.confidential = 0) OR ${mine})`, args };
+}
+
+/** What the person may do with a safety talk: a row (presenter_user_id, status) or its id (null when not in the company). */
+export interface TalkRights {
+  presenter: boolean;
+  /** Change the talk (topics, notes, feedback): its presenter or WHS staff, while it is open. */
+  edit: boolean;
+  /** Add and remove names: as edit. */
+  attendees: boolean;
+  /** Close the talk: as edit. */
+  close: boolean;
+  /** Sign oneself on: every person in the company, while it is open. */
+  signOn: boolean;
+}
+export async function talkRights(db: D1Database, a: WhsAccess, talk: string | { presenter_user_id: string | null; status: string }): Promise<TalkRights | null> {
+  const t = typeof talk === 'string' ? await db.prepare('SELECT presenter_user_id, status FROM whs_talks WHERE company_id = ? AND id = ?').bind(a.companyId, talk).first<{ presenter_user_id: string | null; status: string }>() : talk;
+  if (!t) return null;
+  const open = t.status === 'open';
+  const presenter = !!t.presenter_user_id && t.presenter_user_id === a.userId;
+  const keep = open && (presenter || a.can.registers);
+  return { presenter, edit: keep, attendees: keep, close: keep, signOn: open && a.can.report };
+}
+
+/** What the person may do with a first aid kit: a row (responsible_user_id, status) or its id. */
+export interface KitRights {
+  responsible: boolean;
+  /** Record a check: WHS staff or the kit's responsible person, while the kit is in use. */
+  check: boolean;
+  /** Change or retire the kit: WHS staff. */
+  edit: boolean;
+}
+export async function kitRights(db: D1Database, a: WhsAccess, kit: string | { responsible_user_id: string | null; status: string }): Promise<KitRights | null> {
+  const k = typeof kit === 'string' ? await db.prepare('SELECT responsible_user_id, status FROM whs_fa_kits WHERE company_id = ? AND id = ?').bind(a.companyId, kit).first<{ responsible_user_id: string | null; status: string }>() : kit;
+  if (!k) return null;
+  const responsible = !!k.responsible_user_id && k.responsible_user_id === a.userId;
+  return { responsible, check: k.status === 'active' && (responsible || a.can.registers), edit: a.can.registers };
+}
+
+/** What the person may do with an emergency plan's drills: a plan id, or a row (id, coordinator_user_id, status). */
+export interface DrillRights {
+  coordinator: boolean;
+  /** A chief warden, deputy or warden named with their account on this plan. */
+  warden: boolean;
+  /** Record a drill or test: WHS staff, the plan's coordinator or one of its wardens, while the plan is in use. */
+  record: boolean;
+}
+export async function drillRights(db: D1Database, a: WhsAccess, plan: string | { id: string; coordinator_user_id: string | null; status: string }): Promise<DrillRights | null> {
+  const p = typeof plan === 'string' ? await db.prepare('SELECT id, coordinator_user_id, status FROM whs_emergency_plans WHERE company_id = ? AND id = ?').bind(a.companyId, plan).first<{ id: string; coordinator_user_id: string | null; status: string }>() : plan;
+  if (!p) return null;
+  const coordinator = !!p.coordinator_user_id && p.coordinator_user_id === a.userId;
+  const warden = !!(await db
+    .prepare(`SELECT 1 FROM whs_plan_people WHERE company_id = ? AND plan_id = ? AND user_id = ? AND removed_at IS NULL AND role IN (${inList(WARDEN_ROLES)}) LIMIT 1`)
+    .bind(a.companyId, p.id, a.userId, ...WARDEN_ROLES)
+    .first());
+  return { coordinator, warden, record: p.status === 'active' && (coordinator || warden || a.can.registers) };
+}
+
+/**
+ * Who adds and corrects a product's safety data sheets: product editors (ERP products.edit: engineers, engineering
+ * approvers and ERP administrators) and the WHS registers' keepers. `whs` may be null where the person has no WHS
+ * access worked out (the Products screens).
+ */
+export function canEditSds(erp: Pick<ErpAccess, 'roles'>, whs: Pick<WhsAccess, 'can'> | null | undefined): boolean {
+  return erpCan(erp, 'products.edit') || !!whs?.can.registers;
 }

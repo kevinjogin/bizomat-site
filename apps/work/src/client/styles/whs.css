@@ -130,3 +130,32 @@
 .whs-my-work { margin-bottom: 14px; overflow: hidden; }
 .whs-my-name { padding: 6px 14px 0; }
 .whs-overdue { color: var(--danger); font-weight: 600; }
+
+/* ------------------------------------------------------------------ Release W2: the registers (stream A's block)
+   The retention words and Not verified references every record shows, the reviews, copies and label checks logs, the
+   QR labels (they reuse maintenance.css's .mt-label) and the printable register pages (they reuse .mt-print-*: white
+   paper with navy text in both themes). Tokens only; new W2 rules go in this block. */
+.whs-retention { display: flex; gap: 6px; align-items: flex-start; margin: 0; color: var(--text-2); }
+.whs-retention > svg { flex: none; margin-top: 2px; }
+.whs-retention-held { border-left: 3px solid var(--warning); padding-left: 8px; }
+.whs-ref { display: inline-flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
+.whs-person-or-name { border: 1px solid var(--border); border-radius: var(--radius); padding: 8px 12px; margin: 0; min-width: 0; display: grid; gap: 8px; }
+.whs-person-or-name legend { font-weight: 600; font-size: 13px; padding: 0 4px; }
+.whs-log { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.whs-log li { padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius); min-width: 0; overflow-wrap: anywhere; }
+.whs-qr img { width: 140px; height: auto; }
+.whs-qr-large img { width: min(320px, 80vw); }
+.whs-print-confidential { margin: 0; padding: 8px 12px; border: 2px solid var(--danger); border-radius: var(--radius); }
+.whs-print-refs { border-top: 1px solid var(--border); padding-top: 8px; }
+.whs-print-refs ul { margin: 4px 0 0; padding-left: 18px; }
+/* the registers' pages: the overview's cards, a plan's procedures, who reads shared health information, phone pages */
+.whs-register-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.whs-procedures { display: grid; gap: 8px; margin: 0; }
+.whs-procedures > div { display: grid; grid-template-columns: minmax(140px, 1fr) 3fr; gap: 8px; min-width: 0; }
+.whs-procedures dt { font-weight: 600; }
+.whs-procedures dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.whs-readers { padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-2); }
+.whs-phone { max-width: 640px; }
+@media (max-width: 640px) {
+  .whs-procedures > div { grid-template-columns: 1fr; }
+}
