@@ -3,8 +3,8 @@
 # Plain SQLite with foreign keys on: migrations 0001 to 0042, then 0043 from apps/work/migrations, and its reverse from apps/work/migrations-reverse.
 import glob, os, sqlite3, sys
 MIGRATIONS = 'apps/work/migrations'
-M43 = os.path.join(MIGRATIONS, '0043_whs_registers.sql')
-REVERSE = 'apps/work/migrations-reverse/0043_whs_registers.sql'
+M43 = os.path.join(MIGRATIONS, '0044_whs_registers.sql')
+REVERSE = 'apps/work/migrations-reverse/0044_whs_registers.sql'
 EARLIER = [m for m in sorted(glob.glob(os.path.join(MIGRATIONS, '*.sql'))) if os.path.basename(m) < '0043']
 # the table wrangler and the Node runtime record migrations in (the reverse file takes its own line out of it)
 D1 = 'CREATE TABLE IF NOT EXISTS d1_migrations (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT UNIQUE, applied_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL);'

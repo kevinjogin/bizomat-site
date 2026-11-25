@@ -19,7 +19,7 @@
 //   GET  /c/:company/alerts, POST /alerts/read     in-app alerts
 //   hazards.ts, risk.ts, incidents.ts, actions.ts: the registers
 //
-// Release W2, the registers (migrations/0043_whs_registers.sql; docs/whs/design/design-w2.md), each stream in its own
+// Release W2, the registers (migrations/0044_whs_registers.sql; docs/whs/design/design-w2.md), each stream in its own
 // file: registers.ts (overview, Safety information, reviews, copies given, label checks, QR, intervals, code lists),
 // incident-records.ts (the notifiable incident record), chemicals.ts and chemicals-import.ts, asbestos.ts, emergency.ts,
 // first-aid.ts, health-needs.ts and consultation.ts; their files through file-kinds.ts; reminders.ts from the 15-minute

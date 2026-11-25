@@ -1,7 +1,7 @@
 # BIZOMAT WHS Release W2: the registers (design)
 
-> **In the repository (23 Nov 2026).** The migration is `apps/work/migrations/0043_whs_registers.sql`, its reverse
-> `apps/work/migrations-reverse/0043_whs_registers.sql` (which also removes the flag's stored values and its
+> **In the repository (23 Nov 2026).** The migration is `apps/work/migrations/0044_whs_registers.sql`, its reverse
+> `apps/work/migrations-reverse/0044_whs_registers.sql` (which also removes the flag's stored values and its
 > `d1_migrations` line, as 0042's does); the check scripts are in `w2/` beside this file and run from the repository
 > root. Changes made while building the shared scaffold:
 > - 0043 has no trigger on INSERT: the move of the data to Cloudflare (`apps/work/scripts/migrate/to-cloudflare.mjs`)
@@ -16,7 +16,7 @@
 
 Design for the next Health and Safety release of BIZOMAT ERP (`apps/work`), 22 Nov 2026. A design, not a description of
 what is built: `docs/whs/README.md` says what is live. Machine-readable plan beside this file: `design-w2.json`. The
-migration and its reverse are in `w2/0043_whs_registers.sql` and `w2/0043_whs_registers.reverse.sql` (checked: they
+migration and its reverse are in `w2/0044_whs_registers.sql` and `w2/0044_whs_registers.reverse.sql` (checked: they
 apply on top of 0001 to 0042 in SQLite 3.53 with foreign keys on, `PRAGMA foreign_key_check` is clean, and the reverse
 gives back the 0042 schema object for object; `w2/check_triggers.py` exercises every new trigger).
 
@@ -297,7 +297,7 @@ for emergencies shared" or "withdrawn", with no value.
 
 ## 5. Data model: migration 0043
 
-File `apps/work/migrations/0043_whs_registers.sql`, reverse `apps/work/migrations-reverse/0043_whs_registers.sql` (full
+File `apps/work/migrations/0044_whs_registers.sql`, reverse `apps/work/migrations-reverse/0044_whs_registers.sql` (full
 text in `w2/`, and in `design-w2.json`). 29 new tables (28 `whs_` and `erp_sds`), three new columns on earlier tables
 (`erp_products.hazchem`, `whs_reg_notices.phone_details`, `whs_settings.registers_json`), indexes and triggers only.
 

@@ -1,4 +1,4 @@
--- Reverse of migrations/0043_whs_registers.sql. Run only to take BIZOMAT WHS Release W2 back out, after a database
+-- Reverse of migrations/0044_whs_registers.sql. Run only to take BIZOMAT WHS Release W2 back out, after a database
 -- copy, with this release's code rolled back.
 --
 -- Before running it, while this release's code is still deployed: export the registers a company needs to keep (the
@@ -74,4 +74,4 @@ DROP TABLE IF EXISTS whs_done;
 -- only and stays.
 DELETE FROM feature_flags WHERE key = 'whs_reminder_emails';
 
-DELETE FROM d1_migrations WHERE name = '0043_whs_registers.sql';
+DELETE FROM d1_migrations WHERE name = '0044_whs_registers.sql';

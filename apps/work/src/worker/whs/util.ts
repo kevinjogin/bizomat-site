@@ -834,7 +834,7 @@ export function stubRoutes(router: Hono<AppEnv>, paths: readonly string[]): Hono
 }
 
 /**
- * Release W2: the three rules migration 0043 cannot hold with a trigger (it has no INSERT trigger: the move to Cloudflare
+ * Release W2: the three rules migration 0044 cannot hold with a trigger (it has no INSERT trigger: the move to Cloudflare
  * replays rows as plain INSERTs). Each is a failIfStmt for the same batch as the insert, before it; the batch then fails
  * whole (guardFailed) and the route answers 409 with its own words.
  */

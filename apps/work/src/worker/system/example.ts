@@ -175,7 +175,7 @@ async function clearSpaces(c: Context<AppEnv>, userId: string, companyId: string
   const files = await db.prepare('SELECT r2_key FROM mt_files WHERE company_id = ?').bind(companyId).all<{ r2_key: string }>();
   // BIZOMAT WHS (migrations/0026_whs_core.sql) first: its site jurisdictions point at Maintenance's sites. Incidents,
   // health records, rule checks, notices and the history refuse deletion except for a whole-company removal written to
-  // whs_purges in the same transaction (taken out at the end). Release W2's registers (0043) go first of all: they point
+  // whs_purges in the same transaction (taken out at the end). Release W2's registers (0044) go first of all: they point
   // at the incidents, at Maintenance's sites, assets and work orders, and at the ERP's products, suppliers, locations,
   // warehouses and records; the safety data sheets' files go with the rest.
   try {
@@ -334,7 +334,7 @@ async function clearSpaces(c: Context<AppEnv>, userId: string, companyId: string
  * last, which lets the protected tables' rows go in this one transaction). Release W2's registers first.
  */
 export const WHS_PURGE_ORDER: readonly string[] = [
-  // Release W2, the registers (migrations/0043_whs_registers.sql)
+  // Release W2, the registers (migrations/0044_whs_registers.sql)
   'erp_sds',
   'whs_talk_attendees',
   'whs_talks',

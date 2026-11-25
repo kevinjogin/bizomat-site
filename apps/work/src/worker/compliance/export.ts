@@ -73,7 +73,7 @@ class Bundle {
 //     when its source record does (an action raised from the investigation of a confidential incident has no flag of
 //     its own);
 //   - a link, comment, file, alert or history line that cannot be tied to a record found in the company is left out.
-// Release W2 (the registers; migrations/0043_whs_registers.sql): the registers are exported (chemicals, asbestos,
+// Release W2 (the registers; migrations/0044_whs_registers.sql): the registers are exported (chemicals, asbestos,
 // emergency plans and drills, first aiders and kits, safety talks; every member reads them in the app), consultations
 // that are not confidential with their people, and the reviews, copies given and label checks of an exported record;
 // the people of an incident, its preservation record and its notice follow-ups only with an incident that is not
@@ -172,7 +172,7 @@ export const WHS_EXPORT: Record<string, WhsExport> = {
   whs_alerts: keep(openRecord('x.entity_type', 'x.entity_id')),
   whs_events: keep(openRecord('x.entity_type', 'x.entity_id')),
   whs_links: keep(`${openRecord('x.a_type', 'x.a_id')} AND ${openRecord('x.b_type', 'x.b_id')}`),
-  // Release W2, the registers (migrations/0043_whs_registers.sql)
+  // Release W2, the registers (migrations/0044_whs_registers.sql)
   whs_done: ALL,
   whs_warehouse_sites: ALL,
   whs_code_lists: ALL,

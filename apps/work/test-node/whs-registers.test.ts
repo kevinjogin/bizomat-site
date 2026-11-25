@@ -1,7 +1,7 @@
-// BIZOMAT WHS, Release W2 (the registers) on the Node runtime (node:sqlite). The scaffold's part: migration 0043 is
+// BIZOMAT WHS, Release W2 (the registers) on the Node runtime (node:sqlite). The scaffold's part: migration 0044 is
 // additive (new tables, indexes and triggers, three columns on earlier tables, no extensible kind listed in a CHECK),
-// leaves every earlier table as it was apart from those columns, and its reverse file gives back the 0042 schema object
-// for object (and 0043 applies again on top); the database's own protections hold on node:sqlite (append-only logs,
+// leaves every earlier table as it was apart from those columns, and its reverse file gives back the 0043 schema object
+// for object (and 0044 applies again on top); the database's own protections hold on node:sqlite (append-only logs,
 // nothing deleted, the safety data sheet rules, the asbestos statement and entries, withdrawn consent, closed talks),
 // an account can still be deleted with rows in the append-only tables (the frozen names stay), and the example
 // company's removal empties every table of the release, children before parents. Stream A adds the main routes over
@@ -17,8 +17,8 @@ import { tempDir } from './helpers.ts';
 
 const root = tempDir('work-whs-w2-');
 const all = readMigrationsDir('migrations');
-const m = all.find((x) => x.name.startsWith('0043_'))!;
-const reverse = readFileSync('migrations-reverse/0043_whs_registers.sql', 'utf8');
+const m = all.find((x) => x.name.startsWith('0044_'))!;
+const reverse = readFileSync('migrations-reverse/0044_whs_registers.sql', 'utf8');
 const before = all.filter((x) => x.name < m.name);
 const stripComments = (sql: string) =>
   sql
@@ -40,11 +40,11 @@ function fresh(upTo: 'before' | 'all' = 'all'): DatabaseSync {
 /** The kinds lists-w2.ts checks in code: none may be fixed in a CHECK, so later releases add to them without a migration. */
 const EXTENSIBLE = ['new_sds', 'hsr_request', 'not_effective', 'before_work', 'demolition', 'emergency_service', 'in_place', 'fixed', 'missing', 'by_hand', 'written_requested', 'written_sent', 'principal_contractor', 'other_business', 'injured', 'exposed', 'labour_hire', 'contractor', 'nature', 'mechanism', 'breakdown', 'in_transit', 'consumer', 'good', 'damaged', 'chief_warden', 'deputy_warden', 'warden', 'alarm_test', 'shelter', 'desktop', 'workplace', 'vehicle', 'portable', 'after_use', 'hospital', 'ambulance', 'doctor', 'meeting', 'toolbox', 'survey', 'hsr', 'supervisor', 'inspector_attended', 'regulator_advised', 'record_fields'];
 
-describe('migration 0043', () => {
+describe('migration 0044', () => {
   const sql = stripComments(m.sql);
 
   it('only adds tables, indexes and triggers of its own and three columns, and lists no extensible kind in a CHECK', () => {
-    expect(m.name).toBe('0043_whs_registers.sql');
+    expect(m.name).toBe('0044_whs_registers.sql');
     const creates = sql.match(/^CREATE [^\n]*/gm) ?? [];
     expect(creates.length).toBeGreaterThan(100);
     for (const s of creates) {
@@ -94,7 +94,7 @@ describe('migration 0043', () => {
     db.close();
   });
 
-  it('its reverse gives back the 0042 schema object for object, and 0043 applies again', () => {
+  it('its reverse gives back the 0043 schema object for object, and 0044 applies again', () => {
     const was = fresh('before');
     const target = schema(was);
     was.close();
@@ -102,9 +102,9 @@ describe('migration 0043', () => {
     db.prepare("INSERT INTO feature_flags (key, scope, scope_id, value, reason, updated_by, updated_at) VALUES ('whs_reminder_emails', 'global', '', 'off', 'test', 'test', 1)").run();
     db.exec(reverse);
     expect(schema(db)).toEqual(target);
-    expect((db.prepare("SELECT COUNT(*) AS n FROM d1_migrations WHERE name = '0043_whs_registers.sql'").get() as { n: number }).n).toBe(0);
+    expect((db.prepare("SELECT COUNT(*) AS n FROM d1_migrations WHERE name = '0044_whs_registers.sql'").get() as { n: number }).n).toBe(0);
     expect((db.prepare("SELECT COUNT(*) AS n FROM feature_flags WHERE key = 'whs_reminder_emails'").get() as { n: number }).n).toBe(0);
-    expect(applyMigrations(db, all)).toEqual(['0043_whs_registers.sql']);
+    expect(applyMigrations(db, all)).toEqual(['0044_whs_registers.sql']);
     expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
     db.close();
   });

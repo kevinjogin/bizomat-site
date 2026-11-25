@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers; migrations/0043_whs_registers.sql, design records in docs/whs/design/): every
+// BIZOMAT WHS, Release W2 (the registers; migrations/0044_whs_registers.sql, design records in docs/whs/design/): every
 // fixed list of the release with its plain-language labels, the register intervals with their sources, and the
 // retention wording each record shows. Kinds are checked here, not in the database (a length check there), so later
 // releases add to them without a migration. The lists reach the screens through GET /c/:company/me as `lists.registers`.
