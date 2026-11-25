@@ -123,3 +123,16 @@ export async function optionalBody<T>(c: Context, schema: ZodType<T>): Promise<T
   if (!r.success) throw new HttpError(400, 'Invalid request', r.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })));
   return r.data;
 }
+
+/** The jurisdiction pack codes of a site (au-nsw, au-vic, ...), for the retention words of its records. */
+export async function sitePacks(db: D1Database, companyId: string, siteId: string | null | undefined): Promise<string[]> {
+  if (!siteId) return [];
+  const rows = await db.prepare('SELECT p.code FROM whs_site_packs sp JOIN whs_packs p ON p.id = sp.pack_id WHERE sp.company_id = ? AND sp.site_id = ? ORDER BY p.sort').bind(companyId, siteId).all<{ code: string }>();
+  return rows.results.map((r) => r.code);
+}
+
+/** A whole number of the next sequence in a list (MAX + 1), for lists kept unique by (parent, seq). */
+export async function nextSeq(db: D1Database, table: string, parentColumn: string, companyId: string, parentId: string): Promise<number> {
+  const r = await db.prepare(`SELECT COALESCE(MAX(seq), 0) + 1 AS n FROM ${table} WHERE company_id = ? AND ${parentColumn} = ?`).bind(companyId, parentId).first<{ n: number }>();
+  return Number(r?.n ?? 1);
+}
