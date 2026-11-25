@@ -132,6 +132,8 @@ export function productDTO(p: any) {
     releasedRevision: p.released_label ?? null,
     releasedRevisionId: p.released_id ?? null,
     archived: !!p.archived_at,
+    // WHS Release W2: the hazardous chemical flag (NULL not stated, 0 no, 1 yes); its sheets are at .../sds
+    hazchem: p.hazchem === 1 ? 'yes' : p.hazchem === 0 ? 'no' : 'not_stated',
     createdBy: p.created_by,
     createdByName: p.creator ?? null,
     createdAt: p.created_at,
@@ -238,6 +240,7 @@ productRoutes.get('/c/:company/products', async (c) => {
     where.push('p.category = ?');
     args.push(q('category'));
   }
+  if (q('hazchem') === '1') where.push('p.hazchem = 1');
   if (q('variantOf')) {
     where.push('p.variant_of = ?');
     args.push(q('variantOf'));

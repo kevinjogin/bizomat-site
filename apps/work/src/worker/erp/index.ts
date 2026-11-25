@@ -24,6 +24,7 @@ import { HttpError, body, now } from '../lib/util';
 import { CAPABILITIES, ERP_ROLES, ROLE_LABELS, can, capabilities, companyPeople, requireErp } from './access';
 import { eventDTO, eventStmt } from './util';
 import { productRoutes } from './products';
+import { sdsRoutes } from './sds';
 import { engineeringRoutes } from './engineering';
 import { changeRoutes } from './changes';
 import { documentRoutes } from './documents';
@@ -233,6 +234,7 @@ erpRoutes.get('/c/:company/events', async (c) => {
   return c.json({ events: rows.results.map(eventDTO) });
 });
 
+erpRoutes.route('/', sdsRoutes);
 erpRoutes.route('/', productRoutes);
 erpRoutes.route('/', engineeringRoutes);
 erpRoutes.route('/', changeRoutes);
