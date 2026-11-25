@@ -49,7 +49,7 @@ export function IncidentRecordTab({ companyId, me, incidentId }: { companyId: st
       setWarning(null);
       return true;
     } catch (e) {
-      if (e instanceof ApiError && (e as any).details?.code === 'WARNINGS') {
+      if (e instanceof ApiError && (e as any).details?.code === 'CLASSIFY_FIRST') {
         setWarning({ body, text: e.message });
         return true;
       }
@@ -75,7 +75,8 @@ export function IncidentRecordTab({ companyId, me, incidentId }: { companyId: st
         {warning ? (
           <div className="whs-warning small" role="alert">
             <p>{warning.text}</p>
-            <div className="row"><button type="button" className="btn sm primary" onClick={() => void addPerson({ ...warning.body, raiseClassification: true })}>Raise the incident’s classification and add</button><button type="button" className="btn sm" onClick={() => setWarning(null)}>Back</button></div>
+            <p className="muted">Use Classify again at the top of the incident, then try again. The person’s details are kept here until you go back.</p>
+            <div className="row"><button type="button" className="btn sm primary" onClick={() => void addPerson(warning.body)}>Try again</button><button type="button" className="btn sm" onClick={() => setWarning(null)}>Back</button></div>
           </div>
         ) : null}
         {d.people.length ? (

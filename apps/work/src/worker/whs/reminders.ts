@@ -1,6 +1,7 @@
 // BIZOMAT WHS, Release W2, stream A: register reminders (docs/whs/design/design-w2.md, section 6.1). One pass per company
 // over every register: due dates from the latest review or check and the company's interval (whs_settings.registers_json,
-// lists-w2.ts REGISTER_INTERVALS); in-app alerts of kinds review_due, kit_check_due, drill_due, qualification_due and
+// lists-w2.ts REGISTER_INTERVALS), including each site's chemicals register, a linked asbestos management plan and
+// safety data sheets older than the company's age to look at again; in-app alerts of kinds review_due, kit_check_due, drill_due, qualification_due and
 // health_info_review, each once per due date and person (dedupe key reg:<entity>:<id>:<due date>); titles carry a
 // number and a short title, never health information; email copies only while whs_reminder_emails is on for the company
 // (platform/flags.ts, off), never for the example company. Called by the 15-minute run (src/worker/index.ts) and when
@@ -29,6 +30,9 @@ interface Due {
   link: string;
   to: string[];
 }
+
+/** The site of a chemical's place: its own site, else the site of its Inventory location's warehouse. */
+export const SITE_OF_PLACE = "COALESCE(pl.site_id, (SELECT ws.site_id FROM erp_locations l JOIN whs_warehouse_sites ws ON ws.company_id = l.company_id AND ws.warehouse_id = l.warehouse_id WHERE l.company_id = pl.company_id AND l.id = pl.location_id))";
 
 /** Makes the register reminders due on `today` (YYYY-MM-DD), in every company or in one. Idempotent. */
 export async function registerReminders(env: Env, today: string, companyId?: string): Promise<ReminderResult> {
@@ -90,6 +94,26 @@ export async function registerReminders(env: Env, today: string, companyId?: str
     await reviewDue('asbestos_register', "SELECT r.id, r.number, COALESCE((SELECT MAX(v.reviewed_on) FROM whs_reviews v WHERE v.company_id = r.company_id AND v.entity_type = 'asbestos_register' AND v.entity_id = r.id), date(r.created_at / 1000, 'unixepoch')) AS base FROM whs_asbestos_registers r WHERE r.company_id = ? AND r.status = 'active'", iv.asbestosRegisterReviewMonths, (r) => `${r.number} asbestos register`, (r) => `asbestos/${r.id}`);
     await reviewDue('emergency_plan', "SELECT p.id, p.number, COALESCE((SELECT MAX(v.reviewed_on) FROM whs_reviews v WHERE v.company_id = p.company_id AND v.entity_type = 'emergency_plan' AND v.entity_id = p.id), date(p.activated_at / 1000, 'unixepoch')) AS base FROM whs_emergency_plans p WHERE p.company_id = ? AND p.status = 'active'", iv.emergencyPlanReviewMonths, (r) => `${r.number} emergency plan`, (r) => `emergency/${r.id}`);
     await reviewDue('fa_arrangement', "SELECT a.site_id AS id, s.name AS number, COALESCE((SELECT MAX(v.reviewed_on) FROM whs_reviews v WHERE v.company_id = a.company_id AND v.entity_type = 'fa_arrangement' AND v.entity_id = a.site_id), a.assessed_on, date(a.created_at / 1000, 'unixepoch')) AS base FROM whs_fa_arrangements a JOIN mt_sites s ON s.company_id = a.company_id AND s.id = a.site_id WHERE a.company_id = ?", iv.arrangementReviewMonths, (r) => `First aid arrangements of ${r.number}`, () => 'first-aid');
+    // a site's hazardous chemicals register: from its latest review, else the earliest entry kept at the site
+    await reviewDue('chemical_register', `SELECT st.id, st.name AS number, COALESCE((SELECT MAX(v.reviewed_on) FROM whs_reviews v WHERE v.company_id = st.company_id AND v.entity_type = 'chemical_register' AND v.entity_id = st.id), MIN(x.added_on)) AS base
+       FROM whs_chemicals x JOIN whs_chemical_places pl ON pl.company_id = x.company_id AND pl.chemical_id = x.id AND pl.removed_at IS NULL
+       JOIN mt_sites st ON st.company_id = x.company_id AND st.id = ${SITE_OF_PLACE}
+      WHERE x.company_id = ? AND x.status = 'active' GROUP BY st.id`, iv.chemicalRegisterReviewMonths, (r) => `Hazardous chemicals register of ${String(r.number).slice(0, 60)}`, () => 'chemicals');
+    // an asbestos management plan, once linked: from its latest review, else the register's own date
+    await reviewDue('asbestos_plan', "SELECT r.id, r.number, COALESCE((SELECT MAX(v.reviewed_on) FROM whs_reviews v WHERE v.company_id = r.company_id AND v.entity_type = 'asbestos_plan' AND v.entity_id = r.id), date(r.created_at / 1000, 'unixepoch')) AS base FROM whs_asbestos_registers r WHERE r.company_id = ? AND r.status = 'active' AND r.amp_doc_id IS NOT NULL", iv.asbestosPlanReviewMonths, (r) => `${r.number} asbestos management plan`, (r) => `asbestos/${r.id}`);
+    // a current safety data sheet of an entry older than the company's age to look at it again (never a legal rule)
+    const old = await db
+      .prepare(
+        `SELECT DISTINCT s.id, x.id AS chemical_id, x.number, COALESCE(s.issue_date, s.obtained_on) AS base FROM whs_chemicals x
+           JOIN erp_sds s ON s.company_id = x.company_id AND s.status = 'current' AND ((x.product_id IS NOT NULL AND s.product_id = x.product_id) OR (x.product_id IS NULL AND s.chemical_id = x.id))
+          WHERE x.company_id = ? AND x.status = 'active' AND COALESCE(s.issue_date, s.obtained_on) IS NOT NULL`,
+      )
+      .bind(co)
+      .all<any>();
+    for (const r of old.results) {
+      const due = addMonths(r.base, iv.sdsAgeMonths);
+      if (due <= today) dues.push({ kind: 'review_due', entity: 'sds', id: r.id, due, title: `${r.number}: safety data sheet dated ${r.base}, look for a newer one`, link: link(`chemicals/${r.chemical_id}`), to: keepers });
+    }
     // health information for emergencies: only to the person, and the title never holds the information itself
     const needs = await db.prepare("SELECT id, person_user_id, review_on FROM whs_health_needs WHERE company_id = ? AND status = 'active' AND person_user_id IS NOT NULL AND review_on IS NOT NULL AND review_on <= ?").bind(co, today).all<any>();
     for (const h of needs.results) dues.push({ kind: 'health_info_review', entity: 'health_need', id: h.id, due: h.review_on, title: 'Please check the information you shared for emergencies is still right', link: link('first-aid/mine'), to: [h.person_user_id] });

@@ -175,7 +175,8 @@ whsRoutes.get('/c/:company/dashboard', async (c) => {
   const today = todayFrom(c.req.query('today'));
   // overdue actions are escalated, and the register reminders made, as the dashboard opens, not only on the 15-minute run
   await escalateOverdue(c.env, today, a.companyId, 50);
-  await registerReminders(c.env, today, a.companyId);
+  // reminders by the server's own date: a date sent by the browser never makes future reminders now
+  await registerReminders(c.env, new Date(now()).toISOString().slice(0, 10), a.companyId);
   return c.json(await dashboard(c.env.DB, a, filtersFrom((k) => c.req.query(k), today)));
 });
 
@@ -261,18 +262,32 @@ whsRoutes.get('/my-work', async (c) => {
     }
     // Release W2: kit checks due for kits one is responsible for, open talks one presents, and one's own health
     // information for emergencies to look at again (the item never holds the information itself)
-    const [kitsDue, talksOpen, needsDue] = await db.batch([
+    const [kitsDue, talksOpen, needsDue, drills, renewals] = await db.batch([
       db.prepare("SELECT k.id, k.number, k.location, k.check_months, (SELECT MAX(x.checked_on) FROM whs_fa_kit_checks x WHERE x.company_id = k.company_id AND x.kit_id = k.id) AS last, date(k.created_at / 1000, 'unixepoch') AS made FROM whs_fa_kits k WHERE k.company_id = ? AND k.responsible_user_id = ? AND k.status = 'active' LIMIT 50").bind(co.id, user.id),
       db.prepare("SELECT id, number, topics, held_on FROM whs_talks WHERE company_id = ? AND presenter_user_id = ? AND status = 'open' LIMIT 50").bind(co.id, user.id),
       db.prepare("SELECT id, review_on FROM whs_health_needs WHERE company_id = ? AND person_user_id = ? AND status = 'active' AND review_on IS NOT NULL AND review_on <= ? LIMIT 10").bind(co.id, user.id, today),
+      // drills of plans one coordinates, and one's own first aid qualification and CPR
+      db.prepare("SELECT p.id, p.number, p.title, p.drill_months, (SELECT MAX(d.held_on) FROM whs_drills d WHERE d.company_id = p.company_id AND d.plan_id = p.id) AS last, date(p.activated_at / 1000, 'unixepoch') AS since FROM whs_emergency_plans p WHERE p.company_id = ? AND p.coordinator_user_id = ? AND p.status = 'active' LIMIT 50").bind(co.id, user.id),
+      db.prepare("SELECT id, cpr_on, attained_on FROM whs_first_aiders WHERE company_id = ? AND user_id = ? AND status = 'active' LIMIT 10").bind(co.id, user.id),
     ]);
-    if ((kitsDue.results as any[]).length) {
+    if ((kitsDue.results as any[]).length || (drills.results as any[]).length || (renewals.results as any[]).length) {
       const { registerIntervals } = await import('./util');
       const { addMonths } = await import('./lists-w2');
       const iv = await registerIntervals(db, co.id);
       for (const k of kitsDue.results as any[]) {
         const due = k.last ? addMonths(k.last, k.check_months ?? iv.kitCheckMonths) : k.made;
         if (due <= addMonths(today, 1)) items.push({ type: 'kit_check', id: k.id, number: k.number, title: `Check the first aid kit: ${k.location}`, due, overdue: due < today, status: 'active', link: `/c/${co.id}/whs/first-aid/kits/${k.id}/check` });
+      }
+      for (const p of drills.results as any[]) {
+        const due = p.last ? addMonths(p.last, p.drill_months ?? iv.drillMonths) : p.since;
+        if (due <= addMonths(today, 1)) items.push({ type: 'drill', id: p.id, number: p.number, title: `Emergency drill due: ${String(p.title).slice(0, 80)}`, due, overdue: due < today, status: 'active', link: `/c/${co.id}/whs/emergency/${p.id}` });
+      }
+      for (const f of renewals.results as any[]) {
+        for (const [date, months, what] of [[f.cpr_on, iv.cprMonths, 'CPR refresher'], [f.attained_on, iv.firstAidRenewalMonths, 'First aid qualification renewal']] as const) {
+          if (!date) continue;
+          const due = addMonths(date, months);
+          if (due <= addMonths(today, 1)) items.push({ type: 'first_aid_renewal', id: `${f.id}:${what.slice(0, 3)}`, number: '', title: `${what} due`, due, overdue: due < today, status: 'active', link: `/c/${co.id}/whs/first-aid` });
+        }
       }
     }
     for (const x of talksOpen.results as any[]) items.push({ type: 'talk', id: x.id, number: x.number, title: `Safety talk to close: ${String(x.topics).slice(0, 80)}`, due: x.held_on, overdue: x.held_on < today, status: 'open', link: `/c/${co.id}/whs/talks/${x.id}` });

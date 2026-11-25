@@ -180,6 +180,9 @@ const zEntry = z.object({
   addedOn: zDate.optional(),
 });
 
+/** The table holds an exception's reason of at least 3 characters (its CHECK): said plainly, never a 500. */
+const reasonOk = (r: string | undefined | null) => (r ?? '').trim().length >= 3;
+
 /** A product of the company that may go in the register: not archived, and not marked "not a hazardous chemical". */
 async function registrableProduct(db: D1Database, companyId: string, productId: string) {
   const p = await db.prepare('SELECT id, number, name, hazchem, archived_at FROM erp_products WHERE company_id = ? AND id = ?').bind(companyId, productId).first<any>();
@@ -196,7 +199,7 @@ chemicalRoutes.post('/c/:company/chemicals', async (c) => {
   const today = todayFrom(c.req.query('today'));
   const addedOn = input.addedOn ?? today;
   notFuture(addedOn, today, 'The date added');
-  if (input.exception && !(input.exceptionReason ?? '').trim()) throw new HttpError(400, 'Say why the exception applies');
+  if (input.exception && !reasonOk(input.exceptionReason)) throw new HttpError(400, 'Say why the exception applies (at least 3 characters)');
   const id = newId();
   const number = await nextNumber(db, a.companyId, 'chemical');
   const t = now();
@@ -309,7 +312,7 @@ chemicalRoutes.patch('/c/:company/chemicals/:id', async (c) => {
   if (input.supplierId) await assertSupplier(db, a.companyId, input.supplierId);
   const exception = input.exception !== undefined ? input.exception : x.exception;
   const exceptionReason = exception ? (input.exceptionReason ?? x.exception_reason) : '';
-  if (exception && !String(exceptionReason).trim()) throw new HttpError(400, 'Say why the exception applies');
+  if (exception && !reasonOk(String(exceptionReason))) throw new HttpError(400, 'Say why the exception applies (at least 3 characters)');
   const next: Record<string, unknown> = { use_text: input.useText ?? x.use_text, ppe: input.ppe ?? x.ppe, exception, exception_reason: exceptionReason, added_on: input.addedOn ?? x.added_on };
   if (!x.product_id) {
     if (input.name !== undefined && !input.name.trim()) throw new HttpError(400, 'Give the chemical’s name');
@@ -423,14 +426,14 @@ chemicalRoutes.post('/c/:company/chemicals/:id/link-product', async (c) => {
   if (x.product_id) throw new HttpError(409, `${x.number} already names a product`);
   const input = await body(c, z.object({ productId: zId }));
   const p = await registrableProduct(db, a.companyId, input.productId);
-  const productHasCurrent = !!(await db.prepare("SELECT 1 FROM erp_sds WHERE company_id = ? AND product_id = ? AND status = 'current'").bind(a.companyId, p.id).first());
   const t = now();
   const stmts: D1PreparedStatement[] = [
     // still WHS-only, and the product not marked No (two links at once: one wins, the other is refused)
     failIfStmt(db, a.companyId, 'EXISTS (SELECT 1 FROM whs_chemicals WHERE company_id = ? AND id = ? AND product_id IS NOT NULL) OR EXISTS (SELECT 1 FROM erp_products WHERE company_id = ? AND id = ? AND hazchem = 0)', [a.companyId, x.id, a.companyId, p.id]),
   ];
-  // the product keeps its current sheet: the entry's current one is superseded first (frozen as it was)
-  if (productHasCurrent) stmts.push(db.prepare("UPDATE erp_sds SET status = 'superseded', superseded_at = ?, updated_at = ? WHERE company_id = ? AND chemical_id = ? AND status = 'current'").bind(t, t, a.companyId, x.id));
+  // the product keeps its current sheet: the entry's current one is superseded first (frozen as it was). Worked out
+  // inside the transaction, so a sheet added to the product a moment before is counted too.
+  stmts.push(db.prepare("UPDATE erp_sds SET status = 'superseded', superseded_at = ?, updated_at = ? WHERE company_id = ? AND chemical_id = ? AND status = 'current' AND EXISTS (SELECT 1 FROM erp_sds o WHERE o.company_id = ? AND o.product_id = ? AND o.status = 'current')").bind(t, t, a.companyId, x.id, a.companyId, p.id));
   stmts.push(
     // the same rows, re-keyed to the product: never copied (the trigger whs_chemicals_link_moves_sds checks none is left)
     db.prepare('UPDATE erp_sds SET product_id = ?, chemical_id = NULL, updated_at = ? WHERE company_id = ? AND chemical_id = ?').bind(p.id, t, a.companyId, x.id),
@@ -441,7 +444,7 @@ chemicalRoutes.post('/c/:company/chemicals/:id/link-product', async (c) => {
     eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'chemical.linked', entityType: 'chemical', entityId: x.id, summary: `${x.number} now names product ${p.number}; its safety data sheets moved to the product`, before: { name: x.name, manufacturer: x.manufacturer }, after: { product: p.number }, at: t }),
     erpEventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'product.whs_linked', entityType: 'product', entityId: p.id, productId: p.id, summary: `${p.number} linked to WHS register entry ${x.number}${p.hazchem === null ? ' and marked a hazardous chemical' : ''}`, at: t }),
   );
-  await runW2(db, stmts, { guard: 'The entry was linked to a product meanwhile, or the product was marked not a hazardous chemical', unique: ONE_PER_PRODUCT });
+  await runW2(db, stmts, { guard: 'The entry was linked to a product meanwhile, or the product was marked not a hazardous chemical', unique: { ...ONE_PER_PRODUCT, erp_sds: 'The product’s safety data sheets changed at the same moment: try again' } });
   const intervals = await registerIntervals(db, a.companyId);
   return c.json(entryDTO(await loadEntry(db, a, x.id), todayFrom(c.req.query('today')), intervals.sdsAgeMonths));
 });

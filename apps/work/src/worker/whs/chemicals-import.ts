@@ -15,7 +15,8 @@ import { HttpError, body, newId, now } from '../lib/util';
 import { parseCsv } from '../maintenance/csv';
 import { requireWhs } from './access';
 import { CHEMICAL_EXCEPTIONS } from './lists-w2';
-import { doneStmt, eventStmt, nextNumber, searchText, todayFrom, validDate } from './util';
+import { doneStmt, eventStmt, failIfStmt, nextNumber, searchText, todayFrom, validDate } from './util';
+import { eventStmt as erpEventStmt } from '../erp/util';
 import { runW2 } from './w2';
 
 export const chemicalImportRoutes = new Hono<AppEnv>();
@@ -107,7 +108,11 @@ chemicalImportRoutes.post('/c/:company/chemicals/import', async (c) => {
       if (!locationId) errors.push(`No location "${loc}" in warehouse "${wh}"`);
     }
     const max = cell(r, 'max quantity');
-    if (max && !(Number(max) >= 0)) errors.push('The largest quantity kept must be a number');
+    if (max && !(Number(max) >= 0 && Number(max) <= 1e9)) errors.push('The largest quantity kept must be a number from 0 to 1,000,000,000');
+    // each text within its column's limit, so one long cell is that row's error, never a failed import
+    for (const [col, limit] of [['manufacturer', 200], ['supplier', 200], ['area', 200], ['unit', 20], ['use', 2000], ['ppe', 1000], ['exception reason', 1000]] as const) {
+      if (cell(r, col).length > limit) errors.push(`${col[0].toUpperCase()}${col.slice(1)} is longer than ${limit} characters`);
+    }
     const exception = cell(r, 'exception');
     if (exception && !Object.hasOwn(CHEMICAL_EXCEPTIONS, exception)) errors.push(`The exception must be one of: ${Object.keys(CHEMICAL_EXCEPTIONS).join(', ')}`);
     if (exception && cell(r, 'exception reason').length < 3) errors.push('Say why the exception applies');
@@ -135,7 +140,11 @@ chemicalImportRoutes.post('/c/:company/chemicals/import', async (c) => {
           .prepare("INSERT INTO whs_chemicals (id, company_id, number, product_id, use_text, ppe, exception, exception_reason, added_on, status, imported, search, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'active', 1, ?, ?, ?, ?)")
           .bind(id, a.companyId, number, x.productId, cell(r, 'use'), cell(r, 'ppe'), exception, exception ? cell(r, 'exception reason') : '', cell(r, 'added on') || today, searchText(number, x.name), a.userId, t, t),
         db.prepare('UPDATE erp_products SET hazchem = 1, updated_at = ? WHERE company_id = ? AND id = ? AND hazchem IS NULL').bind(t, a.companyId, x.productId),
+        // the product's own history says it was marked hazardous by the import
+        erpEventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'product.hazchem', entityType: 'product', entityId: x.productId, productId: x.productId, summary: `Added to the WHS register as ${number} by a CSV import (marked a hazardous chemical where it was not stated)`, at: t }),
       );
+      // marked "not a hazardous chemical" since the dry run: the whole import is refused
+      stmts.splice(1, 0, failIfStmt(db, a.companyId, 'EXISTS (SELECT 1 FROM erp_products WHERE company_id = ? AND id = ? AND hazchem = 0)', [a.companyId, x.productId]));
     } else {
       stmts.push(
         db
@@ -149,6 +158,6 @@ chemicalImportRoutes.post('/c/:company/chemicals/import', async (c) => {
     }
     stmts.push(eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'chemical.imported', entityType: 'chemical', entityId: id, summary: `${number} imported from a CSV file (row ${x.row})`, at: t }));
   }
-  await runW2(db, stmts, { repeated: 'This file was imported already', unique: { whs_chemicals: 'A product of the file was added to the register meanwhile: check the file again' } });
+  await runW2(db, stmts, { guard: 'A product of the file was marked not a hazardous chemical since the check: check the file again', repeated: 'This file was imported already', unique: { whs_chemicals: 'A product of the file was added to the register meanwhile: check the file again' } });
   return c.json({ imported: made.length, numbers: made, refused: results.length - good.length, rows: results }, 201);
 });

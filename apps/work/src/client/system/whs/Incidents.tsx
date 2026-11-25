@@ -590,12 +590,14 @@ function SubmissionDialog({ companyId, me, incidentId, noticeId, onClose }: { co
   const [by, setBy] = useState(me.user.id);
   const [reference, setReference] = useState('');
   const [notes, setNotes] = useState('');
+  const [phoneDetails, setPhoneDetails] = useState('');
   const act = useWhsAct(companyId);
+  const phone = method === 'phone';
   const save = async () => {
-    if (await act(() => post(whsPath(companyId, `/incidents/${incidentId}/notification/${noticeId}/submission`), { method, submittedAt: localMs(date, time), submittedById: by, reference, notes: notes || undefined }), 'Submission recorded')) onClose();
+    if (await act(() => post(whsPath(companyId, `/incidents/${incidentId}/notification/${noticeId}/submission`), { method, submittedAt: localMs(date, time), submittedById: by, reference, notes: notes || undefined, phoneDetails: phone ? phoneDetails : undefined }), 'Submission recorded')) onClose();
   };
   return (
-    <Modal title="Record the submission" onClose={onClose} footer={<><button className="btn" onClick={onClose}>Back</button><button className="btn primary" disabled={!reference.trim()} onClick={() => void save()}>Record it</button></>}>
+    <Modal title="Record the submission" onClose={onClose} footer={<><button className="btn" onClick={onClose}>Back</button><button className="btn primary" disabled={!reference.trim() || (phone && !phoneDetails.trim())} onClick={() => void save()}>Record it</button></>}>
       <div className="stack">
         <p className="muted small">Record a submission only once it has been made to the regulator. It cannot be changed afterwards.</p>
         <div className="field"><label htmlFor="sb-m">How it was made</label><select id="sb-m" className="select" value={method} onChange={(e) => setMethod(e.target.value)}>{options(me.lists.submissionMethods)}</select></div>
@@ -605,6 +607,7 @@ function SubmissionDialog({ companyId, me, incidentId, noticeId, onClose }: { co
         </div>
         <PersonSelect me={me} id="sb-by" value={by} onChange={setBy} label="Who made it" optional={false} />
         <div className="field"><label htmlFor="sb-ref">The regulator’s reference</label><input id="sb-ref" className="input" maxLength={200} value={reference} onChange={(e) => setReference(e.target.value)} /></div>
+        {phone ? <div className="field"><label htmlFor="sb-ph">The details given by telephone</label><textarea id="sb-ph" className="textarea" rows={4} maxLength={5000} value={phoneDetails} onChange={(e) => setPhoneDetails(e.target.value)} /><p className="muted small">What was told to the regulator, as it was said. It is kept with the submission and cannot be changed afterwards.</p></div> : null}
         <div className="field"><label htmlFor="sb-n">Notes</label><textarea id="sb-n" className="textarea" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} /></div>
         <p className="muted small">Attach the regulator’s confirmation in the notification section.</p>
       </div>

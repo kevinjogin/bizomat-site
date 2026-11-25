@@ -76,11 +76,16 @@ describe('BIZOMAT WHS W2: the notifiable incident record', () => {
     expect(p).toMatchObject({ seq: 1, name: 'People worker', occupation: 'Fitter', ageAtInjury: 34 });
     // the same fields on a Victorian site are refused (no rule adds them there)
     expect((await t.officer.req('POST', w(t.co, `/incidents/${vic.id}/people`), { userId: t.worker.userId, occupation: 'Fitter' })).status).toBe(400);
-    // a more serious outcome warns; raising the classification is explicit and recorded
+    // a more serious outcome is refused until the incident is classified again through Classify (its own record and
+    // history); adding a person never raises the classification by itself
     const warn = await t.officer.req('POST', w(t.co, `/incidents/${nsw.id}/people`), { name: 'Visitor One', employer: 'visitor', outcome: 'medical_treatment' });
     expect(warn.status).toBe(409);
-    expect(await errorOf(warn)).toMatch(/Raise the incident’s classification/);
-    const raised = await t.officer.json('POST', w(t.co, `/incidents/${nsw.id}/people`), { name: 'Visitor One', employer: 'visitor', outcome: 'medical_treatment', raiseClassification: true });
+    expect(await errorOf(warn)).toMatch(/Raise the incident’s classification with Classify first/);
+    const sneak = await t.officer.req('POST', w(t.co, `/incidents/${nsw.id}/people`), { name: 'Visitor One', employer: 'visitor', outcome: 'medical_treatment', raiseClassification: true });
+    expect(sneak.status).toBe(409);
+    expect((await env.DB.prepare('SELECT outcome FROM whs_incidents WHERE id = ?').bind(nsw.id).first<any>()).outcome).toBe('first_aid');
+    await t.officer.json('POST', w(t.co, `/incidents/${nsw.id}/classify`), { kind: 'injury', severity: 'moderate', outcome: 'medical_treatment', investigationRequired: false });
+    const raised = await t.officer.json('POST', w(t.co, `/incidents/${nsw.id}/people`), { name: 'Visitor One', employer: 'visitor', outcome: 'medical_treatment' });
     expect(raised.seq).toBe(2);
     expect((await env.DB.prepare('SELECT outcome FROM whs_incidents WHERE id = ?').bind(nsw.id).first<any>()).outcome).toBe('medical_treatment');
 

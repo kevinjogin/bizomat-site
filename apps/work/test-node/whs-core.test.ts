@@ -163,7 +163,7 @@ describe('BIZOMAT WHS on the Node runtime', () => {
     const decided = await json(s, 'POST', w(`/incidents/${inc.id}/notification/decision`), { packId: 'au-qld', decision: 'notifiable', reasons: 'Dangerous incident', responsibleId: s.userId });
     const notice = decided.notices[0];
     expect(notice.dueAt).toBe(awareAt + 60 * 60_000);
-    const done = await json(s, 'POST', w(`/incidents/${inc.id}/notification/${notice.id}/submission`), { method: 'phone', submittedAt: Date.now() - 1000, submittedById: s.userId, reference: 'QLD-NODE-1' });
+    const done = await json(s, 'POST', w(`/incidents/${inc.id}/notification/${notice.id}/submission`), { method: 'phone', submittedAt: Date.now() - 1000, submittedById: s.userId, reference: 'QLD-NODE-1', phoneDetails: 'Crane load dropped on the pad; nobody hurt; site preserved' });
     expect(done.incident.notificationStatus).toBe('submitted');
     await json(s, 'POST', w(`/incidents/${inc.id}/classify`), { kind: 'dangerous_occurrence', severity: 'serious', outcome: 'none', investigationRequired: false });
     await json(s, 'PATCH', w(`/incidents/${inc.id}`), { location: 'Crane pad 2' });

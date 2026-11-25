@@ -319,6 +319,8 @@ emergencyRoutes.post('/c/:company/emergency/:id/people', async (c) => {
   if (p.status === 'retired') throw new HttpError(409, `${p.number} is retired`);
   const input = await body(c, z.object({ role: zKind(PLAN_ROLES, 'role'), userId: zId.nullable().optional(), name: zText(200).optional(), area: zText(200).optional(), contact: zText(200).optional() }));
   const who = await personOrName(db, a, input.userId, input.name, 'The person');
+  // wardens read the help to evacuate shared for their site: WHS staff never name themselves, someone else does
+  if (who.userId === a.userId && input.role !== 'contact' && !a.solo) throw new HttpError(403, 'You cannot name yourself a warden: another WHS officer or manager does, so health information is never opened to someone by their own choice');
   if (who.userId && (await db.prepare('SELECT 1 FROM whs_plan_people WHERE company_id = ? AND plan_id = ? AND user_id = ? AND role = ? AND removed_at IS NULL').bind(a.companyId, p.id, who.userId, input.role).first())) throw new HttpError(409, `${who.name} is already named as ${WHS_KIND_LABEL(PLAN_ROLES, input.role).toLowerCase()}`);
   const t = now();
   await runW2(
@@ -396,6 +398,7 @@ emergencyRoutes.post('/c/:company/emergency/:id/drills', async (c) => {
   const key = clientKeyOf(input.clientKey);
   if (key) {
     const first = await db.prepare('SELECT d.*, ? AS plan_number FROM whs_drills d WHERE d.company_id = ? AND d.client_key = ?').bind(p.number, a.companyId, key).first<any>();
+    if (first && first.plan_id !== p.id) throw new HttpError(409, 'That drill was sent for another plan');
     if (first) return c.json({ drill: drillDTO(first), repeated: true });
   }
   const id = newId();
@@ -427,7 +430,7 @@ emergencyRoutes.post('/c/:company/emergency/:id/drills', async (c) => {
     );
   } catch (e) {
     if (key && /UNIQUE constraint failed: whs_drills/i.test(String((e as Error)?.message ?? e))) {
-      const first = await db.prepare('SELECT d.*, ? AS plan_number FROM whs_drills d WHERE d.company_id = ? AND d.client_key = ?').bind(p.number, a.companyId, key).first<any>();
+      const first = await db.prepare('SELECT d.*, ? AS plan_number FROM whs_drills d WHERE d.company_id = ? AND d.plan_id = ? AND d.client_key = ?').bind(p.number, a.companyId, p.id, key).first<any>();
       if (first) return c.json({ drill: drillDTO(first), repeated: true });
     }
     throw e;

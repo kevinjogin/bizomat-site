@@ -19,13 +19,19 @@ export type W2Field =
 export type W2Values = Record<string, string | boolean>;
 
 /** The values as the API takes them: empty text becomes undefined (or null for `nullable` keys), numbers are numbers. */
+/** The values a dialog started from, by the values it submits: so a text cleared on an edit is sent as cleared. */
+const startedFrom = new WeakMap<W2Values, W2Values>();
+
 export function apiValues(fields: W2Field[], v: W2Values, nullable: string[] = []): Record<string, unknown> {
   const out: Record<string, unknown> = {};
+  const initial = startedFrom.get(v) ?? {};
   for (const f of fields) {
     const x = v[f.key];
     if (f.type === 'checkbox') out[f.key] = !!x;
     else if (x === '' || x === undefined) {
       if (nullable.includes(f.key)) out[f.key] = null;
+      // a text that had a value and was emptied on an edit is sent empty (left out, the server would keep the old one)
+      else if (x === '' && (f.type === 'text' || f.type === 'textarea') && typeof initial[f.key] === 'string' && initial[f.key] !== '') out[f.key] = '';
     } else if (f.type === 'number') out[f.key] = Number(x);
     else out[f.key] = x;
   }
@@ -116,6 +122,7 @@ export function W2FormDialog({ title, intro, fields, initial = {}, submitLabel, 
     if (!ok || busy) return;
     setBusy(true);
     try {
+      startedFrom.set(values, initial);
       if (await onSubmit(values)) onClose();
     } finally {
       setBusy(false);

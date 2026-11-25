@@ -21,7 +21,7 @@ import type { FileTarget, W2FileKind } from './file-kinds';
 import { loadIncident, seesAll } from './incidents';
 import { rulesInEffect } from './legal';
 import { CODE_LISTS, EMPLOYER_KINDS, INVOLVEMENT, NOTICE_FOLLOWUPS, NOTICE_GIVEN, PERSON_FIELDS, RELEASED_HOW, noticeGiven, retentionOf } from './lists-w2';
-import { OUTCOMES, WHS_KIND_LABEL, eventStmt, failIfStmt, historyOf, isoDate, todayFrom, zDate, zKind, zLong, zText } from './util';
+import { OUTCOMES, WHS_KIND_LABEL, eventDTO, eventStmt, failIfStmt, isoDate, todayFrom, zDate, zKind, zLong, zText } from './util';
 import { assertSupplier, nextSeq, notFuture, personOrName, runW2, sitePacks } from './w2';
 
 export const incidentRecordRoutes = new Hono<AppEnv>();
@@ -104,6 +104,13 @@ function followupDTO(f: any) {
 
 // ------------------------------------------------------------------ the record
 
+/** The history lines of the people of an incident (each line is keyed by its person). */
+async function peopleHistory(db: D1Database, companyId: string, ids: string[]) {
+  if (!ids.length) return [];
+  const rows = await db.prepare(`SELECT e.*, u.name AS actor_name FROM whs_events e LEFT JOIN users u ON u.id = e.actor_id WHERE e.company_id = ? AND e.entity_type = 'incident_person' AND e.entity_id IN (${ids.map(() => '?').join(', ')}) ORDER BY e.created_at DESC LIMIT 50`).bind(companyId, ...ids).all<any>();
+  return rows.results.map(eventDTO);
+}
+
 incidentRecordRoutes.get('/c/:company/incidents/:id/record', async (c) => {
   const a = await requireWhs(c);
   const db = c.env.DB;
@@ -148,7 +155,7 @@ incidentRecordRoutes.get('/c/:company/incidents/:id/record', async (c) => {
     people: (people.results as any[]).map((p) => personDTO(p, a.can.assess)),
     personFields: fields.fields,
     personFieldReferences: fields.references,
-    history: a.can.view ? (await historyOf(db, a.companyId, 'incident_person', i.id)).slice(0, 50) : [],
+    history: a.can.view ? await peopleHistory(db, a.companyId, (people.results as any[]).map((p) => p.id)) : [],
     can: { followups: a.can.notify || (await isResponsible(db, a, i.id)), preservation: (a.can.assess || (await isResponsible(db, a, i.id))) && i.status !== 'closed', people: a.can.assess && i.status !== 'closed', health: a.can.health },
   });
 });
@@ -250,7 +257,6 @@ const zPersonInput = z.object({
   occupation: zText(200).optional(),
   industry: zText(200).optional(),
   insurerReportedOn: zDate.optional(),
-  raiseClassification: z.boolean().optional(),
 });
 
 /** Codes must be the company's own, from its code lists (none is seeded). */
@@ -262,12 +268,20 @@ async function checkCodes(db: D1Database, companyId: string, codes: Record<strin
   }
 }
 
-/** A person's outcome more serious than the incident's classification answers a warning, unless it is raised explicitly. */
-function outcomeWarning(incident: any, outcome: string | undefined, raise: boolean | undefined) {
-  if (!outcome || raise) return;
-  if (OUTCOME_ORDER.indexOf(outcome) > OUTCOME_ORDER.indexOf(incident.outcome)) {
-    throw new HttpError(409, `This person’s outcome (${WHS_KIND_LABEL(OUTCOMES, outcome)}) is more serious than the incident’s classification (${WHS_KIND_LABEL(OUTCOMES, incident.outcome)}). Raise the incident’s classification, or record a less serious outcome.`, { code: 'WARNINGS', warnings: ['Raise the incident’s classification'] });
-  }
+/**
+ * A person's outcome more serious than the incident's classification. While the incident can still be classified, it is
+ * refused: the classification is raised with Classify on the incident (which works out whether it is serious, alerts and
+ * checks the notification rules again, and records the revision), then the person is added. It is never changed from
+ * here. Once the incident is past classification (corrective action or verification), the person's own outcome is kept
+ * as it was, and the history says it is more serious than the incident's classification (the words returned).
+ */
+const CLASSIFIABLE = ['reported', 'immediate_response', 'classified'];
+function outcomeWarning(incident: any, outcome: string | undefined): string {
+  if (!outcome) return '';
+  if (OUTCOME_ORDER.indexOf(outcome) <= OUTCOME_ORDER.indexOf(incident.outcome)) return '';
+  const words = `outcome (${WHS_KIND_LABEL(OUTCOMES, outcome)}) is more serious than the incident’s classification (${WHS_KIND_LABEL(OUTCOMES, incident.outcome)})`;
+  if (CLASSIFIABLE.includes(incident.status)) throw new HttpError(409, `This person’s ${words}. Raise the incident’s classification with Classify first, then add this person.`, { code: 'CLASSIFY_FIRST' });
+  return `; their ${words}, which can no longer be changed at this stage`;
 }
 
 async function jurisdictionInput(db: D1Database, a: WhsAccess, i: any, input: z.infer<typeof zPersonInput>, today: string) {
@@ -282,14 +296,6 @@ async function jurisdictionInput(db: D1Database, a: WhsAccess, i: any, input: z.
   return given;
 }
 
-async function raiseStmts(db: D1Database, a: WhsAccess, i: any, outcome: string, t: number) {
-  // an explicit classify, recorded in the incident's history as a revision
-  return [
-    db.prepare('UPDATE whs_incidents SET outcome = ?, updated_at = ? WHERE company_id = ? AND id = ?').bind(outcome, t, a.companyId, i.id),
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'incident.classification_raised', entityType: 'incident', entityId: i.id, summary: `${i.number}: classification raised from ${WHS_KIND_LABEL(OUTCOMES, i.outcome)} to ${WHS_KIND_LABEL(OUTCOMES, outcome)} for a person of the incident`, before: { outcome: i.outcome }, after: { outcome }, at: t }),
-  ];
-}
-
 incidentRecordRoutes.post('/c/:company/incidents/:id/people', async (c) => {
   const a = await requireWhs(c, 'assess');
   const db = c.env.DB;
@@ -301,12 +307,11 @@ incidentRecordRoutes.post('/c/:company/incidents/:id/people', async (c) => {
   if (input.employerSupplierId) await assertSupplier(db, a.companyId, input.employerSupplierId, 'The employer');
   await checkCodes(db, a.companyId, input.codes);
   const j = await jurisdictionInput(db, a, i, input, today);
-  outcomeWarning(i, input.outcome, input.raiseClassification);
+  const mismatch = outcomeWarning(i, input.outcome);
   const id = newId();
   const insert = async () => {
     const seq = await nextSeq(db, 'whs_incident_people', 'incident_id', a.companyId, i.id);
     const t = now();
-    const raise = input.raiseClassification && input.outcome && OUTCOME_ORDER.indexOf(input.outcome) > OUTCOME_ORDER.indexOf(i.outcome) ? await raiseStmts(db, a, i, input.outcome, t) : [];
     await runW2(
       db,
       [
@@ -317,8 +322,7 @@ incidentRecordRoutes.post('/c/:company/incidents/:id/people', async (c) => {
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
           )
           .bind(id, a.companyId, i.id, seq, who.userId, who.name, input.involvement ?? 'injured', input.employer ?? 'company', input.employerSupplierId ?? null, input.employerName ?? '', input.outcome ?? 'none', input.bodyPart ?? '', input.injuryNature ?? '', input.codes?.nature ?? '', input.codes?.location ?? '', input.codes?.mechanism ?? '', input.codes?.agency ?? '', input.codes?.breakdown ?? '', j.address ?? '', j.age_at_injury ?? null, j.occupation ?? '', j.industry ?? '', j.insurer_reported_on ?? null, a.userId, t, t),
-        eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'incident.person_added', entityType: 'incident_person', entityId: i.id, summary: `${i.number}: person ${seq} added (${WHS_KIND_LABEL(INVOLVEMENT, input.involvement ?? 'injured').toLowerCase()})`, at: t }),
-        ...raise,
+        eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'incident.person_added', entityType: 'incident_person', entityId: id, summary: `${i.number}: person ${seq} added (${WHS_KIND_LABEL(INVOLVEMENT, input.involvement ?? 'injured').toLowerCase()})${mismatch}`, at: t }),
       ],
       { guard: `${i.number} was closed meanwhile` },
     );
@@ -351,7 +355,7 @@ incidentRecordRoutes.patch('/c/:company/incidents/:id/people/:pid', async (c) =>
   if (input.employerSupplierId) await assertSupplier(db, a.companyId, input.employerSupplierId, 'The employer');
   await checkCodes(db, a.companyId, input.codes);
   const j = await jurisdictionInput(db, a, i, input as any, today);
-  outcomeWarning(i, input.outcome, input.raiseClassification);
+  const mismatch = outcomeWarning(i, input.outcome);
   const cols: Record<string, unknown> = {
     involvement: input.involvement,
     employer: input.employer,
@@ -374,14 +378,12 @@ incidentRecordRoutes.patch('/c/:company/incidents/:id/people/:pid', async (c) =>
   const fields = Object.keys(cols).filter((k) => cols[k] !== undefined && cols[k] !== p[k]);
   if (!fields.length) return c.json(personDTO(p, true));
   const t = now();
-  const raise = input.raiseClassification && input.outcome && OUTCOME_ORDER.indexOf(input.outcome) > OUTCOME_ORDER.indexOf(i.outcome) ? await raiseStmts(db, a, i, input.outcome, t) : [];
   await runW2(
     db,
     [
       failIfStmt(db, a.companyId, "EXISTS (SELECT 1 FROM whs_incidents WHERE company_id = ? AND id = ? AND status = 'closed')", [a.companyId, i.id]),
       db.prepare(`UPDATE whs_incident_people SET ${fields.map((f) => `${f} = ?`).join(', ')}, updated_at = ? WHERE company_id = ? AND id = ?`).bind(...fields.map((f) => cols[f]), t, a.companyId, p.id),
-      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'incident.person_changed', entityType: 'incident_person', entityId: i.id, summary: `${i.number}: person ${p.seq} changed (${fields.join(', ')})`, at: t }),
-      ...raise,
+      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'incident.person_changed', entityType: 'incident_person', entityId: p.id, summary: `${i.number}: person ${p.seq} changed (${fields.join(', ')})${mismatch}`, at: t }),
     ],
     { guard: `${i.number} was closed meanwhile` },
   );
@@ -398,7 +400,7 @@ incidentRecordRoutes.post('/c/:company/incidents/:id/people/:pid/remove', async 
   const t = now();
   const res = await runW2(db, [db.prepare('UPDATE whs_incident_people SET removed_at = ?, removed_by = ?, removed_reason = ?, updated_at = ? WHERE company_id = ? AND id = ? AND removed_at IS NULL').bind(t, a.userId, input.reason, t, a.companyId, p.id)]);
   if (!res[0].meta.changes) throw new HttpError(409, 'This person was already removed');
-  await db.batch([eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'incident.person_removed', entityType: 'incident_person', entityId: i.id, summary: `${i.number}: person ${p.seq} removed: ${input.reason}`, at: t })]);
+  await db.batch([eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'incident.person_removed', entityType: 'incident_person', entityId: p.id, summary: `${i.number}: person ${p.seq} removed: ${input.reason}`, at: t })]);
   return c.json(personDTO(await loadPerson(db, a, i.id, p.id), true));
 });
 

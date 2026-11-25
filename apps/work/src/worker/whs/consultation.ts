@@ -202,6 +202,8 @@ consultationRoutes.patch('/c/:company/consultations/:id', async (c) => {
       .prepare('UPDATE whs_consultations SET site_id = ?, held_on = ?, location = ?, method = ?, led_by = ?, led_by_name = ?, matter = ?, affected = ?, issues = ?, decision = ?, reasons = ?, displayed = ?, displayed_where = ?, confidential = ?, search = ?, updated_at = ? WHERE company_id = ? AND id = ?')
       .bind(next.site_id, next.held_on, next.location, next.method, next.led_by, next.led_by_name, next.matter, next.affected, next.issues, next.decision, next.reasons, next.displayed, next.displayed_where, next.confidential, searchText(k.number, next.matter, next.issues, next.decision), t, a.companyId, k.id),
     eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'consultation.updated', entityType: 'consultation', entityId: k.id, summary: `${k.number} changed: ${fields.join(', ')}`, after: { fields }, at: t }),
+    // the actions raised from it follow its confidential flag, in the same transaction
+    ...(next.confidential !== k.confidential ? [db.prepare("UPDATE whs_actions SET confidential = ?, updated_at = ? WHERE company_id = ? AND source_type = 'consultation' AND source_id = ?").bind(next.confidential, t, a.companyId, k.id)] : []),
   ]);
   return c.json(consultationDTO(await loadConsultation(db, a, k.id)));
 });
@@ -492,8 +494,10 @@ export async function consultationFileAccess(db: D1Database, a: WhsAccess, kind:
     if (write) assertKeep(a, !!k.confidential);
     return { label: `consultation ${k.number}`, entity: 'consultation', locked: false };
   }
-  const t = await db.prepare('SELECT number, status, presenter_user_id FROM whs_talks WHERE company_id = ? AND id = ?').bind(a.companyId, id).first<any>();
+  const t = await db.prepare('SELECT number, status, presenter_user_id, EXISTS (SELECT 1 FROM whs_talk_attendees x WHERE x.company_id = whs_talks.company_id AND x.talk_id = whs_talks.id AND x.user_id = ? AND x.removed_at IS NULL) AS mine FROM whs_talks WHERE company_id = ? AND id = ?').bind(a.userId, a.companyId, id).first<any>();
   if (!t) throw notFound('Safety talk');
+  // a closed talk is for WHS readers, its presenter and the people who signed on (as GET /talks/:id)
+  if (t.status === 'closed' && !a.can.view && !a.can.registers && t.presenter_user_id !== a.userId && !t.mine) throw notFound('Safety talk');
   if (write && !a.can.registers && t.presenter_user_id !== a.userId) throw new HttpError(403, 'Only the presenter and WHS staff can add files to this talk');
   return { label: `safety talk ${t.number}`, entity: 'talk', locked: t.status === 'closed' };
 }

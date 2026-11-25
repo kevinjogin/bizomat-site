@@ -84,7 +84,7 @@ export function NewChemicalPage({ companyId, me }: { companyId: string; me: WhsM
   const nav = useNavigate();
   const act = useWhsAct(companyId);
   const [mode, setMode] = useState<'product' | 'own'>('product');
-  const products = useQuery({ queryKey: ['whs', companyId, 'products-for-register'], queryFn: () => get<{ products: { id: string; number: string; name: string; hazchem: string }[] }>(`/erp/c/${encodeURIComponent(companyId)}/products?limit=500`).catch(() => ({ products: [] })) });
+  const products = useQuery({ queryKey: ['whs', companyId, 'products-for-register'], queryFn: () => get<{ products: { id: string; number: string; name: string; hazchem: string }[] }>(`/erp/c/${encodeURIComponent(companyId)}/products?limit=500`), retry: false });
   const [v, setV] = useState<Record<string, string>>({ addedOn: localToday() });
   const set = (k: string) => (e: { target: { value: string } }) => setV((x) => ({ ...x, [k]: e.target.value }));
   const save = async () => {
@@ -105,7 +105,7 @@ export function NewChemicalPage({ companyId, me }: { companyId: string; me: WhsM
       </fieldset>
       <div className="form-grid">
         {mode === 'product' ? (
-          <div className="field span-2"><label htmlFor="nc-p">Product (required)</label><select id="nc-p" className="select" value={v.productId ?? ''} onChange={set('productId')}><option value="">Choose a product</option>{(products.data?.products ?? []).filter((p) => p.hazchem !== 'no').map((p) => <option key={p.id} value={p.id}>{p.number} {p.name}{p.hazchem === 'not_stated' ? ' (hazard not stated: it will be marked hazardous)' : ''}</option>)}</select></div>
+          <div className="field span-2"><label htmlFor="nc-p">Product (required)</label><select id="nc-p" className="select" value={v.productId ?? ''} onChange={set('productId')}><option value="">Choose a product</option>{(products.data?.products ?? []).filter((p) => p.hazchem !== 'no').map((p) => <option key={p.id} value={p.id}>{p.number} {p.name}{p.hazchem === 'not_stated' ? ' (hazard not stated: it will be marked hazardous)' : ''}</option>)}</select>{products.error ? <p className="small whs-warning" role="alert">The products could not be loaded: you may not have access to Products in this company. Ask an ERP administrator, or add the entry as your own chemical.</p> : null}</div>
         ) : (
           <>
             <div className="field"><label htmlFor="nc-n">Name (required)</label><input id="nc-n" className="input" maxLength={200} value={v.name ?? ''} onChange={set('name')} /></div>
@@ -255,9 +255,9 @@ export function ChemicalDetail({ companyId, me }: { companyId: string; me: WhsMe
 
 function LinkProductDialog({ companyId, me, entryId, onClose }: { companyId: string; me: WhsMe; entryId: string; onClose: () => void }) {
   const act = useWhsAct(companyId);
-  const products = useQuery({ queryKey: ['whs', companyId, 'products-for-register'], queryFn: () => get<{ products: { id: string; number: string; name: string; hazchem: string }[] }>(`/erp/c/${encodeURIComponent(companyId)}/products?limit=500`).catch(() => ({ products: [] })) });
+  const products = useQuery({ queryKey: ['whs', companyId, 'products-for-register'], queryFn: () => get<{ products: { id: string; number: string; name: string; hazchem: string }[] }>(`/erp/c/${encodeURIComponent(companyId)}/products?limit=500`), retry: false });
   const opts = Object.fromEntries((products.data?.products ?? []).filter((p) => p.hazchem !== 'no').map((p) => [p.id, `${p.number} ${p.name}`]));
-  return <W2FormDialog title="Link to a product" me={me} submitLabel="Link" intro="The entry then reads its name and suppliers from Products, and its safety data sheets move to the product (they are not copied). This cannot be undone." fields={[{ key: 'productId', label: 'Product', type: 'select', options: opts, required: true }]} onSubmit={async (v) => !!(await act(() => post(whsPath(companyId, `/chemicals/${entryId}/link-product`), { productId: v.productId }), 'Linked to the product'))} onClose={onClose} />;
+  return <W2FormDialog title="Link to a product" me={me} submitLabel="Link" intro={<>The entry then reads its name and suppliers from Products, and its safety data sheets move to the product (they are not copied). This cannot be undone.{products.error ? <span className="whs-warning" role="alert"> The products could not be loaded: you may not have access to Products in this company.</span> : null}</>} fields={[{ key: 'productId', label: 'Product', type: 'select', options: opts, required: true }]} onSubmit={async (v) => !!(await act(() => post(whsPath(companyId, `/chemicals/${entryId}/link-product`), { productId: v.productId }), 'Linked to the product'))} onClose={onClose} />;
 }
 
 export function ChemicalsImportPage({ companyId, me }: { companyId: string; me: WhsMe }) {

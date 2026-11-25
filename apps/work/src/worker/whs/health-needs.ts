@@ -17,11 +17,17 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { HttpError, andAll, body, newId, notFound, now } from '../lib/util';
+
+/** The server's own date: the client's date may be a day either side, never further (a future date would move reminders). */
+const server = (today: string) => {
+  const s = new Date(now()).toISOString().slice(0, 10);
+  return Math.abs(Date.parse(today) - Date.parse(s)) <= 86_400_000 ? today : s;
+};
 import { firstAiderSites, healthNeedScope, peopleWith, requireWhs, wardenSites, type WhsAccess } from './access';
 import type { FileTarget, W2FileKind } from './file-kinds';
 import { CONSENT_HOW, HEALTH_NEED_KINDS, HEALTH_NEED_STATUS, WARDEN_ROLES, addMonths } from './lists-w2';
-import { WHS_KIND_LABEL, eventStmt, registerIntervals, todayFrom, zDate, zKind, zLong } from './util';
-import { assertSite, memberName, notFuture, personOrName, runW2 } from './w2';
+import { WHS_KIND_LABEL, eventStmt, failIfStmt, registerIntervals, todayFrom, zDate, zKind, zLong } from './util';
+import { assertSite, memberName, notFuture, optionalBody, personOrName, runW2 } from './w2';
 
 export const healthNeedRoutes = new Hono<AppEnv>();
 
@@ -157,15 +163,21 @@ healthNeedRoutes.patch('/c/:company/health-needs/:id', async (c) => {
   const own = n.person_user_id === a.userId;
   if (!own && !a.can.health) throw new HttpError(403, 'Only the person and health officers can change this information');
   if (n.status !== 'active') throw new HttpError(409, 'Consent was withdrawn: share it again with new consent');
-  const input = await body(c, z.object({ details: zLong(3000).min(1, 'Say what is needed').optional(), siteIds: zSites.optional() }));
+  // sending nothing changed confirms it is still right (the next ask moves a full interval on)
+  const input = await optionalBody(c, z.object({ details: zLong(3000).min(1, 'Say what is needed').optional(), siteIds: zSites.optional() }));
   if (input.siteIds) await assertSites(db, a.companyId, input.siteIds);
   const t = now();
+  const today = todayFrom(c.req.query('today'));
+  const intervals = await registerIntervals(db, a.companyId);
   const res = await runW2(db, [
-    db.prepare("UPDATE whs_health_needs SET details = ?, updated_at = ? WHERE company_id = ? AND id = ? AND status = 'active'").bind(input.details ?? n.details, t, a.companyId, n.id),
+    // consent withdrawn meanwhile: nothing at all is written (not the sites, not a history line)
+    failIfStmt(db, a.companyId, "EXISTS (SELECT 1 FROM whs_health_needs WHERE company_id = ? AND id = ? AND status <> 'active')", [a.companyId, n.id]),
+    // looked at again: the next ask is a full interval from today
+    db.prepare("UPDATE whs_health_needs SET details = ?, review_on = ?, updated_at = ? WHERE company_id = ? AND id = ? AND status = 'active'").bind(input.details ?? n.details, addMonths(server(today), intervals.healthNeedReviewMonths), t, a.companyId, n.id),
     ...(input.siteIds ? siteStmts(db, a.companyId, n.id, input.siteIds) : []),
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'health_need.changed', entityType: 'health_need', entityId: n.id, summary: 'Health information for emergencies changed', at: t }),
-  ]);
-  if (!res[0].meta.changes) throw new HttpError(409, 'Consent was withdrawn meanwhile: nothing was changed');
+    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'health_need.changed', entityType: 'health_need', entityId: n.id, summary: 'Health information for emergencies changed or confirmed', at: t }),
+  ], { guard: 'Consent was withdrawn meanwhile: nothing was changed' });
+  void res;
   const row = await db.prepare('SELECT * FROM whs_health_needs WHERE company_id = ? AND id = ?').bind(a.companyId, n.id).first<any>();
   return c.json({ need: (await withSites(db, a.companyId, [row]))[0] });
 });

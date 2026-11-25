@@ -125,7 +125,15 @@ function treatmentDTO(t: any) {
 const FA_SELECT = 'SELECT f.*, s.name AS site_name FROM whs_first_aiders f JOIN mt_sites s ON s.company_id = f.company_id AND s.id = f.site_id';
 const KIT_SELECT = `SELECT k.*, s.name AS site_name, (SELECT MAX(c.checked_on) FROM whs_fa_kit_checks c WHERE c.company_id = k.company_id AND c.kit_id = k.id) AS last_check
   FROM whs_fa_kits k JOIN mt_sites s ON s.company_id = k.company_id AND s.id = k.site_id`;
-const TREATMENT_SELECT = 'SELECT t.*, s.name AS site_name, i.number AS incident_number FROM whs_fa_treatments t LEFT JOIN mt_sites s ON s.company_id = t.company_id AND s.id = t.site_id LEFT JOIN whs_incidents i ON i.company_id = t.company_id AND i.id = t.incident_id';
+const TREATMENT_SELECT = 'SELECT t.*, s.name AS site_name FROM whs_fa_treatments t LEFT JOIN mt_sites s ON s.company_id = t.company_id AND s.id = t.site_id';
+
+/** The number of a treatment's incident, only when the person may open that incident (a confidential one stays hidden). */
+async function withIncident(db: D1Database, a: WhsAccess, t: any) {
+  if (!t?.incident_id) return t;
+  const sc = incidentScope(a, 'i');
+  const i = await db.prepare(`SELECT i.number FROM whs_incidents i WHERE i.company_id = ? AND i.id = ? AND ${sc.sql}`).bind(a.companyId, t.incident_id, ...sc.args).first<{ number: string }>();
+  return { ...t, incident_number: i?.number ?? null, incident_id: i ? t.incident_id : null };
+}
 
 // ------------------------------------------------------------------ the overview
 
@@ -247,6 +255,8 @@ firstAidRoutes.post('/c/:company/first-aid/first-aiders', async (c) => {
   await assertSite(db, a.companyId, input.siteId);
   for (const [d, l] of [[input.attainedOn, 'The date attained'], [input.cprOn, 'The last CPR date']] as const) notFuture(d, today, l);
   const who = await personOrName(db, a, input.userId, input.name, 'The first aider');
+  // first aiders read the first aid needs shared for their site: WHS staff never appoint themselves, someone else does
+  if (who.userId === a.userId && !a.solo) throw new HttpError(403, 'You cannot appoint yourself a first aider: another WHS officer or manager does, so health information is never opened to someone by their own choice');
   const id = newId();
   const t = now();
   await runW2(
@@ -422,6 +432,7 @@ firstAidRoutes.post('/c/:company/first-aid/kits/:id/checks', async (c) => {
   const key = clientKeyOf(input.clientKey);
   if (key) {
     const first = await db.prepare('SELECT * FROM whs_fa_kit_checks WHERE company_id = ? AND client_key = ?').bind(a.companyId, key).first<any>();
+    if (first && first.kit_id !== k.id) throw new HttpError(409, 'That check was sent for another kit');
     if (first) return c.json({ check: checkDTO(first), repeated: true });
   }
   const bytes = input.signature ? decodeSignature(input.signature) : null;
@@ -443,7 +454,7 @@ firstAidRoutes.post('/c/:company/first-aid/kits/:id/checks', async (c) => {
   } catch (e) {
     if (r2Key) c.executionCtx.waitUntil(c.env.FILES.delete(r2Key));
     if (key && /UNIQUE constraint failed/i.test(String((e as Error)?.message ?? e))) {
-      const first = await db.prepare('SELECT * FROM whs_fa_kit_checks WHERE company_id = ? AND client_key = ?').bind(a.companyId, key).first<any>();
+      const first = await db.prepare('SELECT * FROM whs_fa_kit_checks WHERE company_id = ? AND kit_id = ? AND client_key = ?').bind(a.companyId, k.id, key).first<any>();
       if (first) return c.json({ check: checkDTO(first), repeated: true });
     }
     throw e;
@@ -464,7 +475,7 @@ async function loadTreatment(db: D1Database, a: WhsAccess, id: string) {
   const s = treatmentScope(a, 't');
   const t = await db.prepare(`${TREATMENT_SELECT} WHERE t.company_id = ? AND t.id = ? AND ${s.sql}`).bind(a.companyId, id, ...s.args).first<any>();
   if (!t) throw notFound('Treatment record');
-  return t;
+  return withIncident(db, a, t);
 }
 
 const zTreatment = z.object({
@@ -501,7 +512,7 @@ firstAidRoutes.get('/c/:company/first-aid/treatments', async (c) => {
     args.push(site);
   }
   const rows = await db.prepare(`${TREATMENT_SELECT} WHERE t.company_id = ?${andAll(where)} ORDER BY t.treated_on DESC, t.created_at DESC LIMIT 500`).bind(...args).all<any>();
-  return c.json({ treatments: rows.results.map(treatmentDTO), can: { add: a.can.health || (await activeFirstAider(db, a)) } });
+  return c.json({ treatments: (await Promise.all(rows.results.map((t) => withIncident(db, a, t)))).map(treatmentDTO), can: { add: a.can.health || (await activeFirstAider(db, a)) } });
 });
 
 firstAidRoutes.get('/c/:company/first-aid/treatments/:id', async (c) => {
