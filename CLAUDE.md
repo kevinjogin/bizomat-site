@@ -328,7 +328,9 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   with the eliminations, the foreign currency translation reserve and non-controlling interests (Phase 3, 25 Nov 2026; no goodwill or acquisition adjustments); records in another currency
   post at the company's rates, never converted without one; **custom fields** on every kind of record of the modules
   framework (choices keep their keys); **price lists on sales orders** (one rule with the price check, each line says
-  where its price came from); **OEE**, **replenishment** to maximum levels, **putaway** suggestions. **Two-factor sign-in
+  where its price came from); **OEE**, **replenishment** to maximum levels, **putaway** suggestions. **Cash scenarios** (Phase 3, 25 Nov 2026;
+  `docs/erp/cash-scenarios.md`, module `cash`, switch `finance_plus`): best, expected and worst cases beside Finance's
+  cash forecast, compared side by side; worked out by Finance's own forecast, nothing posted. **Two-factor sign-in
   for every account** (flag `account_two_factor`) and the **supplier portal** (flag `supplier_portal`,
   `docs/erp/supplier-portal.md`: a supplier's own people, invited, with their own accounts, see only that supplier's sent
   orders and requests) are built and **off**: never switch either on without the owner's approval. Released
