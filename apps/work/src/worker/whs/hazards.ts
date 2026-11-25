@@ -17,6 +17,7 @@ import {
   LOWER_ORDER,
   REF_COLUMNS,
   REF_JOINS,
+  LINK_TYPES,
   WHS_KIND_LABEL,
   assetName,
   badState,
@@ -391,14 +392,42 @@ hazardRoutes.post('/c/:company/hazards/:id/advance', async (c) => {
   return c.json(hazardDTO(await loadHazard(db, a, h.id), await matrixById(db, a.companyId, h.matrix_id), a, todayFrom(c.req.query('today'))));
 });
 
-/** Link a hazard to an incident, a risk assessment or a Maintenance work order of the same company. */
+/**
+ * The records a link may join, with their table and whether the table has a confidential column. Release W2 adds the
+ * registers (a chemical to its risk assessment, a consultation to the records it concerns, an emergency plan to its
+ * equipment as Maintenance assets) and Controlled documents (erp_objects of kind doc_controlled).
+ */
+const LINK_TABLES: Record<string, { table: string; confidential: boolean; where?: string }> = {
+  hazard: { table: 'whs_hazards', confidential: true },
+  incident: { table: 'whs_incidents', confidential: true },
+  risk_assessment: { table: 'whs_risk_assessments', confidential: true },
+  work_order: { table: 'mt_work_orders', confidential: false },
+  chemical: { table: 'whs_chemicals', confidential: false },
+  asbestos_register: { table: 'whs_asbestos_registers', confidential: false },
+  emergency_plan: { table: 'whs_emergency_plans', confidential: false },
+  consultation: { table: 'whs_consultations', confidential: true },
+  asset: { table: 'mt_assets', confidential: false },
+  doc: { table: 'erp_objects', confidential: false, where: " AND object = 'doc_controlled'" },
+};
+
+/** Link two records of the same company: a hazard, incident or risk assessment, a register record, an asset or work order, a Controlled document. */
 hazardRoutes.post('/c/:company/links', async (c) => {
-  const a = await requireWhs(c, 'assess');
+  const a = await requireWhs(c);
+  if (!a.can.assess && !a.can.registers) assertWhs(a, 'assess');
   const db = c.env.DB;
-  const input = await body(c, z.object({ fromType: z.enum(['hazard', 'incident', 'risk_assessment']), fromId: z.string().max(64), toType: z.enum(['hazard', 'incident', 'risk_assessment', 'work_order']), toId: z.string().max(64), remove: z.boolean().optional() }));
-  const table: Record<string, string> = { hazard: 'whs_hazards', incident: 'whs_incidents', risk_assessment: 'whs_risk_assessments', work_order: 'mt_work_orders' };
+  const input = await body(
+    c,
+    z.object({
+      fromType: z.enum(['hazard', 'incident', 'risk_assessment', 'chemical', 'asbestos_register', 'emergency_plan', 'consultation']),
+      fromId: z.string().max(64),
+      toType: z.enum(['hazard', 'incident', 'risk_assessment', 'work_order', 'chemical', 'asbestos_register', 'emergency_plan', 'consultation', 'asset', 'doc']),
+      toId: z.string().max(64),
+      remove: z.boolean().optional(),
+    }),
+  );
   for (const [type, id] of [[input.fromType, input.fromId], [input.toType, input.toId]] as const) {
-    const row = await db.prepare(`SELECT ${type === 'work_order' ? '0' : 'confidential'} AS confidential FROM ${table[type]} WHERE company_id = ? AND id = ?`).bind(a.companyId, id).first<{ confidential: number }>();
+    const t = LINK_TABLES[type];
+    const row = await db.prepare(`SELECT ${t.confidential ? 'confidential' : '0'} AS confidential FROM ${t.table} WHERE company_id = ? AND id = ?${t.where ?? ''}`).bind(a.companyId, id).first<{ confidential: number }>();
     if (!row) throw new HttpError(400, 'Both records must be in this company');
     if (row.confidential) assertWhs(a, 'confidential');
   }
@@ -407,12 +436,12 @@ hazardRoutes.post('/c/:company/links', async (c) => {
   if (input.remove) {
     await db.batch([
       db.prepare('DELETE FROM whs_links WHERE company_id = ? AND ((a_type = ? AND a_id = ? AND b_type = ? AND b_id = ?) OR (a_type = ? AND a_id = ? AND b_type = ? AND b_id = ?))').bind(a.companyId, input.fromType, input.fromId, input.toType, input.toId, input.toType, input.toId, input.fromType, input.fromId),
-      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'link.removed', entityType: input.fromType, entityId: input.fromId, summary: `Link to a ${input.toType.replace('_', ' ')} removed`, before: { type: input.toType, id: input.toId }, at: t }),
+      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'link.removed', entityType: input.fromType, entityId: input.fromId, summary: `Link to a ${WHS_KIND_LABEL(LINK_TYPES, input.toType).toLowerCase()} removed`, before: { type: input.toType, id: input.toId }, at: t }),
     ]);
   } else {
     await db.batch([
       linkStmt(db, a.companyId, [input.fromType, input.fromId], [input.toType, input.toId], a.userId, t),
-      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'link.added', entityType: input.fromType, entityId: input.fromId, summary: `Linked to a ${input.toType.replace('_', ' ')}`, after: { type: input.toType, id: input.toId }, at: t }),
+      eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'link.added', entityType: input.fromType, entityId: input.fromId, summary: `Linked to a ${WHS_KIND_LABEL(LINK_TYPES, input.toType).toLowerCase()}`, after: { type: input.toType, id: input.toId }, at: t }),
     ]);
   }
   return c.json({ links: await linksOf(db, a, input.fromType, input.fromId) });

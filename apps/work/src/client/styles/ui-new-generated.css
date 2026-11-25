@@ -929,6 +929,16 @@ html[data-ui="new"] .whs-pack { gap: var(--bz-space-1); }
 html[data-ui="new"] .whs-hours-form { gap: var(--bz-space-3); }
 html[data-ui="new"] .whs-my-work { margin-bottom: var(--bz-space-4); }
 html[data-ui="new"] .whs-my-name { padding: var(--bz-space-2) var(--bz-space-4) 0; }
+html[data-ui="new"] .whs-retention { gap: var(--bz-space-2); }
+html[data-ui="new"] .whs-retention-held { padding-left: var(--bz-space-2); }
+html[data-ui="new"] .whs-ref { gap: var(--bz-space-2); }
+html[data-ui="new"] .whs-person-or-name { padding: var(--bz-space-2) var(--bz-space-3); gap: var(--bz-space-2); }
+html[data-ui="new"] .whs-person-or-name legend { font-size: var(--bz-text-sm); padding: 0 var(--bz-space-1); }
+html[data-ui="new"] .whs-log { gap: var(--bz-space-2); }
+html[data-ui="new"] .whs-log li { padding: var(--bz-space-2) var(--bz-space-3); }
+html[data-ui="new"] .whs-print-confidential { padding: var(--bz-space-2) var(--bz-space-3); }
+html[data-ui="new"] .whs-print-refs { padding-top: var(--bz-space-2); }
+html[data-ui="new"] .whs-print-refs ul { margin: var(--bz-space-1) 0 0; padding-left: var(--bz-space-5); }
 
 /* workspace-groups.css */
 html[data-ui="new"] .ws-dot { border-radius: var(--bz-radius-sm); }

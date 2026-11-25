@@ -11,6 +11,7 @@ import { financeHousekeeping, runFinanceScheduled } from './fin';
 import { recheckPendingAbns } from './company/routes';
 import { generateDue } from './maintenance/pm';
 import { escalateOverdue } from './whs/actions';
+import { registerReminders } from './whs/reminders';
 import { runBillingScheduled } from './billing/admin';
 import { alertFailures } from './platform/alerts';
 import { syncAllCompanies } from './company/identity';
@@ -68,6 +69,9 @@ export async function runMaintenance(env: Env, at: number, waitUntil?: (p: Promi
   } catch (e) {
     results.whs = { error: e instanceof Error ? e.message : 'failed' };
   }
+  // WHS registers (Release W2): reviews, kit checks, drills, qualifications and the rest due, once per due date and
+  // person, in the app (email copies only while whs_reminder_emails is on for the company).
+  await step('whsRegisters', () => registerReminders(env, new Date(at).toISOString().slice(0, 10)));
   // Billing: Stripe events still to process, seat counts against the members, and records not read from Stripe for a
   // day (src/worker/billing/admin.ts). Nothing at all while billing is not configured.
   try {
