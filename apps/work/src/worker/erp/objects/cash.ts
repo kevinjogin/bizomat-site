@@ -17,11 +17,12 @@ import { todayIn } from '../../../shared/fin/dates';
 type User = { id: string; name: string };
 
 export interface ScenarioForecast {
-  scenario: { id: string; number: string; name: string; workspace: string; currency: string; weeks: number } & CashScenario;
+  scenario: { id: string; number: string; name: string; workspace: string; currency: string; weeks: number; case: string; caseLabel: string } & CashScenario;
   base: Report;
   scenarioReport: Report;
   /** Closing cash of each week: the forecast as it stands, the scenario and the difference. */
-  weeks: { label: string; base: number; scenario: number; difference: number }[];
+  /** Closing cash of each week as it stands and in the scenario; the scenario's opening, money in and money out. */
+  weeks: { label: string; base: number; scenario: number; difference: number; opening: number; moneyIn: number; moneyOut: number }[];
   lowest: { base: number; baseWeek: string; scenario: number; scenarioWeek: string };
 }
 
@@ -41,9 +42,8 @@ export function scenarioOf(data: Record<string, unknown>, lines: Record<string, 
   };
 }
 
-export async function scenarioForecast(env: Env, a: ErpAccess, user: User, row: RecordRow, session: boolean): Promise<ScenarioForecast> {
-  const db = env.DB;
-  const data = JSON.parse(row.data_json || '{}') as Record<string, unknown>;
+/** The workspace of a scenario, read with the person's own Finance rights (403 with the reason otherwise). */
+async function workspaceOf(db: D1Database, a: ErpAccess, user: User, data: Record<string, unknown>, session: boolean) {
   const orgId = typeof data.finWorkspace === 'string' ? data.finWorkspace : '';
   if (!orgId) throw new HttpError(409, 'Choose the scenario’s Finance workspace first');
   const w = (await entityWorkspaces(db, a, user)).find((x) => x.id === orgId);
@@ -51,18 +51,75 @@ export async function scenarioForecast(env: Env, a: ErpAccess, user: User, row: 
   if (!w.own && !session) throw new HttpError(403, 'Another company’s books are read only in a browser, signed in: an API token reaches this company’s own books only');
   const fa = await maybeFin(db, orgId, user);
   if (!fa || !(hasPerm(fa, 'reports', 'view') || hasPerm(fa, 'accounting', 'view'))) throw new HttpError(403, 'You may not read this workspace’s reports in Finance');
+  return fa;
+}
+
+const CASES: Record<string, string> = { best: 'Best case', expected: 'Expected case', worst: 'Worst case', other: 'Other' };
+const caseOf = (data: Record<string, unknown>) => (typeof data.case === 'string' && CASES[data.case] ? data.case : 'other');
+/** Each week of a forecast: opening cash, money in (receivables), money out (payables), closing cash. */
+const weeksOf = (r: Report) => r.rows.map((x) => ({ label: String(x.cells[0]), opening: Number(x.cells[1]) || 0, moneyIn: Number(x.cells[2]) || 0, moneyOut: Number(x.cells[3]) || 0, closing: Number(x.cells[4]) || 0 }));
+
+export async function scenarioForecast(env: Env, a: ErpAccess, user: User, row: RecordRow, session: boolean): Promise<ScenarioForecast> {
+  const db = env.DB;
+  const data = JSON.parse(row.data_json || '{}') as Record<string, unknown>;
+  const fa = await workspaceOf(db, a, user, data, session);
   // the workspace's own date, as Finance's forecast uses
   const today = todayIn(fa.org.timezone);
   const sc = scenarioOf(data, (await linesOf(db, a.companyId, row.id)) as unknown as Record<string, unknown>[]);
   const [base, what] = await Promise.all([cashForecast(db, fa, { weeks: sc.weeks }, today), cashForecast(db, fa, { weeks: sc.weeks }, today, sc)]);
-  const closing = (r: Report) => r.rows.map((x) => Number(x.cells[4]) || 0);
-  const b = closing(base);
-  const s = closing(what);
+  const b = weeksOf(base);
+  const s = weeksOf(what);
   return {
-    scenario: { id: row.id, number: row.number, name: row.title, workspace: fa.org.name, currency: fa.org.currency, ...sc },
+    scenario: { id: row.id, number: row.number, name: row.title, workspace: fa.org.name, currency: fa.org.currency, case: caseOf(data), caseLabel: CASES[caseOf(data)], ...sc },
     base,
     scenarioReport: what,
-    weeks: base.rows.map((x, i) => ({ label: String(x.cells[0]), base: b[i], scenario: s[i], difference: s[i] - b[i] })),
+    weeks: b.map((x, i) => ({ label: x.label, base: x.closing, scenario: s[i].closing, difference: s[i].closing - x.closing, opening: s[i].opening, moneyIn: s[i].moneyIn, moneyOut: s[i].moneyOut })),
     lowest: { base: Number(base.summary?.lowest ?? 0), baseWeek: String(base.summary?.lowestWeek ?? ''), scenario: Number(what.summary?.lowest ?? 0), scenarioWeek: String(what.summary?.lowestWeek ?? '') },
   };
+}
+
+export interface ScenarioComparison {
+  workspace: string;
+  currency: string;
+  weeks: string[];
+  /** The forecast as it stands, closing cash by week. */
+  base: number[];
+  scenarios: { id: string; number: string; name: string; case: string; caseLabel: string; closing: number[]; moneyIn: number[]; moneyOut: number[]; lowest: number; lowestWeek: string; totalIn: number; totalOut: number }[];
+}
+
+/**
+ * Scenarios of one Finance workspace side by side (best, expected and worst cases, or any others), each worked out over
+ * the longest horizon among them, beside the forecast as it stands.
+ */
+export async function compareScenarios(env: Env, a: ErpAccess, user: User, rows: RecordRow[], session: boolean): Promise<ScenarioComparison> {
+  const db = env.DB;
+  const datas = rows.map((r) => JSON.parse(r.data_json || '{}') as Record<string, unknown>);
+  const orgs = new Set(datas.map((d) => d.finWorkspace));
+  if (orgs.size !== 1) throw new HttpError(400, 'Compare scenarios of the same Finance workspace');
+  const fa = await workspaceOf(db, a, user, datas[0], session);
+  const today = todayIn(fa.org.timezone);
+  const settings = await Promise.all(rows.map(async (r, i) => scenarioOf(datas[i], (await linesOf(db, a.companyId, r.id)) as unknown as Record<string, unknown>[])));
+  const weeks = Math.max(...settings.map((x) => x.weeks));
+  const base = weeksOf(await cashForecast(db, fa, { weeks }, today));
+  const scenarios = await Promise.all(
+    rows.map(async (r, i) => {
+      const rep = await cashForecast(db, fa, { weeks }, today, settings[i]);
+      const w = weeksOf(rep);
+      return {
+        id: r.id,
+        number: r.number,
+        name: r.title,
+        case: caseOf(datas[i]),
+        caseLabel: CASES[caseOf(datas[i])],
+        closing: w.map((x) => x.closing),
+        moneyIn: w.map((x) => x.moneyIn),
+        moneyOut: w.map((x) => x.moneyOut),
+        lowest: Number(rep.summary?.lowest ?? 0),
+        lowestWeek: String(rep.summary?.lowestWeek ?? ''),
+        totalIn: w.reduce((n, x) => n + x.moneyIn, 0),
+        totalOut: w.reduce((n, x) => n + x.moneyOut, 0),
+      };
+    }),
+  );
+  return { workspace: fa.org.name, currency: fa.org.currency, weeks: base.map((x) => x.label), base: base.map((x) => x.closing), scenarios };
 }

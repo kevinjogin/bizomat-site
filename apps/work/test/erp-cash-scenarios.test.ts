@@ -75,6 +75,53 @@ describe('cash scenarios', () => {
     expect((await owner.req('POST', erp(co, '/x/o/cash_scenario'), { data: { name: 'Too long', finWorkspace: fin, weeks: 52 } })).status).toBe(400);
   });
 
+  it('compares best, expected and worst cases of one workspace, and every week adds up', async () => {
+    const owner = await signup('Cc Owner');
+    const { company, tools } = await registerCompany(owner, 'Cc Works');
+    const co = company.id;
+    const fin = tools.finance;
+    const customer = await owner.json('POST', `/api/fin/orgs/${fin}/contacts`, { name: 'Cc Customer', kind: 'customer' });
+    await owner.json('POST', `/api/fin/orgs/${fin}/docs`, { kind: 'invoice', contactId: customer.id, issueDate: day(0), dueDate: day(7), lines: [{ description: 'Work', quantity: 1, unitPrice: 200_000, accountId: await account(fin, '200') }], action: 'approve' });
+    const owed = (await env.DB.prepare("SELECT total FROM fin_docs WHERE org_id = ? AND kind = 'invoice'").bind(fin).first<{ total: number }>())!.total;
+    const make = async (name: string, data: Record<string, unknown>, lines: unknown[] = []) => (await owner.json('POST', erp(co, '/x/o/cash_scenario'), { data: { name, finWorkspace: fin, ...data }, lines })).record.id as string;
+    const best = await make('Best', { case: 'best', weeks: 8 });
+    const expected = await make('Expected', { case: 'expected', weeks: 8, receiptDelayDays: 14 });
+    const worst = await make('Worst', { case: 'worst', weeks: 4, receiptDelayDays: 14, collectPct: 60 }, [{ date: day(3), description: 'Repairs', direction: 'out', amount: 5_000 }]);
+
+    const c = await owner.json('GET', erp(co, `/x/cash-compare?ids=${best},${expected},${worst}`));
+    // the longest horizon among them
+    expect(c.weeks).toHaveLength(8);
+    const [b, e, w] = c.scenarios;
+    expect([b.caseLabel, e.caseLabel, w.caseLabel]).toEqual(['Best case', 'Expected case', 'Worst case']);
+    expect(b.closing).toEqual(c.base);
+    expect(b.closing[7]).toBe(owed);
+    expect(e.closing[7]).toBe(owed);
+    // later: nothing in during the first two weeks of the expected case
+    expect(e.closing[1]).toBe(0);
+    expect(w.closing[7]).toBe(Math.round(owed * 0.6) - 5_000);
+    expect(w.totalIn).toBe(Math.round(owed * 0.6));
+    expect(w.totalOut).toBe(5_000);
+    expect(w.lowest).toBe(-5_000);
+    // one scenario, week by week: opening, money in and money out add up to the closing cash
+    const one = await owner.json('GET', erp(co, `/x/cash/${worst}`));
+    expect(one.scenario.caseLabel).toBe('Worst case');
+    for (const x of one.weeks) expect(x.opening + x.moneyIn - x.moneyOut).toBe(x.scenario);
+    // CSV
+    expect(await (await owner.req('GET', erp(co, `/x/cash-compare?ids=${best},${worst}&format=csv`))).text()).toContain('Worst case');
+    // refusals: none, more than four, or another workspace
+    expect((await owner.req('GET', erp(co, '/x/cash-compare?ids='))).status).toBe(400);
+    const extra = await Promise.all([1, 2].map((i) => make(`Extra ${i}`, {})));
+    expect((await owner.req('GET', erp(co, `/x/cash-compare?ids=${[best, expected, worst, ...extra].join(',')}`))).status).toBe(400);
+    const other = (await owner.json('POST', '/api/fin/orgs', { name: 'Cc second books', kind: 'business', currency: 'AUD', country: 'Australia', timezone: 'Australia/Sydney' })).id as string;
+    const elsewhere = (await owner.json('POST', erp(co, '/x/o/cash_scenario'), { data: { name: 'Elsewhere', finWorkspace: other } })).record.id as string;
+    const mixed = await owner.req('GET', erp(co, `/x/cash-compare?ids=${best},${elsewhere}`));
+    expect(mixed.status).toBe(400);
+    expect(((await mixed.json()) as any).error).toContain('same Finance workspace');
+    // the case report counts them
+    const byCase = await owner.json('GET', erp(co, '/x/o/cash_scenario/report/by-case'));
+    expect(JSON.stringify(byCase)).toContain('Worst case');
+  });
+
   it('needs the ERP role and the workspace’s books, and stays inside the company', async () => {
     const owner = await signup('Ct Owner');
     const { company, tools } = await registerCompany(owner, 'Ct Works');

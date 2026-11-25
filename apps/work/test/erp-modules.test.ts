@@ -419,7 +419,7 @@ describe('draft invoices in Finance', () => {
 // ------------------------------------------------------------------ every kind of record
 
 /** A value for a field, making the records a reference needs. */
-async function valueFor(c: Client, co: string, f: FieldDef, ctx: { customer: string; supplier: string; product: string; made: Map<string, string> }, depth: number): Promise<unknown> {
+async function valueFor(c: Client, co: string, f: FieldDef, ctx: { customer: string; supplier: string; product: string; finance: string; made: Map<string, string> }, depth: number): Promise<unknown> {
   switch (f.type) {
     case 'text':
     case 'textarea':
@@ -455,13 +455,14 @@ async function valueFor(c: Client, co: string, f: FieldDef, ctx: { customer: str
       if (r === 'supplier') return ctx.supplier;
       if (r === 'product') return ctx.product;
       if (r === 'user') return c.userId;
+      if (r === 'fin_workspace') return ctx.finance;
       if (r.startsWith('obj:')) return makeOne(c, co, OBJECT_BY_KEY[r.slice(4)], ctx, depth + 1);
       return null;
     }
   }
 }
 
-async function makeOne(c: Client, co: string, def: ObjectDef, ctx: { customer: string; supplier: string; product: string; made: Map<string, string> }, depth = 0): Promise<string> {
+async function makeOne(c: Client, co: string, def: ObjectDef, ctx: { customer: string; supplier: string; product: string; finance: string; made: Map<string, string> }, depth = 0): Promise<string> {
   if (ctx.made.has(def.key)) return ctx.made.get(def.key)!;
   if (depth > 4) throw new Error(`references too deep at ${def.key}`);
   const data: Record<string, unknown> = {};
@@ -492,7 +493,7 @@ describe('every kind of record', () => {
     const customer = await owner.json('POST', `/api/fin/orgs/${t.tools.finance}/contacts`, { name: 'Every Customer', kind: 'customer' });
     const supplier = await owner.json('POST', erp(co, '/suppliers'), { legalName: 'Every Supplier' });
     const product = await owner.json('POST', erp(co, '/products'), { name: 'Every product', type: 'finished_product', priceCents: 1000 });
-    const ctx = { customer: `fin:${customer.id}`, supplier: supplier.id, product: product.id, made: new Map<string, string>() };
+    const ctx = { customer: `fin:${customer.id}`, supplier: supplier.id, product: product.id, finance: t.tools.finance, made: new Map<string, string>() };
     const skipped: string[] = [];
     for (const def of OBJECTS) {
       // an invoice match needs a purchase order: tested with Release 2's purchasing elsewhere

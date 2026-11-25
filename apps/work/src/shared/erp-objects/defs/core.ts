@@ -329,6 +329,7 @@ export const CORE_OBJECTS: ObjectDef[] = [
     notice: 'A scenario changes nothing in Finance: it is worked out each time from the workspace’s open invoices, bills and recurring items. Amounts are in the workspace’s currency.',
     fields: [
       F.text('name', 'Name', { required: true, max: 120, list: true }),
+      F.select('case', 'Case', { best: 'Best case', expected: 'Expected case', worst: 'Worst case', other: 'Other' }, { default: 'expected', list: true }),
       F.ref('finWorkspace', 'Finance workspace', 'fin_workspace', { required: true, list: true, help: 'One whose books you may read in Finance.' }),
       F.int('weeks', 'Weeks ahead', { min: 4, max: 26, default: 13, required: true }),
       F.int('receiptDelayDays', 'Customers pay this many days late', { max: 365, default: 0 }),
@@ -342,7 +343,7 @@ export const CORE_OBJECTS: ObjectDef[] = [
     initial: 'active',
     transitions: [T('retire', 'Stop using', ['active'], 'archived'), T('reuse', 'Use again', ['archived'], 'active')],
     access: { view: R.FIN_READ, edit: R.FIN },
-    reports: [byStatus()],
+    reports: [byStatus(), byField('case', 'Case')],
   },
   {
     key: 'ca_allocation',
