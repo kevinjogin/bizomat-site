@@ -39,8 +39,11 @@ export function ReplenishmentPage({ companyId, me }: { companyId: string; me: Er
   const make = async () => {
     setBusy(true);
     try {
-      const r = await post<{ id: string; number: string; lines: number }>(erpPath(companyId, '/inventory/replenishment'), {});
-      toast(`${r.number} drafted with ${r.lines} line${r.lines === 1 ? '' : 's'}`);
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const r = await post<{ id: string; number: string; lines: number; left: number }>(erpPath(companyId, '/inventory/replenishment'), { today });
+      // a requisition holds at most 200 lines: say how many are left for the next one
+      toast(`${r.number} drafted with ${r.lines} line${r.lines === 1 ? '' : 's'}${r.left ? `; ${r.left} more product${r.left === 1 ? '' : 's'} left for the next requisition` : ''}`);
       await qc.invalidateQueries({ queryKey: ['erp', companyId] });
       navigate(procurementPage(companyId, `/requisitions/${r.id}`));
     } catch (e) {
@@ -56,7 +59,7 @@ export function ReplenishmentPage({ companyId, me }: { companyId: string; me: Er
         <>
           <div className="crm-table-scroll">
             <table className="data-table responsive">
-              <thead><tr><th>Product</th><th className="num">Available</th><th className="num">On order</th><th className="num">Reorder point</th><th className="num">Maximum</th><th className="num">To order</th><th>Note</th></tr></thead>
+              <thead><tr><th scope="col">Product</th><th scope="col" className="num">Available</th><th scope="col" className="num">On order</th><th scope="col" className="num">Reorder point</th><th scope="col" className="num">Maximum</th><th scope="col" className="num">To order</th><th scope="col">Note</th></tr></thead>
               <tbody>{q.data.products.map((p) => <tr key={p.productId}><td data-label="Product"><span className="mt-num">{p.number}</span> {p.name}</td><td className="num" data-label="Available">{p.available}</td><td className="num" data-label="On order">{p.onOrder}</td><td className="num" data-label="Reorder point">{p.reorderPoint}</td><td className="num" data-label="Maximum">{p.maxQty ?? ''}</td><td className="num" data-label="To order">{p.suggestQty !== null ? `${p.suggestQty} ${p.uom}` : ''}</td><td data-label="Note" className="small">{p.note}</td></tr>)}</tbody>
             </table>
           </div>
