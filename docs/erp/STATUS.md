@@ -200,9 +200,25 @@ application; BIZOMAT does not submit notifications to regulators.
 | Dashboard | Real counts with filters, monthly trends, sites and departments; injury rates only with hours worked entered | Escalation, My Work and rates test |
 | Example company | NSW site, a hazard through assessment, a JSA with controls, a near miss and an injury with an investigation, actions, an example notification record; no email | Example company tests (workerd and Node) |
 
-Planned: inspections and audits, documents and SWMS acknowledgement, permits, contractors and visitors, training,
-chemicals, plant safety, PPE, emergency management, consultation, health surveillance, the compliance register,
-electronic submission to regulators and verified legal content.
+## BIZOMAT WHS, Release W2: the registers
+
+Live since 25 Nov 2026 (kevinjogin/bizomat-site#141, deploy run 66, image `838cc31-run66`, migration 0044). Details:
+`docs/whs/README.md`, "Release W2".
+
+| Area | What | Evidence |
+| --- | --- | --- |
+| Registers overview and Safety information | Counts, what is due by the company's own intervals, what is missing (never a score); Safety information by site for every member, read only | `test/whs-registers.test.ts` |
+| Hazardous chemicals | Register entries naming a product or WHS-only, places, views, CSV import with a dry run; safety data sheet versions on the product master (`erp/sds.ts`) | `test/whs-chemicals.test.ts` |
+| Asbestos, emergency plans, drills | Entries or a dated "none identified" statement, never both; one plan in use per site and area; drills on a phone, once per key | `test/whs-asbestos-emergency.test.ts` |
+| First aid, health information, consultation, talks | First aiders, kits and checks, treatment records; health information for emergencies only with consent; consultation records; safety talks with sign-on | `test/whs-first-aid-consultation.test.ts` |
+| Notifiable incident record | Telephone details with the submission, what followed, site preservation, people of the incident | `test/whs-incident-records.test.ts` |
+| Review fixes | Self-appointment refused, classification never raised by adding a person, confidential actions, reminders added | `test/whs-w2-review.test.ts` |
+
+Off: email copies of register reminders (`whs_reminder_emails`).
+
+Planned: inspections and audits, documents and SWMS acknowledgement, permits, contractors and visitors, training, plant
+safety, PPE, safety committees, health surveillance, exposure standards and monitoring for chemicals, the compliance
+register, electronic submission to regulators and verified legal content.
 
 ## In development
 
