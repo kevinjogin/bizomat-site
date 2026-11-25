@@ -59,7 +59,7 @@ export default function UiKit() {
   };
 
   return (
-    <div className="stack">
+    <div className="stack" id="ui-kit">
       <div>
         <h2 className="crm-subhead">UI kit</h2>
         <p className="muted small">Every shared component of BIZOMAT ERP, with its variants, sizes and states. The flag new_ui_enabled is {flagOn ? 'on' : 'off'} for you.</p>
@@ -99,7 +99,7 @@ export default function UiKit() {
         <div className="main">
           <p>A sentence with <a href="#ui-kit">an inline link</a> in running text, and <a href="#ui-kit">another one</a>.</p>
         </div>
-        <nav className="row" aria-label="Example navigation">
+        <nav className="stack" aria-label="Example navigation" style={{ maxWidth: 240 }}>
           <a className="nav-item active" href="#ui-kit">Active item</a>
           <a className="nav-item" href="#ui-kit">Item</a>
         </nav>

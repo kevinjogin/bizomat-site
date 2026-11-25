@@ -94,7 +94,9 @@ const gates: Record<string, string> = {
   :global(html[data-ui="new"]) .jr__gate { margin: var(--bz-space-2) 0 0; padding: var(--bz-space-2) var(--bz-space-3); font-size: var(--bz-text-sm); }
   :global(html[data-ui="new"]) .jr__legend { gap: var(--bz-space-5); margin: var(--bz-space-6) 0 0; font-size: var(--bz-text-base); }
   :global(html[data-ui="new"]) .jr__key { gap: var(--bz-space-2); }
+  @media (max-width: 1050px) { :global(html[data-ui="new"]) .jr__phase:nth-child(3) { padding-left: 0; } }
   @media (max-width: 1050px) { :global(html[data-ui="new"]) .jr__phase:nth-child(n + 3) { margin-top: var(--bz-space-6); } }
+  @media (max-width: 600px) { :global(html[data-ui="new"]) .jr__phase, :global(html[data-ui="new"]) .jr__phase:not(:first-child) { padding-left: 0; } }
   @media (max-width: 600px) { :global(html[data-ui="new"]) .jr__phase:not(:first-child) { margin-top: var(--bz-space-6); } }
   /* ui-new:generated end */
 </style>

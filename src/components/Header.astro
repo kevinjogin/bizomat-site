@@ -295,17 +295,21 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   :global(html[data-ui="new"]) .site-header__search { gap: var(--bz-space-2); padding: 0 var(--bz-space-3); border-radius: var(--bz-radius-md); font-size: var(--bz-text-base); }
   :global(html[data-ui="new"]) .site-nav__signin { margin-top: var(--bz-space-4); padding: var(--bz-space-2) var(--bz-space-1); }
   :global(html[data-ui="new"]) .site-header__toggle { border-radius: var(--bz-radius-md); }
-  @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .site-nav__link { padding: 0 var(--bz-space-1); font-size: var(--bz-text-md); } }
-  @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .nav-menu__panel { padding: 0 0 var(--bz-space-2); } }
+  @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .site-nav { margin: 0; padding: .75rem var(--gutter) 1.5rem; } }
+  @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .site-nav__list { gap: 0; } }
+  @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .site-nav__link { padding: 0 var(--bz-space-1); font-size: var(--bz-text-md); border-radius: 0; } }
+  @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .nav-menu__panel { padding: 0 0 var(--bz-space-2); border-radius: 0; } }
   @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .nav-menu__link { padding: var(--bz-space-2) var(--bz-space-1); } }
   @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .nav-menu__group-title { margin: var(--bz-space-2) var(--bz-space-1) .2rem; } }
-  @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .nav-menu__action { margin-top: var(--bz-space-1); padding: var(--bz-space-2) var(--bz-space-1); } }
+  @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .nav-menu__action { margin-top: var(--bz-space-1); padding: var(--bz-space-2) var(--bz-space-1); border-radius: 0; } }
   @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .site-nav__mobile-action { margin: var(--bz-space-5) 0 0; } }
   @media (max-width: 1140px) { :global(html[data-ui="new"]) :global(.js) .site-header .site-nav__cta { font-size: var(--bz-text-md); } }
   @media (max-width: 1300px) and (min-width: 1141px) { :global(html[data-ui="new"]) .site-nav { margin-left: var(--bz-space-2); } }
+  @media (max-width: 1300px) and (min-width: 1141px) { :global(html[data-ui="new"]) .site-nav__list { gap: 0; } }
   @media (max-width: 1300px) and (min-width: 1141px) { :global(html[data-ui="new"]) .site-nav__link { padding: 0 var(--bz-space-2); gap: var(--bz-space-1); } }
-  @media (max-width: 1140px) { :global(html[data-ui="new"]) .nav-menu__panel--groups .nav-menu__group + .nav-menu__group { margin-top: var(--bz-space-1); } }
+  @media (max-width: 1140px) { :global(html[data-ui="new"]) .nav-menu__panel--groups .nav-menu__group + .nav-menu__group { margin-top: var(--bz-space-1); padding-left: 0; } }
   @media (max-width: 1140px) { :global(html[data-ui="new"]:not(.js)) .site-header :global(.site-header__inner) { padding-block: var(--bz-space-2); } }
+  @media (max-width: 1140px) { :global(html[data-ui="new"]:not(.js)) .site-header .site-nav { margin: 0; } }
   @media (max-width: 1140px) { :global(html[data-ui="new"]:not(.js)) .site-header .site-nav__link { padding: 0 var(--bz-space-2); font-size: var(--bz-text-base); } }
   /* ui-new:generated end */
 </style>

@@ -225,6 +225,27 @@ html[data-ui="new"][data-switching="1"] .main::before {
 /* List items: a short fade on load, never staggered (large tables stay instant). */
 html[data-ui="new"] .list-row, html[data-ui="new"] .grid-cards > * { animation: ui-fade var(--bz-duration-fast) var(--bz-ease-out); }
 
+/* ---------------------------------------------------------------- phones (the ERP's own breakpoint, 760px) */
+/* Found by the review of every module on a phone (21 Nov 2026; docs/ui/REVIEW-2026-11-21.md). */
+@media (max-width: 760px) {
+  /* The module bar at the foot of the screen has a fixed height: its labels keep the 10px they were drawn for, so a
+     long name ("Finance and Accounting") stays on two lines inside the bar instead of spilling over the page. One step
+     under the type scale, as the labels inside drawings are. */
+  html[data-ui="new"] .suite-item, html[data-ui="new"] .suite-item.suite-fault { font-size: 10px; }
+  /* Tables that become one card per row on a phone: no fixed row height (it is for real table rows), so a cell with
+     two lines or a button is not cut off and the stacked lines sit close together. */
+  html[data-ui="new"] :is(.data-table.responsive, .mt-table) :is(th, td) { height: auto; }
+  /* Their row of actions wraps onto a second line rather than running past the screen's edge (the buttons are a little
+     wider in the new UI). */
+  html[data-ui="new"] .data-table.responsive td.erp-actions { display: flex; flex-wrap: wrap; gap: var(--bz-space-2); white-space: normal; }
+  /* Cards take the phone's page padding (16px), not the desktop's 24, so a card's heading keeps room beside its
+     buttons. */
+  html[data-ui="new"] .card-pad { padding: var(--bz-space-4); }
+  /* A card's heading row (its title and its buttons): the title takes the whole line and the buttons wrap below it,
+     so a long title is never squeezed beside them. */
+  html[data-ui="new"] .card-pad > .row.wrap > :is(h2, h3).grow { flex-basis: 100%; }
+}
+
 /* ---------------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion: reduce) {
   html[data-ui="new"] *, html[data-ui="new"] *::before, html[data-ui="new"] *::after { animation-duration: 0ms !important; transition-duration: 0ms !important; }

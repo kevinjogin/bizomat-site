@@ -36,5 +36,7 @@ import { PROCESS } from '../data/services.ts';
   /* ui-new:generated begin (scripts/ui/gen-overrides.mjs; do not edit) */
   :global(html[data-ui="new"]) .step__num { margin-bottom: var(--bz-space-6); font-size: var(--bz-text-sm); }
   :global(html[data-ui="new"]) .step__text { margin: var(--bz-space-2) 0 0; font-size: var(--bz-text-md); }
+  @media (max-width: 960px) { :global(html[data-ui="new"]) .step:nth-child(3) { padding-left: 0; } }
+  @media (max-width: 560px) { :global(html[data-ui="new"]) .step, :global(html[data-ui="new"]) .step:not(:first-child) { padding-left: 0; } }
   /* ui-new:generated end */
 </style>
