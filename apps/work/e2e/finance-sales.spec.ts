@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 
 // BIZOMAT Finance, Stage 1 of the accounting upgrade, in the browser: a quote with a heading, an optional line and a
 // discount, its live preview (the PDF itself), the online link a signed-out customer opens and accepts, the invoice
-// made from it, a credit note for that invoice, and the document templates. Nothing leaves /finance and /tasks.
+// made from it, a credit note for that invoice, and the document templates. Nothing leaves the ERP (/erp) and Finance's public pages (/finance/view).
 const password = 'e2e-Password-123!';
 const EMAIL = 'e2e.sales.owner@example.com';
 test.use({ extraHTTPHeaders: { 'CF-Connecting-IP': '192.0.2.46', 'X-Forwarded-For': '192.0.2.46' } });
@@ -16,18 +16,19 @@ async function choose(page: Page, label: string, text: string) {
 
 async function signIn(page: Page) {
   await page.goto('/finance/');
-  await expect(page).toHaveURL(/\/finance\/login/);
+  // Finance's own address leads into the ERP, and signed out to its one sign-in
+  await expect(page).toHaveURL(/\/erp\/login\?next=%2Ffinance%2F/);
   await page.getByLabel('Email').fill(EMAIL);
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.waitForURL(/\/finance\/(start|o\/)/, { timeout: 5000 }).catch(async () => {
-    await page.goto('/finance/signup');
+  await page.waitForURL(/\/erp\/finance\/(start|o\/)/, { timeout: 5000 }).catch(async () => {
+    await page.goto('/erp/finance/signup');
     await page.getByLabel('Full name').fill('Sales Owner');
     await page.getByLabel('Work email').fill(EMAIL);
     await page.getByLabel('Password').fill(password);
     await page.getByRole('button', { name: 'Create account' }).click();
   });
-  await expect(page).toHaveURL(/\/finance\/(start|o\/[^/]+\/dashboard)/);
+  await expect(page).toHaveURL(/\/erp\/finance\/(start|o\/[^/]+\/dashboard)/);
 }
 
 const shots = process.env.E2E_SHOTS;
@@ -44,15 +45,15 @@ test('quote to online acceptance to invoice to credit note, with the live previe
   const outside: string[] = [];
   page.on('request', (r) => {
     const u = new URL(r.url());
-    if (u.hostname === 'localhost' && !/^\/(finance|tasks)\//.test(u.pathname)) outside.push(u.pathname);
+    if (u.hostname === 'localhost' && !/^\/(erp|finance)\//.test(u.pathname) && u.pathname !== '/tasks/api/app-carry') outside.push(u.pathname);
   });
   await signIn(page);
-  await page.goto('/finance/start');
+  await page.goto('/erp/finance/start');
   await page.getByRole('radio', { name: /Business/ }).check();
   await page.getByLabel('Workspace name').fill('E2E Sales Pty Ltd');
   await page.getByLabel(/Registered for GST/).check();
   await page.getByRole('button', { name: 'Create workspace' }).click();
-  await expect(page).toHaveURL(/\/finance\/o\/[^/]+\/dashboard/);
+  await expect(page).toHaveURL(/\/erp\/finance\/o\/[^/]+\/dashboard/);
   const ws = page.url().replace(/\/dashboard.*$/, '');
 
   // The sidebar is in sections, with quotes and credit notes under Sales.

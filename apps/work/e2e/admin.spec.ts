@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './visitor';
 
 const PERSIST = '.wrangler/e2e-state';
 

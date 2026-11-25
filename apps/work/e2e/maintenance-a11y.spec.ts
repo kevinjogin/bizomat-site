@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { expect, test as base, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test as base, type Browser, type BrowserContext, type Page } from './visitor';
 
 // Maintenance screens for people who use a keyboard or a screen reader (the field release's accessibility fixes):
 // dialogs, pickers, the alerts panel, results that take the focus, live regions that exist before their text, names
@@ -506,9 +506,8 @@ test('Skip to content is the first Tab, and a new page puts the focus in the pag
     await page.goto(screen(path === '/requests' ? '/work-orders' : '/requests'));
     await page.locator('nav:not(#main nav)').getByRole('link', { name, exact: true }).first().focus();
     await page.keyboard.press('Enter');
-    await expect.poll(async () => (await active(page)).text, path).toBe(name);
-    expect((await active(page)).inMain).toBe(true);
-    expect((await active(page)).tag).toBe('H2');
+    // waited for as one: the side menu's own link has the same text, so the text alone is true before the focus moves
+    await expect.poll(async () => { const x = await active(page); return { text: x.text, inMain: x.inMain, tag: x.tag }; }, path).toEqual({ text: name, inMain: true, tag: 'H2' });
   }
   // A form opened from a link: its own title.
   await page.goto(screen('/work-orders'));

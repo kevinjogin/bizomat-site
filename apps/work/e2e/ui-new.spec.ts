@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './visitor';
 
 // The new UI (docs/ui/README.md): what it does to behaviour, not to looks. The UI kit's preview switch (sessionStorage
 // "bizomat-ui-preview") turns it on in one browser tab, as it does for a platform admin; the flag new_ui_enabled itself
