@@ -287,10 +287,35 @@ alerts, My Work, search text, CSV, Safety information or the company export (`co
 **Example company.** Invented records in every register, made through the app's own API; an example sheet is a PDF that
 says it is not one; no shared health information; no email.
 
-**Tests.** Workerd: `test/whs-registers.test.ts`, `whs-incident-records.test.ts`, `whs-chemicals.test.ts`,
+**Tests.** Workerd: `test/whs-registers.test.ts`, `whs-w2-review.test.ts`, `whs-incident-records.test.ts`, `whs-chemicals.test.ts`,
 `whs-asbestos-emergency.test.ts`, `whs-first-aid-consultation.test.ts`, `compliance.test.ts`; Node:
 `test-node/whs-registers.test.ts` (migration additive and reversible, triggers on node:sqlite),
 `test-node/company-queries.test.ts`; website: `tests/whs-claims.test.ts`, `tests/learn.test.ts`.
+
+**Review fixes (25 Nov 2026).** Two independent reviews before release led to these changes, each with a regression
+test in `test/whs-w2-review.test.ts` or the stream's own file:
+- Health information is never opened by someone's own choice: WHS staff cannot appoint themselves first aider or name
+  themselves warden (a contact is fine); another officer or manager does it. A company of one person does it itself.
+- A person's outcome more serious than the incident's classification is refused while the incident can still be
+  classified (Classify again first, which re-checks seriousness and the notification rules); once it is past
+  classification the person's outcome is kept and the history says it is more serious. Adding a person never raises the
+  incident's classification by itself.
+- A telephone submission needs the details given by telephone (the dialog asks for them).
+- A consultation's actions follow its confidential flag in the same transaction; a closed talk and its files are for WHS
+  readers, its presenter and the people who signed on.
+- Confirming health information for emergencies unchanged (an empty request) moves the next ask a full interval on, by
+  the server's date; nothing is written once consent is withdrawn.
+- Treatment records show an incident's number only to people who may open that incident.
+- A kit check or drill sent twice by a phone is answered with the first one only for the same kit or plan; a key used for
+  another kit or plan is refused.
+- Reminders and the overview cover each site's chemicals register, a linked asbestos management plan and safety data
+  sheets older than the company's age to look at again; the overview counts a record due on its due day, as reminders
+  do, and the dashboard makes reminders by the server's date. My Work shows drills to their coordinator and a first
+  aider's own CPR and qualification dates.
+- Linking an entry to a product works out whether to supersede its sheet inside the transaction; an exception needs a
+  reason of at least 3 characters; the CSV import checks each column's length and quantity, refuses the whole import when
+  a product was marked not hazardous since the dry run, and writes a line in the product's own history.
+- Clearing a text on an edit clears it; the chemical forms say when the product list could not be loaded.
 
 **Not done in W2.** Email copies of reminders while the flag is off; exposure standards, air and health monitoring, the
 manifest and placards; a removalist's own records and regulator notices for asbestos; alarm systems; people and HR
