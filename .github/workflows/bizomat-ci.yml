@@ -2,7 +2,7 @@
 # Runs on pull requests and on main after a merge. Read-only: no secrets, nothing deployed, nothing pushed.
 #
 # Jobs: website (brand copies, verify, the design audit's layout check), work (lint, types, tests, builds incl. the
-# Node server), cad (pytest in two parts, npm test), proxy (tests, script and config checks), image (Docker build of
+# Node server), work browser tests (apps/work/e2e, desktop and phone), cad (pytest in two parts, npm test), proxy (tests, script and config checks), image (Docker build of
 # infrastructure/fly/Dockerfile, a migration round trip inside it, then the compose stack with the smoke test and the
 # secret-isolation check).
 name: BIZOMAT CI
@@ -87,6 +87,30 @@ jobs:
       - run: npm run build
       - run: npm run test:node
       - run: npm run build:node
+
+  # The browser suite of the work app (apps/work/e2e): every tool inside BIZOMAT ERP, on a desktop and a phone, against a
+  # local server the suite starts itself (playwright.config.ts: a fresh local database, a test-only settings key). It
+  # ran nowhere before 25 Nov 2026, so 13 of its tests had fallen behind the owner's later decisions unseen.
+  work-e2e:
+    name: work browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/work
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/work/package-lock.json
+      - run: npm ci
+      - name: Chromium for the browser tests
+        run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off
 
   cad:
     name: cad pytest (${{ matrix.part }})
