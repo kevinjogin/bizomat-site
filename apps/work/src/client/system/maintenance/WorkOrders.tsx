@@ -15,6 +15,7 @@ import {
   JOB_TYPE_LABELS,
   PRIORITY_LABELS,
   WO_STATUS_LABELS,
+  browserZone,
   dateText,
   dateTimeText,
   localToday,
@@ -66,6 +67,7 @@ export function WorkOrdersPage({ companyId, me }: { companyId: string; me: MtMe 
   const assetLabel = useAssetLabel(companyId, g('assetId'));
   const sites = useSites(companyId);
   const query = new URLSearchParams({ today: localToday(), tzOffset: String(new Date().getTimezoneOffset()) });
+  if (browserZone()) query.set('tz', browserZone());
   if (view === 'overdue') query.set('status', 'overdue');
   else if (view === 'all') {
     if (g('status')) query.set('status', g('status'));
@@ -290,7 +292,7 @@ export function NewWorkOrderPage({ companyId, me }: { companyId: string; me: MtM
   };
   return (
     <form className="stack" onSubmit={submit}>
-      <h2 className="crm-subhead">New work order</h2>
+      <h2 data-page-title className="crm-subhead">New work order</h2>
       <section className="card card-pad stack">
         <AssetPicker companyId={companyId} id="mtn-asset" label="Asset (required)" value={asset} onChange={setAsset} allowNone={false} />
         <div className="field">
@@ -411,11 +413,11 @@ export function WorkOrderDetail({ companyId, me }: { companyId: string; me: MtMe
     <div className="stack">
       <div className="mt-head">
         <div>
-          <h2 className="mt-title">{w.number}</h2>
+          <h2 className="mt-title" tabIndex={-1}>{w.number}</h2>
           <div className="mt-badges"><WoBadge status={w.status} /><PriorityBadge priority={w.priority} /><span className="badge">{JOB_TYPE_LABELS[w.jobType] ?? w.jobType}</span></div>
         </div>
         <div className="mt-head-actions">
-          <Link className="btn" to={mtPage(companyId, `/work-orders/${w.id}/print`)} target="_blank" rel="noopener"><Icon name="file" /> Print job card</Link>
+          <Link className="btn" to={mtPage(companyId, `/work-orders/${w.id}/print`)} target="_blank" rel="noopener"><Icon name="file" /> Print job card<span className="sr-only"> (opens in a new tab)</span></Link>
           {d.can.edit ? <button className="btn" onClick={() => setDialog('edit')}><Icon name="edit" /> Edit</button> : null}
           {d.can.work && w.status !== 'on_hold' ? <button className="btn" onClick={() => setDialog('hold')}>Put on hold</button> : null}
           {d.can.work && w.status === 'on_hold' ? <button className="btn" onClick={() => act(() => post(`${base}/status`, { status: 'in_progress' }), 'Resumed')}>Resume</button> : null}

@@ -8,7 +8,7 @@ import { appUrl } from '../../lib/base';
 import { Icon } from '../../components/ui/Icon';
 import { Loading } from '../../components/ui/ui';
 import { Modal, useToast } from '../../components/ui/overlays';
-import { dateTimeText, localToday, mtPage, mtPath, nextDueText, triggerText, useSites, type Meter, type Schedule } from './api';
+import { dateTimeText, localToday, mtPage, mtPath, nextDueText, readingSavedText, requestKey, saveReading, triggerText, useSites, type Meter, type Schedule } from './api';
 import { Section } from './common';
 
 export interface AssetExtrasData {
@@ -69,14 +69,16 @@ export function MetersSection({ companyId, assetId, meters, canManage, archived 
   const run = useRun();
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState<Meter | null>(null);
-  const [vals, setVals] = useState<Record<string, { value: string; reset: boolean }>>({});
+  // Each meter's typed reading with its once-only key, new whenever the value or the Reset tick changes, so a reading
+  // sent twice is saved once.
+  const [vals, setVals] = useState<Record<string, { value: string; reset: boolean; key: string }>>({});
   const live = meters.filter((m) => !m.archived);
   return (
     <Section title={`Meters and gauges (${live.length})`} actions={canManage && !archived ? <button className="btn sm" onClick={() => setAdding(true)}><Icon name="plus" size={14} /> Add</button> : null}>
       {live.length ? (
         <ul className="mt-meters">
           {live.map((m) => {
-            const v = vals[m.id] ?? { value: '', reset: false };
+            const v = vals[m.id] ?? { value: '', reset: false, key: '' };
             return (
               <li key={m.id} className="mt-meter-row">
                 <div className="row wrap">
@@ -90,10 +92,10 @@ export function MetersSection({ companyId, assetId, meters, canManage, archived 
                   {m.lastReadAt ? `, read ${dateTimeText(m.lastReadAt)}` : ''}
                 </div>
                 {!archived ? (
-                  <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void run(companyId, () => post(mtPath(companyId, `/meters/${m.id}/readings`), { value: Number(v.value), reset: v.reset || undefined, today: localToday() }), (r) => (r.generated.length ? `Reading saved; preventive work order ${r.generated.map((g: any) => g.number).join(', ')} made` : 'Reading saved')).then((ok) => ok && setVals((x) => ({ ...x, [m.id]: { value: '', reset: false } }))); }}>
+                  <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void run(companyId, () => saveReading(companyId, m.id, { value: Number(v.value), reset: v.reset || undefined, today: localToday(), ...(v.key ? { requestKey: v.key } : {}) }), readingSavedText).then((ok) => ok && setVals((x) => ({ ...x, [m.id]: { value: '', reset: false, key: '' } }))); }}>
                     <label className="sr-only" htmlFor={`rd-${m.id}`}>New reading of {m.name}</label>
-                    <input id={`rd-${m.id}`} className="input mt-qty" type="number" inputMode="decimal" step="any" placeholder="Reading" value={v.value} onChange={(e) => setVals((x) => ({ ...x, [m.id]: { ...v, value: e.target.value } }))} />
-                    {m.rising ? <label className="checkbox small"><input type="checkbox" checked={v.reset} onChange={(e) => setVals((x) => ({ ...x, [m.id]: { ...v, reset: e.target.checked } }))} /> Reset or replaced</label> : null}
+                    <input id={`rd-${m.id}`} className="input mt-qty" type="number" inputMode="decimal" step="any" placeholder="Reading" value={v.value} onChange={(e) => setVals((x) => ({ ...x, [m.id]: { ...v, value: e.target.value, key: requestKey() } }))} />
+                    {m.rising ? <label className="checkbox small"><input type="checkbox" checked={v.reset} onChange={(e) => setVals((x) => ({ ...x, [m.id]: { ...v, reset: e.target.checked, key: requestKey() } }))} /> Reset or replaced<span className="sr-only">: {m.name}</span></label> : null}
                     <button className="btn sm" disabled={v.value === ''}>Save</button>
                   </form>
                 ) : null}

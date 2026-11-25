@@ -912,7 +912,7 @@ export function Settings() {
       {admin ? (
         <section className="card card-pad stack">
           <h2 className="crm-subhead">Export the company’s data</h2>
-          <p className="muted small">Every module of this company (projects, CRM, Finance, ERP, maintenance and safety records) as JSON and CSV, with attached files, in a ZIP file. It is prepared within about 15 minutes; download it from your account settings (Export your data) for 7 days.</p>
+          <p className="muted small">Every module of this company (projects, CRM, Finance, ERP, maintenance and safety records) as JSON and CSV, with attached files, in a ZIP file. Confidential health and safety records (health records and confidential reports) are not included: they stay in BIZOMAT for the people who may read them. It is prepared within about 15 minutes; download it from your account settings (Export your data) for 7 days.</p>
           <div>
             <button className="btn sm" onClick={async () => {
               try {

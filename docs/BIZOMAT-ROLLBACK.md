@@ -8,8 +8,8 @@ is deleted, renamed or overwritten.
 
 | Product | Old deployment | Its data | State during the move |
 | --- | --- | --- | --- |
-| Website and Resources | Cloudflare Worker `throbbing-block-6c61`, route `kevos.com/*` | Git (nothing to restore) | Keeps serving kevos.com until the owner adds the redirect to bizomat.ai |
-| Project Management | Cloudflare Worker `workos-platform-preview`, custom domain `work.kevos.com` | D1 `workos-platform-preview-db`, R2 `workos-platform-preview-files` | Read for the export, never written by the migration |
+| Website and Resources | None: the website runs on the Fly app `bizomat` since 6 Nov 2026, and kevos.com is not a separate site any more (owner, 22 Nov 2026: everything is BIZOMAT) | Git (nothing to restore) | kevos.com is answered by a Cloudflare redirect to bizomat.ai until it moves to the `bizomat` app (`BIZOMAT-DEPLOYMENT.md`, section 6, "Domains on 22 Nov 2026") |
+| Project Management | Cloudflare Worker `workos-platform-preview`, formerly on `work.kevos.com` (retired, owner 22 Nov 2026: no record on 22 Nov) | D1 `workos-platform-preview-db`, R2 `workos-platform-preview-files` | Read for the export, never written by the migration |
 | CAD Automation | Fly app `cados` (one Machine in Amsterdam), host `cados.kevos.com` (DNS-only A record to cados's shared address) | Volume `opensketch_data` at `/data` | Paused (SIGSTOP) while its data is copied, then stopped with autostart off (`bizomat.ps1 move cad`): its volume keeps the data as it was at the move; never destroyed in the window |
 
 **Rollback window:** 30 days after the last product's cutover, or longer if the owner chooses. Only after it ends,
@@ -21,7 +21,8 @@ R2 bucket be retired. Retiring them is not part of this project.
 Roll back a product (not the whole platform) when, after its cutover:
 
 - its smoke test fails and the cause is not fixed within 30 minutes
-  (`node infrastructure/smoke/smoke.mjs https://bizomat.fly.dev --mode live`);
+  (`node infrastructure/smoke/smoke.mjs`, live mode: FAIL lines, not the BLOCKED ones that wait for a planned DNS
+  change);
 - people cannot sign in with their existing passwords;
 - the migration report shows a difference that cannot be explained (counts, checksums, missing relationships);
 - for CAD Automation: paired computers do not reconnect, or AI apps lose their connection and cannot sign in again;
@@ -30,19 +31,24 @@ Roll back a product (not the whole platform) when, after its cutover:
 Fly volume snapshots and the migration archives make it possible to fix forward instead; rollback is the safe
 default when in doubt.
 
-## 3. Website (bizomat.ai and kevos.com)
+## 3. Website (bizomat.ai, kevos.com and www.bizomat.ai)
 
-bizomat.ai is a new domain: before cutover nobody depends on it, so there is nothing to roll back to.
+The website runs on Fly only. No separate KEVOS website is kept or restored (owner, 22 Nov 2026).
 
 | Situation | Rollback |
 | --- | --- |
 | A bad website release on Fly | Redeploy the previous image: `fly releases -a bizomat --image`, then `fly deploy -a bizomat --image <previous image>`; or run the deploy workflow on the previous commit. |
-| A bad website release on kevos.com (Cloudflare) | Cloudflare dashboard, Workers, `throbbing-block-6c61`, Deployments, roll back to the previous version; then revert the commit on `main` (every push to `main` deploys there). |
-| kevos.com already redirects to bizomat.ai and bizomat.ai fails | Remove (or disable) the Cloudflare redirect rule on the kevos.com zone. The Worker route `kevos.com/*` is still in place and serves the site at once. If kevos.com's DNS was moved to Fly instead (option B in `BIZOMAT-DEPLOYMENT.md`), restore the proxied records it had before (saved in the cutover log) and the Worker route. |
+| kevos.com's move to the `bizomat` app (the approved plan, `BIZOMAT-DEPLOYMENT.md`, section 6) goes wrong | Put the kevos.com and www.kevos.com records back to the values in the cutover log (proxied): Cloudflare's redirect to bizomat.ai answers again. Never bring back a separate KEVOS website. |
+| www.bizomat.ai was repointed to the app and Brevo's email links or sending fail | Put the `www` record back to the value in the cutover log, then check Brevo's domain page and "Check an email link" (`docs/email/brevo-invitation-link-troubleshooting.md`). |
 
 Never touch the kevos.com MX, SPF, DKIM or DMARC records during a rollback: email for kevos.com depends on them.
+The same holds for bizomat.ai's mail and Brevo records.
 
 ## 4. Project Management (work.kevos.com, bizomat.ai/tasks)
+
+_work.kevos.com is retired (owner, 22 Nov 2026), and Project Management has run on Fly at bizomat.ai/tasks since
+6 Nov 2026. The steps below go back to the old Worker on that hostname: they would bring work.kevos.com back, so they
+are used only with the owner's explicit decision._
 
 ### Before data cutover
 Nothing to do: work.kevos.com still points at the Cloudflare Worker and its D1 database.

@@ -10,7 +10,7 @@ import { usePageTitle } from '../../lib/hooks';
 import { Switch } from '../../components/ui/ui';
 import { useToast } from '../../components/ui/overlays';
 import { JOB_TYPE_LABELS, PRIORITY_LABELS, localToMs, localToday, mtPage, mtPath, type MtMe, type Priority, type WorkOrder } from './api';
-import { Section, options } from './common';
+import { LiveMessage, Section, options } from './common';
 import { AssetPicker, DepartmentField, PersonSelect, useAssetLabel, type PickedAsset } from './pickers';
 import { SignOffFields, emptySignOff, showSignOffProblem, signOffProblem, signatureBody, signatureRequired, type SignOffValue } from './SignOff';
 
@@ -80,7 +80,7 @@ export function RecordWorkPage({ companyId, me }: { companyId: string; me: MtMe 
   };
   return (
     <form className="stack" onSubmit={submit}>
-      <h2 className="crm-subhead">Record work already done</h2>
+      <h2 data-page-title className="crm-subhead">Record work already done</h2>
       <p className="muted small">For work that is already finished: the work order is made and completed in one step, and counts in the reports like any completed work order.</p>
       <section className="card card-pad stack">
         <AssetPicker companyId={companyId} id="mtd-asset" label="Asset (required)" value={asset} onChange={setAsset} allowNone={false} />
@@ -115,20 +115,20 @@ export function RecordWorkPage({ companyId, me }: { companyId: string; me: MtMe 
         <label className="checkbox"><input type="checkbox" checked={down.on} onChange={(e) => setDown((x) => ({ ...x, on: e.target.checked }))} /> The asset was down</label>
         {down.on ? (
           <div className="crm-form-grid">
-            <div className="field"><label htmlFor="mtd-down-from">Down from</label><input id="mtd-down-from" className="input" type="datetime-local" value={down.from} onChange={(e) => setDown((x) => ({ ...x, from: e.target.value }))} /></div>
-            <div className="field"><label htmlFor="mtd-down-to">Back up at</label><input id="mtd-down-to" className="input" type="datetime-local" value={down.to} onChange={(e) => setDown((x) => ({ ...x, to: e.target.value }))} /></div>
+            <div className="field"><label htmlFor="mtd-down-from">Down from</label><input id="mtd-down-from" className="input" type="datetime-local" aria-describedby="mtd-down-problem" value={down.from} onChange={(e) => setDown((x) => ({ ...x, from: e.target.value }))} /></div>
+            <div className="field"><label htmlFor="mtd-down-to">Back up at</label><input id="mtd-down-to" className="input" type="datetime-local" aria-describedby="mtd-down-problem" value={down.to} onChange={(e) => setDown((x) => ({ ...x, to: e.target.value }))} /></div>
             <div className="field crm-span"><label htmlFor="mtd-down-cause">Cause</label><input id="mtd-down-cause" className="input" maxLength={500} value={down.cause} onChange={(e) => setDown((x) => ({ ...x, cause: e.target.value }))} /></div>
           </div>
         ) : null}
-        {downProblem ? <p className="small mt-sign-problem" role="status">{downProblem}</p> : null}
+        <LiveMessage id="mtd-down-problem" text={downProblem} />
       </section>
       <section className="card card-pad stack">
         <div className="field">
           <label htmlFor="mtd-notes">What was done and what was found (required)</label>
           <textarea id="mtd-notes" className="textarea" rows={4} required maxLength={10000} value={form.notes} onChange={f('notes')} />
         </div>
-        <SignOffFields me={me} value={sign} onChange={setSign} idPrefix="mtd-sign" />
-        {showSignOffProblem(sign, me.requireSignature) ? <p className="small mt-sign-problem" role="status">{problem}</p> : null}
+        <SignOffFields me={me} value={sign} onChange={setSign} idPrefix="mtd-sign" describedBy="mtd-sign-problem" />
+        <LiveMessage id="mtd-sign-problem" text={showSignOffProblem(sign, me.requireSignature) ? problem : null} />
       </section>
       <div className="row wrap">
         <button className="btn primary lg" disabled={busy || !asset || !form.description.trim() || !form.notes.trim() || !form.doneDate || total > 1440 || !!problem || !!downProblem}>{busy ? 'Recording…' : 'Record the work'}</button>

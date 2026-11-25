@@ -295,7 +295,7 @@ const guide: Guide = {
     },
     {
       q: 'Why can I not approve or release my own change order?',
-      a: 'Nobody approves or releases a change order they drafted (segregation of duties): another engineering approver must. In a company of one person (your own company, the example company or a registered company with one member) you may, and the exception is recorded on the change order and in its history.',
+      a: 'Nobody approves or releases a change order they drafted (segregation of duties): another engineering approver must. In a company of one person (your own company, the example company or a registered company with nobody else who can act: a disabled account does not count, nor a suspended member while member suspension is in force) you may, and the exception is recorded on the change order and in its history.',
     },
     {
       q: 'Why is the cost roll-up incomplete?',

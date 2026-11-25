@@ -11,6 +11,10 @@ import { qrSvg } from '../src/worker/erp/qr';
 import { assetLabelText, labelCode } from '../src/worker/maintenance/routes-setup';
 import { roundForCard } from '../src/worker/maintenance/routes-rounds';
 import roundsSrc from '../src/client/system/maintenance/Rounds.tsx?raw';
+import readingsSrc from '../src/client/system/maintenance/Readings.tsx?raw';
+import mtApiSrc from '../src/client/system/maintenance/api.ts?raw';
+import woExtrasSrc from '../src/client/system/maintenance/WorkOrderExtras.tsx?raw';
+import assetExtrasSrc from '../src/client/system/maintenance/AssetExtras.tsx?raw';
 
 function newAbn(): string {
   for (;;) {
@@ -367,7 +371,7 @@ describe('inspection rounds', () => {
     await passLine(p.supervisor, p, w.id, m1.id);
     res = await decide(p.supervisor, m1.id, { decision: 'approved' });
     expect([res.status, await codeOf(res)]).toEqual([403, 'SEGREGATION']);
-    expect((await p.supervisor.json('GET', mt(p.co, `/work-orders/${w.id}/round/lines/${m1.id}`))).segregation).toBe('You completed this checklist, so another supervisor or administrator reviews it.');
+    expect((await p.supervisor.json('GET', mt(p.co, `/work-orders/${w.id}/round/lines/${m1.id}`))).segregation).toBe('You completed this checklist, so another member with the maintenance role supervisor or administrator reviews it.');
     res = await decide(p.owner, m1.id, { decision: 'approved' });
     expect(res.status).toBe(200);
     expect((await res.json()) as any).toMatchObject({ line: { review: 'approved', reviewedByName: 'Golf Owner' }, segregationException: false });
@@ -421,6 +425,72 @@ describe('inspection rounds', () => {
     const e = await env.DB.prepare("SELECT summary, after_json FROM mt_events WHERE company_id = ? AND action = 'round.approved'").bind(co).first<{ summary: string; after_json: string }>();
     expect(e!.summary).toContain('segregation exception');
     expect(JSON.parse(e!.after_json).segregationException).toBe(true);
+  });
+
+  it('lets a registered company’s only member who counts approve their own completion, and nobody else (the ERP’s rule)', async () => {
+    // A round over one pump, completed by `c`; the decision is left to the caller.
+    const selfReview = async (c: Client, co: string) => {
+      const pump = await c.json('POST', mt(co, '/assets'), { name: 'Pump' });
+      const tpl = await c.json('POST', mt(co, '/inspection-templates'), { name: 'Pump check', items: [{ label: 'No leaks', kind: 'pass_fail' }] });
+      const made = await c.json('POST', mt(co, '/inspection-rounds'), { templateId: tpl.id, assets: [{ assetId: pump.id }] });
+      const base = mt(co, `/work-orders/${made.workOrder.id}/round/lines`);
+      const line = (await c.json('GET', mt(co, `/work-orders/${made.workOrder.id}/round`))).lines[0];
+      await c.json('PUT', `${base}/${line.id}/results`, { results: [{ itemId: tpl.items[0].id, passed: true }] });
+      await c.json('POST', `${base}/${line.id}/complete`, {});
+      return { view: () => c.json('GET', `${base}/${line.id}`), decide: () => c.req('POST', `${base}/${line.id}/decide`, { decision: 'approved' }) };
+    };
+    const approvedLine = (co: string) => env.DB.prepare("SELECT summary, after_json FROM mt_events WHERE company_id = ? AND action = 'round.approved' ORDER BY created_at DESC, rowid DESC").bind(co).first<{ summary: string; after_json: string }>();
+    // (a) A registered company of one: the owner decides, and the exception is recorded.
+    const alone = await signup('Lone Registrant');
+    const lone = await registerCompany(alone, 'Lone Works');
+    let r = await selfReview(alone, lone);
+    expect((await r.view()).segregation).toBeNull();
+    let res = await r.decide();
+    expect(res.status).toBe(200);
+    expect((await res.json()) as any).toMatchObject({ line: { review: 'approved' }, segregationException: true });
+    expect((await approvedLine(lone))!.summary).toContain('(the only member of the company: the segregation exception is recorded)');
+    // (b) The owner and one requester, nobody else a supervisor: another member must review it.
+    const boss = await signup('Pair Owner');
+    const pair = await registerCompany(boss, 'Pair Works');
+    const operator = await signup('Pair Operator');
+    await joinCompany(boss, pair, operator);
+    r = await selfReview(boss, pair);
+    res = await r.decide();
+    expect(res.status).toBe(403);
+    const refused = (await res.json()) as any;
+    expect(refused.details.code).toBe('SEGREGATION');
+    expect(refused.error).toContain('so another member must review it: someone with the maintenance role supervisor or administrator (segregation of duties).');
+    expect((await r.view()).segregation).toBe('You completed this checklist, so another member with the maintenance role supervisor or administrator reviews it.');
+    expect(await approvedLine(pair)).toBeNull();
+    // (c) That requester suspended. While the members work (company_members_v2) does not act for the company, nothing
+    // enforces the suspension, so the requester still counts and the owner still cannot decide.
+    await env.DB.prepare("UPDATE co_members SET status = 'suspended', suspended_at = ? WHERE company_id = ? AND user_id = ?").bind(Date.now(), pair, operator.userId).run();
+    expect((await r.decide()).status).toBe(403);
+    // Where it acts, the suspension is enforced: the owner is the only active member again.
+    await env.DB.prepare("INSERT OR REPLACE INTO feature_flags (key, scope, scope_id, value, reason, updated_by, updated_at) VALUES ('company_members_v2', 'company', ?, 'on', 'test', 'test', 1)").bind(pair).run();
+    expect((await r.view()).segregation).toBeNull();
+    res = await r.decide();
+    expect(res.status).toBe(200);
+    expect((await res.json()) as any).toMatchObject({ segregationException: true });
+    expect((await approvedLine(pair))!.summary).toContain('segregation exception');
+  });
+
+  it('makes a round sent twice with the same key once', async () => {
+    const p = await plant('Kilo Keys');
+    const sent = { templateId: p.G.id, assets: [{ assetId: p.m1.id }, { assetId: p.m2.id }], assignedTo: p.tech.userId, requestKey: 'round-key-0001' };
+    const count = async (table: string) => (await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${table} WHERE company_id = ?`).bind(p.co).first<{ n: number }>())!.n;
+    expect((await p.supervisor.req('POST', mt(p.co, '/inspection-rounds'), sent)).status).toBe(201);
+    const again = await p.supervisor.req('POST', mt(p.co, '/inspection-rounds'), sent);
+    expect(again.status).toBe(409);
+    expect((await again.json()) as any).toMatchObject({ error: 'This round was already made: refresh to see it', details: { code: 'ROUND_ALREADY_MADE' } });
+    expect(await count('mt_rounds')).toBe(1);
+    expect(await count('mt_work_orders')).toBe(1);
+    expect(await count('mt_round_assets')).toBe(2);
+    // Another key makes another round.
+    expect((await p.supervisor.req('POST', mt(p.co, '/inspection-rounds'), { ...sent, requestKey: 'round-key-0002' })).status).toBe(201);
+    expect(await count('mt_rounds')).toBe(2);
+    // The New inspection round form keeps one key until a round is made.
+    expect(roundsSrc).toContain('requestKey: key,');
   });
 
   it('keeps rounds inside their company and shows each person only the rounds they may see', async () => {
@@ -567,6 +637,46 @@ describe('the Readings page', () => {
     expect(out.results[0].generated[0].number).toMatch(/^WO-/);
     out = (await (await batch([{ meterId: c1Hours.id, value: 130 }])).json()) as any;
     expect(out.results[0].generated).toEqual([]);
+  });
+
+  it('saves a reading sent twice with the same key once, and reports the second as saved', async () => {
+    const p = await plant('Juliet Keys');
+    const { supervisor, requester, co } = p;
+    const hours = await supervisor.json('POST', mt(co, '/meters'), { assetId: p.m1.id, name: 'Spindle hours', unit: 'h' });
+    await requester.json('POST', mt(co, `/meters/${hours.id}/readings`), { value: 500, readAt: Date.now() - DAY });
+    const rows = async () => (await env.DB.prepare('SELECT COUNT(*) AS n FROM mt_readings WHERE company_id = ? AND meter_id = ?').bind(co, hours.id).first<{ n: number }>())!.n;
+    const total = async () => (await env.DB.prepare('SELECT last_total FROM mt_meters WHERE company_id = ? AND id = ?').bind(co, hours.id).first<{ last_total: number }>())!.last_total;
+    // A reset sent again would count its usage twice: the key stops it.
+    const entry = { meterId: hours.id, value: 20, reset: true, requestKey: 'reading-key-0001' };
+    const first = (await requester.json('POST', mt(co, '/readings/batch'), { entries: [entry], today: today() })) as any;
+    expect(first.results[0]).toMatchObject({ ok: true, reading: { delta: 20, total: 520 } });
+    const again = (await requester.json('POST', mt(co, '/readings/batch'), { entries: [entry], today: today() })) as any;
+    expect(again).toMatchObject({ saved: 1, failed: 0 });
+    expect(again.results[0]).toEqual({ meterId: hours.id, ok: true, alreadySaved: true });
+    expect(await rows()).toBe(2);
+    expect(await total()).toBe(520);
+    // One reading at a time with a key: the second answers 409.
+    const one = { value: 30, requestKey: 'reading-key-0002' };
+    expect((await requester.req('POST', mt(co, `/meters/${hours.id}/readings`), one)).status).toBe(201);
+    const twice = await requester.req('POST', mt(co, `/meters/${hours.id}/readings`), one);
+    expect(twice.status).toBe(409);
+    expect((await twice.json()) as any).toMatchObject({ error: 'This reading was already saved: refresh to see it', details: { code: 'READING_ALREADY_SAVED' } });
+    expect(await rows()).toBe(3);
+    // A new key is a new reading.
+    expect((await requester.req('POST', mt(co, `/meters/${hours.id}/readings`), { value: 30, requestKey: 'reading-key-0003' })).status).toBe(201);
+    expect(await rows()).toBe(4);
+    // The page keeps one key per value typed, sends it, and clears a row reported as already saved.
+    expect(readingsSrc).toContain("...(entry(m.id).key ? { requestKey: entry(m.id).key } : {})");
+    expect(readingsSrc).toContain('key: requestKey() } }));');
+    // The single-reading forms (the work order's and the asset's) treat the 409 as saved too: they clear the value and
+    // its key and refresh, never showing an error that would have the reading typed again as a new one.
+    expect(mtApiSrc).toContain("(err.details as { code?: string } | undefined)?.code === 'READING_ALREADY_SAVED') return { alreadySaved: true");
+    expect(mtApiSrc).toContain("r.alreadySaved ? 'Already saved'");
+    for (const src of [woExtrasSrc, assetExtrasSrc]) {
+      expect(src).toContain('saveReading(companyId, ');
+      expect(src).toContain('readingSavedText');
+      expect(src).not.toMatch(/post[^(]*\(mtPath\(companyId, `\/meters\/\$\{[^}]+\}\/readings`\)/);
+    }
   });
 });
 

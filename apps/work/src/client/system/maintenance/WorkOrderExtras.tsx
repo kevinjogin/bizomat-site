@@ -10,9 +10,9 @@ import { del, get, patch, post, put } from '../../lib/api';
 import { useDebounced } from '../../lib/hooks';
 import { Icon } from '../../components/ui/Icon';
 import { Modal, useConfirm, useToast } from '../../components/ui/overlays';
-import { dateText, dateTimeText, localToday, localToMs, minutesText, money, msToLocal, mtPage, mtPath, requestKey, type InspItem, type InspResult, type Meter, type MtMe, type WorkOrder } from './api';
+import { dateText, dateTimeText, localToday, localToMs, minutesText, money, msToLocal, mtPage, mtPath, readingSavedText, requestKey, saveReading, type InspItem, type InspResult, type Meter, type MtMe, type WorkOrder } from './api';
 import { Section } from './common';
-import { PersonSelect } from './pickers';
+import { PersonSelect, foundText, listArrows, usePickerFocus } from './pickers';
 
 export interface WoExtras {
   inspections: { id: string; templateId: string; templateName: string; status: 'open' | 'passed' | 'failed'; completedAt: number | null; completedByName: string | null; followUp: { kind: 'work_order' | 'request'; id: string; number: string } | null; items: InspItem[]; results: InspResult[]; failed: number }[];
@@ -52,7 +52,7 @@ export interface WoExtras {
     }[];
     reservations: { id: string; partId: string | null; productId: string; productNumber: string; productName: string; uom: string; locationId: string; location: string; lot: string; serial: string; quantity: number; issued: number; released: number; open: number; status: 'open' | 'issued' | 'released'; statusLabel: string; reference: string; byName: string | null; createdAt: number }[];
     requisitions: { id: string; number: string; title: string; status: string; statusLabel: string; requiredDate: string | null; lineCount: number; purchaseOrders: { id: string; number: string; status: string; statusLabel: string }[]; byName: string | null; createdAt: number }[];
-    can: { reserve: boolean; raiseRequisition: boolean; requisitionNote: string | null };
+    can: { reserve: boolean; issue: boolean; stockNote: string | null; raiseRequisition: boolean; requisitionNote: string | null };
   };
 }
 
@@ -202,33 +202,62 @@ export function partLinesBody(lines: PartLine[]) {
     .map((p) => (p.productId ? { productId: p.productId, part: p.part.trim() || undefined, quantity: Number(p.quantity) } : { part: p.part.trim(), quantity: Number(p.quantity) }));
 }
 
-/** Choose a product from ERP Inventory (from two characters typed), or keep the words typed as the part. */
-export function ProductOrText({ companyId, value, onChange, id, label = 'Part' }: { companyId: string; value: PartLine; onChange: (v: PartLine) => void; id: string; label?: string }) {
+/**
+ * Choose a product from ERP Inventory (from two characters typed), or keep the words typed as the part. `what` names the
+ * product in the Change button's name, with the line it belongs to ("Change the product of part 2 (now ...)").
+ */
+export function ProductOrText({ companyId, value, onChange, id, label = 'Part', what = 'product' }: { companyId: string; value: PartLine; onChange: (v: PartLine) => void; id: string; label?: string; what?: string }) {
   const [open, setOpen] = useState(false);
   const term = useDebounced(value.part.trim(), 250);
+  const focus = usePickerFocus(id);
+  const searching = open && !value.productId && term.length >= 2;
   const search = useQuery({
     queryKey: ['mt', companyId, 'part-products', term],
     queryFn: () => get<{ products: PartProduct[] }>(mtPath(companyId, `/parts/products?q=${encodeURIComponent(term)}`)),
-    enabled: open && !value.productId && term.length >= 2,
+    enabled: searching,
   });
+  const found = searching ? (search.data?.products ?? []) : [];
+  const listId = `${id}-list`;
+  const arrows = listArrows(id, listId);
+  const status = <span className="sr-only" role="status">{foundText(searching, search.isLoading, found.length, 'product', 'products', 'No product matches')}</span>;
   if (value.productId) {
+    const product = value.productLabel || value.part;
     return (
       <span className="mt-picked">
-        <span className="grow">{value.productLabel || value.part}</span>
-        <button type="button" className="btn ghost sm" aria-label={`Change the product of ${label.toLowerCase()}`} onClick={() => onChange({ ...value, productId: null, productLabel: '' })}>Change</button>
+        {status}
+        <span className="grow">{product}</span>
+        <button type="button" id={id} className="btn ghost sm" aria-label={`Change ${what} (now ${product})`} onClick={() => { focus.after(true); onChange({ ...value, productId: null, productLabel: '' }); }}>Change</button>
       </span>
     );
   }
-  const found = open && term.length >= 2 ? (search.data?.products ?? []) : [];
+  const close = (refocus: boolean) => {
+    if (refocus) focus.after();
+    setOpen(false);
+  };
   return (
     <div className="mt-part-pick">
       <label className="sr-only" htmlFor={id}>{label}</label>
-      <input id={id} className="input" maxLength={200} autoComplete="off" value={value.part} placeholder="Product number or name, or describe the part" onFocus={() => setOpen(true)} onChange={(e) => { onChange({ ...value, part: e.target.value }); setOpen(true); }} />
+      {status}
+      <input
+        id={id}
+        className="input"
+        maxLength={200}
+        autoComplete="off"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded={found.length > 0}
+        aria-controls={listId}
+        value={value.part}
+        placeholder="Product number or name, or describe the part"
+        onFocus={() => { if (focus.opens()) setOpen(true); }}
+        onChange={(e) => { onChange({ ...value, part: e.target.value }); setOpen(true); }}
+        onKeyDown={(e) => { if (e.key === 'Escape' && found.length) { e.preventDefault(); close(false); } else arrows.input(e); }}
+      />
       {found.length ? (
-        <ul className="mt-picker-list" aria-label="Products">
+        <ul id={listId} className="mt-picker-list" aria-label="Products" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); close(true); } else arrows.list(e); }}>
           {found.map((p) => (
             <li key={p.id}>
-              <button type="button" onClick={() => { onChange({ ...value, productId: p.id, productLabel: `${p.number} ${p.name}`, part: p.name }); setOpen(false); }}>
+              <button type="button" onClick={() => { focus.after(); onChange({ ...value, productId: p.id, productLabel: `${p.number} ${p.name}`, part: p.name }); setOpen(false); }}>
                 <span className="mt-num">{p.number}</span>
                 <span className="grow">{p.name}</span>
                 <span className="muted small">{p.stocked ? `${p.available} ${p.uom} in the stores` : 'Service'}</span>
@@ -250,7 +279,7 @@ export function PartLinesEditor({ companyId, value, onChange, idPrefix }: { comp
         <div className="mt-lines">
           {value.map((p, i) => (
             <div key={i} className="mt-line">
-              <ProductOrText companyId={companyId} id={`${idPrefix}-${i}`} label={`Part ${i + 1}`} value={p} onChange={(v) => set(i, v)} />
+              <ProductOrText companyId={companyId} id={`${idPrefix}-${i}`} label={`Part ${i + 1}`} what={`the product of part ${i + 1}`} value={p} onChange={(v) => set(i, v)} />
               <input className="input mt-qty" aria-label={`Quantity of part ${i + 1}`} type="number" inputMode="decimal" min="0" step="any" value={p.quantity} onChange={(e) => set(i, { ...p, quantity: e.target.value })} />
               <button type="button" className="btn ghost icon" aria-label={`Remove part ${i + 1}`} onClick={() => onChange(value.filter((_, j) => j !== i))}><Icon name="x" /></button>
             </div>
@@ -275,6 +304,11 @@ export interface IssuePrefill {
   quantity: number;
   nonce: number;
 }
+
+/** A required part as a button names it: its product number, if any, and the part. */
+const partName = (l: RequiredLine) => `${l.productNumber ? `${l.productNumber} ` : ''}${l.part}`;
+/** A reservation as a button names it: the product at its store location, with the lot or serial. */
+const reservationName = (r: RequiredParts['reservations'][number]) => `${r.productNumber} at ${r.location}${r.lot ? `, lot ${r.lot}` : ''}${r.serial ? `, serial ${r.serial}` : ''}`;
 
 const PART_TONE: Record<string, string> = { issued: 'success', reserved: 'success', in_stores: 'accent', on_requisition: 'warning', short: 'danger', not_stocked: '', service: '', needed: '' };
 
@@ -306,7 +340,8 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
       const r = await post<{ reserved: { quantity: number }[]; short: number }>(`${base}/parts/${l.id}/reserve`, { requestKey: requestKey() });
       const total = Math.round(r.reserved.reduce((n, x) => n + x.quantity, 0) * 1e6) / 1e6;
       const unit = l.uom ? ` ${l.uom}` : '';
-      toast(r.short ? `Reserved ${total}${unit}; ${r.short} short` : `Reserved ${total}${unit}`);
+      const of = ` of ${partName(l)}`;
+      toast(r.short ? `Reserved ${total}${unit}${of}; ${r.short} short` : `Reserved ${total}${unit}${of}`);
     });
   const issue = (l: RequiredLine) => {
     const held = openFor(l)[0];
@@ -349,7 +384,7 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
                         <button type="button" className="btn ghost sm" onClick={() => setEditing(null)}>Cancel</button>
                       </form>
                     ) : work ? (
-                      <button type="button" className="btn ghost sm" aria-label={`Change the quantity of ${l.part}`} onClick={() => setEditing({ id: l.id, value: String(l.quantity) })}>{l.quantity} {l.uom ?? ''}</button>
+                      <button type="button" className="btn ghost sm" onClick={() => setEditing({ id: l.id, value: String(l.quantity) })}>{l.quantity}{l.uom ? ` ${l.uom}` : ''}<span className="sr-only"> of {l.part}: change the quantity</span></button>
                     ) : `${l.quantity} ${l.uom ?? ''}`}
                   </td>
                   <td data-label="Issued" className="mt-num">{l.productId ? l.issued : ''}</td>
@@ -362,9 +397,9 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
                   <td>
                     {work ? (
                       <span className="row wrap">
-                        {rp.can.reserve && l.stocked && toFind > 1e-9 && (l.available ?? 0) > 1e-9 ? <button className="btn sm" onClick={() => void reserve(l)}>Reserve</button> : null}
-                        {l.stocked && l.outstanding > 1e-9 ? <button className="btn sm" onClick={() => issue(l)}>Issue</button> : null}
-                        {!l.productId && linking?.id !== l.id ? <button className="btn ghost sm" onClick={() => setLinking({ id: l.id, line: { part: '', quantity: String(l.quantity), productId: null, productLabel: '' } })}>Link to a product</button> : null}
+                        {rp.can.reserve && l.stocked && toFind > 1e-9 && (l.available ?? 0) > 1e-9 ? <button className="btn sm" onClick={() => void reserve(l)}>Reserve<span className="sr-only"> {partName(l)}</span></button> : null}
+                        {rp.can.issue && l.stocked && l.outstanding > 1e-9 ? <button className="btn sm" onClick={() => issue(l)}>Issue<span className="sr-only"> {partName(l)}</span></button> : null}
+                        {!l.productId && linking?.id !== l.id ? <button className="btn ghost sm" onClick={() => setLinking({ id: l.id, line: { part: '', quantity: String(l.quantity), productId: null, productLabel: '' } })}>Link to a product<span className="sr-only">: {partName(l)}</span></button> : null}
                         <button className="btn ghost icon sm" aria-label={`Remove ${l.part}`} onClick={async () => { if (await confirm({ title: 'Remove this part line?', message: `${l.quantity} × ${l.productNumber ? `${l.productNumber} ` : ''}${l.part}`, confirmLabel: 'Remove', danger: true })) await act(() => del(`${base}/parts/${l.id}`), 'Part line removed'); }}><Icon name="trash" size={14} /></button>
                       </span>
                     ) : null}
@@ -377,7 +412,7 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
       ) : <p className="muted small">No parts listed.</p>}
       {work ? (
         <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void addLine(); }}>
-          <ProductOrText companyId={companyId} id="wo-add-part" label="Add a part" value={adding} onChange={setAdding} />
+          <ProductOrText companyId={companyId} id="wo-add-part" label="Add a part" what="the product of the new part" value={adding} onChange={setAdding} />
           <label className="sr-only" htmlFor="wo-add-part-qty">Quantity</label>
           <input id="wo-add-part-qty" className="input mt-qty" type="number" inputMode="decimal" min="0" step="any" value={adding.quantity} onChange={(e) => setAdding((x) => ({ ...x, quantity: e.target.value }))} />
           <button className="btn" disabled={!(adding.productId || adding.part.trim()) || !(Number(adding.quantity) > 0)}>Add</button>
@@ -402,8 +437,8 @@ function RequiredPartsSection({ companyId, me, woId, d, canWork, act, wo, locked
                   <td>
                     {work && r.status === 'open' && r.open > 1e-9 ? (
                       <span className="row wrap">
-                        <button className="btn sm" onClick={() => onIssue({ productId: r.productId, productNumber: r.productNumber, locationId: r.locationId, lot: r.lot, serial: r.serial, quantity: r.open })}>Issue</button>
-                        <button className="btn ghost sm" onClick={async () => { if (await confirm({ title: 'Release this reservation?', message: `${r.open} ${r.uom} of ${r.productNumber} at ${r.location} go back to free stock.`, confirmLabel: 'Release' })) await act(() => post(`${base}/reservations/${r.id}/unreserve`, { requestKey: requestKey() }), 'Reservation released'); }}>Release</button>
+                        {rp.can.issue ? <button className="btn sm" onClick={() => onIssue({ productId: r.productId, productNumber: r.productNumber, locationId: r.locationId, lot: r.lot, serial: r.serial, quantity: r.open })}>Issue<span className="sr-only"> {reservationName(r)}</span></button> : null}
+                        <button className="btn ghost sm" onClick={async () => { if (await confirm({ title: 'Release this reservation?', message: `${r.open} ${r.uom} of ${r.productNumber} at ${r.location} go back to free stock.`, confirmLabel: 'Release' })) await act(() => post(`${base}/reservations/${r.id}/unreserve`, { requestKey: requestKey() }), 'Reservation released'); }}>Release<span className="sr-only"> {reservationName(r)}</span></button>
                       </span>
                     ) : null}
                   </td>
@@ -532,15 +567,25 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
   const [qty, setQty] = useState('1');
   const [ret, setRet] = useState<{ productId: string; from: string; qty: string }>({ productId: '', from: '', qty: '1' });
   const [key, setKey] = useState(requestKey);
+  // Escape in the search, or in the list of parts, closes the list; typing opens it again.
+  const [listClosed, setListClosed] = useState(false);
+  // The live region speaks only once the person has typed in the search: not when the list first loads, nor after an
+  // issue or a part chosen from a required line.
+  const [searched, setSearched] = useState(false);
+  const issueArrows = listArrows('wo-part-q', 'wo-part-q-list');
   const issueQty = useRef<HTMLInputElement>(null);
   const issueForm = useRef<HTMLDivElement>(null);
+  const issueSearch = useRef<HTMLInputElement>(null);
   // One product's rows when the form was filled in from a required part; else what the search matches.
   const stockQuery = onlyProduct ? `productId=${encodeURIComponent(onlyProduct)}` : `q=${encodeURIComponent(term)}`;
-  const stock = useQuery({ queryKey: ['mt', companyId, 'store-stock', stockQuery], queryFn: () => get<{ stock: StoreStock[] }>(mtPath(companyId, `/stores/stock?${stockQuery}`)), enabled: canWork });
+  // Issuing and returning follow the Warehouse: stock module switch (the server says so in requiredParts.can).
+  const canIssue = canWork && d.requiredParts.can.issue;
+  const stock = useQuery({ queryKey: ['mt', companyId, 'store-stock', stockQuery], queryFn: () => get<{ stock: StoreStock[] }>(mtPath(companyId, `/stores/stock?${stockQuery}`)), enabled: canIssue });
   const base = mtPath(companyId, `/work-orders/${woId}/stock`);
   const issued = d.stock.byProduct.filter((p) => p.issued > 1e-9);
   // Each place the part was issued from (location, lot and serial), so a part tracked by lot or serial goes back where it came from.
   const returnFrom = [...new Map(d.stock.moves.filter((m) => m.productId === ret.productId && m.type === 'maintenance_issue').map((m) => [`${m.locationId}|${m.lot}|${m.serial}`, m])).values()];
+  const listShown = !pick && !listClosed && !!stock.data?.stock.length;
   const heldHere = (s: StoreStock) => d.requiredParts.reservations.filter((r) => r.status === 'open' && r.productId === s.productId && r.locationId === s.locationId && r.lot === s.lot && r.serial === s.serial).reduce((n, r) => n + r.open, 0);
 
   // "Issue" on a required part or a reservation: this form, filled in. The matching stock row is picked once the list
@@ -552,6 +597,8 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
     setOnlyProduct(prefill.productId);
     setPick(null);
     setQty(String(prefill.quantity));
+    setListClosed(false);
+    setSearched(false);
     setPending(prefill);
     issueForm.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [prefill]);
@@ -586,20 +633,35 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
         </table>
       ) : <p className="muted small">No parts issued from the stores yet.</p>}
       {seeCosts && d.stock.moves.length ? <p className="small"><strong>Parts cost: {money(d.stock.costCents)}</strong> (issued less returned, at the stock value of each movement). {d.stock.financePosting}</p> : null}
-      {canWork ? (
+      {d.requiredParts.can.stockNote ? <p className="muted small">{d.requiredParts.can.stockNote}</p> : null}
+      {canIssue ? (
         <div className="mt-issue" ref={issueForm}>
           <div className="field">
             <label htmlFor="wo-part-q">Issue a part from a maintenance store</label>
-            <input id="wo-part-q" className="input" type="search" value={q} onChange={(e) => { setQ(e.target.value); setOnlyProduct(''); setPick(null); }} placeholder="Part number or name" />
+            <p className="sr-only" role="status">{foundText(searched && !pick && !listClosed, stock.isLoading, Math.min(stock.data?.stock.length ?? 0, 30), 'part', 'parts', 'Nothing in the maintenance stores matches')}</p>
+            <input
+              id="wo-part-q"
+              ref={issueSearch}
+              className="input"
+              type="search"
+              role="combobox"
+              aria-autocomplete="list"
+              aria-expanded={listShown}
+              aria-controls="wo-part-q-list"
+              value={q}
+              onChange={(e) => { setQ(e.target.value); setOnlyProduct(''); setPick(null); setListClosed(false); setSearched(true); }}
+              onKeyDown={(e) => { if (e.key === 'Escape' && listShown) { e.preventDefault(); setListClosed(true); } else if (listShown) issueArrows.input(e); }}
+              placeholder="Part number or name"
+            />
           </div>
-          {!pick && stock.data ? (
+          {!pick && !listClosed && stock.data ? (
             stock.data.stock.length ? (
-              <ul className="mt-picker-list" aria-label="Parts in the maintenance stores">
+              <ul id="wo-part-q-list" className="mt-picker-list" aria-label="Parts in the maintenance stores" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); setListClosed(true); issueSearch.current?.focus(); } else issueArrows.list(e); }}>
                 {stock.data.stock.slice(0, 30).map((s) => {
                   const held = heldHere(s);
                   return (
                     <li key={`${s.productId}-${s.locationId}-${s.lot}-${s.serial}`}>
-                      <button type="button" onClick={() => { setPick(s); setQty('1'); }}>
+                      <button type="button" onClick={() => { setPick(s); setQty('1'); setTimeout(() => issueQty.current?.focus(), 0); }}>
                         <span className="mt-num">{s.productNumber}</span>
                         <span className="grow">{s.productName}</span>
                         <span className="muted small">{s.location}{s.lot ? ` lot ${s.lot}` : ''}{s.serial ? ` serial ${s.serial}` : ''}: {s.available} free{held > 1e-9 ? `, ${held} reserved for this work order` : ''}</span>
@@ -611,12 +673,12 @@ export function PartsSection({ companyId, woId, d, canWork, seeCosts, act, prefi
             ) : <p className="muted small">Nothing in the maintenance stores matches. An administrator marks warehouses as maintenance stores in Settings; stock is received in Inventory.</p>
           ) : null}
           {pick ? (
-            <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void act(() => post(`${base}/issue`, { lines: [{ productId: pick.productId, locationId: pick.locationId, lot: pick.lot || undefined, serial: pick.serial || undefined, quantity: Number(qty) }], requestKey: key }), 'Part issued').then((ok) => { if (ok) { setPick(null); setQ(''); setOnlyProduct(''); setKey(requestKey()); } }); }}>
+            <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void act(() => post(`${base}/issue`, { lines: [{ productId: pick.productId, locationId: pick.locationId, lot: pick.lot || undefined, serial: pick.serial || undefined, quantity: Number(qty) }], requestKey: key }), 'Part issued').then((ok) => { if (ok) { setPick(null); setQ(''); setOnlyProduct(''); setSearched(false); setKey(requestKey()); } }); }}>
               <span className="mt-picked grow"><span className="mt-num">{pick.productNumber}</span> {pick.productName} from {pick.location} ({pick.available} {pick.uom} free{heldHere(pick) > 1e-9 ? `, ${heldHere(pick)} reserved for this work order` : ''})</span>
               <label className="sr-only" htmlFor="wo-part-qty">Quantity</label>
               <input id="wo-part-qty" ref={issueQty} className="input mt-qty" type="number" inputMode="decimal" min="0" step="any" value={qty} onChange={(e) => setQty(e.target.value)} />
               <button className="btn primary" disabled={!(Number(qty) > 0)}>Issue</button>
-              <button type="button" className="btn ghost" onClick={() => setPick(null)}>Cancel</button>
+              <button type="button" className="btn ghost" onClick={() => { setPick(null); setTimeout(() => issueSearch.current?.focus(), 0); }}>Cancel</button>
             </form>
           ) : null}
           {issued.length ? (
@@ -673,7 +735,7 @@ export function LabourSection({ companyId, me, woId, d, canWork, seeCosts, act }
                 <td data-label="How">{l.entry === 'timer' ? 'Timer' : 'Entered'}</td>
                 {seeCosts ? <td data-label="Rate">{l.rateCents != null ? `${money(l.rateCents)} an hour (${RATE_SOURCE[l.rateSource ?? '']})` : <span className="muted">{RATE_SOURCE['']}</span>}</td> : null}
                 {seeCosts ? <td data-label="Cost" className="mt-num">{money(l.costCents)}</td> : null}
-                <td>{canWork && l.entry === 'manual' && (l.userId === me.user.id || me.can.manageWork) ? <button className="btn ghost icon sm" aria-label="Remove this time entry" onClick={() => act(() => del(`${base}/${l.labourId}`), 'Time entry removed')}><Icon name="trash" size={14} /></button> : null}</td>
+                <td>{canWork && l.entry === 'manual' && (l.userId === me.user.id || me.can.manageWork) ? <button className="btn ghost icon sm" aria-label={`Remove the time entry of ${l.userName ?? 'someone'}, ${dateText(l.workDate)}`} onClick={() => act(() => del(`${base}/${l.labourId}`), 'Time entry removed')}><Icon name="trash" size={14} /></button> : null}</td>
               </tr>
             ))}
           </tbody>
@@ -729,7 +791,8 @@ export function DowntimeSection({ companyId, woId, d, canWork, act }: Props) {
 
 export function ReadingsSection({ companyId, woId, assetId, d, canWork, act }: Props) {
   const meters = useQuery({ queryKey: ['mt', companyId, 'meters', assetId], queryFn: () => get<{ meters: Meter[] }>(mtPath(companyId, `/meters?assetId=${assetId}`)), enabled: canWork });
-  const [f, setF] = useState({ meterId: '', value: '', reset: false });
+  // The reading's once-only key is new whenever the meter, the value or the Reset tick changes: sent twice, saved once.
+  const [f, setF] = useState({ meterId: '', value: '', reset: false, key: '' });
   const toast = useToast();
   if (!d.readings.length && !(canWork && meters.data?.meters.length)) return null;
   return (
@@ -740,15 +803,15 @@ export function ReadingsSection({ companyId, woId, assetId, d, canWork, act }: P
         </ul>
       ) : null}
       {canWork && meters.data?.meters.length ? (
-        <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void act(async () => { const r = await post<{ generated: { number: string }[] }>(mtPath(companyId, `/meters/${f.meterId}/readings`), { value: Number(f.value), reset: f.reset || undefined, workOrderId: woId, today: localToday() }); if (r.generated.length) toast(`Preventive work order made: ${r.generated.map((g) => g.number).join(', ')}`); }, 'Reading saved').then((ok) => ok && setF((x) => ({ ...x, value: '', reset: false }))); }}>
+        <form className="mt-add-line" onSubmit={(e) => { e.preventDefault(); void act(async () => { toast(readingSavedText(await saveReading(companyId, f.meterId, { value: Number(f.value), reset: f.reset || undefined, workOrderId: woId, today: localToday(), ...(f.key ? { requestKey: f.key } : {}) }))); }).then((ok) => ok && setF((x) => ({ ...x, value: '', reset: false, key: '' }))); }}>
           <label className="sr-only" htmlFor="wo-meter">Meter</label>
-          <select id="wo-meter" className="select" value={f.meterId} onChange={(e) => setF((x) => ({ ...x, meterId: e.target.value }))}>
+          <select id="wo-meter" className="select" value={f.meterId} onChange={(e) => setF((x) => ({ ...x, meterId: e.target.value, key: requestKey() }))}>
             <option value="">Enter a reading…</option>
             {meters.data.meters.filter((m) => !m.archived).map((m) => <option key={m.id} value={m.id}>{m.name}{m.lastValue != null ? ` (last ${m.lastValue}${m.unit ? ` ${m.unit}` : ''})` : ''}</option>)}
           </select>
           <label className="sr-only" htmlFor="wo-reading">Reading</label>
-          <input id="wo-reading" className="input mt-qty" type="number" inputMode="decimal" step="any" value={f.value} onChange={(e) => setF((x) => ({ ...x, value: e.target.value }))} />
-          <label className="checkbox small"><input type="checkbox" checked={f.reset} onChange={(e) => setF((x) => ({ ...x, reset: e.target.checked }))} /> Meter reset or replaced</label>
+          <input id="wo-reading" className="input mt-qty" type="number" inputMode="decimal" step="any" value={f.value} onChange={(e) => setF((x) => ({ ...x, value: e.target.value, key: requestKey() }))} />
+          <label className="checkbox small"><input type="checkbox" checked={f.reset} onChange={(e) => setF((x) => ({ ...x, reset: e.target.checked, key: requestKey() }))} /> Meter reset or replaced</label>
           <button className="btn" disabled={!f.meterId || f.value === ''}>Save</button>
         </form>
       ) : null}

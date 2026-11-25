@@ -1,6 +1,7 @@
 // Postings to Finance's ledger from the modules framework (docs/erp/postings.md): a fixed asset's monthly depreciation,
 // an approved pay run, and a revenue schedule's earned months (and, once, the move of the invoiced amount to deferred
-// revenue) become posted journals in the company's Finance business workspace.
+// revenue) become posted journals in the company's Finance business workspace. A fixed asset's disposal posts through the
+// same pieces (disposals.ts).
 //
 // Every journal goes through Finance's own ledger code (validateJournal, journalStmts: the database checks the balance
 // and the lock date again) into the accounts the company chose (erp_posting_accounts, suggested from its chart), by
@@ -23,10 +24,11 @@ import type { ErpAccess } from '../access';
 import { badState, eventStmt } from '../util';
 import { financeOrgsFor, maybeFin } from '../suppliers';
 import type { Data, Line, RecordRow } from './engine';
-import { addDays, depreciationSchedule, monthEnd, monthsBetween } from './hooks';
+import { addDays, depreciationSchedule, monthEnd, monthName, monthsBetween } from './schedule';
 import { convert, noRate, rateFor } from './fx';
+import { guardFailed, versionGuard } from './guards';
 
-export type PostingKind = 'depreciation' | 'payroll' | 'revenue' | 'allocation';
+export type PostingKind = 'depreciation' | 'payroll' | 'revenue' | 'allocation' | 'disposal';
 
 export interface PostingRole {
   role: string;
@@ -53,19 +55,23 @@ export const POSTING_ROLES: PostingRole[] = [
   { role: 'net_pay', kind: 'payroll', label: 'Net pay owed or paid from', help: 'Credited with the net pay: a wages payable account until you pay, or the bank account you pay from.', types: ['liability', 'asset'], match: [/(wages|salar|net pay|payroll).*(payable|clearing|owing)/i], fallback: 'bank' },
   { role: 'rev_deferred', kind: 'revenue', label: 'Deferred revenue (income in advance)', help: 'Debited as each month is earned. Invoice the customer to this account, or move the invoiced amount here once.', types: ['liability'], match: [/income (received )?in advance|unearned|deferred (revenue|income)|contract liabilit|revenue in advance/i] },
   { role: 'rev_earned', kind: 'revenue', label: 'Revenue earned', help: 'Credited as each month is earned.', types: ['revenue'], match: [], fallback: 'revenue' },
+  // a disposal clears the accumulated depreciation into the accounts the asset's own depreciation journals credited
+  { role: 'disp_cost', kind: 'disposal', label: 'Asset cost', help: 'Credited with the cost of what is disposed of, unless the asset names its own cost account.', types: ['asset'], match: [/plant|machinery|equipment/i, /vehicle/i, /fixed asset/i], ifUsed: true },
+  { role: 'disp_proceeds', kind: 'disposal', label: 'Disposal proceeds (clearing)', help: 'Debited with the proceeds before tax. The buyer’s invoice credits it with the same amount, so it clears; or record the money received in Finance against it.', types: ['asset', 'liability'], match: [/disposal|sale of (fixed )?assets?|asset sales?/i, /clearing|suspense/i], ifUsed: true },
+  { role: 'disp_costs', kind: 'disposal', label: 'Disposal costs (clearing)', help: 'Credited with the costs of the disposal before tax: enter their bill or payment in Finance against it. It may be the proceeds account.', types: ['asset', 'liability', 'expense'], match: [/disposal costs?/i, /disposal|sale of (fixed )?assets?|asset sales?/i, /clearing|suspense/i], ifUsed: true },
+  { role: 'disp_gain', kind: 'disposal', label: 'Gain on disposal', help: 'Credited with a gain: proceeds less costs above the book value.', types: ['revenue'], match: [/(gain|profit) on (the )?(disposal|sale)/i, /disposal/i], ifUsed: true },
+  { role: 'disp_loss', kind: 'disposal', label: 'Loss on disposal', help: 'Debited with a loss. One income account (Gain or loss on disposal) may serve both.', types: ['expense', 'revenue'], match: [/loss on (the )?(disposal|sale)/i, /disposal/i], ifUsed: true },
 ];
 export const ROLE_BY_KEY: Record<string, PostingRole> = Object.fromEntries(POSTING_ROLES.map((r) => [r.role, r]));
-export const KIND_LABELS: Record<PostingKind, string> = { depreciation: 'Depreciation of fixed assets', payroll: 'Pay runs', revenue: 'Revenue recognition', allocation: 'Cost allocation' };
+export const KIND_LABELS: Record<PostingKind, string> = { depreciation: 'Depreciation of fixed assets', payroll: 'Pay runs', revenue: 'Revenue recognition', allocation: 'Cost allocation', disposal: 'Disposals of fixed assets' };
 
 /** The kind of posting a framework object makes. */
-export const POSTING_OF: Record<string, PostingKind> = { fa_asset: 'depreciation', py_run: 'payroll', rr_schedule: 'revenue', ca_allocation: 'allocation' };
+export const POSTING_OF: Record<string, PostingKind> = { fa_asset: 'depreciation', py_run: 'payroll', rr_schedule: 'revenue', ca_allocation: 'allocation', fa_disposal: 'disposal' };
 export const POSTING_MODULES: Record<string, PostingKind> = { fixed_assets: 'depreciation', payroll: 'payroll', revenue: 'revenue' };
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const monthName = (ym: string) => `${MONTHS[Number(ym.slice(5, 7)) - 1] ?? ym} ${ym.slice(0, 4)}`;
-const keyOf = (companyId: string, object: string, id: string, part?: string) => `fin:${companyId}:${object}:${id}${part ? `:${part}` : ''}`;
+export const keyOf = (companyId: string, object: string, id: string, part?: string) => `fin:${companyId}:${object}:${id}${part ? `:${part}` : ''}`;
 
 // ------------------------------------------------------------------ the company's Finance workspace
 
@@ -97,7 +103,7 @@ function suggest(chart: Chart, r: PostingRole): AccountRow | null {
 }
 
 /** The accounts chosen for the workspace (only accounts still in its chart). */
-async function chosen(db: D1Database, companyId: string, chart: Chart, orgId: string): Promise<Map<string, AccountRow>> {
+export async function chosen(db: D1Database, companyId: string, chart: Chart, orgId: string): Promise<Map<string, AccountRow>> {
   const rows = await db.prepare('SELECT role, account_id FROM erp_posting_accounts WHERE company_id = ? AND fin_org_id = ?').bind(companyId, orgId).all<{ role: string; account_id: string }>();
   const out = new Map<string, AccountRow>();
   for (const r of rows.results) {
@@ -199,7 +205,7 @@ export async function postingsOf(db: D1Database, companyId: string, object: stri
 }
 
 /** Frees the keys of journals reversed in Finance itself, so the record can post those parts again. */
-async function syncReversed(db: D1Database, companyId: string, object: string, id: string) {
+export async function syncReversed(db: D1Database, companyId: string, object: string, id: string) {
   const stale = (await postingsOf(db, companyId, object, id)).filter((p) => p.reversed && !p.freed);
   if (!stale.length) return;
   const t = now();
@@ -231,7 +237,7 @@ interface PostCtx {
   data: Data;
 }
 
-function needAccounts(set: Map<string, AccountRow>, kind: PostingKind, used: Record<string, number>): Record<string, string> {
+export function needAccounts(set: Map<string, AccountRow>, kind: PostingKind, used: Record<string, number>): Record<string, string> {
   const out: Record<string, string> = {};
   const missing: string[] = [];
   for (const r of POSTING_ROLES.filter((x) => x.kind === kind)) {
@@ -270,13 +276,13 @@ async function inWorkspaceCurrency(db: D1Database, companyId: string, fa: FinAcc
 }
 
 /** The date a journal can take: its own, or the first open day when that is in a locked period (the memo says so). */
-function openDate(fa: FinAccess, date: string): { date: string; moved: boolean } {
+export function openDate(fa: FinAccess, date: string): { date: string; moved: boolean } {
   const lock = fa.org.lock_date;
   if (lock && date <= lock) return { date: addDays(lock, 1), moved: true };
   return { date, moved: false };
 }
 
-const line = (accountId: string, amount: number, description: string): LedgerLine => (amount >= 0 ? { accountId, debit: amount, credit: 0, description } : { accountId, debit: 0, credit: -amount, description });
+export const line = (accountId: string, amount: number, description: string): LedgerLine => (amount >= 0 ? { accountId, debit: amount, credit: 0, description } : { accountId, debit: 0, credit: -amount, description });
 
 /** Months grouped as Finance can take them: each open month on its last day, the locked ones together. */
 function monthlyPlans(fa: FinAccess, months: { month: string; amount: number }[], build: (amount: number, label: string) => { memo: string; lines: LedgerLine[] }): Planned[] {
@@ -306,7 +312,9 @@ async function plansFor(c: PostCtx, t: FinTarget, set: Map<string, AccountRow>, 
   if (kind === 'depreciation') {
     if (!['in_service', 'disposed', 'written_off'].includes(row.status)) badState('Place the asset in service first');
     const acc = needAccounts(set, 'depreciation', {});
-    const stop = str(data.disposalDate).slice(0, 7);
+    // a disposed asset depreciates up to the month before its disposal; after part of it was disposed of, the schedule
+    // depreciates what is left (schedule.ts)
+    const stop = ['disposed', 'written_off'].includes(row.status) ? str(data.disposalDate).slice(0, 7) : '';
     const months = depreciationSchedule(data)
       .filter((m) => m.depreciation > 0 && monthEnd(m.month) <= upTo && (!stop || m.month < stop) && !done.has(m.month))
       .map((m) => ({ month: m.month, amount: m.depreciation }));
@@ -448,10 +456,13 @@ export async function postRecord(c: PostCtx, opts: { upTo?: string; part?: 'defe
       eventStmt(db, { companyId: c.a.companyId, actorId: c.user.id, action: 'record.posted', entityType: 'record', entityId: c.row.id, summary: `Posted to Finance (${t.org.name}): ${p.memo.replace(/^BIZOMAT ERP: /, '')}`.slice(0, 500), at }),
     ];
     if (p.parts.length > 1) stmts.push(db.prepare('UPDATE erp_integration_events SET amount_cents = ? WHERE company_id = ? AND idempotency_key = ?').bind(p.amount, c.a.companyId, keyOf(c.a.companyId, c.def.key, c.row.id, p.parts[0])));
+    // depreciation follows the asset as it was read: a disposal posted or reversed meanwhile changes its version
+    if (POSTING_OF[c.def.key] === 'depreciation') stmts.unshift(versionGuard(db, c.a.companyId, c.row.id, c.row.version));
     try {
       await db.batch(stmts);
     } catch (e) {
       const msg = String((e as Error)?.message ?? e);
+      if (guardFailed(e)) throw new HttpError(409, 'The asset changed at the same moment (a disposal was posted or reversed, or it was edited): refresh and try again');
       if (/UNIQUE constraint failed/i.test(msg) && /erp_integration_events/i.test(msg)) {
         out.skipped++;
         continue;
@@ -464,13 +475,28 @@ export async function postRecord(c: PostCtx, opts: { upTo?: string; part?: 'defe
   return out;
 }
 
-/** Reverses every journal the record posted that is not reversed yet (dated today where the original is locked). */
-export async function reverseRecord(c: PostCtx, reason: string): Promise<{ reversed: number; workspace: { id: string; name: string }; url: string }> {
+/** What a reversal takes, and what it checks and changes with it (reverseRecord). */
+export interface ReverseOptions {
+  /** Only the journals that post one of these parts (all of them by default). */
+  only?: (part: string) => boolean;
+  /** Checks in each reversal's transaction (failIfStmt): when one holds, nothing is reversed. */
+  guards?: () => D1PreparedStatement[];
+  guardMessage?: string;
+  /** What else changes with each reversal, in its transaction (a disposal's asset put back). */
+  extra?: (journalId: string, reversalId: string) => D1PreparedStatement[];
+}
+
+/**
+ * Reverses every journal the record posted that is not reversed yet (or only those opts.only names), each dated the
+ * original's date, or today where the original is in a locked period (the first open day when today is locked too).
+ */
+export async function reverseRecord(c: PostCtx, reason: string, opts: ReverseOptions = {}): Promise<{ reversed: number; workspace: { id: string; name: string }; url: string }> {
   const db = c.env.DB;
   const t = await financeTarget(c.env, c.a, c.user, 'journal');
   await syncReversed(db, c.a.companyId, c.def.key, c.row.id);
   const all = await postingsOf(db, c.a.companyId, c.def.key, c.row.id);
-  const journals = [...new Set(all.filter((p) => !p.freed).map((p) => p.journalId))];
+  // only the journals that post one of the parts asked for (all of them by default)
+  const journals = [...new Set(all.filter((p) => !p.freed && (!opts.only || all.some((q) => q.journalId === p.journalId && opts.only!(q.part)))).map((p) => p.journalId))];
   if (!journals.length) {
     if (all.length) return { reversed: 0, workspace: t.org, url: `/erp/finance/o/${t.org.id}/accounting/journals` };
     badState('Nothing of this record is posted to Finance');
@@ -488,14 +514,17 @@ export async function reverseRecord(c: PostCtx, reason: string): Promise<{ rever
     const batch = [
       // once per journal: a second reversal asked at the same moment fails here, and posts nothing
       db.prepare('INSERT INTO erp_done (company_id, key, created_at) VALUES (?, ?, ?)').bind(c.a.companyId, `fin-reverse:${jid}`, at),
+      ...(opts.guards?.() ?? []),
       ...r.stmts,
       db.prepare("UPDATE erp_integration_events SET kind = 'finance.reversed', idempotency_key = idempotency_key || '#rev:' || ?, last_error = ?, updated_at = ? WHERE company_id = ? AND kind = 'finance.journal' AND target_ref = ?").bind(r.reversalId, reason.slice(0, 200), at, c.a.companyId, jid),
       auditStmt(db, { orgId: t.org.id, actorId: c.user.id, action: 'journal.reversed', targetType: 'journal', targetId: jid, metadata: { source: 'erp', object: c.def.key, record: c.row.number, reversalId: r.reversalId } }),
       eventStmt(db, { companyId: c.a.companyId, actorId: c.user.id, action: 'record.unposted', entityType: 'record', entityId: c.row.id, summary: `Finance journal reversed (${t.org.name})${reason ? `: ${reason}` : ''}`.slice(0, 500), at }),
+      ...(opts.extra?.(jid, r.reversalId) ?? []),
     ];
     try {
       await db.batch(batch);
     } catch (e) {
+      if (guardFailed(e)) badState(opts.guardMessage ?? 'The record changed at the same moment: refresh and try again');
       if (/UNIQUE constraint failed/i.test(String((e as Error)?.message ?? e))) badState('This journal is being reversed or was just reversed: refresh');
       throw e;
     }

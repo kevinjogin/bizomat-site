@@ -289,8 +289,9 @@ Management is its own Worker (recommended) or part of `bizomat`.
 | https://bizomat.ai/cad/ (CAD Automation and its MCP endpoint https://bizomat.ai/cad/mcp) | Fly app `cados` (performance-1x, 2 GB, suspends when idle, volume `opensketch_data`), reached by the router over Fly's private network (`cados.internal:8080`) | Fly.io |
 | https://bizomat.fly.dev | the router of `bizomat`: 301 to bizomat.ai, plus `/__proxy/health` and `/__proxy/ready` | Fly.io |
 | https://cados.fly.dev, https://cados.kevos.com | `cados` directly: pages 301 to bizomat.ai/cad; MCP, OAuth, `/v2/` (computers), `/api/`, `/healthz` keep answering at those hosts | Fly.io |
-| https://kevos.com | Worker `throbbing-block-6c61` (the KEVOS site, Stage 0) | Cloudflare |
-| https://work.kevos.com | Worker `workos-platform-preview` (Project Management before its move; data as of 6 Nov 09:34 UTC) | Cloudflare |
+| https://kevos.com, https://www.kevos.com | BIZOMAT's former domain (no separate site, owner 22 Nov 2026): on 22 Nov 2026 Cloudflare answers every address with 301 to `https://bizomat.ai/` (path dropped); approved plan: DNS only to `bizomat`, whose proxy keeps the path (`BIZOMAT-DEPLOYMENT.md`, section 6) | Cloudflare, then Fly.io |
+| https://www.bizomat.ai | On 22 Nov 2026 a CNAME to Brevo (its branded email subdomain), not the website; repointed to `bizomat.fly.dev` only after Brevo has moved and been tested | Brevo, then Fly.io |
+| https://work.kevos.com | Retired (owner, 22 Nov 2026; no record on 22 Nov). Project Management is at bizomat.ai/tasks | none |
 | DNS for bizomat.ai | Cloudflare zone, DNS only (grey cloud) to Fly; MX for info@bizomat.ai at iCloud | Cloudflare |
 | Installer downloads | GitHub Releases of jogkev-creator/CADOS (`bridge-latest`, 0.13.0) | GitHub |
 

@@ -32,6 +32,7 @@ import type { BoardRow, ItemRow } from '../permissions';
 import { ensureTaskKeys } from '../schedule/task-keys';
 import { buildCategorySection, type CategorySection } from './categories';
 import { buildControlsSections, controlsIncludeFinance, type BaselineSection, type EvmSection, type ScheduleSection } from './controls';
+import { zonedDayStart } from '../../lib/zone';
 
 export const REPORT_SCHEMA_VERSION = 1;
 const LIST_LIMIT = 500;
@@ -160,25 +161,9 @@ export function reportIncludesFinance(r: ReportData): boolean {
 
 // ------------------------------------------------------------------ time
 
-function tzOffsetMs(tz: string, utcMs: number): number {
-  try {
-    const p = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(utcMs);
-    const get = (t: string) => Number(p.find((x) => x.type === t)?.value);
-    return Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'), get('second')) - Math.floor(utcMs / 1000) * 1000;
-  } catch {
-    return 0;
-  }
-}
-
-/** The first millisecond of a calendar day in a time zone. */
-export function zonedDayStart(date: string, tz: string): number {
-  const guess = Date.parse(`${date}T00:00:00Z`);
-  const off = tzOffsetMs(tz, guess);
-  let t = guess - off;
-  const off2 = tzOffsetMs(tz, t);
-  if (off2 !== off) t = guess - off2;
-  return t;
-}
+// tzOffsetMs and zonedDayStart live in lib/zone.ts (shared with the maintenance lists); zonedDayStart is exported here
+// as before.
+export { zonedDayStart };
 
 export function dateIn(ms: number, tz: string): string {
   return todayIn(tz, ms);

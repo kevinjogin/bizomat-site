@@ -724,3 +724,44 @@ describe('OEE, replenishment and putaway', () => {
     expect(onHand).toMatchObject({ location_id: recv.id, on_hand: 3 });
   });
 });
+
+describe('a manufacturing order’s reservations in Inventory', () => {
+  it('are issued or released only through the order, say who holds them, and are released once when it completes', async () => {
+    const p = await signup('Kilo Maker');
+    const co = await ownCompany(p);
+    await p.json('PUT', erp(co, '/erp-settings'), { adjustmentApprovalCents: 100_000_000 });
+    const { bin1 } = await warehouse(p, co);
+    const kit = await p.json('POST', erp(co, '/products'), { name: 'Kit', type: 'assembly' });
+    const part = await p.json('POST', erp(co, '/products'), { name: 'Part', type: 'component', standardCostCents: 100 });
+    await releaseBoms(p, p, co, [[kit.id, [[part.id, 1]]]]);
+    const wc = await p.json('POST', erp(co, '/work-centres'), { code: 'W', name: 'Bench', labourRateCents: 4000 });
+    await routing(p, p, co, kit.id, [{ name: 'Assemble', workCentreId: wc.id, runMinutes: 5 }]);
+    await stockIn(p, co, part.id, bin1.id, 10, 100);
+    const reservedNow = async () => (await env.DB.prepare('SELECT SUM(reserved) AS n FROM erp_stock WHERE company_id = ? AND product_id = ?').bind(co, part.id).first<{ n: number }>())!.n;
+    const before = await reservedNow();
+    const mo = await p.json('POST', erp(co, '/mos'), { productId: kit.id, quantity: 4 });
+    await p.json('POST', erp(co, `/mos/${mo.id}/release`), { reserve: true });
+    expect(await reservedNow()).toBe(before + 4);
+    const held = (await p.json('GET', erp(co, '/reservations'))).reservations.find((r: any) => r.productId === part.id);
+    expect(held.heldBy).toEqual({ kind: 'manufacturing_order', number: mo.number });
+    for (const action of ['release', 'issue']) {
+      const res = await p.req('POST', erp(co, `/reservations/${held.id}/${action}`), {});
+      expect(res.status).toBe(409);
+      expect(((await res.json()) as any).error).toBe(`This stock is reserved for manufacturing order ${mo.number}: issue it to the order, or complete or cancel the order, in Manufacturing`);
+    }
+    const row = () => env.DB.prepare('SELECT issued_qty, released_qty, status FROM erp_reservations WHERE company_id = ? AND id = ?').bind(co, held.id).first<any>();
+    expect(await row()).toEqual({ issued_qty: 0, released_qty: 0, status: 'open' });
+    // A reservation made in Inventory itself is nobody's order: it is released there.
+    const own = await p.json('POST', erp(co, '/reservations'), { productId: part.id, locationId: bin1.id, quantity: 1, reference: 'Spares' });
+    expect((await p.json('GET', erp(co, '/reservations'))).reservations.find((r: any) => r.id === own.id).heldBy).toBeNull();
+    expect((await p.req('POST', erp(co, `/reservations/${own.id}/release`), {})).status).toBe(200);
+    // Completing the order releases what it still holds, once.
+    const v = await p.json('GET', erp(co, `/mos/${mo.id}`));
+    const opId = v.operations[0].id;
+    await p.json('POST', erp(co, `/mos/${mo.id}/operations/${opId}/start`), {});
+    await p.json('POST', erp(co, `/mos/${mo.id}/operations/${opId}/complete`), {});
+    expect((await p.json('POST', erp(co, `/mos/${mo.id}/complete`), {})).status).toBe('completed');
+    expect(await row()).toEqual({ issued_qty: 0, released_qty: 4, status: 'released' });
+    expect(await reservedNow()).toBe(before);
+  });
+});

@@ -9,6 +9,8 @@ import type { ErpAccess } from '../access';
 import { badState } from '../util';
 import type { ObjAccess, RecordRow, Data, Line } from './engine';
 import { OBJECT_BY_KEY, type ObjectDef, type TransitionDef } from '../../../shared/erp-objects';
+import { addDays, addMonths, cutsOf, monthEnd, monthsBetween, positionAt } from './schedule';
+import { disposalBeforeStep, disposalCompute } from './disposals';
 
 export interface HookCtx {
   env: Env;
@@ -31,25 +33,13 @@ export interface StepCtx extends HookCtx {
   t: TransitionDef;
   row: RecordRow;
   note: string | null;
+  /** Set by a step's own segregation check when the person is alone in the company (the exception is recorded). */
+  sod?: boolean;
 }
 
 // ------------------------------------------------------------------ dates and numbers
 
-export function addDays(date: string, n: number): string {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + n);
-  return d.toISOString().slice(0, 10);
-}
-
-/** The same day n months on (the month's last day when it has fewer days). */
-export function addMonths(date: string, n: number): string {
-  const [y, m, d] = date.split('-').map(Number);
-  const total = y * 12 + (m - 1) + n;
-  const ny = Math.floor(total / 12);
-  const nm = total % 12;
-  const last = new Date(Date.UTC(ny, nm + 1, 0)).getUTCDate();
-  return `${ny}-${String(nm + 1).padStart(2, '0')}-${String(Math.min(d, last)).padStart(2, '0')}`;
-}
+export { addDays, addMonths, monthEnd, monthsBetween } from './schedule';
 
 /** Monday to Friday between two dates, both included. */
 export function workingDays(from: string, to: string): number {
@@ -76,27 +66,6 @@ export function addWorkingDays(date: string, n: number): string {
   }
   return d;
 }
-
-/** Whole months between two dates (from the first's month to the second's, both included). */
-export function monthsBetween(from: string, to: string): string[] {
-  const out: string[] = [];
-  let [y, m] = from.split('-').map(Number);
-  const [ty, tm] = to.split('-').map(Number);
-  for (let i = 0; i < 600 && (y < ty || (y === ty && m <= tm)); i++) {
-    out.push(`${y}-${String(m).padStart(2, '0')}`);
-    m++;
-    if (m > 12) {
-      m = 1;
-      y++;
-    }
-  }
-  return out;
-}
-
-export const monthEnd = (ym: string) => {
-  const [y, m] = ym.split('-').map(Number);
-  return new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10);
-};
 
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
@@ -126,45 +95,9 @@ const opt = (ctx: HookCtx, k: string) => {
   return f?.options?.[str(ctx.data[k])] ?? str(ctx.data[k]);
 };
 
-// ------------------------------------------------------------------ depreciation
+// ------------------------------------------------------------------ depreciation (schedule.ts)
 
-export interface DepRow {
-  month: string;
-  depreciation: number;
-  accumulated: number;
-  bookValue: number;
-}
-
-/** Monthly depreciation from the start month to the end of the useful life, never below the residual value. */
-export function depreciationSchedule(d: Data): DepRow[] {
-  const cost = num(d.cost);
-  const residual = Math.min(num(d.residualValue), cost);
-  const life = Math.max(1, Math.round(num(d.usefulLifeMonths)));
-  const start = str(d.depreciationStart) || str(d.acquisitionDate);
-  if (!start || cost <= 0) return [];
-  const base = cost - residual;
-  const out: DepRow[] = [];
-  let acc = 0;
-  const months = monthsBetween(start, addMonths(start, life - 1));
-  const dvRate = d.method === 'diminishing_value' ? (num(d.dvRatePct) > 0 ? num(d.dvRatePct) / 100 : 2 / (life / 12)) : 0;
-  for (let i = 0; i < months.length; i++) {
-    let dep: number;
-    if (d.method === 'diminishing_value') dep = i === months.length - 1 ? base - acc : Math.round(((cost - acc) * dvRate) / 12);
-    else dep = i === months.length - 1 ? base - acc : Math.round(base / life);
-    dep = Math.max(0, Math.min(dep, base - acc));
-    acc += dep;
-    out.push({ month: months[i], depreciation: dep, accumulated: acc, bookValue: cost - acc });
-  }
-  return out;
-}
-
-/** Depreciation to the end of the month before a date (whole months). */
-export function accumulatedAt(d: Data, date: string): number {
-  const ym = date.slice(0, 7);
-  let acc = 0;
-  for (const r of depreciationSchedule(d)) if (r.month < ym) acc = r.accumulated;
-  return acc;
-}
+export { accumulatedAt, depreciationSchedule, positionAt, type DepRow } from './schedule';
 
 // ------------------------------------------------------------------ computed fields (before every save)
 
@@ -304,16 +237,24 @@ const COMPUTE: Record<string, Compute> = {
   },
   fa_asset: async (ctx) => {
     const d = ctx.data;
-    if (ctx.before && DEPRECIATION_INPUTS.some((k) => JSON.stringify(parseJson<Data>(ctx.before!.data_json, {})[k] ?? null) !== JSON.stringify(d[k] ?? null)) && (await postedParts(ctx.db, ctx.a.companyId, 'fa_asset', ctx.before.id)).length) {
+    const inputsChanged = !!ctx.before && DEPRECIATION_INPUTS.some((k) => JSON.stringify(parseJson<Data>(ctx.before!.data_json, {})[k] ?? null) !== JSON.stringify(d[k] ?? null));
+    if (inputsChanged && (await postedParts(ctx.db, ctx.a.companyId, 'fa_asset', ctx.before!.id)).length) {
       badState('Depreciation of this asset is posted to Finance: reverse the Finance postings before changing its cost, life, method or dates');
     }
+    if (inputsChanged && cutsOf(d).length) badState('Part of this asset was disposed of and posted to Finance: reverse that disposal before changing its cost, life, method or dates');
     if (num(d.residualValue) > num(d.cost)) throw new HttpError(400, 'The residual value is more than the cost');
-    order(d.acquisitionDate, d.disposalDate, 'The disposal is before the acquisition');
-    const at = typeof d.disposalDate === 'string' ? d.disposalDate : ctx.today;
-    d.accumulated = accumulatedAt(d, at);
-    d.bookValue = num(d.cost) - num(d.accumulated);
-    d.gainLoss = typeof d.disposalDate === 'string' ? num(d.disposalProceeds) - num(d.bookValue) : null;
+    if (typeof d.costAccount === 'string') d.costAccount = d.costAccount.trim() || null;
+    // an asset still being changed is in draft or in service: its figures are today's, on what it still holds (a
+    // disposal's own date and figures are written when the disposal of all of it is posted, never typed here). A date
+    // or proceeds typed with the old step before disposals were posted no longer apply, and are cleared at its next
+    // save (the history keeps them).
+    for (const k of ['disposalDate', 'disposalProceeds', 'gainLoss', 'disposal']) d[k] = null;
+    const at = positionAt(d, ctx.today);
+    d.accumulated = at.accumulated;
+    d.bookValue = at.bookValue;
+    d.heldPct = at.heldBp < 10000 ? Math.round(at.heldBp) / 100 : null;
   },
+  fa_disposal: (ctx) => disposalCompute(ctx),
   ca_allocation: (ctx) => {
     order(ctx.data.periodFrom, ctx.data.periodTo, 'The period ends before it starts');
     ctx.data.totalPct = Math.round((ctx.lines ?? []).reduce((s, l) => s + num(l.percent), 0) * 1000) / 1000;
@@ -529,13 +470,10 @@ const BEFORE: Record<string, Before> = {
   im_match: (ctx) => {
     if (!(ctx.lines ?? []).length) badState('Load the order lines first');
   },
-  fa_asset: async (ctx) => {
+  fa_asset: (ctx) => {
     if (ctx.t.key === 'place' && !(num(ctx.data.cost) > 0)) badState('Give the asset’s cost');
-    if (ctx.t.key === 'dispose' || ctx.t.key === 'write_off') {
-      const from = str(ctx.data.disposalDate).slice(0, 7);
-      if ((await postedParts(ctx.db, ctx.a.companyId, 'fa_asset', ctx.row.id)).some((m) => m >= from)) badState('Depreciation is posted to Finance for the month of the disposal or later: reverse the Finance postings first, then post again after recording the disposal');
-    }
   },
+  fa_disposal: (ctx) => disposalBeforeStep(ctx),
   ca_allocation: (ctx) => {
     if (ctx.t.key === 'approve' && Math.abs(num(ctx.data.totalPct) - 100) > 0.001) badState(`The shares add up to ${num(ctx.data.totalPct)}%: they must add up to 100%`);
   },

@@ -151,6 +151,18 @@ function WorkOrderItems({ companyId, items, mode }: { companyId: string; items: 
 }
 
 /**
+ * The short sentence of the duplicate warning, for the request form's live region (only this is read out, not the lists
+ * of links): for example "MC-0104 already has 1 open request". Empty when there is no other open work.
+ */
+export function openWorkSentence(summary: AssetSummary, showWorkOrders = true): string {
+  const requests = summary.open.requests;
+  const workOrders = showWorkOrders ? summary.open.workOrders : 0;
+  if (!requests && !workOrders) return '';
+  const what = [requests ? count(requests, 'open request', 'open requests') : '', workOrders ? count(workOrders, 'open work order', 'open work orders') : ''].filter(Boolean).join(' and ');
+  return summary.scope === 'company' ? `${summary.asset.number} already has ${what}` : `You can already see ${what} on ${summary.asset.number}`;
+}
+
+/**
  * The other open work on the asset. In the request form (`form`), a warning shown only when there is some, with links
  * to those requests and work orders; on a work order or a request, the two lists with their counts.
  */
@@ -168,7 +180,7 @@ export function OpenOnAsset({ companyId, summary, linkMode = 'router', showWorkO
         ? `${number} already has ${what}. ${workOrders ? `If it is the same fault, a supervisor can attach your request to ${workOrders === 1 ? 'that work order' : 'one of those work orders'}.` : 'If it is the same fault, you may not need to report it again.'}`
         : `You can already see ${what} on ${number}. If it is the same fault, you may not need to report it again.`;
     return (
-      <div className="warn-box stack" role="status">
+      <div className="warn-box stack">
         <span>{text}</span>
         <RequestItems companyId={companyId} items={open.requestList} mode={linkMode} />
         {workOrders ? <WorkOrderItems companyId={companyId} items={open.workOrderList} mode={linkMode} /> : null}

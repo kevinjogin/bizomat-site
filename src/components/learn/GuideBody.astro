@@ -28,6 +28,7 @@ const DIAGRAM: Partial<Record<string, { name: DiagramName; caption: string }>> =
   procurement: { name: 'approval-path', caption: 'Purchase orders above your approval limit wait for an approver; nobody approves what they drafted.' },
   manufacturing: { name: 'approval-path', caption: 'Routings are released by an engineering approver who did not draft them.' },
   quality: { name: 'approval-path', caption: 'Corrective actions and dispositions are decided by someone other than the person who raised them.' },
+  'fixed-assets': { name: 'asset-disposal', caption: 'A disposal of a fixed asset: drafted, approved by someone else, previewed and posted to Finance as one balanced journal. The figures are the example in the questions below.' },
   'cad-automation': { name: 'cad-connection', caption: 'From your request in the AI app to native features in SOLIDWORKS on your own computer.' },
   'cad-ai-connection': { name: 'cad-connection', caption: 'The connector your AI app signs in to, and the computer that does the work.' },
   'trouble-connections': { name: 'cad-connection', caption: 'Each link in the chain can be checked on its own: the AI app, CAD Automation, the Companion and SOLIDWORKS.' },

@@ -25,6 +25,20 @@ certificate, and its redirect goes to the original address.
 | C. Is the tracking domain misconfigured? | **Likely: confirm in DNS and Brevo.** The tracking host is `r.www.bizomat.ai`. From the investigation session neither `www.bizomat.ai` nor `r.www.bizomat.ai` could be resolved by two different resolvers, while `bizomat.ai` resolved; those resolvers may be restricted, so this is not proof. Using `www` as Brevo's branded subdomain also collides with the website's own `www` name. If `r.www.bizomat.ai` has no DNS record (or the record is proxied, or has no valid certificate), every tracked link fails, whatever BIZOMAT writes. The founder console now checks this from the server (below). |
 | D. Is APP_BASE_URL wrong? | **No.** Production sets `APP_URL = https://bizomat.ai/tasks` and `CANONICAL_URL = https://bizomat.ai/tasks` (`fly.website.toml`, work role); `APP_BASE_URL` is not needed. The app now refuses to build links from a wrong setting. |
 
+## DNS on 22 Nov 2026, and the website's `www`
+
+Public DNS on 22 Nov 2026 (read from outside; Brevo's own settings were not visible): `www.bizomat.ai` is a CNAME to
+`www-bizomat-ai.brand.brevosend.com`, `r.www.bizomat.ai` to `www-bizomat-ai.r.brand.brevosend.com` and
+`img.www.bizomat.ai` to `www-bizomat-ai.img.brand.brevosend.com`. So `www` is Brevo's branded subdomain (its return
+path), with its link-tracking and image names beside it, and `www.bizomat.ai` serves no website: the website's
+`www` redirect (the proxy answers 301 to bizomat.ai) is not reached.
+
+**Rule (owner, 22 Nov 2026): never repoint `www.bizomat.ai` until Brevo has been moved and tested.** First move the
+branded subdomain in Brevo to another name (for example `mail.bizomat.ai`) or remove it, wait until Brevo shows it
+authenticated, and test with "Check an email link" (below); only then may `www` become a DNS-only CNAME to
+`bizomat.fly.dev`. Keep `r.www` and `img.www` for at least 30 days after that, so links in emails already sent keep
+working. The steps: `docs/BIZOMAT-DEPLOYMENT.md`, section 6, "Domains on 22 Nov 2026".
+
 ## The fix in BIZOMAT
 
 - `apps/work/src/worker/services/app-url.ts` is the one place that builds addresses of the app for emails:

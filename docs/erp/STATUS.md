@@ -146,10 +146,41 @@ substance.
 | Supplier portal (41; `docs/erp/supplier-portal.md`) | Built behind the flag `supplier_portal`, **off**: buyers invite a supplier's people, who sign in with their own accounts and see only that supplier's sent orders and requests; they answer orders, send quotations and add documents | `apps/work/test/supplier-portal.test.ts` |
 | Partly built modules (20, 49, 53, 64) | Cost allocation by department percentage posted to Finance; putaway suggestions used by receipts; replenishment to maximum levels on one draft requisition, never for a product already on an open requisition, request for quotation or purchase order; the OEE report from shop-floor records, saying when it cannot be calculated | `apps/work/test/erp-postings.test.ts`, `test/erp-r3.test.ts` |
 
-Not done in this batch: disposals of fixed assets posted from the ERP, translation reserves and minority interest, one
+Not done in this batch (disposals were posted in batch 3, 23 Nov 2026): translation reserves and minority interest, one
 currency within a workspace, cash forecast scenarios (14), tax rules outside Australia (19), configure-to-order (63),
 machines sending data, scheduled replenishment, and supplier invoices or catalogues in the portal. Turning on
 `account_two_factor` and `supplier_portal` is the owner's decision.
+
+## Batch 3, workstream 1: fixed-asset disposals posted to Finance's ledger (23 Nov 2026)
+
+The owner's brief of 22 Nov 2026 ("complete outstanding module development"): a disposal of all or part of an asset
+(sale, trade-in, scrapping, retirement, loss, gift or other), with its date, reason, buyer, proceeds, costs, tax code and
+files, is a record of its own in Fixed assets (catalogue 18). BIZOMAT works out the cost disposed of, the depreciation to
+the date, the book value and the gain or loss from the asset's schedule; someone who neither started nor changed the
+disposal approves it; posting makes one balanced journal through the posting service, into the five disposal accounts
+the company chooses on the Finance postings tab, once (`erp_fa_disposals`, migration 0043), after checking that the
+depreciation up to the month before is posted and agrees with the schedule. Tax is never in the journal: a sale invoiced
+from the ERP makes one draft invoice in Finance through `createDoc`. A part disposal leaves the rest of the asset to be
+depreciated on what is left. Reversal needs a reason (latest disposal first); a disposal's journal reversed in Finance
+itself is put back at the next ERP action on the asset, or held, with the reason, while later records depend on it.
+It ships inside the `finance_plus` module switch. Not done: a gain on a disposal to another entity of the group is not
+eliminated in consolidation; no example disposal in the example company. Evidence: `apps/work/test/erp-disposals.test.ts`,
+`test-node/erp-disposals.test.ts`, `e2e/erp-disposals.spec.ts`; `docs/erp/postings.md`; the Knowledge Centre's Fixed
+assets guide.
+
+## The one-person exception counts the members who can act (22 Nov 2026)
+
+The owner's decision of 22 Nov 2026: in a registered company, the recorded exception to segregation of duties (approving
+or releasing one's own record) applies only while nobody else in the company counts (`companyAlone` and
+`ErpAccess.solo` in `apps/work/src/worker/erp/access.ts`). A disabled account never counts. A suspended member stops
+counting only where suspension is enforced, while the members work (`company_members_v2`, off) acts for the company:
+its gate refuses a suspended member there. With the flag off, or after its rollback, a member left suspended works as
+before and still counts as another person, and where it acts a suspended person is never alone. The same rule decides
+who may review their own inspection round in Maintenance. Own and example companies are unchanged. BIZOMAT WHS keeps
+its own rule, every membership counted: a company of one person holds every WHS right there, health records included,
+so suspending or disabling the others never hands the one left those rights (`apps/work/src/worker/whs/access.ts`).
+Evidence: `apps/work/test/erp.test.ts` (a suspended member with the flag off and on), `test/whs-core.test.ts` (a
+suspended member or a disabled account gives no WHS rights), `test/maintenance-C.test.ts` (a round's self-review).
 
 ## BIZOMAT WHS, Release 1
 
@@ -208,8 +239,7 @@ rate-based repetitive schedules.
 - Batch 2's two flags, both off: `account_two_factor` (two-factor sign-in offered to every account) and `supplier_portal`
   (suppliers' own people invited to answer orders and requests). Switching either on, for a company or everyone, is the
   owner's decision in the Control Centre.
-- Disposals of fixed assets are not posted to Finance by the ERP (the gain or loss is recorded on the asset only), and
-  consolidation has no translation reserve or minority interest: say if either should come next.
+- Consolidation has no translation reserve or minority interest: batch 3 builds them (workstream 2).
 - Email of purchase orders and requests for quotation with the PDF attached needs attachments in the email outbox: a
   change to the email service, not built.
 - Stock value postings to Finance: which accounts (inventory, cost of goods, stock adjustments) and when (Release 3).
