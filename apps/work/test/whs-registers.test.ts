@@ -146,3 +146,28 @@ describe('BIZOMAT WHS W2: reminders', () => {
     expect(JSON.stringify(items)).not.toMatch(/deaf/i);
   });
 });
+
+describe('BIZOMAT WHS W2: the example company', () => {
+  it('makes the registers’ example records through the app’s own API, with no shared health information and no email', async () => {
+    const { signup } = await import('./helpers');
+    const a = await signup('W2 example owner');
+    const made = (await (await a.req('POST', '/api/system/demo', {})).json()) as any;
+    const co = made.companyId ?? made.company?.id ?? made.demo?.companyId ?? made.id;
+    const chem = (await a.json('GET', w(co, '/chemicals'))).chemicals;
+    expect(chem.map((x: any) => x.name).sort()).toEqual(['Bathroom cleaner, supermarket (example)', 'Solvent degreaser (example)']);
+    const degreaser = chem.find((x: any) => x.productId);
+    expect(degreaser.sds.signalWord).toBe('Warning');
+    const asb = (await a.json('GET', w(co, '/asbestos'))).registers;
+    expect(asb.map((r: any) => r.noneIdentified).sort()).toEqual([false, true]);
+    const plans = (await a.json('GET', w(co, '/emergency'))).plans;
+    expect(plans[0]).toMatchObject({ status: 'active' });
+    expect(plans[0].lastDrill).not.toBeNull();
+    expect((await a.json('GET', w(co, '/first-aid'))).kits).toHaveLength(1);
+    expect((await a.json('GET', w(co, '/talks'))).talks[0]).toMatchObject({ status: 'closed', attendeeCount: 2 });
+    expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM whs_health_needs WHERE company_id = ?').bind(co).first<{ n: number }>())!.n).toBe(0);
+    expect((await env.DB.prepare('SELECT COUNT(*) AS n FROM whs_alerts WHERE company_id = ? AND emailed = 1').bind(co).first<{ n: number }>())!.n).toBe(0);
+    // removing the example company removes every register record, children first
+    expect((await a.req('POST', '/api/system/demo/remove', {})).status).toBe(200);
+    for (const t2 of ['whs_chemicals', 'erp_sds', 'whs_asbestos_registers', 'whs_emergency_plans', 'whs_drills', 'whs_fa_kits', 'whs_talks', 'whs_talk_attendees', 'whs_fa_treatments']) expect((await env.DB.prepare(`SELECT COUNT(*) AS n FROM ${t2} WHERE company_id = ?`).bind(co).first<{ n: number }>())!.n, t2).toBe(0);
+  });
+});

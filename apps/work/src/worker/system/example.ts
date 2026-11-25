@@ -428,10 +428,12 @@ async function withApi<T>(c: Context<AppEnv>, user: AuthUser, fn: (api: Api) => 
   }
   const api: Api = async (step, method, path, body) => {
     const headers: Record<string, string> = { Authorization: `Bearer ${token}`, Accept: 'application/json' };
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    // a file (the example safety data sheet) goes as a form, as the screens send it; everything else as JSON
+    const form = body instanceof FormData;
+    if (body !== undefined && !form) headers['Content-Type'] = 'application/json';
     const ip = c.req.header('CF-Connecting-IP');
     if (ip) headers['CF-Connecting-IP'] = ip;
-    const res = await app.fetch(new Request(`http://example-company.internal${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }), c.env, ctx);
+    const res = await app.fetch(new Request(`http://example-company.internal${path}`, { method, headers, body: body === undefined ? undefined : form ? body : JSON.stringify(body) }), c.env, ctx);
     if (!res.ok) throw new ExampleStepError(`${step} step failed (HTTP ${res.status})`);
     const text = await res.text();
     return (text ? JSON.parse(text) : null) as any;
