@@ -2,10 +2,11 @@
 // cost centres, categorisation rules, document numbering and the period lock. The server checks every permission and
 // keeps the ledger balanced; these screens only show what the person may use.
 import { Fragment, useMemo, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { del, errorMessage, get, patch, post, put } from '../lib/api';
 import { useDebounced } from '../lib/hooks';
+import { SUITE } from '../lib/base';
 import { Icon } from '../components/ui/Icon';
 import { EmptyState, ErrorBox, Loading, PageHeader } from '../components/ui/ui';
 import { Modal, useConfirm, useToast } from '../components/ui/overlays';
@@ -478,7 +479,12 @@ interface JournalDTO {
   createdBy: string | null;
   postedAt: number | null;
   lines: JournalLine[];
+  /** The BIZOMAT ERP record that posted it (or whose journal it reverses): its name and its page under /erp. */
+  erp?: { label: string; path: string } | null;
 }
+
+/** A BIZOMAT ERP record's page: inside the ERP (the server checks there that the person may see it). */
+const erpHref = (path: string) => `${SUITE || '/erp'}${path}`;
 
 const SOURCE_LABELS: Record<string, string> = {
   manual: 'Manual journal',
@@ -505,7 +511,11 @@ function Journals() {
   const [open, setOpen] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [reversing, setReversing] = useState<JournalDTO | null>(null);
+  // ?source=<record>: only the journals of one record (a BIZOMAT ERP record's Finance tab links here)
+  const [params, setParams] = useSearchParams();
+  const source = params.get('source') ?? '';
   const qs = new URLSearchParams();
+  if (source) qs.set('source', source);
   if (from) qs.set('from', from);
   if (to) qs.set('to', to);
   if (type) qs.set('type', type);
@@ -536,11 +546,17 @@ function Journals() {
           </button>
         ) : null}
       </div>
+      {source ? (
+        <p className="info-box small row wrap">
+          <span className="grow">Showing the journals of one record{q.data?.find((j) => j.erp)?.erp ? `: ${q.data.find((j) => j.erp)!.erp!.label}` : ''}, and their reversals.</span>
+          <button className="btn sm" onClick={() => setParams((p) => { const n = new URLSearchParams(p); n.delete('source'); return n; }, { replace: true })}>Show every journal</button>
+        </p>
+      ) : null}
       {q.error ? <ErrorBox error={q.error} retry={() => q.refetch()} /> : null}
       {!q.data ? (
         <Loading />
       ) : !list.length ? (
-        <EmptyState icon="list" title="No journals">{from || to || type || search ? 'Nothing matches these filters.' : 'Journals appear as transactions, invoices and bills are posted.'}</EmptyState>
+        <EmptyState icon="list" title="No journals">{source || from || to || type || search ? 'Nothing matches these filters.' : 'Journals appear as transactions, invoices and bills are posted.'}</EmptyState>
       ) : (
         <div className="card">
           <div className="crm-table-scroll">
@@ -591,6 +607,7 @@ function JournalRows({ j, total, expanded, onToggle, onReverse }: { j: JournalDT
           </button>
           {j.reversedById ? <span className="badge">Reversed</span> : null}
           {j.reversesId ? <span className="badge warning">Reversal</span> : null}
+          {j.erp ? <div className="small"><a href={erpHref(j.erp.path)} title="Open the record in BIZOMAT ERP">BIZOMAT ERP: {j.erp.label}</a></div> : null}
         </td>
         <td className="small">
           {path ? <Link to={`/o/${org.id}/${path}/${j.sourceId}`}>{SOURCE_LABELS[j.sourceType]}</Link> : SOURCE_LABELS[j.sourceType] ?? j.sourceType}

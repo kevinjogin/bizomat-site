@@ -20,7 +20,7 @@
 //   GET  /x/alerts, POST /x/alerts/read   the person's ERP alerts
 //   GET  /x/payslips                      the person's own payslips
 //   GET  /x/price                         the price check (price lists and promotions)
-//   GET|PUT /x/postings                   the accounts depreciation, pay runs and revenue post to in Finance
+//   GET|PUT /x/postings                   the accounts depreciation, disposals, pay runs and revenue post to in Finance
 //   POST /x/postings/run                  post every asset's depreciation or every schedule's earned revenue up to a date
 //   GET  /x/consolidation                 the group's consolidated profit and loss and balance sheet (CSV with format=csv)
 //   GET|POST /x/fields/:object, PATCH /x/fields/:object/:key   custom fields (ERP administrators)
@@ -47,6 +47,7 @@ import { consolidate } from './intercompany';
 import { customerRefsFor, loadPricing, suggest } from './pricing';
 import { CUSTOM_TYPES, CUSTOM_TYPE_LABELS, addCustom, changeCustom, listCustom, withCustom } from './custom';
 import { KIND_LABELS, POSTING_OF, financeTarget, postRecord, postingSettings, postingsOf, savePostingSettings, type PostingKind } from './postings';
+import { refuseWhileBlocked, syncDisposals } from './disposals';
 
 export const objectRoutes = new Hono<AppEnv>();
 
@@ -409,7 +410,7 @@ async function postingsDTO(db: D1Database, companyId: string, object: string, id
   // one row per journal (a catch-up journal covers several months, each its own key)
   const byJournal = new Map<string, { number: number | null; date: string | null; amount: number; covers: string[]; reversed: boolean; reversalNumber: number | null }>();
   for (const p of list) {
-    const label = p.part === 'whole' ? 'Pay run' : p.part === 'deferral' ? 'Moved to deferred revenue' : p.part;
+    const label = p.part === 'whole' ? 'Pay run' : p.part === 'deferral' ? 'Moved to deferred revenue' : p.part === 'disposal' ? 'Disposal' : p.part;
     const j = byJournal.get(p.journalId);
     if (j) {
       j.covers.unshift(label);
@@ -417,8 +418,9 @@ async function postingsDTO(db: D1Database, companyId: string, object: string, id
     } else byJournal.set(p.journalId, { number: p.number, date: p.date, amount: p.amount, covers: [label], reversed: p.reversed, reversalNumber: p.reversalNumber });
   }
   const cur = org ? await db.prepare('SELECT currency FROM fin_orgs WHERE id = ?').bind(org.target_org_id).first<{ currency: string }>() : null;
-  // amounts are in the record's currency; a record without one (a cost allocation) posts in the workspace's
-  return { journals: [...byJournal.values()].map((j) => ({ ...j, covers: j.covers.sort().join(', ') })), url: org ? `/erp/finance/o/${org.target_org_id}/accounting/journals` : null, currency: cur?.currency ?? null };
+  // amounts are in the record's currency; a record without one (a cost allocation) posts in the workspace's, and a
+  // disposal's amount is its journal's total, in the workspace's (amountCurrency)
+  return { journals: [...byJournal.values()].map((j) => ({ ...j, covers: j.covers.sort().join(', ') })), url: org ? `/erp/finance/o/${org.target_org_id}/accounting/journals?source=${encodeURIComponent(id)}` : null, currency: cur?.currency ?? null, amountCurrency: object === 'fa_disposal' ? (cur?.currency ?? null) : null };
 }
 
 async function visibleRow(c: Context<AppEnv>, a: ErpAccess, def: ObjectDef, id: string) {
@@ -453,7 +455,7 @@ objectRoutes.post('/c/:company/x/o/:object/:id/action/:action', async (c) => {
   const input = await body(c, z.object({ input: z.record(z.string(), z.unknown()).optional() }));
   const r = await runAction(c.env, a, user(c), def, c.req.param('id'), c.req.param('action'), (input.input ?? {}) as Data, (p) => c.executionCtx.waitUntil(p), !!c.get('session'));
   const row = r.record ? await loadRow(c.env.DB, a.companyId, def, r.record.id) : null;
-  return c.json({ message: r.message, link: r.link ?? null, result: r.result ?? null, detail: row ? await detail(c, a, def, row) : null });
+  return c.json({ message: r.message, link: r.link ?? null, result: r.result ?? null, currency: r.currency ?? null, detail: row ? await detail(c, a, def, row) : null });
 });
 
 objectRoutes.delete('/c/:company/x/o/:object/:id', async (c) => {
@@ -731,7 +733,7 @@ objectRoutes.get('/c/:company/x/price', async (c) => {
 
 // ------------------------------------------------------------------ postings to Finance's ledger
 
-const POSTING_OBJECTS: Record<PostingKind, string> = { depreciation: 'fa_asset', payroll: 'py_run', revenue: 'rr_schedule', allocation: 'ca_allocation' };
+const POSTING_OBJECTS: Record<PostingKind, string> = { depreciation: 'fa_asset', payroll: 'py_run', revenue: 'rr_schedule', allocation: 'ca_allocation', disposal: 'fa_disposal' };
 
 /** Who sets the posting accounts: an ERP administrator or a finance controller (with the chart in Finance). */
 const postingEditor = (a: ErpAccess) => a.roles.includes('erp_admin') || a.roles.includes('finance_controller');
@@ -772,14 +774,23 @@ objectRoutes.post('/c/:company/x/postings/run', async (c) => {
   let journals = 0;
   let records = 0;
   const problems: { number: string; title: string; message: string }[] = [];
-  for (const row of rows.results) {
+  for (const listed of rows.results) {
     try {
+      // a disposal of the asset whose journal was reversed in Finance itself is put back first, so the depreciation is
+      // worked out on what the asset holds (as the asset's own Post depreciation to Finance does); while one cannot be put
+      // back yet, the asset is listed with what to reverse first and nothing of it is posted
+      let row = listed;
+      if (input.kind === 'depreciation') {
+        const sync = await syncDisposals(db, a, listed.id);
+        refuseWhileBlocked(sync);
+        if (sync.restored.length) row = await loadRow(db, a.companyId, def, listed.id);
+      }
       const r = await postRecord({ env: c.env, a, user: user(c), def, row, data: parseJson<Data>(row.data_json, {}) }, { upTo: input.upTo }, target);
       if (r.posted.length) records++;
       journals += r.posted.length;
     } catch (e) {
       if (!(e instanceof HttpError) || e.status >= 500) throw e;
-      problems.push({ number: row.number, title: row.title, message: e.message });
+      problems.push({ number: listed.number, title: listed.title, message: e.message });
     }
   }
   return c.json({ kind: input.kind, label: KIND_LABELS[input.kind], upTo: input.upTo, checked: rows.results.length, records, journals, problems, workspace: target.org, more: rows.results.length === 200, next: rows.results.length === 200 ? rows.results[rows.results.length - 1].number : null });

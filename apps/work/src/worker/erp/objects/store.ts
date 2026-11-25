@@ -7,7 +7,7 @@ import { HttpError, newId, now, parseJson } from '../../lib/util';
 import { segregationOf, type ErpAccess } from '../access';
 import { changed, eventStmt } from '../util';
 import { checkRef } from './refs';
-import { afterStep, beforeStep, compute, getObj, vehicleOdometerStmt, type HookCtx } from './hooks';
+import { afterStep, beforeStep, compute, getObj, vehicleOdometerStmt, type HookCtx, type StepCtx } from './hooks';
 import { afterStepAlerts, alert, recordLink, type AlertTarget } from './alerts';
 import {
   defOf,
@@ -230,8 +230,10 @@ export async function takeStep(env: Env, a: ErpAccess, user: User, def: ObjectDe
   let sod = false;
   if (t.segregation) sod = segregationOf(a, [[row.created_by, `made this ${def.label.toLowerCase()}`], [row.owner_user_id, `are the person this ${def.label.toLowerCase()} is for`]], t.label.toLowerCase());
   const lines = def.lines ? await linesOf(db, a.companyId, id) : null;
-  const ctx = { env, db, a, user, def, x, data, lines, beforeLines: lines, before: row, labels: await refLabels(db, a.companyId, id), today: todayUtc(), recordId: id, t, row, note: clean };
+  const ctx: StepCtx = { env, db, a, user, def, x, data, lines, beforeLines: lines, before: row, labels: await refLabels(db, a.companyId, id), today: todayUtc(), recordId: id, t, row, note: clean };
   await beforeStep(ctx);
+  // a step's own segregation check (a disposal's: whoever changed it) records the exception the same way
+  if (ctx.sod) sod = true;
   const extra = await afterStep(ctx);
   const at = now();
   const approving = t.cap === 'approve';

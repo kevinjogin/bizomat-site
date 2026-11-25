@@ -288,7 +288,8 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   testing** (20 Nov 2026); a platform admin switches any off. Payroll is **not certified payroll**: it uses the rates the
   company sets, has no statutory tax tables, makes no payment and reports nothing to any tax authority; never claim
   otherwise. Depreciation, revenue schedules, pay runs and cost allocations reach Finance's ledger only through batch 2's
-  posting service (below); disposals are not posted. Healthcare is administration only: no clinical or patient records. Released 20 Nov 2026
+  posting service (below); so do approved disposals of fixed assets, one journal each (batch 3, migration 0043,
+  `src/worker/erp/objects/disposals.ts`). Healthcare is administration only: no clinical or patient records. Released 20 Nov 2026
   (kevinjogin/bizomat-site#111, deploy run 51, image d62af2b-run51, migration 0038 applied at start-up) after the
   staging walk (`infrastructure/staging/verify.mjs`, every flag off) passed with the new modules in it.
   **Product Management analysis** (owner, 20 Nov 2026: Product Management "like Phocas", a functional reference only, no

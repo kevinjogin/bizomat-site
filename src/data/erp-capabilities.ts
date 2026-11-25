@@ -142,7 +142,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
       cap('Accounts payable', 'live', 'Bills, purchase orders to bills, payments recorded and aged payables. No payment is made from BIZOMAT.'),
       cap('Accounts receivable', 'live', 'Invoices, credit notes, payments recorded and aged receivables. No payment is collected by BIZOMAT.'),
       cap('Expense claims', 'live'),
-      cap('Asset accounting', 'live', 'The fixed asset register in BIZOMAT ERP: straight-line or diminishing-value depreciation, book values and disposals with their gain or loss. Each month’s depreciation is posted to Finance’s ledger once, into the accounts the company chooses; a disposal’s journal is entered in Finance.'),
+      cap('Asset accounting', 'live', 'The fixed asset register in BIZOMAT ERP: straight-line or diminishing-value depreciation and book values. Each month’s depreciation is posted to Finance’s ledger once, into the accounts the company chooses. A disposal of all or part of an asset (sold, scrapped, retired or another reason) is approved by someone who neither started nor changed it, previewed line by line and posted to Finance’s ledger as one journal with its gain or loss; tax on the proceeds is on the buyer’s draft invoice in Finance. Depreciation is by whole months, and the gain or loss is the accounting one, not a tax calculation.'),
       cap('Cash management', 'live', 'Money accounts, statement import (CSV, OFX, QIF), matching, rules and reconciliation. No bank connection.'),
       cap('Bank feeds', 'planned', 'Needs an approved provider. None is chosen, and Finance never connects to a bank today.'),
       cap('Treasury', 'planned', 'No payments, investments, borrowing or hedging.'),
@@ -346,7 +346,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'assets',
     name: 'Asset management and maintenance',
     summary: 'A maintenance management system (CMMS): assets, requests, work orders, technicians, preventive plans, parts and reliability.',
-    servedBy: 'BIZOMAT ERP Asset Management and Maintenance (stages 1 to 3 working; AI scheduling and offline work planned); depreciation in BIZOMAT Finance (planned)',
+    servedBy: 'BIZOMAT ERP Asset Management and Maintenance (stages 1 to 3 working; AI scheduling and offline work planned); depreciation and disposals in BIZOMAT ERP Fixed assets, posted to BIZOMAT Finance',
     features: [
       // CMMS Stage 1: live (owner, 14 Nov 2026), tested by apps/work/test/maintenance.test.ts.
       cap('Asset register', 'live'),

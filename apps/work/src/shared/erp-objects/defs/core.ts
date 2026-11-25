@@ -1,7 +1,8 @@
 // ERP core additions (catalogue 1, 6, 8, 10, 18, 21, 22): the organisation's structure (legal entities with country,
 // currency, fiscal year, time zone and language; business units; locations), exchange rates, controlled documents with
 // review and retention, workflow rules (notify and escalate on any module's status), fixed assets with depreciation, and
-// revenue schedules. Depreciation and earned revenue post journals to Finance's ledger (src/worker/erp/objects/postings.ts).
+// revenue schedules. Depreciation, disposals and earned revenue post journals to Finance's ledger
+// (src/worker/erp/objects/postings.ts, disposals.ts).
 import { F, S, T, byField, byMonth, byStatus, type ModuleDef, type ObjectDef } from '../types';
 import { R } from '../roles';
 
@@ -9,6 +10,8 @@ const MONTHS = { '1': 'January', '2': 'February', '3': 'March', '4': 'April', '5
 const LANGUAGES = { en: 'English', 'en-AU': 'English (Australia)', 'en-GB': 'English (United Kingdom)', 'en-US': 'English (United States)', fr: 'French', de: 'German', es: 'Spanish', it: 'Italian', pt: 'Portuguese', nl: 'Dutch', zh: 'Chinese', ja: 'Japanese', ko: 'Korean', ar: 'Arabic', hi: 'Hindi', id: 'Indonesian', ms: 'Malay', vi: 'Vietnamese', th: 'Thai', tl: 'Filipino' };
 const DATE_FORMATS = { 'dd/mm/yyyy': 'DD/MM/YYYY', 'mm/dd/yyyy': 'MM/DD/YYYY', 'yyyy-mm-dd': 'YYYY-MM-DD', 'dd.mm.yyyy': 'DD.MM.YYYY' };
 const ADMIN_ONLY: readonly string[] = [];
+const DISPOSAL_TYPES = { sale: 'Sold', trade_in: 'Traded in', scrapped: 'Scrapped', retired: 'Retired from use', lost: 'Lost or stolen', donated: 'Given away', other: 'Other' };
+const PROCEEDS_VIA = { invoice: 'Invoice the buyer from here (a draft invoice in Finance)', recorded: 'Already recorded in Finance, in the disposal proceeds account', none: 'No proceeds' };
 
 export const CORE_OBJECTS: ObjectDef[] = [
   {
@@ -182,7 +185,7 @@ export const CORE_OBJECTS: ObjectDef[] = [
     prefix: 'FA-',
     title: 'name',
     what: 'The register of what the business owns: cost, useful life, depreciation by straight line or diminishing value, book value and disposal.',
-    notice: 'Depreciation is worked out here and posted to Finance’s ledger month by month with Post depreciation to Finance, into the accounts chosen on the module’s Finance postings tab. The purchase is entered in Finance (a bill); a disposal’s journal is entered in Finance for now.',
+    notice: 'Depreciation is worked out here and posted to Finance’s ledger month by month with Post depreciation to Finance, into the accounts chosen on the module’s Finance postings tab. The purchase is entered in Finance (a bill). A sale, scrapping or other disposal, of all or part of an asset, is a Disposal: approved by someone else, then posted to Finance as one journal.',
     fields: [
       F.text('name', 'Name', { required: true, max: 200, list: true }),
       F.select('category', 'Category', { buildings: 'Land and buildings', plant: 'Plant and equipment', vehicles: 'Vehicles', it: 'IT equipment', furniture: 'Furniture and fittings', intangible: 'Intangible', other: 'Other' }, { required: true, list: true, default: 'plant' }),
@@ -199,21 +202,20 @@ export const CORE_OBJECTS: ObjectDef[] = [
       F.ref('entity', 'Legal entity', 'obj:org_entity'),
       F.ref('maintenanceAsset', 'Maintenance asset', 'asset'),
       F.ref('supplier', 'Supplier', 'supplier'),
+      F.text('costAccount', 'Cost account in Finance (code)', { max: 12, help: 'The account of your Finance chart that holds this asset’s cost, for example 730 for vehicles. Leave it empty to use the asset cost account chosen for disposals on the Finance postings tab.' }),
       F.money('accumulated', 'Depreciation to date', { computed: true }),
       F.money('bookValue', 'Book value today', { computed: true, list: true }),
-      F.date('disposalDate', 'Disposed'),
-      F.money('disposalProceeds', 'Sold for'),
+      F.pct('heldPct', 'Share still held (%)', { computed: true, help: 'Less than 100 after part of the asset was disposed of.' }),
+      F.date('disposalDate', 'Disposed', { computed: true }),
+      F.money('disposalProceeds', 'Sold for', { computed: true }),
       F.money('gainLoss', 'Gain or loss on disposal', { computed: true, min: -1e13 }),
+      F.ref('disposal', 'Disposal', 'obj:fa_disposal', { computed: true, filter: false }),
     ],
     statuses: [S('draft', 'Draft'), S('in_service', 'In service', 'success'), S('disposed', 'Disposed', 'neutral'), S('written_off', 'Written off', 'neutral')],
     initial: 'draft',
     editable: ['draft', 'in_service'],
     closed: ['disposed', 'written_off'],
-    transitions: [
-      T('place', 'Place in service', ['draft'], 'in_service', 'approve', { segregation: true }),
-      T('dispose', 'Record disposal', ['in_service'], 'disposed', 'approve', { requires: ['disposalDate'], confirm: 'Record that this asset was sold or disposed of?' }),
-      T('write_off', 'Write off', ['in_service'], 'written_off', 'approve', { requires: ['disposalDate'], note: 'required' }),
-    ],
+    transitions: [T('place', 'Place in service', ['draft'], 'in_service', 'approve', { segregation: true })],
     access: { view: R.FIN_READ, edit: R.FIN, approve: R.FIN },
     dateField: 'acquisitionDate',
     amountField: 'cost',
@@ -222,7 +224,59 @@ export const CORE_OBJECTS: ObjectDef[] = [
     actions: [
       { key: 'schedule', label: 'Depreciation schedule', what: 'Shows the depreciation month by month over the asset’s life.', cap: 'edit' },
       { key: 'post', label: 'Post depreciation to Finance', what: 'Posts a journal in Finance for each month of depreciation up to the date that is not posted yet: depreciation expense against accumulated depreciation. Months in a locked period go together on the first open day.', cap: 'edit', statuses: ['in_service', 'disposed', 'written_off'], input: [{ key: 'upTo', label: 'Post months that end on or before', type: 'date', required: true }] },
-      { key: 'unpost', label: 'Reverse Finance postings', what: 'Reverses every journal this asset posted in Finance (dated today where the original is in a locked period), so the depreciation can be posted again.', cap: 'edit', statuses: ['in_service', 'disposed', 'written_off'], confirm: 'Reverse every Finance journal of this asset?', input: [{ key: 'reason', label: 'Reason', type: 'text', required: true, max: 200 }] },
+      { key: 'unpost', label: 'Reverse Finance postings', what: 'Reverses the depreciation journals this asset posted in Finance (each dated the original’s date, or today where the original is in a locked period: the first open day when today is locked too), so the depreciation can be posted again. After part of the asset was disposed of, only the months from that disposal on are reversed; while all of it is disposed of, reverse the disposal first.', cap: 'edit', statuses: ['in_service', 'disposed', 'written_off'], confirm: 'Reverse the Finance depreciation journals of this asset?', input: [{ key: 'reason', label: 'Reason', type: 'text', required: true, max: 200 }] },
+      { key: 'dispose', label: 'Record a disposal', what: 'Makes a draft disposal of this asset (or opens the one already being prepared): complete its proceeds, buyer and share, then someone else approves it and it is posted to Finance.', cap: 'edit', statuses: ['in_service', 'disposed', 'written_off'], input: [{ key: 'disposalDate', label: 'Date of the disposal', type: 'date', required: true }, { key: 'reason', label: 'Reason', type: 'textarea', required: true, max: 1000 }] },
+      { key: 'write_off', label: 'Write off', what: 'Makes a draft disposal of this asset as scrapped (or opens the one already being prepared), with no proceeds: someone else approves it and it is posted to Finance.', cap: 'edit', statuses: ['in_service'], input: [{ key: 'disposalDate', label: 'Date of the write-off', type: 'date', required: true }, { key: 'reason', label: 'Reason', type: 'textarea', required: true, max: 1000 }] },
+    ],
+  },
+  {
+    key: 'fa_disposal',
+    module: 'fixed_assets',
+    label: 'Disposal',
+    plural: 'Disposals',
+    prefix: 'FAD-',
+    title: 'summary',
+    what: 'A fixed asset, or part of one, sold, traded in, scrapped, retired, lost or given away: its cost, depreciation to the date, book value, proceeds and gain or loss, approved by someone else and posted to Finance’s ledger as one journal.',
+    notice: 'The journal clears the depreciation the asset posted to Finance, so post its depreciation up to the month before the disposal first, and none for the disposal’s month or later: depreciation is by whole months. Tax is never in the journal: proceeds invoiced from here make a draft invoice to the buyer in Finance, on the disposal proceeds account, and that invoice carries the tax. Enter the costs of the disposal in Finance (a bill or a payment) against the disposal costs account. The gain or loss is the accounting one, not a tax calculation.',
+    fields: [
+      F.ref('asset', 'Fixed asset', 'obj:fa_asset', { required: true, list: true }),
+      F.select('disposalType', 'Kind of disposal', DISPOSAL_TYPES, { required: true, list: true, default: 'sale' }),
+      F.date('disposalDate', 'Date', { required: true, list: true }),
+      F.pct('portionPct', 'Share disposed of (%)', { required: true, min: 0.01, default: 100, help: 'Of what the asset still holds. 100 disposes of all of it; less disposes of part of it (one of two machines, for example), and the rest goes on being depreciated.' }),
+      F.long('reason', 'Reason', { required: true, max: 1000 }),
+      F.ref('buyer', 'Buyer or recipient', 'customer', { help: 'A customer record: needed to invoice the buyer from here.' }),
+      F.select('proceedsVia', 'Proceeds', PROCEEDS_VIA, { required: true, default: 'none', filter: false }),
+      F.money('proceeds', 'Proceeds before tax', { list: true, showIf: { field: 'proceedsVia', is: ['invoice', 'recorded'] } }),
+      F.text('taxCode', 'Tax code on the invoice', { max: 12, showIf: { field: 'proceedsVia', is: ['invoice'] }, help: 'A sales tax code of the Finance workspace, for example GST. Leave it empty for none.' }),
+      F.money('disposalCosts', 'Costs of the disposal before tax', { help: 'Enter their bill or payment in Finance against the disposal costs account.' }),
+      F.currency('currency', 'Currency', { computed: true }),
+      F.money('cost', 'Cost disposed of', { computed: true }),
+      F.money('accumulated', 'Depreciation to the date', { computed: true }),
+      F.money('bookValue', 'Book value', { computed: true }),
+      F.money('gainLoss', 'Gain or loss', { computed: true, min: -1e13, list: true }),
+      F.text('posted', 'Posted to Finance', { computed: true, max: 500 }),
+      F.text('invoice', 'Buyer’s invoice', { computed: true }),
+      F.text('summary', 'Summary', { computed: true }),
+    ],
+    statuses: [S('draft', 'Draft'), S('approved', 'Approved', 'success'), S('posted', 'Posted', 'success'), S('cancelled', 'Cancelled')],
+    initial: 'draft',
+    editable: ['draft'],
+    closed: ['cancelled'],
+    transitions: [
+      T('approve', 'Approve', ['draft'], 'approved', 'approve', { segregation: true }),
+      T('reopen', 'Back to draft', ['approved'], 'draft', 'approve'),
+      T('cancel', 'Cancel', ['draft', 'approved'], 'cancelled', 'edit', { note: 'required' }),
+    ],
+    access: { view: R.FIN_READ, edit: R.FIN, approve: R.FIN },
+    dateField: 'disposalDate',
+    amountField: 'proceeds',
+    currencyField: 'currency',
+    reports: [byStatus('proceeds'), byField('disposalType', 'Kind of disposal', 'proceeds'), byMonth('disposalDate', 'Month', 'proceeds')],
+    actions: [
+      { key: 'preview', label: 'Preview the journal', what: 'Shows the journal this disposal would post in Finance, line by line, with the gain or loss, without posting anything.', cap: 'edit', statuses: ['draft', 'approved'] },
+      { key: 'invoice', label: 'Make the buyer’s draft invoice', what: 'Makes one draft invoice to the buyer in Finance for the proceeds, on the disposal proceeds account, with the tax code given. Posting the disposal makes it too, if it is not made yet.', cap: 'edit', statuses: ['approved', 'posted'], confirm: 'Make the draft invoice to the buyer in Finance?' },
+      { key: 'post', label: 'Post the disposal to Finance', what: 'Posts one journal in Finance on the disposal’s date (the first open day when the books are locked): the depreciation cleared, the cost out, the proceeds and costs against their accounts, and the gain or loss. The asset is then disposed of, written off or, for part of it, depreciated on what is left.', cap: 'edit', statuses: ['approved'], confirm: 'Post this disposal to Finance’s ledger?' },
+      { key: 'unpost', label: 'Reverse the disposal', what: 'Reverses the disposal’s journal in Finance and puts the asset back as it was; the disposal is approved again. A draft invoice to the buyer stays in Finance and is not made again: post the disposal again as it is, or void the invoice there, then cancel the disposal and record it again.', cap: 'edit', statuses: ['posted'], confirm: 'Reverse this disposal’s journal in Finance?', input: [{ key: 'reason', label: 'Reason', type: 'text', required: true, max: 200 }] },
     ],
   },
   {
@@ -341,6 +395,6 @@ export const CORE_MODULES: ModuleDef[] = [
   { key: 'workflow', label: 'Workflow rules', area: 'core', catalogue: [6], summary: 'Tell a role or person when any record reaches a status, and escalate when it stays there too long; one approval inbox.', icon: 'refresh', objects: ['wf_rule'], switch: 'organisation', limits: ['Rules notify and escalate; they do not change records by themselves.'] },
   { key: 'consolidation', label: 'Consolidation and intercompany', area: 'finance', catalogue: [21], summary: 'Consolidated profit and loss and balance sheet across the legal entities’ Finance workspaces, translated at your exchange rates, with intercompany balances eliminated; intercompany sales as a draft invoice and a draft bill.', icon: 'layers', objects: ['ic_transaction'], switch: 'finance_plus', limits: ['Every amount is translated at the closing rate; no translation reserve or minority interest is worked out.', 'Intercompany balances are recognised by the Finance contact that stands for another entity.', 'One currency within each Finance workspace.'] },
   { key: 'cost_allocation', label: 'Cost allocation', area: 'finance', catalogue: [20], summary: 'Overhead costs spread across departments by percentage, approved by someone else and posted to Finance’s ledger.', icon: 'chart', objects: ['ca_allocation'], switch: 'finance_plus', limits: ['Shares by percentage only; no allocation by headcount, floor area or hours yet.'] },
-  { key: 'fixed_assets', label: 'Fixed assets', area: 'finance', catalogue: [18], summary: 'Asset register with straight-line or diminishing-value depreciation, book values and disposals.', icon: 'archive', objects: ['fa_asset'], switch: 'finance_plus', limits: ['A disposal’s journal (cost, accumulated depreciation, proceeds, gain or loss) is entered in Finance; depreciation is posted from here.', 'An asset in another currency than the Finance workspace’s posts at your exchange rate on each journal’s date.'] },
-  { key: 'revenue', label: 'Revenue recognition', area: 'finance', catalogue: [22], summary: 'Revenue spread over time by month, with earned and deferred amounts.', icon: 'chart', objects: ['rr_schedule'], switch: 'finance_plus', limits: ['Straight line by month only.', 'A schedule in another currency than the Finance workspace’s posts at your exchange rate on each journal’s date.'] },
+  { key: 'fixed_assets', label: 'Fixed assets', area: 'finance', catalogue: [18], summary: 'Asset register with straight-line or diminishing-value depreciation, book values, and disposals of all or part of an asset posted to Finance’s ledger.', icon: 'archive', objects: ['fa_asset', 'fa_disposal'], switch: 'finance_plus', limits: ['Depreciation is by whole months: none in the month an asset is disposed of, and no part-month amounts.', 'An asset in another currency than the Finance workspace’s posts its depreciation and cost at your exchange rate on the day it was acquired; a disposal’s proceeds and costs at your rate on the disposal’s date.', 'Tax on a disposal is on the buyer’s draft invoice in Finance, never in the disposal’s journal. The gain or loss is the accounting one, not a tax calculation.', 'A disposal to another entity of the group is posted like any sale; its gain is not eliminated in the consolidation.'] },
+  { key: 'revenue', label: 'Revenue recognition', area: 'finance', catalogue: [22], summary: 'Revenue spread over time by month, with earned and deferred amounts.', icon: 'chart', objects: ['rr_schedule'], switch: 'finance_plus', limits: ['Straight line by month only.', 'A schedule in another currency than the Finance workspace’s posts at your exchange rate on the day it starts to be earned.'] },
 ];
