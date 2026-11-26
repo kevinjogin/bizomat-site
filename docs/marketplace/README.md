@@ -174,13 +174,33 @@ cancelled; or expired.
   their own thread and addenda (which never say who asked), and their own quotations. They accept, decline (with a
   reason), ask for clarification, quote, revise (each revision is a new version; earlier ones are kept and never
   changed: a database guard), withdraw, and add their own documents.
-- **Comparison**: each supplier's current quotation side by side, with price basis, validity (expired marked), delivery,
-  exclusions and assumptions. Currencies are never converted; the lowest is marked per currency.
+- **Budget and sharing** (26 Nov 2026): an optional target budget, kept to the buyer unless it ticks "Show it to the
+  invited suppliers" (the supplier's view carries no budget otherwise), and an optional note on how its documents may be
+  shared, shown to every invited supplier. Documents are opened only by the invited suppliers through one-use links.
+- **Comparison**: the counts (invited, quoted, declined, still to answer), then each supplier's response (with the
+  reason for a decline), its current quotation side by side, with price basis, validity (expired marked), delivery,
+  exclusions, **technical deviations** (where the offer differs from the request; kept with the quotation and never
+  changed: a database guard), assumptions and the revision history. Currencies are never converted; the lowest is marked
+  per currency.
+- **The buyer's marks**: shortlisted or rejected, on a supplier that quoted, while the request is sent or closed; the
+  buyer's own working notes (in the history, never shown to suppliers).
 - **Outcome** (optional): awarded (to a supplier with a current quotation), not awarded, or no decision. The chosen
-  supplier is told. Then the buyer closes the request.
+  supplier is told. Then the buyer closes the request, and may record the order as completed (once, only after an award;
+  for its own records: BIZOMAT takes no part in the order or its payment).
+- **Stage** (`lifecycleStage`): draft; waiting for BIZOMAT's review; open; closing soon (replies due within two days);
+  under evaluation (the reply date has passed); awarded; completed; closed (or closed: no award); cancelled; expired.
+  Worked out from the record; the status itself changes only through its routes.
 - **Expiry**: replies stop on the reply date; the request expires after its expiry date (60 days after the reply date
   unless set), by the 15-minute run and before every read.
 - Every state change is in the history (`mkt_events`, area `rfq`).
+
+## Products and services directory (`public.ts`, `/listings`)
+
+`bizomat.ai/marketplace/listings/` (in the Marketplace menu) searches the published listings of listed suppliers by
+words, kind (product or service), category (with its sub-categories) and state, 20 a page, each linking to its supplier's
+public profile. The API is `GET /erp/api/marketplace-public/listings`, counted by Monitoring as route `listings`, and
+answers 404 while `marketplace_public` is off, like every public route. A suspended, rejected or removed supplier's
+listings never show. The listings are the suppliers' own descriptions.
 
 ## Notifications (`notify.ts`)
 
@@ -313,6 +333,10 @@ their SQL). `mkt_search_stats` (0049) holds the public routes' hourly counts. Re
 (Phase 4), `intelligence.test.ts` (Phase 3), `marketplace-helpers.ts`; `apps/work/test-node/marketplace-migration.test.ts`
 (migrations, guards, reverse scripts, the public SQL allowlist, the Node server); `test-node/company-queries.test.ts`
 (every cross-company statement listed with its reason); the website's `tests/navigation.test.ts`. Phase 6:
-`test/marketplace-pilot.test.ts` (the pilot end to end, uploads by content and size, the real scan queue with an infected
+`test/marketplace-journey.test.ts` (the working model end to end for the test buyer Acme Studio: directory, hidden
+budget, scanned confidential drawing, decline, deviations, revisions, marks, award, close, completion and email content;
+and malware, an absent scanner, an expired certificate, a provider that is down, an invalid registration, rejected and
+suspended suppliers, cancellation, a duplicate notification, another business, staff without the right, an expired link
+and steps out of order), `test/marketplace-pilot.test.ts` (the pilot end to end, uploads by content and size, the real scan queue with an infected
 and a clean drawing), `test-node/marketplace-load.test.ts`, and the email limits, monitoring and dashboard tests in
 `marketplace-rfq.test.ts` and `marketplace-console.test.ts`. The guide is in the Knowledge Centre (`/learn/#marketplace`).

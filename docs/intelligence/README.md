@@ -16,7 +16,8 @@ The owner's brief "BIZOMAT Intelligence, Phase 3 Research and Survey Foundation"
 ## The public data source register
 
 Each source: title, publisher, address (https), dataset name, publication date, data period, licence, permitted use,
-collection date, version, notes, limitations, and its review: draft → in review → approved or returned → retired. A
+collection (accessed) date, version, notes, limitations, geographic coverage, industry coverage and methodology (all
+three shown on a publication's page, 26 Nov 2026), and its review: draft → in review → approved or returned → retired. A
 Research Editor registers it; a Research Approver who did not register it reviews it (`DUAL_REVIEW` otherwise).
 
 ## Surveys
