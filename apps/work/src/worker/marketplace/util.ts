@@ -63,6 +63,17 @@ export interface SupplierRow {
   created_at: number;
   updated_at: number;
   updated_by: string | null;
+  // migration 0049 (onboarding)
+  info_request?: string;
+  info_requested_at?: number | null;
+  info_requested_by?: string | null;
+  contact_name?: string;
+  contact_email?: string;
+  contact_phone?: string;
+  areas_served?: string;
+  terms_version?: number | null;
+  terms_accepted_at?: number | null;
+  terms_accepted_by?: string | null;
 }
 
 export interface SupplierAccess extends CompanyAccess {
@@ -185,6 +196,8 @@ export interface PublicLocation {
 export interface PublicCapability {
   title: string;
   description: string;
+  processes: string;
+  equipment: string;
   materials: string;
   capacity: string;
   standards: string;
@@ -218,7 +231,7 @@ export async function buildSnapshot(db: D1Database, companyId: string) {
     db.prepare('SELECT * FROM mkt_suppliers WHERE company_id = ?').bind(companyId).first<SupplierRow>(),
     db.prepare('SELECT legal_name, name, abn FROM co_companies WHERE id = ?').bind(companyId).first<{ legal_name: string; name: string; abn: string | null }>(),
     db.prepare('SELECT kind, label, suburb, state, postcode, country FROM mkt_locations WHERE company_id = ? ORDER BY position, created_at').bind(companyId).all<{ kind: LocationKind; label: string; suburb: string; state: string; postcode: string; country: string }>(),
-    db.prepare('SELECT title, description, materials, capacity, standards, category_id FROM mkt_capabilities WHERE company_id = ? ORDER BY position, created_at').bind(companyId).all<{ title: string; description: string; materials: string; capacity: string; standards: string; category_id: string }>(),
+    db.prepare('SELECT title, description, processes, equipment, materials, capacity, standards, category_id FROM mkt_capabilities WHERE company_id = ? ORDER BY position, created_at').bind(companyId).all<{ title: string; description: string; processes: string; equipment: string; materials: string; capacity: string; standards: string; category_id: string }>(),
     categoryRows(db),
   ]);
   if (!s) throw new HttpError(404, 'Supplier not found');
@@ -238,7 +251,7 @@ export async function buildSnapshot(db: D1Database, companyId: string) {
     employees: s.employees,
     primaryCategory: s.primary_category_id ? { id: s.primary_category_id, name: name(s.primary_category_id) } : null,
     locations: locs.results.map((l) => ({ kind: l.kind, kindLabel: LOCATION_KIND_LABELS[l.kind], label: l.label, suburb: l.suburb, state: l.state, postcode: l.postcode, country: l.country })),
-    capabilities: caps.results.map((x) => ({ title: x.title, description: x.description, materials: x.materials, capacity: x.capacity, standards: x.standards, category: { id: x.category_id, name: name(x.category_id) } })),
+    capabilities: caps.results.map((x) => ({ title: x.title, description: x.description, processes: x.processes, equipment: x.equipment, materials: x.materials, capacity: x.capacity, standards: x.standards, category: { id: x.category_id, name: name(x.category_id) } })),
   };
   const categoryIds = new Set<string>();
   const addCategory = (id: string | null) => {
@@ -255,7 +268,7 @@ export async function buildSnapshot(db: D1Database, companyId: string) {
     profile.legalName,
     profile.summary,
     profile.description,
-    ...profile.capabilities.flatMap((x) => [x.title, x.materials, x.standards, x.category.name]),
+    ...profile.capabilities.flatMap((x) => [x.title, x.processes ?? '', x.equipment ?? '', x.materials, x.standards, x.category.name]),
     ...profile.locations.map((l) => `${l.suburb} ${l.state} ${l.postcode}`),
     profile.primaryCategory?.name ?? '',
   ]

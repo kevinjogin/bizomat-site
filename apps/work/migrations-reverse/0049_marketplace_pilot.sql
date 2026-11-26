@@ -2,7 +2,24 @@
 --
 -- Lost: each survey's retention period in days and the record of when its answers were deleted (and by whom), and the
 -- hourly counts of the public Marketplace and research routes, each notification's title and link and the retry it
--- repeats, and people's Marketplace email choices. No survey answer, consent or supplier record is lost.
+-- repeats, people's Marketplace email choices, the requests for more information, the business contact for BIZOMAT, areas
+-- served, equipment and processes, the acceptance of the participation statement and the record of identity look-ups. No survey answer, consent or supplier record is lost.
+DROP TRIGGER IF EXISTS mkt_identity_lookups_no_delete;
+DROP TRIGGER IF EXISTS mkt_identity_lookups_kept;
+DROP INDEX IF EXISTS mkt_identity_lookups_company;
+DROP TABLE IF EXISTS mkt_identity_lookups;
+ALTER TABLE mkt_capabilities DROP COLUMN processes;
+ALTER TABLE mkt_capabilities DROP COLUMN equipment;
+ALTER TABLE mkt_suppliers DROP COLUMN terms_accepted_by;
+ALTER TABLE mkt_suppliers DROP COLUMN terms_accepted_at;
+ALTER TABLE mkt_suppliers DROP COLUMN terms_version;
+ALTER TABLE mkt_suppliers DROP COLUMN areas_served;
+ALTER TABLE mkt_suppliers DROP COLUMN contact_phone;
+ALTER TABLE mkt_suppliers DROP COLUMN contact_email;
+ALTER TABLE mkt_suppliers DROP COLUMN contact_name;
+ALTER TABLE mkt_suppliers DROP COLUMN info_requested_by;
+ALTER TABLE mkt_suppliers DROP COLUMN info_requested_at;
+ALTER TABLE mkt_suppliers DROP COLUMN info_request;
 DROP TABLE IF EXISTS mkt_notification_prefs;
 ALTER TABLE mkt_notifications DROP COLUMN retry_of;
 ALTER TABLE mkt_notifications DROP COLUMN link;

@@ -148,6 +148,7 @@ function Overview({ companyId, view }: { companyId: string; view: SupplierView }
           ) : <Notice>Only the company’s owner and administrators submit or withdraw the profile.</Notice>}
         </section>
       )}
+      {s ? <ApplicationCard view={view} /> : null}
       {s ? <Checklist companyId={companyId} view={view} /> : null}
       <EmailChoices />
       <section className="card card-pad stack">
@@ -160,6 +161,33 @@ function Overview({ companyId, view }: { companyId: string; view: SupplierView }
         <Notice>{DISCLAIMER}</Notice>
       </section>
     </div>
+  );
+}
+
+/** Where the application stands, what BIZOMAT asked for, what was checked and the latest alerts (Phase 6, onboarding). */
+function ApplicationCard({ view }: { view: SupplierView }) {
+  const app = view.application;
+  if (!app) return null;
+  const outcome = { verified: 'Confirmed on the register', unsuccessful: 'Not confirmed: a BIZOMAT reviewer checks it', unavailable: 'Not available: a BIZOMAT reviewer checks it by hand' } as const;
+  const identity = (view.checks ?? []).filter((k: any) => k.area === 'identity' && !k.revokedAt);
+  return (
+    <section className="card card-pad stack" aria-labelledby="mkt-application">
+      <div className="row"><h2 id="mkt-application" className="crm-subhead grow">Your application</h2><span className="badge">{app.label}</span></div>
+      {app.infoRequest ? <div className="notice"><strong>BIZOMAT asks:</strong> {app.infoRequest} Make the changes, then choose Submit for review again.</div> : null}
+      <div className="mkt-grid-2">
+        <div>
+          <h3 className="small">Business identity</h3>
+          {identity.length ? <ul className="mkt-list">{identity.map((k: any) => <li key={k.id}>{k.label}: {k.result === 'passed' ? 'passed' : 'not passed'} <span className="muted small">({k.automated ? 'automated check' : 'checked by BIZOMAT'}, {dateText(k.checkedAt)})</span></li>)}</ul> : <p className="muted small">No identity check yet.</p>}
+          {view.identityLookups?.length ? <p className="small muted">Last register look-up: {outcome[view.identityLookups[0].outcome]} ({dateText(view.identityLookups[0].checkedAt)}). {view.identityLookups[0].detail}</p> : null}
+        </div>
+        <div>
+          <h3 className="small">Documents</h3>
+          {view.evidence?.length ? <ul className="mkt-list">{view.evidence.filter((e) => !e.removedAt).map((e) => <li key={e.id}>{e.title}: {e.reviewLabel ?? e.scanStatus}{e.expiresOn ? <span className="muted small"> (expires {dateText(e.expiresOn)})</span> : null}</li>)}</ul> : <p className="muted small">No documents. They are optional.</p>}
+        </div>
+      </div>
+      <p className="small muted">An identity check says who the business is. It is not a certification and says nothing about the quality of the work.</p>
+      {view.alerts?.length ? <><h3 className="small">Latest Marketplace alerts</h3><ul className="mkt-list">{view.alerts.map((a, i) => <li key={i}><a href={`/erp${a.link}`}>{a.title}</a> <span className="muted small">{dateText(a.at)}</span></li>)}</ul></> : null}
+    </section>
   );
 }
 
@@ -225,7 +253,7 @@ function ProfilePage({ companyId, view }: { companyId: string; view: SupplierVie
   const s = view.supplier!;
   const cats = view.categories ?? [];
   const edit = !!view.can?.edit && s.status !== 'suspended';
-  const [f, setF] = useState({ displayName: s.displayName, summary: s.summary, description: s.description, website: s.website, publicEmail: s.publicEmail, publicPhone: s.publicPhone, yearEstablished: s.yearEstablished ? String(s.yearEstablished) : '', employees: s.employees, primaryCategoryId: s.primaryCategoryId ?? '' });
+  const [f, setF] = useState({ displayName: s.displayName, summary: s.summary, description: s.description, website: s.website, publicEmail: s.publicEmail, publicPhone: s.publicPhone, yearEstablished: s.yearEstablished ? String(s.yearEstablished) : '', employees: s.employees, primaryCategoryId: s.primaryCategoryId ?? '', contactName: (s as any).contactName ?? '', contactEmail: (s as any).contactEmail ?? '', contactPhone: (s as any).contactPhone ?? '', areasServed: (s as any).areasServed ?? '' });
   const save = async (e: FormEvent) => {
     e.preventDefault();
     try {
@@ -263,6 +291,7 @@ function ProfilePage({ companyId, view }: { companyId: string; view: SupplierVie
           {field('website', 'Website', { hint: 'A full https:// address', max: 200 })}
           {field('publicEmail', 'Public email for enquiries', { type: 'email', max: 254, hint: 'Optional. Shown to everyone.' })}
           {field('publicPhone', 'Public phone', { max: 30, hint: 'Optional. Shown to everyone.' })}
+          {field('areasServed', 'Areas served', { max: 300, hint: 'Optional. For example: Hunter Valley and Central Coast, or all of Australia.' })}
           {field('yearEstablished', 'Year established', { type: 'number' })}
           <div className="field">
             <label htmlFor="mkp-emp">Employees</label>
@@ -271,6 +300,13 @@ function ProfilePage({ companyId, view }: { companyId: string; view: SupplierVie
               {['1-4', '5-19', '20-199', '200+'].map((b) => <option key={b} value={b}>{b}</option>)}
             </select>
           </div>
+        </div>
+        <h3 className="small">Your contact for BIZOMAT (private)</h3>
+        <Notice>Never published: BIZOMAT uses it about your application and your profile.</Notice>
+        <div className="form-grid">
+          {field('contactName', 'Contact name', { max: 120 })}
+          {field('contactEmail', 'Business email', { type: 'email', max: 254 })}
+          {field('contactPhone', 'Business phone', { max: 30 })}
         </div>
         {edit ? <div className="row"><div className="grow" /><button className="btn primary">Save profile</button></div> : <Notice>Your role can only view this profile.</Notice>}
       </form>
@@ -338,7 +374,7 @@ function Locations({ companyId, locations, edit }: { companyId: string; location
 function Capabilities({ companyId, items, categories, edit }: { companyId: string; items: Capability[]; categories: Category[]; edit: boolean }) {
   const toast = useToast();
   const refresh = useRefresh(companyId);
-  const blank = { categoryId: categories[0]?.children[0]?.id ?? '', title: '', description: '', materials: '', capacity: '', standards: '' };
+  const blank = { categoryId: categories[0]?.children[0]?.id ?? '', title: '', description: '', processes: '', equipment: '', materials: '', capacity: '', standards: '' };
   const [f, setF] = useState<typeof blank & { id?: string }>(blank);
   const [open, setOpen] = useState(false);
   const save = async () => {
@@ -359,8 +395,8 @@ function Capabilities({ companyId, items, categories, edit }: { companyId: strin
         <ul className="mkt-list">
           {items.map((x) => (
             <li key={x.id} className="row">
-              <span className="grow"><strong>{x.title}</strong> <span className="muted small">{categoryName(categories, x.categoryId)}</span>{x.materials ? <div className="small">Materials: {x.materials}</div> : null}{x.capacity ? <div className="small">Capacity: {x.capacity}</div> : null}{x.standards ? <div className="small">Standards (declared): {x.standards}</div> : null}</span>
-              {edit ? <><button className="btn sm" onClick={() => { setF({ ...x }); setOpen(true); }}>Edit</button><button className="btn sm ghost danger" onClick={async () => { try { await del(mkPath(companyId, `/capabilities/${x.id}`)); await refresh(); } catch (err) { toast(errorMessage(err), 'error'); } }}>Remove</button></> : null}
+              <span className="grow"><strong>{x.title}</strong> <span className="muted small">{categoryName(categories, x.categoryId)}</span>{x.processes ? <div className="small">Processes: {x.processes}</div> : null}{x.equipment ? <div className="small">Equipment: {x.equipment}</div> : null}{x.materials ? <div className="small">Materials: {x.materials}</div> : null}{x.capacity ? <div className="small">Capacity: {x.capacity}</div> : null}{x.standards ? <div className="small">Standards (declared): {x.standards}</div> : null}</span>
+              {edit ? <><button className="btn sm" onClick={() => { setF({ ...blank, ...x, processes: x.processes ?? "", equipment: x.equipment ?? "" }); setOpen(true); }}>Edit</button><button className="btn sm ghost danger" onClick={async () => { try { await del(mkPath(companyId, `/capabilities/${x.id}`)); await refresh(); } catch (err) { toast(errorMessage(err), 'error'); } }}>Remove</button></> : null}
             </li>
           ))}
         </ul>
@@ -371,8 +407,10 @@ function Capabilities({ companyId, items, categories, edit }: { companyId: strin
             <div className="field mkt-span-2"><label htmlFor="mc-title">Capability</label><input id="mc-title" className="input" maxLength={120} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="For example: 5-axis CNC milling" /></div>
             <div className="field mkt-span-2"><label htmlFor="mc-cat">Category</label><CategorySelect id="mc-cat" categories={categories} value={f.categoryId} onChange={(v) => setF({ ...f, categoryId: v })} /></div>
             <div className="field mkt-span-2"><label htmlFor="mc-desc">Description</label><textarea id="mc-desc" className="input" rows={3} maxLength={2000} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
-            <div className="field"><label htmlFor="mc-mat">Materials</label><input id="mc-mat" className="input" maxLength={300} value={f.materials} onChange={(e) => setF({ ...f, materials: e.target.value })} /></div>
-            <div className="field"><label htmlFor="mc-cap">Capacity</label><input id="mc-cap" className="input" maxLength={300} value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} /></div>
+            <div className="field"><label htmlFor="mc-proc">Processes (optional)</label><input id="mc-proc" className="input" maxLength={300} value={f.processes} onChange={(e) => setF({ ...f, processes: e.target.value })} placeholder="For example: MIG and TIG welding" /></div>
+            <div className="field"><label htmlFor="mc-eq">Equipment and machinery (optional)</label><input id="mc-eq" className="input" maxLength={300} value={f.equipment} onChange={(e) => setF({ ...f, equipment: e.target.value })} placeholder="For example: 3 m press brake" /></div>
+            <div className="field"><label htmlFor="mc-mat">Materials and grades (optional)</label><input id="mc-mat" className="input" maxLength={300} value={f.materials} onChange={(e) => setF({ ...f, materials: e.target.value })} /></div>
+            <div className="field"><label htmlFor="mc-cap">Capacity (optional)</label><input id="mc-cap" className="input" maxLength={300} value={f.capacity} onChange={(e) => setF({ ...f, capacity: e.target.value })} /></div>
             <div className="field mkt-span-2"><label htmlFor="mc-std">Standards you work to (declared)</label><input id="mc-std" className="input" maxLength={300} value={f.standards} onChange={(e) => setF({ ...f, standards: e.target.value })} /></div>
           </div>
         </Modal>
@@ -531,7 +569,7 @@ function DocumentsPage({ companyId, view }: { companyId: string; view: SupplierV
           <ul className="mkt-list">
             {docs.map((d: Evidence) => (
               <li key={d.id} className="row wrap">
-                <span className="grow"><strong>{d.title}</strong> <span className="muted small">{d.kindLabel}{d.issuer ? `, ${d.issuer}` : ''}{d.expiresOn ? `, expires ${dateText(d.expiresOn)}` : ''}</span> {EXPIRY_BADGE[d.expiry]} {d.removedAt ? <span className="badge">Withdrawn</span> : null}<div className="muted small">{SCAN_TEXT[d.scanStatus] ?? d.scanStatus}</div></span>
+                <span className="grow"><strong>{d.title}</strong> <span className="muted small">{d.kindLabel}{d.issuer ? `, ${d.issuer}` : ''}{d.expiresOn ? `, expires ${dateText(d.expiresOn)}` : ''}</span> {EXPIRY_BADGE[d.expiry]} {d.removedAt ? <span className="badge">Withdrawn</span> : null}<div className="muted small">{SCAN_TEXT[d.scanStatus] ?? d.scanStatus}{d.reviewLabel ? `. ${d.reviewLabel}${d.review?.reviewedAt ? ` (${dateText(d.review.reviewedAt)})` : ''}` : ''}</div></span>
                 {d.scanStatus === 'clean' ? <button className="btn sm" onClick={() => void openDocument(mkPath(companyId, `/evidence/${d.id}/link`)).catch((err) => toast(errorMessage(err), 'error'))}><Icon name="download" /> Open</button> : null}
                 {!d.removedAt ? <button className="btn sm ghost danger" onClick={async () => { try { await post(mkPath(companyId, `/evidence/${d.id}/remove`), {}); await refresh(); } catch (err) { toast(errorMessage(err), 'error'); } }}>Withdraw</button> : null}
               </li>

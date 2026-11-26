@@ -20,3 +20,7 @@
 /* Getting listed: the supplier's checklist (Phase 6). */
 .mkt-steps { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.4rem; }
 .mkt-steps li.done { color: var(--text-muted, inherit); }
+
+/* The supplier's application card: identity and documents side by side (Phase 6). */
+.mkt-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (max-width: 760px) { .mkt-grid-2 { grid-template-columns: 1fr; } }

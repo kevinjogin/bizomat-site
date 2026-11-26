@@ -59,6 +59,8 @@ export interface Capability {
   materials: string;
   capacity: string;
   standards: string;
+  processes?: string;
+  equipment?: string;
 }
 
 export interface Listing {
@@ -90,6 +92,9 @@ export interface Evidence {
   scanStatus: string;
   uploadedAt: number;
   removedAt: number | null;
+  review?: { status: 'pending' | 'verified' | 'rejected' | 'expired'; reviewer: string | null; reviewedAt: number | null } | null;
+  reviewLabel?: string;
+  documentId?: string | null;
 }
 
 export interface Check {
@@ -122,6 +127,10 @@ export interface SupplierView {
   checks?: Check[];
   published?: { version: number; approvedAt: number; url: string } | null;
   problems?: string[];
+  application?: { stage: string; label: string; infoRequest: string };
+  identityLookups?: { source: string; outcome: 'verified' | 'unsuccessful' | 'unavailable'; detail: string; checkedAt: number }[];
+  alerts?: { title: string; link: string; at: number }[];
+  participation?: { version: number; statement: string };
 }
 
 export interface MktEvent {

@@ -37,3 +37,42 @@ CREATE TABLE mkt_notification_prefs (
   updated_at INTEGER NOT NULL,
   PRIMARY KEY (user_id, category)
 );
+
+-- 4. Supplier onboarding and verification (owner's task "Supplier Registration, Onboarding and Verification",
+--    26 Nov 2026). The application's stage is worked out from what is recorded (marketplace/onboarding.ts): draft,
+--    submitted, identity check pending, evidence review pending, more information required, approved, rejected,
+--    suspended, withdrawn. BIZOMAT asks for more information by sending the application back to draft with a note the
+--    supplier sees (never an internal comment). The business's private contact for BIZOMAT, the areas it serves, the
+--    equipment and processes behind each capability, and the acceptance of the Marketplace participation statement.
+ALTER TABLE mkt_suppliers ADD COLUMN info_request TEXT NOT NULL DEFAULT '' CHECK (length(info_request) <= 1000);
+ALTER TABLE mkt_suppliers ADD COLUMN info_requested_at INTEGER;
+ALTER TABLE mkt_suppliers ADD COLUMN info_requested_by TEXT;
+ALTER TABLE mkt_suppliers ADD COLUMN contact_name TEXT NOT NULL DEFAULT '' CHECK (length(contact_name) <= 120);
+ALTER TABLE mkt_suppliers ADD COLUMN contact_email TEXT NOT NULL DEFAULT '' CHECK (length(contact_email) <= 254);
+ALTER TABLE mkt_suppliers ADD COLUMN contact_phone TEXT NOT NULL DEFAULT '' CHECK (length(contact_phone) <= 30);
+ALTER TABLE mkt_suppliers ADD COLUMN areas_served TEXT NOT NULL DEFAULT '' CHECK (length(areas_served) <= 300);
+ALTER TABLE mkt_suppliers ADD COLUMN terms_version INTEGER;
+ALTER TABLE mkt_suppliers ADD COLUMN terms_accepted_at INTEGER;
+ALTER TABLE mkt_suppliers ADD COLUMN terms_accepted_by TEXT;
+ALTER TABLE mkt_capabilities ADD COLUMN equipment TEXT NOT NULL DEFAULT '' CHECK (length(equipment) <= 300);
+ALTER TABLE mkt_capabilities ADD COLUMN processes TEXT NOT NULL DEFAULT '' CHECK (length(processes) <= 300);
+
+-- Every automated look-up of a business's registration (ABN Lookup for Australia, Companies House for the United
+-- Kingdom, where set up): the source, the identifier, what came back and when. Append only. "unavailable" is never a
+-- failure: the application goes to manual review. A result is never invented: without the service set up the outcome
+-- is "unavailable" with the reason.
+CREATE TABLE mkt_identity_lookups (
+  id TEXT PRIMARY KEY,
+  company_id TEXT NOT NULL REFERENCES mkt_suppliers(company_id) ON DELETE CASCADE,
+  source TEXT NOT NULL CHECK (source IN ('abn_lookup', 'companies_house', 'none')),
+  identifier TEXT NOT NULL DEFAULT '' CHECK (length(identifier) <= 40),
+  outcome TEXT NOT NULL CHECK (outcome IN ('verified', 'unsuccessful', 'unavailable')),
+  registered_status TEXT NOT NULL DEFAULT '' CHECK (length(registered_status) <= 40),
+  name_match TEXT NOT NULL DEFAULT '' CHECK (name_match IN ('', 'exact', 'close', 'different')),
+  detail TEXT NOT NULL DEFAULT '' CHECK (length(detail) <= 300),
+  requested_by TEXT,
+  checked_at INTEGER NOT NULL
+);
+CREATE INDEX mkt_identity_lookups_company ON mkt_identity_lookups(company_id, checked_at);
+CREATE TRIGGER mkt_identity_lookups_kept BEFORE UPDATE ON mkt_identity_lookups BEGIN SELECT RAISE(ABORT, 'MKT_AUDIT: an identity look-up is never changed'); END;
+CREATE TRIGGER mkt_identity_lookups_no_delete BEFORE DELETE ON mkt_identity_lookups WHEN EXISTS (SELECT 1 FROM mkt_suppliers WHERE company_id = OLD.company_id) BEGIN SELECT RAISE(ABORT, 'MKT_AUDIT: an identity look-up is never deleted'); END;

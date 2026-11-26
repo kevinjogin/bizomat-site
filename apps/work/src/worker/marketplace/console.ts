@@ -22,6 +22,7 @@ import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { HttpError, body, clientIp, newId, notFound, now, parseJson } from '../lib/util';
 import { auditStmt } from '../services/audit';
+import { rateLimit } from '../auth/rate-limit';
 import { FLAGS, flagValue } from '../platform/flags';
 import { requireReauth, securityRoutes } from '../platform/security';
 import { CHECK_TYPES, CHECK_TYPE_KEYS, SUPPLIER_STATUS_LABELS, expiryState, type CheckTypeKey, type SupplierStatus } from '../../shared/marketplace';
@@ -29,6 +30,7 @@ import { STAFF_ROLES, STAFF_ROLE_LABELS, assertNoConflict, requireStaff, staffGa
 import { categoryRows, categoryTree, mktEventStmt, publishStmts, publicChecks, zDate, type SupplierRow } from './util';
 import { evidenceDTO, eventDTO, listingDTO, supplierDTO } from './supplier';
 import { searchHealth } from './monitor';
+import { APPLICATION_STAGES, EVIDENCE_REVIEW_LABELS, applicationStage, evidenceReviews, identityLookups, possibleDuplicates, runIdentityLookup, type ApplicationStage } from './onboarding';
 import { scannerState } from '../company/scan';
 import { marketplaceEmailUsage, queueMarketplaceEmail, recipientsOf, recordStmt } from './notify';
 import { NOTIFY_CATEGORIES, NOTIFY_CATEGORY_KEYS, PLATFORM_EMAIL_CEILING, categoryOf, emailOptedOut, notifySettings, saveNotifySettings } from './notify-settings';
@@ -93,6 +95,24 @@ staffRoutes.get('/dashboard', async (c) => {
   const dueSurveys = await one("SELECT COUNT(*) AS n FROM intel_surveys WHERE retention_days IS NOT NULL AND answers_deleted_at IS NULL AND EXISTS (SELECT 1 FROM intel_responses r WHERE r.survey_id = intel_surveys.id) AND date(closes_on, '+' || (retention_days + 1) || ' days') <= date('now', '+30 days')");
   const switches = Object.fromEntries(await Promise.all(['marketplace_enabled', 'marketplace_public', 'marketplace_rfq', 'marketplace_email', 'intelligence_enabled', 'intelligence_public', 'evidence_scanning'].map(async (k) => [k, (await flagValue(db, k).catch(() => 'off')) === 'on'] as const)));
   const scanner = await scannerState(db);
+  // Applications by stage, and what each reviewer did in the last 30 days (Phase 6, onboarding).
+  const apps = await db
+    .prepare(
+      `SELECT s.status, s.submitted_at, s.info_requested_at,
+              (SELECT COUNT(*) FROM mkt_checks k WHERE k.company_id = s.company_id AND k.revoked_at IS NULL AND k.result = 'passed' AND k.area = 'identity') AS identity_passed,
+              (SELECT COUNT(*) FROM mkt_evidence e WHERE e.company_id = s.company_id AND e.removed_at IS NULL AND NOT EXISTS (SELECT 1 FROM mkt_checks k2 WHERE k2.company_id = e.company_id AND k2.evidence_id = e.id AND k2.revoked_at IS NULL)) AS evidence_pending
+         FROM mkt_suppliers s WHERE s.status = 'submitted' OR (s.status = 'draft' AND s.info_requested_at IS NOT NULL)`,
+    )
+    .all<any>();
+  const stages: Record<string, number> = { submitted: 0, identity_check_pending: 0, evidence_review_pending: 0, info_required: 0 };
+  for (const r of apps.results) {
+    const st2 = applicationStage(r, { identityPassed: Number(r.identity_passed) > 0, evidencePending: Number(r.evidence_pending) });
+    if (st2 in stages) stages[st2]++;
+  }
+  const reviewers = await db
+    .prepare("SELECT actor_name AS name, SUM(CASE WHEN action LIKE 'supplier.%' THEN 1 ELSE 0 END) AS decisions, SUM(CASE WHEN action LIKE 'check.%' THEN 1 ELSE 0 END) AS checks FROM mkt_events WHERE actor_kind = 'admin' AND area = 'supplier' AND created_at >= ? GROUP BY actor_name ORDER BY decisions + checks DESC LIMIT 20")
+    .bind(Date.now() - 30 * 86_400_000)
+    .all<{ name: string; decisions: number; checks: number }>();
   const attention = [
     ...(byScan.pending && !switches.evidence_scanning ? [`${byScan.pending} document(s) wait for a malware scan, and scanning (evidence_scanning) is off: nobody can open them`] : []),
     ...(scanner.state === 'unavailable' ? [`The malware scanner has not asked for work ${scanner.lastPollAt ? 'for more than 10 minutes' : 'yet'}: documents wait and nobody can open them`] : []),
@@ -110,6 +130,7 @@ staffRoutes.get('/dashboard', async (c) => {
     email: { today: emailUsage.platform, limits: emailLimits },
     search: { routes: health.routes, attention: health.attention, slowMs: health.slowMs },
     retention: { surveysDueWithin30Days: dueSurveys },
+    applications: { stages, labels: APPLICATION_STAGES, reviewers: reviewers.results.map((r) => ({ name: r.name, decisions: Number(r.decisions), checks: Number(r.checks) })) },
     suppliers: { pendingApplications: pending, changesWaiting: changes, approved, suspended },
     listings: { active: listings },
     evidence: { expiringIn30Days: expiring, expired },
@@ -155,7 +176,10 @@ staffRoutes.get('/suppliers', async (c) => {
   const q = (c.req.query('q') ?? '').trim().slice(0, 80);
   const where: string[] = [];
   const args: unknown[] = [];
+  const stageFilter = (Object.keys(APPLICATION_STAGES) as ApplicationStage[]).includes(status as ApplicationStage) && !['draft', 'approved', 'rejected', 'suspended', 'withdrawn'].includes(status) ? (status as ApplicationStage) : null;
   if (status === 'changes') where.push("s.status = 'approved' AND s.changes_pending = 1 AND s.submitted_at IS NOT NULL AND (s.approved_at IS NULL OR s.submitted_at > s.approved_at)");
+  else if (stageFilter === 'info_required') where.push("s.status = 'draft' AND s.info_requested_at IS NOT NULL");
+  else if (stageFilter) where.push("s.status = 'submitted'");
   else if (status) {
     where.push('s.status = ?');
     args.push(status);
@@ -168,14 +192,20 @@ staffRoutes.get('/suppliers', async (c) => {
     .prepare(
       `SELECT s.company_id, s.slug, s.status, s.display_name, s.submitted_at, s.decided_at, s.changes_pending, s.approved_at, cc.name AS company_name, cc.abn, cc.abn_status, k.registration_status,
               (SELECT COUNT(*) FROM mkt_evidence e WHERE e.company_id = s.company_id AND e.removed_at IS NULL) AS documents,
-              (SELECT COUNT(*) FROM mkt_checks k2 WHERE k2.company_id = s.company_id AND k2.revoked_at IS NULL AND k2.result = 'passed') AS checks
+              (SELECT COUNT(*) FROM mkt_checks k2 WHERE k2.company_id = s.company_id AND k2.revoked_at IS NULL AND k2.result = 'passed') AS checks,
+              (SELECT COUNT(*) FROM mkt_checks k3 WHERE k3.company_id = s.company_id AND k3.revoked_at IS NULL AND k3.result = 'passed' AND k3.area = 'identity') AS identity_passed,
+              (SELECT COUNT(*) FROM mkt_evidence e2 WHERE e2.company_id = s.company_id AND e2.removed_at IS NULL AND NOT EXISTS (SELECT 1 FROM mkt_checks k4 WHERE k4.company_id = e2.company_id AND k4.evidence_id = e2.id AND k4.revoked_at IS NULL)) AS evidence_pending,
+              s.info_requested_at
          FROM mkt_suppliers s LEFT JOIN co_companies cc ON cc.id = s.company_id LEFT JOIN companies k ON k.id = s.company_id
          ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY COALESCE(s.submitted_at, s.updated_at) DESC LIMIT 300`,
     )
     .bind(...args)
     .all<any>();
+  const withStage = rows.results.map((r) => ({ r, stage: applicationStage(r, { identityPassed: Number(r.identity_passed) > 0, evidencePending: Number(r.evidence_pending) }) }));
   return c.json({
-    suppliers: rows.results.map((r) => ({
+    suppliers: withStage.filter((x) => !stageFilter || x.stage === stageFilter).map(({ r, stage }) => ({
+      stage,
+      stageLabel: APPLICATION_STAGES[stage],
       companyId: r.company_id,
       slug: r.slug,
       status: r.status,
@@ -217,14 +247,22 @@ staffRoutes.get('/suppliers/:company', async (c) => {
     db.prepare('SELECT id, actor_name, actor_kind, action, entity_type, entity_id, summary, created_at FROM mkt_events WHERE company_id = ? ORDER BY created_at DESC, id DESC LIMIT 300').bind(id).all<any>(),
     db.prepare('SELECT 1 FROM co_members WHERE company_id = ? AND user_id = ?').bind(id, st.userId).first(),
   ]);
+  const reviews = await evidenceReviews(db, id);
+  const stage = applicationStage(s, {
+    identityPassed: checks.results.some((k) => k.area === 'identity' && k.result === 'passed' && !k.revoked_at),
+    evidencePending: evidence.results.filter((e) => !e.removed_at && !checks.results.some((k) => k.evidence_id === e.id && !k.revoked_at)).length,
+  });
   return c.json({
     supplier: supplierDTO(s),
     company: co ? { ...co, registrationStatus: reg?.registration_status ?? 'not_registered', registrationSource: reg?.status_source ?? 'none', verifiedAt: reg?.verified_at ?? null } : null,
     locations: locs.results.map((l) => ({ id: l.id, kind: l.kind, label: l.label, addressLine: l.address_line, suburb: l.suburb, state: l.state, postcode: l.postcode, country: l.country })),
-    capabilities: caps.results.map((x) => ({ id: x.id, categoryId: x.category_id, title: x.title, description: x.description, materials: x.materials, capacity: x.capacity, standards: x.standards })),
+    capabilities: caps.results.map((x) => ({ id: x.id, categoryId: x.category_id, title: x.title, description: x.description, processes: x.processes ?? '', equipment: x.equipment ?? '', materials: x.materials, capacity: x.capacity, standards: x.standards })),
     listings: lists.results.map(listingDTO),
-    evidence: evidence.results.map((r) => evidenceDTO(r)),
-    checks: checks.results.map((k) => ({ id: k.id, area: k.area, type: k.check_type, label: CHECK_TYPES[k.check_type as CheckTypeKey]?.label ?? k.check_type, result: k.result, evidenceId: k.evidence_id, subject: k.subject, note: k.note, validUntil: k.valid_until, checkedBy: k.checked_by_name, checkedAt: k.checked_at, revokedAt: k.revoked_at, revokedBy: k.revoker, revokedReason: k.revoked_reason })),
+    evidence: evidence.results.map((r) => ({ ...evidenceDTO(r), review: reviews.get(r.id) ?? null, reviewLabel: EVIDENCE_REVIEW_LABELS[reviews.get(r.id)?.status ?? 'pending'] })),
+    application: { stage, label: APPLICATION_STAGES[stage], infoRequest: s.info_request ?? '', infoRequestedAt: s.info_requested_at ?? null, participationVersion: s.terms_version ?? null, participationAcceptedAt: s.terms_accepted_at ?? null },
+    identityLookups: await identityLookups(db, id),
+    possibleDuplicates: await possibleDuplicates(db, id),
+    checks: checks.results.map((k) => ({ id: k.id, automated: !k.checked_by, area: k.area, type: k.check_type, label: CHECK_TYPES[k.check_type as CheckTypeKey]?.label ?? k.check_type, result: k.result, evidenceId: k.evidence_id, subject: k.subject, note: k.note, validUntil: k.valid_until, checkedBy: k.checked_by_name, checkedAt: k.checked_at, revokedAt: k.revoked_at, revokedBy: k.revoker, revokedReason: k.revoked_reason })),
     publicChecks: await publicChecks(db, id),
     published: published ? { version: published.version, approvedAt: published.approved_at, profile: parseJson(published.profile_json, {}) } : null,
     events: events.results.map(eventDTO),
@@ -290,6 +328,17 @@ staffRoutes.post('/suppliers/:company/checks', async (c) => {
     mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'check.recorded', entityType: 'check', entityId: id, summary: `${def.label}: ${input.result}`, after: { checkType: input.checkType, result: input.result, evidenceId: input.evidenceId, validUntil }, at: t }),
     auditStmt(db, { actorId: st.userId, action: 'marketplace.check_recorded', targetType: 'company', targetId: company, metadata: { checkType: input.checkType, result: input.result }, ip: clientIp(c) }),
   ]);
+  // The business is told what was checked and the result (never the reviewer's internal note).
+  await notify(c.env, {
+    companyId: company,
+    area: 'supplier',
+    kind: input.evidenceId ? 'supplier_evidence_reviewed' : 'supplier_identity_checked',
+    entityId: input.evidenceId ?? company,
+    title: input.evidenceId ? `BIZOMAT reviewed one of your documents: ${input.result === 'passed' ? 'sighted' : 'not accepted'}` : `BIZOMAT recorded a check of your business: ${def.label.toLowerCase()} (${input.result})`,
+    link: `/c/${company}/marketplace${input.evidenceId ? '/documents' : ''}`,
+    dedupe: `check:${id}`,
+    roles: ['owner', 'admin'],
+  }).catch(() => undefined);
   return c.json({ id }, 201);
 });
 
@@ -367,6 +416,39 @@ async function decide(c: Context<AppEnv>, kind: 'approve' | 'reject' | 'suspend'
   await notify(c.env, { companyId: company, area: 'supplier', kind: `supplier_${decision}`, entityId: company, title: `BIZOMAT Marketplace: ${summary}`, body: input.note || undefined, link: `/c/${company}/marketplace`, dedupe: `decision:${company}:${t}` });
   return c.json({ supplier: supplierDTO(await supplierRow(db, company)) });
 }
+
+/**
+ * More information required: a submitted application goes back to the business (status draft) with a note it sees.
+ * It edits and submits again; the request and the resubmission are in the history.
+ */
+staffRoutes.post('/suppliers/:company/request-info', async (c) => {
+  const st = requireStaff(c, 'suppliers.decide');
+  const db = c.env.DB;
+  const company = c.req.param('company');
+  const s = await supplierRow(db, company);
+  await assertNoConflict(db, st, company);
+  const input = await body(c, z.object({ note: z.string().trim().min(10, 'Say what the business needs to add or change').max(1000) }));
+  if (s.status !== 'submitted') throw new HttpError(409, 'Only a submitted application goes back for more information.', { code: 'NOT_SUBMITTED' });
+  const t = now();
+  await db.batch([
+    db.prepare("UPDATE mkt_suppliers SET status = 'draft', info_request = ?, info_requested_at = ?, info_requested_by = ?, updated_at = ? WHERE company_id = ? AND status = 'submitted'").bind(input.note, t, st.userId, t, company),
+    mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'supplier.info_requested', entityType: 'supplier', entityId: company, summary: `More information requested: ${input.note}`.slice(0, 500), before: { status: s.status }, after: { status: 'draft' }, at: t }),
+    auditStmt(db, { actorId: st.userId, action: 'marketplace.supplier_info_requested', targetType: 'company', targetId: company, ip: clientIp(c) }),
+  ]);
+  await notify(c.env, { companyId: company, area: 'supplier', kind: 'supplier_info_required', entityId: company, title: 'BIZOMAT needs more information about your supplier application', body: input.note, link: `/c/${company}/marketplace`, dedupe: `info:${company}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
+  return c.json({ supplier: supplierDTO(await supplierRow(db, company)) });
+});
+
+/** Looks the business up on its register again (ABN Lookup or Companies House, where set up): never a rejection. */
+staffRoutes.post('/suppliers/:company/identity-lookup', async (c) => {
+  const st = requireStaff(c, 'checks.record');
+  const db = c.env.DB;
+  const company = c.req.param('company');
+  await supplierRow(db, company);
+  await assertNoConflict(db, st, company);
+  await rateLimit(db, `mkt-lookup:${company}`, 10, 3_600_000);
+  return c.json({ result: await runIdentityLookup(c.env, company, st.userId) });
+});
 
 staffRoutes.post('/suppliers/:company/approve', (c) => decide(c, 'approve'));
 staffRoutes.post('/suppliers/:company/reject', (c) => decide(c, 'reject'));
