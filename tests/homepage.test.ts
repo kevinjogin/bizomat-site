@@ -45,8 +45,9 @@ test('the homepage leads with the BIZOMAT message, then learning, the ERP module
   assert.match(home, /<form class="home-search" role="search" action="\/tools\/" method="get">/, 'tool search works without JavaScript');
   assert.equal(SITE.title, 'BIZOMAT | Business Intelligence & Automation');
   // Learn is inside the Systems menu (owner, 20 Nov 2026; tests/navigation.test.ts).
-  assert.deepEqual(NAV.map((n) => n.label), ['Home', 'Systems', 'Resources', 'About', 'Contact']);
-  assert.deepEqual(NAV.map((n) => n.href), ['/', '/systems/', '/resources/', '/engine-room/', '/contact/']);
+  // The agreed design (tests/navigation.test.ts): Marketplace a separate item after Resources (owner, 25 and 26 Nov 2026).
+  assert.deepEqual(NAV.map((n) => n.label), ['Home', 'Systems', 'Resources', 'Marketplace', 'About', 'Contact']);
+  assert.deepEqual(NAV.map((n) => n.href), ['/', '/systems/', '/resources/', '/marketplace/', '/engine-room/', '/contact/']);
 });
 
 test('the ERP modules on the homepage are the module rail\'s own, each with its guide and honest status', () => {
@@ -59,8 +60,9 @@ test('the ERP modules on the homepage are the module rail\'s own, each with its 
       assert.ok(guide, `${g.rail}: guide ${id} exists`);
     }
   }
-  // Every group of the rail, apart from Company Admin (behind a flag that ships off).
-  assert.ok(railLabels.filter((l) => l !== 'Company Admin').every((l) => HOME_ERP_GROUPS.some((g) => g.rail === l)), 'every module group of the rail is shown');
+  // Every group of the rail, apart from Company Admin and the Marketplace with its staff console (behind flags that ship
+  // off, and no Knowledge Centre guide yet: docs/marketplace/README.md).
+  assert.ok(railLabels.filter((l) => !['Company Admin', 'Marketplace', 'Marketplace console'].includes(l)).every((l) => HOME_ERP_GROUPS.some((g) => g.rail === l)), 'every module group of the rail is shown');
   // A module that is not built says so: the status comes from the guide, never from the homepage.
   assert.match(home, /g\.status !== 'live' && g\.status !== 'connected' \? <StatusLabel status=\{g\.status\} \/>/);
   for (const s of HOME_LEARN_STARTS) {

@@ -106,10 +106,11 @@ export const LEARN_LINKS: readonly NavChild[] = [
 ];
 
 export const NAV: readonly NavItem[] = [
-  // Home | Systems | Resources | About | Contact (owner, 14 Nov 2026; 20 Nov 2026: "SYSTEMS as a single menu item, with
-  // LEARN as a submenu under SYSTEMS"). Systems is BIZOMAT's business software on one page (src/config/systems.ts), and
-  // its menu holds two groups: the systems, and Learn (the Knowledge Centre, one page). The applications open inside
-  // BIZOMAT ERP. Resources stay free and public.
+  // Home | Systems | Resources | Marketplace | About | Contact (owner, 14 Nov 2026; 20 Nov 2026: "SYSTEMS as a single menu
+  // item, with LEARN as a submenu under SYSTEMS"; Marketplace, a separate item after Resources, 25 and 26 Nov 2026).
+  // Systems is BIZOMAT's business software on one page (src/config/systems.ts), and its menu holds two groups: the
+  // systems, and Learn (the Knowledge Centre, one page). The applications open inside BIZOMAT ERP. Resources stay free
+  // and public. tests/navigation.test.ts checks this design.
   { label: 'Home', href: '/' },
   {
     label: 'Systems', href: SYSTEMS_HOME,
@@ -133,6 +134,17 @@ export const NAV: readonly NavItem[] = [
       { label: 'Guides and articles', href: '/library/', description: 'Longer guides with worked examples.' },
       { label: 'Learning paths', href: '/resources/#pathways', description: 'A structured route through a subject.' },
       { label: 'All resources', href: '/resources/', description: 'Free for everyone, no sign-in.' },
+    ],
+  },
+  // BIZOMAT Marketplace and Intelligence (owner's brief "BIZOMAT Marketplace, Phase 1", 25 Nov 2026: "Marketplace
+  // navigation and public landing page"): free supplier search and requests for quotation; research for everyone. A
+  // separate item after Resources (owner, 26 Nov 2026), never inside Systems or Resources.
+  {
+    label: 'Marketplace', href: '/marketplace/', children: [
+      { label: 'Find suppliers', href: '/marketplace/suppliers/', description: 'Industrial suppliers by capability, category and state.' },
+      { label: 'List your business', href: '/marketplace/#list', description: 'A free supplier profile, reviewed by BIZOMAT.' },
+      { label: 'Research and insights', href: '/intelligence/', description: 'Findings from public data and voluntary surveys.' },
+      { label: 'About the Marketplace', href: '/marketplace/', description: 'How it works, what BIZOMAT checks, and what it does not.' },
     ],
   },
   {

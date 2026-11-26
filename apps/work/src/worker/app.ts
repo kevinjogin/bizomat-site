@@ -65,6 +65,7 @@ import { consoleMfaGate } from './platform/security';
 import { moduleGate } from './platform/module-gate';
 import { moduleSwitchGate, tokenScopeGate, verificationGate } from './platform/context';
 import { entitlementGate } from './billing/entitlements';
+import { intelligencePublicRoutes, intelligenceRoutes, marketplacePublicRoutes, marketplaceRoutes, staffRoutes } from './marketplace';
 
 export const CSP = [
   "default-src 'self'",
@@ -216,6 +217,9 @@ export function createApp() {
   app.route('/api/email-webhooks', emailWebhookRoutes);
   // Stripe's webhook: no session, Stripe's signature (src/worker/billing/webhook.ts).
   app.route('/api/billing/stripe-webhook', billingWebhookRoutes);
+  // BIZOMAT Marketplace and Intelligence for everyone: no session, GET only, published records only (src/worker/marketplace).
+  app.route('/api/marketplace-public', marketplacePublicRoutes);
+  app.route('/api/intelligence-public', intelligencePublicRoutes);
 
   // Everything below requires authentication.
   const api = new Hono<AppEnv>();
@@ -286,6 +290,13 @@ export function createApp() {
   api.use('/whs/c/:company/*', moduleGate('whs'));
   api.route('/whs', whsRoutes);
   api.route('/billing', billingRoutes);
+  // BIZOMAT Marketplace (flags marketplace_enabled, marketplace_rfq; off): a company's supplier record, its requests for
+  // quotation and the ones it receives. Free: the billing gate never applies here (billing/entitlements.ts).
+  api.route('/marketplace', marketplaceRoutes);
+  // BIZOMAT Intelligence (flag intelligence_enabled; off): voluntary surveys.
+  api.route('/intelligence', intelligenceRoutes);
+  // The Marketplace and Intelligence staff console: staff roles, two-factor sign-in (src/worker/marketplace/staff.ts).
+  api.route('/mkt-admin', staffRoutes);
   // Founder admin API: authenticated session + platform-admin role, enforced server-side.
   const admin = new Hono<AppEnv>();
   admin.use('*', requirePlatformAdmin);

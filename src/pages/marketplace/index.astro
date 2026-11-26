@@ -1,0 +1,157 @@
+---
+// BIZOMAT Marketplace: the public landing page (owner's brief "BIZOMAT Marketplace, Phase 1", 25 Nov 2026;
+// docs/marketplace/README.md). What the Marketplace is, that it is free, how it works for buyers and suppliers, what
+// BIZOMAT checks and what it does not, and that transactions happen directly between the businesses. The search and
+// the categories come from the ERP's public API (/erp/api/marketplace-public), which answers only while the owner's flag
+// marketplace_public is on; until then the page says the Marketplace is not open yet.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Container from '../../components/Container.astro';
+import Button from '../../components/Button.astro';
+
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }];
+---
+<BaseLayout title="BIZOMAT Marketplace: find industrial suppliers" description="Find industrial suppliers by capability, category and location, and ask them to quote. Free for buyers and suppliers; you deal with each other directly." breadcrumbs={crumbs}>
+  <Hero eyebrow="BIZOMAT Marketplace" title="Find industrial suppliers. <em>Ask them to quote.</em>" lead="Search businesses by what they make and do, where they work, and what BIZOMAT has checked. Registration, profiles, listings, search and requests for quotation are free.">
+    <Breadcrumb items={crumbs} slot="before" />
+    <Fragment slot="actions">
+      <Button href="/marketplace/suppliers/" arrow>Find suppliers</Button>
+      <Button href="https://bizomat.ai/erp/marketplace" variant="secondary">List your business</Button>
+    </Fragment>
+  </Hero>
+
+  <section class="mk-band" aria-labelledby="mk-search-title">
+    <Container>
+      <h2 id="mk-search-title">Search the Marketplace</h2>
+      <form class="mk-search" action="/marketplace/suppliers/" method="get" role="search">
+        <label for="mk-q">What do you need?</label>
+        <div class="mk-search__row">
+          <input id="mk-q" name="q" type="search" maxlength="120" placeholder="For example: CNC milling Newcastle" />
+          <Button type="submit">Search</Button>
+        </div>
+      </form>
+      <p class="mk-status" data-mk-status hidden></p>
+      <ul class="mk-cats" data-mk-cats aria-label="Categories"></ul>
+    </Container>
+  </section>
+
+  <section class="mk-section" aria-labelledby="mk-how-title">
+    <Container>
+      <h2 id="mk-how-title">How it works</h2>
+      <div class="mk-grid">
+        <div>
+          <h3>For buyers</h3>
+          <ol>
+            <li>Search suppliers by capability, category and state.</li>
+            <li>Read each supplier's profile, its products and services, and what BIZOMAT has checked.</li>
+            <li>Sign in to BIZOMAT ERP and send a request for quotation, with your requirements and drawings, to the suppliers you choose.</li>
+            <li>Compare the quotations side by side, then agree the order with the supplier directly.</li>
+          </ol>
+        </div>
+        <div id="list">
+          <h3>For suppliers</h3>
+          <ol>
+            <li>Register your company in BIZOMAT ERP and open the Marketplace module.</li>
+            <li>Describe the business, its locations and capabilities, and list your products and services.</li>
+            <li>Add documents for BIZOMAT's review, such as your registration, certificates or insurance. They stay private.</li>
+            <li>Once BIZOMAT approves the profile, buyers find you and send you requests to quote.</li>
+          </ol>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="mk-section mk-section--alt" aria-labelledby="mk-checks-title">
+    <Container>
+      <h2 id="mk-checks-title">What BIZOMAT checks, and what it does not</h2>
+      <div class="mk-grid mk-grid--3">
+        <div>
+          <h3>Business identity checks</h3>
+          <p>BIZOMAT checks who a business is: for example that its ABN is active on the Australian Business Register and that its name matches. Each check shows on the profile with its date.</p>
+        </div>
+        <div>
+          <h3>Documents sighted</h3>
+          <p>BIZOMAT records certificates, licences and insurance documents it has seen, with who issued them and when they expire. An expired document stops showing. BIZOMAT does not certify anyone.</p>
+        </div>
+        <div>
+          <h3>Quality</h3>
+          <p>BIZOMAT does not assess the quality of any supplier's products, services or work. Check what matters to you with the supplier before you order.</p>
+        </div>
+      </div>
+    </Container>
+  </section>
+
+  <section class="mk-section" aria-labelledby="mk-free-title">
+    <Container>
+      <h2 id="mk-free-title">Free, and between you and the supplier</h2>
+      <p>BIZOMAT charges nothing to list a business, search, or send and answer requests for quotation. It takes no payment, holds no funds and charges no commission. It is not a party to any contract: buyers and suppliers negotiate, contract, invoice and pay each other directly.</p>
+      <div class="mk-actions">
+        <Button href="/marketplace/suppliers/" arrow>Find suppliers</Button>
+        <Button href="/intelligence/" variant="secondary">Research and insights</Button>
+      </div>
+    </Container>
+  </section>
+
+  <script is:inline type="module">
+    const status = document.querySelector('[data-mk-status]');
+    const cats = document.querySelector('[data-mk-cats]');
+    const el = (tag, props = {}, ...kids) => {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+      for (const k of kids) if (k) n.append(k);
+      return n;
+    };
+    try {
+      const s = await fetch('/erp/api/marketplace-public/status', { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : { open: false }));
+      if (!s.open) {
+        status.textContent = 'The Marketplace opens to the public soon. Businesses can already prepare their profiles in BIZOMAT ERP where it is open for them.';
+        status.hidden = false;
+      } else {
+        const r = await fetch('/erp/api/marketplace-public/categories', { headers: { Accept: 'application/json' } });
+        if (r.ok) {
+          const data = await r.json();
+          for (const c of data.categories) {
+            cats.append(el('li', {}, el('a', { href: `/marketplace/suppliers/?category=${encodeURIComponent(c.id)}`, text: `${c.name}${c.suppliers ? ` (${c.suppliers})` : ''}` })));
+          }
+        }
+      }
+    } catch {
+      status.textContent = 'The Marketplace could not be reached just now. Try again in a moment.';
+      status.hidden = false;
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .mk-band { padding: 2.5rem 0; background: var(--bz-paper-2); }
+  .mk-section { padding: 3rem 0; }
+  .mk-section--alt { background: var(--bz-paper-2); }
+  .mk-search { display: grid; gap: 0.5rem; max-width: 44rem; }
+  .mk-search__row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .mk-search__row input { flex: 1 1 18rem; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--bz-line-strong); border-radius: var(--bz-radius-sm); background: var(--bz-surface); color: var(--bz-ink); font: inherit; }
+  .mk-status { margin-top: 1rem; color: var(--bz-muted); }
+  .mk-cats { list-style: none; padding: 0; margin: 1.25rem 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .mk-cats :global(a) { display: inline-block; padding: 0.35rem 0.75rem; border: 1px solid var(--bz-line); border-radius: 999px; text-decoration: none; color: var(--bz-ink); background: var(--bz-surface); }
+  .mk-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 1.5rem; }
+  .mk-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mk-grid ol { padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+  .mk-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 1.25rem; }
+  @media (max-width: 760px) {
+    .mk-grid, .mk-grid--3 { grid-template-columns: 1fr; }
+  }
+
+  /* ui-new:generated begin (scripts/ui/gen-overrides.mjs; do not edit) */
+  :global(html[data-ui="new"]) .mk-band { padding: var(--bz-space-10) 0; }
+  :global(html[data-ui="new"]) .mk-section { padding: var(--bz-space-12) 0; }
+  :global(html[data-ui="new"]) .mk-search { gap: var(--bz-space-2); }
+  :global(html[data-ui="new"]) .mk-search__row { gap: var(--bz-space-2); }
+  :global(html[data-ui="new"]) .mk-search__row input { padding: 0 var(--bz-space-3); }
+  :global(html[data-ui="new"]) .mk-status { margin-top: var(--bz-space-4); }
+  :global(html[data-ui="new"]) .mk-cats { margin: var(--bz-space-5) 0 0; gap: var(--bz-space-2); }
+  :global(html[data-ui="new"]) .mk-cats :global(a) { padding: var(--bz-space-1) var(--bz-space-3); border-radius: var(--bz-radius-full); }
+  :global(html[data-ui="new"]) .mk-grid { gap: var(--bz-space-8); margin-top: var(--bz-space-6); }
+  :global(html[data-ui="new"]) .mk-grid ol { padding-left: var(--bz-space-5); gap: var(--bz-space-2); }
+  :global(html[data-ui="new"]) .mk-actions { gap: var(--bz-space-3); margin-top: var(--bz-space-5); }
+  /* ui-new:generated end */
+</style>

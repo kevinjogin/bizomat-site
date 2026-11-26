@@ -335,6 +335,23 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   `docs/erp/supplier-portal.md`: a supplier's own people, invited, with their own accounts, see only that supplier's sent
   orders and requests) are built and **off**: never switch either on without the owner's approval. Released
   21 Nov 2026 (kevinjogin/bizomat-site#121, deploy run 58, merge b0df4ef).
+  **BIZOMAT Marketplace and Intelligence** (owner's briefs of 25 Nov 2026, Phases 0 to 5; `docs/marketplace/README.md`,
+  `docs/intelligence/README.md`, the audit `docs/marketplace/AUDIT-2026-11-25.md`, the readiness review
+  `docs/marketplace/READINESS-2026-11-25.md`; migrations 0045 to 0048; built on the branch, **not deployed**): a free
+  directory of industrial suppliers and free requests for quotation between registered companies, in the ERP at
+  `/erp/c/<company>/marketplace`, the staff console at `/erp/mkt-admin`, surveys at `/erp/surveys`, and public pages at
+  `bizomat.ai/marketplace/` and `/intelligence/` (the navigation's Marketplace, a separate item after Resources, owner
+  25 and 26 Nov 2026). Every part is behind a
+  flag that ships off (`marketplace_enabled`, `marketplace_rfq`, `marketplace_email`, `marketplace_public`,
+  `intelligence_enabled`, `intelligence_public`): never switch one on without the owner's approval. BIZOMAT takes no
+  payment, holds no funds, charges no commission and is not a party to any contract: never add checkout, settlement,
+  commission or a paid tier to it. Keep business identity checks, documents sighted and quality apart: BIZOMAT certifies
+  no one and assesses no quality; never call a supplier certified or verified beyond the checks its profile lists.
+  Public pages show only the approved snapshot (`mkt_published`); documents are private (`company_evidence` purpose
+  `marketplace` or `rfq`, scanned before opening, five-minute single-use links, every opening logged). Staff roles are
+  least privilege, named accounts only, two-factor sign-in (`apps/work/src/worker/marketplace/staff.ts`). Intelligence
+  uses public datasets and voluntary surveys only: never ERP data, and ERP benchmarking is not built (it needs its own
+  opt-in and an approved data handling design).
   **Example company** (owner, 14 Nov 2026; `src/worker/system/example.ts`, migration 0019): every account gets its own
   "Acme Studio (example)" of invented data in every tool on its first ERP visit, made through the app's own API; only
   its owner sees it, nobody can be invited to it, it sends no email, it is counted apart in the console, and it is
@@ -568,8 +585,9 @@ without signing in),
 that `/system-preview/` (the retired design preview) answers 301 to `/systems/erp/`, `/robots.txt` and `/llms.txt`
 (`docs/seo/README.md`), `/erp/` (BIZOMAT ERP, signed in, answering X-Robots-Tag noindex; the tools inside it at
 `/erp/tasks/`, `/erp/crm/`, `/erp/finance/`, `/erp/company/`; `/system/` answers 302 there), and every new chapter URL.
-Confirm the BIZOMAT wordmark and favicon, the navigation **Home, Systems, Resources, About, Contact** (owner,
-14 Nov 2026; 20 Nov 2026: Learn is a group of the Systems menu, beside the systems) with **AI Search** and one **Sign in** (BIZOMAT ERP only, owner 20 Nov 2026: one account, one sign-in;
+Confirm the BIZOMAT wordmark and favicon, the navigation **Home, Systems, Resources, Marketplace, About, Contact** (owner,
+14 Nov 2026; 20 Nov 2026: Learn is a group of the Systems menu, beside the systems; 25 and 26 Nov 2026: Marketplace, a
+separate item after Resources; `tests/navigation.test.ts` checks the agreed design) with **AI Search** and one **Sign in** (BIZOMAT ERP only, owner 20 Nov 2026: one account, one sign-in;
 never a second sign-in on the website), that a new visit opens in the
 computer's system theme, and that AI
 search answers. For the apps (`/cad/`, `/erp/`, and `/tasks/`, `/crm/`, `/finance/`, `/company/`, `/system/` on bizomat.ai) and the

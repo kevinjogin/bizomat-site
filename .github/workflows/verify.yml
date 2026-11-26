@@ -1,4 +1,4 @@
-name: Verify KEVOS site
+name: Verify BIZOMAT site
 on:
   push:
     branches: [main]

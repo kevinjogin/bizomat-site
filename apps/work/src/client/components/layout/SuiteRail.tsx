@@ -29,7 +29,7 @@ interface Module {
 }
 
 const own = (re: RegExp) => (p: string) => IS_SYSTEM && re.test(p);
-const ERP_PAGES = /^\/(my-work|cad|products|engineering|procurement|inventory|manufacturing|quality|supply-chain|warehouse|maintenance|whs|operations|reports|administration|admin|company-admin|modules|inbox|m)(\/|$)|^\/c\/[^/]+\/(company-admin|cad|products|engineering|procurement|inventory|manufacturing|quality|supply-chain|warehouse|erp-roles|erp-settings|erp-reports|settings|maintenance|whs|modules|inbox|m)(\/|$)/;
+const ERP_PAGES = /^\/(my-work|marketplace|mkt-admin|surveys|cad|products|engineering|procurement|inventory|manufacturing|quality|supply-chain|warehouse|maintenance|whs|operations|reports|administration|admin|company-admin|modules|inbox|m)(\/|$)|^\/c\/[^/]+\/(company-admin|marketplace|cad|products|engineering|procurement|inventory|manufacturing|quality|supply-chain|warehouse|erp-roles|erp-settings|erp-reports|settings|maintenance|whs|modules|inbox|m)(\/|$)/;
 
 // The modules (owner, 20 Nov 2026): My Work and Project Management are one, Project Management; Products and Engineering
 // is Product Management; Engineering holds Design, CAD Automation, Manufacturing and Quality; Procurement is its own;
@@ -48,6 +48,9 @@ const MODULES: Module[] = [
   { id: 'whs', label: 'Health and Safety', title: 'Health and Safety (BIZOMAT WHS): hazards, incidents, risk assessments, investigations, regulator notification records and actions', icon: 'shield', to: '/whs', active: own(/^\/(c\/[^/]+\/)?whs(\/|$)/) },
   // The modules framework (20 Nov 2026): People and HR, and All modules (the 97-module catalogue, every new module and what
   // is waiting for you).
+  // BIZOMAT Marketplace (flags marketplace_enabled and marketplace_rfq): the company's supplier profile and its requests
+  // for quotation; the page says so while it is not open for the company.
+  { id: 'marketplace', label: 'Marketplace', title: 'Marketplace: your supplier profile, and requests for quotation sent and received. Free for every business.', icon: 'globe', to: '/marketplace', active: own(/^\/(c\/[^/]+\/)?marketplace(\/|$)/) },
   { id: 'people', label: 'People and HR', title: 'People and HR: employees, leave, recruitment, onboarding, training, performance and payroll', icon: 'users', to: '/m/hr', active: own(/^\/(c\/[^/]+\/)?m\/(hr|recruitment|onboarding|training|performance|payroll)(\/|$)/) },
   { id: 'modules', label: 'All modules', title: 'All modules: the 97 modules of BIZOMAT ERP, a search across them, and what is waiting for you', icon: 'layers', to: '/modules', active: own(/^\/(c\/[^/]+\/)?(modules|inbox)(\/|$)|^\/(c\/[^/]+\/)?m\/(?!hr|recruitment|onboarding|training|performance|payroll)[a-z_]+(\/|$)/) },
   { id: 'reports', label: 'Reports', title: 'Reports: every report of your tools in one place', icon: 'chart', to: '/reports', active: own(/^\/reports(\/|$)|^\/c\/[^/]+\/erp-reports(\/|$)/) },
@@ -57,6 +60,9 @@ const MODULES: Module[] = [
 /** Company Admin (flag company_admin_console): shown to the owner and administrators of a company where it is on. */
 const COMPANY_ADMIN: Module = { id: 'company-admin', label: 'Company Admin', title: 'Company Admin: manage your company’s team, roles and access, API tokens and activity', icon: 'users', to: '/company-admin', active: own(/^\/(c\/[^/]+\/)?company-admin(\/|$)/) };
 
+/** The Marketplace and Intelligence staff console: shown to BIZOMAT staff only (its /me answers 404 to everyone else). */
+const MKT_CONSOLE: Module = { id: 'mkt-admin', label: 'Marketplace console', title: 'Marketplace and Intelligence console: supplier review, requests, complaints and research (BIZOMAT staff)', icon: 'shield', to: '/mkt-admin', active: own(/^\/mkt-admin(\/|$)/) };
+
 /** True inside the ERP: the rail is shown and the shell makes room for it (class "in-suite"). */
 export const SUITE_SHELL = SUITE !== '';
 
@@ -65,11 +71,12 @@ export function SuiteRail() {
   const location = useLocation();
   const adminCompanies = useQuery({ queryKey: ['company', 'admin-companies'], queryFn: () => get<{ companies: { id: string }[] }>('/company/admin/companies'), staleTime: 60_000, retry: false, enabled: SUITE_SHELL && !!session });
   const toolPaths = useCompanyToolPaths(SUITE_SHELL && !!session);
+  const mktStaff = useQuery({ queryKey: ['mkt-admin', 'rail'], queryFn: () => get<{ roles: unknown[] }>('/mkt-admin/me'), staleTime: 300_000, retry: false, enabled: SUITE_SHELL && !!session });
   if (!SUITE_SHELL || !session) return null;
   const path = location.pathname;
   // The company being worked in: its own Project Management, CRM and Finance (lib/company-context.ts).
   const own: Record<string, string | undefined> = { tasks: toolPaths.tasks, crm: toolPaths.crm, finance: toolPaths.finance };
-  const modules = (adminCompanies.data?.companies.length ? [...MODULES, COMPANY_ADMIN] : MODULES).map((m) => (own[m.id] ? { ...m, to: own[m.id]! } : m));
+  const modules = [...(adminCompanies.data?.companies.length ? [...MODULES, COMPANY_ADMIN] : MODULES), ...(mktStaff.data?.roles.length ? [MKT_CONSOLE] : [])].map((m) => (own[m.id] ? { ...m, to: own[m.id]! } : m));
   return (
     <nav className="suite-rail" aria-label="BIZOMAT ERP modules">
       <a className="suite-home" href={`${SUITE}/`} title="BIZOMAT ERP" aria-label="BIZOMAT ERP dashboard">

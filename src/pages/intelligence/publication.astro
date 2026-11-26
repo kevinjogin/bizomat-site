@@ -1,0 +1,105 @@
+---
+// BIZOMAT Intelligence: one approved publication (/intelligence/publication/?p=<slug>), with its source references,
+// data period, definitions, methodology, sample size, limitations and results exactly as approved (small groups already
+// suppressed by the server). Built with DOM methods, never as HTML from the data.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Container from '../../components/Container.astro';
+
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }, { label: 'Research and insights', href: '/intelligence/' }, { label: 'Publication', href: '/intelligence/publication/' }];
+---
+<BaseLayout title="Research publication: BIZOMAT Intelligence" description="A BIZOMAT Intelligence publication with its source references, data period, definitions, methodology, sample size and limitations." breadcrumbs={crumbs}>
+  <Hero eyebrow="BIZOMAT Intelligence" title="Research publication" lead="Every finding with its sources and its method.">
+    <Breadcrumb items={crumbs} slot="before" />
+  </Hero>
+  <section class="ip-section" aria-labelledby="ip-title">
+    <Container>
+      <p class="ip-status" data-ip-status role="status">Loading</p>
+      <article data-ip-article hidden>
+        <h2 id="ip-title" data-ip-title></h2>
+        <p class="ip-muted" data-ip-meta></p>
+        <p class="ip-superseded" data-ip-superseded hidden></p>
+        <p class="ip-summary" data-ip-summary></p>
+        <div class="ip-body" data-ip-body></div>
+        <div data-ip-results></div>
+        <h3>Definitions</h3><p class="ip-pre" data-ip-definitions></p>
+        <h3>Methodology</h3><p class="ip-pre" data-ip-methodology></p>
+        <h3>Limitations</h3><p class="ip-pre" data-ip-limitations></p>
+        <h3>Sources</h3><ol class="ip-sources" data-ip-sources></ol>
+      </article>
+    </Container>
+  </section>
+  <script is:inline type="module">
+    const $ = (s) => document.querySelector(s);
+    const status = $('[data-ip-status]');
+    const el = (tag, props = {}, ...kids) => {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+      for (const k of kids) if (k) n.append(k);
+      return n;
+    };
+    const slug = new URLSearchParams(location.search).get('p') ?? '';
+    try {
+      if (!/^[a-z0-9-]{3,80}$/.test(slug)) throw new Error('missing');
+      const r = await fetch(`/erp/api/intelligence-public/publications/${encodeURIComponent(slug)}`, { headers: { Accept: 'application/json' } });
+      if (!r.ok) status.textContent = 'This publication is not available.';
+      else {
+        const { publication: p, sources } = await r.json();
+        document.title = `${p.title}: BIZOMAT Intelligence`;
+        $('[data-ip-title]').textContent = p.title;
+        $('[data-ip-meta]').textContent = [p.dataPeriod ? `Data period: ${p.dataPeriod}` : '', p.sampleSize !== null ? `Sample size: ${p.sampleSize}` : '', p.publishedOn ? `Published ${p.publishedOn}` : ''].filter(Boolean).join(' · ');
+        if (p.superseded) {
+          const s = $('[data-ip-superseded]');
+          s.hidden = false;
+          s.append('This publication has been superseded.');
+          if (p.supersededBy) s.append(' ', el('a', { href: `/intelligence/publication/?p=${encodeURIComponent(p.supersededBy.slug)}`, text: `Read ${p.supersededBy.title}` }));
+        }
+        $('[data-ip-summary]').textContent = p.summary;
+        for (const para of String(p.body).split(/\n{2,}/)) if (para.trim()) $('[data-ip-body]').append(el('p', { text: para }));
+        const res = p.results;
+        if (res && res.surveyId && !res.suppressed && Array.isArray(res.questions) && res.questions.length) {
+          const box = $('[data-ip-results]');
+          box.append(el('h3', { text: 'Survey results' }), el('p', { class: 'ip-muted', text: `From ${res.respondents} responses. Groups smaller than ${res.minGroup} are not shown.` }));
+          for (const q of res.questions) {
+            if (q.kind === 'text') continue;
+            const li = el('div', { class: 'ip-q' }, el('strong', { text: q.text }));
+            if (q.options) li.append(el('ul', {}, ...q.options.map((o) => el('li', { text: `${o.option}: ${o.count === null ? `fewer than ${res.minGroup}` : o.count}` }))));
+            else if (q.mean !== undefined) li.append(el('p', { text: `Average ${q.mean}, median ${q.median}, from ${q.answered} answers.` }));
+            else if (q.note) li.append(el('p', { class: 'ip-muted', text: q.note }));
+            box.append(li);
+          }
+        }
+        $('[data-ip-definitions]').textContent = p.definitions;
+        $('[data-ip-methodology]').textContent = p.methodology;
+        $('[data-ip-limitations]').textContent = p.limitations;
+        for (const s of sources) {
+          const link = /^https:\/\//.test(s.url) ? el('a', { href: s.url, rel: 'noopener nofollow', text: s.title }) : el('span', { text: s.title });
+          $('[data-ip-sources]').append(el('li', {}, link, el('div', { class: 'ip-muted', text: [s.publisher, s.datasetName, s.version ? `version ${s.version}` : '', s.dataPeriod, `Licence: ${s.licence}`].filter(Boolean).join('. ') }), s.limitations ? el('div', { class: 'ip-muted', text: `Limitations: ${s.limitations}` }) : null));
+        }
+        status.hidden = true;
+        $('[data-ip-article]').hidden = false;
+      }
+    } catch {
+      status.textContent = 'Choose a publication from the list.';
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .ip-section { padding: 2rem 0 3rem; }
+  .ip-muted, .ip-status { color: var(--bz-muted); }
+  .ip-summary { font-size: 1.1rem; }
+  .ip-superseded { padding: 0.75rem 1rem; border-radius: var(--bz-radius-sm); background: var(--bz-warning-soft); }
+  .ip-pre { white-space: pre-line; }
+  .ip-sources { display: grid; gap: 0.75rem; padding-left: 1.25rem; }
+  .ip-section :global(.ip-q) { margin: 1rem 0; }
+
+  /* ui-new:generated begin (scripts/ui/gen-overrides.mjs; do not edit) */
+  :global(html[data-ui="new"]) .ip-section { padding: var(--bz-space-8) 0 var(--bz-space-12); }
+  :global(html[data-ui="new"]) .ip-summary { font-size: var(--bz-text-lg); }
+  :global(html[data-ui="new"]) .ip-superseded { padding: var(--bz-space-3) var(--bz-space-4); }
+  :global(html[data-ui="new"]) .ip-sources { gap: var(--bz-space-3); padding-left: var(--bz-space-5); }
+  :global(html[data-ui="new"]) .ip-section :global(.ip-q) { margin: var(--bz-space-4) 0; }
+  /* ui-new:generated end */
+</style>

@@ -20,6 +20,8 @@ const all = readMigrationsDir('migrations');
 const m = all.find((x) => x.name.startsWith('0044_'))!;
 const reverse = readFileSync('migrations-reverse/0044_whs_registers.sql', 'utf8');
 const before = all.filter((x) => x.name < m.name);
+// Up to and including 0044: later migrations (0045 on) are not this release's and are checked by their own tests.
+const through = all.filter((x) => x.name <= m.name);
 const stripComments = (sql: string) =>
   sql
     .split('\n')
@@ -33,7 +35,7 @@ const columns = (db: DatabaseSync, table: string) => (db.prepare(`SELECT name FR
 let n = 0;
 function fresh(upTo: 'before' | 'all' = 'all'): DatabaseSync {
   const db = openDatabase(join(root, `db-${++n}.sqlite`));
-  applyMigrations(db, upTo === 'all' ? all : before);
+  applyMigrations(db, upTo === 'all' ? through : before);
   return db;
 }
 
@@ -74,7 +76,7 @@ describe('migration 0044', () => {
     const db = fresh('before');
     const old = schema(db);
     const oldColumns = Object.fromEntries(['erp_products', 'whs_reg_notices', 'whs_settings'].map((t) => [t, columns(db, t)]));
-    expect(applyMigrations(db, all)).toContain(m.name);
+    expect(applyMigrations(db, through)).toContain(m.name);
     const after = schema(db);
     const key = (o: Obj) => `${o.type}:${o.name}`;
     const was = new Map(old.map((o) => [key(o), o]));
@@ -104,7 +106,7 @@ describe('migration 0044', () => {
     expect(schema(db)).toEqual(target);
     expect((db.prepare("SELECT COUNT(*) AS n FROM d1_migrations WHERE name = '0044_whs_registers.sql'").get() as { n: number }).n).toBe(0);
     expect((db.prepare("SELECT COUNT(*) AS n FROM feature_flags WHERE key = 'whs_reminder_emails'").get() as { n: number }).n).toBe(0);
-    expect(applyMigrations(db, all)).toEqual(['0044_whs_registers.sql']);
+    expect(applyMigrations(db, through)).toEqual(['0044_whs_registers.sql']);
     expect(db.prepare('PRAGMA foreign_key_check').all()).toEqual([]);
     db.close();
   });

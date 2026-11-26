@@ -110,9 +110,11 @@ export async function contextOfPath(db: D1Database, apiPath: string): Promise<Re
   // Each segment decoded as the router decodes route parameters (audit S11).
   const p = apiPath.replace(/^\/+/, '').split('/').map(decodeSegment);
   const seg = p[0];
-  if ((seg === 'erp' || seg === 'maintenance' || seg === 'whs' || seg === 'company' || seg === 'billing') && p[1] === 'c' && okId(p[2])) {
+  if ((seg === 'erp' || seg === 'maintenance' || seg === 'whs' || seg === 'company' || seg === 'billing' || seg === 'marketplace') && p[1] === 'c' && okId(p[2])) {
     const module = seg === 'maintenance' ? 'maintenance' : seg === 'whs' ? 'whs' : seg === 'erp' ? (p[3] === 'x' ? frameworkModule(p[4], p[5]) : (ERP_SEGMENTS[p[3] ?? ''] ?? null)) : null;
-    return { companyId: p[2], app: seg === 'company' || seg === 'billing' ? 'company' : 'erp', module, tool: null };
+    // The Marketplace (/marketplace/c/<company>) is the company's own listing, run by its owner and administrators like
+    // the company area; it answers browser sessions only (src/worker/marketplace/access.ts).
+    return { companyId: p[2], app: seg === 'company' || seg === 'billing' || seg === 'marketplace' ? 'company' : 'erp', module, tool: null };
   }
   // One company as the person sees it, with its tools (where a token limited to that company finds them).
   if (seg === 'system' && p[1] === 'companies' && okId(p[2])) return { companyId: p[2], app: 'company', module: null, tool: null };

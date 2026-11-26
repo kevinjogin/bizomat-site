@@ -809,6 +809,17 @@ html[data-ui="new"] .mt-round-asset { gap: var(--bz-space-3); }
 html[data-ui="new"] .mt-reading-hint { font-size: var(--bz-text-xs); }
 @media (max-width: 760px) { html[data-ui="new"] .mt-reading-input { font-size: var(--bz-text-md); } }
 
+/* marketplace.css */
+html[data-ui="new"] .mkt-notice { gap: var(--bz-space-2); }
+html[data-ui="new"] .mkt-list { gap: var(--bz-space-2); }
+html[data-ui="new"] .mkt-list > li { padding: var(--bz-space-2) 0; }
+html[data-ui="new"] .mkt-two { gap: var(--bz-space-4); }
+html[data-ui="new"] .mkt-metrics { gap: var(--bz-space-3); }
+html[data-ui="new"] .mkt-metric { padding: var(--bz-space-3); border-radius: var(--bz-radius-md); }
+html[data-ui="new"] .mkt-metric strong { font-size: var(--bz-text-2xl); }
+html[data-ui="new"] .mkt-thread { gap: var(--bz-space-2); }
+html[data-ui="new"] .mkt-msg { padding: var(--bz-space-2) var(--bz-space-3); border-radius: var(--bz-radius-md); }
+
 /* platform.css */
 html[data-ui="new"] .report-config { padding: var(--bz-space-4) var(--bz-space-5); }
 html[data-ui="new"] .report-config h3 { font-size: var(--bz-text-sm); margin: var(--bz-space-4) 0 var(--bz-space-2); }

@@ -1,0 +1,130 @@
+---
+// BIZOMAT Marketplace: public supplier search (/marketplace/suppliers/). Words, category (with its sub-categories) and
+// state, from the ERP's public API (/erp/api/marketplace-public/suppliers), which lists only approved suppliers and only
+// the fields BIZOMAT approved. Results are built with DOM methods, never as HTML from the data.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Container from '../../components/Container.astro';
+import Button from '../../components/Button.astro';
+
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }, { label: 'Find suppliers', href: '/marketplace/suppliers/' }];
+const states = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'];
+---
+<BaseLayout title="Find suppliers: BIZOMAT Marketplace" description="Search industrial suppliers in the BIZOMAT Marketplace by what they do, their category and their state. Free; approved profiles only." breadcrumbs={crumbs}>
+  <Hero eyebrow="BIZOMAT Marketplace" title="Find suppliers" lead="Approved suppliers only, with the details BIZOMAT approved. Sign in to BIZOMAT ERP to ask them to quote.">
+    <Breadcrumb items={crumbs} slot="before" />
+  </Hero>
+  <section class="ms-section" aria-labelledby="ms-form-title">
+    <Container>
+      <h2 id="ms-form-title" class="ms-visually-hidden">Search</h2>
+      <form class="ms-form" data-ms-form role="search">
+        <div class="ms-field ms-field--wide"><label for="ms-q">Words</label><input id="ms-q" name="q" type="search" maxlength="120" placeholder="Capability, material, product or place" /></div>
+        <div class="ms-field"><label for="ms-category">Category</label><select id="ms-category" name="category"><option value="">Every category</option></select></div>
+        <div class="ms-field"><label for="ms-state">State</label><select id="ms-state" name="state"><option value="">Every state</option>{states.map((s) => <option value={s}>{s}</option>)}</select></div>
+        <div class="ms-field ms-field--button"><Button type="submit">Search</Button></div>
+      </form>
+      <p class="ms-status" data-ms-status role="status" aria-live="polite"></p>
+      <ol class="ms-results" data-ms-results></ol>
+      <nav class="ms-pager" data-ms-pager aria-label="Result pages"></nav>
+      <p class="ms-note">BIZOMAT checks business identity and records documents it has sighted. It does not certify suppliers, does not assess the quality of their work, and is not a party to any transaction.</p>
+    </Container>
+  </section>
+
+  <script is:inline type="module">
+    const API = '/erp/api/marketplace-public';
+    const form = document.querySelector('[data-ms-form]');
+    const status = document.querySelector('[data-ms-status]');
+    const list = document.querySelector('[data-ms-results]');
+    const pager = document.querySelector('[data-ms-pager]');
+    const catSelect = form.querySelector('#ms-category');
+    const el = (tag, props = {}, ...kids) => {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+      for (const k of kids) if (k) n.append(k);
+      return n;
+    };
+    const params = new URLSearchParams(location.search);
+    form.q.value = params.get('q') ?? '';
+    form.state.value = params.get('state') ?? '';
+    const get = (path) => fetch(`${API}${path}`, { headers: { Accept: 'application/json' } });
+    async function categories() {
+      const r = await get('/categories');
+      if (!r.ok) return;
+      const data = await r.json();
+      for (const c of data.categories) {
+        const g = el('optgroup', { label: c.name });
+        g.append(el('option', { value: c.id, text: `${c.name} (all)` }));
+        for (const x of c.children) g.append(el('option', { value: x.id, text: x.name }));
+        catSelect.append(g);
+      }
+      catSelect.value = params.get('category') ?? '';
+    }
+    async function search(page = 1) {
+      const q = new URLSearchParams();
+      for (const k of ['q', 'category', 'state']) if (form[k].value) q.set(k, form[k].value);
+      if (page > 1) q.set('page', String(page));
+      history.replaceState(null, '', `?${q}`);
+      status.textContent = 'Searching';
+      list.replaceChildren();
+      pager.replaceChildren();
+      const r = await get(`/suppliers?${q}`);
+      if (r.status === 404) { status.textContent = 'The Marketplace opens to the public soon.'; return; }
+      if (!r.ok) { status.textContent = 'The search did not work. Check the words and try again.'; return; }
+      const data = await r.json();
+      status.textContent = data.total ? `${data.total} supplier${data.total === 1 ? '' : 's'} found` : 'No approved supplier matches. Try fewer words or another category.';
+      for (const s of data.results) {
+        const meta = [s.primaryCategory?.name, s.states.join(', '), s.listings ? `${s.listings} product${s.listings === 1 ? '' : 's'} and service${s.listings === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ');
+        list.append(el('li', { class: 'ms-card' }, el('h3', {}, el('a', { href: `/marketplace/supplier/?s=${encodeURIComponent(s.slug)}`, text: s.displayName })), el('p', { class: 'ms-meta', text: meta }), el('p', { text: s.summary })));
+      }
+      const pages = Math.ceil(data.total / data.pageSize);
+      if (pages > 1) {
+        if (page > 1) { const b = el('button', { type: 'button', class: 'ms-page', text: 'Previous' }); b.onclick = () => search(page - 1); pager.append(b); }
+        pager.append(el('span', { text: ` Page ${page} of ${pages} ` }));
+        if (page < pages) { const b = el('button', { type: 'button', class: 'ms-page', text: 'Next' }); b.onclick = () => search(page + 1); pager.append(b); }
+      }
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); void search(1); });
+    try {
+      const s = await get('/status').then((r) => (r.ok ? r.json() : { open: false }));
+      if (!s.open) status.textContent = 'The Marketplace opens to the public soon.';
+      else { await categories(); await search(Number(params.get('page')) || 1); }
+    } catch {
+      status.textContent = 'The Marketplace could not be reached just now. Try again in a moment.';
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .ms-section { padding: 2rem 0 3rem; }
+  .ms-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ms-form { display: grid; grid-template-columns: 2fr 1.5fr 1fr auto; gap: 0.75rem; align-items: end; }
+  .ms-field { display: grid; gap: 0.35rem; }
+  .ms-field input, .ms-field select { min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--bz-line-strong); border-radius: var(--bz-radius-sm); background: var(--bz-surface); color: var(--bz-ink); font: inherit; }
+  .ms-status { margin: 1.25rem 0 0.75rem; color: var(--bz-muted); }
+  .ms-results { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+  .ms-results :global(.ms-card) { padding: 1rem 1.25rem; border: 1px solid var(--bz-line); border-radius: var(--bz-radius); background: var(--bz-surface); }
+  .ms-results :global(h3) { margin: 0 0 0.25rem; }
+  .ms-results :global(.ms-meta) { margin: 0 0 0.5rem; color: var(--bz-muted); font-size: 0.9rem; }
+  .ms-pager { display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem; }
+  .ms-pager :global(.ms-page) { min-height: 40px; padding: 0 1rem; border: 1px solid var(--bz-line-strong); border-radius: var(--bz-radius-sm); background: var(--bz-surface); color: var(--bz-ink); font: inherit; cursor: pointer; }
+  .ms-note { margin-top: 2rem; color: var(--bz-muted); font-size: 0.9rem; }
+  @media (max-width: 760px) {
+    .ms-form { grid-template-columns: 1fr; }
+  }
+
+  /* ui-new:generated begin (scripts/ui/gen-overrides.mjs; do not edit) */
+  :global(html[data-ui="new"]) .ms-section { padding: var(--bz-space-8) 0 var(--bz-space-12); }
+  :global(html[data-ui="new"]) .ms-form { gap: var(--bz-space-3); }
+  :global(html[data-ui="new"]) .ms-field { gap: var(--bz-space-1); }
+  :global(html[data-ui="new"]) .ms-field input, :global(html[data-ui="new"]) .ms-field select { padding: 0 var(--bz-space-3); }
+  :global(html[data-ui="new"]) .ms-status { margin: var(--bz-space-5) 0 var(--bz-space-3); }
+  :global(html[data-ui="new"]) .ms-results { gap: var(--bz-space-3); }
+  :global(html[data-ui="new"]) .ms-results :global(.ms-card) { padding: var(--bz-space-4) var(--bz-space-5); }
+  :global(html[data-ui="new"]) .ms-results :global(h3) { margin: 0 0 var(--bz-space-1); }
+  :global(html[data-ui="new"]) .ms-results :global(.ms-meta) { margin: 0 0 var(--bz-space-2); font-size: var(--bz-text-base); }
+  :global(html[data-ui="new"]) .ms-pager { gap: var(--bz-space-2); margin-top: var(--bz-space-4); }
+  :global(html[data-ui="new"]) .ms-pager :global(.ms-page) { padding: 0 var(--bz-space-4); }
+  :global(html[data-ui="new"]) .ms-note { margin-top: var(--bz-space-8); font-size: var(--bz-text-base); }
+  /* ui-new:generated end */
+</style>

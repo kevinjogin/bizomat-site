@@ -1,0 +1,130 @@
+---
+// BIZOMAT Marketplace: one approved supplier's public profile (/marketplace/supplier/?s=<slug>). Only the fields a
+// BIZOMAT staff member approved, the supplier's published products and services, and BIZOMAT's passed checks, kept apart:
+// business identity checks, documents sighted, and the statement that BIZOMAT does not assess quality. Never documents,
+// notes, street addresses or anything of the supplier's ERP. Built with DOM methods, never as HTML from the data.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Container from '../../components/Container.astro';
+import Button from '../../components/Button.astro';
+
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }, { label: 'Find suppliers', href: '/marketplace/suppliers/' }, { label: 'Supplier', href: '/marketplace/supplier/' }];
+---
+<BaseLayout title="Supplier profile: BIZOMAT Marketplace" description="An approved supplier in the BIZOMAT Marketplace: what it does, where it works, its products and services, and what BIZOMAT has checked." breadcrumbs={crumbs}>
+  <Hero eyebrow="BIZOMAT Marketplace" title="Supplier profile" lead="The details BIZOMAT approved for this business.">
+    <Breadcrumb items={crumbs} slot="before" />
+  </Hero>
+  <section class="sp-section" aria-labelledby="sp-name">
+    <Container>
+      <p class="sp-status" data-sp-status role="status">Loading</p>
+      <article class="sp-profile" data-sp-profile hidden>
+        <h2 id="sp-name" data-sp-name></h2>
+        <p class="sp-legal" data-sp-legal></p>
+        <p class="sp-summary" data-sp-summary></p>
+        <p data-sp-description></p>
+        <dl class="sp-facts" data-sp-facts></dl>
+        <div class="sp-cta">
+          <Button href="https://bizomat.ai/erp/marketplace/rfqs/new">Ask for a quotation</Button>
+          <span class="sp-muted">Sign in to BIZOMAT ERP. Requests are free.</span>
+        </div>
+        <h3>Locations</h3>
+        <ul class="sp-list" data-sp-locations></ul>
+        <h3>Capabilities</h3>
+        <p class="sp-muted">As the business declares them.</p>
+        <ul class="sp-list" data-sp-capabilities></ul>
+        <h3>Products and services</h3>
+        <ul class="sp-list" data-sp-listings></ul>
+        <div class="sp-checks">
+          <div>
+            <h3>Business identity checks by BIZOMAT</h3>
+            <ul class="sp-list" data-sp-identity></ul>
+          </div>
+          <div>
+            <h3>Documents sighted by BIZOMAT</h3>
+            <p class="sp-muted">Documents issued by others that BIZOMAT has seen, with their expiry. Not a certification by BIZOMAT.</p>
+            <ul class="sp-list" data-sp-documents></ul>
+          </div>
+        </div>
+        <p class="sp-note" data-sp-disclaimer></p>
+        <p class="sp-muted" data-sp-approved></p>
+      </article>
+    </Container>
+  </section>
+
+  <script is:inline type="module">
+    const $ = (s) => document.querySelector(s);
+    const status = $('[data-sp-status]');
+    const el = (tag, props = {}, ...kids) => {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+      for (const k of kids) if (k) n.append(k);
+      return n;
+    };
+    const day = (d) => (d ? new Date(typeof d === 'number' ? d : `${d}T00:00:00Z`).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '');
+    const fill = (sel, items, empty) => {
+      const ul = $(sel);
+      if (!items.length) ul.append(el('li', { class: 'sp-muted', text: empty }));
+      for (const i of items) ul.append(i);
+    };
+    const slug = new URLSearchParams(location.search).get('s') ?? '';
+    try {
+      if (!/^[a-z0-9-]{3,60}$/.test(slug)) throw new Error('missing');
+      const r = await fetch(`/erp/api/marketplace-public/suppliers/${encodeURIComponent(slug)}`, { headers: { Accept: 'application/json' } });
+      if (!r.ok) { status.textContent = r.status === 404 ? 'This supplier is not listed in the Marketplace.' : 'The profile could not be loaded. Try again in a moment.'; }
+      else {
+        const { profile: p, listings, checks, disclaimer, approvedAt } = await r.json();
+        document.title = `${p.displayName}: BIZOMAT Marketplace`;
+        $('[data-sp-name]').textContent = p.displayName;
+        $('[data-sp-legal]').textContent = [p.legalName && p.legalName !== p.displayName ? p.legalName : '', p.abn ? `ABN ${p.abn.replace(/(\d{2})(\d{3})(\d{3})(\d{3})/, '$1 $2 $3 $4')}` : ''].filter(Boolean).join(', ');
+        $('[data-sp-summary]').textContent = p.summary;
+        $('[data-sp-description]').textContent = p.description;
+        const facts = $('[data-sp-facts]');
+        const fact = (k, v) => { if (v) facts.append(el('dt', { text: k }), el('dd', {}, v)); };
+        fact('Main category', p.primaryCategory?.name ?? '');
+        fact('Established', p.yearEstablished ? String(p.yearEstablished) : '');
+        fact('Employees', p.employees);
+        if (/^https:\/\//.test(p.website)) fact('Website', el('a', { href: p.website, rel: 'noopener nofollow', text: p.website.replace(/^https:\/\//, '') }));
+        if (p.publicEmail) fact('Email', el('a', { href: `mailto:${p.publicEmail}`, text: p.publicEmail }));
+        fact('Phone', p.publicPhone);
+        fill('[data-sp-locations]', p.locations.map((l) => el('li', { text: `${l.kindLabel}${l.label ? `: ${l.label}` : ''}. ${l.suburb} ${l.state} ${l.postcode}${l.country !== 'AU' ? `, ${l.country}` : ''}` })), 'None listed.');
+        fill('[data-sp-capabilities]', p.capabilities.map((c) => el('li', {}, el('strong', { text: c.title }), el('span', { class: 'sp-muted', text: ` · ${c.category.name}` }), c.description ? el('div', { text: c.description }) : null, c.materials ? el('div', { text: `Materials: ${c.materials}` }) : null, c.capacity ? el('div', { text: `Capacity: ${c.capacity}` }) : null, c.standards ? el('div', { text: `Standards (declared by the business): ${c.standards}` }) : null)), 'None listed.');
+        fill('[data-sp-listings]', listings.map((l) => el('li', {}, el('strong', { text: l.title }), el('span', { class: 'sp-muted', text: ` · ${l.kind === 'product' ? 'Product' : 'Service'}, ${l.category.name}` }), l.summary ? el('div', { text: l.summary }) : null)), 'None listed.');
+        fill('[data-sp-identity]', checks.identity.map((c) => el('li', { text: `${c.label} (checked ${day(c.checkedAt)})` })), 'None recorded yet.');
+        fill('[data-sp-documents]', checks.documents.map((c) => el('li', { text: `${c.label}: ${c.subject}${c.issuer ? `, issued by ${c.issuer}` : ''}${c.expiresOn ? `, valid until ${day(c.expiresOn)}` : ''}` })), 'None recorded.');
+        $('[data-sp-disclaimer]').textContent = disclaimer;
+        $('[data-sp-approved]').textContent = `Profile approved by BIZOMAT on ${day(approvedAt)}.`;
+        status.hidden = true;
+        $('[data-sp-profile]').hidden = false;
+      }
+    } catch {
+      status.textContent = 'Choose a supplier from the search.';
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .sp-section { padding: 2rem 0 3rem; }
+  .sp-legal, .sp-muted { color: var(--bz-muted); }
+  .sp-summary { font-size: 1.1rem; }
+  .sp-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.35rem 1rem; margin: 1rem 0; }
+  .sp-facts :global(dt) { font-weight: 600; }
+  .sp-facts :global(dd) { margin: 0; }
+  .sp-cta { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin: 1.25rem 0 2rem; }
+  .sp-list { padding-left: 1.25rem; display: grid; gap: 0.5rem; }
+  .sp-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; margin-top: 2rem; padding: 1.25rem; border: 1px solid var(--bz-line); border-radius: var(--bz-radius); background: var(--bz-paper-2); }
+  .sp-note { margin-top: 1.5rem; font-size: 0.9rem; color: var(--bz-muted); }
+  @media (max-width: 760px) {
+    .sp-checks { grid-template-columns: 1fr; }
+  }
+
+  /* ui-new:generated begin (scripts/ui/gen-overrides.mjs; do not edit) */
+  :global(html[data-ui="new"]) .sp-section { padding: var(--bz-space-8) 0 var(--bz-space-12); }
+  :global(html[data-ui="new"]) .sp-summary { font-size: var(--bz-text-lg); }
+  :global(html[data-ui="new"]) .sp-facts { gap: var(--bz-space-1) var(--bz-space-4); margin: var(--bz-space-4) 0; }
+  :global(html[data-ui="new"]) .sp-cta { gap: var(--bz-space-4); margin: var(--bz-space-5) 0 var(--bz-space-8); }
+  :global(html[data-ui="new"]) .sp-list { padding-left: var(--bz-space-5); gap: var(--bz-space-2); }
+  :global(html[data-ui="new"]) .sp-checks { gap: var(--bz-space-8); margin-top: var(--bz-space-8); padding: var(--bz-space-5); }
+  :global(html[data-ui="new"]) .sp-note { margin-top: var(--bz-space-6); font-size: var(--bz-text-base); }
+  /* ui-new:generated end */
+</style>
