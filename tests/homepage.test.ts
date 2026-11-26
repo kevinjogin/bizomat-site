@@ -45,9 +45,9 @@ test('the homepage leads with the BIZOMAT message, then learning, the ERP module
   assert.match(home, /<form class="home-search" role="search" action="\/tools\/" method="get">/, 'tool search works without JavaScript');
   assert.equal(SITE.title, 'BIZOMAT | Business Intelligence & Automation');
   // Learn is inside the Systems menu (owner, 20 Nov 2026; tests/navigation.test.ts).
-  // Marketplace beside Systems (owner, 25 Nov 2026; tests/navigation.test.ts).
-  assert.deepEqual(NAV.map((n) => n.label), ['Home', 'Systems', 'Marketplace', 'Resources', 'About', 'Contact']);
-  assert.deepEqual(NAV.map((n) => n.href), ['/', '/systems/', '/marketplace/', '/resources/', '/engine-room/', '/contact/']);
+  // The agreed design (tests/navigation.test.ts): Marketplace a separate item after Resources (owner, 25 and 26 Nov 2026).
+  assert.deepEqual(NAV.map((n) => n.label), ['Home', 'Systems', 'Resources', 'Marketplace', 'About', 'Contact']);
+  assert.deepEqual(NAV.map((n) => n.href), ['/', '/systems/', '/resources/', '/marketplace/', '/engine-room/', '/contact/']);
 });
 
 test('the ERP modules on the homepage are the module rail\'s own, each with its guide and honest status', () => {

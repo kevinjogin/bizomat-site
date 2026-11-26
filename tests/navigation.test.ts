@@ -9,17 +9,43 @@ import { ERP_MODULES } from '../src/data/erp-modules.ts';
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : /\.(astro|ts|md|mdx)$/.test(f) ? [p] : []; });
 
-// BIZOMAT navigation (owner, 14 Nov 2026; 20 Nov 2026: "SYSTEMS as a single menu item, with LEARN as a submenu under
-// SYSTEMS"; Marketplace 25 Nov 2026): Home | Systems | Marketplace | Resources | About | Contact, with AI Search and Sign in on the right (one sign-in, BIZOMAT
-// ERP, owner 20 Nov 2026). Systems is BIZOMAT's business software on one page (src/config/systems.ts); its menu holds
-// two groups, the systems and Learn (the ERP Knowledge Centre, one page at /learn/, src/data/learn/), with Open BIZOMAT
-// ERP across its foot. The applications open inside BIZOMAT ERP. Resources stay free and public. (Before: Learn was a
-// top-level menu of its own, 20 Nov 2026; one menu per product, 13 Nov 2026.)
-test('the main navigation reads Home, Systems, Marketplace, Resources, About, Contact, with Learn inside the Systems menu', () => {
-  assert.deepEqual(NAV.map((n) => [n.label, n.href]), [['Home', '/'], ['Systems', '/systems/'], ['Marketplace', '/marketplace/'], ['Resources', '/resources/'], ['About', '/engine-room/'], ['Contact', '/contact/']]);
-  const menu = (label: string) => (NAV.find((n) => n.label === label)?.children ?? []).map((c) => [c.label, c.href]);
-  // The Marketplace (owner, 25 Nov 2026): finding suppliers, listing a business, and research, all free and public.
+// BIZOMAT navigation, the agreed design (owner, 14 Nov 2026; 20 Nov 2026: "SYSTEMS as a single menu item, with LEARN as
+// a submenu under SYSTEMS"; 25 and 26 Nov 2026: Marketplace as a separate item, after Resources):
+//   Home | Systems (one item; Learn is its submenu) | Resources (free and public) | Marketplace | About | Contact
+// with AI Search and Sign in on the right (one sign-in, BIZOMAT ERP, owner 20 Nov 2026). Systems is BIZOMAT's business
+// software on one page (src/config/systems.ts); its menu holds two groups, the systems and Learn (the ERP Knowledge
+// Centre, one page at /learn/, src/data/learn/), with Open BIZOMAT ERP across its foot. The applications open inside
+// BIZOMAT ERP. (Before: Learn was a top-level menu of its own, 20 Nov 2026; one menu per product, 13 Nov 2026.)
+// These checks state the design itself, so a change to the menus has to change the design here, on purpose.
+const AGREED = [['Home', '/'], ['Systems', '/systems/'], ['Resources', '/resources/'], ['Marketplace', '/marketplace/'], ['About', '/engine-room/'], ['Contact', '/contact/']];
+const linksOf = (n: (typeof NAV)[number]) => menuLinks(n).map((c) => c.href!);
+
+test('the main navigation is the agreed design: Home, Systems, Resources, Marketplace, About, Contact', () => {
+  assert.deepEqual(NAV.map((n) => [n.label, n.href]), AGREED, 'six items, in the agreed order');
+  assert.equal(new Set(NAV.map((n) => n.label)).size, NAV.length, 'each item once');
+  const item = (label: string) => NAV.find((n) => n.label === label)!;
+  // Home and Contact are plain links; Systems, Resources, Marketplace and About open menus.
+  for (const label of ['Home', 'Contact']) assert.deepEqual([item(label).children, item(label).groups], [undefined, undefined], `${label} is a plain link`);
+  for (const label of ['Systems', 'Resources', 'Marketplace', 'About']) assert.ok(menuLinks(item(label)).length > 0, `${label} opens a menu`);
+  // Systems is one main item: the only top-level item about the software, and the only place Learn appears.
+  assert.equal(NAV.filter((n) => n.href.startsWith('/systems/') || n.label.includes('System')).length, 1, 'one Systems item');
+  assert.ok(!NAV.some((n) => n.label === 'Learn' || n.href.startsWith('/learn/')), 'no top-level Learn');
+  for (const n of NAV.filter((x) => x.label !== 'Systems')) assert.ok(!linksOf(n).some((h) => h.startsWith('/learn/') || h.startsWith('/systems/')), `${n.label}'s menu has no Systems or Learn links`);
+  // Resources stay free and public: every link is a page of this website, never the ERP, a sign-in or another site.
+  const resources = linksOf(item('Resources'));
+  for (const h of resources) assert.match(h, /^\/(?!erp\/|marketplace\/|intelligence\/|systems\/|learn\/)[a-z0-9/#-]*$/, `${h}: a free public page`);
+  assert.ok(menuLinks(item('Resources')).some((c) => /free/i.test(c.description ?? '') && /no sign-in/i.test(c.description ?? '')), 'Resources say they are free, with no sign-in');
+  // The Marketplace is a separate item: its links stay in the Marketplace and Intelligence pages, and no other menu
+  // (Systems, Resources, About) holds them.
+  const menu = (label: string) => (item(label).children ?? []).map((c) => [c.label, c.href]);
   assert.deepEqual(menu('Marketplace'), [['Find suppliers', '/marketplace/suppliers/'], ['List your business', '/marketplace/#list'], ['Research and insights', '/intelligence/'], ['About the Marketplace', '/marketplace/']]);
+  for (const h of linksOf(item('Marketplace'))) assert.match(h, /^\/(marketplace|intelligence)\//, `${h} stays in the Marketplace`);
+  for (const n of NAV.filter((x) => x.label !== 'Marketplace')) assert.ok(!linksOf(n).some((h) => /^\/(marketplace|intelligence)\//.test(h)), `${n.label}'s menu has no Marketplace links`);
+  for (const c of menuLinks(item('Marketplace'))) assert.doesNotMatch(`${c.label} ${c.description ?? ''}`, /price|fee|commission|subscri|premium|paid/i, `${c.label}: nothing paid in the Marketplace menu`);
+});
+
+test('inside the menus: Systems holds the systems and Learn, Resources the free libraries, About the Engine Room', () => {
+  const menu = (label: string) => (NAV.find((n) => n.label === label)?.children ?? []).map((c) => [c.label, c.href]);
   const systems = NAV.find((n) => n.label === 'Systems')!;
   const group = (label: string) => (systems.groups?.find((g) => g.label === label)?.children ?? []);
   const pairs = (label: string) => group(label).map((c) => [c.label, c.href]);
