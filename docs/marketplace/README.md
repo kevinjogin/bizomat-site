@@ -121,6 +121,43 @@ Verification records (`mkt_checks`) are never changed, only revoked with a reaso
 The category taxonomy (13 groups, 52 categories) is BIZOMAT's own list in `src/shared/marketplace.ts`, seeded by
 migration 0045; staff add, rename and archive categories (ids are permanent).
 
+## Supplier onboarding and verification (Phase 6, `onboarding.ts`)
+
+Owner's task of 26 Nov 2026. It builds on the company registration BIZOMAT already has (one company per registration
+number and country, `companies`), the scan queue and the notifications; nothing is duplicated.
+
+- **Registration** (free): the company's owner or an administrator registers it, accepting the Marketplace participation
+  statement (version 1, recorded with the time and person; not legal terms, which wait for the owner's legal review).
+  The legal name, ABN or overseas registration and country come from the company's registration. The profile adds the
+  trading name, a summary and description, website, public email and phone (shown to everyone only if filled in), areas
+  served, the main category, locations (street addresses are never published), capabilities with optional processes,
+  equipment, materials, capacity and declared standards, products and services, and documents. A private contact for
+  BIZOMAT (name, email, phone) is never published. Everything is saved as it is typed in: a draft is kept until it is
+  submitted.
+- **Stages**, worked out from the records, never stored apart: Draft; Submitted; Identity check pending (no standing
+  identity check); Evidence review pending (a current document without a review); More information required (BIZOMAT sent
+  it back with a note the business sees; it edits and submits again); Approved; Rejected; Suspended; Withdrawn. Only staff
+  change the status; a business cannot approve itself, and status fields sent to its routes are ignored (tested).
+- **Identity look-up** on each new submission, and again at a reviewer's request: ABN Lookup for an ABN (with
+  `ABR_GUID`), Companies House for a UK company number (with `COMPANIES_HOUSE_API_KEY`), through the existing registry
+  service (`company/verification.ts`). The outcome is verified (active, name matching), unsuccessful (not found, not
+  active, a different name) or unavailable (the service not set up, not reachable, or no register for the country), with
+  its source and time, in `mkt_identity_lookups` (append only). Verified records an automated identity check, shown as
+  "automated"; nothing else ever rejects or approves anyone: a reviewer checks by hand. Without `ABR_GUID` (production
+  today) every Australian look-up is "unavailable" and reviewers check the ABN themselves.
+- **Separate outcomes**: business identity and contact checks (area identity), documents sighted (each document's review:
+  waiting, sighted by BIZOMAT, not accepted, expired; with the reviewer and date), and capabilities only where a document
+  was assessed (a document check naming the capability). There is no single "verified" badge.
+- **Duplicates**: the registry keeps one company per registration number; the reviewer also sees other suppliers with the
+  same name, website or business email domain, for judgement, never a refusal.
+- **Reviewers**: request more information and decisions need `suppliers.decide` (Marketplace Admin, Super Admin); checks
+  and look-ups need `checks.record`; a reviewer who works in the business may not review it; two-factor sign-in as for
+  every staff action. The dashboard shows applications by stage and each reviewer's decisions and checks for 30 days.
+- **The business's Overview**: the stage and BIZOMAT's request, the identity checks and the last look-up, each document's
+  review and expiry, the latest Marketplace alerts, the getting-listed checklist and the email choices.
+- **Notifications**: application received, identity check done, more information required, a document reviewed,
+  approved, not approved, suspended, reinstated, a document about to expire.
+
 ## Requests for quotation (Phase 2)
 
 Draft → submitted → sent → supplier responses → quotations → comparison → outcome recorded (optional) → closed; or
