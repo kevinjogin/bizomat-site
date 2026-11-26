@@ -46,7 +46,7 @@ intelligencePublicRoutes.get('/publications/:slug', async (c) => {
   if (!p) throw new HttpError(404, 'Publication not found');
   const [sources, newer] = await Promise.all([
     db
-      .prepare("SELECT s.title, s.publisher, s.url, s.dataset_name, s.published_on, s.data_period, s.licence, s.permitted_use, s.version, s.limitations, ps.note FROM intel_publication_sources ps JOIN intel_sources s ON s.id = ps.source_id WHERE ps.publication_id = ? ORDER BY s.title")
+      .prepare("SELECT s.title, s.publisher, s.url, s.dataset_name, s.published_on, s.data_period, s.licence, s.permitted_use, s.version, s.limitations, s.geographic_coverage, s.industry_coverage, s.methodology, s.collected_on, ps.note FROM intel_publication_sources ps JOIN intel_sources s ON s.id = ps.source_id WHERE ps.publication_id = ? ORDER BY s.title")
       .bind(p.id)
       .all<any>(),
     db.prepare("SELECT slug, title FROM intel_publications WHERE supersedes_id = ? AND status = 'published'").bind(p.id).first<{ slug: string; title: string }>(),
@@ -67,6 +67,6 @@ intelligencePublicRoutes.get('/publications/:slug', async (c) => {
       publishedOn: p.published_on,
       results: parseJson(p.results_json, {}),
     },
-    sources: sources.results.map((s) => ({ title: s.title, publisher: s.publisher, url: s.url, datasetName: s.dataset_name, publishedOn: s.published_on, dataPeriod: s.data_period, licence: s.licence, permittedUse: s.permitted_use, version: s.version, limitations: s.limitations, note: s.note })),
+    sources: sources.results.map((s) => ({ title: s.title, publisher: s.publisher, url: s.url, datasetName: s.dataset_name, publishedOn: s.published_on, dataPeriod: s.data_period, licence: s.licence, permittedUse: s.permitted_use, version: s.version, limitations: s.limitations, geographicCoverage: s.geographic_coverage, industryCoverage: s.industry_coverage, methodology: s.methodology, accessedOn: s.collected_on, note: s.note })),
   });
 });

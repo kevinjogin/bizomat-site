@@ -37,13 +37,13 @@ export function ResearchArea({ can }: { can: Record<string, boolean> }) {
   );
 }
 
-const blankSource = { title: '', publisher: '', url: 'https://', datasetName: '', publishedOn: '', dataPeriod: '', licence: '', permittedUse: '', collectedOn: '', version: '', notes: '', limitations: '' };
+const blankSource = { title: '', publisher: '', url: 'https://', datasetName: '', publishedOn: '', dataPeriod: '', licence: '', permittedUse: '', collectedOn: '', version: '', notes: '', limitations: '', geographicCoverage: '', industryCoverage: '', methodology: '' };
 
 function Sources({ can }: { can: Record<string, boolean> }) {
   const q = useStaff('/research/sources');
   const act = useAct();
   const [f, setF] = useState(blankSource);
-  const fields: [keyof typeof blankSource, string, string?][] = [['title', 'Source title'], ['publisher', 'Publisher'], ['url', 'Source address (https)'], ['datasetName', 'Dataset name'], ['publishedOn', 'Publication date', 'date'], ['dataPeriod', 'Data period'], ['licence', 'Licence'], ['permittedUse', 'Permitted use'], ['collectedOn', 'Collected on', 'date'], ['version', 'Version'], ['notes', 'Notes'], ['limitations', 'Limitations']];
+  const fields: [keyof typeof blankSource, string, string?][] = [['title', 'Source title'], ['publisher', 'Publisher'], ['url', 'Source address (https)'], ['datasetName', 'Dataset name'], ['publishedOn', 'Publication date', 'date'], ['dataPeriod', 'Data period'], ['licence', 'Licence'], ['permittedUse', 'Permitted use'], ['collectedOn', 'Collected on', 'date'], ['version', 'Version'], ['geographicCoverage', 'Geographic coverage'], ['industryCoverage', 'Industry coverage'], ['methodology', 'Methodology'], ['notes', 'Notes'], ['limitations', 'Limitations']];
   return (
     <div className="stack">
       <section className="card card-pad stack">
@@ -57,7 +57,7 @@ function Sources({ can }: { can: Record<string, boolean> }) {
       {can['sources.edit'] ? (
         <section className="card card-pad stack">
           <h2 className="crm-subhead">Register a source</h2>
-          <div className="form-grid">{fields.map(([k, label, type]) => <div key={k} className={`field${k === 'notes' || k === 'limitations' || k === 'permittedUse' ? ' mkt-span-2' : ''}`}><label htmlFor={`src-${k}`}>{label}</label><input id={`src-${k}`} type={type ?? 'text'} className="input" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></div>)}</div>
+          <div className="form-grid">{fields.map(([k, label, type]) => <div key={k} className={`field${k === 'notes' || k === 'limitations' || k === 'permittedUse' || k === 'methodology' ? ' mkt-span-2' : ''}`}><label htmlFor={`src-${k}`}>{label}</label><input id={`src-${k}`} type={type ?? 'text'} className="input" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></div>)}</div>
           <div className="row"><div className="grow" /><button className="btn primary" onClick={async () => { if (await act(() => post(`${R}/sources`, { ...f, publishedOn: f.publishedOn || null, collectedOn: f.collectedOn || null }), 'Source registered')) setF(blankSource); }}>Register</button></div>
         </section>
       ) : null}

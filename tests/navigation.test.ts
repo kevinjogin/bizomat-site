@@ -38,7 +38,7 @@ test('the main navigation is the agreed design: Home, Systems, Resources, Market
   // The Marketplace is a separate item: its links stay in the Marketplace and Intelligence pages, and no other menu
   // (Systems, Resources, About) holds them.
   const menu = (label: string) => (item(label).children ?? []).map((c) => [c.label, c.href]);
-  assert.deepEqual(menu('Marketplace'), [['Find suppliers', '/marketplace/suppliers/'], ['List your business', '/marketplace/#list'], ['Research and insights', '/intelligence/'], ['About the Marketplace', '/marketplace/']]);
+  assert.deepEqual(menu('Marketplace'), [['Find suppliers', '/marketplace/suppliers/'], ['Products and services', '/marketplace/listings/'], ['List your business', '/marketplace/#list'], ['Research and insights', '/intelligence/'], ['About the Marketplace', '/marketplace/']]);
   for (const h of linksOf(item('Marketplace'))) assert.match(h, /^\/(marketplace|intelligence)\//, `${h} stays in the Marketplace`);
   for (const n of NAV.filter((x) => x.label !== 'Marketplace')) assert.ok(!linksOf(n).some((h) => /^\/(marketplace|intelligence)\//.test(h)), `${n.label}'s menu has no Marketplace links`);
   for (const c of menuLinks(item('Marketplace'))) assert.doesNotMatch(`${c.label} ${c.description ?? ''}`, /price|fee|commission|subscri|premium|paid/i, `${c.label}: nothing paid in the Marketplace menu`);

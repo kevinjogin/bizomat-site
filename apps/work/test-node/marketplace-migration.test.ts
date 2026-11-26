@@ -38,7 +38,7 @@ describe('migrations 0045 to 0049', () => {
       expect(sql, m.name).not.toMatch(/\b(FROM|JOIN|INTO|UPDATE)\s+(erp_|fin_|crm_|mt_|whs_|billing_)/);
       expect(sql, m.name).not.toMatch(/\bDROP\b/);
       const alters = [...sql.matchAll(/ALTER TABLE (\w+)/g)].map((x) => x[1]);
-      expect(alters, m.name).toEqual(m.name.startsWith('0045') ? ['company_evidence'] : m.name.startsWith('0049') ? [...m.sql.matchAll(/ALTER TABLE (\w+)/g)].map((x) => x[1]).filter((t) => t === 'intel_surveys' || t.startsWith('mkt_')) : []);
+      expect(alters, m.name).toEqual(m.name.startsWith('0045') ? ['company_evidence'] : m.name.startsWith('0049') ? [...m.sql.matchAll(/ALTER TABLE (\w+)/g)].map((x) => x[1]).filter((t) => t.startsWith('intel_') || t.startsWith('mkt_')) : []);
     }
   });
 

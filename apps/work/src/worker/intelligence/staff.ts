@@ -45,6 +45,9 @@ const sourceSchema = z.object({
   version: z.string().trim().max(60).default(''),
   notes: z.string().trim().max(2000).default(''),
   limitations: z.string().trim().max(2000).default(''),
+  geographicCoverage: z.string().trim().max(300).default(''),
+  industryCoverage: z.string().trim().max(300).default(''),
+  methodology: z.string().trim().max(2000).default(''),
 });
 
 const sourceDTO = (s: any) => ({
@@ -61,6 +64,9 @@ const sourceDTO = (s: any) => ({
   version: s.version,
   notes: s.notes,
   limitations: s.limitations,
+  geographicCoverage: s.geographic_coverage ?? '',
+  industryCoverage: s.industry_coverage ?? '',
+  methodology: s.methodology ?? '',
   status: s.status,
   createdBy: s.creator ?? null,
   createdById: s.created_by,
@@ -90,8 +96,8 @@ researchStaffRoutes.post('/sources', async (c) => {
   const t = now();
   await db.batch([
     db
-      .prepare('INSERT INTO intel_sources (id, title, publisher, url, dataset_name, published_on, data_period, licence, permitted_use, collected_on, version, notes, limitations, status, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, input.title, input.publisher, input.url, input.datasetName, input.publishedOn, input.dataPeriod, input.licence, input.permittedUse, input.collectedOn, input.version, input.notes, input.limitations, 'draft', st.userId, t, t),
+      .prepare('INSERT INTO intel_sources (id, title, publisher, url, dataset_name, published_on, data_period, licence, permitted_use, collected_on, version, notes, limitations, geographic_coverage, industry_coverage, methodology, status, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, input.title, input.publisher, input.url, input.datasetName, input.publishedOn, input.dataPeriod, input.licence, input.permittedUse, input.collectedOn, input.version, input.notes, input.limitations, input.geographicCoverage, input.industryCoverage, input.methodology, 'draft', st.userId, t, t),
     mktEventStmt(db, ev(st, { action: 'source.created', entityType: 'source', entityId: id, summary: `Source registered: ${input.title}`, after: input })),
   ]);
   return c.json({ source: sourceDTO(await sourceOf(db, id)) }, 201);
@@ -106,8 +112,8 @@ researchStaffRoutes.put('/sources/:id', async (c) => {
   const t = now();
   await db.batch([
     db
-      .prepare("UPDATE intel_sources SET title = ?, publisher = ?, url = ?, dataset_name = ?, published_on = ?, data_period = ?, licence = ?, permitted_use = ?, collected_on = ?, version = ?, notes = ?, limitations = ?, status = 'draft', updated_at = ? WHERE id = ?")
-      .bind(input.title, input.publisher, input.url, input.datasetName, input.publishedOn, input.dataPeriod, input.licence, input.permittedUse, input.collectedOn, input.version, input.notes, input.limitations, t, s.id),
+      .prepare("UPDATE intel_sources SET title = ?, publisher = ?, url = ?, dataset_name = ?, published_on = ?, data_period = ?, licence = ?, permitted_use = ?, collected_on = ?, version = ?, notes = ?, limitations = ?, geographic_coverage = ?, industry_coverage = ?, methodology = ?, status = 'draft', updated_at = ? WHERE id = ?")
+      .bind(input.title, input.publisher, input.url, input.datasetName, input.publishedOn, input.dataPeriod, input.licence, input.permittedUse, input.collectedOn, input.version, input.notes, input.limitations, input.geographicCoverage, input.industryCoverage, input.methodology, t, s.id),
     mktEventStmt(db, ev(st, { action: 'source.changed', entityType: 'source', entityId: s.id, summary: `Source changed: ${input.title}`, before: sourceDTO(s), after: input })),
   ]);
   return c.json({ source: sourceDTO(await sourceOf(db, s.id)) });

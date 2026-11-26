@@ -14,7 +14,7 @@ ALTER TABLE intel_surveys ADD COLUMN answers_deleted_by TEXT;
 --    search words, no person: only how many requests, how many failed, how many were slow, and how long they took.
 CREATE TABLE mkt_search_stats (
   bucket INTEGER NOT NULL,
-  route TEXT NOT NULL CHECK (route IN ('status', 'categories', 'search', 'profile', 'research')),
+  route TEXT NOT NULL CHECK (route IN ('status', 'categories', 'search', 'listings', 'profile', 'research')),
   requests INTEGER NOT NULL DEFAULT 0 CHECK (requests >= 0),
   errors INTEGER NOT NULL DEFAULT 0 CHECK (errors >= 0),
   slow INTEGER NOT NULL DEFAULT 0 CHECK (slow >= 0),
@@ -76,3 +76,24 @@ CREATE TABLE mkt_identity_lookups (
 CREATE INDEX mkt_identity_lookups_company ON mkt_identity_lookups(company_id, checked_at);
 CREATE TRIGGER mkt_identity_lookups_kept BEFORE UPDATE ON mkt_identity_lookups BEGIN SELECT RAISE(ABORT, 'MKT_AUDIT: an identity look-up is never changed'); END;
 CREATE TRIGGER mkt_identity_lookups_no_delete BEFORE DELETE ON mkt_identity_lookups WHEN EXISTS (SELECT 1 FROM mkt_suppliers WHERE company_id = OLD.company_id) BEGIN SELECT RAISE(ABORT, 'MKT_AUDIT: an identity look-up is never deleted'); END;
+
+-- 5. Requests for quotation, completing the buyer's side (owner's brief "Complete Marketplace & Intelligence working
+--    model", 26 Nov 2026): an optional target budget the buyer chooses to share or keep to itself, the buyer's
+--    instructions on sharing the request's documents, an order completed (recorded only if the buyer chooses to), a
+--    quotation's technical deviations (kept unchangeable like the rest of a quotation), and the buyer's own shortlist or
+--    rejection of a supplier's quotation (visible to the buyer only).
+ALTER TABLE mkt_rfqs ADD COLUMN target_budget_cents INTEGER CHECK (target_budget_cents IS NULL OR target_budget_cents >= 0);
+ALTER TABLE mkt_rfqs ADD COLUMN budget_shared INTEGER NOT NULL DEFAULT 0 CHECK (budget_shared IN (0, 1));
+ALTER TABLE mkt_rfqs ADD COLUMN sharing_note TEXT NOT NULL DEFAULT '' CHECK (length(sharing_note) <= 500);
+ALTER TABLE mkt_rfqs ADD COLUMN completed_at INTEGER;
+ALTER TABLE mkt_rfqs ADD COLUMN completed_by TEXT;
+ALTER TABLE mkt_rfqs ADD COLUMN completion_note TEXT NOT NULL DEFAULT '' CHECK (length(completion_note) <= 500);
+ALTER TABLE mkt_quotes ADD COLUMN deviations TEXT NOT NULL DEFAULT '' CHECK (length(deviations) <= 2000);
+CREATE TRIGGER mkt_quotes_deviations_kept BEFORE UPDATE OF deviations ON mkt_quotes BEGIN SELECT RAISE(ABORT, 'MKT_RECORD: a quotation is never changed; submit a revision'); END;
+ALTER TABLE mkt_rfq_invitations ADD COLUMN buyer_mark TEXT NOT NULL DEFAULT '' CHECK (buyer_mark IN ('', 'shortlisted', 'rejected'));
+ALTER TABLE mkt_rfq_invitations ADD COLUMN buyer_marked_at INTEGER;
+
+-- 6. The public data source register, completing what each source covers and how it was made.
+ALTER TABLE intel_sources ADD COLUMN geographic_coverage TEXT NOT NULL DEFAULT '' CHECK (length(geographic_coverage) <= 300);
+ALTER TABLE intel_sources ADD COLUMN industry_coverage TEXT NOT NULL DEFAULT '' CHECK (length(industry_coverage) <= 300);
+ALTER TABLE intel_sources ADD COLUMN methodology TEXT NOT NULL DEFAULT '' CHECK (length(methodology) <= 2000);

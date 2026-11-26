@@ -226,7 +226,7 @@ describe('pilot operations (Phase 6)', () => {
     expect(d.attention.some((a: string) => /wait for a malware scan, and scanning \(evidence_scanning\) is off/.test(a))).toBe(true);
     expect(d.email.limits.platformPerDay).toBeLessThan(250);
     expect(typeof d.email.today).toBe('number');
-    expect(d.search.routes.map((r: any) => r.route)).toEqual(['status', 'categories', 'search', 'profile', 'research']);
+    expect(d.search.routes.map((r: any) => r.route)).toEqual(['status', 'categories', 'search', 'listings', 'profile', 'research']);
     expect(typeof d.retention.surveysDueWithin30Days).toBe('number');
   });
 });

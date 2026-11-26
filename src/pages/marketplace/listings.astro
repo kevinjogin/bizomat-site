@@ -1,0 +1,131 @@
+---
+// BIZOMAT Marketplace: the product and service directory (/marketplace/listings/). Published products and services of
+// approved suppliers, by words, kind, category and state, from the ERP's public API (/erp/api/marketplace-public/listings),
+// which answers only while the owner's flag marketplace_public is on. Each result links to its supplier's public
+// profile. Results are built with DOM methods, never as HTML from the data.
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/Hero.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import Container from '../../components/Container.astro';
+import Button from '../../components/Button.astro';
+
+const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }, { label: 'Products and services', href: '/marketplace/listings/' }];
+const states = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'];
+---
+<BaseLayout title="Products and services: BIZOMAT Marketplace" description="Products and services listed by approved industrial suppliers in the BIZOMAT Marketplace, by kind, category and state. Free to search." breadcrumbs={crumbs}>
+  <Hero eyebrow="BIZOMAT Marketplace" title="Products and services" lead="What approved suppliers make and do, as they list it. Open a supplier's profile to ask it to quote.">
+    <Breadcrumb items={crumbs} slot="before" />
+  </Hero>
+  <section class="ml-section" aria-labelledby="ml-form-title">
+    <Container>
+      <h2 id="ml-form-title" class="ml-visually-hidden">Search</h2>
+      <form class="ml-form" data-ml-form role="search">
+        <div class="ml-field ml-field--wide"><label for="ml-q">Words</label><input id="ml-q" name="q" type="search" maxlength="120" placeholder="Product, service, material or process" /></div>
+        <div class="ml-field"><label for="ml-kind">Kind</label><select id="ml-kind" name="kind"><option value="">Products and services</option><option value="product">Products</option><option value="service">Services</option></select></div>
+        <div class="ml-field"><label for="ml-category">Category</label><select id="ml-category" name="category"><option value="">Every category</option></select></div>
+        <div class="ml-field"><label for="ml-state">State</label><select id="ml-state" name="state"><option value="">Every state</option>{states.map((s) => <option value={s}>{s}</option>)}</select></div>
+        <div class="ml-field ml-field--button"><Button type="submit">Search</Button></div>
+      </form>
+      <p class="ml-status" data-ml-status role="status" aria-live="polite"></p>
+      <ol class="ml-results" data-ml-results></ol>
+      <nav class="ml-pager" data-ml-pager aria-label="Result pages"></nav>
+      <p class="ml-note">Listings are the suppliers' own descriptions. BIZOMAT checks business identity and records documents it has sighted; it does not certify suppliers or assess the quality of their products, services or work.</p>
+    </Container>
+  </section>
+
+  <script is:inline type="module">
+    const API = '/erp/api/marketplace-public';
+    const form = document.querySelector('[data-ml-form]');
+    const status = document.querySelector('[data-ml-status]');
+    const list = document.querySelector('[data-ml-results]');
+    const pager = document.querySelector('[data-ml-pager]');
+    const catSelect = form.querySelector('#ml-category');
+    const el = (tag, props = {}, ...kids) => {
+      const n = document.createElement(tag);
+      for (const [k, v] of Object.entries(props)) if (k === 'text') n.textContent = v; else n.setAttribute(k, v);
+      for (const k of kids) if (k) n.append(k);
+      return n;
+    };
+    const params = new URLSearchParams(location.search);
+    for (const k of ['q', 'kind', 'state']) form[k].value = params.get(k) ?? '';
+    const get = (path) => fetch(`${API}${path}`, { headers: { Accept: 'application/json' } });
+    async function categories() {
+      const r = await get('/categories');
+      if (!r.ok) return;
+      const data = await r.json();
+      for (const c of data.categories) {
+        const g = el('optgroup', { label: c.name });
+        g.append(el('option', { value: c.id, text: `${c.name} (all)` }));
+        for (const x of c.children) g.append(el('option', { value: x.id, text: x.name }));
+        catSelect.append(g);
+      }
+      catSelect.value = params.get('category') ?? '';
+    }
+    async function search(page = 1) {
+      const q = new URLSearchParams();
+      for (const k of ['q', 'kind', 'category', 'state']) if (form[k].value) q.set(k, form[k].value);
+      if (page > 1) q.set('page', String(page));
+      history.replaceState(null, '', `?${q}`);
+      status.textContent = 'Searching';
+      list.replaceChildren();
+      pager.replaceChildren();
+      const r = await get(`/listings?${q}`);
+      if (r.status === 404) { status.textContent = 'The Marketplace opens to the public soon.'; return; }
+      if (!r.ok) { status.textContent = 'The search did not work. Check the words and try again.'; return; }
+      const data = await r.json();
+      status.textContent = data.total ? `${data.total} result${data.total === 1 ? '' : 's'}` : 'Nothing listed matches. Try fewer words or another category.';
+      for (const l of data.results) {
+        const meta = [l.kind === 'product' ? 'Product' : 'Service', l.category?.name, l.supplier.states.join(', ')].filter(Boolean).join(' · ');
+        list.append(el('li', { class: 'ml-card' }, el('h3', {}, el('a', { href: `/marketplace/supplier/?s=${encodeURIComponent(l.supplier.slug)}`, text: l.title })), el('p', { class: 'ml-meta', text: `${meta} · ${l.supplier.displayName}` }), l.summary ? el('p', { text: l.summary }) : null));
+      }
+      const pages = Math.ceil(data.total / data.pageSize);
+      if (pages > 1) {
+        if (page > 1) { const b = el('button', { type: 'button', class: 'ml-page', text: 'Previous' }); b.onclick = () => search(page - 1); pager.append(b); }
+        pager.append(el('span', { text: ` Page ${page} of ${pages} ` }));
+        if (page < pages) { const b = el('button', { type: 'button', class: 'ml-page', text: 'Next' }); b.onclick = () => search(page + 1); pager.append(b); }
+      }
+    }
+    form.addEventListener('submit', (e) => { e.preventDefault(); void search(1); });
+    try {
+      const s = await get('/status').then((r) => (r.ok ? r.json() : { open: false }));
+      if (!s.open) status.textContent = 'The Marketplace opens to the public soon.';
+      else { await categories(); await search(Number(params.get('page')) || 1); }
+    } catch {
+      status.textContent = 'The Marketplace could not be reached just now. Try again in a moment.';
+    }
+  </script>
+</BaseLayout>
+
+<style>
+  .ml-section { padding: 2rem 0 3rem; }
+  .ml-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ml-form { display: grid; grid-template-columns: 2fr 1fr 1.5fr 1fr auto; gap: 0.75rem; align-items: end; }
+  .ml-field { display: grid; gap: 0.35rem; }
+  .ml-field input, .ml-field select { min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--bz-line-strong); border-radius: var(--bz-radius-sm); background: var(--bz-surface); color: var(--bz-ink); font: inherit; }
+  .ml-status { margin: 1.25rem 0 0.75rem; color: var(--bz-muted); }
+  .ml-results { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.75rem; }
+  .ml-results :global(.ml-card) { padding: 1rem 1.25rem; border: 1px solid var(--bz-line); border-radius: var(--bz-radius); background: var(--bz-surface); }
+  .ml-results :global(h3) { margin: 0 0 0.25rem; }
+  .ml-results :global(.ml-meta) { margin: 0 0 0.5rem; color: var(--bz-muted); font-size: 0.9rem; }
+  .ml-pager { display: flex; gap: 0.5rem; align-items: center; margin-top: 1rem; }
+  .ml-pager :global(.ml-page) { min-height: 40px; padding: 0 1rem; border: 1px solid var(--bz-line-strong); border-radius: var(--bz-radius-sm); background: var(--bz-surface); color: var(--bz-ink); font: inherit; cursor: pointer; }
+  .ml-note { margin-top: 2rem; color: var(--bz-muted); font-size: 0.9rem; }
+  @media (max-width: 760px) {
+    .ml-form { grid-template-columns: 1fr; }
+  }
+
+  /* ui-new:generated begin (scripts/ui/gen-overrides.mjs; do not edit) */
+  :global(html[data-ui="new"]) .ml-section { padding: var(--bz-space-8) 0 var(--bz-space-12); }
+  :global(html[data-ui="new"]) .ml-form { gap: var(--bz-space-3); }
+  :global(html[data-ui="new"]) .ml-field { gap: var(--bz-space-1); }
+  :global(html[data-ui="new"]) .ml-field input, :global(html[data-ui="new"]) .ml-field select { padding: 0 var(--bz-space-3); }
+  :global(html[data-ui="new"]) .ml-status { margin: var(--bz-space-5) 0 var(--bz-space-3); }
+  :global(html[data-ui="new"]) .ml-results { gap: var(--bz-space-3); }
+  :global(html[data-ui="new"]) .ml-results :global(.ml-card) { padding: var(--bz-space-4) var(--bz-space-5); }
+  :global(html[data-ui="new"]) .ml-results :global(h3) { margin: 0 0 var(--bz-space-1); }
+  :global(html[data-ui="new"]) .ml-results :global(.ml-meta) { margin: 0 0 var(--bz-space-2); font-size: var(--bz-text-base); }
+  :global(html[data-ui="new"]) .ml-pager { gap: var(--bz-space-2); margin-top: var(--bz-space-4); }
+  :global(html[data-ui="new"]) .ml-pager :global(.ml-page) { padding: 0 var(--bz-space-4); }
+  :global(html[data-ui="new"]) .ml-note { margin-top: var(--bz-space-8); font-size: var(--bz-text-base); }
+  /* ui-new:generated end */
+</style>

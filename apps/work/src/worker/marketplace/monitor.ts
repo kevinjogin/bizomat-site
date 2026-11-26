@@ -13,7 +13,7 @@ import type { Context, MiddlewareHandler } from 'hono';
 import type { AppEnv } from '../env';
 import { HttpError, now } from '../lib/util';
 
-export const MONITORED_ROUTES = ['status', 'categories', 'search', 'profile', 'research'] as const;
+export const MONITORED_ROUTES = ['status', 'categories', 'search', 'listings', 'profile', 'research'] as const;
 export type MonitoredRoute = (typeof MONITORED_ROUTES)[number];
 
 /** An answer that took this long or longer counts as slow. */
@@ -28,6 +28,7 @@ const routeOf = (path: string): MonitoredRoute | null => {
   if (/\/marketplace-public\/status$/.test(path)) return 'status';
   if (/\/marketplace-public\/categories$/.test(path)) return 'categories';
   if (/\/marketplace-public\/suppliers$/.test(path)) return 'search';
+  if (/\/marketplace-public\/listings$/.test(path)) return 'listings';
   if (/\/marketplace-public\/suppliers\/[^/]+$/.test(path)) return 'profile';
   return null;
 };

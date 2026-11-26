@@ -3,7 +3,22 @@
 -- Lost: each survey's retention period in days and the record of when its answers were deleted (and by whom), and the
 -- hourly counts of the public Marketplace and research routes, each notification's title and link and the retry it
 -- repeats, people's Marketplace email choices, the requests for more information, the business contact for BIZOMAT, areas
--- served, equipment and processes, the acceptance of the participation statement and the record of identity look-ups. No survey answer, consent or supplier record is lost.
+-- served, equipment and processes, the acceptance of the participation statement and the record of identity look-ups; requests'
+-- target budgets, sharing notes and completions, quotations' deviations, the buyer's marks, and the sources' coverage
+-- and methodology. No survey answer, consent or supplier record is lost.
+ALTER TABLE intel_sources DROP COLUMN methodology;
+ALTER TABLE intel_sources DROP COLUMN industry_coverage;
+ALTER TABLE intel_sources DROP COLUMN geographic_coverage;
+ALTER TABLE mkt_rfq_invitations DROP COLUMN buyer_marked_at;
+ALTER TABLE mkt_rfq_invitations DROP COLUMN buyer_mark;
+DROP TRIGGER IF EXISTS mkt_quotes_deviations_kept;
+ALTER TABLE mkt_quotes DROP COLUMN deviations;
+ALTER TABLE mkt_rfqs DROP COLUMN completion_note;
+ALTER TABLE mkt_rfqs DROP COLUMN completed_by;
+ALTER TABLE mkt_rfqs DROP COLUMN completed_at;
+ALTER TABLE mkt_rfqs DROP COLUMN sharing_note;
+ALTER TABLE mkt_rfqs DROP COLUMN budget_shared;
+ALTER TABLE mkt_rfqs DROP COLUMN target_budget_cents;
 DROP TRIGGER IF EXISTS mkt_identity_lookups_no_delete;
 DROP TRIGGER IF EXISTS mkt_identity_lookups_kept;
 DROP INDEX IF EXISTS mkt_identity_lookups_company;

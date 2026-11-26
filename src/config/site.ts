@@ -142,6 +142,7 @@ export const NAV: readonly NavItem[] = [
   {
     label: 'Marketplace', href: '/marketplace/', children: [
       { label: 'Find suppliers', href: '/marketplace/suppliers/', description: 'Industrial suppliers by capability, category and state.' },
+      { label: 'Products and services', href: '/marketplace/listings/', description: 'What approved suppliers make and do.' },
       { label: 'List your business', href: '/marketplace/#list', description: 'A free supplier profile, reviewed by BIZOMAT.' },
       { label: 'Research and insights', href: '/intelligence/', description: 'Findings from public data and voluntary surveys.' },
       { label: 'About the Marketplace', href: '/marketplace/', description: 'How it works, what BIZOMAT checks, and what it does not.' },
