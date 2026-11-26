@@ -11,10 +11,20 @@ import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../env';
 import { HttpError, clientIp, newId, now, randomToken, sha256Hex } from '../lib/util';
 import { rateLimit } from '../auth/rate-limit';
-import { MAX_EVIDENCE_BYTES, TYPES, bytesHex } from '../company/verification-routes';
+import { TYPES, bytesHex } from '../company/verification-routes';
 import { assertScannedClean } from '../company/scan';
 
 export const LINK_MS = 5 * 60_000;
+/**
+ * The free upload policy for Marketplace and RFQ documents (owner, 26 Nov 2026): at most 2 MB a file, and at most 10
+ * documents a person keeps at a time (supplier documents and RFQ documents together; one removed no longer counts).
+ * Registration evidence keeps its own rule (10 MB, verification-routes.ts).
+ */
+export const MAX_FILE_BYTES = 2 * 1024 * 1024;
+export const MAX_FILES_PER_PERSON = 10;
+const ACTIVE_UPLOADS_SQL = `SELECT COUNT(*) AS n FROM company_evidence d WHERE d.uploaded_by = ? AND d.purpose IN ('marketplace', 'rfq')
+  AND (EXISTS (SELECT 1 FROM mkt_evidence m WHERE m.document_id = d.id AND m.company_id = d.company_id AND m.removed_at IS NULL)
+    OR EXISTS (SELECT 1 FROM mkt_rfq_files f WHERE f.document_id = d.id AND f.removed_at IS NULL))`;
 export type FileKind = 'evidence' | 'rfq';
 export type FileRole = 'business' | 'buyer' | 'supplier' | 'staff';
 
@@ -27,15 +37,17 @@ export interface StoredDocument {
 
 /**
  * Checks and stores an uploaded document for a company: PDF, PNG or JPEG (checked by its first bytes, whatever the name
- * says), up to 10 MB. Returns the statement that records it; the caller writes it with its own record in one batch.
+ * says), up to 2 MB, within the person's 10 documents. Returns the statement that records it; the caller writes it with its own record in one batch.
  */
 export async function storeDocument(c: Context<AppEnv>, companyId: string, purpose: 'marketplace' | 'rfq', file: File | string | null, userId: string): Promise<{ doc: StoredDocument; stmt: D1PreparedStatement }> {
   if (!file || typeof file === 'string') throw new HttpError(400, 'Choose a file');
   const f = file as File;
-  if (f.size <= 0 || f.size > MAX_EVIDENCE_BYTES) throw new HttpError(400, 'The file must be 10 MB or smaller', { code: 'FILE_TOO_LARGE' });
+  if (f.size <= 0 || f.size > MAX_FILE_BYTES) throw new HttpError(400, `The file must be ${MAX_FILE_BYTES / 1024 / 1024} MB or smaller`, { code: 'FILE_TOO_LARGE' });
   const bytes = new Uint8Array(await f.arrayBuffer());
   const type = f.type;
   if (!TYPES[type] || !TYPES[type](bytes)) throw new HttpError(400, 'Upload a PDF, PNG or JPEG file (drawings as PDF)', { code: 'FILE_TYPE' });
+  const active = Number((await c.env.DB.prepare(ACTIVE_UPLOADS_SQL).bind(userId).first<{ n: number }>())?.n ?? 0);
+  if (active >= MAX_FILES_PER_PERSON) throw new HttpError(409, `You can keep up to ${MAX_FILES_PER_PERSON} Marketplace documents at a time. Remove one you no longer need first.`, { code: 'FILE_LIMIT' });
   const name = (f.name || 'document').replace(/[^\w .()-]+/g, '_').slice(0, 200) || 'document';
   const documentId = newId();
   const key = `evidence/${companyId}/${documentId}`;

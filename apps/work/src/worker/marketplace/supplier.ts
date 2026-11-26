@@ -13,6 +13,8 @@
 //
 // Free: nothing here is billed, and the billing gate never applies to /api/marketplace (billing/entitlements.ts).
 
+import { notify } from './notify';
+import { APPLICATION_STAGES, EVIDENCE_REVIEW_LABELS, PARTICIPATION_STATEMENT, PARTICIPATION_VERSION, applicationStage, evidenceReviews, identityLookups, runIdentityLookup, stageFacts } from './onboarding';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
@@ -88,11 +90,20 @@ export function supplierDTO(s: SupplierRow) {
     approvedAt: s.approved_at,
     createdAt: s.created_at,
     updatedAt: s.updated_at,
+    // onboarding (migration 0049): the business's private contact for BIZOMAT, never published
+    contactName: s.contact_name ?? '',
+    contactEmail: s.contact_email ?? '',
+    contactPhone: s.contact_phone ?? '',
+    areasServed: s.areas_served ?? '',
+    infoRequest: s.info_request ?? '',
+    infoRequestedAt: s.info_requested_at ?? null,
+    participationVersion: s.terms_version ?? null,
+    participationAcceptedAt: s.terms_accepted_at ?? null,
   };
 }
 
 const locationDTO = (r: any) => ({ id: r.id, kind: r.kind, kindLabel: LOCATION_KIND_LABELS[r.kind as keyof typeof LOCATION_KIND_LABELS], label: r.label, addressLine: r.address_line, suburb: r.suburb, state: r.state, postcode: r.postcode, country: r.country });
-const capabilityDTO = (r: any) => ({ id: r.id, categoryId: r.category_id, title: r.title, description: r.description, materials: r.materials, capacity: r.capacity, standards: r.standards });
+const capabilityDTO = (r: any) => ({ id: r.id, categoryId: r.category_id, title: r.title, description: r.description, processes: r.processes ?? '', equipment: r.equipment ?? '', materials: r.materials, capacity: r.capacity, standards: r.standards });
 export const listingDTO = (r: any) => ({
   id: r.id,
   kind: r.kind,
@@ -121,6 +132,7 @@ export const evidenceDTO = (r: any, at = Date.now()) => ({
   fileName: r.file_name,
   size: r.size,
   scanStatus: r.scan_status,
+  documentId: r.document_id ?? null,
   uploadedAt: r.uploaded_at,
   removedAt: r.removed_at,
 });
@@ -167,17 +179,23 @@ supplierRoutes.get('/c/:company', async (c) => {
       ? db.prepare('SELECT m.*, d.file_name, d.size, d.scan_status FROM mkt_evidence m JOIN company_evidence d ON d.id = m.document_id AND d.company_id = m.company_id WHERE m.company_id = ? ORDER BY m.uploaded_at DESC').bind(a.companyId).all()
       : Promise.resolve({ results: [] as any[] }),
     // The business sees what was checked and the result; never the platform admin's note.
-    db.prepare('SELECT id, area, check_type, result, subject, valid_until, checked_at, revoked_at, revoked_reason FROM mkt_checks WHERE company_id = ? ORDER BY checked_at DESC').bind(a.companyId).all<any>(),
+    db.prepare('SELECT id, area, check_type, result, subject, valid_until, checked_by, checked_at, revoked_at, revoked_reason FROM mkt_checks WHERE company_id = ? ORDER BY checked_at DESC').bind(a.companyId).all<any>(),
     db.prepare('SELECT version, approved_at FROM mkt_published WHERE company_id = ?').bind(a.companyId).first<{ version: number; approved_at: number }>(),
   ]);
+  const reviews = await evidenceReviews(db, a.companyId);
+  const stage = applicationStage(s, await stageFacts(db, a.companyId));
   return c.json({
     ...base,
     supplier: supplierDTO(s),
     locations: locs.results.map(locationDTO),
     capabilities: caps.results.map(capabilityDTO),
     listings: lists.results.map(listingDTO),
-    evidence: manage ? evidence.results.map((r) => evidenceDTO(r)) : null,
-    checks: checks.results.map((r) => ({ id: r.id, area: r.area, type: r.check_type, label: CHECK_TYPES[r.check_type as CheckTypeKey]?.label ?? r.check_type, result: r.result, subject: r.subject, validUntil: r.valid_until, checkedAt: r.checked_at, revokedAt: r.revoked_at, revokedReason: r.revoked_reason })),
+    evidence: manage ? evidence.results.map((r) => ({ ...evidenceDTO(r), review: reviews.get(r.id) ?? null, reviewLabel: EVIDENCE_REVIEW_LABELS[reviews.get(r.id)?.status ?? 'pending'] })) : null,
+    checks: checks.results.map((r) => ({ id: r.id, area: r.area, type: r.check_type, label: CHECK_TYPES[r.check_type as CheckTypeKey]?.label ?? r.check_type, result: r.result, subject: r.subject, validUntil: r.valid_until, checkedAt: r.checked_at, automated: !r.checked_by, revokedAt: r.revoked_at, revokedReason: r.revoked_reason })),
+    application: { stage, label: APPLICATION_STAGES[stage], infoRequest: stage === 'info_required' ? (s.info_request ?? '') : '' },
+    identityLookups: await identityLookups(db, a.companyId),
+    alerts: (await db.prepare("SELECT title, link, created_at FROM erp_alerts WHERE company_id = ? AND user_id = ? AND kind = 'marketplace' ORDER BY created_at DESC LIMIT 10").bind(a.companyId, a.userId).all<{ title: string; link: string; created_at: number }>()).results.map((x) => ({ title: x.title, link: x.link, at: x.created_at })),
+    participation: { version: PARTICIPATION_VERSION, statement: PARTICIPATION_STATEMENT },
     published: published ? { version: published.version, approvedAt: published.approved_at, url: `/marketplace/supplier/?s=${encodeURIComponent(s.slug)}` } : null,
     problems: await submissionProblems(db, s),
   });
@@ -210,9 +228,9 @@ supplierRoutes.post('/c/:company/register', async (c) => {
   const t = now();
   await db.batch([
     db
-      .prepare('INSERT INTO mkt_suppliers (company_id, slug, status, display_name, summary, primary_category_id, created_by, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(a.companyId, slug, 'draft', input.displayName, input.summary, input.primaryCategoryId ?? null, a.userId, t, t, a.userId),
-    mktEventStmt(db, { ...by(a), action: 'supplier.registered', entityType: 'supplier', entityId: a.companyId, summary: `${input.displayName} registered as a supplier`, after: { slug, displayName: input.displayName }, at: t }),
+      .prepare('INSERT INTO mkt_suppliers (company_id, slug, status, display_name, summary, primary_category_id, terms_version, terms_accepted_at, terms_accepted_by, created_by, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(a.companyId, slug, 'draft', input.displayName, input.summary, input.primaryCategoryId ?? null, PARTICIPATION_VERSION, t, a.userId, a.userId, t, t, a.userId),
+    mktEventStmt(db, { ...by(a), action: 'supplier.registered', entityType: 'supplier', entityId: a.companyId, summary: `${input.displayName} registered as a supplier; participation statement version ${PARTICIPATION_VERSION} accepted`, after: { slug, displayName: input.displayName, participationVersion: PARTICIPATION_VERSION }, at: t }),
     auditStmt(db, { actorId: a.userId, action: 'marketplace.supplier_registered', targetType: 'company', targetId: a.companyId, ip: clientIp(c) }),
   ]);
   return c.json({ supplier: supplierDTO((await db.prepare('SELECT * FROM mkt_suppliers WHERE company_id = ?').bind(a.companyId).first<SupplierRow>())!) }, 201);
@@ -240,6 +258,16 @@ const profileSchema = z.object({
   yearEstablished: z.number().int().min(1800).max(new Date().getUTCFullYear()).nullable().default(null),
   employees: z.enum(EMPLOYEE_BANDS).default(''),
   primaryCategoryId: z.string().max(60).nullable().default(null),
+  // the business's contact for BIZOMAT (never published) and where it works; left as they are when not sent
+  contactName: z.string().trim().max(120).optional(),
+  contactEmail: z.union([z.literal(''), z.string().trim().toLowerCase().email().max(254)]).optional(),
+  contactPhone: z
+    .string()
+    .trim()
+    .max(30)
+    .refine((v) => v === '' || /^[0-9+() -]{6,30}$/.test(v), 'Use digits, spaces, brackets and +')
+    .optional(),
+  areasServed: z.string().trim().max(300).optional(),
 });
 
 supplierRoutes.put('/c/:company/profile', async (c) => {
@@ -255,9 +283,10 @@ supplierRoutes.put('/c/:company/profile', async (c) => {
     db
       .prepare(
         `UPDATE mkt_suppliers SET display_name = ?, summary = ?, description = ?, website = ?, public_email = ?, public_phone = ?, year_established = ?, employees = ?, primary_category_id = ?,
+           contact_name = ?, contact_email = ?, contact_phone = ?, areas_served = ?,
            changes_pending = CASE WHEN status = 'approved' THEN 1 ELSE changes_pending END, updated_at = ?, updated_by = ? WHERE company_id = ?`,
       )
-      .bind(input.displayName, input.summary, input.description, input.website, input.publicEmail, input.publicPhone, input.yearEstablished, input.employees, input.primaryCategoryId, t, a.userId, a.companyId),
+      .bind(input.displayName, input.summary, input.description, input.website, input.publicEmail, input.publicPhone, input.yearEstablished, input.employees, input.primaryCategoryId, input.contactName ?? s.contact_name ?? '', input.contactEmail ?? s.contact_email ?? '', input.contactPhone ?? s.contact_phone ?? '', input.areasServed ?? s.areas_served ?? '', t, a.userId, a.companyId),
     mktEventStmt(db, {
       ...by(a),
       action: 'profile.changed',
@@ -350,6 +379,9 @@ const capabilitySchema = z.object({
   categoryId: z.string().min(2).max(60),
   title: z.string().trim().min(2, 'Name the capability').max(120),
   description: zText(2000),
+  // Optional: only what applies to the business (a service business may have no equipment or capacity to state).
+  processes: zText(300),
+  equipment: zText(300),
   materials: zText(300),
   capacity: zText(300),
   standards: zText(300),
@@ -368,8 +400,8 @@ supplierRoutes.post('/c/:company/capabilities', async (c) => {
   const t = now();
   await db.batch([
     db
-      .prepare('INSERT INTO mkt_capabilities (id, company_id, category_id, title, description, materials, capacity, standards, position, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, a.companyId, input.categoryId, input.title, input.description, input.materials, input.capacity, input.standards, Number(n?.n ?? 0), t, t),
+      .prepare('INSERT INTO mkt_capabilities (id, company_id, category_id, title, description, processes, equipment, materials, capacity, standards, position, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, a.companyId, input.categoryId, input.title, input.description, input.processes, input.equipment, input.materials, input.capacity, input.standards, Number(n?.n ?? 0), t, t),
     pendingStmt(db, s, a.userId, t),
     mktEventStmt(db, { ...by(a), action: 'capability.added', entityType: 'capability', entityId: id, summary: `Capability added: ${input.title}`, after: input, at: t }),
   ]);
@@ -387,7 +419,7 @@ supplierRoutes.put('/c/:company/capabilities/:id', async (c) => {
   await liveCategory(db, input.categoryId);
   const t = now();
   await db.batch([
-    db.prepare('UPDATE mkt_capabilities SET category_id = ?, title = ?, description = ?, materials = ?, capacity = ?, standards = ?, updated_at = ? WHERE company_id = ? AND id = ?').bind(input.categoryId, input.title, input.description, input.materials, input.capacity, input.standards, t, a.companyId, cur.id),
+    db.prepare('UPDATE mkt_capabilities SET category_id = ?, title = ?, description = ?, processes = ?, equipment = ?, materials = ?, capacity = ?, standards = ?, updated_at = ? WHERE company_id = ? AND id = ?').bind(input.categoryId, input.title, input.description, input.processes, input.equipment, input.materials, input.capacity, input.standards, t, a.companyId, cur.id),
     pendingStmt(db, s, a.userId, t),
     mktEventStmt(db, { ...by(a), action: 'capability.changed', entityType: 'capability', entityId: String(cur.id), summary: `Capability changed: ${input.title}`, before: capabilityDTO(cur), after: input, at: t }),
   ]);
@@ -507,7 +539,7 @@ const evidenceSchema = z
   .refine((v) => !v.issuedOn || !v.expiresOn || v.expiresOn >= v.issuedOn, { path: ['expiresOn'], message: 'The expiry date is before the issue date' });
 
 /**
- * A document for BIZOMAT's review: PDF, PNG or JPEG up to 10 MB, checked by its first bytes. It is a company_evidence row
+ * A document for BIZOMAT's review: PDF, PNG or JPEG up to 2 MB (10 a person), checked by its first bytes. It is a company_evidence row
  * (purpose 'marketplace') in the company's private store, scanned for malware before anyone can open it (company/scan.ts);
  * the Marketplace keeps what it is, who issued it and when it expires. Never public.
  */
@@ -596,6 +628,12 @@ supplierRoutes.post('/c/:company/submit', async (c) => {
     mktEventStmt(db, { ...by(a), action, entityType: 'supplier', entityId: a.companyId, summary: action === 'supplier.submitted' ? `${s.display_name} submitted for review` : `Changes to ${s.display_name} submitted for review`, before: { status: s.status }, at: t }),
     auditStmt(db, { actorId: a.userId, action: `marketplace.${action}`, targetType: 'company', targetId: a.companyId, ip: clientIp(c) }),
   ]);
+  // A new application: look the business up on its register where a service is set up (never a rejection).
+  if (action === 'supplier.submitted') {
+    const r = await runIdentityLookup(c.env, a.companyId, a.userId, t).catch(() => null);
+    if (r && r.outcome !== 'unavailable') await notify(c.env, { companyId: a.companyId, area: 'supplier', kind: 'supplier_identity_checked', entityId: a.companyId, title: r.outcome === 'verified' ? 'BIZOMAT’s identity check of your business is done' : 'BIZOMAT’s identity check needs a reviewer: the register did not confirm it', body: r.detail, link: `/c/${a.companyId}/marketplace`, dedupe: `identity:${a.companyId}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
+  }
+  await notify(c.env, { companyId: a.companyId, area: 'supplier', kind: 'supplier_submitted', entityId: a.companyId, title: action === 'supplier.submitted' ? 'BIZOMAT received your supplier application' : 'BIZOMAT received the changes to your supplier profile', body: 'BIZOMAT reviews it and tells you here when it is decided, or if more information is needed.', link: `/c/${a.companyId}/marketplace`, dedupe: `submitted:${a.companyId}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
   return c.json({ supplier: supplierDTO((await db.prepare('SELECT * FROM mkt_suppliers WHERE company_id = ?').bind(a.companyId).first<SupplierRow>())!) });
 });
 

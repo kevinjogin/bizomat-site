@@ -65,7 +65,7 @@ export function StaffConsole() {
         <Route path="rfqs" element={<Rfqs />} />
         <Route path="rfqs/:id" element={<RfqReview can={can} />} />
         <Route path="complaints" element={<Complaints can={can} />} />
-        <Route path="notifications" element={<Notifications />} />
+        <Route path="notifications" element={<Notifications can={can} />} />
         <Route path="access" element={<AccessLog />} />
         <Route path="research/*" element={<ResearchArea can={can} />} />
         <Route path="audit" element={<Audit />} />
@@ -159,6 +159,33 @@ function Dashboard() {
     <Q q={q}>
       {(d: any) => (
         <div className="stack">
+          <section className="card card-pad stack" aria-labelledby="mkt-attention">
+            <h2 id="mkt-attention" className="crm-subhead">Needs attention</h2>
+            {d.attention.length ? <ul>{d.attention.map((a: string) => <li key={a}>{a}</li>)}</ul> : <p className="muted">Nothing needs attention.</p>}
+            <p className="small muted">Switches: {Object.entries(d.switches as Record<string, boolean>).map(([k, v]) => `${k} ${v ? 'on' : 'off'}`).join(', ')}. They are changed only in the Control Centre, with the owner’s approval.</p>
+          </section>
+          <section className="card card-pad stack"><h2 className="crm-subhead">Documents and email</h2><div className="mkt-metrics">
+            <M label="Malware scanner" value={d.documents.scanner === 'available' ? 'Working' : d.documents.scanner === 'off' ? 'Switched off' : 'Not answering'} />
+            <M label="Scanner last asked for work" value={d.documents.scannerLastPollAt ? timeText(d.documents.scannerLastPollAt) : 'Never'} />
+            <M label="Documents waiting for a malware scan" value={d.documents.scan.pending} />
+            <M label="Being scanned" value={d.documents.scan.scanning} />
+            <M label="Could not be scanned" value={d.documents.scan.failed} />
+            <M label="Found infected (blocked)" value={d.documents.scan.infected} />
+            <M label="Oldest waiting since" value={d.documents.scan.oldestPendingAt ? timeText(d.documents.scan.oldestPendingAt) : 'None waiting'} />
+            <M label={`Marketplace emails today (limit ${d.email.limits.platformPerDay})`} value={d.email.today} to="/notifications" />
+            <M label="Surveys whose answers are deleted within 30 days" value={d.retention.surveysDueWithin30Days} />
+          </div></section>
+          <section className="card card-pad stack"><h2 className="crm-subhead">Supplier applications</h2><div className="mkt-metrics">
+            <M label="Identity check pending" value={d.applications.stages.identity_check_pending} to="/suppliers" />
+            <M label="Documents to review" value={d.applications.stages.evidence_review_pending} to="/suppliers" />
+            <M label="Waiting for a decision" value={d.applications.stages.submitted} to="/suppliers" />
+            <M label="More information asked" value={d.applications.stages.info_required} to="/suppliers" />
+          </div>
+          {d.applications.reviewers.length ? <Table head={['Reviewer, last 30 days', 'Decisions', 'Checks recorded']} rows={d.applications.reviewers.map((r: any) => [r.name, r.decisions, r.checks])} /> : <p className="muted small">No reviews in the last 30 days.</p>}
+          </section>
+          <section className="card card-pad stack"><h2 className="crm-subhead">Public search, last 24 hours</h2>
+            <Table head={['Route', 'Requests', 'Server errors', `Slow (${d.search.slowMs} ms or more)`, 'Average', 'Longest']} rows={d.search.routes.map((r: any) => [r.route, r.requests, r.errors, r.slow, r.averageMs === null ? 'None' : `${r.averageMs} ms`, `${r.maxMs} ms`])} />
+          </section>
           <section className="card card-pad stack"><h2 className="crm-subhead">Suppliers and listings</h2><div className="mkt-metrics">
             <M label="Applications waiting" value={d.suppliers.pendingApplications} to="/suppliers" />
             <M label="Changes waiting" value={d.suppliers.changesWaiting} />
@@ -199,8 +226,8 @@ function Suppliers() {
   const q = useStaff(`/suppliers?status=${status}`, [status]);
   return (
     <section className="card card-pad stack">
-      <div className="row"><h2 className="crm-subhead grow">Suppliers</h2><select aria-label="Status" className="select" value={status} onChange={(e) => setStatus(e.target.value)}>{[['submitted', 'Waiting for review'], ['changes', 'Changes waiting'], ['approved', 'Approved'], ['rejected', 'Not approved'], ['suspended', 'Suspended'], ['draft', 'Drafts'], ['', 'All']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
-      <Q q={q}>{(d: any) => <Table head={['Supplier', 'Company', 'ABN', 'Status', 'Documents', 'Passed checks', 'Submitted']} rows={d.suppliers.map((s: any) => [<a key="a" href={appUrl(`/mkt-admin/suppliers/${s.companyId}`)}>{s.displayName}</a>, s.companyName, `${s.abn ?? ''} ${s.abnStatus === 'active' ? '(register: active)' : s.abnStatus === 'format_ok' ? '(format checked)' : ''}`, s.statusLabel + (s.changesWaiting ? ' (changes waiting)' : ''), s.documents, s.passedChecks, dateText(s.submittedAt)])} />}</Q>
+      <div className="row"><h2 className="crm-subhead grow">Suppliers</h2><select aria-label="Status" className="select" value={status} onChange={(e) => setStatus(e.target.value)}>{[['submitted', 'Waiting for review'], ['identity_check_pending', 'Identity check pending'], ['evidence_review_pending', 'Documents to review'], ['info_required', 'More information asked'], ['changes', 'Changes waiting'], ['approved', 'Approved'], ['rejected', 'Not approved'], ['suspended', 'Suspended'], ['draft', 'Drafts'], ['', 'All']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
+      <Q q={q}>{(d: any) => <Table head={['Supplier', 'Company', 'ABN', 'Stage', 'Documents', 'Passed checks', 'Submitted']} rows={d.suppliers.map((s: any) => [<a key="a" href={appUrl(`/mkt-admin/suppliers/${s.companyId}`)}>{s.displayName}</a>, s.companyName, `${s.abn ?? ''} ${s.abnStatus === 'active' ? '(register: active)' : s.abnStatus === 'format_ok' ? '(format checked)' : ''}`, (s.stageLabel ?? s.statusLabel) + (s.changesWaiting ? ' (changes waiting)' : ''), s.documents, s.passedChecks, dateText(s.submittedAt)])} />}</Q>
     </section>
   );
 }
@@ -216,17 +243,22 @@ function SupplierReview({ can }: { can: Record<string, boolean> }) {
       {(d: any) => (
         <div className="stack">
           <section className="card card-pad stack">
-            <div className="row wrap"><h2 className="crm-subhead grow">{d.supplier.displayName}</h2><span className="badge">{d.supplier.statusLabel}</span></div>
+            <div className="row wrap"><h2 className="crm-subhead grow">{d.supplier.displayName}</h2><span className="badge">{d.application?.label ?? d.supplier.statusLabel}</span></div>
+            {d.application?.infoRequest && d.application.stage === 'info_required' ? <p className="small"><strong>More information asked</strong> ({timeText(d.application.infoRequestedAt)}): {d.application.infoRequest}</p> : null}
+            <div className="small">Contact for BIZOMAT (private): {d.supplier.contactName || 'none'} {d.supplier.contactEmail} {d.supplier.contactPhone}. Areas served: {d.supplier.areasServed || 'not stated'}. Participation statement {d.application?.participationVersion ? `version ${d.application.participationVersion}, accepted ${timeText(d.application.participationAcceptedAt)}` : 'not recorded'}.</div>
+            {d.possibleDuplicates?.length ? <div className="notice"><strong>Possible duplicates</strong> (for your judgement, never a refusal): {d.possibleDuplicates.map((x: any) => `${x.displayName} (${x.status}: ${x.reasons.join(', ')})`).join('; ')}</div> : null}
+            {d.identityLookups?.length ? <Table head={['Register look-up', 'Number', 'Outcome', 'What it said', 'When']} rows={d.identityLookups.map((l: any) => [l.source === 'abn_lookup' ? 'ABN Lookup (automated)' : l.source === 'companies_house' ? 'Companies House (automated)' : 'No register (manual review)', l.identifier, l.outcome, l.detail, timeText(l.checkedAt)])} /> : null}
             {d.conflictOfInterest ? <p className="badge danger">You work in this business: another member of staff must decide about it.</p> : null}
             {d.company ? <div className="small"><div><strong>Registered company</strong>: {d.company.legal_name || d.company.name}, ABN {d.company.abn ?? 'none'} ({d.company.abn_status === 'active' ? 'active on the register' : d.company.abn_status === 'format_ok' ? 'format checked only' : d.company.abn_status}). Registration status: {d.company.registrationStatus.replace(/_/g, ' ')}.</div><div>{d.company.address_line1}, {d.company.suburb} {d.company.state} {d.company.postcode}. {d.company.email} {d.company.email_verified_at ? '(confirmed)' : '(not confirmed)'}, {d.company.phone}</div></div> : null}
             <p>{d.supplier.summary}</p>
             <p className="small">{d.supplier.description}</p>
             <div className="small">Website {d.supplier.website || 'none'}. Public email {d.supplier.publicEmail || 'none'}, phone {d.supplier.publicPhone || 'none'}.</div>
             <Table head={['Location', 'Street (private)', 'Place']} rows={d.locations.map((l: any) => [l.label || l.kind, l.addressLine, `${l.suburb} ${l.state} ${l.postcode} ${l.country}`])} />
-            <Table head={['Capability', 'Materials', 'Capacity', 'Standards (declared)']} rows={d.capabilities.map((x: any) => [x.title, x.materials, x.capacity, x.standards])} />
+            <Table head={['Capability', 'Processes', 'Equipment', 'Materials', 'Capacity', 'Standards (declared)']} rows={d.capabilities.map((x: any) => [x.title, x.processes, x.equipment, x.materials, x.capacity, x.standards])} />
             {can['suppliers.decide'] ? (
               <div className="row wrap">
                 <button className="btn primary" onClick={() => void act(() => post(`${A}/suppliers/${company}/approve`, { note: ask('A note for the record (optional)') }), 'Approved and published')}>Approve{d.supplier.changesSubmitted ? ' changes' : ''}</button>
+                {d.supplier.status === 'submitted' ? <button className="btn" onClick={() => { const note = ask('What does the business need to add or change? It is told this note.'); if (note) void act(() => post(`${A}/suppliers/${company}/request-info`, { note }), 'Sent back for more information'); }}>Ask for more information</button> : null}
                 <button className="btn" onClick={() => { const note = ask('Why not? The business is told.'); if (note) void act(() => post(`${A}/suppliers/${company}/reject`, { note }), 'Not approved'); }}>Do not approve</button>
                 {d.supplier.status === 'suspended' ? <button className="btn" onClick={() => { const note = ask('Why is it reinstated?'); if (note) void act(() => post(`${A}/suppliers/${company}/reinstate`, { note }), 'Reinstated'); }}>Reinstate</button> : <button className="btn ghost danger" onClick={() => { const note = ask('Why is it suspended? The business is told.'); if (note) void act(() => post(`${A}/suppliers/${company}/suspend`, { note }), 'Suspended'); }}>Suspend</button>}
               </div>
@@ -235,12 +267,12 @@ function SupplierReview({ can }: { can: Record<string, boolean> }) {
           <section className="card card-pad stack">
             <h2 className="crm-subhead">Documents</h2>
             <Notice>Private. Opening one is recorded with your name. A document is opened only after its malware scan is clean.</Notice>
-            <Table head={['Document', 'Issuer', 'Expires', 'Scan', '']} rows={d.evidence.map((e: any) => [`${e.title} (${e.kindLabel})${e.removedAt ? ' (withdrawn)' : ''}`, e.issuer, `${dateText(e.expiresOn)} ${e.expiry === 'expired' ? '(expired)' : e.expiry === 'expiring' ? '(expiring)' : ''}`, e.scanStatus, can['evidence.open'] && e.scanStatus === 'clean' ? <button key="o" className="btn sm" onClick={() => void openDocument(`${A}/suppliers/${company}/evidence/${e.id}/link`).catch((err) => toast(errorMessage(err), 'error'))}>Open</button> : ''])} />
+            <Table head={['Document', 'Issuer', 'Expires', 'Scan', 'Review', '']} rows={d.evidence.map((e: any) => [`${e.title} (${e.kindLabel})${e.removedAt ? ' (withdrawn)' : ''}`, e.issuer, `${dateText(e.expiresOn)} ${e.expiry === 'expired' ? '(expired)' : e.expiry === 'expiring' ? '(expiring)' : ''}`, e.scanStatus, `${e.reviewLabel ?? ''}${e.review?.reviewer ? ` by ${e.review.reviewer}` : ''}`, can['evidence.open'] && e.scanStatus === 'clean' ? <button key="o" className="btn sm" onClick={() => void openDocument(`${A}/suppliers/${company}/evidence/${e.id}/link`).catch((err) => toast(errorMessage(err), 'error'))}>Open</button> : can['evidence.open'] && e.scanStatus === 'failed' && e.documentId ? <button key="r" className="btn sm" onClick={() => { const reason = (window.prompt('Why is it scanned again? (recorded)') ?? '').trim(); if (reason) void post(`${A}/documents/${e.documentId}/rescan`, { reason }).then(() => toast('Sent back to the malware scanner')).catch((err) => toast(errorMessage(err), 'error')); }}>Scan again</button> : ''])} />
           </section>
           <section className="card card-pad stack">
-            <h2 className="crm-subhead">Verification record</h2>
+            <div className="row"><h2 className="crm-subhead grow">Verification record</h2>{can['checks.record'] ? <button className="btn sm" onClick={() => void act(() => post(`${A}/suppliers/${company}/identity-lookup`, {}), 'Looked up on the register')}>Look up the register again</button> : null}</div>
             <Notice>Business identity checks are about who the business is. Documents sighted only record that BIZOMAT saw a document issued by someone else. BIZOMAT certifies no one and assesses no quality.</Notice>
-            <Table head={['Check', 'Area', 'Result', 'Subject', 'Valid until', 'Recorded', 'Note (private)', '']} rows={d.checks.map((k: any) => [k.label, k.area === 'identity' ? 'Identity' : 'Document sighted', k.revokedAt ? `Revoked: ${k.revokedReason}` : k.result, k.subject, dateText(k.validUntil), `${timeText(k.checkedAt)} by ${k.checkedBy}`, k.note, can['checks.record'] && !k.revokedAt ? <button key="r" className="btn sm ghost danger" onClick={() => { const reason = ask('Why is it revoked?'); if (reason) void act(() => post(`${A}/suppliers/${company}/checks/${k.id}/revoke`, { reason }), 'Revoked'); }}>Revoke</button> : ''])} />
+            <Table head={['Check', 'Area', 'Result', 'Subject', 'Valid until', 'Recorded', 'Note (private)', '']} rows={d.checks.map((k: any) => [k.label, k.area === 'identity' ? 'Identity' : 'Document sighted', k.revokedAt ? `Revoked: ${k.revokedReason}` : k.result, k.subject, dateText(k.validUntil), `${timeText(k.checkedAt)} by ${k.checkedBy}${k.automated ? ' (automated)' : ''}`, k.note, can['checks.record'] && !k.revokedAt ? <button key="r" className="btn sm ghost danger" onClick={() => { const reason = ask('Why is it revoked?'); if (reason) void act(() => post(`${A}/suppliers/${company}/checks/${k.id}/revoke`, { reason }), 'Revoked'); }}>Revoke</button> : ''])} />
             {can['checks.record'] ? (
               <div className="form-grid">
                 <div className="field"><label htmlFor="ck-type">Check</label><select id="ck-type" className="select" value={check.checkType} onChange={(e) => setCheck({ ...check, checkType: e.target.value })}>{d.checkTypes.map((t: any) => <option key={t.key} value={t.key}>{t.area === 'identity' ? 'Identity: ' : 'Document: '}{t.label}</option>)}</select></div>
@@ -360,14 +392,49 @@ function Complaints({ can }: { can: Record<string, boolean> }) {
   );
 }
 
-function Notifications() {
+function Notifications({ can }: { can: Record<string, boolean> }) {
   const [status, setStatus] = useState('failed');
   const q = useStaff(`/notifications?status=${status}`, [status]);
+  const act = useAct();
   return (
-    <section className="card card-pad stack">
-      <div className="row"><h2 className="crm-subhead grow">Notifications</h2><select aria-label="Status" className="select" value={status} onChange={(e) => setStatus(e.target.value)}><option value="failed">Failed</option><option value="skipped">Skipped</option><option value="queued">Queued</option><option value="delivered">Delivered</option><option value="">All</option></select></div>
-      <Q q={q}>{(d: any) => <><p className="small">{d.counts.map((c: any) => `${c.channel.replace('_', '-')} ${c.status}: ${c.n}`).join('. ')}</p><Table head={['Business', 'To', 'Kind', 'Channel', 'Status', 'Detail', 'Email now', 'At']} rows={d.notifications.map((n: any) => [n.company ?? '', n.user ?? '', n.kind, n.channel, n.status, n.detail, `${n.emailStatus ?? ''} ${n.emailError ?? ''}`, timeText(n.at)])} /></>}</Q>
-    </section>
+    <div className="stack">
+      <NotificationSettings can={can} />
+      <section className="card card-pad stack">
+        <div className="row"><h2 className="crm-subhead grow">Notifications</h2><select aria-label="Status" className="select" value={status} onChange={(e) => setStatus(e.target.value)}><option value="failed">Failed</option><option value="pending">Pending (in the outbox)</option><option value="skipped">Skipped</option><option value="queued">Queued</option><option value="delivered">Delivered</option><option value="">All</option></select></div>
+        <Notice>Transactional only: each is about a record the person works on. Emails carry a reference and the event, never a message, a price or a document link.</Notice>
+        <Q q={q}>{(d: any) => <><p className="small">{d.counts.map((c: any) => `${c.channel.replace('_', '-')} ${c.status}: ${c.n}`).join('. ')}</p><Table head={['Business', 'To', 'Event', 'Channel', 'Status', 'Detail', 'Email now', 'At', '']} rows={d.notifications.map((n: any) => [n.company ?? '', n.user ?? '', n.title || n.kind, n.channel, `${n.status}${n.retryOf ? ' (a retry)' : ''}`, n.detail, `${n.emailStatus ?? ''} ${n.emailError ?? ''}`, timeText(n.at), can['notifications.retry'] && n.retryable ? <button key="r" className="btn sm" onClick={() => void act(() => post(`${A}/notifications/${n.id}/retry`, {}), 'Sent again')}>Send again</button> : ''])} /></>}</Q>
+      </section>
+    </div>
+  );
+}
+
+function NotificationSettings({ can }: { can: Record<string, boolean> }) {
+  const q = useStaff('/notification-settings');
+  const act = useAct();
+  const [draft, setDraft] = useState<any>(null);
+  return (
+    <Q q={q}>
+      {(d: any) => {
+        const s = draft ?? d.settings;
+        const edit = !!can['notifications.manage'];
+        const num = (v: string) => Math.max(0, Math.round(Number(v) || 0));
+        return (
+          <section className="card card-pad stack" aria-labelledby="mkt-notify-settings">
+            <h2 id="mkt-notify-settings" className="crm-subhead">Email settings</h2>
+            <p className="small muted">Marketplace email is {d.emailSwitch ? 'switched on' : 'switched off'} (marketplace_email, changed in the Control Centre). In-app alerts always arrive; these settings decide the email copies.</p>
+            <ul className="mkt-list">{d.categories.map((c: any) => <li key={c.key} className="row"><label className="row grow"><input type="checkbox" disabled={!edit} checked={!!s.categories[c.key]} onChange={(e) => setDraft({ ...s, categories: { ...s.categories, [c.key]: e.target.checked } })} /> {c.label}</label></li>)}</ul>
+            <div className="form-grid">
+              <div className="field"><label htmlFor="ns-person">A day, per person</label><input id="ns-person" className="input" inputMode="numeric" disabled={!edit} value={s.limits.perPersonPerDay} onChange={(e) => setDraft({ ...s, limits: { ...s.limits, perPersonPerDay: num(e.target.value) } })} /></div>
+              <div className="field"><label htmlFor="ns-company">A day, per company</label><input id="ns-company" className="input" inputMode="numeric" disabled={!edit} value={s.limits.perCompanyPerDay} onChange={(e) => setDraft({ ...s, limits: { ...s.limits, perCompanyPerDay: num(e.target.value) } })} /></div>
+              <div className="field"><label htmlFor="ns-platform">A day, the whole Marketplace</label><input id="ns-platform" className="input" inputMode="numeric" disabled={!edit} value={s.limits.platformPerDay} onChange={(e) => setDraft({ ...s, limits: { ...s.limits, platformPerDay: num(e.target.value) } })} /><span className="small muted">At most {d.ceiling - 50}: the platform sends {d.ceiling} a day in all.</span></div>
+              <div className="field"><label htmlFor="ns-reply">Reply reminder, days before the reply date</label><input id="ns-reply" className="input" inputMode="numeric" disabled={!edit} value={s.reminders.replyByDays} onChange={(e) => setDraft({ ...s, reminders: { ...s.reminders, replyByDays: num(e.target.value) } })} /><span className="small muted">0: no reply reminders.</span></div>
+              <div className="field"><label htmlFor="ns-expiry">Document expiry reminders, days before (comma separated)</label><input id="ns-expiry" className="input" disabled={!edit} value={s.reminders.evidenceExpiryDays.join(', ')} onChange={(e) => setDraft({ ...s, reminders: { ...s.reminders, evidenceExpiryDays: e.target.value.split(',').map((x) => num(x)).filter((x) => x > 0).slice(0, 4) } })} /></div>
+            </div>
+            {edit && draft ? <div className="row"><div className="grow" /><button className="btn" onClick={() => setDraft(null)}>Cancel</button><button className="btn primary" onClick={async () => { const reason = (window.prompt('Why do the settings change? (recorded)') ?? '').trim(); if (reason && (await act(() => put(`${A}/notification-settings`, { ...draft, reason }), 'Settings saved'))) setDraft(null); }}>Save settings</button></div> : null}
+          </section>
+        );
+      }}
+    </Q>
   );
 }
 

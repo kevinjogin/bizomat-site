@@ -3,7 +3,7 @@
 // closing) and the supplier's side (requests received, accept or decline, questions, quotations and revisions, documents).
 // The server enforces every rule and keeps each supplier out of every other supplier's records; these screens only show.
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { errorMessage, get, post, put } from '../../lib/api';
 import { useDebounced } from '../../lib/hooks';
@@ -75,12 +75,16 @@ function RfqForm({ companyId, view, initial, onSaved }: { companyId: string; vie
     replyBy: r?.replyBy ?? '',
     expiresOn: r?.expiresOn ?? '',
     currency: r?.currency ?? 'AUD',
+    targetBudget: r?.targetBudgetCents != null ? String(r.targetBudgetCents / 100) : '',
+    budgetShared: !!r?.budgetShared,
+    sharingNote: r?.sharingNote ?? '',
   });
   const [lines, setLines] = useState<Line[]>(initial?.lines?.length ? initial.lines.map((l: any) => ({ ...l, quantity: String(l.quantity) })) : [blankLine()]);
   const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value });
   const save = async (e: FormEvent) => {
     e.preventDefault();
-    const body = { ...f, categoryId: f.categoryId || null, requiredBy: f.requiredBy || null, replyBy: f.replyBy || null, expiresOn: f.expiresOn || null, lines: lines.filter((l) => l.item.trim()).map((l) => ({ ...l, quantity: Number(l.quantity) })) };
+    const { targetBudget, ...rest } = f;
+    const body = { ...rest, targetBudgetCents: targetBudget.trim() ? toCents(targetBudget) : null, categoryId: f.categoryId || null, requiredBy: f.requiredBy || null, replyBy: f.replyBy || null, expiresOn: f.expiresOn || null, lines: lines.filter((l) => l.item.trim()).map((l) => ({ ...l, quantity: Number(l.quantity) })) };
     try {
       const out = r ? await put<any>(mkPath(companyId, `/rfqs/${r.id}`), body) : await post<any>(mkPath(companyId, '/rfqs'), body);
       toast('Saved as a draft');
@@ -105,6 +109,8 @@ function RfqForm({ companyId, view, initial, onSaved }: { companyId: string; vie
         <div className="field mkt-span-2"><label htmlFor="rf-terms">Delivery terms</label><input id="rf-terms" className="input" maxLength={300} value={f.deliveryTerms} onChange={set('deliveryTerms')} /></div>
         <div className="field"><label htmlFor="rf-req">Needed by</label><input id="rf-req" type="date" className="input" value={f.requiredBy} onChange={set('requiredBy')} /></div>
         <div className="field"><label htmlFor="rf-reply">Replies by</label><input id="rf-reply" type="date" className="input" value={f.replyBy} onChange={set('replyBy')} /></div>
+        <div className="field"><label htmlFor="rf-bud">Target budget (optional)</label><input id="rf-bud" className="input" inputMode="decimal" value={f.targetBudget} onChange={(e) => setF({ ...f, targetBudget: e.target.value })} /><label className="row small"><input type="checkbox" checked={f.budgetShared} onChange={(e) => setF({ ...f, budgetShared: e.target.checked })} /> Show it to the invited suppliers</label></div>
+        <div className="field mkt-span-2"><label htmlFor="rf-share">Instructions on sharing the documents (optional)</label><input id="rf-share" className="input" maxLength={500} value={f.sharingNote} onChange={(e) => setF({ ...f, sharingNote: e.target.value })} placeholder="For example: drawings are confidential; do not share outside your business" /><span className="muted small">Documents are only ever opened by the suppliers you invite, through one-use links.</span></div>
         <div className="field"><label htmlFor="rf-exp">Request open until (optional)</label><input id="rf-exp" type="date" className="input" value={f.expiresOn} onChange={set('expiresOn')} /><span className="muted small">Not set: 60 days after the reply date.</span></div>
       </div>
       <h3 className="small">Requirements</h3>
@@ -126,10 +132,36 @@ function RfqForm({ companyId, view, initial, onSaved }: { companyId: string; vie
   );
 }
 
+/**
+ * A new request. Opened from a supplier's public profile ("Ask for a quotation", ?supplier=<slug>), the supplier is
+ * chosen as soon as the draft is saved; more can be added before it is submitted.
+ */
 export function RfqNew({ companyId, view }: { companyId: string; view: SupplierView }) {
   const nav = useNavigate();
   const qc = useQueryClient();
-  return <RfqForm companyId={companyId} view={view} onSaved={async (id) => { await qc.invalidateQueries({ queryKey: ['mkt', companyId, 'rfqs'] }); nav(mkPage(companyId, `/rfqs/${id}`)); }} />;
+  const toast = useToast();
+  const [params] = useSearchParams();
+  const wanted = /^[a-z0-9-]{3,60}$/.test(params.get('supplier') ?? '') ? params.get('supplier')! : null;
+  return (
+    <div className="stack">
+      {wanted ? <Notice>The supplier you chose on its public profile ({wanted}) is added to this request when you save the draft. You can add up to 19 more before you submit it.</Notice> : null}
+      <RfqForm
+        companyId={companyId}
+        view={view}
+        onSaved={async (id) => {
+          if (wanted) {
+            try {
+              await put(mkPath(companyId, `/rfqs/${id}/suppliers`), { suppliers: [wanted] });
+            } catch (err) {
+              toast(`The draft is saved, but the supplier could not be added: ${errorMessage(err)}`, 'error');
+            }
+          }
+          await qc.invalidateQueries({ queryKey: ['mkt', companyId, 'rfqs'] });
+          nav(mkPage(companyId, `/rfqs/${id}`));
+        }}
+      />
+    </div>
+  );
 }
 
 function SupplierPicker({ companyId, chosen, onSave }: { companyId: string; chosen: { slug: string; name: string }[]; onSave: (slugs: string[]) => Promise<void> }) {
@@ -197,7 +229,7 @@ function UploadDoc({ path, kinds, extra, onDone }: { path: string; kinds: [strin
     <div className="form-grid">
       <div className="field"><label htmlFor="ud-kind">Document</label><select id="ud-kind" className="select" value={kind} onChange={(e) => setKind(e.target.value)}>{kinds.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
       <div className="field"><label htmlFor="ud-title">Title</label><input id="ud-title" className="input" maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} /></div>
-      <div className="field mkt-span-2"><label htmlFor="ud-file">File (PDF, PNG or JPEG, up to 10 MB; drawings as PDF)</label><input id="ud-file" type="file" accept="application/pdf,image/png,image/jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>
+      <div className="field mkt-span-2"><label htmlFor="ud-file">File (PDF, PNG or JPEG, up to 2 MB; drawings as PDF)</label><input id="ud-file" type="file" accept="application/pdf,image/png,image/jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>
       <div className="row mkt-span-2"><div className="grow" /><button type="button" className="btn" onClick={() => void send()}><Icon name="upload" /> Upload</button></div>
     </div>
   );
@@ -234,7 +266,8 @@ export function RfqDetail({ companyId, view }: { companyId: string; view: Suppli
   return (
     <div className="stack">
       <section className="card card-pad stack">
-        <div className="row wrap"><h2 className="crm-subhead grow">{r.reference}: {r.title}</h2><Badge s={r.status} /></div>
+        <div className="row wrap"><h2 className="crm-subhead grow">{r.reference}: {r.title}</h2><Badge s={r.status} />{r.stage ? <span className="badge">{r.stage.label}</span> : null}</div>
+        {r.targetBudgetCents != null ? <p className="small muted">Target budget {money(r.targetBudgetCents, r.currency)} ({r.budgetShared ? 'shown to the invited suppliers' : 'kept to your business'}).</p> : null}
         {r.status === 'submitted' && r.reviewReasons.length ? <p>BIZOMAT reviews this request before it is sent, because: {r.reviewReasons.join(' ')}</p> : null}
         {r.cancelReason ? <p className="muted">{r.cancelReason}</p> : null}
         <p>{r.description}</p>
@@ -288,20 +321,23 @@ export function RfqDetail({ companyId, view }: { companyId: string; view: Suppli
         <section className="card card-pad stack">
           <h2 className="crm-subhead">Quotations compared</h2>
           <Notice>{cmp.data.note}</Notice>
+          {cmp.data.summary ? <p className="small">{cmp.data.summary.invited} invited: {cmp.data.summary.quoted} quoted, {cmp.data.summary.declined} declined, {cmp.data.summary.outstanding} still to answer.</p> : null}
           <div className="crm-table-scroll">
             <table className="data-table responsive">
-              <thead><tr><th>Supplier</th><th className="num">Total</th><th>Basis</th><th>Valid until</th><th>Delivery</th><th>Exclusions</th><th>Assumptions</th><th className="num">Revisions</th></tr></thead>
+              <thead><tr><th>Supplier</th><th className="num">Total</th><th>Basis</th><th>Valid until</th><th>Delivery</th><th>Exclusions</th><th>Deviations</th><th>Assumptions</th><th className="num">Revisions</th><th>Your mark</th></tr></thead>
               <tbody>
                 {cmp.data.rows.map((x: any) => (
                   <tr key={x.supplierCompanyId}>
-                    <td data-label="Supplier">{x.name}<div className="muted small">{INV_STATUS[x.status] ?? x.status}</div></td>
+                    <td data-label="Supplier">{x.name}<div className="muted small">{INV_STATUS[x.status] ?? x.status}{x.declineReason ? `: ${x.declineReason}` : ''}</div></td>
                     <td data-label="Total" className={`num${x.lowestInCurrency ? ' mkt-lowest' : ''}`}>{x.quote ? money(x.quote.totalCents, x.quote.currency) : ''}{x.lowestInCurrency ? <div className="badge success">Lowest in {x.quote.currency}</div> : null}</td>
                     <td data-label="Basis">{x.quote?.priceBasis}</td>
                     <td data-label="Valid until">{x.quote ? <>{dateText(x.quote.validUntil)}{x.quote.expired ? <div className="badge danger">Expired</div> : null}</> : null}</td>
                     <td data-label="Delivery">{x.quote ? `${x.quote.deliveryDays !== null ? `${x.quote.deliveryDays} days. ` : ''}${x.quote.deliveryEstimate}` : ''}</td>
                     <td data-label="Exclusions">{x.quote?.exclusions}</td>
+                    <td data-label="Deviations">{x.quote?.deviations}</td>
                     <td data-label="Assumptions">{x.quote?.assumptions}</td>
-                    <td data-label="Revisions" className="num">{x.revisions}</td>
+                    <td data-label="Revisions" className="num">{x.revisions}{x.history?.length > 1 ? <div className="muted small">{x.history.map((h: any) => `v${h.version} ${money(h.totalCents, h.currency)}`).join(', ')}</div> : null}</td>
+                    <td data-label="Your mark">{x.mark ? <span className="badge">{x.mark === 'shortlisted' ? 'Shortlisted' : 'Rejected'}</span> : null}{edit && x.quote && (r.status === 'sent' || r.status === 'closed') ? <div className="row">{x.mark !== 'shortlisted' ? <button className="btn sm" onClick={() => void act(`/suppliers/${x.supplierCompanyId}/mark`, { mark: 'shortlisted' }, 'Shortlisted')}>Shortlist</button> : null}{x.mark !== 'rejected' ? <button className="btn sm" onClick={() => void act(`/suppliers/${x.supplierCompanyId}/mark`, { mark: 'rejected' }, 'Marked rejected')}>Reject</button> : null}{x.mark ? <button className="btn sm ghost" onClick={() => void act(`/suppliers/${x.supplierCompanyId}/mark`, { mark: '' }, 'Mark removed')}>Clear</button> : null}</div> : null}</td>
                   </tr>
                 ))}
               </tbody>
@@ -315,6 +351,8 @@ export function RfqDetail({ companyId, view }: { companyId: string; view: Suppli
               <div className="row mkt-span-2"><button className="btn" onClick={() => void act('/outcome', { ...outcome, supplierCompanyId: outcome.supplierCompanyId || null }, 'Outcome recorded')}>Record outcome</button><div className="grow" /><button className="btn primary" onClick={() => void act('/close', {}, 'Closed')}>Close the request</button></div>
             </div>
           ) : null}
+          {edit && r.status === 'closed' && r.outcome?.outcome === 'awarded' && !r.completedAt ? <div className="row"><button className="btn" onClick={() => void act('/complete', { note: '' }, 'Recorded as completed')}>Record the order as completed</button><span className="muted small">Optional, for your records: BIZOMAT takes no part in the order or its payment.</span></div> : null}
+          {r.completedAt ? <p className="small">Order recorded as completed {timeText(r.completedAt)}.</p> : null}
           {r.outcome ? <p className="small">Outcome recorded {timeText(r.outcome.at)}: {r.outcome.outcome.replace('_', ' ')}{r.outcome.supplierCompanyId ? ` (${names[r.outcome.supplierCompanyId] ?? ''})` : ''}.</p> : null}
         </section>
       ) : null}
@@ -366,7 +404,7 @@ export function InvitationDetail({ companyId, view }: { companyId: string; view:
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['mkt', companyId, 'inv', rfqId], queryFn: () => get<any>(mkPath(companyId, `/invitations/${rfqId}`)) });
   const [question, setQuestion] = useState('');
-  const [qf, setQf] = useState({ total: '', currency: 'AUD', priceBasis: '', validUntil: '', deliveryDays: '', deliveryEstimate: '', exclusions: '', assumptions: '', notes: '' });
+  const [qf, setQf] = useState({ total: '', currency: 'AUD', priceBasis: '', validUntil: '', deliveryDays: '', deliveryEstimate: '', exclusions: '', deviations: '', assumptions: '', notes: '' });
   const [unit, setUnit] = useState<Record<string, string>>({});
   const [reporting, setReporting] = useState(false);
   const refresh = () => qc.invalidateQueries({ queryKey: ['mkt', companyId] });
@@ -391,13 +429,15 @@ export function InvitationDetail({ companyId, view }: { companyId: string; view:
     const total = toCents(qf.total);
     if (total === null || total === 'bad') return toast('Enter the total like 1250.00', 'error');
     const lines = Object.entries(unit).map(([lineId, v]) => ({ lineId, c: toCents(v) })).filter((x) => typeof x.c === 'number').map((x) => ({ lineId: x.lineId, unitPriceCents: x.c as number }));
-    await call('/quotes', { totalCents: total, currency: qf.currency, priceBasis: qf.priceBasis, validUntil: qf.validUntil, deliveryDays: qf.deliveryDays ? Number(qf.deliveryDays) : null, deliveryEstimate: qf.deliveryEstimate, exclusions: qf.exclusions, assumptions: qf.assumptions, notes: qf.notes, lines }, 'Quotation sent to the buyer');
+    await call('/quotes', { totalCents: total, currency: qf.currency, priceBasis: qf.priceBasis, validUntil: qf.validUntil, deliveryDays: qf.deliveryDays ? Number(qf.deliveryDays) : null, deliveryEstimate: qf.deliveryEstimate, exclusions: qf.exclusions, deviations: qf.deviations, assumptions: qf.assumptions, notes: qf.notes, lines }, 'Quotation sent to the buyer');
   };
   const current = d.quotes.find((x: any) => x.status === 'current');
   return (
     <div className="stack">
       <section className="card card-pad stack">
         <div className="row wrap"><h2 className="crm-subhead grow">{r.reference}: {r.title}</h2><Badge s={r.status} /><span className="badge">{INV_STATUS[d.invitation.status] ?? d.invitation.status}</span></div>
+        {r.targetBudgetCents != null ? <p className="small">The buyer's target budget: {money(r.targetBudgetCents, r.currency)}.</p> : null}
+        {r.sharingNote ? <Notice>The buyer asks: {r.sharingNote}</Notice> : null}
         <p className="muted small">From {d.buyer.name}. Replies by {dateText(r.replyBy)}{r.repliesClosed ? ' (closed)' : ''}.</p>
         {r.outcome?.outcome === 'awarded' ? <p className="badge success">The buyer chose your quotation. Agree the order with the buyer directly.</p> : null}
         <p>{r.description}</p>
@@ -440,6 +480,7 @@ export function InvitationDetail({ companyId, view }: { companyId: string; view:
             <div className="field"><label htmlFor="qt-days">Delivery (days from order)</label><input id="qt-days" className="input" inputMode="numeric" value={qf.deliveryDays} onChange={(e) => setQf({ ...qf, deliveryDays: e.target.value })} /></div>
             <div className="field"><label htmlFor="qt-est">Delivery estimate</label><input id="qt-est" className="input" maxLength={300} value={qf.deliveryEstimate} onChange={(e) => setQf({ ...qf, deliveryEstimate: e.target.value })} /></div>
             <div className="field mkt-span-2"><label htmlFor="qt-exc">Exclusions</label><textarea id="qt-exc" className="input" rows={2} maxLength={2000} value={qf.exclusions} onChange={(e) => setQf({ ...qf, exclusions: e.target.value })} /></div>
+            <div className="field mkt-span-2"><label htmlFor="qt-dev">Technical deviations (optional)</label><textarea id="qt-dev" className="input" rows={2} maxLength={2000} value={qf.deviations} onChange={(e) => setQf({ ...qf, deviations: e.target.value })} placeholder="Where your offer differs from the request: material, tolerance, finish, standard" /></div>
             <div className="field mkt-span-2"><label htmlFor="qt-ass">Assumptions</label><textarea id="qt-ass" className="input" rows={2} maxLength={2000} value={qf.assumptions} onChange={(e) => setQf({ ...qf, assumptions: e.target.value })} /></div>
             {d.lines.map((l: any) => <div key={l.id} className="field"><label htmlFor={`qt-l-${l.id}`}>Unit price: {l.item}</label><input id={`qt-l-${l.id}`} className="input" inputMode="decimal" value={unit[l.id] ?? ''} onChange={(e) => setUnit({ ...unit, [l.id]: e.target.value })} /></div>)}
             <div className="field mkt-span-2"><label htmlFor="qt-notes">Notes</label><textarea id="qt-notes" className="input" rows={2} maxLength={2000} value={qf.notes} onChange={(e) => setQf({ ...qf, notes: e.target.value })} /></div>

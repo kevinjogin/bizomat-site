@@ -3,7 +3,7 @@
 Generated from `src/data/learn/` by `node scripts/learn/coverage.ts`; do not edit by hand (`tests/learn.test.ts`
 fails when this file is out of step). The Knowledge Centre is at https://bizomat.ai/learn/.
 
-Totals: 34 guides, 16 workflows, 171 tutorials (925 steps), 427 questions, 299 buttons explained.
+Totals: 36 guides, 16 workflows, 176 tutorials (949 steps), 438 questions, 306 buttons explained.
 
 Columns: A what, B purpose, C who, D access path, E tutorials (steps), F buttons, G questions, H related guides,
 I workflows, J link into the ERP. "Not yet" counts the parts listed as planned or in development.
@@ -17,6 +17,7 @@ I workflows, J link into the ERP. "Not yet" counts the parts listed as planned o
 | [Finding your way around](/learn/#navigation) | Live | yes | 5 (22) | 7 | 7 | 5 | 1 | 1 | 2026-11-20 |
 | [Companies](/learn/#companies) | Live | yes | 5 (25) | 8 | 9 | 5 | 0 | 4 | 2026-11-20 |
 | [Roles and permissions](/learn/#roles-and-permissions) | Live | yes | 5 (19) | 7 | 8 | 6 | 3 | 2 | 2026-11-20 |
+| [Research surveys](/learn/#research-surveys) | In development | yes | 1 (4) | 0 | 4 | 3 | 0 | 1 | 2026-11-26 |
 
 ## ERP modules
 
@@ -33,6 +34,7 @@ I workflows, J link into the ERP. "Not yet" counts the parts listed as planned o
 | [Manufacturing](/learn/#manufacturing) | Live | yes | 5 (25) | 12 | 11 | 7 | 5 | 6 | 2026-11-20 |
 | [Quality](/learn/#quality) | Live | yes | 4 (25) | 12 | 10 | 7 | 3 | 5 | 2026-11-20 |
 | [Warehouse: Orders and dispatch](/learn/#supply-chain) | Live | yes | 5 (28) | 12 | 11 | 7 | 4 | 6 | 2026-11-20 |
+| [Marketplace](/learn/#marketplace) | In development | yes | 4 (20) | 7 | 7 | 5 | 0 | 5 | 2026-11-26 |
 | [Maintenance](/learn/#maintenance) | Live | yes | 10 (51) | 21 | 15 | 7 | 2 | 10 | 2026-11-21 |
 | [Health and Safety](/learn/#whs) | Live | yes | 14 (68) | 18 | 14 | 6 | 2 | 10 | 2026-11-25 |
 | [People and HR](/learn/#people-hr) | Live | yes | 3 (13) | 6 | 7 | 4 | 0 | 2 | 2026-11-20 |

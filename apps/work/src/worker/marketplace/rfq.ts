@@ -79,13 +79,41 @@ export interface RfqRow {
   created_by: string | null;
   created_at: number;
   updated_at: number;
+  // migration 0049
+  target_budget_cents?: number | null;
+  budget_shared?: number;
+  sharing_note?: string;
+  completed_at?: number | null;
+  completion_note?: string;
+}
+
+/**
+ * Where a request stands for people, worked out from its record (the status changes only through its own routes):
+ * draft; published and held for BIZOMAT's review; open; closing soon (replies due within two days); under evaluation
+ * (the reply date has passed); awarded; completed (the buyer recorded the order done); closed; cancelled; expired.
+ */
+export function lifecycleStage(r: Pick<RfqRow, 'status' | 'reply_by' | 'outcome'> & { completed_at?: number | null }, at = Date.now()): { key: string; label: string } {
+  const d = (n: number) => new Date(at + n * 86_400_000).toISOString().slice(0, 10);
+  if (r.status === 'draft') return { key: 'draft', label: 'Draft' };
+  if (r.status === 'submitted') return { key: 'held', label: 'Published: waiting for BIZOMAT’s review' };
+  if (r.status === 'sent') {
+    if (r.reply_by && r.reply_by < d(0)) return { key: 'under_evaluation', label: 'Under evaluation' };
+    if (r.reply_by && r.reply_by <= d(2)) return { key: 'closing_soon', label: 'Open: closing soon' };
+    return { key: 'open', label: 'Open: invitations sent' };
+  }
+  if (r.status === 'closed') {
+    if (r.completed_at) return { key: 'completed', label: 'Completed' };
+    if (r.outcome === 'awarded') return { key: 'awarded', label: 'Awarded' };
+    return { key: 'closed', label: r.outcome === 'not_awarded' ? 'Closed: no award' : 'Closed' };
+  }
+  return { key: r.status, label: r.status === 'cancelled' ? 'Cancelled' : 'Expired' };
 }
 
 // ------------------------------------------------------------------ expiry
 
 /** RFQs still open (sent or held) past their expiry date become expired; run by the 15-minute run and before reads. */
-export async function expireRfqs(db: D1Database, at = Date.now()): Promise<number> {
-  const due = await db.prepare("SELECT id, company_id, reference FROM mkt_rfqs WHERE status IN ('sent', 'submitted') AND expires_on IS NOT NULL AND expires_on < ? LIMIT 200").bind(today(at)).all<{ id: string; company_id: string; reference: string }>();
+export async function expireRfqs(db: D1Database, at = Date.now(), env?: Env): Promise<number> {
+  const due = await db.prepare("SELECT id, company_id, reference, created_by FROM mkt_rfqs WHERE status IN ('sent', 'submitted') AND expires_on IS NOT NULL AND expires_on < ? LIMIT 200").bind(today(at)).all<{ id: string; company_id: string; reference: string; created_by: string | null }>();
   if (!due.results.length) return 0;
   const stmts: D1PreparedStatement[] = [];
   for (const r of due.results) {
@@ -93,6 +121,7 @@ export async function expireRfqs(db: D1Database, at = Date.now()): Promise<numbe
     stmts.push(mktEventStmt(db, { companyId: r.company_id, area: 'rfq', actorId: null, actorName: 'BIZOMAT', actorKind: 'system', action: 'rfq.expired', entityType: 'rfq', entityId: r.id, summary: `${r.reference} expired without being closed`, at }));
   }
   await db.batch(stmts);
+  if (env) for (const r of due.results) await notify(env, { companyId: r.company_id, area: 'rfq', kind: 'rfq_expired', entityId: r.id, title: `Request ${r.reference} expired without being closed`, link: `/c/${r.company_id}/marketplace/rfqs/${r.id}`, dedupe: `expired:${r.id}`, roles: ['owner', 'admin'], userIds: [r.created_by] }).catch(() => undefined);
   return due.results.length;
 }
 
@@ -121,6 +150,12 @@ const rfqDTO = (r: RfqRow) => ({
   cancelReason: r.cancel_reason,
   expiredAt: r.expired_at,
   repliesClosed: !!r.reply_by && r.reply_by < today(),
+  stage: lifecycleStage(r),
+  targetBudgetCents: r.target_budget_cents ?? null,
+  budgetShared: !!r.budget_shared,
+  sharingNote: r.sharing_note ?? '',
+  completedAt: r.completed_at ?? null,
+  completionNote: r.completion_note ?? '',
   createdAt: r.created_at,
   updatedAt: r.updated_at,
 });
@@ -140,6 +175,7 @@ export const quoteDTO = (q: any) => ({
   exclusions: q.exclusions,
   assumptions: q.assumptions,
   notes: q.notes,
+  deviations: q.deviations ?? '',
   lines: parseJson<{ lineId: string; unitPriceCents: number; note: string }[]>(q.lines_json, []),
   submittedByName: q.submitted_by_name,
   submittedAt: q.submitted_at,
@@ -200,6 +236,10 @@ const rfqSchema = z
     replyBy: zDate.nullable().default(null),
     expiresOn: zDate.nullable().default(null),
     currency: z.string().trim().toUpperCase().regex(/^[A-Z]{3}$/, 'Use a currency code such as AUD').default('AUD'),
+    // optional: a target budget, shared with the invited suppliers only if the buyer chooses
+    targetBudgetCents: z.number().int().min(0).max(1e13).nullable().default(null),
+    budgetShared: z.boolean().default(false),
+    sharingNote: zText(500),
     lines: z.array(lineSchema).max(MAX_LINES).default([]),
   })
   .refine((v) => !v.replyBy || !v.expiresOn || v.expiresOn >= v.replyBy, { path: ['expiresOn'], message: 'The request cannot end before replies close' });
@@ -250,9 +290,9 @@ rfqRoutes.post('/c/:company/rfqs', async (c) => {
     db
       .prepare(
         `INSERT INTO mkt_rfqs (id, company_id, reference, title, description, category_id, technical_requirements, quality_requirements, delivery_suburb, delivery_state, delivery_country, delivery_terms,
-           required_by, reply_by, expires_on, currency, status, search, created_by, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?)`,
+           required_by, reply_by, expires_on, currency, target_budget_cents, budget_shared, sharing_note, status, search, created_by, created_at, updated_at, updated_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'draft', ?, ?, ?, ?, ?)`,
       )
-      .bind(id, a.companyId, reference, input.title, input.description, input.categoryId, input.technicalRequirements, input.qualityRequirements, input.deliverySuburb, input.deliveryState, input.deliveryCountry, input.deliveryTerms, input.requiredBy, input.replyBy, input.expiresOn, input.currency, rfqSearch(input), a.userId, t, t, a.userId),
+      .bind(id, a.companyId, reference, input.title, input.description, input.categoryId, input.technicalRequirements, input.qualityRequirements, input.deliverySuburb, input.deliveryState, input.deliveryCountry, input.deliveryTerms, input.requiredBy, input.replyBy, input.expiresOn, input.currency, input.targetBudgetCents, input.budgetShared ? 1 : 0, input.sharingNote, rfqSearch(input), a.userId, t, t, a.userId),
     ...lineStmts(db, a.companyId, id, input.lines),
     mktEventStmt(db, { ...by(a), companyId: a.companyId, action: 'rfq.created', entityType: 'rfq', entityId: id, summary: `${reference} drafted: ${input.title}`, at: t }),
   ]);
@@ -298,9 +338,9 @@ rfqRoutes.put('/c/:company/rfqs/:id', async (c) => {
     db
       .prepare(
         `UPDATE mkt_rfqs SET title = ?, description = ?, category_id = ?, technical_requirements = ?, quality_requirements = ?, delivery_suburb = ?, delivery_state = ?, delivery_country = ?, delivery_terms = ?,
-           required_by = ?, reply_by = ?, expires_on = ?, currency = ?, search = ?, updated_at = ?, updated_by = ? WHERE company_id = ? AND id = ? AND status = 'draft'`,
+           required_by = ?, reply_by = ?, expires_on = ?, currency = ?, target_budget_cents = ?, budget_shared = ?, sharing_note = ?, search = ?, updated_at = ?, updated_by = ? WHERE company_id = ? AND id = ? AND status = 'draft'`,
       )
-      .bind(input.title, input.description, input.categoryId, input.technicalRequirements, input.qualityRequirements, input.deliverySuburb, input.deliveryState, input.deliveryCountry, input.deliveryTerms, input.requiredBy, input.replyBy, input.expiresOn, input.currency, rfqSearch(input), t, a.userId, a.companyId, r.id),
+      .bind(input.title, input.description, input.categoryId, input.technicalRequirements, input.qualityRequirements, input.deliverySuburb, input.deliveryState, input.deliveryCountry, input.deliveryTerms, input.requiredBy, input.replyBy, input.expiresOn, input.currency, input.targetBudgetCents, input.budgetShared ? 1 : 0, input.sharingNote, rfqSearch(input), t, a.userId, a.companyId, r.id),
     ...lineStmts(db, a.companyId, r.id, input.lines),
     mktEventStmt(db, { ...by(a), companyId: a.companyId, action: 'rfq.changed', entityType: 'rfq', entityId: r.id, summary: `${r.reference} changed`, before: { title: r.title, replyBy: r.reply_by }, after: { title: input.title, replyBy: input.replyBy, lines: input.lines.length }, at: t }),
   ]);
@@ -353,13 +393,16 @@ export async function sendRfq(env: Env, r: RfqRow, actor: { id: string | null; n
       area: 'rfq',
       kind: 'rfq_invitation',
       entityId: r.id,
-      title: `${buyer?.name ?? 'A buyer'} asks you to quote: ${r.title}`,
-      body: `Request ${r.reference}${r.reply_by ? `, replies by ${r.reply_by}` : ''}. Open it in the Marketplace to accept, ask a question or quote.`,
+      // the title goes into the email: a reference and the buyer's name, never the request's own title or content
+      title: `${buyer?.name ?? 'A buyer'} asks you to quote: request ${r.reference}${r.reply_by ? `, replies by ${r.reply_by}` : ''}`,
+      body: `${r.title}. Open it in the Marketplace to accept, ask a question or quote.`,
       link: `/c/${i.supplier_company_id}/marketplace/invitations/${r.id}`,
       dedupe: `invite:${r.id}`,
       roles: ['owner', 'admin', 'manager'],
     });
   }
+  // the buyer's own confirmation: the request went out, to how many suppliers
+  await notify(env, { companyId: r.company_id, area: 'rfq', kind: 'rfq_sent', entityId: r.id, title: `Request ${r.reference} was sent to ${inv.results.length} supplier${inv.results.length === 1 ? '' : 's'}`, link: `/c/${r.company_id}/marketplace/rfqs/${r.id}`, dedupe: `sent:${r.id}`, roles: ['owner', 'admin'], userIds: [r.created_by] });
 }
 
 rfqRoutes.post('/c/:company/rfqs/:id/submit', async (c) => {
@@ -446,13 +489,13 @@ rfqRoutes.get('/c/:company/rfqs/:id/comparison', async (c) => {
   const r = await rfqOf(db, a.companyId, c.req.param('id'));
   const [lines, inv, quotes] = await Promise.all([
     db.prepare('SELECT * FROM mkt_rfq_lines WHERE company_id = ? AND rfq_id = ? ORDER BY position').bind(a.companyId, r.id).all(),
-    db.prepare('SELECT i.supplier_company_id, i.status, s.display_name, s.slug FROM mkt_rfq_invitations i LEFT JOIN mkt_suppliers s ON s.company_id = i.supplier_company_id WHERE i.company_id = ? AND i.rfq_id = ?').bind(a.companyId, r.id).all<any>(),
+    db.prepare('SELECT i.supplier_company_id, i.status, i.buyer_mark, i.decline_reason, s.display_name, s.slug FROM mkt_rfq_invitations i LEFT JOIN mkt_suppliers s ON s.company_id = i.supplier_company_id WHERE i.company_id = ? AND i.rfq_id = ?').bind(a.companyId, r.id).all<any>(),
     db.prepare('SELECT * FROM mkt_quotes WHERE company_id = ? AND rfq_id = ? ORDER BY version DESC').bind(a.companyId, r.id).all<any>(),
   ]);
   const rows = inv.results.map((i) => {
     const mine = quotes.results.filter((q) => q.supplier_company_id === i.supplier_company_id);
     const current = mine.find((q) => q.status === 'current') ?? null;
-    return { supplierCompanyId: i.supplier_company_id, name: i.display_name, slug: i.slug, status: i.status, revisions: mine.length, quote: current ? quoteDTO(current) : null };
+    return { supplierCompanyId: i.supplier_company_id, name: i.display_name, slug: i.slug, status: i.status, response: i.status === 'declined' ? 'declined' : current ? 'quoted' : i.status === 'withdrawn' ? 'withdrawn' : 'outstanding', declineReason: i.status === 'declined' ? i.decline_reason : '', mark: i.buyer_mark ?? '', revisions: mine.length, history: mine.map((q) => ({ version: q.version, status: q.status, totalCents: q.total_cents, currency: q.currency, submittedAt: q.submitted_at })), quote: current ? quoteDTO(current) : null };
   });
   const lowest: Record<string, number> = {};
   for (const x of rows) if (x.quote && !x.quote.expired) lowest[x.quote.currency] = Math.min(lowest[x.quote.currency] ?? Infinity, x.quote.totalCents);
@@ -460,9 +503,40 @@ rfqRoutes.get('/c/:company/rfqs/:id/comparison', async (c) => {
     rfq: rfqDTO(r),
     lines: lines.results.map(lineDTO),
     rows: rows.map((x) => ({ ...x, lowestInCurrency: !!x.quote && !x.quote.expired && lowest[x.quote.currency] === x.quote.totalCents })),
-    note: 'Totals are as each supplier quoted them, in their own currency: BIZOMAT converts nothing. A quotation past its validity date is marked expired.',
+    summary: { invited: rows.length, quoted: rows.filter((x) => x.response === 'quoted').length, declined: rows.filter((x) => x.response === 'declined').length, outstanding: rows.filter((x) => x.response === 'outstanding').length },
+    note: 'Totals are as each supplier quoted them, in their own currency: BIZOMAT converts nothing and ranks no one. A quotation past its validity date is marked expired. The decision is yours.',
     disclaimer: RFQ_DISCLAIMER,
   });
+});
+
+/** The buyer's own shortlist or rejection of a supplier's quotation (seen by the buyer only; the supplier is not told). */
+rfqRoutes.post('/c/:company/rfqs/:id/suppliers/:supplier/mark', async (c) => {
+  const a = await requireRfq(c, 'edit');
+  const db = c.env.DB;
+  const r = await rfqOf(db, a.companyId, c.req.param('id'));
+  if (!['sent', 'closed'].includes(r.status)) throw new HttpError(409, 'Mark quotations once the request has been sent.', { code: 'NOT_SENT' });
+  const input = await body(c, z.object({ mark: z.enum(['', 'shortlisted', 'rejected']) }));
+  const t = now();
+  const res = await db.prepare('UPDATE mkt_rfq_invitations SET buyer_mark = ?, buyer_marked_at = ?, updated_at = ? WHERE company_id = ? AND rfq_id = ? AND supplier_company_id = ?').bind(input.mark, t, t, a.companyId, r.id, c.req.param('supplier')).run();
+  if (!res.meta.changes) throw new HttpError(404, 'Supplier not on this request');
+  await mktEventStmt(db, { ...by(a), companyId: a.companyId, action: 'rfq.marked', entityType: 'rfq', entityId: r.id, summary: `${r.reference}: a quotation ${input.mark ? `marked ${input.mark}` : 'unmarked'}`, after: { supplierCompanyId: c.req.param('supplier'), mark: input.mark }, at: t }).run();
+  return c.json({ ok: true, mark: input.mark });
+});
+
+/** The buyer records, if it chooses to, that the order with the chosen supplier was completed (nothing is paid here). */
+rfqRoutes.post('/c/:company/rfqs/:id/complete', async (c) => {
+  const a = await requireRfq(c, 'edit');
+  const db = c.env.DB;
+  const r = await rfqOf(db, a.companyId, c.req.param('id'));
+  if (r.status !== 'closed' || r.outcome !== 'awarded') throw new HttpError(409, 'Record a completed order on a closed request with a chosen supplier.', { code: 'NOT_AWARDED' });
+  if (r.completed_at) throw new HttpError(409, 'Already recorded as completed.', { code: 'ALREADY_COMPLETED' });
+  const input = await body(c, z.object({ note: zText(500) }));
+  const t = now();
+  await db.batch([
+    db.prepare("UPDATE mkt_rfqs SET completed_at = ?, completed_by = ?, completion_note = ?, updated_at = ? WHERE company_id = ? AND id = ? AND status = 'closed' AND completed_at IS NULL").bind(t, a.userId, input.note, t, a.companyId, r.id),
+    mktEventStmt(db, { ...by(a), companyId: a.companyId, action: 'rfq.completed', entityType: 'rfq', entityId: r.id, summary: `${r.reference}: the buyer recorded the order as completed`, at: t }),
+  ]);
+  return c.json({ rfq: rfqDTO(await rfqOf(db, a.companyId, r.id)) });
 });
 
 rfqRoutes.post('/c/:company/rfqs/:id/outcome', async (c) => {
@@ -622,7 +696,7 @@ rfqRoutes.get('/c/:company/invitations/:rfq', async (c) => {
   const rr = rfqDTO(rfq);
   return c.json({
     // The buyer's review notes, and the outcome unless it concerns this supplier, stay the buyer's.
-    rfq: { ...rr, reviewReasons: [], outcome: rr.outcome && rr.outcome.supplierCompanyId === a.companyId ? { outcome: 'awarded', supplierCompanyId: a.companyId, note: '', at: rr.outcome.at } : null },
+    rfq: { ...rr, targetBudgetCents: rr.budgetShared ? rr.targetBudgetCents : null, completedAt: null, completionNote: '', reviewReasons: [], outcome: rr.outcome && rr.outcome.supplierCompanyId === a.companyId ? { outcome: 'awarded', supplierCompanyId: a.companyId, note: '', at: rr.outcome.at } : null },
     buyer: { name: buyer?.name ?? '' },
     invitation: { status: inv.status, invitedAt: inv.invited_at, viewedAt: inv.viewed_at ?? t, respondedAt: inv.responded_at, declineReason: inv.decline_reason },
     lines: lines.results.map(lineDTO),
@@ -652,6 +726,7 @@ rfqRoutes.post('/c/:company/invitations/:rfq/respond', async (c) => {
     db.prepare('UPDATE mkt_rfq_invitations SET status = ?, responded_at = ?, decline_reason = ?, updated_at = ? WHERE company_id = ? AND id = ?').bind(status, t, input.action === 'decline' ? input.reason : '', t, inv.company_id, inv.id),
     mktEventStmt(db, { ...by(a), companyId: rfq.company_id, action: `rfq.supplier_${input.action === 'accept' ? 'accepted' : 'declined'}`, entityType: 'rfq', entityId: rfq.id, summary: `${rfq.reference}: a supplier ${input.action === 'accept' ? 'accepted the invitation' : 'declined'}`, before: { status: inv.status }, after: { supplierCompanyId: a.companyId, status }, at: t }),
   ]);
+  if (input.action === 'accept' && inv.status !== 'quoted' && inv.status !== 'accepted') await notify(c.env, { companyId: rfq.company_id, area: 'rfq', kind: 'rfq_accepted', entityId: rfq.id, title: `A supplier accepted the invitation to request ${rfq.reference}`, link: `/c/${rfq.company_id}/marketplace/rfqs/${rfq.id}`, dedupe: `accept:${rfq.id}:${a.companyId}`, roles: ['owner', 'admin'], userIds: [rfq.created_by] });
   if (input.action === 'decline') await notify(c.env, { companyId: rfq.company_id, area: 'rfq', kind: 'rfq_declined', entityId: rfq.id, title: `A supplier declined request ${rfq.reference}`, body: input.reason, link: `/c/${rfq.company_id}/marketplace/rfqs/${rfq.id}`, dedupe: `decline:${rfq.id}:${a.companyId}`, roles: ['owner', 'admin'], userIds: [rfq.created_by] });
   return c.json({ status });
 });
@@ -684,6 +759,8 @@ const quoteSchema = z.object({
   exclusions: zText(2000),
   assumptions: zText(2000),
   notes: zText(2000),
+  // where the offer differs from the request's technical requirements (material, tolerance, finish, standard)
+  deviations: zText(2000),
   lines: z.array(z.object({ lineId: z.string().max(64), unitPriceCents: z.number().int().min(0).max(1e12), note: zText(300) })).max(MAX_LINES).default([]),
 });
 
@@ -706,14 +783,14 @@ rfqRoutes.post('/c/:company/invitations/:rfq/quotes', async (c) => {
     db.prepare("UPDATE mkt_quotes SET status = 'superseded', superseded_at = ? WHERE company_id = ? AND rfq_id = ? AND supplier_company_id = ? AND status = 'current'").bind(t, rfq.company_id, rfq.id, a.companyId),
     db
       .prepare(
-        `INSERT INTO mkt_quotes (id, company_id, rfq_id, supplier_company_id, version, status, total_cents, currency, price_basis, valid_until, delivery_days, delivery_estimate, exclusions, assumptions, notes, lines_json, submitted_by, submitted_by_name, submitted_at)
-         VALUES (?, ?, ?, ?, ?, 'current', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO mkt_quotes (id, company_id, rfq_id, supplier_company_id, version, status, total_cents, currency, price_basis, valid_until, delivery_days, delivery_estimate, exclusions, assumptions, notes, deviations, lines_json, submitted_by, submitted_by_name, submitted_at)
+         VALUES (?, ?, ?, ?, ?, 'current', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
-      .bind(id, rfq.company_id, rfq.id, a.companyId, version, input.totalCents, input.currency, input.priceBasis, input.validUntil, input.deliveryDays, input.deliveryEstimate, input.exclusions, input.assumptions, input.notes, JSON.stringify(input.lines), a.userId, a.userName, t),
+      .bind(id, rfq.company_id, rfq.id, a.companyId, version, input.totalCents, input.currency, input.priceBasis, input.validUntil, input.deliveryDays, input.deliveryEstimate, input.exclusions, input.assumptions, input.notes, input.deviations, JSON.stringify(input.lines), a.userId, a.userName, t),
     db.prepare("UPDATE mkt_rfq_invitations SET status = 'quoted', responded_at = COALESCE(responded_at, ?), updated_at = ? WHERE company_id = ? AND id = ?").bind(t, t, inv.company_id, inv.id),
     mktEventStmt(db, { ...by(a), companyId: rfq.company_id, action: version === 1 ? 'rfq.quote_submitted' : 'rfq.quote_revised', entityType: 'quote', entityId: id, summary: `${rfq.reference}: quotation ${version === 1 ? 'received' : `revised (version ${version})`}`, after: { supplierCompanyId: a.companyId, version, currency: input.currency }, at: t }),
   ]);
-  await notify(c.env, { companyId: rfq.company_id, area: 'rfq', kind: 'rfq_quote', entityId: rfq.id, title: version === 1 ? `Quotation received for ${rfq.reference}` : `Quotation revised for ${rfq.reference}`, link: `/c/${rfq.company_id}/marketplace/rfqs/${rfq.id}`, dedupe: `quote:${id}`, roles: ['owner', 'admin'], userIds: [rfq.created_by] });
+  await notify(c.env, { companyId: rfq.company_id, area: 'rfq', kind: version === 1 ? 'rfq_quote' : 'rfq_quote_revised', entityId: rfq.id, title: version === 1 ? `Quotation received for ${rfq.reference}` : `Quotation revised for ${rfq.reference}`, link: `/c/${rfq.company_id}/marketplace/rfqs/${rfq.id}`, dedupe: `quote:${id}`, roles: ['owner', 'admin'], userIds: [rfq.created_by] });
   return c.json({ quote: quoteDTO((await db.prepare('SELECT * FROM mkt_quotes WHERE company_id = ? AND id = ?').bind(rfq.company_id, id).first())!) }, 201);
 });
 

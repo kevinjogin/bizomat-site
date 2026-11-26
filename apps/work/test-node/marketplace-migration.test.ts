@@ -1,4 +1,4 @@
-// BIZOMAT Marketplace and Intelligence on the Node runtime (node:sqlite), migrations 0045 to 0048: additive (new mkt_
+// BIZOMAT Marketplace and Intelligence on the Node runtime (node:sqlite), migrations 0045 to 0049: additive (new mkt_
 // and intel_ objects, and one column on company_evidence), no reference to the ERP's, Finance's, the CRM's,
 // Maintenance's or WHS's tables, the category seed equal to the code's taxonomy, the append-only guards holding, the
 // reverse scripts giving back the 0044 schema with every earlier row kept, the public routes reading only the published
@@ -13,7 +13,7 @@ import { CATEGORIES } from '../src/shared/marketplace.ts';
 import { tempDir, testConfig } from './helpers.ts';
 
 const root = tempDir('work-marketplace-');
-const NAMES = ['0045_marketplace.sql', '0046_marketplace_admin.sql', '0047_marketplace_rfq.sql', '0048_intelligence.sql'];
+const NAMES = ['0045_marketplace.sql', '0046_marketplace_admin.sql', '0047_marketplace_rfq.sql', '0048_intelligence.sql', '0049_marketplace_pilot.sql'];
 const all = readMigrationsDir('migrations');
 const ours = all.filter((m) => NAMES.includes(m.name));
 const strip = (sql: string) =>
@@ -22,10 +22,12 @@ const strip = (sql: string) =>
     .map((l) => l.replace(/--.*$/, ''))
     .join('\n');
 
-describe('migrations 0045 to 0048', () => {
-  it('are all present, in order, and are the last migrations', () => {
+describe('migrations 0045 to 0049', () => {
+  it('are all present, in order, straight after 0044', () => {
     expect(ours.map((m) => m.name)).toEqual(NAMES);
-    expect(all.slice(-4).map((m) => m.name)).toEqual(NAMES);
+    const at = all.findIndex((m) => m.name === NAMES[0]);
+    expect(all[at - 1].name).toBe('0044_whs_registers.sql');
+    expect(all.slice(at, at + NAMES.length).map((m) => m.name)).toEqual(NAMES);
   });
 
   it('create only mkt_ and intel_ objects (and one indexed column on company_evidence), and refer to no module’s private tables', () => {
@@ -36,7 +38,7 @@ describe('migrations 0045 to 0048', () => {
       expect(sql, m.name).not.toMatch(/\b(FROM|JOIN|INTO|UPDATE)\s+(erp_|fin_|crm_|mt_|whs_|billing_)/);
       expect(sql, m.name).not.toMatch(/\bDROP\b/);
       const alters = [...sql.matchAll(/ALTER TABLE (\w+)/g)].map((x) => x[1]);
-      expect(alters, m.name).toEqual(m.name.startsWith('0045') ? ['company_evidence'] : []);
+      expect(alters, m.name).toEqual(m.name.startsWith('0045') ? ['company_evidence'] : m.name.startsWith('0049') ? [...m.sql.matchAll(/ALTER TABLE (\w+)/g)].map((x) => x[1]).filter((t) => t.startsWith('intel_') || t.startsWith('mkt_')) : []);
     }
   });
 
@@ -56,7 +58,7 @@ describe('migrations 0045 to 0048', () => {
     const before = schema();
     db.prepare("INSERT INTO company_evidence (id, company_id, file_key, file_name, content_type, size, sha256, uploaded_at) VALUES ('ev-1', 'co-1', 'evidence/co-1/ev-1', 'a.pdf', 'application/pdf', 5, 'x', 1)").run();
     db.prepare("INSERT INTO erp_done (company_id, key, created_at) VALUES ('co-1', 'kept', 1)").run();
-    expect(applyMigrations(db, all)).toEqual(NAMES);
+    expect(applyMigrations(db, all.filter((x) => x.name <= NAMES.at(-1)!))).toEqual(NAMES);
     const after = schema();
     const changed = before.filter((r) => !after.some((a) => a.type === r.type && a.name === r.name && a.sql === r.sql)).map((r) => r.name);
     expect(changed).toEqual(['company_evidence']);
@@ -67,7 +69,7 @@ describe('migrations 0045 to 0048', () => {
     expect((db.prepare("SELECT COUNT(*) AS n FROM erp_done WHERE company_id = 'co-1'").get() as any).n).toBe(1);
     // and forward again
     db.exec("DELETE FROM d1_migrations WHERE name >= '0045'");
-    expect(applyMigrations(db, all)).toEqual(NAMES);
+    expect(applyMigrations(db, all.filter((x) => x.name <= NAMES.at(-1)!))).toEqual(NAMES);
     db.close();
   });
 

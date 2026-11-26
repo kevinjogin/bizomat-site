@@ -301,7 +301,7 @@ describe('the Marketplace history', () => {
     const madmin = await staff('Hist Admin', ['marketplace_admin']);
     await approve(madmin, co);
     const list = await events(co);
-    expect(list.map((e) => e.action)).toEqual(['supplier.registered', 'profile.changed', 'location.added', 'capability.added', 'supplier.submitted', 'check.recorded', 'supplier.approved']);
+    expect(list.map((e) => e.action)).toEqual(['supplier.registered', 'profile.changed', 'location.added', 'capability.added', 'supplier.submitted', 'identity.lookup_unavailable', 'check.recorded', 'supplier.approved']);
     expect(list.find((e) => e.action === 'supplier.approved')).toMatchObject({ actor_kind: 'admin', actor_name: 'Hist Admin' });
     expect(list.find((e) => e.action === 'supplier.registered')).toMatchObject({ actor_kind: 'business', actor_name: 'Hist Owner' });
     expect((await owner.json('GET', mk(co, '/events'))).events.length).toBe(list.length);

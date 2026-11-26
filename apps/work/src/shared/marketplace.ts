@@ -163,6 +163,7 @@ export interface CheckType {
  * a document issued by someone else was sighted. Neither is a certification or a quality assessment by BIZOMAT. */
 export const CHECK_TYPES = {
   abn_registry: { area: 'identity', label: 'ABN looked up on the Australian Business Register and active', publicLabel: 'ABN active on the Australian Business Register', needsDocument: false },
+  company_register: { area: 'identity', label: 'Company number looked up on its national register and active', publicLabel: 'Registration active on the national company register', needsDocument: false },
   business_name: { area: 'identity', label: 'Business name matches the register', publicLabel: 'Business name matches the register', needsDocument: false },
   registration_document: { area: 'identity', label: 'Registration document sighted', publicLabel: 'Registration document sighted', needsDocument: true },
   business_address: { area: 'identity', label: 'Business address confirmed', publicLabel: 'Business address confirmed', needsDocument: false },

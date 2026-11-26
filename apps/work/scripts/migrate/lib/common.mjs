@@ -179,6 +179,8 @@ export const R2_KEY_COLUMNS = [
   { table: 'attachments', column: 'r2_key' },
   { table: 'users', column: 'avatar_key' },
   { table: 'workspaces', column: 'logo_key' },
+  // company registration and Marketplace documents (verification, marketplace and rfq purposes; migrations 0033, 0045)
+  { table: 'company_evidence', column: 'file_key' },
 ];
 const NOT_R2_KEY_COLUMNS = new Set(['rate_limits.key', 'system_kv.key', 'notifications.dedupe_key', 'automation_runs.event_key', 'd1_migrations.name']);
 
@@ -215,6 +217,13 @@ export function referencedObjects(db) {
   }
   if (has('users')) for (const u of db.prepare('SELECT id, avatar_key, updated_at FROM users WHERE avatar_key IS NOT NULL ORDER BY id').all()) refs.push({ kind: 'avatar', id: u.id, key: u.avatar_key, uploaded: Number(u.updated_at), deleted: false });
   if (has('workspaces')) for (const w of db.prepare('SELECT id, logo_key, updated_at FROM workspaces WHERE logo_key IS NOT NULL ORDER BY id').all()) refs.push({ kind: 'logo', id: w.id, key: w.logo_key, uploaded: Number(w.updated_at), deleted: false });
+  // Company documents: registration evidence and the Marketplace's private documents and drawings (Phase 6). The bytes
+  // are checked against the size the app stored; the stored SHA-256 is the upload's, checked by the malware scan.
+  if (has('company_evidence')) {
+    for (const e of db.prepare('SELECT id, file_key, content_type, size, uploaded_at FROM company_evidence ORDER BY id').all()) {
+      refs.push({ kind: 'company_document', id: e.id, key: e.file_key, contentType: e.content_type, size: Number(e.size), customMetadata: {}, uploaded: Number(e.uploaded_at), deleted: false });
+    }
+  }
   return refs;
 }
 

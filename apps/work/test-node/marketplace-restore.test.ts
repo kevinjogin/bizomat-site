@@ -4,7 +4,7 @@
 // restored into an empty folder as BIZOMAT-OPERATIONS.md section 5 says, checked with verify-data-dir.mjs, and a new server
 // on it serves the same records and the document, through the same access checks. Prints counts only.
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -91,6 +91,18 @@ describe('backup and restore', () => {
     cpSync(backup, dataC, { recursive: true });
     const v = spawnSync(process.execPath, ['scripts/migrate/verify-data-dir.mjs', dataC], { encoding: 'utf8' });
     expect(v.status, `${v.stdout}\n${v.stderr}`).toBe(0);
+    // the check now covers the company's documents too (Phase 6): the Marketplace document is among the files checked
+    const checked = Number(/Files: referenced (\d+), checked (\d+)/.exec(v.stdout)?.[2] ?? -1);
+    expect(checked, v.stdout).toBeGreaterThanOrEqual(1);
+    // and a copy that lost the document's bytes fails the check, naming the document (never its content)
+    const dataD = join(root, 'd');
+    cpSync(backup, dataD, { recursive: true });
+    const stored = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? (f.name === '.tmp' ? [] : stored(join(dir, f.name))) : [join(dir, f.name)]));
+    for (const f of stored(join(dataD, 'files'))) rmSync(f);
+    const broken = spawnSync(process.execPath, ['scripts/migrate/verify-data-dir.mjs', dataD], { encoding: 'utf8' });
+    expect(broken.status).toBe(1);
+    expect(`${broken.stdout}${broken.stderr}`).toMatch(/PROBLEM: object file missing: company_document \S+/);
+    expect(`${broken.stdout}${broken.stderr}`).not.toContain('rehearsal document');
     const c = await startServer(testConfig(dataC, staticDir));
     servers.push(c);
     // the same session works on the restored server (the sessions table was restored with everything else)

@@ -75,7 +75,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
         $('[data-ip-limitations]').textContent = p.limitations;
         for (const s of sources) {
           const link = /^https:\/\//.test(s.url) ? el('a', { href: s.url, rel: 'noopener nofollow', text: s.title }) : el('span', { text: s.title });
-          $('[data-ip-sources]').append(el('li', {}, link, el('div', { class: 'ip-muted', text: [s.publisher, s.datasetName, s.version ? `version ${s.version}` : '', s.dataPeriod, `Licence: ${s.licence}`].filter(Boolean).join('. ') }), s.limitations ? el('div', { class: 'ip-muted', text: `Limitations: ${s.limitations}` }) : null));
+          $('[data-ip-sources]').append(el('li', {}, link, el('div', { class: 'ip-muted', text: [s.publisher, s.datasetName, s.version ? `version ${s.version}` : '', s.dataPeriod, s.geographicCoverage ? `Covers ${s.geographicCoverage}` : '', s.industryCoverage ? `Industries: ${s.industryCoverage}` : '', s.accessedOn ? `Accessed ${s.accessedOn}` : '', `Licence: ${s.licence}`].filter(Boolean).join('. ') }), s.methodology ? el('div', { class: 'ip-muted', text: `Method: ${s.methodology}` }) : null, s.limitations ? el('div', { class: 'ip-muted', text: `Limitations: ${s.limitations}` }) : null));
         }
         status.hidden = true;
         $('[data-ip-article]').hidden = false;

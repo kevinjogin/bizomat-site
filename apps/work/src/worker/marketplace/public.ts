@@ -16,9 +16,12 @@ import type { AppEnv } from '../env';
 import { HttpError, clientIp } from '../lib/util';
 import { rateLimit } from '../auth/rate-limit';
 import { AU_STATES, MARKETPLACE_DISCLAIMER } from '../../shared/marketplace';
+import { monitorPublic } from './monitor';
 import { categoryAndChildren, categoryRows, categoryTree, publicChecks, publicOn, readProfile } from './util';
 
 export const marketplacePublicRoutes = new Hono<AppEnv>();
+// Every public answer is counted for the staff console's Monitoring panel (monitor.ts): no address or search words kept.
+marketplacePublicRoutes.use('*', monitorPublic);
 
 const PAGE = 20;
 
@@ -121,6 +124,57 @@ marketplacePublicRoutes.get('/suppliers', async (c) => {
   const out = await searchSuppliers(c.env.DB, c.req.query());
   cache(c);
   return c.json(out);
+});
+
+/**
+ * The product and service directory: published listings of listed suppliers only, by words, kind, category (with its
+ * sub-categories) and state; 20 a page. Each result names its supplier and links to the supplier's public profile.
+ */
+const listingSearchSchema = searchSchema.extend({ kind: z.enum(['', 'product', 'service']).default('') });
+marketplacePublicRoutes.get('/listings', async (c) => {
+  await open(c);
+  const db = c.env.DB;
+  const parsed = listingSearchSchema.safeParse(c.req.query());
+  if (!parsed.success) throw new HttpError(400, 'Check the search');
+  const q = parsed.data;
+  const where = ["l.status = 'published'"];
+  const args: unknown[] = [];
+  for (const t of q.q.toLowerCase().split(/\s+/).filter((x) => x.length >= 2).slice(0, 6)) {
+    where.push("l.search LIKE ? ESCAPE '\\'");
+    args.push(like(t));
+  }
+  if (q.kind) {
+    where.push('l.kind = ?');
+    args.push(q.kind);
+  }
+  if (q.category) {
+    const ids = await categoryAndChildren(db, q.category);
+    if (!ids.length) throw new HttpError(400, 'Unknown category');
+    where.push(`l.category_id IN (${ids.map(() => '?').join(', ')})`);
+    args.push(...ids);
+  }
+  if (q.state) {
+    const st = q.state.toUpperCase();
+    if (!(AU_STATES as readonly string[]).includes(st)) throw new HttpError(400, 'Unknown state');
+    where.push('p.states LIKE ?');
+    args.push(`%,${st},%`);
+  }
+  const cond = `WHERE ${where.join(' AND ')}`;
+  const [total, rows] = await db.batch([
+    db.prepare(`SELECT COUNT(*) AS n FROM mkt_listings l JOIN mkt_published p ON p.company_id = l.company_id ${LISTED} ${cond}`).bind(...args),
+    db
+      .prepare(`SELECT l.id, l.kind, l.title, l.summary, l.category_id, p.slug, p.display_name, p.states FROM mkt_listings l JOIN mkt_published p ON p.company_id = l.company_id ${LISTED} ${cond} ORDER BY l.title COLLATE NOCASE, l.id LIMIT ? OFFSET ?`)
+      .bind(...args, PAGE, (q.page - 1) * PAGE),
+  ]);
+  const cats = await categoryRows(db);
+  const name = (id: string | null) => (id ? (cats.find((x) => x.id === id)?.name ?? '') : '');
+  cache(c);
+  return c.json({
+    total: Number((total.results[0] as { n: number } | undefined)?.n ?? 0),
+    page: q.page,
+    pageSize: PAGE,
+    results: (rows.results as any[]).map((r) => ({ id: r.id, kind: r.kind, title: r.title, summary: r.summary, category: { id: r.category_id, name: name(r.category_id) }, supplier: { slug: r.slug, displayName: r.display_name, states: String(r.states).split(',').filter(Boolean) } })),
+  });
 });
 
 marketplacePublicRoutes.get('/suppliers/:slug', async (c) => {

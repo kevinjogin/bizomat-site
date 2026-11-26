@@ -18,6 +18,7 @@ import { rateLimit } from '../auth/rate-limit';
 import { flagOn } from '../platform/flags';
 import { mktEventStmt } from '../marketplace/util';
 import { acceptingAnswers, optionsOf, validateAnswers, type QuestionRow, type SurveyRow } from './surveys';
+import { deleteFrom, type RetentionRow } from './retention';
 
 export const participantRoutes = new Hono<AppEnv>();
 
@@ -59,7 +60,7 @@ participantRoutes.get('/surveys/:id', async (c) => {
   ]);
   const answers = mine && !mine.withdrawn_at ? (await db.prepare('SELECT question_id, value_text FROM intel_answers WHERE response_id = ?').bind(mine.id).all<{ question_id: string; value_text: string }>()).results : [];
   return c.json({
-    survey: { id: s.id, title: s.title, purpose: s.purpose, dataUse: s.data_use, retention: s.retention, opensOn: s.opens_on, closesOn: s.closes_on, accepting: acceptingAnswers(s), consentVersion: s.consent_version, consentText: s.consent_text, marketingQuestion: s.marketing_question, minGroup: s.min_group },
+    survey: { id: s.id, title: s.title, purpose: s.purpose, dataUse: s.data_use, retention: s.retention, retentionDays: (s as RetentionRow).retention_days ?? null, deleteFrom: deleteFrom(s as RetentionRow), opensOn: s.opens_on, closesOn: s.closes_on, accepting: acceptingAnswers(s), consentVersion: s.consent_version, consentText: s.consent_text, marketingQuestion: s.marketing_question, minGroup: s.min_group },
     questions: qs.results.map(questionDTO),
     response: mine ? { submittedAt: mine.submitted_at, withdrawnAt: mine.withdrawn_at, consentVersion: mine.consent_version, answers: answers.map((a) => ({ questionId: a.question_id, value: a.value_text })) } : null,
     marketingConsent: marketing?.action === 'given',

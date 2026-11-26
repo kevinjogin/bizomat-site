@@ -22,12 +22,19 @@ import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { HttpError, body, clientIp, newId, notFound, now, parseJson } from '../lib/util';
 import { auditStmt } from '../services/audit';
+import { rateLimit } from '../auth/rate-limit';
 import { FLAGS, flagValue } from '../platform/flags';
 import { requireReauth, securityRoutes } from '../platform/security';
 import { CHECK_TYPES, CHECK_TYPE_KEYS, SUPPLIER_STATUS_LABELS, expiryState, type CheckTypeKey, type SupplierStatus } from '../../shared/marketplace';
 import { STAFF_ROLES, STAFF_ROLE_LABELS, assertNoConflict, requireStaff, staffGate, staffOf, staffPermissions, type StaffAccess } from './staff';
 import { categoryRows, categoryTree, mktEventStmt, publishStmts, publicChecks, zDate, type SupplierRow } from './util';
 import { evidenceDTO, eventDTO, listingDTO, supplierDTO } from './supplier';
+import { searchHealth } from './monitor';
+import { APPLICATION_STAGES, EVIDENCE_REVIEW_LABELS, applicationStage, evidenceReviews, identityLookups, possibleDuplicates, runIdentityLookup, type ApplicationStage } from './onboarding';
+import { scannerState } from '../company/scan';
+import { marketplaceEmailUsage, queueMarketplaceEmail, recipientsOf, recordStmt } from './notify';
+import { NOTIFY_CATEGORIES, NOTIFY_CATEGORY_KEYS, PLATFORM_EMAIL_CEILING, categoryOf, emailOptedOut, notifySettings, saveNotifySettings } from './notify-settings';
+import { flagOn } from '../platform/flags';
 import { makeLink } from './files';
 import { quoteDTO, sendRfq, type RfqRow } from './rfq';
 import { notify } from './notify';
@@ -77,7 +84,53 @@ staffRoutes.get('/dashboard', async (c) => {
   ]);
   const outcomes = await db.prepare("SELECT COALESCE(outcome, 'none') AS outcome, COUNT(*) AS n FROM mkt_rfqs WHERE status IN ('sent', 'closed', 'expired') GROUP BY COALESCE(outcome, 'none')").all<{ outcome: string; n: number }>();
   const surveys = await db.prepare("SELECT s.id, s.title, s.status, (SELECT COUNT(*) FROM intel_responses r WHERE r.survey_id = s.id AND r.withdrawn_at IS NULL) AS responses FROM intel_surveys s WHERE s.status IN ('open', 'closed') ORDER BY s.closes_on DESC LIMIT 10").all<any>();
+  // Pilot operations (Phase 6): the document scan queue, today's Marketplace email against its limits, public search
+  // health, surveys whose answers are due for deletion, and which switches are on (globally).
+  const scan = await db.prepare("SELECT scan_status AS status, COUNT(*) AS n, MIN(uploaded_at) AS oldest FROM company_evidence WHERE purpose IN ('marketplace', 'rfq') GROUP BY scan_status").all<{ status: string; n: number; oldest: number }>();
+  const byScan = Object.fromEntries(scan.results.map((r) => [r.status, Number(r.n)]));
+  const oldestPending = scan.results.find((r) => r.status === 'pending')?.oldest ?? null;
+  const emailUsage = await marketplaceEmailUsage(db);
+  const emailLimits = (await notifySettings(db)).limits;
+  const health = await searchHealth(db);
+  const dueSurveys = await one("SELECT COUNT(*) AS n FROM intel_surveys WHERE retention_days IS NOT NULL AND answers_deleted_at IS NULL AND EXISTS (SELECT 1 FROM intel_responses r WHERE r.survey_id = intel_surveys.id) AND date(closes_on, '+' || (retention_days + 1) || ' days') <= date('now', '+30 days')");
+  const switches = Object.fromEntries(await Promise.all(['marketplace_enabled', 'marketplace_public', 'marketplace_rfq', 'marketplace_email', 'intelligence_enabled', 'intelligence_public', 'evidence_scanning'].map(async (k) => [k, (await flagValue(db, k).catch(() => 'off')) === 'on'] as const)));
+  const scanner = await scannerState(db);
+  // Applications by stage, and what each reviewer did in the last 30 days (Phase 6, onboarding).
+  const apps = await db
+    .prepare(
+      `SELECT s.status, s.submitted_at, s.info_requested_at,
+              (SELECT COUNT(*) FROM mkt_checks k WHERE k.company_id = s.company_id AND k.revoked_at IS NULL AND k.result = 'passed' AND k.area = 'identity') AS identity_passed,
+              (SELECT COUNT(*) FROM mkt_evidence e WHERE e.company_id = s.company_id AND e.removed_at IS NULL AND NOT EXISTS (SELECT 1 FROM mkt_checks k2 WHERE k2.company_id = e.company_id AND k2.evidence_id = e.id AND k2.revoked_at IS NULL)) AS evidence_pending
+         FROM mkt_suppliers s WHERE s.status = 'submitted' OR (s.status = 'draft' AND s.info_requested_at IS NOT NULL)`,
+    )
+    .all<any>();
+  const stages: Record<string, number> = { submitted: 0, identity_check_pending: 0, evidence_review_pending: 0, info_required: 0 };
+  for (const r of apps.results) {
+    const st2 = applicationStage(r, { identityPassed: Number(r.identity_passed) > 0, evidencePending: Number(r.evidence_pending) });
+    if (st2 in stages) stages[st2]++;
+  }
+  const reviewers = await db
+    .prepare("SELECT actor_name AS name, SUM(CASE WHEN action LIKE 'supplier.%' THEN 1 ELSE 0 END) AS decisions, SUM(CASE WHEN action LIKE 'check.%' THEN 1 ELSE 0 END) AS checks FROM mkt_events WHERE actor_kind = 'admin' AND area = 'supplier' AND created_at >= ? GROUP BY actor_name ORDER BY decisions + checks DESC LIMIT 20")
+    .bind(Date.now() - 30 * 86_400_000)
+    .all<{ name: string; decisions: number; checks: number }>();
+  const attention = [
+    ...(byScan.pending && !switches.evidence_scanning ? [`${byScan.pending} document(s) wait for a malware scan, and scanning (evidence_scanning) is off: nobody can open them`] : []),
+    ...(scanner.state === 'unavailable' ? [`The malware scanner has not asked for work ${scanner.lastPollAt ? 'for more than 10 minutes' : 'yet'}: documents wait and nobody can open them`] : []),
+    ...(oldestPending && Date.now() - oldestPending > 3_600_000 && switches.evidence_scanning ? ['A document has waited more than an hour for its malware scan'] : []),
+    ...(byScan.failed ? [`${byScan.failed} document(s) could not be scanned`] : []),
+    ...(byScan.infected ? [`${byScan.infected} document(s) were found infected and are blocked`] : []),
+    ...(emailUsage.platform >= emailLimits.platformPerDay ? ['Today’s Marketplace email limit is reached: alerts stay in BIZOMAT ERP until tomorrow'] : []),
+    ...(notifFailed ? [`${notifFailed} notification(s) failed`] : []),
+    ...health.attention.map((a) => `Public search: ${a}`),
+  ];
   return c.json({
+    attention,
+    switches,
+    documents: { scanner: scanner.state, scannerLastPollAt: scanner.lastPollAt, scan: { pending: byScan.pending ?? 0, scanning: byScan.scanning ?? 0, clean: byScan.clean ?? 0, failed: byScan.failed ?? 0, infected: byScan.infected ?? 0, oldestPendingAt: oldestPending } },
+    email: { today: emailUsage.platform, limits: emailLimits },
+    search: { routes: health.routes, attention: health.attention, slowMs: health.slowMs },
+    retention: { surveysDueWithin30Days: dueSurveys },
+    applications: { stages, labels: APPLICATION_STAGES, reviewers: reviewers.results.map((r) => ({ name: r.name, decisions: Number(r.decisions), checks: Number(r.checks) })) },
     suppliers: { pendingApplications: pending, changesWaiting: changes, approved, suspended },
     listings: { active: listings },
     evidence: { expiringIn30Days: expiring, expired },
@@ -88,6 +141,33 @@ staffRoutes.get('/dashboard', async (c) => {
   });
 });
 
+/**
+ * A Marketplace or RFQ document that could not be scanned goes back in the queue (attempts start again). Never for an
+ * infected one (it is deleted), and never makes anything clean: only the scanner's verdict does.
+ */
+staffRoutes.post('/documents/:id/rescan', async (c) => {
+  const st = requireStaff(c, 'evidence.open');
+  const db = c.env.DB;
+  const input = await body(c, z.object({ reason: z.string().trim().min(3, 'Say why it is scanned again').max(300) }));
+  const d = await db.prepare("SELECT id, company_id, scan_status FROM company_evidence WHERE id = ? AND purpose IN ('marketplace', 'rfq')").bind(c.req.param('id')).first<{ id: string; company_id: string; scan_status: string }>();
+  if (!d) throw notFound('Document');
+  if (d.scan_status !== 'failed') throw new HttpError(409, d.scan_status === 'infected' ? 'An infected document is never scanned again: the business uploads a clean copy.' : 'Only a document that could not be scanned is sent back to the scanner.', { code: 'NOT_FAILED' });
+  const t = now();
+  await db.batch([
+    db.prepare("UPDATE company_evidence SET scan_status = 'pending', scan_attempts = 0, scan_claimed_at = NULL, scan_detail = NULL WHERE company_id = ? AND id = ? AND scan_status = 'failed'").bind(d.company_id, d.id),
+    mktEventStmt(db, { companyId: d.company_id, area: 'admin', actorId: st.userId, actorName: st.userName, actorKind: 'admin', action: 'document.rescan', entityType: 'document', entityId: d.id, summary: `Document sent back to the malware scanner: ${input.reason}`.slice(0, 500), at: t }),
+    auditStmt(db, { actorId: st.userId, action: 'marketplace.document_rescan', targetType: 'company', targetId: d.company_id, metadata: { document: d.id, reason: input.reason } }),
+  ]);
+  return c.json({ ok: true, scanStatus: 'pending' });
+});
+
+/** Public search monitoring: the last 24 hours (or up to a week) by route and hour (monitor.ts). */
+staffRoutes.get('/monitoring', async (c) => {
+  requireStaff(c, 'dashboard.view');
+  const hours = Math.min(168, Math.max(1, Number(c.req.query('hours')) || 24));
+  return c.json(await searchHealth(c.env.DB, Date.now(), hours));
+});
+
 // ------------------------------------------------------------------ suppliers
 
 staffRoutes.get('/suppliers', async (c) => {
@@ -96,7 +176,10 @@ staffRoutes.get('/suppliers', async (c) => {
   const q = (c.req.query('q') ?? '').trim().slice(0, 80);
   const where: string[] = [];
   const args: unknown[] = [];
+  const stageFilter = (Object.keys(APPLICATION_STAGES) as ApplicationStage[]).includes(status as ApplicationStage) && !['draft', 'approved', 'rejected', 'suspended', 'withdrawn'].includes(status) ? (status as ApplicationStage) : null;
   if (status === 'changes') where.push("s.status = 'approved' AND s.changes_pending = 1 AND s.submitted_at IS NOT NULL AND (s.approved_at IS NULL OR s.submitted_at > s.approved_at)");
+  else if (stageFilter === 'info_required') where.push("s.status = 'draft' AND s.info_requested_at IS NOT NULL");
+  else if (stageFilter) where.push("s.status = 'submitted'");
   else if (status) {
     where.push('s.status = ?');
     args.push(status);
@@ -109,14 +192,20 @@ staffRoutes.get('/suppliers', async (c) => {
     .prepare(
       `SELECT s.company_id, s.slug, s.status, s.display_name, s.submitted_at, s.decided_at, s.changes_pending, s.approved_at, cc.name AS company_name, cc.abn, cc.abn_status, k.registration_status,
               (SELECT COUNT(*) FROM mkt_evidence e WHERE e.company_id = s.company_id AND e.removed_at IS NULL) AS documents,
-              (SELECT COUNT(*) FROM mkt_checks k2 WHERE k2.company_id = s.company_id AND k2.revoked_at IS NULL AND k2.result = 'passed') AS checks
+              (SELECT COUNT(*) FROM mkt_checks k2 WHERE k2.company_id = s.company_id AND k2.revoked_at IS NULL AND k2.result = 'passed') AS checks,
+              (SELECT COUNT(*) FROM mkt_checks k3 WHERE k3.company_id = s.company_id AND k3.revoked_at IS NULL AND k3.result = 'passed' AND k3.area = 'identity') AS identity_passed,
+              (SELECT COUNT(*) FROM mkt_evidence e2 WHERE e2.company_id = s.company_id AND e2.removed_at IS NULL AND NOT EXISTS (SELECT 1 FROM mkt_checks k4 WHERE k4.company_id = e2.company_id AND k4.evidence_id = e2.id AND k4.revoked_at IS NULL)) AS evidence_pending,
+              s.info_requested_at
          FROM mkt_suppliers s LEFT JOIN co_companies cc ON cc.id = s.company_id LEFT JOIN companies k ON k.id = s.company_id
          ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY COALESCE(s.submitted_at, s.updated_at) DESC LIMIT 300`,
     )
     .bind(...args)
     .all<any>();
+  const withStage = rows.results.map((r) => ({ r, stage: applicationStage(r, { identityPassed: Number(r.identity_passed) > 0, evidencePending: Number(r.evidence_pending) }) }));
   return c.json({
-    suppliers: rows.results.map((r) => ({
+    suppliers: withStage.filter((x) => !stageFilter || x.stage === stageFilter).map(({ r, stage }) => ({
+      stage,
+      stageLabel: APPLICATION_STAGES[stage],
       companyId: r.company_id,
       slug: r.slug,
       status: r.status,
@@ -158,14 +247,22 @@ staffRoutes.get('/suppliers/:company', async (c) => {
     db.prepare('SELECT id, actor_name, actor_kind, action, entity_type, entity_id, summary, created_at FROM mkt_events WHERE company_id = ? ORDER BY created_at DESC, id DESC LIMIT 300').bind(id).all<any>(),
     db.prepare('SELECT 1 FROM co_members WHERE company_id = ? AND user_id = ?').bind(id, st.userId).first(),
   ]);
+  const reviews = await evidenceReviews(db, id);
+  const stage = applicationStage(s, {
+    identityPassed: checks.results.some((k) => k.area === 'identity' && k.result === 'passed' && !k.revoked_at),
+    evidencePending: evidence.results.filter((e) => !e.removed_at && !checks.results.some((k) => k.evidence_id === e.id && !k.revoked_at)).length,
+  });
   return c.json({
     supplier: supplierDTO(s),
     company: co ? { ...co, registrationStatus: reg?.registration_status ?? 'not_registered', registrationSource: reg?.status_source ?? 'none', verifiedAt: reg?.verified_at ?? null } : null,
     locations: locs.results.map((l) => ({ id: l.id, kind: l.kind, label: l.label, addressLine: l.address_line, suburb: l.suburb, state: l.state, postcode: l.postcode, country: l.country })),
-    capabilities: caps.results.map((x) => ({ id: x.id, categoryId: x.category_id, title: x.title, description: x.description, materials: x.materials, capacity: x.capacity, standards: x.standards })),
+    capabilities: caps.results.map((x) => ({ id: x.id, categoryId: x.category_id, title: x.title, description: x.description, processes: x.processes ?? '', equipment: x.equipment ?? '', materials: x.materials, capacity: x.capacity, standards: x.standards })),
     listings: lists.results.map(listingDTO),
-    evidence: evidence.results.map((r) => evidenceDTO(r)),
-    checks: checks.results.map((k) => ({ id: k.id, area: k.area, type: k.check_type, label: CHECK_TYPES[k.check_type as CheckTypeKey]?.label ?? k.check_type, result: k.result, evidenceId: k.evidence_id, subject: k.subject, note: k.note, validUntil: k.valid_until, checkedBy: k.checked_by_name, checkedAt: k.checked_at, revokedAt: k.revoked_at, revokedBy: k.revoker, revokedReason: k.revoked_reason })),
+    evidence: evidence.results.map((r) => ({ ...evidenceDTO(r), review: reviews.get(r.id) ?? null, reviewLabel: EVIDENCE_REVIEW_LABELS[reviews.get(r.id)?.status ?? 'pending'] })),
+    application: { stage, label: APPLICATION_STAGES[stage], infoRequest: s.info_request ?? '', infoRequestedAt: s.info_requested_at ?? null, participationVersion: s.terms_version ?? null, participationAcceptedAt: s.terms_accepted_at ?? null },
+    identityLookups: await identityLookups(db, id),
+    possibleDuplicates: await possibleDuplicates(db, id),
+    checks: checks.results.map((k) => ({ id: k.id, automated: !k.checked_by, area: k.area, type: k.check_type, label: CHECK_TYPES[k.check_type as CheckTypeKey]?.label ?? k.check_type, result: k.result, evidenceId: k.evidence_id, subject: k.subject, note: k.note, validUntil: k.valid_until, checkedBy: k.checked_by_name, checkedAt: k.checked_at, revokedAt: k.revoked_at, revokedBy: k.revoker, revokedReason: k.revoked_reason })),
     publicChecks: await publicChecks(db, id),
     published: published ? { version: published.version, approvedAt: published.approved_at, profile: parseJson(published.profile_json, {}) } : null,
     events: events.results.map(eventDTO),
@@ -231,6 +328,17 @@ staffRoutes.post('/suppliers/:company/checks', async (c) => {
     mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'check.recorded', entityType: 'check', entityId: id, summary: `${def.label}: ${input.result}`, after: { checkType: input.checkType, result: input.result, evidenceId: input.evidenceId, validUntil }, at: t }),
     auditStmt(db, { actorId: st.userId, action: 'marketplace.check_recorded', targetType: 'company', targetId: company, metadata: { checkType: input.checkType, result: input.result }, ip: clientIp(c) }),
   ]);
+  // The business is told what was checked and the result (never the reviewer's internal note).
+  await notify(c.env, {
+    companyId: company,
+    area: 'supplier',
+    kind: input.evidenceId ? 'supplier_evidence_reviewed' : 'supplier_identity_checked',
+    entityId: input.evidenceId ?? company,
+    title: input.evidenceId ? `BIZOMAT reviewed one of your documents: ${input.result === 'passed' ? 'sighted' : 'not accepted'}` : `BIZOMAT recorded a check of your business: ${def.label.toLowerCase()} (${input.result})`,
+    link: `/c/${company}/marketplace${input.evidenceId ? '/documents' : ''}`,
+    dedupe: `check:${id}`,
+    roles: ['owner', 'admin'],
+  }).catch(() => undefined);
   return c.json({ id }, 201);
 });
 
@@ -308,6 +416,39 @@ async function decide(c: Context<AppEnv>, kind: 'approve' | 'reject' | 'suspend'
   await notify(c.env, { companyId: company, area: 'supplier', kind: `supplier_${decision}`, entityId: company, title: `BIZOMAT Marketplace: ${summary}`, body: input.note || undefined, link: `/c/${company}/marketplace`, dedupe: `decision:${company}:${t}` });
   return c.json({ supplier: supplierDTO(await supplierRow(db, company)) });
 }
+
+/**
+ * More information required: a submitted application goes back to the business (status draft) with a note it sees.
+ * It edits and submits again; the request and the resubmission are in the history.
+ */
+staffRoutes.post('/suppliers/:company/request-info', async (c) => {
+  const st = requireStaff(c, 'suppliers.decide');
+  const db = c.env.DB;
+  const company = c.req.param('company');
+  const s = await supplierRow(db, company);
+  await assertNoConflict(db, st, company);
+  const input = await body(c, z.object({ note: z.string().trim().min(10, 'Say what the business needs to add or change').max(1000) }));
+  if (s.status !== 'submitted') throw new HttpError(409, 'Only a submitted application goes back for more information.', { code: 'NOT_SUBMITTED' });
+  const t = now();
+  await db.batch([
+    db.prepare("UPDATE mkt_suppliers SET status = 'draft', info_request = ?, info_requested_at = ?, info_requested_by = ?, updated_at = ? WHERE company_id = ? AND status = 'submitted'").bind(input.note, t, st.userId, t, company),
+    mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'supplier.info_requested', entityType: 'supplier', entityId: company, summary: `More information requested: ${input.note}`.slice(0, 500), before: { status: s.status }, after: { status: 'draft' }, at: t }),
+    auditStmt(db, { actorId: st.userId, action: 'marketplace.supplier_info_requested', targetType: 'company', targetId: company, ip: clientIp(c) }),
+  ]);
+  await notify(c.env, { companyId: company, area: 'supplier', kind: 'supplier_info_required', entityId: company, title: 'BIZOMAT needs more information about your supplier application', body: input.note, link: `/c/${company}/marketplace`, dedupe: `info:${company}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
+  return c.json({ supplier: supplierDTO(await supplierRow(db, company)) });
+});
+
+/** Looks the business up on its register again (ABN Lookup or Companies House, where set up): never a rejection. */
+staffRoutes.post('/suppliers/:company/identity-lookup', async (c) => {
+  const st = requireStaff(c, 'checks.record');
+  const db = c.env.DB;
+  const company = c.req.param('company');
+  await supplierRow(db, company);
+  await assertNoConflict(db, st, company);
+  await rateLimit(db, `mkt-lookup:${company}`, 10, 3_600_000);
+  return c.json({ result: await runIdentityLookup(c.env, company, st.userId) });
+});
 
 staffRoutes.post('/suppliers/:company/approve', (c) => decide(c, 'approve'));
 staffRoutes.post('/suppliers/:company/reject', (c) => decide(c, 'reject'));
@@ -539,15 +680,81 @@ staffRoutes.get('/notifications', async (c) => {
   const rows = await c.env.DB
     .prepare(
       `SELECT n.*, u.name AS user_name, cc.name AS company_name, o.status AS email_status, o.last_error FROM mkt_notifications n LEFT JOIN users u ON u.id = n.user_id
-         LEFT JOIN co_companies cc ON cc.id = n.company_id LEFT JOIN email_outbox o ON o.idempotency_key = n.email_key ${status ? 'WHERE n.status = ?' : ''} ORDER BY n.created_at DESC LIMIT 300`,
+         LEFT JOIN co_companies cc ON cc.id = n.company_id LEFT JOIN email_outbox o ON o.idempotency_key = n.email_key ${status === 'pending' ? "WHERE n.status = 'queued' AND o.status IN ('queued', 'deferred', 'sending')" : status ? 'WHERE n.status = ?' : ''} ORDER BY n.created_at DESC LIMIT 300`,
     )
-    .bind(...(status ? [status] : []))
+    .bind(...(status && status !== 'pending' ? [status] : []))
     .all<any>();
   const counts = await c.env.DB.prepare('SELECT channel, status, COUNT(*) AS n FROM mkt_notifications GROUP BY channel, status').all<{ channel: string; status: string; n: number }>();
   return c.json({
     counts: counts.results.map((r) => ({ channel: r.channel, status: r.status, n: Number(r.n) })),
-    notifications: rows.results.map((n) => ({ id: n.id, companyId: n.company_id, company: n.company_name, user: n.user_name, area: n.area, kind: n.kind, entityId: n.entity_id, channel: n.channel, status: n.status, detail: n.detail, emailStatus: n.email_status ?? null, emailError: n.last_error ?? null, at: n.created_at })),
+    notifications: rows.results.map((n) => ({ id: n.id, companyId: n.company_id, company: n.company_name, user: n.user_name, area: n.area, kind: n.kind, category: categoryOf(n.kind), title: n.title, entityId: n.entity_id, channel: n.channel, status: n.status, detail: n.detail, emailStatus: n.email_status ?? null, emailError: n.last_error ?? null, retryOf: n.retry_of ?? null, retryable: n.channel === 'email' && !!n.title && ((n.status === 'failed' && !/bounced|blocked|not valid/.test(n.detail ?? '')) || (n.status === 'queued' && n.email_status === 'failed')), at: n.created_at })),
   });
+});
+
+// ------------------------------------------------------------------ notification settings and retries
+
+/** The notification settings: email by category, the daily limits and the reminders (notify-settings.ts). */
+staffRoutes.get('/notification-settings', async (c) => {
+  requireStaff(c, 'notifications.view');
+  const db = c.env.DB;
+  return c.json({ settings: await notifySettings(db), categories: NOTIFY_CATEGORY_KEYS.map((k) => ({ key: k, ...NOTIFY_CATEGORIES[k] })), ceiling: PLATFORM_EMAIL_CEILING, emailSwitch: await flagOn(db, 'marketplace_email').catch(() => false) });
+});
+
+staffRoutes.put('/notification-settings', async (c) => {
+  const st = requireStaff(c, 'notifications.manage');
+  const db = c.env.DB;
+  const limit = (max: number) => z.number().int().min(0).max(max);
+  const input = await body(
+    c,
+    z.object({
+      categories: z.object(Object.fromEntries(NOTIFY_CATEGORY_KEYS.map((k) => [k, z.boolean()])) as Record<(typeof NOTIFY_CATEGORY_KEYS)[number], z.ZodBoolean>),
+      limits: z.object({ perPersonPerDay: limit(100), perCompanyPerDay: limit(PLATFORM_EMAIL_CEILING), platformPerDay: limit(PLATFORM_EMAIL_CEILING - 50) }),
+      reminders: z.object({ replyByDays: z.number().int().min(0).max(14), evidenceExpiryDays: z.array(z.number().int().min(1).max(120)).max(4) }),
+      reason: z.string().trim().min(3, 'Say why the settings change').max(300),
+    }),
+  );
+  const before = await notifySettings(db);
+  const { reason, ...settings } = input;
+  await saveNotifySettings(db, settings);
+  await db.batch([
+    mktEventStmt(db, { companyId: null, area: 'admin', actorId: st.userId, actorName: st.userName, actorKind: 'admin', action: 'notifications.settings_changed', entityType: 'settings', entityId: 'notifications', summary: `Notification settings changed: ${reason}`.slice(0, 500), before, after: settings }),
+    auditStmt(db, { actorId: st.userId, action: 'marketplace.notification_settings', targetType: 'platform', targetId: 'marketplace', metadata: { reason } }),
+  ]);
+  return c.json({ settings: await notifySettings(db) });
+});
+
+/**
+ * Sends again an email that failed to queue or that the provider finally refused. Not for an address that bounced or
+ * is invalid, nor for an email that was never meant to go (switched off, opted out, over a limit); at most three
+ * retries of one notification; the person must still be an active member, and every rule of notify() is checked again.
+ */
+staffRoutes.post('/notifications/:id/retry', async (c) => {
+  const st = requireStaff(c, 'notifications.retry');
+  const db = c.env.DB;
+  const n = await db
+    .prepare("SELECT n.*, o.status AS outbox_status FROM mkt_notifications n LEFT JOIN email_outbox o ON o.idempotency_key = n.email_key WHERE n.id = ? AND n.channel = 'email'")
+    .bind(c.req.param('id'))
+    .first<any>();
+  if (!n) throw notFound('Notification');
+  const failedToQueue = n.status === 'failed' && !/bounced|blocked|not valid/.test(n.detail ?? '');
+  const failedInOutbox = n.status === 'queued' && n.outbox_status === 'failed';
+  if (!failedToQueue && !failedInOutbox) throw new HttpError(409, 'Only an email that failed can be sent again (not one that bounced, was switched off, opted out or over a limit).', { code: 'NOT_RETRYABLE' });
+  if (!n.title || !n.link) throw new HttpError(409, 'This notification was recorded before retries were possible.', { code: 'NOT_RETRYABLE' });
+  const tries = Number((await db.prepare('SELECT COUNT(*) AS n FROM mkt_notifications WHERE retry_of = ?').bind(n.id).first<{ n: number }>())?.n ?? 0);
+  if (tries >= 3) throw new HttpError(409, 'This email has been tried three times already.', { code: 'RETRY_LIMIT' });
+  const person = (await recipientsOf(db, n.company_id, ['owner', 'admin', 'manager', 'employee', 'read_only'], [])).find((p) => p.id === n.user_id);
+  if (!person) throw new HttpError(409, 'The person is no longer an active member of the company.', { code: 'NOT_A_MEMBER' });
+  const category = categoryOf(n.kind);
+  if (!(await flagOn(db, 'marketplace_email', { companyId: n.company_id }))) throw new HttpError(409, 'Marketplace email is switched off for this company.', { code: 'EMAIL_OFF' });
+  if (!(await notifySettings(db)).categories[category]) throw new HttpError(409, 'Email for this category is switched off.', { code: 'EMAIL_OFF' });
+  if ((await emailOptedOut(db, [person.id], category)).has(person.id)) throw new HttpError(409, 'The person turned off emails of this kind.', { code: 'OPTED_OUT' });
+  const key = `${n.email_key ?? `mkt:retry:${n.id}`}:retry:${tries + 1}`.slice(0, 300);
+  const r = await queueMarketplaceEmail(c.env, { to: person, title: n.title, link: n.link, kind: n.kind, key });
+  await db.batch([
+    await recordStmt(c.env, { companyId: n.company_id, userId: person.id, area: n.area, kind: n.kind, entityId: n.entity_id, channel: 'email', status: r.status, detail: r.detail, emailKey: key, title: n.title, link: n.link, retryOf: n.id }),
+    mktEventStmt(db, { companyId: n.company_id, area: 'admin', actorId: st.userId, actorName: st.userName, actorKind: 'admin', action: 'notifications.retried', entityType: 'notification', entityId: n.id, summary: `Email sent again (attempt ${tries + 2}): ${r.status}` }),
+  ]);
+  return c.json({ status: r.status, detail: r.detail ?? null });
 });
 
 staffRoutes.get('/access-log', async (c) => {
