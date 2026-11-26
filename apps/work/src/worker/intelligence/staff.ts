@@ -22,6 +22,7 @@ import { auditStmt } from '../services/audit';
 import { requireReauth } from '../platform/security';
 import { requireStaff, type StaffAccess } from '../marketplace/staff';
 import { mktEventStmt, zDate } from '../marketplace/util';
+import { RETENTION_MAX_DAYS, RETENTION_MIN_DAYS, deleteSurveyAnswers, hasClosed, retentionDTO, type RetentionRow } from './retention';
 import { slugify } from '../../shared/marketplace';
 import { QUESTION_KINDS, optionsOf, resultsSafe, surveyResults, today, type QuestionRow, type SurveyRow } from './surveys';
 
@@ -150,12 +151,14 @@ const surveySchema = z
     consentText: z.string().trim().min(20, 'Write the consent text').max(4000),
     dataUse: z.string().trim().max(2000).default(''),
     retention: z.string().trim().max(500).default(''),
+    /** How long the answers are kept after the survey closes, in days (needed before it opens). */
+    retentionDays: z.number().int().min(RETENTION_MIN_DAYS, `Keep answers for at least ${RETENTION_MIN_DAYS} days`).max(RETENTION_MAX_DAYS, `Keep answers for at most ${RETENTION_MAX_DAYS} days (five years)`).nullable().default(null),
     minGroup: z.number().int().min(5).max(100).default(10),
     marketingQuestion: z.string().trim().max(300).default(''),
   })
   .refine((v) => v.closesOn >= v.opensOn, { path: ['closesOn'], message: 'The survey closes after it opens' });
 
-const surveyDTO = (s: SurveyRow & { owner_name?: string; responses?: number }) => ({
+const surveyDTO = (s: RetentionRow & { owner_name?: string; responses?: number }) => ({
   id: s.id,
   title: s.title,
   purpose: s.purpose,
@@ -168,6 +171,7 @@ const surveyDTO = (s: SurveyRow & { owner_name?: string; responses?: number }) =
   consentText: s.consent_text,
   dataUse: s.data_use,
   retention: s.retention,
+  ...retentionDTO(s),
   minGroup: s.min_group,
   marketingQuestion: s.marketing_question,
   openedAt: s.opened_at,
@@ -176,7 +180,7 @@ const surveyDTO = (s: SurveyRow & { owner_name?: string; responses?: number }) =
   updatedAt: s.updated_at,
 });
 
-async function surveyOf(db: D1Database, id: string): Promise<SurveyRow & { owner_name: string }> {
+async function surveyOf(db: D1Database, id: string): Promise<RetentionRow & { owner_name: string }> {
   const s = await db.prepare('SELECT s.*, u.name AS owner_name, (SELECT COUNT(*) FROM intel_responses r WHERE r.survey_id = s.id AND r.withdrawn_at IS NULL) AS responses FROM intel_surveys s LEFT JOIN users u ON u.id = s.owner_id WHERE s.id = ?').bind(id).first<any>();
   if (!s) throw notFound('Survey');
   return s;
@@ -196,8 +200,8 @@ researchStaffRoutes.post('/surveys', async (c) => {
   const t = now();
   await db.batch([
     db
-      .prepare("INSERT INTO intel_surveys (id, title, purpose, owner_id, status, opens_on, closes_on, consent_version, consent_text, data_use, retention, min_group, marketing_question, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, 'draft', ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(id, input.title, input.purpose, st.userId, input.opensOn, input.closesOn, input.consentText, input.dataUse, input.retention, input.minGroup, input.marketingQuestion, st.userId, t, t),
+      .prepare("INSERT INTO intel_surveys (id, title, purpose, owner_id, status, opens_on, closes_on, consent_version, consent_text, data_use, retention, retention_days, min_group, marketing_question, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, 'draft', ?, ?, 1, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(id, input.title, input.purpose, st.userId, input.opensOn, input.closesOn, input.consentText, input.dataUse, input.retention, input.retentionDays, input.minGroup, input.marketingQuestion, st.userId, t, t),
     mktEventStmt(db, ev(st, { action: 'survey.created', entityType: 'survey', entityId: id, summary: `Survey drafted: ${input.title}` })),
   ]);
   return c.json({ survey: surveyDTO(await surveyOf(db, id)) }, 201);
@@ -221,14 +225,15 @@ researchStaffRoutes.put('/surveys/:id', async (c) => {
   // While open, only the closing date may move; a new consent text makes a new consent version (later answers use it).
   if (s.status === 'closed') throw new HttpError(409, 'A closed survey is not changed.');
   if (s.status === 'open' && (input.title !== s.title || input.purpose !== s.purpose || input.opensOn !== s.opens_on || input.minGroup !== s.min_group || input.dataUse !== s.data_use)) {
-    throw new HttpError(409, 'While a survey is open only its closing date, retention note and consent text can change.');
+    throw new HttpError(409, 'While a survey is open only its closing date, retention and consent text can change.');
   }
+  if (s.status === 'open' && input.retentionDays === null) throw new HttpError(400, 'An open survey keeps its retention period. Say how many days the answers are kept after it closes.', { code: 'RETENTION_REQUIRED' });
   const version = input.consentText !== s.consent_text ? s.consent_version + 1 : s.consent_version;
   const t = now();
   await db.batch([
     db
-      .prepare('UPDATE intel_surveys SET title = ?, purpose = ?, opens_on = ?, closes_on = ?, consent_text = ?, consent_version = ?, data_use = ?, retention = ?, min_group = ?, marketing_question = ?, updated_at = ? WHERE id = ?')
-      .bind(input.title, input.purpose, input.opensOn, input.closesOn, input.consentText, version, input.dataUse, input.retention, input.minGroup, input.marketingQuestion, t, s.id),
+      .prepare('UPDATE intel_surveys SET title = ?, purpose = ?, opens_on = ?, closes_on = ?, consent_text = ?, consent_version = ?, data_use = ?, retention = ?, retention_days = ?, min_group = ?, marketing_question = ?, updated_at = ? WHERE id = ?')
+      .bind(input.title, input.purpose, input.opensOn, input.closesOn, input.consentText, version, input.dataUse, input.retention, input.retentionDays, input.minGroup, input.marketingQuestion, t, s.id),
     mktEventStmt(db, ev(st, { action: 'survey.changed', entityType: 'survey', entityId: s.id, summary: `Survey changed: ${input.title}${version !== s.consent_version ? ` (consent version ${version})` : ''}` })),
   ]);
   return c.json({ survey: surveyDTO(await surveyOf(db, s.id)) });
@@ -278,12 +283,28 @@ researchStaffRoutes.post('/surveys/:id/:action{open|close}', async (c) => {
     if (s.status !== 'draft') throw new HttpError(409, 'Only a draft is opened.');
     if (!(await questionsOf(db, s.id)).length) throw new HttpError(400, 'Add at least one question first.');
     if (s.closes_on < today(t)) throw new HttpError(400, 'The closing date has passed.');
+    if (!s.retention_days) throw new HttpError(400, 'Say how many days the answers are kept after the survey closes (Retention, in days) before it opens.', { code: 'RETENTION_REQUIRED' });
     await db.batch([db.prepare("UPDATE intel_surveys SET status = 'open', opened_at = ?, opened_by = ?, updated_at = ? WHERE id = ?").bind(t, st.userId, t, s.id), mktEventStmt(db, ev(st, { action: 'survey.opened', entityType: 'survey', entityId: s.id, summary: `Survey opened: ${s.title}` }))]);
   } else {
     if (s.status !== 'open') throw new HttpError(409, 'Only an open survey is closed.');
     await db.batch([db.prepare("UPDATE intel_surveys SET status = 'closed', closed_at = ?, closed_by = ?, updated_at = ? WHERE id = ?").bind(t, st.userId, t, s.id), mktEventStmt(db, ev(st, { action: 'survey.closed', entityType: 'survey', entityId: s.id, summary: `Survey closed: ${s.title}` }))]);
   }
   return c.json({ survey: surveyDTO(await surveyOf(db, s.id)) });
+});
+
+/**
+ * Deletes every response to a closed survey and its answers now, before its retention period ends (a research approver,
+ * with a reason and the survey's title typed to confirm). The consent register and frozen publications stay.
+ */
+researchStaffRoutes.post('/surveys/:id/delete-answers', async (c) => {
+  const st = requireStaff(c, 'responses.delete');
+  const db = c.env.DB;
+  const s = await surveyOf(db, c.req.param('id'));
+  const input = await body(c, z.object({ reason: z.string().trim().min(3, 'Say why the answers are deleted now').max(500), confirmTitle: z.string().trim() }));
+  if (!hasClosed(s)) throw new HttpError(409, 'Answers are deleted once the survey has closed. Close it first.', { code: 'SURVEY_OPEN' });
+  if (input.confirmTitle !== s.title) throw new HttpError(400, 'Type the survey’s title to confirm.', { code: 'CONFIRM_TITLE' });
+  const n = await deleteSurveyAnswers(db, s, { userId: st.userId, userName: st.userName, kind: 'admin' }, input.reason);
+  return c.json({ deleted: n, survey: surveyDTO(await surveyOf(db, s.id)) });
 });
 
 /** The aggregated results (small groups suppressed): what a publication may show. */

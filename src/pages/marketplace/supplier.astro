@@ -25,8 +25,8 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
         <p data-sp-description></p>
         <dl class="sp-facts" data-sp-facts></dl>
         <div class="sp-cta">
-          <Button href="https://bizomat.ai/erp/marketplace/rfqs/new">Ask for a quotation</Button>
-          <span class="sp-muted">Sign in to BIZOMAT ERP. Requests are free.</span>
+          <Button href="https://bizomat.ai/erp/marketplace/rfqs/new" data-sp-rfq>Ask for a quotation</Button>
+          <span class="sp-muted">Sign in to BIZOMAT ERP: this supplier is added to your request. Requests are free.</span>
         </div>
         <h3>Locations</h3>
         <ul class="sp-list" data-sp-locations></ul>
@@ -92,6 +92,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
         fill('[data-sp-listings]', listings.map((l) => el('li', {}, el('strong', { text: l.title }), el('span', { class: 'sp-muted', text: ` · ${l.kind === 'product' ? 'Product' : 'Service'}, ${l.category.name}` }), l.summary ? el('div', { text: l.summary }) : null)), 'None listed.');
         fill('[data-sp-identity]', checks.identity.map((c) => el('li', { text: `${c.label} (checked ${day(c.checkedAt)})` })), 'None recorded yet.');
         fill('[data-sp-documents]', checks.documents.map((c) => el('li', { text: `${c.label}: ${c.subject}${c.issuer ? `, issued by ${c.issuer}` : ''}${c.expiresOn ? `, valid until ${day(c.expiresOn)}` : ''}` })), 'None recorded.');
+        $('[data-sp-rfq]').setAttribute('href', `https://bizomat.ai/erp/marketplace/rfqs/new?supplier=${encodeURIComponent(slug)}`);
         $('[data-sp-disclaimer]').textContent = disclaimer;
         $('[data-sp-approved]').textContent = `Profile approved by BIZOMAT on ${day(approvedAt)}.`;
         status.hidden = true;

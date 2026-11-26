@@ -3,7 +3,7 @@
 // closing) and the supplier's side (requests received, accept or decline, questions, quotations and revisions, documents).
 // The server enforces every rule and keeps each supplier out of every other supplier's records; these screens only show.
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { errorMessage, get, post, put } from '../../lib/api';
 import { useDebounced } from '../../lib/hooks';
@@ -126,10 +126,36 @@ function RfqForm({ companyId, view, initial, onSaved }: { companyId: string; vie
   );
 }
 
+/**
+ * A new request. Opened from a supplier's public profile ("Ask for a quotation", ?supplier=<slug>), the supplier is
+ * chosen as soon as the draft is saved; more can be added before it is submitted.
+ */
 export function RfqNew({ companyId, view }: { companyId: string; view: SupplierView }) {
   const nav = useNavigate();
   const qc = useQueryClient();
-  return <RfqForm companyId={companyId} view={view} onSaved={async (id) => { await qc.invalidateQueries({ queryKey: ['mkt', companyId, 'rfqs'] }); nav(mkPage(companyId, `/rfqs/${id}`)); }} />;
+  const toast = useToast();
+  const [params] = useSearchParams();
+  const wanted = /^[a-z0-9-]{3,60}$/.test(params.get('supplier') ?? '') ? params.get('supplier')! : null;
+  return (
+    <div className="stack">
+      {wanted ? <Notice>The supplier you chose on its public profile ({wanted}) is added to this request when you save the draft. You can add up to 19 more before you submit it.</Notice> : null}
+      <RfqForm
+        companyId={companyId}
+        view={view}
+        onSaved={async (id) => {
+          if (wanted) {
+            try {
+              await put(mkPath(companyId, `/rfqs/${id}/suppliers`), { suppliers: [wanted] });
+            } catch (err) {
+              toast(`The draft is saved, but the supplier could not be added: ${errorMessage(err)}`, 'error');
+            }
+          }
+          await qc.invalidateQueries({ queryKey: ['mkt', companyId, 'rfqs'] });
+          nav(mkPage(companyId, `/rfqs/${id}`));
+        }}
+      />
+    </div>
+  );
 }
 
 function SupplierPicker({ companyId, chosen, onSave }: { companyId: string; chosen: { slug: string; name: string }[]; onSave: (slugs: string[]) => Promise<void> }) {

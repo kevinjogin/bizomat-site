@@ -16,3 +16,7 @@
   .mkt-two { grid-template-columns: 1fr; }
   .mkt-span-2 { grid-column: auto; }
 }
+
+/* Getting listed: the supplier's checklist (Phase 6). */
+.mkt-steps { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.4rem; }
+.mkt-steps li.done { color: var(--text-muted, inherit); }

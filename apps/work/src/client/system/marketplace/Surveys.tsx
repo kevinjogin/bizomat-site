@@ -67,7 +67,7 @@ function SurveyPage() {
         <h2 className="crm-subhead">{s.title}</h2>
         <p><strong>Why we ask</strong>: {s.purpose}</p>
         {s.dataUse ? <p><strong>How answers are used</strong>: {s.dataUse}</p> : null}
-        {s.retention ? <p><strong>How long they are kept</strong>: {s.retention}</p> : null}
+        {s.retentionDays || s.retention ? <p><strong>How long they are kept</strong>: {s.retentionDays ? `${s.retentionDays} days after the survey closes, then every answer is deleted. ` : ''}{s.retention}</p> : null}
         <Notice>Results are published only as totals of at least {s.minGroup} answers. Free-text answers are never published. Open until {dateText(s.closesOn)}.</Notice>
       </section>
       {answered ? (

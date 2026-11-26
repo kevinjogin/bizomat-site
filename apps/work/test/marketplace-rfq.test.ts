@@ -6,7 +6,7 @@ import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { signup } from './helpers';
 import { approve, flag, join, marketplaceOn, mk, readySupplier, registered, scanClean, staff, upload, type Client, type Staff } from './marketplace-helpers';
-import { notify } from '../src/worker/marketplace/notify';
+import { MARKETPLACE_EMAIL_LIMITS, notify } from '../src/worker/marketplace/notify';
 import { expireRfqs } from '../src/worker/marketplace/rfq';
 
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
@@ -337,6 +337,46 @@ describe('notifications', () => {
     expect(list.notifications.some((n: any) => n.companyId === co)).toBe(true);
     const editor = await staff('Notify Editor', ['research_editor']);
     expect((await editor.req('GET', '/api/mkt-admin/notifications')).status).toBe(403);
+    await flag('marketplace_email', 'off');
+  });
+
+  it('keeps Marketplace email inside its own daily limits (per person, per company, platform), and always delivers the in-app alert', async () => {
+    await marketplaceOn();
+    const owner = await signup('Limit Owner');
+    const co = await registered(owner, 'Limit Works');
+    const other = await signup('Limit Other');
+    await flag('marketplace_email', 'on');
+    const logEnv = { ...env, EMAIL_PROVIDER: 'log' } as any;
+    const input = (d: string) => ({ companyId: co, area: 'rfq' as const, kind: 'rfq_test', entityId: 'e-lim', title: 'Test', link: `/c/${co}/marketplace`, dedupe: d });
+    const fill = async (n: number, companyId: string, userId: string) => {
+      const t = Date.now();
+      const stmts = Array.from({ length: n }, (_, i) => env.DB.prepare("INSERT INTO mkt_notifications (id, company_id, user_id, area, kind, entity_id, channel, status, created_at) VALUES (?, ?, ?, 'rfq', 'fill', 'x', 'email', 'queued', ?)").bind(`fill-${companyId}-${userId}-${i}-${t}`, companyId, userId, t));
+      for (let i = 0; i < stmts.length; i += 50) await env.DB.batch(stmts.slice(i, i + 50));
+    };
+    const lastDetail = async () => (await env.DB.prepare("SELECT detail FROM mkt_notifications WHERE company_id = ? AND channel = 'email' AND kind = 'rfq_test' ORDER BY created_at DESC, rowid DESC LIMIT 1").bind(co).first<any>()).detail as string;
+    const L = MARKETPLACE_EMAIL_LIMITS;
+    expect(L.platformPerDay).toBeLessThan(250);
+    // per person
+    await fill(L.perPersonPerDay, co, owner.userId);
+    let r = await notify(logEnv, input('lim-1'));
+    expect(r).toMatchObject({ inApp: { delivered: 1 }, email: { queued: 0, skipped: 1 } });
+    expect(await lastDetail()).toMatch(/person’s daily Marketplace email limit/);
+    // per company (spread over other people of the company)
+    await env.DB.prepare("DELETE FROM mkt_notifications WHERE kind = 'fill'").run();
+    await fill(L.perCompanyPerDay, co, other.userId);
+    r = await notify(logEnv, input('lim-2'));
+    expect(r.email).toMatchObject({ queued: 0, skipped: 1 });
+    expect(await lastDetail()).toMatch(/company’s daily Marketplace email limit/);
+    // platform-wide (other companies' Marketplace email)
+    await env.DB.prepare("DELETE FROM mkt_notifications WHERE kind = 'fill'").run();
+    await fill(L.platformPerDay, 'other-co', other.userId);
+    r = await notify(logEnv, input('lim-3'));
+    expect(r.email).toMatchObject({ queued: 0, skipped: 1 });
+    expect(await lastDetail()).toMatch(/Marketplace’s daily email limit/);
+    // under every limit again: queued
+    await env.DB.prepare("DELETE FROM mkt_notifications WHERE kind = 'fill'").run();
+    r = await notify(logEnv, input('lim-4'));
+    expect(r.email.queued).toBe(1);
     await flag('marketplace_email', 'off');
   });
 });

@@ -16,9 +16,12 @@ import type { AppEnv } from '../env';
 import { HttpError, clientIp } from '../lib/util';
 import { rateLimit } from '../auth/rate-limit';
 import { AU_STATES, MARKETPLACE_DISCLAIMER } from '../../shared/marketplace';
+import { monitorPublic } from './monitor';
 import { categoryAndChildren, categoryRows, categoryTree, publicChecks, publicOn, readProfile } from './util';
 
 export const marketplacePublicRoutes = new Hono<AppEnv>();
+// Every public answer is counted for the staff console's Monitoring panel (monitor.ts): no address or search words kept.
+marketplacePublicRoutes.use('*', monitorPublic);
 
 const PAGE = 20;
 

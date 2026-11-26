@@ -52,6 +52,25 @@ async function recordStmt(env: Env, r: { companyId: string; userId: string; area
 }
 
 /** The active members of a company with one of the roles, and the named people who are members. */
+/**
+ * The Marketplace's share of the platform's email (Phase 6, 26 Nov 2026). The outbox hands over at most 250 messages a
+ * day for the whole platform (services/email/outbox.ts); Marketplace emails are capped below that so a busy request for
+ * quotation can never hold back sign-in, invitation or other tools' email: per recipient company, per person and in total.
+ * Over a cap the in-app alert is still delivered, and the email copy is recorded as skipped with the reason.
+ */
+export const MARKETPLACE_EMAIL_LIMITS = { perCompanyPerDay: 60, perPersonPerDay: 20, platformPerDay: 120 } as const;
+
+const dayStart = (at: number) => Date.parse(`${new Date(at).toISOString().slice(0, 10)}T00:00:00Z`);
+
+/** Marketplace emails queued today (UTC): in total, for one company, and per person of that company. */
+export async function marketplaceEmailUsage(db: D1Database, at = now(), companyId?: string) {
+  const from = dayStart(at);
+  const platform = Number((await db.prepare("SELECT COUNT(*) AS n FROM mkt_notifications WHERE status = 'queued' AND channel = 'email' AND created_at >= ?").bind(from).first<{ n: number }>())?.n ?? 0);
+  if (!companyId) return { platform, company: 0, perPerson: new Map<string, number>() };
+  const rows = (await db.prepare("SELECT user_id, COUNT(*) AS n FROM mkt_notifications WHERE company_id = ? AND status = 'queued' AND channel = 'email' AND created_at >= ? GROUP BY user_id").bind(companyId, from).all<{ user_id: string; n: number }>()).results;
+  return { platform, company: rows.reduce((a, r) => a + Number(r.n), 0), perPerson: new Map(rows.map((r) => [r.user_id, Number(r.n)])) };
+}
+
 export async function recipientsOf(db: D1Database, companyId: string, roles: string[], userIds: string[]): Promise<{ id: string; email: string; name: string }[]> {
   const rows = await db
     .prepare(`SELECT u.id, u.email, u.name, m.role FROM co_members m JOIN users u ON u.id = m.user_id AND u.disabled_at IS NULL WHERE m.company_id = ?`)
@@ -106,7 +125,31 @@ export async function notify(env: Env, n: NotifyInput): Promise<NotifyResult> {
   } catch {
     url = null;
   }
+  let usage = { platform: 0, company: 0, perPerson: new Map<string, number>() };
+  if (emailOn) {
+    try {
+      usage = await marketplaceEmailUsage(db, t, n.companyId);
+    } catch {
+      emailOn = false;
+      why = 'Today’s Marketplace email count could not be read, so no email was sent';
+    }
+  }
+  const L = MARKETPLACE_EMAIL_LIMITS;
   for (const p of people) {
+    const over = !emailOn
+      ? null
+      : usage.platform >= L.platformPerDay
+        ? `The Marketplace’s daily email limit (${L.platformPerDay}) is reached; the alert is in BIZOMAT ERP`
+        : usage.company >= L.perCompanyPerDay
+          ? `This company’s daily Marketplace email limit (${L.perCompanyPerDay}) is reached; the alert is in BIZOMAT ERP`
+          : (usage.perPerson.get(p.id) ?? 0) >= L.perPersonPerDay
+            ? `This person’s daily Marketplace email limit (${L.perPersonPerDay}) is reached; the alert is in BIZOMAT ERP`
+            : null;
+    if (over) {
+      out.email.skipped++;
+      records.push(await recordStmt(env, { companyId: n.companyId, userId: p.id, area: n.area, kind: n.kind, entityId: n.entityId, channel: 'email', status: 'skipped', detail: over }));
+      continue;
+    }
     if (!emailOn) {
       out.email.skipped++;
       records.push(await recordStmt(env, { companyId: n.companyId, userId: p.id, area: n.area, kind: n.kind, entityId: n.entityId, channel: 'email', status: 'skipped', detail: why }));
@@ -117,6 +160,9 @@ export async function notify(env: Env, n: NotifyInput): Promise<NotifyResult> {
       const r = await enqueueEmail(env, { to: p.email, toName: p.name, userId: p.id, data: { template: 'notification', organisation: 'BIZOMAT Marketplace', title: n.title, body: n.body ?? null, url }, idempotencyKey: key });
       if (r.queued) {
         out.email.queued++;
+        usage.platform++;
+        usage.company++;
+        usage.perPerson.set(p.id, (usage.perPerson.get(p.id) ?? 0) + 1);
         records.push(await recordStmt(env, { companyId: n.companyId, userId: p.id, area: n.area, kind: n.kind, entityId: n.entityId, channel: 'email', status: 'queued', emailKey: key }));
       } else if (r.reason === 'duplicate') {
         out.email.skipped++;

@@ -28,6 +28,8 @@ import { CHECK_TYPES, CHECK_TYPE_KEYS, SUPPLIER_STATUS_LABELS, expiryState, type
 import { STAFF_ROLES, STAFF_ROLE_LABELS, assertNoConflict, requireStaff, staffGate, staffOf, staffPermissions, type StaffAccess } from './staff';
 import { categoryRows, categoryTree, mktEventStmt, publishStmts, publicChecks, zDate, type SupplierRow } from './util';
 import { evidenceDTO, eventDTO, listingDTO, supplierDTO } from './supplier';
+import { searchHealth } from './monitor';
+import { MARKETPLACE_EMAIL_LIMITS, marketplaceEmailUsage } from './notify';
 import { makeLink } from './files';
 import { quoteDTO, sendRfq, type RfqRow } from './rfq';
 import { notify } from './notify';
@@ -77,7 +79,31 @@ staffRoutes.get('/dashboard', async (c) => {
   ]);
   const outcomes = await db.prepare("SELECT COALESCE(outcome, 'none') AS outcome, COUNT(*) AS n FROM mkt_rfqs WHERE status IN ('sent', 'closed', 'expired') GROUP BY COALESCE(outcome, 'none')").all<{ outcome: string; n: number }>();
   const surveys = await db.prepare("SELECT s.id, s.title, s.status, (SELECT COUNT(*) FROM intel_responses r WHERE r.survey_id = s.id AND r.withdrawn_at IS NULL) AS responses FROM intel_surveys s WHERE s.status IN ('open', 'closed') ORDER BY s.closes_on DESC LIMIT 10").all<any>();
+  // Pilot operations (Phase 6): the document scan queue, today's Marketplace email against its limits, public search
+  // health, surveys whose answers are due for deletion, and which switches are on (globally).
+  const scan = await db.prepare("SELECT scan_status AS status, COUNT(*) AS n, MIN(uploaded_at) AS oldest FROM company_evidence WHERE purpose IN ('marketplace', 'rfq') GROUP BY scan_status").all<{ status: string; n: number; oldest: number }>();
+  const byScan = Object.fromEntries(scan.results.map((r) => [r.status, Number(r.n)]));
+  const oldestPending = scan.results.find((r) => r.status === 'pending')?.oldest ?? null;
+  const emailUsage = await marketplaceEmailUsage(db);
+  const health = await searchHealth(db);
+  const dueSurveys = await one("SELECT COUNT(*) AS n FROM intel_surveys WHERE retention_days IS NOT NULL AND answers_deleted_at IS NULL AND EXISTS (SELECT 1 FROM intel_responses r WHERE r.survey_id = intel_surveys.id) AND date(closes_on, '+' || (retention_days + 1) || ' days') <= date('now', '+30 days')");
+  const switches = Object.fromEntries(await Promise.all(['marketplace_enabled', 'marketplace_public', 'marketplace_rfq', 'marketplace_email', 'intelligence_enabled', 'intelligence_public', 'evidence_scanning'].map(async (k) => [k, (await flagValue(db, k).catch(() => 'off')) === 'on'] as const)));
+  const attention = [
+    ...(byScan.pending && !switches.evidence_scanning ? [`${byScan.pending} document(s) wait for a malware scan, and scanning (evidence_scanning) is off: nobody can open them`] : []),
+    ...(oldestPending && Date.now() - oldestPending > 3_600_000 && switches.evidence_scanning ? ['A document has waited more than an hour for its malware scan'] : []),
+    ...(byScan.failed ? [`${byScan.failed} document(s) could not be scanned`] : []),
+    ...(byScan.infected ? [`${byScan.infected} document(s) were found infected and are blocked`] : []),
+    ...(emailUsage.platform >= MARKETPLACE_EMAIL_LIMITS.platformPerDay ? ['Today’s Marketplace email limit is reached: alerts stay in BIZOMAT ERP until tomorrow'] : []),
+    ...(notifFailed ? [`${notifFailed} notification(s) failed`] : []),
+    ...health.attention.map((a) => `Public search: ${a}`),
+  ];
   return c.json({
+    attention,
+    switches,
+    documents: { scan: { pending: byScan.pending ?? 0, scanning: byScan.scanning ?? 0, clean: byScan.clean ?? 0, failed: byScan.failed ?? 0, infected: byScan.infected ?? 0, oldestPendingAt: oldestPending } },
+    email: { today: emailUsage.platform, limits: MARKETPLACE_EMAIL_LIMITS },
+    search: { routes: health.routes, attention: health.attention, slowMs: health.slowMs },
+    retention: { surveysDueWithin30Days: dueSurveys },
     suppliers: { pendingApplications: pending, changesWaiting: changes, approved, suspended },
     listings: { active: listings },
     evidence: { expiringIn30Days: expiring, expired },
@@ -86,6 +112,13 @@ staffRoutes.get('/dashboard', async (c) => {
     research: { surveyResponses: responses, consentWithdrawals: consentsWithdrawn, publicationsAwaitingApproval: pubs, surveys: surveys.results.map((s) => ({ id: s.id, title: s.title, status: s.status, responses: Number(s.responses) })) },
     notifications: { failed: notifFailed },
   });
+});
+
+/** Public search monitoring: the last 24 hours (or up to a week) by route and hour (monitor.ts). */
+staffRoutes.get('/monitoring', async (c) => {
+  requireStaff(c, 'dashboard.view');
+  const hours = Math.min(168, Math.max(1, Number(c.req.query('hours')) || 24));
+  return c.json(await searchHealth(c.env.DB, Date.now(), hours));
 });
 
 // ------------------------------------------------------------------ suppliers

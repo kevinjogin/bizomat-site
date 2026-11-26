@@ -12,9 +12,11 @@ import { Hono, type Context } from 'hono';
 import type { AppEnv } from '../env';
 import { HttpError, clientIp, parseJson } from '../lib/util';
 import { rateLimit } from '../auth/rate-limit';
+import { monitorPublic } from '../marketplace/monitor';
 import { flagOn } from '../platform/flags';
 
 export const intelligencePublicRoutes = new Hono<AppEnv>();
+intelligencePublicRoutes.use('*', monitorPublic);
 
 async function open(c: Context<AppEnv>) {
   await rateLimit(c.env.DB, `intel-public:${clientIp(c)}`, 120, 60_000);

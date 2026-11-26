@@ -5,6 +5,7 @@
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { raw, signup } from './helpers';
+import { runSurveyRetention } from '../src/worker/intelligence/retention';
 import { flag, marketplaceOn, staff, type Staff } from './marketplace-helpers';
 import surveysSrc from '../src/worker/intelligence/surveys.ts?raw';
 import participantSrc from '../src/worker/intelligence/participant.ts?raw';
@@ -36,7 +37,7 @@ async function approvedSource(editor: Staff, approver: Staff) {
   return s.id as string;
 }
 
-async function openSurvey(editor: Staff, minGroup = 5) {
+async function openSurvey(editor: Staff, minGroup = 5, retentionDays: number | null = 365) {
   const s = (
     await editor.json('POST', `${R}/surveys`, {
       title: 'Manufacturing lead times 2026',
@@ -46,6 +47,7 @@ async function openSurvey(editor: Staff, minGroup = 5) {
       consentText: 'I agree that BIZOMAT may use my answers for this research and publish them only as totals of at least the minimum group size.',
       dataUse: 'Answers are combined; no business is named.',
       retention: 'Answers are deleted 12 months after publication.',
+      retentionDays,
       minGroup,
       marketingQuestion: 'Tell me about other BIZOMAT research (optional).',
     })
@@ -132,7 +134,7 @@ describe('surveys and consent', () => {
     expect(reg.results.map((r) => `${r.kind}:${r.action}`)).toEqual(['participation:given', 'marketing:given', 'marketing:withdrawn', 'participation:withdrawn']);
     await expect(env.DB.prepare("UPDATE intel_consents SET action = 'given' WHERE survey_id = ?").bind(id).run()).rejects.toThrow(/append-only/);
     // a changed consent text makes a new version; answering again uses it
-    await editor.json('PUT', `${R}/surveys/${id}`, { title: 'Manufacturing lead times 2026', purpose: 'To publish typical lead times for machined parts, so buyers and suppliers can plan.', opensOn: day(0), closesOn: day(30), consentText: 'Version two of the consent text, with the same purpose and limits.', dataUse: 'Answers are combined; no business is named.', retention: 'Answers are deleted 12 months after publication.', minGroup: 5, marketingQuestion: 'Tell me about other BIZOMAT research (optional).' });
+    await editor.json('PUT', `${R}/surveys/${id}`, { title: 'Manufacturing lead times 2026', purpose: 'To publish typical lead times for machined parts, so buyers and suppliers can plan.', opensOn: day(0), closesOn: day(30), consentText: 'Version two of the consent text, with the same purpose and limits.', dataUse: 'Answers are combined; no business is named.', retention: 'Answers are deleted 12 months after publication.', retentionDays: 365, minGroup: 5, marketingQuestion: 'Tell me about other BIZOMAT research (optional).' });
     expect((await p.req('POST', `/api/intelligence/surveys/${id}/responses`, { consent: true, consentVersion: 1, answers: answers(q, 'Machining', 12) })).status).toBe(409);
     await p.json('POST', `/api/intelligence/surveys/${id}/responses`, { consent: true, consentVersion: 2, answers: answers(q, 'Machining', 12) });
     // closing stops answers
@@ -178,6 +180,85 @@ describe('surveys and consent', () => {
     expect((await editor.req('GET', `${R}/consents?survey=${id}`)).status).toBe(403);
     // a participant never reaches the console
     expect((await p.req('GET', `${R}/surveys/${id}/results`)).status).toBe(404);
+  });
+});
+
+describe('survey retention (Phase 6)', () => {
+  it('opens a survey only with a retention period in days, and shows participants when their answers are deleted', async () => {
+    await marketplaceOn();
+    const editor = await staff('Rt Editor', ['research_editor']);
+    expect((await editor.req('POST', `${R}/surveys`, { title: 'Too short', purpose: 'A purpose that is long enough to pass.', opensOn: day(0), closesOn: day(10), consentText: 'Consent text that is long enough here.', retentionDays: 10 })).status).toBe(400);
+    expect((await editor.req('POST', `${R}/surveys`, { title: 'Too long', purpose: 'A purpose that is long enough to pass.', opensOn: day(0), closesOn: day(10), consentText: 'Consent text that is long enough here.', retentionDays: 4000 })).status).toBe(400);
+    const s = (await editor.json('POST', `${R}/surveys`, { title: 'No retention yet', purpose: 'A purpose that is long enough to pass.', opensOn: day(0), closesOn: day(10), consentText: 'Consent text that is long enough here.' })).survey;
+    expect(s).toMatchObject({ retentionDays: null, deleteFrom: null });
+    await editor.json('PUT', `${R}/surveys/${s.id}/questions`, { questions: [{ kind: 'yes_no', text: 'Do you machine parts?', neededFor: 'The figure being published', required: true }] });
+    const refused = await editor.req('POST', `${R}/surveys/${s.id}/open`, {});
+    expect(refused.status).toBe(400);
+    expect(((await refused.json()) as any).details.code).toBe('RETENTION_REQUIRED');
+    const { id } = await openSurvey(editor, 5, 90);
+    const p = await signup('Rt Participant');
+    const view = await p.json('GET', `/api/intelligence/surveys/${id}`);
+    expect(view.survey).toMatchObject({ retentionDays: 90, deleteFrom: day(30 + 91) });
+  });
+
+  it('deletes every response and answer once the period has passed, keeps the consent register, and records it', async () => {
+    await marketplaceOn();
+    const editor = await staff('Rt2 Editor', ['research_editor']);
+    const { id, q } = await openSurvey(editor, 5, 30);
+    for (const n of ['A', 'B']) {
+      const p = await signup(`Rt2 Participant ${n}`);
+      await p.json('POST', `/api/intelligence/surveys/${id}/responses`, { consent: true, consentVersion: 1, answers: answers(q, 'Machining', 10) });
+    }
+    const count = async (sql: string) => Number((await env.DB.prepare(sql).bind(id).first<any>()).n);
+    const answersLeft = () => count('SELECT COUNT(*) AS n FROM intel_answers a JOIN intel_responses r ON r.id = a.response_id WHERE r.survey_id = ?');
+    expect(await answersLeft()).toBe(8);
+    // still open, and later still within the period: nothing is deleted
+    expect(await runSurveyRetention(env.DB)).toBe(0);
+    await env.DB.prepare("UPDATE intel_surveys SET opens_on = ?, closes_on = ? WHERE id = ?").bind(day(-60), day(-20), id).run();
+    expect(await runSurveyRetention(env.DB)).toBe(0);
+    expect(await answersLeft()).toBe(8);
+    // closed 31 days ago with a 30-day period: deleted on the next run
+    await env.DB.prepare("UPDATE intel_surveys SET opens_on = ?, closes_on = ? WHERE id = ?").bind(day(-90), day(-31), id).run();
+    expect(await runSurveyRetention(env.DB)).toBe(1);
+    expect(await answersLeft()).toBe(0);
+    expect(await count('SELECT COUNT(*) AS n FROM intel_responses WHERE survey_id = ?')).toBe(0);
+    expect(await count("SELECT COUNT(*) AS n FROM intel_consents WHERE survey_id = ? AND kind = 'participation' AND action = 'given'")).toBe(2);
+    const sv = (await editor.json('GET', `${R}/surveys/${id}`)).survey;
+    expect(sv).toMatchObject({ status: 'closed', answersDeleted: 2 });
+    expect(sv.answersDeletedAt).toBeTruthy();
+    const line = await env.DB.prepare("SELECT actor_kind, summary FROM mkt_events WHERE entity_id = ? AND action = 'survey.answers_deleted'").bind(id).first<any>();
+    expect(line.actor_kind).toBe('system');
+    expect(line.summary).toMatch(/2 response\(s\).*retention period of 30 days/);
+    // a second run does nothing
+    expect(await runSurveyRetention(env.DB)).toBe(0);
+  });
+
+  it('lets only a research approver delete a closed survey’s answers early, with a reason and the title typed', async () => {
+    await marketplaceOn();
+    const editor = await staff('Rt3 Editor', ['research_editor']);
+    const approver = await staff('Rt3 Approver', ['research_approver']);
+    const auditor = await staff('Rt3 Auditor', ['auditor']);
+    const { id, q } = await openSurvey(editor, 5, 365);
+    const p = await signup('Rt3 Participant');
+    await p.json('POST', `/api/intelligence/surveys/${id}/responses`, { consent: true, consentVersion: 1, answers: answers(q, 'Fabrication', 20) });
+    const body = { reason: 'The research question was withdrawn', confirmTitle: 'Manufacturing lead times 2026' };
+    for (const who of [editor, auditor]) expect((await who.req('POST', `${R}/surveys/${id}/delete-answers`, body)).status).toBe(403);
+    const open = await approver.req('POST', `${R}/surveys/${id}/delete-answers`, body);
+    expect(open.status).toBe(409);
+    await editor.json('POST', `${R}/surveys/${id}/close`, {});
+    expect((await approver.req('POST', `${R}/surveys/${id}/delete-answers`, { ...body, confirmTitle: 'wrong' })).status).toBe(400);
+    expect((await approver.req('POST', `${R}/surveys/${id}/delete-answers`, { ...body, reason: '' })).status).toBe(400);
+    const done = await approver.json('POST', `${R}/surveys/${id}/delete-answers`, body);
+    expect(done.deleted).toBe(1);
+    expect(done.survey.answersDeleted).toBe(1);
+    const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM intel_responses WHERE survey_id = ?').bind(id).first<any>();
+    expect(Number(left.n)).toBe(0);
+    const line = await env.DB.prepare("SELECT actor_name, summary FROM mkt_events WHERE entity_id = ? AND action = 'survey.answers_deleted'").bind(id).first<any>();
+    expect(line.actor_name).toBe('Rt3 Approver');
+    expect(line.summary).toContain('The research question was withdrawn');
+    // the participant sees no answer of theirs any more
+    const mine = await p.json('GET', `/api/intelligence/surveys`);
+    expect(mine.surveys.some((x: any) => x.id === id)).toBe(false);
   });
 });
 

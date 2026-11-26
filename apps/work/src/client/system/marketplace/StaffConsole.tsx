@@ -159,6 +159,23 @@ function Dashboard() {
     <Q q={q}>
       {(d: any) => (
         <div className="stack">
+          <section className="card card-pad stack" aria-labelledby="mkt-attention">
+            <h2 id="mkt-attention" className="crm-subhead">Needs attention</h2>
+            {d.attention.length ? <ul>{d.attention.map((a: string) => <li key={a}>{a}</li>)}</ul> : <p className="muted">Nothing needs attention.</p>}
+            <p className="small muted">Switches: {Object.entries(d.switches as Record<string, boolean>).map(([k, v]) => `${k} ${v ? 'on' : 'off'}`).join(', ')}. They are changed only in the Control Centre, with the owner’s approval.</p>
+          </section>
+          <section className="card card-pad stack"><h2 className="crm-subhead">Documents and email</h2><div className="mkt-metrics">
+            <M label="Documents waiting for a malware scan" value={d.documents.scan.pending} />
+            <M label="Being scanned" value={d.documents.scan.scanning} />
+            <M label="Could not be scanned" value={d.documents.scan.failed} />
+            <M label="Found infected (blocked)" value={d.documents.scan.infected} />
+            <M label="Oldest waiting since" value={d.documents.scan.oldestPendingAt ? timeText(d.documents.scan.oldestPendingAt) : 'None waiting'} />
+            <M label={`Marketplace emails today (limit ${d.email.limits.platformPerDay})`} value={d.email.today} to="/notifications" />
+            <M label="Surveys whose answers are deleted within 30 days" value={d.retention.surveysDueWithin30Days} />
+          </div></section>
+          <section className="card card-pad stack"><h2 className="crm-subhead">Public search, last 24 hours</h2>
+            <Table head={['Route', 'Requests', 'Server errors', `Slow (${d.search.slowMs} ms or more)`, 'Average', 'Longest']} rows={d.search.routes.map((r: any) => [r.route, r.requests, r.errors, r.slow, r.averageMs === null ? 'None' : `${r.averageMs} ms`, `${r.maxMs} ms`])} />
+          </section>
           <section className="card card-pad stack"><h2 className="crm-subhead">Suppliers and listings</h2><div className="mkt-metrics">
             <M label="Applications waiting" value={d.suppliers.pendingApplications} to="/suppliers" />
             <M label="Changes waiting" value={d.suppliers.changesWaiting} />

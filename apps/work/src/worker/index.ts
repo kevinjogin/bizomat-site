@@ -24,6 +24,7 @@ import { bootstrapFounder } from './services/platform-admin';
 
 export { BoardRoom } from './realtime/board-room';
 import { runMarketplaceScheduled } from './marketplace';
+import { runSurveyRetention } from './intelligence/retention';
 
 const app = createApp();
 
@@ -42,6 +43,8 @@ export async function runMaintenance(env: Env, at: number, waitUntil?: (p: Promi
   await step('scheduled', () => runScheduledAutomations(svc, at));
   // Marketplace: requests past their expiry date; old document links (src/worker/marketplace).
   await step('marketplace', () => runMarketplaceScheduled(env, at));
+  // Intelligence: survey answers past their retention period are deleted (the consent register stays).
+  await step('surveyRetention', () => runSurveyRetention(env.DB, at));
   await step('retried', () => retryFailedRuns(svc, at));
   await step('dueNotifications', () => notifyDueDates(svc, at));
   // CRM: scheduled automations (overdue activities, deals close to their expected close date).

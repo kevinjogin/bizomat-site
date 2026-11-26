@@ -2,10 +2,11 @@
 // reach what it needs and nothing else, on the server; staff roles go to named accounts, granted by a Super Admin with a
 // re-authentication, never by oneself; complaints are handled; the audit log is searchable; and every dashboard figure
 // matches the records it counts.
-import { env } from 'cloudflare:test';
+import { SELF, env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { signup } from './helpers';
-import { approve, marketplaceOn, mk, readySupplier, registered, staff, type Staff } from './marketplace-helpers';
+import { approve, flag, marketplaceOn, mk, readySupplier, registered, staff, upload, type Staff } from './marketplace-helpers';
+import { ATTENTION, SLOW_MS, recordStmt, searchHealth } from '../src/worker/marketplace/monitor';
 import { PERMISSIONS, STAFF_ROLES } from '../src/worker/marketplace/staff';
 
 const A = '/api/mkt-admin';
@@ -32,6 +33,7 @@ function probes(co: string) {
     'sources.edit': ['POST', `${A}/research/sources`, { title: 'x' }],
     'surveys.edit': ['POST', `${A}/research/surveys`, { title: 'x' }],
     'consents.view': ['GET', `${A}/research/consents`],
+    'responses.delete': ['POST', `${A}/research/surveys/no-such-survey/delete-answers`, { reason: 'probe reason', confirmTitle: 'x' }],
     'publications.edit': ['POST', `${A}/research/publications`, { title: 'x' }],
     'audit.search': ['GET', `${A}/audit`],
     'staff.manage': ['GET', `${A}/staff`],
@@ -163,6 +165,69 @@ describe('the dashboard', () => {
     const flags = await madmin.json('GET', `${A}/flags`);
     expect(flags.managedIn).toBe('/erp/admin/controls');
     expect(flags.flags.map((f: any) => f.key)).toEqual(expect.arrayContaining(['marketplace_enabled', 'marketplace_public', 'marketplace_rfq', 'intelligence_enabled']));
+  });
+});
+
+describe('pilot operations (Phase 6)', () => {
+  it('counts every public answer by hour and route, without addresses or search words, and says when search needs attention', async () => {
+    await marketplaceOn();
+    const before = await searchHealth(env.DB);
+    // through the app: the status route (open), and a search while the public flag is off (404, not a server error)
+    await flag('marketplace_public', 'off');
+    expect((await SELF.fetch('http://localhost/api/marketplace-public/status')).status).toBe(200);
+    expect((await SELF.fetch('http://localhost/api/marketplace-public/suppliers?q=secret+words')).status).toBe(404);
+    expect((await SELF.fetch('http://localhost/api/intelligence-public/status')).status).toBe(200);
+    // the count is written after the answer: give it a moment
+    let after = await searchHealth(env.DB);
+    for (let i = 0; i < 20 && after.routes.find((r) => r.route === 'search')!.requests === before.routes.find((r) => r.route === 'search')!.requests; i++) {
+      await new Promise((r) => setTimeout(r, 25));
+      after = await searchHealth(env.DB);
+    }
+    const delta = (route: string, k: 'requests' | 'errors') => after.routes.find((r) => r.route === route)![k] - before.routes.find((r) => r.route === route)![k];
+    expect(delta('status', 'requests')).toBe(1);
+    expect(delta('search', 'requests')).toBe(1);
+    expect(delta('search', 'errors')).toBe(0);
+    expect(delta('research', 'requests')).toBe(1);
+    const cols = (await env.DB.prepare('PRAGMA table_info(mkt_search_stats)').all<{ name: string }>()).results.map((c) => c.name);
+    expect(cols).toEqual(['bucket', 'route', 'requests', 'errors', 'slow', 'total_ms', 'max_ms']);
+    const raw = JSON.stringify((await env.DB.prepare('SELECT * FROM mkt_search_stats').all()).results);
+    expect(raw).not.toContain('secret');
+    // slow answers and server errors raise attention once there are enough requests
+    const at = Date.now();
+    const stmts = Array.from({ length: ATTENTION.minRequests }, (_, i) => recordStmt(env.DB, 'profile', i < 2 ? 500 : 200, i < 5 ? SLOW_MS + 10 : 40, at));
+    await env.DB.batch(stmts);
+    const h = await searchHealth(env.DB, at);
+    const profile = h.routes.find((r) => r.route === 'profile')!;
+    expect(profile).toMatchObject({ errors: 2, slow: 5 });
+    expect(profile.maxMs).toBe(SLOW_MS + 10);
+    expect(h.attention.some((a) => a.startsWith('profile: 2 server error'))).toBe(true);
+    expect(h.attention.some((a) => a.startsWith('profile: 5 of'))).toBe(true);
+    // staff see it; others do not
+    const auditor = await staff('Mon Auditor', ['auditor']);
+    const m = await auditor.json('GET', `${A}/monitoring?hours=24`);
+    expect(m.routes.find((r: any) => r.route === 'profile').errors).toBeGreaterThanOrEqual(2);
+    const someone = await signup('Mon Nobody');
+    expect((await someone.req('GET', `${A}/monitoring`)).status).toBe(404);
+  });
+
+  it('shows the scan queue, today’s email against its limit, retention due and the switches, and what needs attention', async () => {
+    await marketplaceOn();
+    await flag('evidence_scanning', 'off');
+    const madmin = await staff('Ops Admin', ['marketplace_admin']);
+    const owner = await signup('Ops Owner');
+    const co = await registered(owner, 'Ops Works');
+    await readySupplier(owner, co, 'Ops Works', { submit: false });
+    expect((await upload(owner, mk(co, '/evidence'), { kind: 'insurance', title: 'Public liability insurance', issuer: 'Insurer Pty Ltd' })).status).toBe(201);
+    const d = await madmin.json('GET', `${A}/dashboard`);
+    const pending = Number((await env.DB.prepare("SELECT COUNT(*) AS n FROM company_evidence WHERE purpose IN ('marketplace', 'rfq') AND scan_status = 'pending'").first<any>()).n);
+    expect(d.documents.scan.pending).toBe(pending);
+    expect(pending).toBeGreaterThanOrEqual(1);
+    expect(d.switches).toMatchObject({ marketplace_enabled: true, evidence_scanning: false, marketplace_email: false });
+    expect(d.attention.some((a: string) => /wait for a malware scan, and scanning \(evidence_scanning\) is off/.test(a))).toBe(true);
+    expect(d.email.limits.platformPerDay).toBeLessThan(250);
+    expect(typeof d.email.today).toBe('number');
+    expect(d.search.routes.map((r: any) => r.route)).toEqual(['status', 'categories', 'search', 'profile', 'research']);
+    expect(typeof d.retention.surveysDueWithin30Days).toBe('number');
   });
 });
 

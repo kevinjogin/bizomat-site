@@ -3,7 +3,7 @@
 // quotation the company sends, and those it receives. Everything is checked again on the server
 // (src/worker/marketplace); these screens only show what the person may do. Free: nothing here is billed.
 import { useState, type FormEvent, type ReactNode } from 'react';
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { del, errorMessage, get, post, put } from '../../lib/api';
 import { usePageTitle } from '../../lib/hooks';
@@ -148,6 +148,7 @@ function Overview({ companyId, view }: { companyId: string; view: SupplierView }
           ) : <Notice>Only the company’s owner and administrators submit or withdraw the profile.</Notice>}
         </section>
       )}
+      {s ? <Checklist companyId={companyId} view={view} /> : null}
       <section className="card card-pad stack">
         <h2 className="crm-subhead">What BIZOMAT checks, and what it does not</h2>
         <ul>
@@ -158,6 +159,37 @@ function Overview({ companyId, view }: { companyId: string; view: SupplierView }
         <Notice>{DISCLAIMER}</Notice>
       </section>
     </div>
+  );
+}
+
+/** The steps from registration to a listed, free profile (Phase 6, the pilot): each with where to do it. */
+function Checklist({ companyId, view }: { companyId: string; view: SupplierView }) {
+  const s = view.supplier!;
+  const submitted = ['submitted', 'approved'].includes(s.status);
+  const steps: { done: boolean; label: string; to?: string; optional?: boolean }[] = [
+    { done: true, label: 'Register the company as a supplier' },
+    { done: !!(s.summary && s.primaryCategoryId), label: 'Describe the business: a short summary and its main category', to: '/profile' },
+    { done: !!view.locations?.length, label: 'Add at least one location (suburb and state; street addresses are never published)', to: '/profile' },
+    { done: !!view.capabilities?.length, label: 'Add at least one capability: what the business makes or does', to: '/profile' },
+    { done: !!view.listings?.some((l) => l.status === 'published'), label: 'List a product or service (free)', to: '/listings', optional: true },
+    { done: !!view.evidence?.length, label: 'Add documents for BIZOMAT to sight, such as insurance or certificates (they stay private)', to: '/documents', optional: true },
+    { done: submitted, label: 'Submit the profile for BIZOMAT’s review' },
+    { done: s.status === 'approved' && !!view.published, label: 'BIZOMAT approves it: buyers can find the business and ask it to quote' },
+  ];
+  const left = steps.filter((x) => !x.done && !x.optional).length;
+  return (
+    <section className="card card-pad stack" aria-labelledby="mkt-steps">
+      <h2 id="mkt-steps" className="crm-subhead">{left ? `Getting listed: ${left} step${left === 1 ? '' : 's'} to go` : 'Listed in the Marketplace'}</h2>
+      <ol className="mkt-steps">
+        {steps.map((x) => (
+          <li key={x.label} className={x.done ? 'done' : ''}>
+            <span className={`badge ${x.done ? 'success' : ''}`}>{x.done ? 'Done' : x.optional ? 'Optional' : 'To do'}</span>{' '}
+            {x.to && !x.done ? <Link to={mkPage(companyId, x.to)}>{x.label}</Link> : x.label}
+          </li>
+        ))}
+      </ol>
+      <p className="small muted">Everything here is free. Buyers contact you through requests for quotation; you agree the price, contract, invoice and payment with them directly.</p>
+    </section>
   );
 }
 

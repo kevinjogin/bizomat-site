@@ -55,6 +55,7 @@ export const PERMISSIONS = {
   'surveys.edit': ['research_editor'],
   'surveys.export': ['research_editor', 'research_approver'],
   'responses.identified': ['research_approver'],
+  'responses.delete': ['research_approver'],
   'consents.view': ['research_approver', 'auditor'],
   'publications.edit': ['research_editor'],
   'publications.review': ['research_approver'],

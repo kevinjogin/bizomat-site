@@ -65,7 +65,7 @@ function Sources({ can }: { can: Record<string, boolean> }) {
   );
 }
 
-const blankSurvey = { title: '', purpose: '', opensOn: '', closesOn: '', consentText: '', dataUse: '', retention: '', minGroup: '10', marketingQuestion: '' };
+const blankSurvey = { title: '', purpose: '', opensOn: '', closesOn: '', consentText: '', dataUse: '', retention: '', retentionDays: '365', minGroup: '10', marketingQuestion: '' };
 
 function Surveys({ can }: { can: Record<string, boolean> }) {
   const q = useStaff('/research/surveys');
@@ -88,11 +88,12 @@ function Surveys({ can }: { can: Record<string, boolean> }) {
             <div className="field"><label htmlFor="sv-close">Closes</label><input id="sv-close" type="date" className="input" value={f.closesOn} onChange={(e) => setF({ ...f, closesOn: e.target.value })} /></div>
             <div className="field mkt-span-2"><label htmlFor="sv-consent">Consent text</label><textarea id="sv-consent" className="input" rows={3} value={f.consentText} onChange={(e) => setF({ ...f, consentText: e.target.value })} /></div>
             <div className="field mkt-span-2"><label htmlFor="sv-use">How answers are used</label><input id="sv-use" className="input" value={f.dataUse} onChange={(e) => setF({ ...f, dataUse: e.target.value })} /></div>
-            <div className="field"><label htmlFor="sv-ret">Retention</label><input id="sv-ret" className="input" value={f.retention} onChange={(e) => setF({ ...f, retention: e.target.value })} /></div>
+            <div className="field"><label htmlFor="sv-ret">Retention note</label><input id="sv-ret" className="input" value={f.retention} onChange={(e) => setF({ ...f, retention: e.target.value })} /></div>
+            <div className="field"><label htmlFor="sv-days">Answers kept after closing (days)</label><input id="sv-days" className="input" inputMode="numeric" value={f.retentionDays} onChange={(e) => setF({ ...f, retentionDays: e.target.value })} /><span className="small muted">30 to 1825. Then BIZOMAT deletes every response and its answers; the consent register stays.</span></div>
             <div className="field"><label htmlFor="sv-min">Smallest group shown</label><input id="sv-min" className="input" inputMode="numeric" value={f.minGroup} onChange={(e) => setF({ ...f, minGroup: e.target.value })} /></div>
             <div className="field mkt-span-2"><label htmlFor="sv-mkt">Optional marketing question (leave empty for none)</label><input id="sv-mkt" className="input" value={f.marketingQuestion} onChange={(e) => setF({ ...f, marketingQuestion: e.target.value })} /></div>
           </div>
-          <div className="row"><div className="grow" /><button className="btn primary" onClick={async () => { if (await act(() => post(`${R}/surveys`, { ...f, minGroup: Number(f.minGroup) }), 'Survey drafted')) setF(blankSurvey); }}>Create draft</button></div>
+          <div className="row"><div className="grow" /><button className="btn primary" onClick={async () => { if (await act(() => post(`${R}/surveys`, { ...f, minGroup: Number(f.minGroup), retentionDays: f.retentionDays.trim() ? Number(f.retentionDays) : null }), 'Survey drafted')) setF(blankSurvey); }}>Create draft</button></div>
         </section>
       ) : null}
     </div>
@@ -120,6 +121,9 @@ function SurveyDetail({ can }: { can: Record<string, boolean> }) {
               <p>{s.purpose}</p>
               <p className="small">Owner {s.owner}. Open {dateText(s.opensOn)} to {dateText(s.closesOn)}. Consent version {s.consentVersion}. Smallest group shown {s.minGroup}. {s.responses} response(s).</p>
               <p className="small"><strong>Consent text</strong>: {s.consentText}</p>
+              <p className="small"><strong>Retention</strong>: {s.answersDeletedAt ? `Answers deleted ${dateText(s.answersDeletedAt)} (${s.answersDeleted} response(s)).` : s.retentionDays ? `Answers kept ${s.retentionDays} days after the survey closes, then deleted from ${dateText(s.deleteFrom)}.` : 'Not set: the survey cannot open until it is.'}{s.retention ? ` ${s.retention}` : ''}</p>
+              {can['surveys.edit'] && s.status !== 'closed' ? <div className="row wrap"><button className="btn" onClick={() => { const days = ask('How many days are the answers kept after the survey closes? (30 to 1825)'); if (days) void act(() => put(`${R}/surveys/${id}`, { title: s.title, purpose: s.purpose, opensOn: s.opensOn, closesOn: s.closesOn, consentText: s.consentText, dataUse: s.dataUse, retention: s.retention, retentionDays: Number(days), minGroup: s.minGroup, marketingQuestion: s.marketingQuestion }), 'Retention saved'); }}>Set the retention period</button></div> : null}
+              {can['responses.delete'] && (s.status === 'closed' || s.closesOn < new Date().toISOString().slice(0, 10)) && s.responses > 0 ? <div className="row wrap"><button className="btn ghost danger" onClick={() => { const reason = ask('Why are the answers deleted now? (recorded)'); if (!reason) return; const confirmTitle = ask(`Type the survey's title to delete all ${s.responses} response(s): ${s.title}`); if (confirmTitle) void act(() => post(`${R}/surveys/${id}/delete-answers`, { reason, confirmTitle }), 'Answers deleted'); }}>Delete the answers now</button></div> : null}
               {can['surveys.edit'] ? <div className="row wrap">{s.status === 'draft' ? <button className="btn primary" onClick={() => void act(() => post(`${R}/surveys/${id}/open`, {}), 'Opened')}>Open the survey</button> : null}{s.status === 'open' ? <button className="btn" onClick={() => void act(() => post(`${R}/surveys/${id}/close`, {}), 'Closed')}>Close the survey</button> : null}</div> : null}
               {can['surveys.export'] ? <div className="row wrap"><a className="btn" href={appUrl(`/api${R}/surveys/${id}/export`)}>Export (de-identified CSV)</a>{can['responses.identified'] ? <a className="btn" href={appUrl(`/api${R}/surveys/${id}/export?identified=1`)}>Export identified (recorded)</a> : null}</div> : null}
             </section>

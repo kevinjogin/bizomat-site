@@ -13,6 +13,7 @@ import { supplierRoutes } from './supplier';
 import { rfqRoutes, expireRfqs } from './rfq';
 import { reportRoutes } from './reports';
 import { fileLinkRoutes, purgeLinks } from './files';
+import { purgeSearchStats } from './monitor';
 
 export const marketplaceRoutes = new Hono<AppEnv>();
 marketplaceRoutes.route('/', fileLinkRoutes);
@@ -29,4 +30,5 @@ export { intelligencePublicRoutes } from '../intelligence/public';
 export async function runMarketplaceScheduled(env: Env, at: number) {
   await expireRfqs(env.DB, at).catch(() => 0);
   await purgeLinks(env.DB, at).catch(() => undefined);
+  await purgeSearchStats(env.DB, at).catch(() => undefined);
 }

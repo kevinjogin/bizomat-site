@@ -819,6 +819,7 @@ html[data-ui="new"] .mkt-metric { padding: var(--bz-space-3); border-radius: var
 html[data-ui="new"] .mkt-metric strong { font-size: var(--bz-text-2xl); }
 html[data-ui="new"] .mkt-thread { gap: var(--bz-space-2); }
 html[data-ui="new"] .mkt-msg { padding: var(--bz-space-2) var(--bz-space-3); border-radius: var(--bz-radius-md); }
+html[data-ui="new"] .mkt-steps { padding-left: var(--bz-space-5); gap: var(--bz-space-2); }
 
 /* platform.css */
 html[data-ui="new"] .report-config { padding: var(--bz-space-4) var(--bz-space-5); }
