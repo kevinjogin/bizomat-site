@@ -516,7 +516,9 @@ describe('to-cloudflare.mjs', { timeout: 240_000 }, () => {
     const d1File = readdirSync(d1Dir).find((f) => f.endsWith('.sqlite') && f !== 'metadata.sqlite')!;
     expectSameRows(join(work, 'db.sqlite'), join(d1Dir, d1File));
     expect(statSync(join(d1Dir, d1File)).size).toBeGreaterThan(0);
-  });
+    // The real wrangler applies every migration (49 by 0049) and every part one process at a time: on GitHub's runners
+    // this one test now takes longer than the file's 240 s. The time limit is raised for it alone; what it checks is not.
+  }, 600_000);
 
   it('never prints row content or keys of files', () => {
     const everything = [...outputs, readFileSync(flyLog, 'utf8'), readFileSync(wranglerLog, 'utf8')].join('\n');
