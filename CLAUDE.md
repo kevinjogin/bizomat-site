@@ -360,8 +360,17 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   (`marketplace/monitor.ts`, the console's Monitoring, `scripts/marketplace-load.mjs`), the pilot dashboard (scan queue,
   email, retention, switches, Needs attention), the supplier's checklist, a request started from a public profile, the
   backup check covering `company_evidence` documents, and the Knowledge Centre's Marketplace and Research surveys guides
-  (In development). Nothing is switched on: the pilot starts only when the owner switches the flags on for named
-  companies, after the open items in that document.
+  (In development). Then, on the same branch (owner's four tasks of 26 Nov 2026): the scanner's state and stale-claim
+  failure, staff rescan, 2 MB and ten open documents a person; more Marketplace events, reminders and certificate
+  expiry notices, people's opt-outs by category and staff retries, emails holding only the reference and a fixed line
+  (`marketplace/notify-settings.ts`, `remind.ts`); the supplier application's stages, participation statement, request
+  for more information, the automated identity look-up recorded as verified, unsuccessful or unavailable and never a
+  rejection (`marketplace/onboarding.ts`; production has no `ABR_GUID`, so it reads unavailable there); and the RFQ
+  working model (target budget hidden unless shared, sharing note, technical deviations never changed, the buyer's
+  shortlist and reject marks, completion after an award, each request's stage), the products and services directory
+  (`/marketplace/listings/`) and source coverage and methodology in Intelligence; `test/marketplace-journey.test.ts`.
+  Nothing is switched on: the pilot starts only when the owner switches the flags on for named companies, after the
+  open items in that document.
   **Example company** (owner, 14 Nov 2026; `src/worker/system/example.ts`, migration 0019): every account gets its own
   "Acme Studio (example)" of invented data in every tool on its first ERP visit, made through the app's own API; only
   its owner sees it, nobody can be invited to it, it sends no email, it is counted apart in the console, and it is
