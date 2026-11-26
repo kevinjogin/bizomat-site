@@ -177,6 +177,38 @@ reached, failed notifications, public search errors or slowness), the switches' 
 and RFQ documents (waiting, being scanned, could not be scanned, infected, the oldest waiting), today's Marketplace
 email against its limit, surveys whose answers are deleted within 30 days, and public search for the last 24 hours.
 
+## Private documents and malware scanning
+
+Supplier documents and RFQ attachments are `company_evidence` rows of the company that uploaded them (purposes
+`marketplace` and `rfq`), in the work app's private file store, never in a public bucket and never with a permanent
+address (`marketplace/files.ts`).
+
+- **Uploads**: PDF, PNG or JPEG, checked by their first bytes whatever the name says; at most 2 MB a file and 10
+  documents a person keeps at a time across supplier and RFQ documents (`MAX_FILE_BYTES`, `MAX_FILES_PER_PERSON`; a
+  removed one no longer counts). Registration evidence keeps its own 10 MB rule.
+- **Closed until clean**: every link request checks the scan first (`assertScannedClean`); pending, scanning, failed and
+  infected documents answer 409 with their state, to the business, the buyer, the supplier and staff alike.
+- **The scan** reuses the existing queue (`company/scan.ts`, docs/platform/verification.md, "Malware scan"): CAD
+  Automation's scanner on `cados` asks for work with CAD's BIZOMAT client credentials and answers clean, infected or
+  error. Clean opens the document; infected deletes the bytes from storage at once and refuses it for good (never
+  scanned again); an error puts it back, and after five attempts it is "could not be scanned". A claim not answered in
+  15 minutes is handed out again, and on its last attempt it becomes failed (`failStaleScans`, on each poll and in the
+  15-minute run): a timeout is never clean. A verdict on other bytes (SHA-256) or for a document not being scanned is
+  refused.
+- **The scanner's state** (`scannerState`): off (the `evidence_scanning` switch), unavailable (no poll for 10 minutes)
+  or available. Every poll is recorded, even with the switch off, so staff see on the dashboard whether the scanner is
+  there before the switch goes on. While it is off or unavailable, documents wait and stay closed.
+- **Recovery**: staff who may open documents (Marketplace Admin, Verification Reviewer, Super Admin) send a document that
+  could not be scanned back to the queue with a reason (`POST /api/mkt-admin/documents/:id/rescan`), recorded in the
+  history and the audit log. It never makes anything clean.
+- **Links**: five minutes, one use, for the person who asked; every link, download and refusal is in `mkt_file_access`.
+
+**Production configuration** (nothing to invent, nothing new): the scanner is deployed on `cados` (19 Nov 2026) and uses
+the BIZOMAT client secret both apps already hold (`BIZOMAT_ID_CLIENT_SECRET` on `cados`, its SHA-256 in
+`WORK_BIZOMAT_ID_CLIENTS` on `bizomat`; deploy run 70 confirmed the client `cad` takes it). The one step left is the
+owner's: check on the console's dashboard that "Scanner last asked for work" is recent, then switch `evidence_scanning`
+on in the Admin Control Centre (`/erp/admin/controls`). Until then no Marketplace document can be opened.
+
 ## Monitoring (Phase 6, `monitor.ts`)
 
 The public Marketplace and research routes count themselves: one row per hour and route in `mkt_search_stats`
