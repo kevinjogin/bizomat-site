@@ -107,7 +107,7 @@ image, deploys proxy, web and work (no Machine added, removed or resized: the pr
 to 0048 at start after its own copy. Then:
 
 1. Check the public pages: `/marketplace/`, `/marketplace/suppliers/`, `/marketplace/supplier/`, `/intelligence/`,
-   `/intelligence/publication/` (each says it is not open yet) and the navigation (Home, Systems, Marketplace, Resources,
+   `/intelligence/publication/` (each says it is not open yet) and the navigation (Home, Systems, Resources, Marketplace,
    About, Contact); `/erp/api/marketplace-public/status` answers `{"open":false}`.
 2. Run the usual production checks (`CLAUDE.md`, "After any production change") and the smoke test.
 3. To test the signed-in buyer, supplier, admin and document workflows on production, a platform admin switches

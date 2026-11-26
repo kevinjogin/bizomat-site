@@ -47,7 +47,7 @@ keep `marketplace_public` off and use the signed-in directory; then switch the p
 | A company's people | `/erp/c/<company>/marketplace` (the module rail's Marketplace): overview, profile, products and services, documents and checks, requests sent, requests received, history | `apps/work/src/client/system/marketplace/MarketplaceArea.tsx`, `Rfqs.tsx` |
 | BIZOMAT staff | `/erp/mkt-admin` (the rail shows "Marketplace console" only to staff) | `StaffConsole.tsx`, `Research.tsx` |
 | Signed-in people | `/erp/surveys` | `Surveys.tsx` |
-| Everyone | `bizomat.ai/marketplace/`, `/marketplace/suppliers/`, `/marketplace/supplier/?s=<slug>`, `/intelligence/`, `/intelligence/publication/?p=<slug>` (the website's navigation: Marketplace) | `src/pages/marketplace/`, `src/pages/intelligence/` |
+| Everyone | `bizomat.ai/marketplace/`, `/marketplace/suppliers/`, `/marketplace/supplier/?s=<slug>`, `/intelligence/`, `/intelligence/publication/?p=<slug>` (the website's navigation: Marketplace, a separate item after Resources) | `src/pages/marketplace/`, `src/pages/intelligence/` |
 
 The public pages are static website pages that read the ERP's public API at `/erp/api/marketplace-public/*` and
 `/erp/api/intelligence-public/*` (same origin, so the website's CSP `connect-src 'self'` allows it). No new path, proxy

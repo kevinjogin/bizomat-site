@@ -340,7 +340,8 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   `docs/marketplace/READINESS-2026-11-25.md`; migrations 0045 to 0048; built on the branch, **not deployed**): a free
   directory of industrial suppliers and free requests for quotation between registered companies, in the ERP at
   `/erp/c/<company>/marketplace`, the staff console at `/erp/mkt-admin`, surveys at `/erp/surveys`, and public pages at
-  `bizomat.ai/marketplace/` and `/intelligence/` (the navigation's Marketplace, owner 25 Nov 2026). Every part is behind a
+  `bizomat.ai/marketplace/` and `/intelligence/` (the navigation's Marketplace, a separate item after Resources, owner
+  25 and 26 Nov 2026). Every part is behind a
   flag that ships off (`marketplace_enabled`, `marketplace_rfq`, `marketplace_email`, `marketplace_public`,
   `intelligence_enabled`, `intelligence_public`): never switch one on without the owner's approval. BIZOMAT takes no
   payment, holds no funds, charges no commission and is not a party to any contract: never add checkout, settlement,
@@ -584,8 +585,9 @@ without signing in),
 that `/system-preview/` (the retired design preview) answers 301 to `/systems/erp/`, `/robots.txt` and `/llms.txt`
 (`docs/seo/README.md`), `/erp/` (BIZOMAT ERP, signed in, answering X-Robots-Tag noindex; the tools inside it at
 `/erp/tasks/`, `/erp/crm/`, `/erp/finance/`, `/erp/company/`; `/system/` answers 302 there), and every new chapter URL.
-Confirm the BIZOMAT wordmark and favicon, the navigation **Home, Systems, Marketplace, Resources, About, Contact** (owner,
-14 Nov 2026; 20 Nov 2026: Learn is a group of the Systems menu, beside the systems; 25 Nov 2026: Marketplace) with **AI Search** and one **Sign in** (BIZOMAT ERP only, owner 20 Nov 2026: one account, one sign-in;
+Confirm the BIZOMAT wordmark and favicon, the navigation **Home, Systems, Resources, Marketplace, About, Contact** (owner,
+14 Nov 2026; 20 Nov 2026: Learn is a group of the Systems menu, beside the systems; 25 and 26 Nov 2026: Marketplace, a
+separate item after Resources; `tests/navigation.test.ts` checks the agreed design) with **AI Search** and one **Sign in** (BIZOMAT ERP only, owner 20 Nov 2026: one account, one sign-in;
 never a second sign-in on the website), that a new visit opens in the
 computer's system theme, and that AI
 search answers. For the apps (`/cad/`, `/erp/`, and `/tasks/`, `/crm/`, `/finance/`, `/company/`, `/system/` on bizomat.ai) and the
