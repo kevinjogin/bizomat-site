@@ -154,6 +154,12 @@ is recorded in `mkt_notifications`: delivered, queued, skipped (with why) or fai
 invalid address, an error). A failed notification never undoes the action. The console's Notifications section shows
 them with the outbox's later state.
 
+**Limits** (Phase 6, `MARKETPLACE_EMAIL_LIMITS`): the outbox hands over at most 250 messages a day for the whole platform
+(with 40 more kept for invitations and other critical mail). Marketplace email is capped below that so a busy request can
+never hold back sign-in, invitation or other tools' email: at most 20 a day to one person, 60 a day to one company and
+120 a day for the whole Marketplace (UTC days). Over a cap, the in-app alert is still delivered and the email copy is
+recorded as skipped with the reason. The dashboard shows today's count against the limit.
+
 ## Staff console (Phase 4)
 
 Dashboard (pending applications, changes waiting, approved suppliers, active listings, expiring and expired documents,
@@ -165,7 +171,27 @@ management, organisations (people and roles, read only), research (sources, surv
 audit log search, notification status, the document access log, staff roles, and the switches (read only; changed in the
 Admin Control Centre).
 
-## Data (migrations 0045 to 0047)
+**Pilot operations** (Phase 6) on the dashboard: Needs attention (documents waiting for a scan while `evidence_scanning`
+is off, a document waiting over an hour, documents that could not be scanned or were found infected, the email limit
+reached, failed notifications, public search errors or slowness), the switches' state, the scan queue of Marketplace
+and RFQ documents (waiting, being scanned, could not be scanned, infected, the oldest waiting), today's Marketplace
+email against its limit, surveys whose answers are deleted within 30 days, and public search for the last 24 hours.
+
+## Monitoring (Phase 6, `monitor.ts`)
+
+The public Marketplace and research routes count themselves: one row per hour and route in `mkt_search_stats`
+(migration 0049) with the requests, server errors (5xx), slow answers (1 second or more), and the total and longest
+time. No address, search words or person is kept, the count is written after the answer is ready, and a failed write
+is ignored. A route needs attention when it has a server error (with fewer than 20 requests) or more than 2% of them, or
+when more than 5% of 20 or more answers were slow. `GET /api/mkt-admin/monitoring?hours=` (any staff role) gives the
+routes and the hourly series for up to a week; rows older than 90 days are deleted by the 15-minute run.
+
+Load check: `node apps/work/scripts/marketplace-load.mjs <base URL>` sends searches, state filters and profile reads
+(110 by default: the public routes allow 120 a minute from one address) and reports the median, 95th percentile and
+longest time. Against bizomat.ai it needs `--production` and sends at most 100, one at a time, over a minute.
+`test-node/marketplace-load.test.ts` runs it against a server holding 5,000 suppliers and 20,000 listings.
+
+## Data (migrations 0045 to 0049)
 
 `mkt_categories`, `mkt_suppliers`, `mkt_locations`, `mkt_capabilities`, `mkt_listings`, `mkt_evidence`, `mkt_checks`,
 `mkt_published`, `mkt_published_categories`, `mkt_events` (0045, with `company_evidence.purpose`); `mkt_staff_roles`,
@@ -173,7 +199,8 @@ Admin Control Centre).
 `mkt_rfq_messages`, `mkt_quotes`, `mkt_rfq_files`, `mkt_file_links` (0047). Append-only guards: `mkt_events`,
 `mkt_file_access`; never-changed guards: `mkt_checks`, `mkt_quotes`, `mkt_staff_roles`. No table refers to the ERP's,
 Finance's, the CRM's, Maintenance's or WHS's tables; the public routes read only the published tables (a test reads
-their SQL). Reverse scripts: `apps/work/migrations-reverse/0045` to `0047`, each saying what is lost.
+their SQL). `mkt_search_stats` (0049) holds the public routes' hourly counts. Reverse scripts:
+`apps/work/migrations-reverse/0045` to `0049`, each saying what is lost.
 
 ## Not built
 
@@ -181,7 +208,6 @@ their SQL). Reverse scripts: `apps/work/migrations-reverse/0045` to `0047`, each
 - Open RFQs that any matching supplier may answer (requests go to suppliers the buyer chooses).
 - Opt-in links into the ERP (a marketplace supplier into the supplier master, an RFQ into a CRM lead or an ERP RFQ).
 - Drawings in CAD formats (STEP, DXF): PDF, PNG and JPEG only, the scanner's accepted types.
-- A Knowledge Centre guide for the Marketplace (the module's Help link opens the dashboard guide).
 - Automatic registry lookups for marketplace identity checks: staff record them from ABN Lookup themselves.
 
 ## Tests
@@ -189,4 +215,7 @@ their SQL). Reverse scripts: `apps/work/migrations-reverse/0045` to `0047`, each
 `apps/work/test/marketplace.test.ts` (Phase 1), `marketplace-rfq.test.ts` (Phase 2), `marketplace-console.test.ts`
 (Phase 4), `intelligence.test.ts` (Phase 3), `marketplace-helpers.ts`; `apps/work/test-node/marketplace-migration.test.ts`
 (migrations, guards, reverse scripts, the public SQL allowlist, the Node server); `test-node/company-queries.test.ts`
-(every cross-company statement listed with its reason); the website's `tests/navigation.test.ts`.
+(every cross-company statement listed with its reason); the website's `tests/navigation.test.ts`. Phase 6:
+`test/marketplace-pilot.test.ts` (the pilot end to end, uploads by content and size, the real scan queue with an infected
+and a clean drawing), `test-node/marketplace-load.test.ts`, and the email limits, monitoring and dashboard tests in
+`marketplace-rfq.test.ts` and `marketplace-console.test.ts`. The guide is in the Knowledge Centre (`/learn/#marketplace`).

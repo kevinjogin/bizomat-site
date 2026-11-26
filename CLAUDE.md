@@ -337,7 +337,8 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   21 Nov 2026 (kevinjogin/bizomat-site#121, deploy run 58, merge b0df4ef).
   **BIZOMAT Marketplace and Intelligence** (owner's briefs of 25 Nov 2026, Phases 0 to 5; `docs/marketplace/README.md`,
   `docs/intelligence/README.md`, the audit `docs/marketplace/AUDIT-2026-11-25.md`, the readiness review
-  `docs/marketplace/READINESS-2026-11-25.md`; migrations 0045 to 0048; built on the branch, **not deployed**): a free
+  `docs/marketplace/READINESS-2026-11-25.md`; migrations 0045 to 0048; released 26 Nov 2026 with every flag off,
+  kevinjogin/bizomat-site#148, deploy run 70, image `a14bfa7-run70`, migrations applied at start-up): a free
   directory of industrial suppliers and free requests for quotation between registered companies, in the ERP at
   `/erp/c/<company>/marketplace`, the staff console at `/erp/mkt-admin`, surveys at `/erp/surveys`, and public pages at
   `bizomat.ai/marketplace/` and `/intelligence/` (the navigation's Marketplace, a separate item after Resources, owner
@@ -352,6 +353,15 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   least privilege, named accounts only, two-factor sign-in (`apps/work/src/worker/marketplace/staff.ts`). Intelligence
   uses public datasets and voluntary surveys only: never ERP data, and ERP benchmarking is not built (it needs its own
   opt-in and an approved data handling design).
+  **Phase 6, pilot readiness** (owner's brief of 26 Nov 2026; `docs/marketplace/PILOT-2026-11-26.md`; migration 0049;
+  on the branch, **not deployed**): survey retention in days (a survey cannot open without it; the 15-minute run deletes
+  the answers when it ends, the consent register stays), Marketplace email capped per person, company and day below the
+  outbox's 250 (`MARKETPLACE_EMAIL_LIMITS`), public search monitoring by hour and route with no address or search words
+  (`marketplace/monitor.ts`, the console's Monitoring, `scripts/marketplace-load.mjs`), the pilot dashboard (scan queue,
+  email, retention, switches, Needs attention), the supplier's checklist, a request started from a public profile, the
+  backup check covering `company_evidence` documents, and the Knowledge Centre's Marketplace and Research surveys guides
+  (In development). Nothing is switched on: the pilot starts only when the owner switches the flags on for named
+  companies, after the open items in that document.
   **Example company** (owner, 14 Nov 2026; `src/worker/system/example.ts`, migration 0019): every account gets its own
   "Acme Studio (example)" of invented data in every tool on its first ERP visit, made through the app's own API; only
   its owner sees it, nobody can be invited to it, it sends no email, it is counted apart in the console, and it is
