@@ -354,7 +354,8 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   uses public datasets and voluntary surveys only: never ERP data, and ERP benchmarking is not built (it needs its own
   opt-in and an approved data handling design).
   **Phase 6, pilot readiness** (owner's brief of 26 Nov 2026; `docs/marketplace/PILOT-2026-11-26.md`; migration 0049;
-  on the branch, **not deployed**): survey retention in days (a survey cannot open without it; the 15-minute run deletes
+  released 26 Nov 2026 with every flag off, kevinjogin/bizomat-site#149, deploy run 71, image `e8f4226-run71`, 0049
+  applied at start-up): survey retention in days (a survey cannot open without it; the 15-minute run deletes
   the answers when it ends, the consent register stays), Marketplace email capped per person, company and day below the
   outbox's 250 (`MARKETPLACE_EMAIL_LIMITS`), public search monitoring by hour and route with no address or search words
   (`marketplace/monitor.ts`, the console's Monitoring, `scripts/marketplace-load.mjs`), the pilot dashboard (scan queue,

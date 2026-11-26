@@ -333,7 +333,7 @@ their SQL). `mkt_search_stats` (0049) holds the public routes' hourly counts. Re
 (Phase 4), `intelligence.test.ts` (Phase 3), `marketplace-helpers.ts`; `apps/work/test-node/marketplace-migration.test.ts`
 (migrations, guards, reverse scripts, the public SQL allowlist, the Node server); `test-node/company-queries.test.ts`
 (every cross-company statement listed with its reason); the website's `tests/navigation.test.ts`. Phase 6:
-`test/marketplace-journey.test.ts` (the working model end to end for the test buyer Acme Studio: directory, hidden
+`e2e/marketplace-rfq.spec.ts` (the same request on screen, buyer and supplier in their own browsers: the draft form's budget and sharing note, the supplier's view and quotation form with a deviation, the comparison's counts and marks, outcome, close and completion; `npm run test:e2e:node`), `test/marketplace-journey.test.ts` (the working model end to end for the test buyer Acme Studio: directory, hidden
 budget, scanned confidential drawing, decline, deviations, revisions, marks, award, close, completion and email content;
 and malware, an absent scanner, an expired certificate, a provider that is down, an invalid registration, rejected and
 suspended suppliers, cancellation, a duplicate notification, another business, staff without the right, an expired link

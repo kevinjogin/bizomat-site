@@ -266,7 +266,7 @@ export function RfqDetail({ companyId, view }: { companyId: string; view: Suppli
   return (
     <div className="stack">
       <section className="card card-pad stack">
-        <div className="row wrap"><h2 className="crm-subhead grow">{r.reference}: {r.title}</h2><Badge s={r.status} />{r.stage ? <span className="badge">{r.stage.label}</span> : null}</div>
+        <div className="row wrap"><h2 className="crm-subhead grow">{r.reference}: {r.title}</h2><Badge s={r.status} />{r.stage && r.stage.key !== r.status ? <span className="badge">{r.stage.label}</span> : null}</div>
         {r.targetBudgetCents != null ? <p className="small muted">Target budget {money(r.targetBudgetCents, r.currency)} ({r.budgetShared ? 'shown to the invited suppliers' : 'kept to your business'}).</p> : null}
         {r.status === 'submitted' && r.reviewReasons.length ? <p>BIZOMAT reviews this request before it is sent, because: {r.reviewReasons.join(' ')}</p> : null}
         {r.cancelReason ? <p className="muted">{r.cancelReason}</p> : null}
@@ -324,7 +324,7 @@ export function RfqDetail({ companyId, view }: { companyId: string; view: Suppli
           {cmp.data.summary ? <p className="small">{cmp.data.summary.invited} invited: {cmp.data.summary.quoted} quoted, {cmp.data.summary.declined} declined, {cmp.data.summary.outstanding} still to answer.</p> : null}
           <div className="crm-table-scroll">
             <table className="data-table responsive">
-              <thead><tr><th>Supplier</th><th className="num">Total</th><th>Basis</th><th>Valid until</th><th>Delivery</th><th>Exclusions</th><th>Deviations</th><th>Assumptions</th><th className="num">Revisions</th><th>Your mark</th></tr></thead>
+              <thead><tr><th>Supplier</th><th className="num">Total</th><th>Basis</th><th>Valid until</th><th>Delivery</th><th>Conditions</th><th className="num">Revisions</th><th>Your mark</th></tr></thead>
               <tbody>
                 {cmp.data.rows.map((x: any) => (
                   <tr key={x.supplierCompanyId}>
@@ -333,9 +333,7 @@ export function RfqDetail({ companyId, view }: { companyId: string; view: Suppli
                     <td data-label="Basis">{x.quote?.priceBasis}</td>
                     <td data-label="Valid until">{x.quote ? <>{dateText(x.quote.validUntil)}{x.quote.expired ? <div className="badge danger">Expired</div> : null}</> : null}</td>
                     <td data-label="Delivery">{x.quote ? `${x.quote.deliveryDays !== null ? `${x.quote.deliveryDays} days. ` : ''}${x.quote.deliveryEstimate}` : ''}</td>
-                    <td data-label="Exclusions">{x.quote?.exclusions}</td>
-                    <td data-label="Deviations">{x.quote?.deviations}</td>
-                    <td data-label="Assumptions">{x.quote?.assumptions}</td>
+                    <td data-label="Conditions">{x.quote ? (['deviations', 'exclusions', 'assumptions'] as const).filter((k) => x.quote[k]).map((k) => <div key={k} className="small"><strong>{k === 'deviations' ? 'Deviations' : k === 'exclusions' ? 'Exclusions' : 'Assumptions'}:</strong> <span>{x.quote[k]}</span></div>) : null}</td>
                     <td data-label="Revisions" className="num">{x.revisions}{x.history?.length > 1 ? <div className="muted small">{x.history.map((h: any) => `v${h.version} ${money(h.totalCents, h.currency)}`).join(', ')}</div> : null}</td>
                     <td data-label="Your mark">{x.mark ? <span className="badge">{x.mark === 'shortlisted' ? 'Shortlisted' : 'Rejected'}</span> : null}{edit && x.quote && (r.status === 'sent' || r.status === 'closed') ? <div className="row">{x.mark !== 'shortlisted' ? <button className="btn sm" onClick={() => void act(`/suppliers/${x.supplierCompanyId}/mark`, { mark: 'shortlisted' }, 'Shortlisted')}>Shortlist</button> : null}{x.mark !== 'rejected' ? <button className="btn sm" onClick={() => void act(`/suppliers/${x.supplierCompanyId}/mark`, { mark: 'rejected' }, 'Marked rejected')}>Reject</button> : null}{x.mark ? <button className="btn sm ghost" onClick={() => void act(`/suppliers/${x.supplierCompanyId}/mark`, { mark: '' }, 'Mark removed')}>Clear</button> : null}</div> : null}</td>
                   </tr>

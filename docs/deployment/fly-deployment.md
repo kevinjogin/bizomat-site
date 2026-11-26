@@ -40,7 +40,7 @@ restore the database copy.
 | --- | --- | --- |
 | Server's own copy | `/data/work/pre-migration-backups/` on the volume | Before any migration, automatically |
 | Volume snapshot | Fly, `fly volumes snapshots list <volume id> -a bizomat` | Before each deploy (workflow step) and daily, kept 30 days |
-| Portable copy | Anywhere | By hand: `node scripts/migrate/backup-data-dir.mjs /data/work /data/incoming/backup-<date>` inside the Machine (`fly ssh console -a bizomat --process-group work`), then download with `fly ssh sftp` |
+| Portable copy | The owner's encrypted storage | By hand, in maintenance mode: `fly ssh console -a bizomat -g work -q -C "bash /usr/local/lib/bizomat/migrate/cad/export.sh /data/work" > work-data.tar`, then on the laptop `node apps/work/scripts/migrate/verify-data-dir.mjs <unpacked>/data` (`docs/BIZOMAT-OPERATIONS.md`, section 4). The image holds `infrastructure/migrate`, not `apps/work/scripts`, so `backup-data-dir.mjs` cannot run inside the Machine |
 
 ## Rollback
 
