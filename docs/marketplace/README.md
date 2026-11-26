@@ -154,6 +154,34 @@ is recorded in `mkt_notifications`: delivered, queued, skipped (with why) or fai
 invalid address, an error). A failed notification never undoes the action. The console's Notifications section shows
 them with the outbox's later state.
 
+**Transactional email** (owner's task of 26 Nov 2026; `notify-settings.ts`, `remind.ts`). Every event is about a record
+the person works on; newsletters and marketing never go through here. Events and who is told:
+
+| To | Events (kind) |
+| --- | --- |
+| The buyer | request sent to N suppliers (`rfq_sent`), a supplier accepted (`rfq_accepted`) or declined (`rfq_declined`), a question (`rfq_question`), a quotation (`rfq_quote`) or a revised one (`rfq_quote_revised`), a quotation withdrawn, replies overdue (`rfq_reply_due`), expired (`rfq_expired`), BIZOMAT did not send it (`rfq_rejected`) |
+| The supplier | invited (`rfq_invitation`), reply reminder (`rfq_reply_reminder`), a buyer's message or addendum (`rfq_clarification`), cancelled, closed, chosen (`rfq_awarded`); application received (`supplier_submitted`), decided, suspended or reinstated (`supplier_*`), a listing removed, a document about to expire (`evidence_expiry`) |
+
+- **Who**: the company's owners and administrators (and managers for invitations and reminders), plus the person who
+  made the request; never a disabled account or a suspended member; never another company.
+- **Email copies**, in order: `marketplace_email` for the company; the staff switch for the event's category; the
+  person's own choice for the category (`/api/marketplace/notification-preferences`, on the Marketplace Overview);
+  the daily limits; email set up on this service. In-app alerts always arrive.
+- **Content**: the title (a reference and the event, written without the request's own title) and a fixed line for the
+  category, with a button into the ERP. Never the alert's body (messages, reasons, notes), a price, a drawing or a
+  document link; the page opens only after sign-in and the record's own checks. A test reads every email sent.
+- **Once**: one email per event and person (the outbox's idempotency key); reminders once each (checked against the
+  alerts already made).
+- **Delivery**: the existing outbox (retries with back-off, the platform's daily limit with a reserve for critical mail,
+  the suppression list, Brevo's delivery events). Each attempt is recorded in `mkt_notifications` with its title and link
+  (never content); staff retry a failed email up to three times (`POST /api/mkt-admin/notifications/:id/retry`,
+  Marketplace Admin and Support Officer), never one that bounced, was switched off, opted out or over a limit.
+- **Staff settings** (`/api/mkt-admin/notification-settings`, changed by a Marketplace Admin with a reason): email by
+  category, the daily limits (never above the outbox's total less 50) and the reminders (days before the reply date;
+  days before a document expires).
+- **Production configuration**: the existing Brevo setup in the console (`/erp/admin/email`: key, verified sender,
+  webhook); nothing new. Email copies go only once the owner switches `marketplace_email` on.
+
 **Limits** (Phase 6, `MARKETPLACE_EMAIL_LIMITS`): the outbox hands over at most 250 messages a day for the whole platform
 (with 40 more kept for invitations and other critical mail). Marketplace email is capped below that so a busy request can
 never hold back sign-in, invitation or other tools' email: at most 20 a day to one person, 60 a day to one company and
