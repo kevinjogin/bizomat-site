@@ -8,28 +8,11 @@
 import { SELF, env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { signup } from './helpers';
-import { approve, flag, join, marketplaceOn, mk, pdf, readySupplier, registered, scanClean, staff, upload } from './marketplace-helpers';
+import { approve, flag, join, marketplaceOn, mk, pdf, readySupplier, registered, scanCall, scanClean, scanUntil, staff, upload } from './marketplace-helpers';
 
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 const pub = (path: string) => `/api/marketplace-public${path}`;
 
-// CAD Automation's malware scanner, as in test/verification.test.ts: the client cad's credentials.
-const CAD_AUTH = `Basic ${btoa('cad:test-cad-status-secret')}`;
-const scanCall = (path: 'next' | 'result', body?: unknown) =>
-  SELF.fetch(`http://example.com/api/id/scan/${path}`, { method: 'POST', headers: { Authorization: CAD_AUTH, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
-const sha256Of = async (bytes: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
-async function scanUntil(id: string, verdict: 'clean' | 'infected') {
-  for (let i = 0; i < 60; i++) {
-    const r = await scanCall('next');
-    if (r.status === 204) throw new Error(`document ${id} was never handed out`);
-    const got = r.headers.get('X-Scan-Id')!;
-    const sha = await sha256Of(new Uint8Array(await r.arrayBuffer()));
-    const mine = got === id;
-    expect((await scanCall('result', { id: got, sha256: sha, verdict: mine ? verdict : 'clean', signature: mine && verdict === 'infected' ? 'Eicar-Test-Signature' : '', engine: 'ClamAV' })).status).toBe(200);
-    if (mine) return;
-  }
-  throw new Error('too many documents waiting');
-}
 
 
 describe('the industrial pilot, end to end', () => {

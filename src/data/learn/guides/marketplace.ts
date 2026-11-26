@@ -44,7 +44,7 @@ const guide: Guide = {
         { title: 'Register', body: 'Enter the name buyers know the business by, tick that you may register it, and choose Register.', where: 'Register' },
         { title: 'Describe the business', body: 'On Profile, write a short summary, choose the main category, and add at least one location (suburb and state; a street address is never published) and one capability.', where: 'Profile' },
         { title: 'List products and services', body: 'On Products and services, add what you sell and choose Publish. Listings are free.', where: 'Products and services' },
-        { title: 'Add documents', body: 'On Documents and checks, add documents such as public liability insurance or a certificate, as PDF, PNG or JPEG up to 10 MB. They stay private; BIZOMAT sights them.', where: 'Documents and checks' },
+        { title: 'Add documents', body: 'On Documents and checks, add documents such as public liability insurance or a certificate, as PDF, PNG or JPEG up to 2 MB each (you can keep up to 10 documents at a time). They stay private; BIZOMAT sights them.', where: 'Documents and checks' },
         { title: 'Submit for review', body: 'Back on the Overview, choose Submit for review. BIZOMAT checks the business identity and reads the profile.', where: 'Submit for review' },
       ],
       after: 'When BIZOMAT approves it, the profile is listed and the Overview links to it. Later changes are published after another review.',

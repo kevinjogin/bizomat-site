@@ -489,7 +489,7 @@ function DocumentsPage({ companyId, view }: { companyId: string; view: SupplierV
       </section>
       <form className="card card-pad stack" onSubmit={submit}>
         <h2 className="crm-subhead">Add a document for review</h2>
-        <Notice>Documents are private: only your company’s owner and administrators, and the BIZOMAT staff who review suppliers, can open them, never the public. PDF, PNG or JPEG, up to 10 MB.</Notice>
+        <Notice>Documents are private: only your company’s owner and administrators, and the BIZOMAT staff who review suppliers, can open them, never the public. PDF, PNG or JPEG, up to 2 MB each; you can keep up to 10 documents at a time.</Notice>
         <div className="form-grid">
           <div className="field"><label htmlFor="me-kind">Kind</label><select id="me-kind" className="select" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{[['business_registration', 'Business registration document'], ['certificate', 'Certificate'], ['licence', 'Licence or accreditation'], ['insurance', 'Insurance certificate of currency'], ['other', 'Other']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
           <div className="field"><label htmlFor="me-title">Title</label><input id="me-title" className="input" maxLength={160} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="For example: ISO 9001 certificate" /></div>

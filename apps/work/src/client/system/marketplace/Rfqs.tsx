@@ -223,7 +223,7 @@ function UploadDoc({ path, kinds, extra, onDone }: { path: string; kinds: [strin
     <div className="form-grid">
       <div className="field"><label htmlFor="ud-kind">Document</label><select id="ud-kind" className="select" value={kind} onChange={(e) => setKind(e.target.value)}>{kinds.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
       <div className="field"><label htmlFor="ud-title">Title</label><input id="ud-title" className="input" maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} /></div>
-      <div className="field mkt-span-2"><label htmlFor="ud-file">File (PDF, PNG or JPEG, up to 10 MB; drawings as PDF)</label><input id="ud-file" type="file" accept="application/pdf,image/png,image/jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>
+      <div className="field mkt-span-2"><label htmlFor="ud-file">File (PDF, PNG or JPEG, up to 2 MB; drawings as PDF)</label><input id="ud-file" type="file" accept="application/pdf,image/png,image/jpeg" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>
       <div className="row mkt-span-2"><div className="grow" /><button type="button" className="btn" onClick={() => void send()}><Icon name="upload" /> Upload</button></div>
     </div>
   );

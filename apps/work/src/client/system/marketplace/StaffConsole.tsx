@@ -165,6 +165,8 @@ function Dashboard() {
             <p className="small muted">Switches: {Object.entries(d.switches as Record<string, boolean>).map(([k, v]) => `${k} ${v ? 'on' : 'off'}`).join(', ')}. They are changed only in the Control Centre, with the owner’s approval.</p>
           </section>
           <section className="card card-pad stack"><h2 className="crm-subhead">Documents and email</h2><div className="mkt-metrics">
+            <M label="Malware scanner" value={d.documents.scanner === 'available' ? 'Working' : d.documents.scanner === 'off' ? 'Switched off' : 'Not answering'} />
+            <M label="Scanner last asked for work" value={d.documents.scannerLastPollAt ? timeText(d.documents.scannerLastPollAt) : 'Never'} />
             <M label="Documents waiting for a malware scan" value={d.documents.scan.pending} />
             <M label="Being scanned" value={d.documents.scan.scanning} />
             <M label="Could not be scanned" value={d.documents.scan.failed} />

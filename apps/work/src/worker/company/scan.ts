@@ -53,14 +53,44 @@ async function scanner(c: any): Promise<Response | null> {
   return null;
 }
 
+/** The scanner asked for work: kept so staff can tell a scanner that stopped polling from an empty queue. */
+const LAST_POLL_KEY = 'scan:last_poll';
+/** No poll for this long while scanning is on: the scanner counts as unavailable (documents wait, never opened). */
+export const SCANNER_SILENT_MS = 10 * 60_000;
+
+/**
+ * A claim the scanner never answered, on its last attempt, becomes "failed": it is not handed out again (attempts are
+ * used up) and must never stay "scanning" for ever. A timeout is never a clean result. Run on every poll and by the
+ * 15-minute run, so the state is right even when the scanner has stopped.
+ */
+export async function failStaleScans(db: D1Database, at = now()): Promise<number> {
+  const r = await db
+    .prepare("UPDATE company_evidence SET scan_status = 'failed', scan_detail = 'The scanner did not answer in time', scanned_at = ? WHERE scan_status = 'scanning' AND scan_claimed_at < ? AND scan_attempts >= ?")
+    .bind(at, at - CLAIM_MS, MAX_ATTEMPTS)
+    .run();
+  return r.meta.changes ?? 0;
+}
+
+export type ScannerState = 'off' | 'unavailable' | 'available';
+/** Whether documents can be scanned now: the switch, then whether the scanner has asked for work recently. */
+export async function scannerState(db: D1Database, at = now()): Promise<{ state: ScannerState; lastPollAt: number | null }> {
+  const on = await flagOn(db, 'evidence_scanning').catch(() => false);
+  const row = await db.prepare('SELECT value FROM system_kv WHERE key = ?').bind(LAST_POLL_KEY).first<{ value: string }>().catch(() => null);
+  const lastPollAt = row ? Number(row.value) || null : null;
+  if (!on) return { state: 'off', lastPollAt };
+  return { state: lastPollAt && at - lastPollAt < SCANNER_SILENT_MS ? 'available' : 'unavailable', lastPollAt };
+}
+
 scanRoutes.post('/next', async (c) => {
   await rateLimit(c.env.DB, `id-scan:${clientIp(c)}`, 120, 60_000);
   const refused = await scanner(c);
   if (refused) return refused;
   noStore(c);
   const db = c.env.DB;
-  if (!(await flagOn(db, 'evidence_scanning'))) return c.body(null, 204);
   const t = now();
+  await db.prepare('INSERT INTO system_kv (key, value, updated_at) VALUES (?1, ?2, ?3) ON CONFLICT(key) DO UPDATE SET value = ?2, updated_at = ?3').bind(LAST_POLL_KEY, String(t), t).run().catch(() => undefined);
+  await failStaleScans(db, t).catch(() => 0);
+  if (!(await flagOn(db, 'evidence_scanning'))) return c.body(null, 204);
   for (let tries = 0; tries < 3; tries++) {
     // The oldest document waiting (or handed out and never answered), across every company: the scanner is the
     // platform's. Claimed with a compare-and-set on its status and claim time, so two askers never get the same one.

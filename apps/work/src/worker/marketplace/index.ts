@@ -14,6 +14,7 @@ import { rfqRoutes, expireRfqs } from './rfq';
 import { reportRoutes } from './reports';
 import { fileLinkRoutes, purgeLinks } from './files';
 import { purgeSearchStats } from './monitor';
+import { failStaleScans } from '../company/scan';
 
 export const marketplaceRoutes = new Hono<AppEnv>();
 marketplaceRoutes.route('/', fileLinkRoutes);
@@ -31,4 +32,6 @@ export async function runMarketplaceScheduled(env: Env, at: number) {
   await expireRfqs(env.DB, at).catch(() => 0);
   await purgeLinks(env.DB, at).catch(() => undefined);
   await purgeSearchStats(env.DB, at).catch(() => undefined);
+  // a scan claim never answered on its last attempt is failed, never left "scanning" (company/scan.ts)
+  await failStaleScans(env.DB, at).catch(() => 0);
 }

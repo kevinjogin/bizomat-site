@@ -29,6 +29,7 @@ import { STAFF_ROLES, STAFF_ROLE_LABELS, assertNoConflict, requireStaff, staffGa
 import { categoryRows, categoryTree, mktEventStmt, publishStmts, publicChecks, zDate, type SupplierRow } from './util';
 import { evidenceDTO, eventDTO, listingDTO, supplierDTO } from './supplier';
 import { searchHealth } from './monitor';
+import { scannerState } from '../company/scan';
 import { MARKETPLACE_EMAIL_LIMITS, marketplaceEmailUsage } from './notify';
 import { makeLink } from './files';
 import { quoteDTO, sendRfq, type RfqRow } from './rfq';
@@ -88,8 +89,10 @@ staffRoutes.get('/dashboard', async (c) => {
   const health = await searchHealth(db);
   const dueSurveys = await one("SELECT COUNT(*) AS n FROM intel_surveys WHERE retention_days IS NOT NULL AND answers_deleted_at IS NULL AND EXISTS (SELECT 1 FROM intel_responses r WHERE r.survey_id = intel_surveys.id) AND date(closes_on, '+' || (retention_days + 1) || ' days') <= date('now', '+30 days')");
   const switches = Object.fromEntries(await Promise.all(['marketplace_enabled', 'marketplace_public', 'marketplace_rfq', 'marketplace_email', 'intelligence_enabled', 'intelligence_public', 'evidence_scanning'].map(async (k) => [k, (await flagValue(db, k).catch(() => 'off')) === 'on'] as const)));
+  const scanner = await scannerState(db);
   const attention = [
     ...(byScan.pending && !switches.evidence_scanning ? [`${byScan.pending} document(s) wait for a malware scan, and scanning (evidence_scanning) is off: nobody can open them`] : []),
+    ...(scanner.state === 'unavailable' ? [`The malware scanner has not asked for work ${scanner.lastPollAt ? 'for more than 10 minutes' : 'yet'}: documents wait and nobody can open them`] : []),
     ...(oldestPending && Date.now() - oldestPending > 3_600_000 && switches.evidence_scanning ? ['A document has waited more than an hour for its malware scan'] : []),
     ...(byScan.failed ? [`${byScan.failed} document(s) could not be scanned`] : []),
     ...(byScan.infected ? [`${byScan.infected} document(s) were found infected and are blocked`] : []),
@@ -100,7 +103,7 @@ staffRoutes.get('/dashboard', async (c) => {
   return c.json({
     attention,
     switches,
-    documents: { scan: { pending: byScan.pending ?? 0, scanning: byScan.scanning ?? 0, clean: byScan.clean ?? 0, failed: byScan.failed ?? 0, infected: byScan.infected ?? 0, oldestPendingAt: oldestPending } },
+    documents: { scanner: scanner.state, scannerLastPollAt: scanner.lastPollAt, scan: { pending: byScan.pending ?? 0, scanning: byScan.scanning ?? 0, clean: byScan.clean ?? 0, failed: byScan.failed ?? 0, infected: byScan.infected ?? 0, oldestPendingAt: oldestPending } },
     email: { today: emailUsage.platform, limits: MARKETPLACE_EMAIL_LIMITS },
     search: { routes: health.routes, attention: health.attention, slowMs: health.slowMs },
     retention: { surveysDueWithin30Days: dueSurveys },
@@ -112,6 +115,26 @@ staffRoutes.get('/dashboard', async (c) => {
     research: { surveyResponses: responses, consentWithdrawals: consentsWithdrawn, publicationsAwaitingApproval: pubs, surveys: surveys.results.map((s) => ({ id: s.id, title: s.title, status: s.status, responses: Number(s.responses) })) },
     notifications: { failed: notifFailed },
   });
+});
+
+/**
+ * A Marketplace or RFQ document that could not be scanned goes back in the queue (attempts start again). Never for an
+ * infected one (it is deleted), and never makes anything clean: only the scanner's verdict does.
+ */
+staffRoutes.post('/documents/:id/rescan', async (c) => {
+  const st = requireStaff(c, 'evidence.open');
+  const db = c.env.DB;
+  const input = await body(c, z.object({ reason: z.string().trim().min(3, 'Say why it is scanned again').max(300) }));
+  const d = await db.prepare("SELECT id, company_id, scan_status FROM company_evidence WHERE id = ? AND purpose IN ('marketplace', 'rfq')").bind(c.req.param('id')).first<{ id: string; company_id: string; scan_status: string }>();
+  if (!d) throw notFound('Document');
+  if (d.scan_status !== 'failed') throw new HttpError(409, d.scan_status === 'infected' ? 'An infected document is never scanned again: the business uploads a clean copy.' : 'Only a document that could not be scanned is sent back to the scanner.', { code: 'NOT_FAILED' });
+  const t = now();
+  await db.batch([
+    db.prepare("UPDATE company_evidence SET scan_status = 'pending', scan_attempts = 0, scan_claimed_at = NULL, scan_detail = NULL WHERE company_id = ? AND id = ? AND scan_status = 'failed'").bind(d.company_id, d.id),
+    mktEventStmt(db, { companyId: d.company_id, area: 'admin', actorId: st.userId, actorName: st.userName, actorKind: 'admin', action: 'document.rescan', entityType: 'document', entityId: d.id, summary: `Document sent back to the malware scanner: ${input.reason}`.slice(0, 500), at: t }),
+    auditStmt(db, { actorId: st.userId, action: 'marketplace.document_rescan', targetType: 'company', targetId: d.company_id, metadata: { document: d.id, reason: input.reason } }),
+  ]);
+  return c.json({ ok: true, scanStatus: 'pending' });
 });
 
 /** Public search monitoring: the last 24 hours (or up to a week) by route and hour (monitor.ts). */

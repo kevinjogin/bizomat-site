@@ -507,7 +507,7 @@ const evidenceSchema = z
   .refine((v) => !v.issuedOn || !v.expiresOn || v.expiresOn >= v.issuedOn, { path: ['expiresOn'], message: 'The expiry date is before the issue date' });
 
 /**
- * A document for BIZOMAT's review: PDF, PNG or JPEG up to 10 MB, checked by its first bytes. It is a company_evidence row
+ * A document for BIZOMAT's review: PDF, PNG or JPEG up to 2 MB (10 a person), checked by its first bytes. It is a company_evidence row
  * (purpose 'marketplace') in the company's private store, scanned for malware before anyone can open it (company/scan.ts);
  * the Marketplace keeps what it is, who issued it and when it expires. Never public.
  */

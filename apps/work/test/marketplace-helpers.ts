@@ -119,3 +119,26 @@ export async function events(companyId: string) {
 
 export { signup, uniqueEmail };
 export type { Client };
+
+// CAD Automation's malware scanner (company/scan.ts), as in test/verification.test.ts: the client cad's credentials.
+export const CAD_AUTH = `Basic ${btoa('cad:test-cad-status-secret')}`;
+export const scanCall = async (path: 'next' | 'result', body?: unknown, auth = CAD_AUTH) => {
+  const { SELF } = await import('cloudflare:test');
+  return SELF.fetch(`http://example.com/api/id/scan/${path}`, { method: 'POST', headers: { Authorization: auth, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+};
+export const sha256Of = async (bytes: Uint8Array) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
+/** Takes documents from the scan queue until `id` comes, answering `verdict` for it and clean for any other. */
+export async function scanUntil(id: string, verdict: 'clean' | 'infected' | 'error') {
+  for (let i = 0; i < 80; i++) {
+    const r = await scanCall('next');
+    if (r.status === 204) throw new Error(`document ${id} was never handed out`);
+    const got = r.headers.get('X-Scan-Id')!;
+    const sha = await sha256Of(new Uint8Array(await r.arrayBuffer()));
+    const mine = got === id;
+    const res = await scanCall('result', { id: got, sha256: sha, verdict: mine ? verdict : 'clean', signature: mine && verdict === 'infected' ? 'Eicar-Test-Signature' : '', engine: 'ClamAV' });
+    expect(res.status).toBe(200);
+    if (mine) return;
+  }
+  throw new Error('too many documents waiting');
+}
