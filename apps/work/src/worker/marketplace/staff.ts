@@ -47,6 +47,8 @@ export const PERMISSIONS = {
   'complaints.view': [...MKT, 'support_officer', 'auditor'],
   'complaints.handle': [...MKT, 'support_officer'],
   'notifications.view': [...MKT, 'support_officer', 'auditor'],
+  'notifications.manage': [...MKT],
+  'notifications.retry': [...MKT, 'support_officer'],
   'access_log.view': [...MKT, 'support_officer', 'auditor'],
   'organisations.view': [...MKT, 'support_officer', 'auditor'],
   'research.view': ['research_editor', 'research_approver', 'auditor'],

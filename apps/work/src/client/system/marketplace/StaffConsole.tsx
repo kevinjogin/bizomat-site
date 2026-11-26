@@ -65,7 +65,7 @@ export function StaffConsole() {
         <Route path="rfqs" element={<Rfqs />} />
         <Route path="rfqs/:id" element={<RfqReview can={can} />} />
         <Route path="complaints" element={<Complaints can={can} />} />
-        <Route path="notifications" element={<Notifications />} />
+        <Route path="notifications" element={<Notifications can={can} />} />
         <Route path="access" element={<AccessLog />} />
         <Route path="research/*" element={<ResearchArea can={can} />} />
         <Route path="audit" element={<Audit />} />
@@ -254,7 +254,7 @@ function SupplierReview({ can }: { can: Record<string, boolean> }) {
           <section className="card card-pad stack">
             <h2 className="crm-subhead">Documents</h2>
             <Notice>Private. Opening one is recorded with your name. A document is opened only after its malware scan is clean.</Notice>
-            <Table head={['Document', 'Issuer', 'Expires', 'Scan', '']} rows={d.evidence.map((e: any) => [`${e.title} (${e.kindLabel})${e.removedAt ? ' (withdrawn)' : ''}`, e.issuer, `${dateText(e.expiresOn)} ${e.expiry === 'expired' ? '(expired)' : e.expiry === 'expiring' ? '(expiring)' : ''}`, e.scanStatus, can['evidence.open'] && e.scanStatus === 'clean' ? <button key="o" className="btn sm" onClick={() => void openDocument(`${A}/suppliers/${company}/evidence/${e.id}/link`).catch((err) => toast(errorMessage(err), 'error'))}>Open</button> : ''])} />
+            <Table head={['Document', 'Issuer', 'Expires', 'Scan', '']} rows={d.evidence.map((e: any) => [`${e.title} (${e.kindLabel})${e.removedAt ? ' (withdrawn)' : ''}`, e.issuer, `${dateText(e.expiresOn)} ${e.expiry === 'expired' ? '(expired)' : e.expiry === 'expiring' ? '(expiring)' : ''}`, e.scanStatus, can['evidence.open'] && e.scanStatus === 'clean' ? <button key="o" className="btn sm" onClick={() => void openDocument(`${A}/suppliers/${company}/evidence/${e.id}/link`).catch((err) => toast(errorMessage(err), 'error'))}>Open</button> : can['evidence.open'] && e.scanStatus === 'failed' && e.documentId ? <button key="r" className="btn sm" onClick={() => { const reason = (window.prompt('Why is it scanned again? (recorded)') ?? '').trim(); if (reason) void post(`${A}/documents/${e.documentId}/rescan`, { reason }).then(() => toast('Sent back to the malware scanner')).catch((err) => toast(errorMessage(err), 'error')); }}>Scan again</button> : ''])} />
           </section>
           <section className="card card-pad stack">
             <h2 className="crm-subhead">Verification record</h2>
@@ -379,14 +379,49 @@ function Complaints({ can }: { can: Record<string, boolean> }) {
   );
 }
 
-function Notifications() {
+function Notifications({ can }: { can: Record<string, boolean> }) {
   const [status, setStatus] = useState('failed');
   const q = useStaff(`/notifications?status=${status}`, [status]);
+  const act = useAct();
   return (
-    <section className="card card-pad stack">
-      <div className="row"><h2 className="crm-subhead grow">Notifications</h2><select aria-label="Status" className="select" value={status} onChange={(e) => setStatus(e.target.value)}><option value="failed">Failed</option><option value="skipped">Skipped</option><option value="queued">Queued</option><option value="delivered">Delivered</option><option value="">All</option></select></div>
-      <Q q={q}>{(d: any) => <><p className="small">{d.counts.map((c: any) => `${c.channel.replace('_', '-')} ${c.status}: ${c.n}`).join('. ')}</p><Table head={['Business', 'To', 'Kind', 'Channel', 'Status', 'Detail', 'Email now', 'At']} rows={d.notifications.map((n: any) => [n.company ?? '', n.user ?? '', n.kind, n.channel, n.status, n.detail, `${n.emailStatus ?? ''} ${n.emailError ?? ''}`, timeText(n.at)])} /></>}</Q>
-    </section>
+    <div className="stack">
+      <NotificationSettings can={can} />
+      <section className="card card-pad stack">
+        <div className="row"><h2 className="crm-subhead grow">Notifications</h2><select aria-label="Status" className="select" value={status} onChange={(e) => setStatus(e.target.value)}><option value="failed">Failed</option><option value="pending">Pending (in the outbox)</option><option value="skipped">Skipped</option><option value="queued">Queued</option><option value="delivered">Delivered</option><option value="">All</option></select></div>
+        <Notice>Transactional only: each is about a record the person works on. Emails carry a reference and the event, never a message, a price or a document link.</Notice>
+        <Q q={q}>{(d: any) => <><p className="small">{d.counts.map((c: any) => `${c.channel.replace('_', '-')} ${c.status}: ${c.n}`).join('. ')}</p><Table head={['Business', 'To', 'Event', 'Channel', 'Status', 'Detail', 'Email now', 'At', '']} rows={d.notifications.map((n: any) => [n.company ?? '', n.user ?? '', n.title || n.kind, n.channel, `${n.status}${n.retryOf ? ' (a retry)' : ''}`, n.detail, `${n.emailStatus ?? ''} ${n.emailError ?? ''}`, timeText(n.at), can['notifications.retry'] && n.retryable ? <button key="r" className="btn sm" onClick={() => void act(() => post(`${A}/notifications/${n.id}/retry`, {}), 'Sent again')}>Send again</button> : ''])} /></>}</Q>
+      </section>
+    </div>
+  );
+}
+
+function NotificationSettings({ can }: { can: Record<string, boolean> }) {
+  const q = useStaff('/notification-settings');
+  const act = useAct();
+  const [draft, setDraft] = useState<any>(null);
+  return (
+    <Q q={q}>
+      {(d: any) => {
+        const s = draft ?? d.settings;
+        const edit = !!can['notifications.manage'];
+        const num = (v: string) => Math.max(0, Math.round(Number(v) || 0));
+        return (
+          <section className="card card-pad stack" aria-labelledby="mkt-notify-settings">
+            <h2 id="mkt-notify-settings" className="crm-subhead">Email settings</h2>
+            <p className="small muted">Marketplace email is {d.emailSwitch ? 'switched on' : 'switched off'} (marketplace_email, changed in the Control Centre). In-app alerts always arrive; these settings decide the email copies.</p>
+            <ul className="mkt-list">{d.categories.map((c: any) => <li key={c.key} className="row"><label className="row grow"><input type="checkbox" disabled={!edit} checked={!!s.categories[c.key]} onChange={(e) => setDraft({ ...s, categories: { ...s.categories, [c.key]: e.target.checked } })} /> {c.label}</label></li>)}</ul>
+            <div className="form-grid">
+              <div className="field"><label htmlFor="ns-person">A day, per person</label><input id="ns-person" className="input" inputMode="numeric" disabled={!edit} value={s.limits.perPersonPerDay} onChange={(e) => setDraft({ ...s, limits: { ...s.limits, perPersonPerDay: num(e.target.value) } })} /></div>
+              <div className="field"><label htmlFor="ns-company">A day, per company</label><input id="ns-company" className="input" inputMode="numeric" disabled={!edit} value={s.limits.perCompanyPerDay} onChange={(e) => setDraft({ ...s, limits: { ...s.limits, perCompanyPerDay: num(e.target.value) } })} /></div>
+              <div className="field"><label htmlFor="ns-platform">A day, the whole Marketplace</label><input id="ns-platform" className="input" inputMode="numeric" disabled={!edit} value={s.limits.platformPerDay} onChange={(e) => setDraft({ ...s, limits: { ...s.limits, platformPerDay: num(e.target.value) } })} /><span className="small muted">At most {d.ceiling - 50}: the platform sends {d.ceiling} a day in all.</span></div>
+              <div className="field"><label htmlFor="ns-reply">Reply reminder, days before the reply date</label><input id="ns-reply" className="input" inputMode="numeric" disabled={!edit} value={s.reminders.replyByDays} onChange={(e) => setDraft({ ...s, reminders: { ...s.reminders, replyByDays: num(e.target.value) } })} /><span className="small muted">0: no reply reminders.</span></div>
+              <div className="field"><label htmlFor="ns-expiry">Document expiry reminders, days before (comma separated)</label><input id="ns-expiry" className="input" disabled={!edit} value={s.reminders.evidenceExpiryDays.join(', ')} onChange={(e) => setDraft({ ...s, reminders: { ...s.reminders, evidenceExpiryDays: e.target.value.split(',').map((x) => num(x)).filter((x) => x > 0).slice(0, 4) } })} /></div>
+            </div>
+            {edit && draft ? <div className="row"><div className="grow" /><button className="btn" onClick={() => setDraft(null)}>Cancel</button><button className="btn primary" onClick={async () => { const reason = (window.prompt('Why do the settings change? (recorded)') ?? '').trim(); if (reason && (await act(() => put(`${A}/notification-settings`, { ...draft, reason }), 'Settings saved'))) setDraft(null); }}>Save settings</button></div> : null}
+          </section>
+        );
+      }}
+    </Q>
   );
 }
 

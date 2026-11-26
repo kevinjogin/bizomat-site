@@ -91,7 +91,7 @@ describe('the RFQ lifecycle', () => {
     expect((await b.o.req('PUT', mk(b.co, `/rfqs/${draft.id}`), rfqBody())).status).toBe(409);
     // both suppliers are told; each sees the request
     const alerts = await env.DB.prepare("SELECT company_id FROM erp_alerts WHERE kind = 'marketplace' AND record_id = ?").bind(draft.id).all<{ company_id: string }>();
-    expect(new Set(alerts.results.map((a) => a.company_id))).toEqual(new Set([s1.co, s2.co]));
+    expect(new Set(alerts.results.map((a) => a.company_id))).toEqual(new Set([s1.co, s2.co, b.co])); // the two invitations, and the buyer's own confirmation that it was sent
     const inv1 = await s1.o.json('GET', mk(s1.co, `/invitations/${draft.id}`));
     expect(inv1.invitation.status).toBe('invited');
     expect(inv1.lines).toHaveLength(2);
@@ -137,7 +137,7 @@ describe('the RFQ lifecycle', () => {
     for (const a of ['rfq.created', 'rfq.changed', 'rfq.suppliers_chosen', 'rfq.submitted', 'rfq.sent', 'rfq.viewed', 'rfq.supplier_accepted', 'rfq.question', 'rfq.answer', 'rfq.addendum', 'rfq.quote_submitted', 'rfq.quote_revised', 'rfq.outcome', 'rfq.closed']) expect(acts, a).toContain(a);
     // the buyer was told of the question and the quotations
     const told = await env.DB.prepare("SELECT kind FROM mkt_notifications WHERE company_id = ? AND channel = 'in_app' AND status = 'delivered' AND entity_id = ?").bind(b.co, draft.id).all<{ kind: string }>();
-    expect(new Set(told.results.map((t) => t.kind))).toEqual(new Set(['rfq_question', 'rfq_quote']));
+    expect(new Set(told.results.map((t) => t.kind))).toEqual(new Set(['rfq_sent', 'rfq_accepted', 'rfq_question', 'rfq_quote', 'rfq_quote_revised']));
   });
 
   it('keeps each supplier out of the other suppliers’ quotations, threads and documents, and out of requests it was not sent', async () => {

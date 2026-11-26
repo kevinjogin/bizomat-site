@@ -30,7 +30,9 @@ import { categoryRows, categoryTree, mktEventStmt, publishStmts, publicChecks, z
 import { evidenceDTO, eventDTO, listingDTO, supplierDTO } from './supplier';
 import { searchHealth } from './monitor';
 import { scannerState } from '../company/scan';
-import { MARKETPLACE_EMAIL_LIMITS, marketplaceEmailUsage } from './notify';
+import { marketplaceEmailUsage, queueMarketplaceEmail, recipientsOf, recordStmt } from './notify';
+import { NOTIFY_CATEGORIES, NOTIFY_CATEGORY_KEYS, PLATFORM_EMAIL_CEILING, categoryOf, emailOptedOut, notifySettings, saveNotifySettings } from './notify-settings';
+import { flagOn } from '../platform/flags';
 import { makeLink } from './files';
 import { quoteDTO, sendRfq, type RfqRow } from './rfq';
 import { notify } from './notify';
@@ -86,6 +88,7 @@ staffRoutes.get('/dashboard', async (c) => {
   const byScan = Object.fromEntries(scan.results.map((r) => [r.status, Number(r.n)]));
   const oldestPending = scan.results.find((r) => r.status === 'pending')?.oldest ?? null;
   const emailUsage = await marketplaceEmailUsage(db);
+  const emailLimits = (await notifySettings(db)).limits;
   const health = await searchHealth(db);
   const dueSurveys = await one("SELECT COUNT(*) AS n FROM intel_surveys WHERE retention_days IS NOT NULL AND answers_deleted_at IS NULL AND EXISTS (SELECT 1 FROM intel_responses r WHERE r.survey_id = intel_surveys.id) AND date(closes_on, '+' || (retention_days + 1) || ' days') <= date('now', '+30 days')");
   const switches = Object.fromEntries(await Promise.all(['marketplace_enabled', 'marketplace_public', 'marketplace_rfq', 'marketplace_email', 'intelligence_enabled', 'intelligence_public', 'evidence_scanning'].map(async (k) => [k, (await flagValue(db, k).catch(() => 'off')) === 'on'] as const)));
@@ -96,7 +99,7 @@ staffRoutes.get('/dashboard', async (c) => {
     ...(oldestPending && Date.now() - oldestPending > 3_600_000 && switches.evidence_scanning ? ['A document has waited more than an hour for its malware scan'] : []),
     ...(byScan.failed ? [`${byScan.failed} document(s) could not be scanned`] : []),
     ...(byScan.infected ? [`${byScan.infected} document(s) were found infected and are blocked`] : []),
-    ...(emailUsage.platform >= MARKETPLACE_EMAIL_LIMITS.platformPerDay ? ['Today’s Marketplace email limit is reached: alerts stay in BIZOMAT ERP until tomorrow'] : []),
+    ...(emailUsage.platform >= emailLimits.platformPerDay ? ['Today’s Marketplace email limit is reached: alerts stay in BIZOMAT ERP until tomorrow'] : []),
     ...(notifFailed ? [`${notifFailed} notification(s) failed`] : []),
     ...health.attention.map((a) => `Public search: ${a}`),
   ];
@@ -104,7 +107,7 @@ staffRoutes.get('/dashboard', async (c) => {
     attention,
     switches,
     documents: { scanner: scanner.state, scannerLastPollAt: scanner.lastPollAt, scan: { pending: byScan.pending ?? 0, scanning: byScan.scanning ?? 0, clean: byScan.clean ?? 0, failed: byScan.failed ?? 0, infected: byScan.infected ?? 0, oldestPendingAt: oldestPending } },
-    email: { today: emailUsage.platform, limits: MARKETPLACE_EMAIL_LIMITS },
+    email: { today: emailUsage.platform, limits: emailLimits },
     search: { routes: health.routes, attention: health.attention, slowMs: health.slowMs },
     retention: { surveysDueWithin30Days: dueSurveys },
     suppliers: { pendingApplications: pending, changesWaiting: changes, approved, suspended },
@@ -595,15 +598,81 @@ staffRoutes.get('/notifications', async (c) => {
   const rows = await c.env.DB
     .prepare(
       `SELECT n.*, u.name AS user_name, cc.name AS company_name, o.status AS email_status, o.last_error FROM mkt_notifications n LEFT JOIN users u ON u.id = n.user_id
-         LEFT JOIN co_companies cc ON cc.id = n.company_id LEFT JOIN email_outbox o ON o.idempotency_key = n.email_key ${status ? 'WHERE n.status = ?' : ''} ORDER BY n.created_at DESC LIMIT 300`,
+         LEFT JOIN co_companies cc ON cc.id = n.company_id LEFT JOIN email_outbox o ON o.idempotency_key = n.email_key ${status === 'pending' ? "WHERE n.status = 'queued' AND o.status IN ('queued', 'deferred', 'sending')" : status ? 'WHERE n.status = ?' : ''} ORDER BY n.created_at DESC LIMIT 300`,
     )
-    .bind(...(status ? [status] : []))
+    .bind(...(status && status !== 'pending' ? [status] : []))
     .all<any>();
   const counts = await c.env.DB.prepare('SELECT channel, status, COUNT(*) AS n FROM mkt_notifications GROUP BY channel, status').all<{ channel: string; status: string; n: number }>();
   return c.json({
     counts: counts.results.map((r) => ({ channel: r.channel, status: r.status, n: Number(r.n) })),
-    notifications: rows.results.map((n) => ({ id: n.id, companyId: n.company_id, company: n.company_name, user: n.user_name, area: n.area, kind: n.kind, entityId: n.entity_id, channel: n.channel, status: n.status, detail: n.detail, emailStatus: n.email_status ?? null, emailError: n.last_error ?? null, at: n.created_at })),
+    notifications: rows.results.map((n) => ({ id: n.id, companyId: n.company_id, company: n.company_name, user: n.user_name, area: n.area, kind: n.kind, category: categoryOf(n.kind), title: n.title, entityId: n.entity_id, channel: n.channel, status: n.status, detail: n.detail, emailStatus: n.email_status ?? null, emailError: n.last_error ?? null, retryOf: n.retry_of ?? null, retryable: n.channel === 'email' && !!n.title && ((n.status === 'failed' && !/bounced|blocked|not valid/.test(n.detail ?? '')) || (n.status === 'queued' && n.email_status === 'failed')), at: n.created_at })),
   });
+});
+
+// ------------------------------------------------------------------ notification settings and retries
+
+/** The notification settings: email by category, the daily limits and the reminders (notify-settings.ts). */
+staffRoutes.get('/notification-settings', async (c) => {
+  requireStaff(c, 'notifications.view');
+  const db = c.env.DB;
+  return c.json({ settings: await notifySettings(db), categories: NOTIFY_CATEGORY_KEYS.map((k) => ({ key: k, ...NOTIFY_CATEGORIES[k] })), ceiling: PLATFORM_EMAIL_CEILING, emailSwitch: await flagOn(db, 'marketplace_email').catch(() => false) });
+});
+
+staffRoutes.put('/notification-settings', async (c) => {
+  const st = requireStaff(c, 'notifications.manage');
+  const db = c.env.DB;
+  const limit = (max: number) => z.number().int().min(0).max(max);
+  const input = await body(
+    c,
+    z.object({
+      categories: z.object(Object.fromEntries(NOTIFY_CATEGORY_KEYS.map((k) => [k, z.boolean()])) as Record<(typeof NOTIFY_CATEGORY_KEYS)[number], z.ZodBoolean>),
+      limits: z.object({ perPersonPerDay: limit(100), perCompanyPerDay: limit(PLATFORM_EMAIL_CEILING), platformPerDay: limit(PLATFORM_EMAIL_CEILING - 50) }),
+      reminders: z.object({ replyByDays: z.number().int().min(0).max(14), evidenceExpiryDays: z.array(z.number().int().min(1).max(120)).max(4) }),
+      reason: z.string().trim().min(3, 'Say why the settings change').max(300),
+    }),
+  );
+  const before = await notifySettings(db);
+  const { reason, ...settings } = input;
+  await saveNotifySettings(db, settings);
+  await db.batch([
+    mktEventStmt(db, { companyId: null, area: 'admin', actorId: st.userId, actorName: st.userName, actorKind: 'admin', action: 'notifications.settings_changed', entityType: 'settings', entityId: 'notifications', summary: `Notification settings changed: ${reason}`.slice(0, 500), before, after: settings }),
+    auditStmt(db, { actorId: st.userId, action: 'marketplace.notification_settings', targetType: 'platform', targetId: 'marketplace', metadata: { reason } }),
+  ]);
+  return c.json({ settings: await notifySettings(db) });
+});
+
+/**
+ * Sends again an email that failed to queue or that the provider finally refused. Not for an address that bounced or
+ * is invalid, nor for an email that was never meant to go (switched off, opted out, over a limit); at most three
+ * retries of one notification; the person must still be an active member, and every rule of notify() is checked again.
+ */
+staffRoutes.post('/notifications/:id/retry', async (c) => {
+  const st = requireStaff(c, 'notifications.retry');
+  const db = c.env.DB;
+  const n = await db
+    .prepare("SELECT n.*, o.status AS outbox_status FROM mkt_notifications n LEFT JOIN email_outbox o ON o.idempotency_key = n.email_key WHERE n.id = ? AND n.channel = 'email'")
+    .bind(c.req.param('id'))
+    .first<any>();
+  if (!n) throw notFound('Notification');
+  const failedToQueue = n.status === 'failed' && !/bounced|blocked|not valid/.test(n.detail ?? '');
+  const failedInOutbox = n.status === 'queued' && n.outbox_status === 'failed';
+  if (!failedToQueue && !failedInOutbox) throw new HttpError(409, 'Only an email that failed can be sent again (not one that bounced, was switched off, opted out or over a limit).', { code: 'NOT_RETRYABLE' });
+  if (!n.title || !n.link) throw new HttpError(409, 'This notification was recorded before retries were possible.', { code: 'NOT_RETRYABLE' });
+  const tries = Number((await db.prepare('SELECT COUNT(*) AS n FROM mkt_notifications WHERE retry_of = ?').bind(n.id).first<{ n: number }>())?.n ?? 0);
+  if (tries >= 3) throw new HttpError(409, 'This email has been tried three times already.', { code: 'RETRY_LIMIT' });
+  const person = (await recipientsOf(db, n.company_id, ['owner', 'admin', 'manager', 'employee', 'read_only'], [])).find((p) => p.id === n.user_id);
+  if (!person) throw new HttpError(409, 'The person is no longer an active member of the company.', { code: 'NOT_A_MEMBER' });
+  const category = categoryOf(n.kind);
+  if (!(await flagOn(db, 'marketplace_email', { companyId: n.company_id }))) throw new HttpError(409, 'Marketplace email is switched off for this company.', { code: 'EMAIL_OFF' });
+  if (!(await notifySettings(db)).categories[category]) throw new HttpError(409, 'Email for this category is switched off.', { code: 'EMAIL_OFF' });
+  if ((await emailOptedOut(db, [person.id], category)).has(person.id)) throw new HttpError(409, 'The person turned off emails of this kind.', { code: 'OPTED_OUT' });
+  const key = `${n.email_key ?? `mkt:retry:${n.id}`}:retry:${tries + 1}`.slice(0, 300);
+  const r = await queueMarketplaceEmail(c.env, { to: person, title: n.title, link: n.link, kind: n.kind, key });
+  await db.batch([
+    await recordStmt(c.env, { companyId: n.company_id, userId: person.id, area: n.area, kind: n.kind, entityId: n.entity_id, channel: 'email', status: r.status, detail: r.detail, emailKey: key, title: n.title, link: n.link, retryOf: n.id }),
+    mktEventStmt(db, { companyId: n.company_id, area: 'admin', actorId: st.userId, actorName: st.userName, actorKind: 'admin', action: 'notifications.retried', entityType: 'notification', entityId: n.id, summary: `Email sent again (attempt ${tries + 2}): ${r.status}` }),
+  ]);
+  return c.json({ status: r.status, detail: r.detail ?? null });
 });
 
 staffRoutes.get('/access-log', async (c) => {

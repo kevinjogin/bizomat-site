@@ -13,6 +13,7 @@
 //
 // Free: nothing here is billed, and the billing gate never applies to /api/marketplace (billing/entitlements.ts).
 
+import { notify } from './notify';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
@@ -121,6 +122,7 @@ export const evidenceDTO = (r: any, at = Date.now()) => ({
   fileName: r.file_name,
   size: r.size,
   scanStatus: r.scan_status,
+  documentId: r.document_id ?? null,
   uploadedAt: r.uploaded_at,
   removedAt: r.removed_at,
 });
@@ -596,6 +598,7 @@ supplierRoutes.post('/c/:company/submit', async (c) => {
     mktEventStmt(db, { ...by(a), action, entityType: 'supplier', entityId: a.companyId, summary: action === 'supplier.submitted' ? `${s.display_name} submitted for review` : `Changes to ${s.display_name} submitted for review`, before: { status: s.status }, at: t }),
     auditStmt(db, { actorId: a.userId, action: `marketplace.${action}`, targetType: 'company', targetId: a.companyId, ip: clientIp(c) }),
   ]);
+  await notify(c.env, { companyId: a.companyId, area: 'supplier', kind: 'supplier_submitted', entityId: a.companyId, title: action === 'supplier.submitted' ? 'BIZOMAT received your supplier application' : 'BIZOMAT received the changes to your supplier profile', body: 'BIZOMAT reviews it and tells you here when it is decided, or if more information is needed.', link: `/c/${a.companyId}/marketplace`, dedupe: `submitted:${a.companyId}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
   return c.json({ supplier: supplierDTO((await db.prepare('SELECT * FROM mkt_suppliers WHERE company_id = ?').bind(a.companyId).first<SupplierRow>())!) });
 });
 

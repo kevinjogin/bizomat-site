@@ -22,3 +22,18 @@ CREATE TABLE mkt_search_stats (
   max_ms INTEGER NOT NULL DEFAULT 0 CHECK (max_ms >= 0),
   PRIMARY KEY (bucket, route)
 );
+
+-- 3. Marketplace notifications (Phase 6, transactional email): each notification keeps its title and its link into the
+--    ERP (both written without confidential content: a reference and an event, never a message, a price or a document
+--    link), so a failed email can be retried; a retry names the attempt it repeats. People choose, by category, whether
+--    they also want an email; the in-app alert always arrives (it is how the work reaches them).
+ALTER TABLE mkt_notifications ADD COLUMN title TEXT NOT NULL DEFAULT '' CHECK (length(title) <= 300);
+ALTER TABLE mkt_notifications ADD COLUMN link TEXT NOT NULL DEFAULT '' CHECK (length(link) <= 300);
+ALTER TABLE mkt_notifications ADD COLUMN retry_of TEXT;
+CREATE TABLE mkt_notification_prefs (
+  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  category TEXT NOT NULL CHECK (category IN ('rfq_invitations', 'rfq_responses', 'rfq_messages', 'rfq_status', 'supplier_account', 'evidence_expiry')),
+  email INTEGER NOT NULL CHECK (email IN (0, 1)),
+  updated_at INTEGER NOT NULL,
+  PRIMARY KEY (user_id, category)
+);

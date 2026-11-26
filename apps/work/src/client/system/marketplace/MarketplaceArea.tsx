@@ -149,6 +149,7 @@ function Overview({ companyId, view }: { companyId: string; view: SupplierView }
         </section>
       )}
       {s ? <Checklist companyId={companyId} view={view} /> : null}
+      <EmailChoices />
       <section className="card card-pad stack">
         <h2 className="crm-subhead">What BIZOMAT checks, and what it does not</h2>
         <ul>
@@ -159,6 +160,29 @@ function Overview({ companyId, view }: { companyId: string; view: SupplierView }
         <Notice>{DISCLAIMER}</Notice>
       </section>
     </div>
+  );
+}
+
+/** The person's own choice of Marketplace emails, by category; in-app alerts always arrive. */
+function EmailChoices() {
+  const toast = useToast();
+  const q = useQuery({ queryKey: ['mkt', 'email-choices'], queryFn: () => get<{ categories: { key: string; label: string; email: boolean }[] }>('/marketplace/notification-preferences') });
+  const save = async (key: string, email: boolean) => {
+    try {
+      await put('/marketplace/notification-preferences', { categories: [{ key, email }] });
+      await q.refetch();
+      toast(email ? 'You will get these emails' : 'No more emails of this kind; the alerts stay in BIZOMAT ERP');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  };
+  if (!q.data) return null;
+  return (
+    <section className="card card-pad stack" aria-labelledby="mkt-email-choices">
+      <h2 id="mkt-email-choices" className="crm-subhead">Your Marketplace emails</h2>
+      <p className="small muted">Alerts always appear in BIZOMAT ERP. Choose which ones you also get by email (when BIZOMAT sends Marketplace email). Emails never hold drawings, quotations or messages: they link here.</p>
+      <ul className="mkt-list">{q.data.categories.map((c) => <li key={c.key}><label className="row"><input type="checkbox" checked={c.email} onChange={(e) => void save(c.key, e.target.checked)} /> {c.label}</label></li>)}</ul>
+    </section>
   );
 }
 
