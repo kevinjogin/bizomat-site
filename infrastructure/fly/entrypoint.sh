@@ -16,8 +16,17 @@
 #      no supplementary groups but its own, no capabilities, no-new-privs. It cannot read /proc/1/environ or
 #      any root-owned process's environment, and cannot regain root.
 #
+# CAD Automation inside the work Machine (BIZOMAT_WORK_CAD=1, fly.website.toml; docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md):
+# `work` does not start the ERP itself but the supervisor (infrastructure/fly/supervise.py, as root), which runs this
+# script twice more, once per service, with BIZOMAT_SUPERVISED=work and BIZOMAT_SUPERVISED=cad: the ERP on port 8002
+# with /data/work, CAD Automation on port 8081 with /data/cad, each as its own user with its own settings, restarted on
+# its own. The cad role is refused on a Machine of another group unless it is that supervised child of a work Machine.
+# An image without CAD Automation (target runtime-website) then runs the ERP alone, with a warning.
+#
 # Maintenance: when /data/.bizomat-maintenance exists (create it with `fly ssh console`), work and cad do not
 # start; the Machine stays up for a restore (infrastructure/migrate). Remove the file and restart the Machine.
+# /data/.bizomat-maintenance-cad puts CAD Automation alone in maintenance (its holding page) and leaves the ERP running:
+# create or remove it, then `bizomat-supervise restart cad`.
 # cad then answers with its holding page (infrastructure/fly/cad-holding.py: /healthz 200 with "ok": false, every
 # other request 503 "back shortly"), so the router shows a clear answer and Fly's check does not hold up a deploy.
 #
@@ -61,7 +70,7 @@ usage: bizomat-entrypoint <role>
   proxy   the edge proxy (port 8080): routes every BIZOMAT host to its backend
   web     the website (port 8003)
   work    BIZOMAT Project Management (port 8002, volume /data/work)
-  cad     CAD Automation (port 8001, volume /data/cad)
+  cad     CAD Automation (port 8001, volume /data/cad; port 8081 inside a work Machine, BIZOMAT_WORK_CAD=1)
   gate    staging only: the password gate in front of the proxy (port 8080; infrastructure/preview/gate.mjs)
 EOF
 }
@@ -81,9 +90,23 @@ esac
 
 [ "$(id -u)" = 0 ] || die "start this as root: it gives the $ROLE service its own unprivileged user"
 
-# A Machine of one process group must never run another group's service (and get its volume or settings).
+# CAD Automation co-located in the work Machine (see the top of this file)
+cad_in_work() { [ "${BIZOMAT_WORK_CAD:-}" = 1 ]; }
+SUPERVISED="${BIZOMAT_SUPERVISED:-}"
+case "$SUPERVISED" in
+  "" | work | cad) ;;
+  *) die "BIZOMAT_SUPERVISED must be work or cad, not '$SUPERVISED'" ;;
+esac
+if [ -n "$SUPERVISED" ] && [ "$SUPERVISED" != "$ROLE" ]; then
+  die "the supervisor started '$SUPERVISED' but this is '$ROLE'"
+fi
+
+# A Machine of one process group must never run another group's service (and get its volume or settings). The one
+# exception: CAD Automation as the supervised child of a work Machine that runs it (BIZOMAT_WORK_CAD=1).
 if [ -n "${FLY_PROCESS_GROUP:-}" ] && [ "$FLY_PROCESS_GROUP" != "$ROLE" ]; then
-  die "this Machine is in process group '$FLY_PROCESS_GROUP' but was asked to run '$ROLE'"
+  if ! { [ "$ROLE" = cad ] && [ "$FLY_PROCESS_GROUP" = work ] && [ "$SUPERVISED" = cad ] && cad_in_work; }; then
+    die "this Machine is in process group '$FLY_PROCESS_GROUP' but was asked to run '$ROLE'"
+  fi
 fi
 
 # The gate was the staging app's front door (the app was retired on the owner's request, 20 Nov 2026). It never runs in production:
@@ -102,14 +125,26 @@ case "$ROLE" in
   work) RUN_USER=bzwork ;;
   cad) RUN_USER=bzcad ;;
 esac
-# The image the Fly app bizomat deploys (Dockerfile target runtime-website) has no CAD Automation in it: the app cados
-# serves /cad. Only the target runtime (fly.toml, the local compose stack) can run the cad role.
+# The Dockerfile target runtime-website has no CAD Automation in it (the image the Fly app bizomat deployed while the app
+# cados served /cad). Only the target runtime (fly.website.toml since CAD moved into the work Machine, fly.toml, the
+# local compose stack) can run the cad role.
 if [ "$ROLE" = cad ] && [ ! -x /opt/cad/venv/bin/python ]; then
   die "this image has no CAD Automation (Dockerfile target runtime-website); build the target runtime for the cad role"
+fi
+# work with CAD Automation: hand over to the supervisor, which starts both services through this script
+if [ "$ROLE" = work ] && [ -z "$SUPERVISED" ] && cad_in_work; then
+  if [ -x /opt/cad/venv/bin/python ]; then
+    say "BIZOMAT_WORK_CAD=1: starting the supervisor for work (port 8002) and cad (port 8081)"
+    exec /usr/local/bin/python3 /usr/local/lib/bizomat/supervise.py run work cad
+  fi
+  say "WARNING: BIZOMAT_WORK_CAD=1 but this image has no CAD Automation (Dockerfile target runtime-website): the ERP starts alone and bizomat.ai/cad is not served here"
 fi
 RUN_UID="$(id -u "$RUN_USER")" || die "user $RUN_USER is missing from the image"
 RUN_GID="$(id -g "$RUN_USER")"
 ROLE_DIR="$DATA/$ROLE"
+# CAD Automation's port: 8001 on a cad Machine of its own (fly.toml), 8081 beside the ERP in the work Machine
+CAD_PORT=8001
+if [ "$ROLE" = cad ] && [ "$SUPERVISED" = cad ]; then CAD_PORT=8081; fi
 
 # ----------------------------------------------------------------------------------------------- volume
 
@@ -156,7 +191,10 @@ HOLD=""
 case "$ROLE" in
   work | cad)
     prepare_volume
-    if [ -e "$DATA/.bizomat-maintenance" ]; then
+    if [ "$ROLE" = cad ] && [ -e "$DATA/.bizomat-maintenance-cad" ]; then
+      say "maintenance mode for CAD Automation alone: $DATA/.bizomat-maintenance-cad exists, so the CAD server is not started (holding page)."
+      HOLD=maintenance
+    elif [ -e "$DATA/.bizomat-maintenance" ]; then
       say "maintenance mode: $DATA/.bizomat-maintenance exists, so $ROLE is not started."
       say "Restore or inspect the data with 'fly ssh console', then remove the file and restart this Machine."
       if [ "$ROLE" = cad ]; then HOLD=maintenance; else exec sleep infinity; fi
@@ -394,16 +432,19 @@ case "$ROLE" in
     # listen_sockets: IPv6 and IPv4, or IPv4 alone where the kernel has no IPv6), so the proxy's 6PN connections,
     # Fly's IPv4 checks and the supervisor's 127.0.0.1 probe all reach it. (asyncio alone would make '::' IPv6 only;
     # and '' now means 127.0.0.1 to the CAD server, so it must not be used here.)
-    CMD=(/opt/cad/venv/bin/python -m opensketch --host "${BIZOMAT_CAD_HOST:-::}" --port 8001 --no-browser --supervise)
+    CMD=(/opt/cad/venv/bin/python -m opensketch --host "${BIZOMAT_CAD_HOST:-::}" --port "$CAD_PORT" --no-browser --supervise)
     # No server password: CAD Automation signs people in with accounts (CADOS#11). What keeps a server without accounts
     # from being claimed is the wait for data above. OPENSKETCH_PASSWORD, if a server still has it, only seeds the
     # owner's old private connector address, so it moves with the data (bizomat.ps1 move cad) and is not required.
     if [ -n "$HOLD" ]; then
       # the holding page, as the same unprivileged user, on the same port; it never reads /data
-      CMD=(/usr/local/bin/python3 /usr/local/lib/bizomat/cad-holding.py "$HOLD" 8001)
+      CMD=(/usr/local/bin/python3 /usr/local/lib/bizomat/cad-holding.py "$HOLD" "$CAD_PORT")
     fi
     set_var PATH "/opt/cad/venv/bin:$BASE_PATH"
     set_var OPENSKETCH_DATA "$ROLE_DIR"
+    # ClamAV's signatures (opensketch/evidencescan.py), on the Machine's own disk where the cad user can write them;
+    # never on the volume (they are fetched again after a Machine replacement)
+    if [ -z "${OUT[OPENSKETCH_CLAMAV_DB]:-}" ]; then set_var OPENSKETCH_CLAMAV_DB "/home/$RUN_USER/clamav"; fi
     set_var PYTHONUNBUFFERED 1
     set_var PYTHONDONTWRITEBYTECODE 1
     ;;
@@ -430,7 +471,7 @@ fi
 ENV_ARGS=()
 for k in "${!OUT[@]}"; do ENV_ARGS+=("$k=${OUT[$k]}"); done
 
-say "starting $ROLE as $RUN_USER with ${#ENV_ARGS[@]} settings"
+say "starting $ROLE as $RUN_USER with ${#ENV_ARGS[@]} settings${SUPERVISED:+ (supervised)}"
 cd "$WORKDIR"
 exec /usr/bin/env -i "${ENV_ARGS[@]}" /usr/bin/setpriv --reuid="$RUN_UID" --regid="$RUN_GID" --init-groups \
   --no-new-privs "${CAPS[@]}" -- "${CMD[@]}"

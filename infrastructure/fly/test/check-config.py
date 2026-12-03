@@ -8,9 +8,13 @@ have exactly one volume of their own at /data (a Machine's volume is never share
 https://bizomat.ai/cad; UPSTREAM_CAD is either the old cados app or this app's cad group (bizomat.ps1 move cad switches
 the running router; the file follows in a pull request, and bizomat.ps1 deploy website refuses while they differ).
 
-fly.website.toml is what production runs (9 Nov 2026): the groups proxy, web and work only, the volume work_data, and
-CAD Automation in its own Fly app, so UPSTREAM_CAD must be the cados app. fly.toml, the single-app plan that is not
-deployed, keeps the four groups.
+fly.website.toml is what production runs (9 Nov 2026): the groups proxy, web and work only and the volume work_data.
+CAD Automation is either the separate app cados or, since the consolidation (3 Dec 2026;
+docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md), a service inside the work Machine (BIZOMAT_WORK_CAD = "1", port 8081, never
+a group of its own). Then the image must contain CAD Automation (build-target runtime), the work group needs a check
+on 8081 and at least 2 GB (measured: about 0.9 GB idle for both services, about 0.7 GB more per CAD job), and
+UPSTREAM_CAD and WORK_CAD_URL are each either cados or the work Machine's 8081. fly.toml, the single-app plan that is
+not deployed, keeps the four groups.
 The staging app (fly.staging.toml) was retired on the owner's request (20 Nov 2026: no extra apps).
 """
 
@@ -21,6 +25,8 @@ import tomllib
 
 CADOS = "http://cados.internal:8080"
 CAD_GROUP = "http://cad.process.bizomat.internal:8001"
+WORK_CAD = "http://work.process.bizomat.internal:8081"
+WORK_CAD_MIN_MB = 2048
 GROUPS = {"proxy", "web", "work", "cad"}
 VOLUMES = {"work": "work_data", "cad": "cad_data"}
 # Production (the Fly app bizomat as it runs): CAD Automation is the separate app cados.
@@ -44,8 +50,23 @@ def check(path: str) -> list[str]:
     if c.get("http_service", {}).get("processes") != ["proxy"]:
         bad.append("[http_service] must be on the proxy group only")
     env = c.get("env", {})
-    if production and env.get("UPSTREAM_CAD") != CADOS:
-        bad.append(f"UPSTREAM_CAD is {env.get('UPSTREAM_CAD')!r}: production sends /cad to the cados app ({CADOS})")
+    cad_in_work = env.get("BIZOMAT_WORK_CAD") == "1"
+    if production:
+        for name in ("UPSTREAM_CAD", "WORK_CAD_URL"):
+            if env.get(name) not in (CADOS, WORK_CAD):
+                bad.append(f"{name} is {env.get(name)!r}: the cados app ({CADOS}) or CAD Automation in the work Machine ({WORK_CAD})")
+            elif env.get(name) == WORK_CAD and not cad_in_work:
+                bad.append(f"{name} points at the work Machine's CAD Automation, but BIZOMAT_WORK_CAD is not \"1\"")
+        if cad_in_work:
+            if c.get("build", {}).get("build-target") != "runtime":
+                bad.append("BIZOMAT_WORK_CAD = \"1\" needs the image with CAD Automation: [build] build-target = \"runtime\"")
+            if not any(k.get("port") == 8081 and k.get("processes") == ["work"] for k in c.get("checks", {}).values()):
+                bad.append("BIZOMAT_WORK_CAD = \"1\": the work group needs a check on port 8081 (CAD Automation)")
+            work_vm = [v for v in c.get("vm", []) if v.get("processes") == ["work"]]
+            mem = str(work_vm[0].get("memory", "")).lower() if work_vm else ""
+            mb = int(mem[:-2]) * (1024 if mem.endswith("gb") else 1) if mem[:-2].isdigit() and mem[-2:] in ("gb", "mb") else 0
+            if mb < WORK_CAD_MIN_MB:
+                bad.append(f"BIZOMAT_WORK_CAD = \"1\": the work Machine needs at least {WORK_CAD_MIN_MB} MB (it has {mem or 'none'})")
     elif env.get("UPSTREAM_CAD") not in (CADOS, CAD_GROUP):
         bad.append(f"UPSTREAM_CAD is {env.get('UPSTREAM_CAD')!r}: the cados app ({CADOS}) or the cad group ({CAD_GROUP})")
     if env.get("OPENSKETCH_PUBLIC_URL") != "https://bizomat.ai/cad":

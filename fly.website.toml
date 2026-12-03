@@ -1,5 +1,12 @@
 # BIZOMAT on Fly.io: the website, the router behind bizomat.ai and Project Management, in the Fly app `bizomat` (syd).
-# CAD Automation is its own Fly app, `cados` (repository kevinjogin/bizomat-cad), reached over Fly's private network.
+#
+# CAD Automation is consolidated into the EXISTING work Machine (owner, 3 Dec 2026; docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md):
+# no new app, Machine, process group or volume. With BIZOMAT_WORK_CAD = "1" the work Machine runs a small supervisor
+# (infrastructure/fly/supervise.py) with two independent services: the ERP (Project Management) on 8002 and CAD
+# Automation on 8081, its data in /data/cad on the volume work_data (the ERP's stays in /data/work). Until its data has
+# been moved from the Fly app `cados` (infrastructure/migrate/cad/to-fly.mjs --target work), CAD Automation answers
+# 8081 with its holding page and bizomat.ai/cad and the ERP still use cados (UPSTREAM_CAD and WORK_CAD_URL below);
+# the cutover switches both to http://work.process.bizomat.internal:8081.
 #
 # This file matches the Machines production runs, as read with `fly scale show -a bizomat` and `fly volumes list -a
 # bizomat` on 9 Nov 2026: three Machines in syd (proxy shared-cpu-1x 256 MB, web shared-cpu-1x 512 MB, work
@@ -29,13 +36,14 @@ kill_timeout = 15
 [build]
   dockerfile = "infrastructure/fly/Dockerfile"
   ignorefile = ".dockerignore"
-  # proxy, web and work only: no CAD Automation in this app's image (the app cados serves /cad), so each Machine
-  # replacement fetches about 1 GB less (docs/deployment/DOWNTIME-REVIEW.md, recommendation 4)
-  build-target = "runtime-website"
+  # proxy, web, work and CAD Automation (which runs in the work Machine): the target runtime. The earlier
+  # runtime-website left CAD out (about 1 GB less per Machine replacement) while the app cados served /cad.
+  build-target = "runtime"
 
 [deploy]
   # rolling is the only strategy for Machines with volumes. work is offline while its Machine is replaced (10-60 s):
-  # the proxy answers 502 for /tasks meanwhile and open boards reconnect. CAD (the cados app) is not affected.
+  # the proxy answers 502 for /tasks meanwhile and open boards reconnect; once bizomat.ai/cad is served from the work
+  # Machine, CAD Automation is offline for the same moment (paired computers and AI apps retry by themselves).
   strategy = "rolling"
   max_unavailable = 1
   wait_timeout = "10m"
@@ -51,6 +59,9 @@ kill_timeout = 15
   # Where bizomat.ai/cad goes: the Fly app cados (repository kevinjogin/bizomat-cad), over the private network; it
   # listens on :: port 8080. Both apps must stay in the same Fly organization (docs/SITE-CAD-INTEGRATION.md).
   UPSTREAM_CAD = "http://cados.internal:8080"
+  # CAD Automation beside the ERP in the work Machine (infrastructure/fly/entrypoint.sh, supervise.py), port 8081.
+  # Read by the entrypoint only; no service receives it.
+  BIZOMAT_WORK_CAD = "1"
   # bizomat.ai/tasks/... reaches work (no TASKS_REDIRECT_ORIGIN since the switch, 6 Nov 2026). To send it back to the old
   # address for a while: TASKS_REDIRECT_ORIGIN = "https://work.kevos.com" (302, prefix off); that hostname is retired
   # (owner, 22 Nov 2026: no DNS record), so this is no longer a way back.
@@ -86,13 +97,15 @@ kill_timeout = 15
   WORK_BIZOMAT_BILLING_LOCK = "true"
   # CAD Automation in the ERP (flag cad_in_erp, off; docs/cad/README.md): the ERP's server reaches CAD Automation's
   # engine (the Fly app cados) over the private network, as the router does for bizomat.ai/cad.
+  # After the cutover: http://work.process.bizomat.internal:8081 (the private address, not 127.0.0.1, so CAD
+  # Automation sees the ERP as it does today: a client from another address, never a local one).
   WORK_CAD_URL = "http://cados.internal:8080"
   # On SIGTERM the router gives open requests 3 s (it was 10 s), then closes long polls and WebSockets, which reconnect
   # (docs/deployment/DOWNTIME-REVIEW.md, recommendation 5). kill_timeout stays 15 s.
   PROXY_SHUTDOWN_GRACE_MS = "3000"
-  # CAD Automation's address, the same as the cados app's fly.toml. The entrypoint passes OPENSKETCH_* to a cad role
-  # only, and this app runs none since 9 Nov 2026, so these two have no effect here; they stay so that the Machines'
-  # settings are unchanged and infrastructure/fly/test/check-config.py keeps checking the address.
+  # CAD Automation's address, the same as the cados app's fly.toml. The entrypoint passes OPENSKETCH_* to the cad
+  # service only (in the work Machine); its secret settings are files on its own folder (/data/cad/.secrets), written by
+  # the data move, so no other Machine or service ever holds them.
   OPENSKETCH_PUBLIC_URL = "https://bizomat.ai/cad"
   OPENSKETCH_REDIRECT_HOSTS = "cados.fly.dev,cados.kevos.com,cad.bizomat.ai"
 
@@ -138,6 +151,17 @@ kill_timeout = 15
     interval = "15s"
     timeout = "5s"
     grace_period = "30s"
+  # CAD Automation in the work Machine: its /healthz (200 from the holding page too, with "ok": false). The CAD server
+  # imports OpenCascade at start, so it gets a longer grace period than the ERP.
+  [checks.work-cad]
+    processes = ["work"]
+    type = "http"
+    port = 8081
+    method = "get"
+    path = "/healthz"
+    interval = "15s"
+    timeout = "5s"
+    grace_period = "90s"
 
 # Project Management's data: one volume on its one Machine (created by the first deploy), snapshotted daily and kept
 # 30 days. The data move puts db.sqlite and files/ in /data/work (infrastructure/migrate/work).
@@ -162,13 +186,20 @@ kill_timeout = 15
   size = "shared-cpu-1x"
   memory = "512mb"
 
+# work runs the ERP and CAD Automation (BIZOMAT_WORK_CAD). Measured on the image (3 Dec 2026,
+# docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md): idle about 0.9 GB together (ERP ~190 MB; CAD ~680 MB: its server with
+# OpenCascade loaded and one warm CAD worker), and a CAD job needs ~0.7 GB more (CAD's own guard waits for that much
+# free memory). 512 MB or 1 GB cannot run a single CAD job; 2 GB is the smallest that can, as cados had. The CPU stays
+# shared-cpu-1x (cados had 2): CAD jobs run at a lower priority (nice) than the ERP. The deploy's preflight stops
+# this change unless it is run with allow_machine_change = YES.
 [[vm]]
   processes = ["work"]
   size = "shared-cpu-1x"
-  memory = "512mb"
+  memory = "2048mb"
 
 # Restart work whenever its process exits (the entrypoint exits non-zero on a missing volume: the loop then shows in
-# fly logs until it is fixed; in maintenance mode it stays up without the service, for a data move).
+# fly logs until it is fixed; in maintenance mode it stays up without the service, for a data move). Inside the Machine
+# the supervisor restarts the ERP and CAD Automation each on its own; it exits only when the Machine is stopped.
 [[restart]]
   policy = "always"
   processes = ["work"]

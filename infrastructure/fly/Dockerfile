@@ -1,7 +1,8 @@
 # BIZOMAT platform image: one image, four roles, chosen by the Fly process group's command (fly.toml [processes]):
 #   proxy  the edge proxy (infrastructure/proxy, Node 22, port 8080)
 #   web    the website (Astro static site + its Node server, port 8003)
-#   work   Project Management (apps/work, Hono on Node, port 8002, volume /data/work)
+#   work   Project Management (apps/work, Hono on Node, port 8002, volume /data/work); with BIZOMAT_WORK_CAD=1 also
+#          CAD Automation beside it on port 8081 (/data/cad), both under infrastructure/fly/supervise.py
 #   cad    CAD Automation (apps/cad, Python 3.12 FastAPI + OpenCascade, port 8001, volume /data/cad)
 #
 # Build context: the repository root (the root .dockerignore applies).
@@ -107,12 +108,15 @@ COPY infrastructure/proxy/package.json infrastructure/proxy/*.mjs /app/proxy/
 COPY infrastructure/preview/gate.mjs /app/gate/gate.mjs
 COPY infrastructure/migrate /usr/local/lib/bizomat/migrate
 COPY infrastructure/fly/cad-holding.py /usr/local/lib/bizomat/cad-holding.py
+# the work Machine's supervisor (the ERP and CAD Automation side by side; `bizomat-supervise status|restart cad`)
+COPY infrastructure/fly/supervise.py /usr/local/lib/bizomat/supervise.py
 COPY infrastructure/fly/entrypoint.sh /usr/local/bin/bizomat-entrypoint
-RUN chmod -R a+rX /app /usr/local/lib/bizomat \
- && chmod 0755 /usr/local/bin/bizomat-entrypoint \
+RUN printf '#!/bin/sh\nexec /usr/local/bin/python3 /usr/local/lib/bizomat/supervise.py "$@"\n' > /usr/local/bin/bizomat-supervise \
+ && chmod -R a+rX /app /usr/local/lib/bizomat \
+ && chmod 0755 /usr/local/bin/bizomat-entrypoint /usr/local/bin/bizomat-supervise \
  && find /usr/local/lib/bizomat -name '*.sh' -exec chmod 0755 {} +
 
-EXPOSE 8080 8003 8002 8001
+EXPOSE 8080 8003 8002 8001 8081
 # Each Fly process group (and each compose service) runs `bizomat-entrypoint <role>`.
 CMD ["/usr/local/bin/bizomat-entrypoint", "help"]
 
@@ -121,10 +125,12 @@ CMD ["/usr/local/bin/bizomat-entrypoint", "help"]
 FROM runtime-common AS runtime-base
 
 # OpenCascade (build123d) needs these X/GL libraries even without a screen (its OCP module also links libexpat
-# directly).
+# directly). ClamAV scans BIZOMAT ERP's verification documents, as on the cados image (opensketch/evidencescan.py:
+# signatures fetched at run time onto the Machine's own disk, a scan only while 1.3 GB is free, ERP flag
+# evidence_scanning off until the owner switches it on).
 RUN apt-get update -qq \
  && apt-get install -y -qq --no-install-recommends \
-      libgl1 libglu1-mesa libxrender1 libxext6 libx11-6 libexpat1 \
+      libgl1 libglu1-mesa libxrender1 libxext6 libx11-6 libexpat1 clamav clamav-freshclam \
  && rm -rf /var/lib/apt/lists/*
 
 # cad: packages, the add-in download, then the code (owned by root, read-only to the service)

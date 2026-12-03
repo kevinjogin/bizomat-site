@@ -1,6 +1,10 @@
 #!/usr/bin/env node
-// Move CAD Automation from the old Fly app `cados` into the cad group of the BIZOMAT Fly app `bizomat`, with its data,
-// and point bizomat.ai/cad at it. Run from the owner's own computer, where flyctl is signed in: the data passes through
+// Move CAD Automation from the old Fly app `cados` into the BIZOMAT Fly app `bizomat`, with its data, and point
+// bizomat.ai/cad at it. --target work (the default since 3 Dec 2026; docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md): into the
+// EXISTING work Machine, where CAD Automation runs beside the ERP under the supervisor (port 8081, /data/cad on the
+// volume work_data); the ERP is never stopped or restarted by the move: CAD Automation alone goes into maintenance
+// (/data/.bizomat-maintenance-cad) and is restarted alone (bizomat-supervise restart cad). --target cad: the earlier
+// plan, a cad group of its own (port 8001, volume cad_data; fly.toml). Run from the owner's own computer, where flyctl is signed in: the data passes through
 // no GitHub runner or CI. The owner runs it as `.\bizomat.ps1 move cad` (CADOS tools/laptop). It needs Node 22 and
 // flyctl only: every check on this computer is done here in Node (no bash or Python needed on Windows).
 //
@@ -32,7 +36,7 @@
 //        what they would do. retire-ips releases cados's public addresses (cados.fly.dev, and every name that points
 //        at them, stops answering); delete-app deletes the app, its Machine and its volume. Neither can be undone.
 //
-// Options: --from <app> (cados), --to <app> (bizomat), --force (apply: replace CAD data the cad group already holds; it
+// Options: --target work|cad (work), --from <app> (cados), --to <app> (bizomat), --force (apply: replace CAD data the cad group already holds; it
 // is kept in /data/backups). FLYCTL names the flyctl program (default fly). For rehearsals: BIZOMAT_PUBLIC_URL (default
 // https://bizomat.ai), BIZOMAT_ROUTER_ADDR (host:port; public requests go there over plain HTTP, Host kept),
 // BIZOMAT_READY_URL (default https://<to>.fly.dev/__proxy/ready), BIZOMAT_MOVE_WAIT (seconds, default 180),
@@ -61,8 +65,14 @@ const HOLDING = '/usr/local/lib/bizomat/cad-holding.py';
 const OLD_TMP = '/tmp/bizomat-cad'; // on cados: the move's scripts and its export, removed before cados stops
 const RUN_TMP = '/tmp/bizomat-run'; // on either Machine: each remote script, for the moment it runs
 const INCOMING = '/data/incoming'; // on the cad Machine (root only; made by the entrypoint)
-const MAINTENANCE = '/data/.bizomat-maintenance';
-const CAD_PORT = 8001;
+// Where CAD Automation lands: its own cad group (the earlier plan) or the work Machine beside the ERP (the default)
+const TARGETS = {
+  cad: { group: 'cad', port: 8001, volume: 'cad_data', maintenance: '/data/.bizomat-maintenance', what: 'the cad Machine' },
+  work: { group: 'work', port: 8081, volume: 'work_data', maintenance: '/data/.bizomat-maintenance-cad', what: 'the work Machine' },
+};
+// The volume's automatic extension starts at 80% (fly.website.toml auto_extend_size_threshold): a move must never
+// cross it by itself, so the storage it adds stays inside what the volume already has.
+const MAX_VOLUME_USE = 0.78;
 const OLD_PORT = 8080;
 // What a CAD Automation data folder must hold to be one with accounts (verify.sh says what each file is)
 const REQUIRED = ['users.json', 'accounts.enabled', 'secret.keys', 'bridge-signing-key.pem'];
@@ -70,7 +80,7 @@ const IMPORTANT = ['sessions.json', 'mcp_oauth.json', 'bridge.sqlite', 'swbridge
 // Settings that move with the data: CAD Automation's own (the cad role is passed OPENSKETCH_* and GOOGLE_CLIENT_*)
 const CAD_SETTING = (n) => (/^OPENSKETCH_[A-Z0-9_]+$/.test(n) && !['OPENSKETCH_DATA', 'OPENSKETCH_VERSION'].includes(n)) ||
   n === 'GOOGLE_CLIENT_ID' || n === 'GOOGLE_CLIENT_SECRET';
-const USAGE = 'usage: to-fly.mjs check|apply|back <folder> | status [<folder>] [--json] | retire-ips|delete-app [<folder>] [--confirm <app>]  [--from cados] [--to bizomat] [--force]';
+const USAGE = 'usage: to-fly.mjs check|apply|back <folder> | status [<folder>] [--json] | retire-ips|delete-app [<folder>] [--confirm <app>]  [--target work|cad] [--from cados] [--to bizomat] [--force]';
 
 class Stop extends Error {}
 const say = (s = '') => console.log(s);
@@ -82,10 +92,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function parse(argv) {
   const [cmd, ...rest] = argv;
   if (!['check', 'apply', 'back', 'status', 'retire-ips', 'delete-app'].includes(cmd)) stop(USAGE);
-  const o = { cmd, folder: '', from: 'cados', to: 'bizomat', force: false, json: false, confirm: '' };
+  const o = { cmd, folder: '', from: 'cados', to: 'bizomat', target: 'work', force: false, json: false, confirm: '' };
   for (let i = 0; i < rest.length; i++) {
     const a = rest[i];
-    if (['--from', '--to', '--confirm'].includes(a)) {
+    if (['--from', '--to', '--confirm', '--target'].includes(a)) {
       const v = rest[++i];
       if (!v || v.startsWith('--')) stop(USAGE);
       o[a.slice(2)] = v;
@@ -96,8 +106,10 @@ function parse(argv) {
   }
   if (['check', 'apply', 'back'].includes(cmd) && !o.folder) stop(USAGE);
   for (const k of ['from', 'to']) if (!/^[a-z0-9-]+$/.test(o[k])) stop(`--${k}: a Fly app name`);
+  if (!Object.hasOwn(TARGETS, o.target)) stop(`--target: work or cad`);
+  Object.assign(o, { t: TARGETS[o.target] });
   o.oldUrl = `http://${o.from}.internal:${OLD_PORT}`;
-  o.newUrl = `http://cad.process.${o.to}.internal:${CAD_PORT}`;
+  o.newUrl = `http://${o.t.group}.process.${o.to}.internal:${o.t.port}`;
   o.readyUrl = process.env.BIZOMAT_READY_URL || `https://${o.to}.fly.dev/__proxy/ready`;
   if (o.json) console.log = (...a) => process.stderr.write(`${a.join(' ')}\n`); // --json: the report alone on stdout
   return o;
@@ -618,21 +630,50 @@ async function sides(o, { quiet = false } = {}) {
   const oldVol = volumes(o.from).find((v) => v.machine === old.id);
   if (!oldVol || !old.mounts.some((m) => m.path === '/data')) stop(`${o.from}'s Machine has no volume at /data`);
   const all = machines(o.to);
-  const cads = all.filter((m) => m.group === 'cad');
-  if (cads.length === 0) stop(`${o.to} has no cad Machine yet: run .\\bizomat.ps1 deploy website first (it makes the cad group and its volume)`);
-  if (cads.length > 1) stop(`${o.to} has ${cads.length} cad Machines: it must have exactly one (each would have a volume of its own)`);
+  const cads = all.filter((m) => m.group === o.t.group);
+  if (cads.length === 0) stop(o.target === 'work' ? `${o.to} has no work Machine` : `${o.to} has no cad Machine yet: run .\\bizomat.ps1 deploy website first (it makes the cad group and its volume)`);
+  if (cads.length > 1) stop(`${o.to} has ${cads.length} ${o.t.group} Machines: it must have exactly one (each would have a volume of its own)`);
   const cad = cads[0];
   const proxies = all.filter((m) => m.group === 'proxy');
   if (proxies.length === 0) stop(`${o.to} has no proxy Machine (the router)`);
   const cadVol = volumes(o.to).find((v) => v.machine === cad.id);
-  if (!cadVol || cadVol.name !== 'cad_data') stop(`the cad Machine has no volume cad_data at /data (fly volumes list --app ${o.to})`);
+  if (!cadVol || cadVol.name !== o.t.volume) stop(`${o.t.what} has no volume ${o.t.volume} at /data (fly volumes list --app ${o.to})`);
   const ups = [...new Set(proxies.map((p) => p.env.UPSTREAM_CAD || ''))];
   const route = ups.length !== 1 ? 'mixed' : ups[0] === o.oldUrl ? 'old' : ups[0] === o.newUrl ? 'new' : 'other';
   log(`${o.from}: Machine ${old.id} (${old.state}, ${old.region}); volume ${oldVol.name} ${oldVol.id} (${oldVol.size} GB, ${oldVol.region})`);
-  log(`${o.to}: cad Machine ${cad.id} (${cad.state}, ${cad.region}); volume ${cadVol.name} ${cadVol.id} (${cadVol.size} GB, ${cadVol.region}); router Machines ${proxies.map((p) => p.id).join(', ')}`);
-  log(`bizomat.ai/cad goes to: ${route === 'old' ? `${o.from} (${o.oldUrl})` : route === 'new' ? `the cad group (${o.newUrl})` : ups.join(' | ') || 'nowhere'}`);
-  if (cad.region !== 'syd') log(`note: the cad Machine is in ${cad.region}, not syd`);
+  log(`${o.to}: ${o.t.what} ${cad.id} (${cad.state}, ${cad.region}); volume ${cadVol.name} ${cadVol.id} (${cadVol.size} GB, ${cadVol.region}); router Machines ${proxies.map((p) => p.id).join(', ')}`);
+  log(`bizomat.ai/cad goes to: ${route === 'old' ? `${o.from} (${o.oldUrl})` : route === 'new' ? `${o.t.what} (${o.newUrl})` : ups.join(' | ') || 'nowhere'}`);
+  if (cad.region !== 'syd') log(`note: ${o.t.what} is in ${cad.region}, not syd`);
   return { old, oldVol, cad, cadVol, proxies, route, ups };
+}
+
+/** CAD Automation restarted where it lands: the cad Machine as a whole, or the cad service alone in the work Machine
+ * (the supervisor restarts it; the ERP keeps running). It then starts the CAD server or its holding page, by the
+ * maintenance flag and the data. */
+function restartCad(o, s, { allowFail = false } = {}) {
+  if (o.target === 'work') {
+    // the supervisor stops CAD Automation (up to its grace period) and starts it again; wait until it reports the new
+    // start, so what follows sees CAD Automation as it starts now (holding page or the CAD server), never the old one
+    const starts = () => {
+      const out = sh(o.to, s.cad.id, '/usr/local/bin/bizomat-supervise status', { allowFail: true }).stdout || '';
+      const st = parseJson(out)?.services?.cad;
+      return st ? { n: Number(st.starts) || 0, running: st.running === true } : null;
+    };
+    const before = starts();
+    const r = sh(o.to, s.cad.id, '/usr/local/bin/bizomat-supervise restart cad', { allowFail: true });
+    if (r.status !== 0 || !before) {
+      if (!allowFail) stop(`the work Machine's supervisor did not take the restart of CAD Automation (${(r.stdout || '').trim().slice(0, 200)})`);
+      return;
+    }
+    for (let i = 0; i < 60; i++) {
+      const now = starts();
+      if (now && now.n > before.n && now.running) return;
+      spawnSync('sleep', ['1']);
+    }
+    if (!allowFail) stop('CAD Automation did not start again within 60 s of the restart (bizomat-supervise status on the work Machine)');
+    return;
+  }
+  fly(['machine', 'restart', s.cad.id, '--app', o.to, '--skip-health-checks'], { inherit: true, allowFail });
 }
 
 function ensureStarted(app, m, what) {
@@ -645,10 +686,11 @@ function ensureStarted(app, m, what) {
 /** The cad Machine: its image has the move tools, what /healthz says, whether its volume holds CAD data. */
 function cadState(o, s) {
   const tools = sh(o.to, s.cad.id, `test -f ${MIGRATE}/cad/import.sh && test -f ${MIGRATE}/cad/verify.sh && test -f ${HOLDING} && echo tools-ok`, { allowFail: true }).stdout || '';
-  const data = sh(o.to, s.cad.id, 'if [ -e /data/cad/users.json ] || [ -e /data/cad/accounts.enabled ]; then echo has-data; else echo no-data; fi; if [ -e /data/.bizomat-maintenance ]; then echo maintenance; fi', { allowFail: true }).stdout || '';
+  const data = sh(o.to, s.cad.id, `if [ -e /data/cad/users.json ] || [ -e /data/cad/accounts.enabled ]; then echo has-data; else echo no-data; fi; if [ -e ${o.t.maintenance} ]; then echo maintenance; fi${o.target === 'work' ? '; if [ -x /usr/local/bin/bizomat-supervise ] && bizomat-supervise status >/dev/null 2>&1; then echo supervised; fi' : ''}`, { allowFail: true }).stdout || '';
   return {
-    tools: tools.includes('tools-ok'), hasData: data.includes('has-data'), maintenance: /^maintenance$/m.test(data),
-    health: probe(o.to, s.cad.id, `http://127.0.0.1:${CAD_PORT}`),
+    tools: tools.includes('tools-ok') && (o.target !== 'work' || data.includes('supervised')),
+    hasData: data.includes('has-data'), maintenance: /^maintenance$/m.test(data),
+    health: probe(o.to, s.cad.id, `http://127.0.0.1:${o.t.port}`),
   };
 }
 
@@ -808,9 +850,14 @@ async function check(o) {
   const dataKb = kb(o.from, s.old.id, "du -sk /data 2>/dev/null | awk 'END {print $1}'");
   const oldTmpKb = kb(o.from, s.old.id, "df -Pk /tmp | awk 'NR == 2 {print $4}'");
   const newKb = kb(o.to, s.cad.id, "df -Pk /data | awk 'NR == 2 {print $4}'");
-  say(`data on ${o.from}: ${Math.ceil(dataKb / 1024)} MB; free: ${o.from} /tmp ${Math.floor(oldTmpKb / 1024)} MB, the cad volume ${Math.floor(newKb / 1024)} MB`);
+  const [totalKb, usedKb] = ['$2', '$3'].map((c) => kb(o.to, s.cad.id, `df -Pk /data | awk 'NR == 2 {print ${c}}'`));
+  say(`data on ${o.from}: ${Math.ceil(dataKb / 1024)} MB; free: ${o.from} /tmp ${Math.floor(oldTmpKb / 1024)} MB, the ${o.t.volume} volume ${Math.floor(newKb / 1024)} MB of ${Math.floor(totalKb / 1024)} MB`);
   if (dataKb < 0 || oldTmpKb < dataKb * 1.2 + 20_480) stop(`${o.from}'s /tmp has too little room for the export`);
-  if (newKb < dataKb * 2.2 + 102_400) stop('the cad volume has too little room: extend it (fly volumes extend) and run this again');
+  if (newKb < dataKb * 2.2 + 102_400) stop(`the ${o.t.volume} volume has too little room: extending it is a cost decision for the owner (fly volumes extend), then run this again`);
+  // at its peak the move holds the archive and its unpacked copy on the volume (then the archive goes)
+  const peak = totalKb > 0 ? (usedKb + dataKb * 2.2 + 102_400) / totalKb : 1;
+  say(`the ${o.t.volume} volume during the move: at most ${Math.round(peak * 100)}% used (its automatic extension starts at 80%)`);
+  if (peak > MAX_VOLUME_USE) stop(`the move would fill the ${o.t.volume} volume past ${Math.round(MAX_VOLUME_USE * 100)}% and could start its automatic extension (a cost): the owner decides first`);
 
   step('What bizomat.ai/cad serves now');
   const before = { health: await publicHealth(), kid: await publicKid() };
@@ -888,10 +935,10 @@ async function apply(o) {
 
     if (c.hasData || c.health.ok === true) {
       step('The cad Machine into maintenance first: it holds CAD data from an earlier attempt, which must not serve');
-      sh(o.to, s.cad.id, `touch ${MAINTENANCE}`);
-      fly(['machine', 'restart', s.cad.id, '--app', o.to, '--skip-health-checks'], { inherit: true });
+      sh(o.to, s.cad.id, `touch ${o.t.maintenance}`);
+      restartCad(o, s);
       await waitSsh(o.to, s.cad.id, 'the cad Machine');
-      await waitProbe(o.to, s.cad.id, `http://127.0.0.1:${CAD_PORT}`, (h) => h.status === 'maintenance', 'the cad Machine is in maintenance');
+      await waitProbe(o.to, s.cad.id, `http://127.0.0.1:${o.t.port}`, (h) => h.status === 'maintenance', 'the cad Machine is in maintenance');
       undo.imported = true;
     }
 
@@ -955,10 +1002,10 @@ async function apply(o) {
       say(`settings on the cad volume: ${written.join(', ')}`);
     }
     settings.values.clear();
-    sh(o.to, s.cad.id, `rm -f ${MAINTENANCE} ${INCOMING}/${ex.name}`);
-    fly(['machine', 'restart', s.cad.id, '--app', o.to, '--skip-health-checks'], { inherit: true });
+    sh(o.to, s.cad.id, `rm -f ${o.t.maintenance} ${INCOMING}/${ex.name}`);
+    restartCad(o, s);
     await waitSsh(o.to, s.cad.id, 'the cad Machine');
-    const up = await waitProbe(o.to, s.cad.id, `http://127.0.0.1:${CAD_PORT}`, (h) => h.ok === true, 'the CAD server started on the cad Machine with the data');
+    const up = await waitProbe(o.to, s.cad.id, `http://127.0.0.1:${o.t.port}`, (h) => h.ok === true, 'the CAD server started on the cad Machine with the data');
     say(`ok: the CAD server answers on the cad Machine (version ${up.version})`);
     record('cad started with the data');
 
@@ -1015,8 +1062,8 @@ async function wayBack(o, s, undo, why) {
     say(`bizomat.ai/cad goes to ${o.from} again`);
   }
   if (undo.imported) {
-    sh(o.to, s.cad.id, `touch ${MAINTENANCE}`, { allowFail: true });
-    fly(['machine', 'restart', s.cad.id, '--app', o.to, '--skip-health-checks'], { inherit: true, allowFail: true });
+    sh(o.to, s.cad.id, `touch ${o.t.maintenance}`, { allowFail: true });
+    restartCad(o, s, { allowFail: true });
     say('the cad Machine is in maintenance: it keeps its copy (a new attempt needs -Force) and serves nothing');
   }
   const back = await within(120, async () => {
@@ -1043,8 +1090,8 @@ async function back(o) {
   if (s.route === 'old') say('it goes there already');
   for (const p of s.proxies) if ((p.env.UPSTREAM_CAD || '') !== o.oldUrl) fly(['machine', 'update', p.id, '--app', o.to, '--env', `UPSTREAM_CAD=${o.oldUrl}`, '--yes'], { inherit: true });
   step('3. The cad Machine into maintenance (it keeps its data, serves nothing)');
-  sh(o.to, s.cad.id, `touch ${MAINTENANCE}`, { allowFail: true });
-  fly(['machine', 'restart', s.cad.id, '--app', o.to, '--skip-health-checks'], { inherit: true, allowFail: true });
+  sh(o.to, s.cad.id, `touch ${o.t.maintenance}`, { allowFail: true });
+  restartCad(o, s, { allowFail: true });
   step('4. Live checks through bizomat.ai');
   const kid = moved?.kid || (await publicKid());
   const ok = await liveChecks({ kid, version: '' });
@@ -1061,7 +1108,7 @@ async function status(o) {
   const known = fly(['status', '--app', o.to], { allowFail: true }).status === 0;
   const all = known ? machines(o.to) : [];
   const proxies = all.filter((m) => m.group === 'proxy');
-  const cad = all.find((m) => m.group === 'cad') ?? null;
+  const cad = all.find((m) => m.group === o.t.group) ?? null;
   const ups = [...new Set(proxies.map((p) => p.env.UPSTREAM_CAD || ''))];
   const route = !proxies.length ? 'none' : ups.length !== 1 ? 'mixed' : ups[0] === o.oldUrl ? 'old' : ups[0] === o.newUrl ? 'new' : 'other';
   let old = null;
