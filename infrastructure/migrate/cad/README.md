@@ -1,5 +1,15 @@
 # CAD Automation into the Fly app `bizomat`, with its data
 
+**Since 3 Dec 2026 the target is the existing work Machine, not a cad group** (`--target work`, the default;
+`docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md`): CAD Automation runs beside the ERP under the supervisor, on port 8081,
+with its data in `/data/cad` on the volume `work_data`; the move puts CAD Automation alone in maintenance
+(`/data/.bizomat-maintenance-cad`) and restarts it alone (`bizomat-supervise restart cad`), and never stops or restarts
+the ERP. The commands are the same with `--target work`, for example
+`node infrastructure/migrate/cad/to-fly.mjs check <folder> --target work`. What follows describes the earlier plan (a
+`cad` group with its own volume `cad_data`, `--target cad`); where it says "the cad Machine", read "the work Machine's
+CAD Automation" for the work target. The laptop's `bizomat.ps1` (in kevinjogin/bizomat-cad) predates the work target:
+until it passes `--target`, run `to-fly.mjs` directly.
+
 CAD Automation (bizomat.ai/cad) ran in a Fly app of its own, `cados`: one Machine and its volume `opensketch_data` in
 Amsterdam, reached by the router of the `bizomat` app (Sydney) over Fly's private network at `cados.internal:8080`, so
 every request from Australia crossed the world. It moves into the `bizomat` app as the process group `cad`, in Sydney,
