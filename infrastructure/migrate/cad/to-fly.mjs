@@ -780,19 +780,32 @@ function showPlan(o, plan) {
   }
 }
 
+/** A script's text with Unix line endings. Git for Windows checks text files out with CRLF (core.autocrlf), and bash on
+ * the Machine stops at the first `\r` (`set: pipefail\r: invalid option name`, 4 Dec 2026), so every script is sent
+ * with LF whatever this computer's git does. */
+function unixText(text) {
+  return text.replace(/\r\n?/g, '\n');
+}
+
 async function putScripts(o, old) {
   sh(o.from, old.id, `mkdir -p ${OLD_TMP} && chmod 0700 ${OLD_TMP}`);
-  for (const f of ['freeze.sh', 'export.sh']) {
-    const local = join(HERE, f);
-    await upload(o.from, old.id, local, `${OLD_TMP}/${f}`, sha256File(local));
-  }
+  const dir = mkdtempSync(join(tmpdir(), 'bizomat-scripts-'));
+  try {
+    for (const f of ['freeze.sh', 'export.sh']) {
+      const local = join(dir, f);
+      writeFileSync(local, unixText(readFileSync(join(HERE, f), 'utf8')));
+      await upload(o.from, old.id, local, `${OLD_TMP}/${f}`, sha256File(local));
+    }
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 }
 
 /** export.sh on the old Machine into its /tmp; returns the archive's name, sha256 and size, and the export's log. */
 function exportThere(o, old, name) {
   const r = sh(o.from, old.id, `bash ${OLD_TMP}/export.sh /data > ${OLD_TMP}/${name} 2> ${OLD_TMP}/export.log; rc=$?; cat ${OLD_TMP}/export.log; exit $rc`, { allowFail: true });
-  const log = (r.stdout || '').split('\n').filter((l) => l.startsWith('export:') || l.startsWith('  ')).join('\n');
-  if (r.status !== 0) stop(`the export failed on ${o.from}:\n${log}`);
+  const lines = (r.stdout || '').split('\n');
+  const log = lines.filter((l) => l.startsWith('export:') || l.startsWith('  ')).join('\n');
+  // a failure can come from bash, tar, find or sha256sum, whose messages have no "export:" (names and errors only)
+  if (r.status !== 0) stop(`the export failed on ${o.from} (exit code ${r.status}):\n${lines.filter((l) => l.trim()).slice(-8).join('\n') || '(no message)'}`);
   const streamSha = (/stream sha256 ([0-9a-f]{64})/.exec(log) || [])[1] || '';
   const fileSha = remoteSha(o.from, old.id, `${OLD_TMP}/${name}`);
   if (!streamSha || streamSha !== fileSha) stop(`the export on ${o.from} is not intact (its stream and its file differ)`);

@@ -6,6 +6,9 @@
 #
 #   sudo bash infrastructure/migrate/test/cad-move/rehearse.sh                          the cad group (fly.toml's plan)
 #   sudo REHEARSE_TARGET=work bash infrastructure/migrate/test/cad-move/rehearse.sh     the work Machine (production)
+#   REHEARSE_CRLF=1 (with either): the tool runs from a copy checked out as Git for Windows does (core.autocrlf: the
+#   scripts it sends with CRLF line endings), as on the owner's computer, where export.sh once failed on cados with
+#   `set: pipefail\r: invalid option name` (4 Dec 2026). The tool must send them with LF.
 #
 # REHEARSE_TARGET=work: the Machine "m_cad" is the work Machine of fly.website.toml: the real entrypoint with
 # BIZOMAT_WORK_CAD=1 starts the real supervisor (infrastructure/fly/supervise.py), which runs a stand-in ERP
@@ -59,6 +62,16 @@ trap cleanup EXIT
 cleanup
 rm -rf "$W"
 mkdir -p "$W/bin" "$W/libbz" "$W/appcad/opensketch" "$W/out"
+if [ "${REHEARSE_CRLF:-}" = 1 ]; then
+  # the tool and what it reads from the checkout, with CRLF in every script as a Windows checkout has them
+  mkdir -p "$W/crlf/infrastructure/migrate/cad" "$W/crlf/apps"
+  cp -a "$REPO/infrastructure/migrate/cad/." "$W/crlf/infrastructure/migrate/cad/"
+  cp "$REPO/apps/cad-source.json" "$W/crlf/apps/"
+  cp "$REPO/fly.website.toml" "$W/crlf/"
+  for f in "$W"/crlf/infrastructure/migrate/cad/*.sh; do sed -i 's/$/\r/' "$f"; done
+  grep -q $'\r$' "$W/crlf/infrastructure/migrate/cad/export.sh" || bad "could not make the CRLF copy"
+  TOOL="$W/crlf/infrastructure/migrate/cad/to-fly.mjs"
+fi
 chmod 0755 "$W" "$W/appcad" "$W/appcad/opensketch"
 
 # the platform's users and the mount points, as in the image
@@ -344,4 +357,4 @@ erp_untouched "retirement"
 ok "retirement: refused until fly.website.toml agrees; previews change nothing; addresses released; app deleted; CAD still answers"
 
 [ "$TARGET" = work ] && ok "the ERP beside CAD Automation: its data byte for byte and one start only, through every step"
-echo "rehearse ($TARGET): all $passed checks passed (logs in $W/out)"
+echo "rehearse ($TARGET${REHEARSE_CRLF:+, CRLF checkout}): all $passed checks passed (logs in $W/out)"
