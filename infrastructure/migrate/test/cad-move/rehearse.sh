@@ -130,6 +130,7 @@ fi
 erp_untouched() { # the ERP's data byte for byte, and its process started once only
   [ "$TARGET" = work ] || return 0
   [ "$(cd "$W/m/m_cad/data/work" && find . -type f ! -name starts.log -print0 | sort -z | xargs -0 sha256sum | sha256sum)" = "$ERP_SUM" ] || bad "the ERP's data changed ($1)"
+  [ -f "$W/m/m_cad/data/work/starts.log" ] || bad "the ERP never started ($1)"
   [ "$(wc -l <"$W/m/m_cad/data/work/starts.log")" = 1 ] || bad "the ERP was restarted ($1)"
   curl -sS -m 5 http://127.0.0.1:8002/api/health | grep -q '"ok"' || bad "the ERP does not answer ($1)"
 }
@@ -260,6 +261,8 @@ wait_for() { for _ in $(seq 1 60); do if eval "$1"; then return 0; fi; sleep 1; 
 wait_for '[ "$(get /cad/healthz | field "[\"version\"]" 2>/dev/null)" = 685cf0d ]' || bad "the old app does not answer through the router"
 wait_for 'get /cad/healthz >/dev/null && curl -sS -m 5 http://127.0.0.1:$TGT_PORT/healthz | grep -q waiting-for-data' || bad "the cad Machine does not show its holding page"
 KID="$(get /cad/v2/keys | field '["keys"][0]["kid"]')"
+# the supervisor starts the ERP beside CAD Automation; on a slow computer it may answer a moment after CAD's holding page
+[ "$TARGET" != work ] || wait_for '[ -s "$W/m/m_cad/data/work/starts.log" ] && curl -sS -m 5 http://127.0.0.1:8002/api/health | grep -q "\"ok\""' || bad "the ERP does not start beside CAD Automation"
 erp_untouched "the stage"
 ok "the stage: cados serves bizomat.ai/cad (685cf0d), the cad Machine waits for its data (holding page)"
 
