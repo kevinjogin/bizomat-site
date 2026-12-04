@@ -50,7 +50,8 @@
 #              ABR_GUID <- WORK_ABR_GUID, BIZOMAT_ID_CLIENTS <- WORK_BIZOMAT_ID_CLIENTS
 #              (company accounts: the register lookup and BIZOMAT sign-in, docs/company/README.md);
 #              a secret file may also carry any of these app names directly
-#   cad        OPENSKETCH_* ; GOOGLE_CLIENT_ID <- CAD_GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET <- CAD_GOOGLE_CLIENT_SECRET
+#   cad        OPENSKETCH_* ; GOOGLE_CLIENT_ID <- CAD_GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET <- CAD_GOOGLE_CLIENT_SECRET;
+#              BIZOMAT_ID_CLIENT_SECRET, BIZOMAT_ID_CLIENT_ID, BIZOMAT_ID_URL (CAD's BIZOMAT sign-in client, from its secret files)
 #   gate       GATE_* (staging only: the password gate; refused outside an app named *-staging; staging retired 20 Nov 2026)
 # The prefixed names keep the work and cad Google sign-in clients apart (both apps read GOOGLE_CLIENT_ID).
 # Fixed by this script (not overridable): PORT, HOST, the data and static directories, *_TRUST_PROXY, PATH,
@@ -322,7 +323,9 @@ case "$ROLE" in
     map WORK_VERSION WORK_VERSION "$VERSION"
     ;;
   cad)
-    EXACT=(GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET)
+    # BIZOMAT_ID_*: CAD's own client of BIZOMAT sign-in (the secret, from its volume's secret files after the move from
+    # cados; this app holds only its SHA-256, for work). Never passed to any other role.
+    EXACT=(GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET BIZOMAT_ID_CLIENT_SECRET BIZOMAT_ID_CLIENT_ID BIZOMAT_ID_URL)
     PREFIXES=(OPENSKETCH_)
     pass_prefix "${PREFIXES[@]}"
     map CAD_GOOGLE_CLIENT_ID GOOGLE_CLIENT_ID

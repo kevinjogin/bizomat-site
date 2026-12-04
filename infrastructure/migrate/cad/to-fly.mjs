@@ -77,9 +77,13 @@ const OLD_PORT = 8080;
 // What a CAD Automation data folder must hold to be one with accounts (verify.sh says what each file is)
 const REQUIRED = ['users.json', 'accounts.enabled', 'secret.keys', 'bridge-signing-key.pem'];
 const IMPORTANT = ['sessions.json', 'mcp_oauth.json', 'bridge.sqlite', 'swbridge.json'];
-// Settings that move with the data: CAD Automation's own (the cad role is passed OPENSKETCH_* and GOOGLE_CLIENT_*)
+// Settings that move with the data: CAD Automation's own (the cad role is passed OPENSKETCH_*, GOOGLE_CLIENT_* and
+// BIZOMAT_ID_*). BIZOMAT_ID_CLIENT_SECRET is CAD's secret for BIZOMAT sign-in, its sync with the ERP and the evidence
+// scanner (opensketch/bizomat_id.py): the app bizomat holds only its SHA-256 (WORK_BIZOMAT_ID_CLIENTS), so it exists on
+// cados alone and must move with the data, or BIZOMAT sign-in and the ERP sync stop after the move (4 Dec 2026).
 const CAD_SETTING = (n) => (/^OPENSKETCH_[A-Z0-9_]+$/.test(n) && !['OPENSKETCH_DATA', 'OPENSKETCH_VERSION'].includes(n)) ||
-  n === 'GOOGLE_CLIENT_ID' || n === 'GOOGLE_CLIENT_SECRET';
+  n === 'GOOGLE_CLIENT_ID' || n === 'GOOGLE_CLIENT_SECRET' ||
+  n === 'BIZOMAT_ID_CLIENT_SECRET' || n === 'BIZOMAT_ID_CLIENT_ID' || n === 'BIZOMAT_ID_URL';
 const USAGE = 'usage: to-fly.mjs check|apply|back <folder> | status [<folder>] [--json] | retire-ips|delete-app [<folder>] [--confirm <app>]  [--target work|cad] [--from cados] [--to bizomat] [--force]';
 
 class Stop extends Error {}

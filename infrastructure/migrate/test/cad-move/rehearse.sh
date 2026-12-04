@@ -188,7 +188,7 @@ state = {
         "cados": {"machines": ["m_old"],
                   "secrets": {"OPENSKETCH_PASSWORD": "rehearsal-legacy-password-1", "OPENSKETCH_ACCESS_CODE": "rehearsal-access-code-2",
                               "GOOGLE_CLIENT_ID": "rehearsal-google-id-3", "GOOGLE_CLIENT_SECRET": "rehearsal-google-secret-4",
-                              "SENTRY_DSN": "rehearsal-sentry-5"},
+                              "BIZOMAT_ID_CLIENT_SECRET": "rehearsal-bizomat-id-6", "SENTRY_DSN": "rehearsal-sentry-5"},
                   "volumes": [{"id": "vol_old", "name": "opensketch_data", "region": "ams", "size_gb": 1, "attached_machine_id": "m_old", "state": "created"}],
                   "ips": [{"Address": "66.241.125.206", "Type": "shared_v4", "Region": "global"}, {"Address": "2a09:8280:1::aaaa:bbbb", "Type": "v6", "Region": "global"}],
                   "certs": [{"hostname": "cados.kevos.com"}]},
@@ -288,7 +288,7 @@ FAKEFLY_FAIL=sftp-get,ssh-stdin run apply apply "$W/f2" || bad "apply failed: $(
   cmp -s "$OLD/$f" "$W/m/m_cad/data/cad/$f" || bad "$f differs on the cad volume"
 done
 [ ! -e "$W/m/m_cad/data/cad/users.json.42.tmp" ] || bad "a .tmp file came across"
-for n in OPENSKETCH_PASSWORD OPENSKETCH_ACCESS_CODE GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do
+for n in OPENSKETCH_PASSWORD OPENSKETCH_ACCESS_CODE GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET BIZOMAT_ID_CLIENT_SECRET; do
   [ -f "$W/m/m_cad/data/cad/.secrets/$n" ] || bad "setting $n not moved"
   [ "$(stat -c '%u %a' "$W/m/m_cad/data/cad/.secrets/$n")" = "0 600" ] || bad "setting file $n must be root 0600"
 done
@@ -296,6 +296,13 @@ done
 [ ! -e "$W/m/m_cad/data/cad/.secrets/SENTRY_DSN" ] || bad "a setting that is not CAD Automation's moved"
 pid="$(pgrep -f "cad-standin.py -m opensketch --host :: --port $TGT_PORT" | head -1)"
 tr '\0' '\n' <"/proc/$pid/environ" | grep -qx 'OPENSKETCH_ACCESS_CODE=rehearsal-access-code-2' || bad "the CAD server on cad did not get the moved settings"
+# CAD's BIZOMAT sign-in secret (sign-in, the ERP sync, the scanner) reaches CAD Automation, and no other service
+tr '\0' '\n' <"/proc/$pid/environ" | grep -qx 'BIZOMAT_ID_CLIENT_SECRET=rehearsal-bizomat-id-6' || bad "the CAD server did not get BIZOMAT_ID_CLIENT_SECRET"
+if [ "$TARGET" = work ]; then
+  wpid="$(pgrep -f 'work-standin.mjs' | head -1)"
+  [ -n "$wpid" ] || bad "no ERP stand-in running"
+  if tr '\0' '\n' <"/proc/$wpid/environ" | grep -q 'rehearsal-bizomat-id-6'; then bad "the ERP holds CAD's BIZOMAT sign-in secret"; fi
+fi
 [ "$(stat -c %U "$W/m/m_cad/data/cad/secret.keys")" = bzcad ] || bad "the data must belong to bzcad"
 [ -z "$(ls -A "$W/m/m_cad/data/incoming")" ] || bad "the archive was left on the cad volume"
 [ ! -e "$W/m/m_old/tmp/bizomat-cad" ] || bad "the export was left on cados"
