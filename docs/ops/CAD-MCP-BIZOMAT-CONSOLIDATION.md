@@ -16,9 +16,10 @@ waiting.
 | Routing | the proxy sends `CAD_PATHS` (`/cad`, `/mcp`, `/oauth/`, `/v2/`, `/healthz`, `/.well-known/oauth-*`) to `UPSTREAM_CAD = http://cados.internal:8080` | |
 | ERP to CAD | `WORK_CAD_URL = http://cados.internal:8080` (flag `cad_in_erp`, off) | |
 
-The deployed shape (three Machines in syd) was last confirmed by deploy run 71 (26 Nov 2026, image `e8f4226-run71`).
-cados's live memory, volume use and deployed commit could not be read from this session (section 12): the figures above
-come from its `fly.toml`.
+Read from Fly by the owner on 4 Dec 2026 (`fly scale show`, `fly volumes list`, `fly ssh console`): bizomat runs
+proxy 256 MB, web 512 MB and work 512 MB, all shared-cpu-1x in syd, with `work_data` (`vol_vz8om6ze77n5dmqv`, 3 GB)
+using 75 MB of 2.9 GB (3 %); cados runs one shared-cpu-2x 2048 MB Machine in ams, its data folder is **12 MB**, and its
+`/healthz` reports CADOS **`98b984f`**.
 
 Findings:
 
@@ -112,8 +113,8 @@ unless the workflow is run with `allow_machine_change = YES`.
 
 ## 5. Storage
 
-CAD Automation's data goes to `/data/cad` on the existing `work_data` volume (3 GB). The cados volume is 1 GB, so the
-data is at most 1 GB. The move checks room before it copies (`to-fly.mjs`): it stops if the volume would pass **78 %**
+CAD Automation's data goes to `/data/cad` on the existing `work_data` volume (3 GB). It is 12 MB (4 Dec 2026), so
+after the move the volume stays at about 3 %, with no extension and no added storage cost. The move checks room before it copies (`to-fly.mjs`): it stops if the volume would pass **78 %**
 at the peak (copy plus import plus the backup of what was there), below the 80 % that starts Fly's automatic extension,
 so the move never adds storage by itself. If it stops there, the volume has to grow, which is a cost decision for the
 owner (Fly charges per provisioned GB per month); nothing in this change enlarges it.
@@ -128,8 +129,8 @@ Every step that touches production is run by the owner (or with a Fly token that
 command. Nothing here creates a Machine, a volume or an app.
 
 1. **Prerequisite**: bring `apps/cad` to the commit cados runs, in a pull request of its own:
-   `node scripts/sync-cad.mjs to <cados's commit>`. cados last ran a commit after the one `apps/cad` pins (add-in
-   0.13.2, `98b984f`); the work Machine must not run older CAD code than cados did.
+   `node scripts/sync-cad.mjs to 98b984f` (the commit cados runs; kevinjogin/bizomat-site#153). It changes the
+   SOLIDWORKS add-in only (0.13.2), not CAD Automation's server; the work Machine must not run older CAD code than cados.
 2. **Deploy this change** with the deploy workflow (GitHub Actions, "BIZOMAT deploy (bizomat)"): `confirm = DEPLOY`,
    `allow_machine_change = YES`. Rolling, `--ha=false`: the work Machine is replaced in place with 2 GB and the image with
    CAD Automation. The ERP is offline for the replacement only (10 to 60 s, as in every deploy). bizomat.ai/cad stays on
@@ -248,8 +249,7 @@ Not done, because this session could not reach production:
 - Fly: no flyctl or Fly token in the session, the Fly connector's grant has no apps, Machines or volumes scope, the
   network policy refuses `api.machines.dev`, `api.fly.io`, `*.fly.dev` and `bizomat.ai`, and `fly ssh` needs WebSockets,
   which the session's proxy does not carry.
-- kevinjogin/bizomat-cad: its Actions and API could not be read, so cados's deployed commit, memory and volume use are
-  unconfirmed.
+- cados's commit, size and data were read by the owner on 4 Dec 2026 (section 1).
 - The move copies every CAD key; by design it runs on the owner's computer, never on a runner.
 
 So the deploy (step 2), the snapshots and the move (steps 4 and 5), the routing pull request (step 6), the production
