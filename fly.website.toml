@@ -8,6 +8,12 @@
 # 8081 with its holding page and bizomat.ai/cad and the ERP still use cados (UPSTREAM_CAD and WORK_CAD_URL below);
 # the cutover switches both to http://work.process.bizomat.internal:8081.
 #
+# ON HOLD (4 Dec 2026): the deploys of 4 Dec (runs 72 and 73) could not give the work Machine 2 GB: Fly answered
+# "insufficient memory available to fulfill request on the current host", and the volume pins the Machine to that
+# host. Until a retry gets the 2 GB, BIZOMAT_WORK_CAD is "0", work keeps 512 MB and the image without CAD, so routine
+# deploys run as before; CAD Automation stays on cados. Turning it back on is the revert of this change, once the work
+# Machine has 2 GB (docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md, section 12).
+#
 # This file matches the Machines production runs, as read with `fly scale show -a bizomat` and `fly volumes list -a
 # bizomat` on 9 Nov 2026: three Machines in syd (proxy shared-cpu-1x 256 MB, web shared-cpu-1x 512 MB, work
 # shared-cpu-1x 512 MB) and the volume work_data (3 GB) on work. The `cad` group of the earlier plan (CAD inside this
@@ -36,9 +42,9 @@ kill_timeout = 15
 [build]
   dockerfile = "infrastructure/fly/Dockerfile"
   ignorefile = ".dockerignore"
-  # proxy, web, work and CAD Automation (which runs in the work Machine): the target runtime. The earlier
-  # runtime-website left CAD out (about 1 GB less per Machine replacement) while the app cados served /cad.
-  build-target = "runtime"
+  # proxy, web and work without CAD Automation while CAD-in-work is on hold (see the top): the target runtime-website,
+  # about 1 GB less per Machine replacement. With BIZOMAT_WORK_CAD = "1" this must be the target runtime.
+  build-target = "runtime-website"
 
 [deploy]
   # rolling is the only strategy for Machines with volumes. work is offline while its Machine is replaced (10-60 s):
@@ -60,8 +66,8 @@ kill_timeout = 15
   # listens on :: port 8080. Both apps must stay in the same Fly organization (docs/SITE-CAD-INTEGRATION.md).
   UPSTREAM_CAD = "http://cados.internal:8080"
   # CAD Automation beside the ERP in the work Machine (infrastructure/fly/entrypoint.sh, supervise.py), port 8081.
-  # Read by the entrypoint only; no service receives it.
-  BIZOMAT_WORK_CAD = "1"
+  # Read by the entrypoint only; no service receives it. "0" while on hold (see the top); "1" runs it.
+  BIZOMAT_WORK_CAD = "0"
   # bizomat.ai/tasks/... reaches work (no TASKS_REDIRECT_ORIGIN since the switch, 6 Nov 2026). To send it back to the old
   # address for a while: TASKS_REDIRECT_ORIGIN = "https://work.kevos.com" (302, prefix off); that hostname is retired
   # (owner, 22 Nov 2026: no DNS record), so this is no longer a way back.
@@ -151,17 +157,8 @@ kill_timeout = 15
     interval = "15s"
     timeout = "5s"
     grace_period = "30s"
-  # CAD Automation in the work Machine: its /healthz (200 from the holding page too, with "ok": false). The CAD server
-  # imports OpenCascade at start, so it gets a longer grace period than the ERP.
-  [checks.work-cad]
-    processes = ["work"]
-    type = "http"
-    port = 8081
-    method = "get"
-    path = "/healthz"
-    interval = "15s"
-    timeout = "5s"
-    grace_period = "90s"
+  # With BIZOMAT_WORK_CAD = "1", CAD Automation in the work Machine gets a check of its own (check-config.py requires it):
+  # [checks.work-cad] processes ["work"], http, port 8081, GET /healthz, interval 15s, timeout 5s, grace_period 90s.
 
 # Project Management's data: one volume on its one Machine (created by the first deploy), snapshotted daily and kept
 # 30 days. The data move puts db.sqlite and files/ in /data/work (infrastructure/migrate/work).
@@ -191,11 +188,12 @@ kill_timeout = 15
 # OpenCascade loaded and one warm CAD worker), and a CAD job needs ~0.7 GB more (CAD's own guard waits for that much
 # free memory). 512 MB or 1 GB cannot run a single CAD job; 2 GB is the smallest that can, as cados had. The CPU stays
 # shared-cpu-1x (cados had 2): CAD jobs run at a lower priority (nice) than the ERP. The deploy's preflight stops
-# this change unless it is run with allow_machine_change = YES.
+# this change unless it is run with allow_machine_change = YES. On hold at 512 MB (see the top): Fly's host had no room
+# for 2 GB on 4 Dec 2026.
 [[vm]]
   processes = ["work"]
   size = "shared-cpu-1x"
-  memory = "2048mb"
+  memory = "512mb"
 
 # Restart work whenever its process exits (the entrypoint exits non-zero on a missing volume: the loop then shows in
 # fly logs until it is fixed; in maintenance mode it stays up without the service, for a data move). Inside the Machine
