@@ -3,8 +3,9 @@
 //
 // Everything lives under bizomat.ai: the website at the root, CAD Automation under /cad, Project Management under
 // /tasks (infrastructure/proxy/routes.mjs). www.bizomat.ai and the former domain kevos.com (www.kevos.com) answer 301
-// to the same path on bizomat.ai. cados.kevos.com is CAD Automation's legacy hostname, served by the Fly app cados for
-// the integrations set up with it. work.kevos.com is retired (no DNS) and not checked.
+// to the same path on bizomat.ai. cados.kevos.com is CAD Automation's legacy hostname, kept for the integrations set
+// up with it: since 4 Dec 2026 its DNS points at the BIZOMAT app, whose proxy sends it to CAD Automation in the work
+// Machine (the Fly app cados is stopped). work.kevos.com is retired (no DNS) and not checked.
 //
 //   node infrastructure/smoke/smoke.mjs [base-url] [options]
 //
@@ -58,13 +59,14 @@ const HSTS = /max-age=\d{7,}/;
 // answers /__proxy/* only on its own address, never on a public host (routes.mjs, decide()).
 const DEFAULT_APP = 'https://bizomat.fly.dev';
 // The public hosts checked by their real names in live mode, and the Fly app each must point at: `bizomat` is the app
-// whose address is base-url (default bizomat.fly.dev); the legacy CAD hostname is served by CAD Automation's own app.
+// whose address is base-url (default bizomat.fly.dev). The legacy CAD hostname too, since 4 Dec 2026 (it pointed at the
+// Fly app cados, now stopped; docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md).
 const LIVE_HOSTS = [
   { host: 'bizomat.ai', app: 'bizomat' },
   { host: 'www.bizomat.ai', app: 'bizomat' },
   { host: 'kevos.com', app: 'bizomat' },
   { host: 'www.kevos.com', app: 'bizomat' },
-  { host: 'cados.kevos.com', app: 'cados', appHost: 'cados.fly.dev' },
+  { host: 'cados.kevos.com', app: 'bizomat' },
 ];
 // Public hosts whose DNS still waits for a planned change (docs/BIZOMAT-DEPLOYMENT.md, section 6). While such a host's
 // addresses are not the app's, its failed checks are reported BLOCKED with the addresses found, not FAIL; the checks
@@ -354,9 +356,9 @@ async function waitForProxy() {
 /** Live mode: each public host's DNS, before the checks that reach it by name. */
 async function dnsChecks() {
   if (opts.mode !== 'live') return;
-  for (const { host, app } of LIVE_HOSTS) {
+  for (const { host } of LIVE_HOSTS) {
     const d = await dnsOf(host);
-    const name = app === 'cados' ? `legacy CAD hostname ${host} points at the CAD Automation app (${d.appHost})` : `${host} points at the BIZOMAT app (${d.appHost})`;
+    const name = `${host} points at the BIZOMAT app (${d.appHost})`;
     await check('dns', name, async () => d.ok === true || { fail: d.detail }, { host });
   }
 }
@@ -545,7 +547,7 @@ async function cadChecks() {
   });
   // cados.kevos.com, CAD Automation's legacy hostname, kept for the integrations set up with it (AI connectors
   // registered with https://cados.kevos.com/mcp, older add-ins): programs at its root with its own address, pages moved
-  // to bizomat.ai/cad. In production the Fly app cados serves it directly.
+  // to bizomat.ai/cad. In production the BIZOMAT app's proxy sends it to CAD Automation (since 4 Dec 2026).
   const old = 'cados.kevos.com';
   const label = `legacy CAD hostname ${old}`;
   const own = opts.mode !== 'preview'; // through the preview cookie the app sees the fly.dev host, not cados.kevos.com

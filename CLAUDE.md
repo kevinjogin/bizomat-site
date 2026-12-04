@@ -454,8 +454,9 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   Preserve uncommitted work on a backup branch before anything else.
 - `kevinjogin/bizomat-cad` (formerly `jogkev-creator/CADOS`, same commits) is where CAD Automation is changed and
   tested (and its add-in and installer released); the `cad` group of `fly.website.toml` would be built from
-  `apps/cad`, its exact copy. Production CAD is the Fly app `cados`, deployed from bizomat-cad; do not change that
-  deployment from here. How the two apps work together: `docs/SITE-CAD-INTEGRATION.md`.
+  `apps/cad`, its exact copy. Since 4 Dec 2026 production CAD runs inside the `bizomat` app's work Machine, built from
+  `apps/cad` (`docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md`); the Fly app `cados` is stopped, kept with its volume for the
+  way back, and is deleted only with the owner's go-ahead. How the two apps work together: `docs/SITE-CAD-INTEGRATION.md`.
   `jogkev-creator/PMO` is where Project Management came from.
 - Never merge older GoCore branches into `main`.
 
@@ -471,7 +472,7 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   and Cloudflare describe earlier plans.
 - **No staging app (owner, 20 Nov 2026: "I don't need extra apps ... keep all minimal").** The Fly app
   `bizomat-staging` (19 Nov 2026) is retired: its workflow, `fly.staging.toml` and scripts are removed, its Machines
-  were stopped and the owner deletes the app in Fly. Two Fly apps only: `bizomat` (3 Machines) and `cados` (1). A
+  were stopped and the owner deletes the app in Fly. Two Fly apps only: `bizomat` (3 Machines; CAD Automation inside work since 4 Dec 2026) and `cados` (1, stopped). A
   release is tested by CI (the website, the work app, the image and the local stack), a local end-to-end run where it
   needs one, then production's deploy with its own checks and the checks below. Never create another Fly app without
   the owner's approval. The image's `gate` role stays dormant (refused in any app not named `*-staging`).
@@ -511,9 +512,10 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
     Brevo's branded subdomain has moved to another name and the email links have been tested
     (`docs/email/brevo-invitation-link-troubleshooting.md`); then it becomes a DNS-only CNAME to `bizomat.fly.dev`,
     whose proxy answers 301 to bizomat.ai.
-  - `cados.kevos.com`: CAD Automation's legacy hostname, DNS only to the Fly app `cados`. It stays until the
-    integrations set up with it (AI connectors registered with `https://cados.kevos.com/mcp`, older add-ins and
-    Companions) have moved to `https://bizomat.ai/cad` and been verified.
+  - `cados.kevos.com`: CAD Automation's legacy hostname. Since 4 Dec 2026 DNS only to the Fly app `bizomat` (A and
+    AAAA, the addresses of `bizomat.fly.dev`; certificate on `bizomat`), whose proxy sends it to CAD Automation in the
+    work Machine. It stays until the integrations set up with it (AI connectors registered with
+    `https://cados.kevos.com/mcp`, older add-ins and Companions) have moved to `https://bizomat.ai/cad` and been verified.
   - `work.kevos.com`: retired (no DNS record on 22 Nov 2026). Project Management is at `bizomat.ai/tasks` and inside the
     ERP, unchanged.
   - Nothing from this repository publishes to Cloudflare: `wrangler.toml` is the Worker `bizomat` (not deployed), and
@@ -546,8 +548,9 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   `docs/BIZOMAT-DEPLOYMENT.md`, section 6a (today) and section 6 (the single app).
 - **Incident, 8 Oct 2026:** a manual `wrangler deploy` from a stale checkout (145 commits behind) replaced the site
   with the old GoCore design. That is why manual deploys are restricted as above.
-- Keep the `cados` Fly app and `cados.kevos.com` running until their integrations have moved (Domains, above) and the
-  rollback window has passed (`docs/BIZOMAT-ROLLBACK.md`). The Cloudflare redirect on kevos.com stays until kevos.com
+- Keep `cados.kevos.com` answering until its integrations have moved (Domains, above), and keep the stopped `cados`
+  app, its volume and snapshots until the rollback window has passed (`docs/BIZOMAT-ROLLBACK.md`; snapshot retention
+  30 days since 4 Dec 2026). The Cloudflare redirect on kevos.com stays until kevos.com
   reaches the BIZOMAT app. work.kevos.com is retired; whether the old `workos-platform-preview` Worker still exists in
   Cloudflare was not checked, and removing it is the owner's decision.
 

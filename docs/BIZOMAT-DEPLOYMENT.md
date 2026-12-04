@@ -49,7 +49,7 @@ resolved), so the website never has an application's request to pass on.
 | `bizomat.ai`: `/CAD...`, `/Tasks/...` in any case but lowercase | proxy | GET and HEAD: 301 to the lowercase path (other methods reach the website, which has nothing there) |
 | `bizomat.ai`: everything else | web | The website. The CAD Automation product page is `/cad-automation/` (`/cad` is the application) |
 | `www.bizomat.ai` | proxy | 301 (308 for other methods) to `https://bizomat.ai` with the same path and query |
-| `cados.kevos.com` | cad | CAD Automation's old address, every path at the root: pages answer 301 to the same path under `https://bizomat.ai/cad`; programs (MCP, OAuth, the device and add-in links) keep working there with that address in their metadata (`OPENSKETCH_REDIRECT_HOSTS`, as on the cados app), so connectors and computers set up with it carry on. Today its DNS record still points at the cados app (section 6d, "Old addresses") |
+| `cados.kevos.com` | cad | CAD Automation's old address, every path at the root: pages answer 301 to the same path under `https://bizomat.ai/cad`; programs (MCP, OAuth, the device and add-in links) keep working there with that address in their metadata (`OPENSKETCH_REDIRECT_HOSTS`, as on the cados app), so connectors and computers set up with it carry on. Since 4 Dec 2026 its DNS points at this app, which sends it to CAD Automation in the work Machine (section 6d, "Old addresses") |
 | `work.kevos.com` | work | Project Management's old address, every path at the root, WebSockets included. Once `WORK_CANONICAL_URL` is set (section 7) its pages answer 301 to `https://bizomat.ai/tasks/...`; `/api/` and the files keep answering for open tabs |
 | `kevos.com`, `www.kevos.com` | proxy | 301 to `https://bizomat.ai` with the same path and query (GET, HEAD); `/cad` and `/cad/`, the old CAD Automation page, to `https://bizomat.ai/cad-automation/`; form posts to `/api/*` go to web |
 | `bizomat.fly.dev` | as bizomat.ai, by path; plus a preview switch | `/cad/` and `/tasks/` work there before DNS moves. `/__preview/cad`, `/__preview/work`, `/__preview/web` send every path of one browser to one service at the root, as the old addresses serve it; `/__preview/clear` returns (only while `BIZOMAT_PREVIEW_ROUTING=1`) |
@@ -115,7 +115,7 @@ hosts answered on 22 Nov 2026 (read from outside: the Cloudflare, Brevo and Fly 
 | `bizomat.ai` | A `66.241.125.221`, AAAA `2a09:8280:1::1eb:4879:0`, DNS only (the addresses of `bizomat.fly.dev`) | The Fly app `bizomat` | In place |
 | `kevos.com`, `www.kevos.com` | Cloudflare addresses (`104.21.62.165`, `172.67.137.137` and two IPv6): proxied | Cloudflare itself: 301 to `https://bizomat.ai/` for every path, method and scheme (the homepage; path and query dropped), Cloudflare's own redirect page, no HSTS. A redirect set up in the kevos.com zone; its kind (redirect rule, Page Rule or Bulk Redirect) cannot be seen from outside | Approved: move to the Fly app `bizomat` (below) |
 | `www.bizomat.ai` | CNAME `www-bizomat-ai.brand.brevosend.com` (Brevo); `r.www` and `img.www` are Brevo's link-tracking and image names; `_acme-challenge.www.bizomat.ai` is a CNAME to Fly, in the same target zone as `_acme-challenge.bizomat.ai` | Brevo, not a website: connections to its address timed out from outside on 22 Nov 2026 | Waits for Brevo (below) |
-| `cados.kevos.com` | A `66.241.125.206`, DNS only (the address of `cados.fly.dev`) | The Fly app `cados`: CAD Automation's legacy hostname (pages 301 to `bizomat.ai/cad`, programs answer) | Stays until its integrations have moved |
+| `cados.kevos.com` | A `66.241.125.206`, DNS only (the address of `cados.fly.dev`). **Since 4 Dec 2026:** A `66.241.125.221`, AAAA `2a09:8280:1::1eb:4879:0`, DNS only (the addresses of `bizomat.fly.dev`), TXT `_fly-ownership.cados`; certificate on `bizomat` | The Fly app `bizomat` since 4 Dec 2026 (its proxy, to CAD Automation in the work Machine; before, the Fly app `cados`): CAD Automation's legacy hostname (pages 301 to `bizomat.ai/cad`, programs answer) | Stays until its integrations have moved |
 | `work.kevos.com` | No record (NXDOMAIN) | Nothing | Retired (owner, 22 Nov 2026) |
 
 `node infrastructure/smoke/smoke.mjs` (live mode) reads the same DNS at every run: it reports the checks on
@@ -157,8 +157,8 @@ least 30 days so links in emails already sent keep working; (5) run the smoke te
 
 **cados.kevos.com stays** until the integrations set up with it (AI connectors registered with
 `https://cados.kevos.com/mcp`, add-ins and Companions older than the one that moves its address to
-`https://bizomat.ai/cad`) have moved and been verified; its retirement is planned in kevinjogin/bizomat-cad, which
-deploys `cados`. **work.kevos.com is retired:** no record is added back; the proxy's rule for it stays in the code until
+`https://bizomat.ai/cad`) have moved and been verified. Since 4 Dec 2026 it reaches the BIZOMAT app (CAD Automation in
+the work Machine; `docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md`), and the Fly app `cados` is stopped. **work.kevos.com is retired:** no record is added back; the proxy's rule for it stays in the code until
 a later clean-up, and Project Management is unchanged at `bizomat.ai/tasks` and inside the ERP.
 
 ### The earlier cutover plan (6 Nov 2026)

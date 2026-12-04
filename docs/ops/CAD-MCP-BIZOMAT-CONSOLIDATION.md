@@ -294,9 +294,20 @@ auto-start off; it, its volume (`vol_42kxyo7lge96nx04`) and its snapshots are ke
 stopped or restarted by the move. `UPSTREAM_CAD` and `WORK_CAD_URL` in `fly.website.toml` follow in the same day's pull
 request, so no deploy sends bizomat.ai/cad back to the stopped cados.
 
+The route followed in kevinjogin/bizomat-site#157 (deploy run 77, no Machine change): the deploy's public checks
+passed (`/cad/healthz` ok with CAD 98b984f, `/cad/mcp` 401, the OAuth resource 200), and the owner's checks after it
+found both services running under the supervisor and about 1.1 GB of the 2 GB available at rest.
+
+`cados.kevos.com`, the same day: the owner added its certificate to `bizomat` (`fly certs add cados.kevos.com -a
+bizomat`) and pointed its DNS (Cloudflare, DNS only) at `bizomat.fly.dev`'s addresses, with the `_fly-ownership` TXT
+record; the certificate was issued and `https://cados.kevos.com/healthz` answers ok, `/mcp` 401. The router already
+sent that host to CAD Automation (`infrastructure/proxy/routes.mjs`), so connectors, add-ins and Companions set up with
+it work again without changes. cados's snapshot retention was raised to 30 days
+(`fly volumes update vol_42kxyo7lge96nx04 -a cados --snapshot-retention 30`).
+
 Still open: deleting cados (irreversible; the owner's decision after the rollback window); moving the integrations set
-up with `cados.kevos.com` (CLAUDE.md, "Domains"), whose DNS still points at the stopped cados; deleting the laptop copies
-of the data at the end of the rollback window.
+up with `cados.kevos.com` to `https://bizomat.ai/cad` before that name is retired; deleting the laptop copies of the
+data at the end of the rollback window.
 
 ## 13. Administration
 
