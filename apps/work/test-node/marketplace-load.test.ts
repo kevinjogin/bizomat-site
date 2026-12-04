@@ -1,6 +1,8 @@
 // Public search under load on the Node runtime (Phase 6; docs/marketplace/README.md, "Monitoring"): a server holding 5,000
 // listed suppliers and 20,000 listings answers searches, state filters and profile reads from scripts/marketplace-load.mjs
 // with every answer 200 and the 95th percentile under 500 ms, and the monitoring counts every one of them.
+// It runs alone, after every other file of `npm run test:node` (the `load` project in vitest.node.config.ts): in CI, other
+// files in parallel workers had taken the CPU during the measured round and pushed its p95 to 586 and 1157 ms.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';

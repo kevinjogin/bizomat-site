@@ -5,16 +5,23 @@
 //            `cloudflare:workers` by src/node/cloudflare-workers-shim.ts;
 //   runtime  the Node runtime's own tests in test-node/ (D1/R2/KV bindings,
 //            D1 parity with Miniflare, assets, HTTP server, WebSockets,
-//            scheduler, migration scripts).
+//            scheduler, migration scripts);
+//   load     test-node/marketplace-load.test.ts alone, after both projects
+//            have finished (sequence.groupOrder 1, one worker): it times the
+//            public Marketplace search against a 500 ms p95, and in CI two
+//            failed runs (4 Dec 2026, p95 586 and 1157 ms) had measured their
+//            round while other files in parallel workers (scrypt at production
+//            cost, servers starting) took the runner's four CPUs.
 // The Worker vars come from wrangler.jsonc with the same test overrides as
 // vitest.config.ts, and the migrations from the same reader, so both runs get
 // identical inputs.
 import { fileURLToPath } from 'node:url';
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { readD1Migrations } from '@cloudflare/vitest-plugin';
 import { unstable_readConfig } from 'wrangler';
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
+const LOAD_TEST = 'test-node/marketplace-load.test.ts';
 
 export default defineConfig(async () => {
   const migrations = await readD1Migrations('migrations');
@@ -43,7 +50,8 @@ export default defineConfig(async () => {
       hookTimeout: 60_000,
       projects: [
         { extends: true, test: { name: 'suite', environment: 'node', include: ['test/**/*.test.ts'], setupFiles: ['./test/setup.ts'] } },
-        { extends: true, test: { name: 'runtime', environment: 'node', include: ['test-node/**/*.test.ts'] } },
+        { extends: true, test: { name: 'runtime', environment: 'node', include: ['test-node/**/*.test.ts'], exclude: [...configDefaults.exclude, LOAD_TEST] } },
+        { extends: true, test: { name: 'load', environment: 'node', include: [LOAD_TEST], maxWorkers: 1, sequence: { groupOrder: 1 } } },
       ],
     },
   };
