@@ -1,7 +1,7 @@
 {
   "repository": "kevinjogin/bizomat-cad",
-  "commit": "98b984f4ffc95bc0a72cd722abe72ed7a386eb44",
-  "tree": "099de537c609c1aaaf7eb5a3f69b032089f667eb",
-  "subject": "Merge pull request #24 from kevinjogin/claude/quirky-planck-xcxgwt",
+  "commit": "80e8fd83e2e7c193ec4422a18297bd624cc6c83d",
+  "tree": "52c475d62ee83dea01b5c56ff1b44cc433c74300",
+  "subject": "Merge pull request #26: OAuth: stop claiming client metadata documents [skip ci]",
   "note": "apps/cad is this CADOS commit byte for byte (scripts/sync-cad.mjs). Change CAD Automation in CADOS, then sync."
 }
