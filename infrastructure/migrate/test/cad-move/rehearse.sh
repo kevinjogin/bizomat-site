@@ -350,9 +350,14 @@ erp_untouched "apply -Force"
 ok "apply -Force (copy carried in base64 pieces both ways): moved again; the cad volume's earlier copy kept in /data/backups"
 
 # retirement: refused while fly.website.toml still routes to cados, previews change nothing, then the real thing
-BIZOMAT_FLY_CONFIG="$REPO/fly.website.toml" run retire-early retire-ips --confirm cados && bad "retirement went ahead with fly.website.toml on cados"
+# both configs made here from the repository's fly.website.toml, whichever address it holds today (cados before the
+# switch, the work Machine after it)
+sed -E "s#^  UPSTREAM_CAD = \"[^\"]*\"#  UPSTREAM_CAD = \"http://cados.internal:8080\"#" "$REPO/fly.website.toml" >"$W/fly.website.early.toml"
+grep -q '^  UPSTREAM_CAD = "http://cados.internal:8080"$' "$W/fly.website.early.toml" || bad "no UPSTREAM_CAD line in fly.website.toml"
+BIZOMAT_FLY_CONFIG="$W/fly.website.early.toml" run retire-early retire-ips --confirm cados && bad "retirement went ahead with fly.website.toml on cados"
 grep -q "still sends bizomat.ai/cad to the old app" "$W/out/retire-early.log" || bad "retire-early message"
-sed "s#^  UPSTREAM_CAD = \"http://cados.internal:8080\"#  UPSTREAM_CAD = \"$NEW_URL\"#" "$REPO/fly.website.toml" >"$W/fly.website.toml"
+sed -E "s#^  UPSTREAM_CAD = \"[^\"]*\"#  UPSTREAM_CAD = \"$NEW_URL\"#" "$REPO/fly.website.toml" >"$W/fly.website.toml"
+grep -qF "  UPSTREAM_CAD = \"$NEW_URL\"" "$W/fly.website.toml" || bad "the switched fly.website.toml"
 export BIZOMAT_FLY_CONFIG="$W/fly.website.toml"
 run retire-preview retire-ips || bad "retire preview: $(tail -5 "$W/out/retire-preview.log")"
 grep -q "Nothing released" "$W/out/retire-preview.log" && [ "$("$FLY" ips list --app cados --json | "$PY" -c 'import json,sys; print(len(json.load(sys.stdin)))')" = 2 ] || bad "the preview released something"

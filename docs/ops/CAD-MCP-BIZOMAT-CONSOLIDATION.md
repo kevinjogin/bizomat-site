@@ -277,6 +277,27 @@ image without CAD, no 8081 check); CAD Automation stays on cados. To turn it bac
 If the host stays full, the other way is moving the work Machine to another host in syd, which needs a new volume
 (a fork of `work_data`) and the owner's approval.
 
+### Moved, 4 Dec 2026
+
+The hold was lifted the same day: the owner gave the work Machine 2 GB on the running Machine
+(`fly machine update 80e971da556628 -a bizomat --vm-memory 2048`, which the host then had room for), and
+kevinjogin/bizomat-site#155 turned CAD-in-work back on (deploy run 75, no Machine change). The owner's read-only check
+then found two faults, both fixed before anything moved (kevinjogin/bizomat-site#156, deploy run 76): the scripts sent
+from a Windows checkout had CRLF line endings (bash stopped on cados), and CAD's BIZOMAT sign-in secret
+(`BIZOMAT_ID_CLIENT_SECRET`, for "Continue with BIZOMAT", the ERP sync and the scanner) was not carried.
+
+`to-fly.mjs apply --target work`, from the owner's computer: 24 files (12 MB) moved and verified file by file on both
+sides (68 accounts, 11 AI app clients with 26 connections, all made with bizomat.ai; 66 computers, 3,150 commands; the
+signing key unchanged); `BIZOMAT_ID_CLIENT_SECRET` in `/data/cad/.secrets`; live checks through bizomat.ai passed (CAD
+98b984f, the same signing key, accounts, sign-in at `/cad/mcp`, the OAuth resource). cados's Machine is stopped with
+auto-start off; it, its volume (`vol_42kxyo7lge96nx04`) and its snapshots are kept for the way back. The ERP was never
+stopped or restarted by the move. `UPSTREAM_CAD` and `WORK_CAD_URL` in `fly.website.toml` follow in the same day's pull
+request, so no deploy sends bizomat.ai/cad back to the stopped cados.
+
+Still open: deleting cados (irreversible; the owner's decision after the rollback window); moving the integrations set
+up with `cados.kevos.com` (CLAUDE.md, "Domains"), whose DNS still points at the stopped cados; deleting the laptop copies
+of the data at the end of the rollback window.
+
 ## 13. Administration
 
 ```
