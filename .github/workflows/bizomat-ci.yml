@@ -180,6 +180,12 @@ jobs:
       # back, a failure in the middle, the fallback ways of carrying the copy, the retirement. Root for the namespaces.
       - name: CAD move rehearsal (infrastructure/migrate/test/cad-move/rehearse.sh)
         run: sudo env "PATH=$PATH" bash infrastructure/migrate/test/cad-move/rehearse.sh
+      # The same move into the work Machine (docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md): CAD Automation beside the ERP
+      # under the supervisor; every step restarts CAD alone and the ERP's data and process stay untouched.
+      - name: CAD move rehearsal into the work Machine (REHEARSE_TARGET=work)
+        run: sudo env "PATH=$PATH" REHEARSE_TARGET=work bash infrastructure/migrate/test/cad-move/rehearse.sh
+      - name: The work Machine's supervisor (two services, restarts, backoff, stop; stand-in services)
+        run: python3 infrastructure/fly/test/supervise_test.py
       - name: fly.toml and fly.website.toml (groups, the one public service, volumes, the CAD route)
         run: python3 infrastructure/fly/test/check-config.py fly.toml fly.website.toml
       # apps/cad's tree hash must equal the pinned tree. The pinned commit's own tree can only be checked against the
@@ -212,9 +218,10 @@ jobs:
         run: docker build -f infrastructure/fly/Dockerfile -t "$BIZOMAT_IMAGE" --build-arg BIZOMAT_VERSION="${GITHUB_SHA::7}" .
       - name: Image size
         run: docker image ls "$BIZOMAT_IMAGE" --format '{{.Repository}}:{{.Tag}} {{.Size}}' | tee -a "$GITHUB_STEP_SUMMARY"
-      # What the Fly app bizomat deploys (fly.website.toml [build] build-target): proxy, web and work without CAD
-      # Automation. Built from the same cached stages, so it costs little; it must start web and work and refuse cad.
-      - name: The deployed image (target runtime-website), its size, and that it has no CAD
+      # The image without CAD Automation (target runtime-website), which the Fly app bizomat deployed until CAD moved
+      # into its work Machine (fly.website.toml now builds the target runtime, the image above). Kept as the way back:
+      # built from the same cached stages, it must start web and work and refuse cad.
+      - name: The image without CAD (target runtime-website), its size, and that it has no CAD
         run: |
           docker build -f infrastructure/fly/Dockerfile --target runtime-website -t bizomat-website:ci --build-arg BIZOMAT_VERSION="${GITHUB_SHA::7}" .
           docker image ls bizomat-website:ci --format 'bizomat-website (deployed image): {{.Size}}' | tee -a "$GITHUB_STEP_SUMMARY"
@@ -223,6 +230,8 @@ jobs:
           grep -q "no CAD Automation" /tmp/cad.out && echo "cad role refused on the website image, as intended"
       - name: Entrypoint (secret isolation per role, volumes, secret files, maintenance mode, refusals)
         run: bash infrastructure/fly/test/entrypoint.test.sh "$BIZOMAT_IMAGE"
+      - name: The work Machine with CAD Automation beside the ERP (ports 8002 and 8081, isolation, restarts, stop)
+        run: bash infrastructure/fly/test/work-cad.test.sh "$BIZOMAT_IMAGE" bizomat-website:ci
       - name: Migration round trip in the image (export, restore, verify)
         run: docker run --rm --network none -v "$PWD/infrastructure/migrate/test:/t:ro" "$BIZOMAT_IMAGE" bash /t/roundtrip.sh
       - name: Start the local stack (the same image)

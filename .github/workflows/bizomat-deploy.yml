@@ -17,7 +17,8 @@
 # when the deploy would add or remove a Machine or change its size, memory or region (allow_machine_change = YES lets a
 # deliberate change through). fly.website.toml matches the live Machines (read from Fly on 9 Nov 2026: proxy, web and
 # work in syd), so the preflight passes for it. Then (docs/deployment/DOWNTIME-REVIEW.md): the image is built once on
-# the runner (Dockerfile target runtime-website, no CAD) and pushed to Fly's registry; when the router's own files
+# the runner (Dockerfile target runtime: since CAD Automation runs in the work Machine, docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md)
+# and pushed to Fly's registry; when the router's own files
 # changed since the version it runs (or deploy_proxy = yes), all three groups are replaced together as before;
 # otherwise work and then web are replaced while the router keeps running (rolling, --ha=false: one Machine per group,
 # replaced in place). Then a check that each Machine runs the new image, the public checks, and a summary of what
@@ -145,8 +146,9 @@ jobs:
 
       # The image is built here, on the runner, as BIZOMAT CI builds it ("image and local stack"), then pushed to Fly's
       # registry. Fly's remote builder stopped answering during the website build on both attempts of the first
-      # deploy from this workflow (10 Nov 2026), so it is not used. The image is the Dockerfile target runtime-website
-      # (fly.website.toml [build]): proxy, web and work, without CAD Automation.
+      # deploy from this workflow (10 Nov 2026), so it is not used. The image is the Dockerfile target runtime
+      # (fly.website.toml [build]): proxy, web and work, with CAD Automation, which runs in the work Machine beside the
+      # ERP (docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md).
       - name: Make room on the runner
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL && df -h /
 
@@ -226,6 +228,13 @@ jobs:
             fi
             if [ "$ok" = 1 ]; then
               echo "BIZOMAT $want ($IMAGE_LABEL) is running on $groups of the Fly app $APP" >> "$GITHUB_STEP_SUMMARY"
+              # Exactly one Machine per group, and no other (CAD Automation runs inside work, never a Machine of its own)
+              shape="$(jq -r '[.[] | (.config.metadata.fly_process_group // "none")] | group_by(.) | map("\(.[0])=\(length)") | join(" ")' <<<"$list")"
+              echo "- Machines: $shape" >> "$GITHUB_STEP_SUMMARY"
+              if [ "$shape" != "proxy=1 web=1 work=1" ]; then
+                echo "::error::The app $APP has Machines $shape; expected exactly proxy=1 web=1 work=1."
+                exit 1
+              fi
               exit 0
             fi
             sleep 5
@@ -249,6 +258,9 @@ jobs:
           wait_for "the website answers (https://bizomat.ai/)" 'curl -fsS --max-time 15 https://bizomat.ai/ | grep -q BIZOMAT' || fail=1
           wait_for "its APIs answer (/api/chat with an empty body: 422, no AI call made)" '[ "$(code https://bizomat.ai/api/chat "{}")" = 422 ]' || fail=1
           wait_for "CAD Automation is reached over the private network (/cad/: 200)" '[ "$(code https://bizomat.ai/cad/)" = 200 ]' || fail=1
+          wait_for "CAD Automation's server answers (/cad/healthz: ok true, not its holding page)" 'curl -fsS --max-time 15 https://bizomat.ai/cad/healthz | jq -e ".ok == true" >/dev/null' || fail=1
+          wait_for "CAD Automation's MCP endpoint asks for sign-in (/cad/mcp without a token: 401)" '[ "$(code https://bizomat.ai/cad/mcp)" = 401 ]' || fail=1
+          wait_for "CAD Automation's OAuth metadata answers (/.well-known/oauth-protected-resource/cad/mcp: 200)" '[ "$(code https://bizomat.ai/.well-known/oauth-protected-resource/cad/mcp)" = 200 ]' || fail=1
           wait_for "Project Management answers (/tasks/: 200 or 302)" 'c=$(code https://bizomat.ai/tasks/); [ "$c" = 200 ] || [ "$c" = 302 ]' || fail=1
           wait_for "BIZOMAT ERP answers (/erp/login: 200)" '[ "$(code https://bizomat.ai/erp/login)" = 200 ]' || fail=1
           # One workspace: every tool opens inside BIZOMAT ERP (/erp/<tool>); its own address answers 302 there.
