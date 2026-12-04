@@ -257,6 +257,26 @@ checks and stopping cados have not happened. The pull request is left open, unme
 next routine deploy stop at the preflight (the memory change), and deploying it while cados still runs costs the 2 GB
 before it saves cados. Merge it when the owner is ready to run steps 1 to 7 together.
 
+### On hold since 4 Dec 2026: no 2 GB on the work Machine's host
+
+kevinjogin/bizomat-site#153 and #152 were merged and deployed on 4 Dec 2026 (runs 72 and 73, with
+`allow_machine_change = YES`). proxy and web took the new image; the work Machine's update was refused both times by
+Fly before it changed anything: "could not reserve resource for machine: insufficient memory available to fulfill
+request on the current host" (its volume pins it to that host). The ERP kept running on the previous image; visitors
+saw one failed request in about 150 in run 72 (the router's replacement) and none in run 73.
+
+So that deploys keep working, `fly.website.toml` holds CAD-in-work off (`BIZOMAT_WORK_CAD = "0"`, work 512 MB, the
+image without CAD, no 8081 check); CAD Automation stays on cados. To turn it back on:
+
+1. Ask Fly for the memory on the running Machine (the owner's computer; restarts the ERP for a few seconds when it
+   succeeds, changes nothing when the host is still full):
+   `fly machine update 80e971da556628 -a bizomat --vm-memory 2048 --yes`
+2. When it succeeds, merge the pull request that reverts the hold and deploy it (no Machine change is left for the
+   preflight, so `allow_machine_change` is not needed); then continue with section 6, step 3.
+
+If the host stays full, the other way is moving the work Machine to another host in syd, which needs a new volume
+(a fork of `work_data`) and the owner's approval.
+
 ## 13. Administration
 
 ```
