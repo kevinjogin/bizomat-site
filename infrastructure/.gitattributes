@@ -1,0 +1,4 @@
+# Scripts that run on Linux (Machines, CI, containers) keep LF line endings in every checkout, Windows included:
+# Git for Windows would otherwise give them CRLF, and bash stops at the first \r (4 Dec 2026, the CAD move).
+*.sh text eol=lf
+*.py text eol=lf

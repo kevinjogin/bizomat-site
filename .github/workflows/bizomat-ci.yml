@@ -184,6 +184,10 @@ jobs:
       # under the supervisor; every step restarts CAD alone and the ERP's data and process stay untouched.
       - name: CAD move rehearsal into the work Machine (REHEARSE_TARGET=work)
         run: sudo env "PATH=$PATH" REHEARSE_TARGET=work bash infrastructure/migrate/test/cad-move/rehearse.sh
+      # The tool as the owner runs it, from a Windows checkout: its scripts with CRLF line endings must still reach the
+      # Machines with LF (4 Dec 2026: export.sh stopped on cados at `set -euo pipefail\r`).
+      - name: CAD move rehearsal from a Windows (CRLF) checkout
+        run: sudo env "PATH=$PATH" REHEARSE_TARGET=work REHEARSE_CRLF=1 bash infrastructure/migrate/test/cad-move/rehearse.sh
       - name: The work Machine's supervisor (two services, restarts, backoff, stop; stand-in services)
         run: python3 infrastructure/fly/test/supervise_test.py
       - name: fly.toml and fly.website.toml (groups, the one public service, volumes, the CAD route)

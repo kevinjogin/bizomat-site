@@ -6,6 +6,9 @@
 #
 #   sudo bash infrastructure/migrate/test/cad-move/rehearse.sh                          the cad group (fly.toml's plan)
 #   sudo REHEARSE_TARGET=work bash infrastructure/migrate/test/cad-move/rehearse.sh     the work Machine (production)
+#   REHEARSE_CRLF=1 (with either): the tool runs from a copy checked out as Git for Windows does (core.autocrlf: the
+#   scripts it sends with CRLF line endings), as on the owner's computer, where export.sh once failed on cados with
+#   `set: pipefail\r: invalid option name` (4 Dec 2026). The tool must send them with LF.
 #
 # REHEARSE_TARGET=work: the Machine "m_cad" is the work Machine of fly.website.toml: the real entrypoint with
 # BIZOMAT_WORK_CAD=1 starts the real supervisor (infrastructure/fly/supervise.py), which runs a stand-in ERP
@@ -59,6 +62,16 @@ trap cleanup EXIT
 cleanup
 rm -rf "$W"
 mkdir -p "$W/bin" "$W/libbz" "$W/appcad/opensketch" "$W/out"
+if [ "${REHEARSE_CRLF:-}" = 1 ]; then
+  # the tool and what it reads from the checkout, with CRLF in every script as a Windows checkout has them
+  mkdir -p "$W/crlf/infrastructure/migrate/cad" "$W/crlf/apps"
+  cp -a "$REPO/infrastructure/migrate/cad/." "$W/crlf/infrastructure/migrate/cad/"
+  cp "$REPO/apps/cad-source.json" "$W/crlf/apps/"
+  cp "$REPO/fly.website.toml" "$W/crlf/"
+  for f in "$W"/crlf/infrastructure/migrate/cad/*.sh; do sed -i 's/$/\r/' "$f"; done
+  grep -q $'\r$' "$W/crlf/infrastructure/migrate/cad/export.sh" || bad "could not make the CRLF copy"
+  TOOL="$W/crlf/infrastructure/migrate/cad/to-fly.mjs"
+fi
 chmod 0755 "$W" "$W/appcad" "$W/appcad/opensketch"
 
 # the platform's users and the mount points, as in the image
@@ -117,6 +130,7 @@ fi
 erp_untouched() { # the ERP's data byte for byte, and its process started once only
   [ "$TARGET" = work ] || return 0
   [ "$(cd "$W/m/m_cad/data/work" && find . -type f ! -name starts.log -print0 | sort -z | xargs -0 sha256sum | sha256sum)" = "$ERP_SUM" ] || bad "the ERP's data changed ($1)"
+  [ -f "$W/m/m_cad/data/work/starts.log" ] || bad "the ERP never started ($1)"
   [ "$(wc -l <"$W/m/m_cad/data/work/starts.log")" = 1 ] || bad "the ERP was restarted ($1)"
   curl -sS -m 5 http://127.0.0.1:8002/api/health | grep -q '"ok"' || bad "the ERP does not answer ($1)"
 }
@@ -175,7 +189,7 @@ state = {
         "cados": {"machines": ["m_old"],
                   "secrets": {"OPENSKETCH_PASSWORD": "rehearsal-legacy-password-1", "OPENSKETCH_ACCESS_CODE": "rehearsal-access-code-2",
                               "GOOGLE_CLIENT_ID": "rehearsal-google-id-3", "GOOGLE_CLIENT_SECRET": "rehearsal-google-secret-4",
-                              "SENTRY_DSN": "rehearsal-sentry-5"},
+                              "BIZOMAT_ID_CLIENT_SECRET": "rehearsal-bizomat-id-6", "SENTRY_DSN": "rehearsal-sentry-5"},
                   "volumes": [{"id": "vol_old", "name": "opensketch_data", "region": "ams", "size_gb": 1, "attached_machine_id": "m_old", "state": "created"}],
                   "ips": [{"Address": "66.241.125.206", "Type": "shared_v4", "Region": "global"}, {"Address": "2a09:8280:1::aaaa:bbbb", "Type": "v6", "Region": "global"}],
                   "certs": [{"hostname": "cados.kevos.com"}]},
@@ -247,6 +261,8 @@ wait_for() { for _ in $(seq 1 60); do if eval "$1"; then return 0; fi; sleep 1; 
 wait_for '[ "$(get /cad/healthz | field "[\"version\"]" 2>/dev/null)" = 685cf0d ]' || bad "the old app does not answer through the router"
 wait_for 'get /cad/healthz >/dev/null && curl -sS -m 5 http://127.0.0.1:$TGT_PORT/healthz | grep -q waiting-for-data' || bad "the cad Machine does not show its holding page"
 KID="$(get /cad/v2/keys | field '["keys"][0]["kid"]')"
+# the supervisor starts the ERP beside CAD Automation; on a slow computer it may answer a moment after CAD's holding page
+[ "$TARGET" != work ] || wait_for '[ -s "$W/m/m_cad/data/work/starts.log" ] && curl -sS -m 5 http://127.0.0.1:8002/api/health | grep -q "\"ok\""' || bad "the ERP does not start beside CAD Automation"
 erp_untouched "the stage"
 ok "the stage: cados serves bizomat.ai/cad (685cf0d), the cad Machine waits for its data (holding page)"
 
@@ -275,7 +291,7 @@ FAKEFLY_FAIL=sftp-get,ssh-stdin run apply apply "$W/f2" || bad "apply failed: $(
   cmp -s "$OLD/$f" "$W/m/m_cad/data/cad/$f" || bad "$f differs on the cad volume"
 done
 [ ! -e "$W/m/m_cad/data/cad/users.json.42.tmp" ] || bad "a .tmp file came across"
-for n in OPENSKETCH_PASSWORD OPENSKETCH_ACCESS_CODE GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET; do
+for n in OPENSKETCH_PASSWORD OPENSKETCH_ACCESS_CODE GOOGLE_CLIENT_ID GOOGLE_CLIENT_SECRET BIZOMAT_ID_CLIENT_SECRET; do
   [ -f "$W/m/m_cad/data/cad/.secrets/$n" ] || bad "setting $n not moved"
   [ "$(stat -c '%u %a' "$W/m/m_cad/data/cad/.secrets/$n")" = "0 600" ] || bad "setting file $n must be root 0600"
 done
@@ -283,6 +299,13 @@ done
 [ ! -e "$W/m/m_cad/data/cad/.secrets/SENTRY_DSN" ] || bad "a setting that is not CAD Automation's moved"
 pid="$(pgrep -f "cad-standin.py -m opensketch --host :: --port $TGT_PORT" | head -1)"
 tr '\0' '\n' <"/proc/$pid/environ" | grep -qx 'OPENSKETCH_ACCESS_CODE=rehearsal-access-code-2' || bad "the CAD server on cad did not get the moved settings"
+# CAD's BIZOMAT sign-in secret (sign-in, the ERP sync, the scanner) reaches CAD Automation, and no other service
+tr '\0' '\n' <"/proc/$pid/environ" | grep -qx 'BIZOMAT_ID_CLIENT_SECRET=rehearsal-bizomat-id-6' || bad "the CAD server did not get BIZOMAT_ID_CLIENT_SECRET"
+if [ "$TARGET" = work ]; then
+  wpid="$(pgrep -f 'work-standin.mjs' | head -1)"
+  [ -n "$wpid" ] || bad "no ERP stand-in running"
+  if tr '\0' '\n' <"/proc/$wpid/environ" | grep -q 'rehearsal-bizomat-id-6'; then bad "the ERP holds CAD's BIZOMAT sign-in secret"; fi
+fi
 [ "$(stat -c %U "$W/m/m_cad/data/cad/secret.keys")" = bzcad ] || bad "the data must belong to bzcad"
 [ -z "$(ls -A "$W/m/m_cad/data/incoming")" ] || bad "the archive was left on the cad volume"
 [ ! -e "$W/m/m_old/tmp/bizomat-cad" ] || bad "the export was left on cados"
@@ -344,4 +367,4 @@ erp_untouched "retirement"
 ok "retirement: refused until fly.website.toml agrees; previews change nothing; addresses released; app deleted; CAD still answers"
 
 [ "$TARGET" = work ] && ok "the ERP beside CAD Automation: its data byte for byte and one start only, through every step"
-echo "rehearse ($TARGET): all $passed checks passed (logs in $W/out)"
+echo "rehearse ($TARGET${REHEARSE_CRLF:+, CRLF checkout}): all $passed checks passed (logs in $W/out)"
