@@ -23,6 +23,8 @@ export const CAD_TOOL_GROUPS: readonly { group: string; tools: readonly { name: 
     { name: "sw_insert_component", title: "Insert a component", text: "Inserts a part or sub-assembly at a position." },
     { name: "sw_add_mate", title: "Add a mate", text: "Adds a mate between two components." },
     { name: "sw_find_mate_candidates", title: "Suggest mates", text: "Finds likely mates, such as shafts in holes and faces lying on each other." },
+    { name: "sw_mate_component", title: "Mate a component", text: "Chooses and adds the right mates for a part from the faces it touches, without redundant mates." },
+    { name: "sw_explode", title: "Exploded views", text: "Makes an exploded view in every configuration, each part moved off along its axis in order." },
     { name: "sw_check_interference", title: "Interference check", text: "Lists every pair of components that overlap, with the overlap volume." },
   ] },
   { group: "Checking and measuring", tools: [
@@ -35,6 +37,9 @@ export const CAD_TOOL_GROUPS: readonly { group: string; tools: readonly { name: 
     { name: "sw_create_drawing", title: "Create a drawing", text: "Makes a native drawing with standard views, a preferred scale, model dimensions and title block fields." },
     { name: "sw_get_drawing", title: "Read a drawing", text: "Reads the sheet, every view and the title block." },
     { name: "sw_edit_drawing", title: "Edit a drawing", text: "Adds section, detail and projected views, notes and a bill of materials, and moves or rescales views." },
+  ] },
+  { group: "Simulation", tools: [
+    { name: "sw_plastics", title: "SOLIDWORKS Plastics", text: "Checks that SOLIDWORKS Plastics is installed and loaded, and reads the API it offers." },
   ] },
   { group: "Files", tools: [
     { name: "sw_import", title: "Import a file", text: "Opens a STEP, IGES or Parasolid file and saves it as SOLIDWORKS files." },
