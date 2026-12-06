@@ -35,7 +35,7 @@ export const CAD = {
   summary:
     'BIZOMAT CAD Automation connects Claude, ChatGPT or another assistant that supports MCP connectors to SOLIDWORKS on your PC. You describe the part, the change or the check; it builds native, editable features in your own files.',
   /** 30 SOLIDWORKS tools plus request_upload (apps/cad/opensketch/mcp_server.py; tests/test_app_pages.py keeps it equal). */
-  toolCount: 31,
+  toolCount: 34,
   capabilities: [
     { title: 'Parts', text: 'Sketches with relations and dimensions, solved before they reach SOLIDWORKS; over-defined sketches are refused. Extrude, revolve, sweep, loft, hole, fillet, chamfer, shell, draft, mirror, patterns and reference planes.' },
     { title: 'Assemblies', text: 'Insert components, add mates, find mate candidates and check interference. ISO screws, nuts, washers and ball bearings made to size.' },
