@@ -80,10 +80,12 @@ it('lists every task on a long report and keeps scheduled dates out of prioritie
     next: { planned: [{ name: priorities.name, due: '2026-12-15' }] },
   } as unknown as ReportData;
   const html = strFromU8(await executiveExport(report, 'html'));
-  for (const item of delivered) expect(html).toContain(item.name + ' (Completed');
-  expect(html).toContain('<h2>Tooling and Fixtures</h2><ul><li>Adjust guard install brackets (In progress');
-  expect(html).toContain('Category cost recorded in period AUD 125.40');
-  expect(html).toContain('<h2>Production Support</h2><ul><li>Order spares (To do');
+  for (const item of delivered) expect(html).toContain('<td>' + item.name + '</td><td>Completed</td>');
+  expect(html).toContain('<h2>Tooling and Fixtures</h2><table');
+  expect(html).toContain('<td>Adjust guard install brackets</td><td>In progress</td>');
+  expect(html).toContain('Category cost AUD 125.40');
+  expect(html).toContain('<h2>Production Support</h2><table');
+  expect(html).toContain('<td>Order spares</td><td>To do</td>');
   expect(html).not.toMatch(/<h[23]>(Delivery highlights|Next period priorities|Upcoming forecast)<\/h[23]>/);
   expect(html).not.toContain('2026-12-15');
   const docx = unzipSync(await executiveExport(report, 'docx'));

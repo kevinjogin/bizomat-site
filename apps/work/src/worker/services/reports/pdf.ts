@@ -176,12 +176,14 @@ export class Writer {
     this.y -= 6;
   }
 
-  table(headers: string[], rows: string[][], widths: number[], opts: { size?: number } = {}) {
+  table(headers: string[], rows: string[][], widths: number[], opts: { size?: number; continuedTitle?: string; alignRight?: number[] } = {}) {
     const size = opts.size ?? 8.3;
     const pad = size < 8 ? 3 : 4;
     const lh = size * 1.3;
     const total = widths.reduce((a, b) => a + b, 0);
     const cols = widths.map((w) => (w / total) * this.width);
+    const lineX = (x: number, i: number, line: string, font: PDFFont) =>
+      opts.alignRight?.includes(i) ? x + cols[i] - pad - font.widthOfTextAtSize(line, size) : x + pad;
     const drawHeader = () => {
       const hl = headers.map((h, i) => this.lines(h, size, this.bold, cols[i] - pad * 2));
       const h = Math.max(...hl.map((l) => l.length)) * lh + pad * 2;
@@ -189,7 +191,7 @@ export class Writer {
       this.page.drawRectangle({ x: M.left, y: this.y - h, width: this.width, height: h, color: HEAD_BG });
       let x = M.left;
       hl.forEach((ls, i) => {
-        ls.forEach((l, k) => this.page.drawText(l, { x: x + pad, y: this.y - pad - size - k * lh, size, font: this.bold, color: NAVY }));
+        ls.forEach((l, k) => this.page.drawText(l, { x: lineX(x, i, l, this.bold), y: this.y - pad - size - k * lh, size, font: this.bold, color: NAVY }));
         x += cols[i];
       });
       this.y -= h;
@@ -200,11 +202,12 @@ export class Writer {
       const h = Math.max(1, ...cl.map((l) => l.length)) * lh + pad * 2;
       if (this.y - h < M.bottom) {
         this.newPage();
+        if (opts.continuedTitle) this.h3(opts.continuedTitle + ' (continued)');
         drawHeader();
       }
       let x = M.left;
       cl.forEach((ls, i) => {
-        ls.forEach((l, k) => this.page.drawText(l, { x: x + pad, y: this.y - pad - size - k * lh, size, font: this.font, color: TEXT }));
+        ls.forEach((l, k) => this.page.drawText(l, { x: lineX(x, i, l, this.font), y: this.y - pad - size - k * lh, size, font: this.font, color: TEXT }));
         x += cols[i];
       });
       this.y -= h;
