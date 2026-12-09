@@ -46,6 +46,7 @@
     "@tiptap/pm": "^3.32.2",
     "@tiptap/react": "^3.32.2",
     "@tiptap/starter-kit": "^3.32.2",
+    "docx": "9.5.1",
     "fflate": "0.8.3",
     "hono": "^4.13.16",
     "pdf-lib": "1.17.1",

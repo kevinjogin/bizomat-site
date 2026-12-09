@@ -1,0 +1,69 @@
+import { useRef, useState } from 'react';
+import { todayIn } from '../../shared/dates';
+import type { BoardDTO } from '../../shared/types';
+import { errorMessage, postForBlob } from '../lib/api';
+import { Field } from '../components/ui/ui';
+
+const formats = { docx: 'Word', pdf: 'PDF', xlsx: 'Excel', html: 'HTML', csv: 'Task CSV' };
+type Format = keyof typeof formats;
+
+export function AlgReport({ board, timezone, initialMonth }: { board: BoardDTO; timezone: string; initialMonth: string }) {
+  const [mode, setMode] = useState('month');
+  const [month, setMonth] = useState(initialMonth);
+  const [start, setStart] = useState('');
+  const [end, setEnd] = useState('');
+  const [summary, setSummary] = useState('');
+  const [decisions, setDecisions] = useState('');
+  const [nextPriorities, setPriorities] = useState('');
+  const [preview, setPreview] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const frame = useRef<HTMLIFrameElement>(null);
+  const today = todayIn(timezone);
+  const valid = mode === 'month' ? !!month && month <= today.slice(0, 7) : !!start && start <= end && end <= today;
+
+  async function generate(format: Format, show = false) {
+    setBusy(true);
+    setError('');
+    try {
+      const period = mode === 'month' ? { mode, month } : { mode, start, end };
+      const blob = await postForBlob('/boards/' + board.id + '/reports/alg-executive', { period, timezone, format, commentary: { summary, decisions, nextPriorities } });
+      if (show) setPreview(await blob.text());
+      else {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'ALG-Operation-Excellence-' + board.name + '-' + (mode === 'month' ? month : start + '-to-' + end) + '.' + format;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+    } catch (e) { setError(errorMessage(e)); }
+    finally { setBusy(false); }
+  }
+
+  return <div className="report-layout">
+    <fieldset className="report-config" disabled={busy} onChange={() => setPreview('')}>
+      <h3>Operation Excellence</h3>
+      <p>Alchin Long Group · CEO and Executive Team</p>
+      <Field label="Project" htmlFor="alg-project"><input id="alg-project" className="input" value={board.name} readOnly /></Field>
+      <Field label="Reporting period" htmlFor="alg-reporting-period"><select id="alg-reporting-period" className="select" value={mode} onChange={e => setMode(e.target.value)}><option value="month">Calendar month</option><option value="range">Date range</option></select></Field>
+      {mode === 'month' ? <Field label="Month" htmlFor="alg-month"><input id="alg-month" type="month" className="input" value={month} max={today.slice(0, 7)} onChange={e => setMonth(e.target.value)} /></Field> : <>
+        <Field label="Start date" htmlFor="alg-start-date"><input id="alg-start-date" type="date" className="input" value={start} max={end || today} onChange={e => setStart(e.target.value)} /></Field>
+        <Field label="End date" htmlFor="alg-end-date"><input id="alg-end-date" type="date" className="input" value={end} min={start} max={today} onChange={e => setEnd(e.target.value)} /></Field>
+      </>}
+      <Field label="Executive summary" htmlFor="alg-executive-summary"><textarea id="alg-executive-summary" className="textarea" maxLength={4000} value={summary} onChange={e => setSummary(e.target.value)} /></Field>
+      <Field label="Decisions required from the executive team" htmlFor="alg-decisions-required-from-the-executive-team"><textarea id="alg-decisions-required-from-the-executive-team" className="textarea" maxLength={4000} value={decisions} onChange={e => setDecisions(e.target.value)} /></Field>
+      <Field label="Next period priorities" htmlFor="alg-next-period-priorities"><textarea id="alg-next-period-priorities" className="textarea" maxLength={4000} value={nextPriorities} onChange={e => setPriorities(e.target.value)} /></Field>
+    </fieldset>
+    <div className="report-preview">
+      <div className="report-preview-bar row wrap">
+        <button className="btn primary" disabled={busy || !valid} onClick={() => generate('html', true)}>Preview</button>
+        {preview && <button className="btn" onClick={() => frame.current?.contentWindow?.print()}>Print</button>}
+        {(Object.keys(formats) as Format[]).map(f => <button key={f} className="btn" disabled={busy || !valid} onClick={() => generate(f)}>{formats[f]}</button>)}
+      </div>
+      {busy && <p role="status">Generating report…</p>}
+      {error && <p className="error-box" role="alert">{error}</p>}
+      {preview && <iframe ref={frame} className="report-frame" title="ALG executive report preview" sandbox="allow-same-origin allow-modals" srcDoc={preview} />}
+    </div>
+  </div>;
+}

@@ -47,7 +47,7 @@ export function pdfSafe(s: unknown): string {
   return out;
 }
 
-class Writer {
+export class Writer {
   doc!: PDFDocument;
   font!: PDFFont;
   bold!: PDFFont;

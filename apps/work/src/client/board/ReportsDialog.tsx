@@ -10,7 +10,9 @@ import type { BoardBundle, BoardDTO } from '../../shared/types';
 import { errorMessage, get, post } from '../lib/api';
 import { appUrl } from '../lib/base';
 import { formatBytes, timeAgo } from '../lib/format';
-import { useUser, useWorkspace } from '../lib/session';
+import { AlgReport } from './AlgReport';
+import { canUseAlgReport } from '../../shared/alg-report';
+import { useSession, useUser, useWorkspace } from '../lib/session';
 import { Icon } from '../components/ui/Icon';
 import { EmptyState, ErrorBox, Field, Loading, Spinner } from '../components/ui/ui';
 import { Modal, useToast } from '../components/ui/overlays';
@@ -50,9 +52,11 @@ function lastMonth(): string {
 export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClose: () => void }) {
   const ws = useWorkspace();
   const user = useUser();
+  const { session } = useSession();
+  const algAccess = canUseAlgReport(user.email, session?.platformRole);
   const toast = useToast();
   const qc = useQueryClient();
-  const [tab, setTab] = useState<'create' | 'history'>('create');
+  const [tab, setTab] = useState<'create' | 'history' | 'alg'>('create');
   const [boardId, setBoardId] = useState(bundle.board.id);
   const boards = useQuery({ queryKey: ['boards', ws.id], queryFn: () => get<BoardDTO[]>(`/workspaces/${ws.id}/boards`) });
   const reportable = (boards.data ?? []).filter((b) => b.access && b.kind !== 'template');
@@ -158,9 +162,10 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
       <div className="col" style={{ width: '100%', minHeight: 0 }}>
         <div className="tabs" style={{ padding: '0 var(--ui-s18, 18px)', borderBottom: '1px solid var(--border)' }} role="tablist">
           <button role="tab" aria-selected={tab === 'create'} className={`tab${tab === 'create' ? ' active' : ''}`} onClick={() => setTab('create')}><Icon name="plus" size={14} /> New report</button>
+          {algAccess && <button role="tab" aria-selected={tab === 'alg'} className={'tab' + (tab === 'alg' ? ' active' : '')} onClick={() => setTab('alg')}>ALG executive report</button>}
           <button role="tab" aria-selected={tab === 'history'} className={`tab${tab === 'history' ? ' active' : ''}`} onClick={() => setTab('history')}><Icon name="history" size={14} /> Report history</button>
         </div>
-        {tab === 'history' ? (
+        {tab === 'alg' && algAccess ? <AlgReport board={bundle.board} timezone={tz} initialMonth={lastMonth()} /> : tab === 'history' ? (
           <History boardId={boardId} />
         ) : (
           <div className="report-layout">

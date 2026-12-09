@@ -7,6 +7,9 @@ import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { HttpError, badRequest, body, clientIp, newId, notFound, now, parseJson, sha256Hex } from '../lib/util';
+import { canUseAlgReport } from '../../shared/alg-report';
+import { todayIn } from '../../shared/dates';
+import { requirePlatformAdmin } from '../services/platform-admin';
 import { rateLimit } from '../auth/rate-limit';
 import { auditEventStmt, auditStmt } from '../services/audit';
 import { financePolicy, memberAccessMap, requireProject } from '../services/access';
@@ -75,6 +78,37 @@ async function prepare(c: Context<AppEnv>, boardId: string, options: ReportOptio
   });
   return { p, data, opts };
 }
+
+// Generated on demand. These private exports never enter shared board history or notifications.
+const algOptions = z.object({
+  period: z.discriminatedUnion('mode', [
+    z.object({ mode: z.literal('month'), month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/) }),
+    z.object({ mode: z.literal('range'), start: z.iso.date(), end: z.iso.date() }),
+  ]),
+  timezone: z.string().max(64),
+  commentary: optionsSchema.shape.commentary,
+  format: z.enum(['html', 'pdf', 'docx', 'xlsx', 'csv']),
+});
+
+reportRoutes.post('/boards/:id/reports/alg-executive', requirePlatformAdmin, async (c) => {
+  if (!canUseAlgReport(c.get('user').email, c.get('platformRole'))) throw notFound('Report');
+  const { period, timezone, commentary, format } = await body(c, algOptions);
+  const today = todayIn(timezone);
+  if (period.mode === 'range' && (period.start > period.end || period.end > today)) throw badRequest('Choose an ordered date range ending today or earlier.');
+  if (period.mode === 'month' && period.month > today.slice(0, 7)) throw badRequest('Choose the current month or an earlier month.');
+  await rateLimit(c.env.DB, 'alg-report:' + c.get('user').id, 60, 10 * 60_000);
+  const { data } = await prepare(c, c.req.param('id'), {
+    ...(period.mode === 'month' ? { type: 'monthly', month: period.month } : { type: 'custom', start: period.start, end: period.end }),
+    timezone, commentary, confidentiality: 'Confidential', sections: ['summary', 'overview', 'risks', 'finance', 'next'],
+  }, false, null);
+  const { executiveExport } = await import('../services/reports/alg');
+  const bytes = await executiveExport(data, format);
+  return new Response(new Uint8Array(bytes).buffer, { headers: {
+    'Content-Type': format === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : FORMATS[format].type,
+    'Content-Disposition': 'attachment; filename="ALG-Operation-Excellence-' + data.meta.period.start + '-' + data.meta.period.end + '.' + format + '"',
+    'Cache-Control': 'private, no-store', 'X-Content-Type-Options': 'nosniff',
+  } });
+});
 
 reportRoutes.post('/boards/:id/reports/preview', async (c) => {
   const user = c.get('user');
