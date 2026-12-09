@@ -182,8 +182,11 @@ describe('workflow 7: employee, recruitment, onboarding, training, performance a
     expect(JSON.stringify(history)).not.toContain('7800000');
 
     // leave in self service: 3 working days, approved by the manager, never by the person
-    const from = monday(2);
-    const leave = await create(staff, co, 'hr_leave', { employee: empId, leaveType: annual.record.id, fromDate: from, toDate: new Date(Date.parse(`${from}T00:00:00Z`) + 2 * 86_400_000).toISOString().slice(0, 10), reason: 'Family' });
+    // Both requests draw from the annual balance shown by the current-year report.
+    const juneFirst = new Date(Date.UTC(new Date().getUTCFullYear(), 5, 1));
+    const firstMonday = juneFirst.getTime() + ((8 - juneFirst.getUTCDay()) % 7) * 86_400_000;
+    const leaveDate = (offsetDays: number) => new Date(firstMonday + offsetDays * 86_400_000).toISOString().slice(0, 10);
+    const leave = await create(staff, co, 'hr_leave', { employee: empId, leaveType: annual.record.id, fromDate: leaveDate(0), toDate: leaveDate(2), reason: 'Family' });
     expect(leave.record.data.days).toBe(3);
     expect(leave.record.approverId).toBe(manager.userId);
     await step(staff, co, 'hr_leave', leave.record.id, 'submit');
@@ -199,7 +202,7 @@ describe('workflow 7: employee, recruitment, onboarding, training, performance a
     const bal = await hr.json('GET', obj(co, 'hr_leave', '/report/balances'));
     const row = bal.report.rows.find((r: any) => r.leaveType === 'Annual leave');
     expect(row).toMatchObject({ allowed: 20, taken: 3, left: 17 });
-    const big = await create(staff, co, 'hr_leave', { employee: empId, leaveType: annual.record.id, fromDate: monday(4), toDate: new Date(Date.parse(`${monday(4)}T00:00:00Z`) + 23 * 86_400_000).toISOString().slice(0, 10) });
+    const big = await create(staff, co, 'hr_leave', { employee: empId, leaveType: annual.record.id, fromDate: leaveDate(14), toDate: leaveDate(37) });
     expect(big.record.data.days).toBe(18);
     const over = await staff.req('POST', obj(co, 'hr_leave', `/${big.record.id}/step/submit`), {});
     expect(over.status).toBe(409);
