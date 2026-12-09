@@ -106,6 +106,7 @@ export const CATEGORY_COVERS: Record<string, Look> = {
 
 /** Individually authored publications and guides. */
 const SPECIAL_COVERS: Record<string, Look> = {
+  'waterworks-in-eight-decisions': { motif: 'waterwheel', tone: 'ember' },
   'read-the-numbers-understand-the-business': { motif: 'lens', tone: 'graphite' },
   'win-work-you-can-deliver': { motif: 'pathway', tone: 'ember' },
   'weld-repairs-that-hold': { motif: 'beam', tone: 'ember' },

@@ -1,6 +1,15 @@
 {
  "links": [
   {
+   "reados": "publication/waterworks-in-eight-decisions",
+   "chapter": "lift-water-on-demand",
+   "tool": "pump-operating-point",
+   "type": "complements",
+   "note": "Compare the duty of a modern centrifugal pump against the static lift and system losses in the town example.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
    "reados": "publication/arc-welding-by-the-numbers",
    "chapter": "the-arc-as-a-heat-source",
    "tool": "welding-heat-input",
