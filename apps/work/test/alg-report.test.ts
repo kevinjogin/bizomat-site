@@ -60,7 +60,7 @@ it('reports period changes and remaining forecasts without mixing currencies or 
   expect(delivery.rows).toHaveLength(2);
   expect(delivery.rows.every(row => row.bucket === 'forecast')).toBe(true);
   expect(displayAmounts(delivery.actual)).toBe('AUD 25.40 / -USD 5.00');
-  expect(displayAmounts(delivery.categoryTotals.forecast.get('Uncategorised')!.actual)).toBe(displayAmounts(delivery.actual));
+  expect(displayAmounts(delivery.categoryTotals.forecast.get('Activities')!.actual)).toBe(displayAmounts(delivery.actual));
   expect(displayAmounts(delivery.forecast)).toBe('AUD 74.45');
   expect(buildAlgDelivery({ ...input, financeAllowed: false }).actual.size).toBe(0);
   expect(buildAlgDelivery({ ...input, statusAt: () => 'done' }).forecast.size).toBe(0);
@@ -84,10 +84,10 @@ it('lists every task on a long report and keeps scheduled dates out of prioritie
   } as unknown as ReportData;
   const html = strFromU8(await executiveExport(report, 'html'));
   for (const item of delivered) expect(html).toContain('<td>' + item.name + '</td><td>Not recorded</td>');
-  expect(html).toContain('<h3>Tooling and Fixtures</h3><table');
+  expect(html).toContain('<h4>Tooling and Fixtures</h4><table');
   expect(html).toContain('<td>Adjust guard install brackets</td><td>Actual to date AUD 420.00</td>');
   expect(html).toContain('Category actual cost AUD 125.40');
-  expect(html).toContain('<h3>Production Support</h3><table');
+  expect(html).toContain('<h4>Production Support</h4><table');
   expect(html).toContain('<td>Order spares</td><td>Not recorded</td>');
   expect(html).not.toMatch(/<h[23]>(Delivery highlights|Next period priorities|Upcoming forecast)<\/h[23]>/);
   expect(html).not.toContain('2026-12-15');
@@ -154,7 +154,7 @@ it('records completion and excludes cancelled tasks and their subtasks from ALG 
   const report = await response.text();
   expect(response.status).toBe(200);
   expect(report).toContain('Delivered guard');
-  expect(report).toContain('<h2>Completed work</h2>');
+  expect(report).toContain('<h3>Completed work</h3>');
   expect(report).not.toContain('Cancelled fixture');
   expect(report).not.toContain('Removed fixture subtask');
 });
@@ -192,6 +192,7 @@ it('uses the current category and unassigned finance price without using the boa
   const groupId = groups[0].id;
   const delivered = await owner.json<ItemDTO>('POST', base + '/items', { name: 'Delivered bracket', groupId, values: { [category.id]: ['tools'], [price.id]: 420, [done.id]: 'done' } });
   await owner.json('POST', base + '/items', { name: 'Upcoming repair', groupId, values: { [category.id]: ['tools'], [price.id]: 100, [done.id]: 'todo' } });
+  await owner.json('POST', base + '/items', { name: 'General support', groupId, values: { [done.id]: 'todo' } });
   await owner.json('PATCH', '/api/items/' + delivered.id, { values: { [category.id]: ['plant'] } });
 
   const today = completedDay(delivered, 'Australia/Sydney')!;
@@ -201,14 +202,17 @@ it('uses the current category and unassigned finance price without using the boa
   const html = await response.text();
   expect(response.status).toBe(200);
   const compactHtml = html.slice(html.indexOf('<small>EXECUTIVE REPORT'));
-  expect(compactHtml).toContain('<h3>Equipment</h3><table');
-  expect(compactHtml).toContain('<h3>Tooling</h3><table');
-  expect(compactHtml).not.toContain('<h3>' + groups[0].name + '</h3>');
+  expect(compactHtml).toContain('<h2>Activities</h2>');
+  expect(compactHtml).toContain('<h4>Activities</h4><table');
+  expect(compactHtml).not.toContain('Uncategorised');
+  expect(compactHtml).toContain('<h4>Equipment</h4><table');
+  expect(compactHtml).toContain('<h4>Tooling</h4><table');
+  expect(compactHtml).not.toContain('<h4>' + groups[0].name + '</h4>');
   expect(compactHtml).toContain('<td>Delivered bracket</td><td>Price AUD 420.00</td>');
   expect(compactHtml).toContain('<td>Upcoming repair</td><td>Price AUD 100.00</td>');
   expect(compactHtml).toContain('Recorded prices on completed work AUD 420.00');
   expect(compactHtml).toContain('Recorded prices on open work AUD 100.00');
   expect(compactHtml).toContain('<p>Report date ');
   expect(compactHtml).not.toContain('>Status<');
-  expect(compactHtml).toContain('<h2>Forecast</h2>');
+  expect(compactHtml).toContain('<h3>Forecast</h3>');
 });

@@ -8,6 +8,7 @@ import type { ItemDTO, ColumnDTO } from '../../../shared/types';
 
 type Amounts = Map<string, bigint>;
 type Bucket = 'completed' | 'forecast';
+export const DEFAULT_ALG_CATEGORY = 'Activities';
 export type DeliveryRow = { name: string; category: string; bucket: Bucket; actual: Amounts; actualToDate: Amounts; price: Amounts };
 type Input = {
   items: ItemDTO[]; columns: ColumnDTO[]; boardCurrency: string | null; workspaceCurrency: string | null;
@@ -64,7 +65,7 @@ export function buildAlgDelivery(input: Input) {
     const upcoming = item.archivedAt == null && (currentStatus === 'in_progress' || currentStatus === 'not_started');
     const bucket = delivered ? 'completed' : upcoming ? 'forecast' : null;
     const parent = item.parentItemId ? itemsById.get(item.parentItemId) : undefined;
-    const category = (categoryColumn && (categoryOf(item, categoryColumn) || (parent && categoryOf(parent, categoryColumn)))) || 'Uncategorised';
+    const category = (categoryColumn && (categoryOf(item, categoryColumn) || (parent && categoryOf(parent, categoryColumn)))) || DEFAULT_ALG_CATEGORY;
     const spent = new Map<string, bigint>();
     const price = new Map<string, bigint>();
     const estimate = new Map<string, bigint>();
@@ -108,7 +109,7 @@ export function buildAlgDelivery(input: Input) {
     rows.push({ name: item.name, category, bucket, actual: period, actualToDate: bucket === 'forecast' ? spentNow : spent, price });
   }
   rows.sort((a, b) => a.bucket.localeCompare(b.bucket)
-    || Number(a.category === 'Uncategorised') - Number(b.category === 'Uncategorised')
+    || Number(a.category === DEFAULT_ALG_CATEGORY) - Number(b.category === DEFAULT_ALG_CATEGORY)
     || a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
   return { actual, forecast, rows, categoryTotals, completedPrices, openPrices };
 }

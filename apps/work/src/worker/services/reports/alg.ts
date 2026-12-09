@@ -5,10 +5,10 @@ import { algLogo } from './alg-logo';
 import { esc, fmtDay } from './html';
 import { Writer } from './pdf';
 import { renderWorkbook, csvCell } from './xlsx';
-import { displayAmounts, type DeliveryRow } from './alg-delivery';
+import { DEFAULT_ALG_CATEGORY, displayAmounts, type DeliveryRow } from './alg-delivery';
 
 type TaskCells = [task: string, cost: string];
-type Section = { heading: string; lines: string[]; table?: TaskCells[]; subtotal?: string; category?: boolean };
+type Section = { heading: string; lines: string[]; table?: TaskCells[]; subtotal?: string; level?: 3 | 4 };
 const TASK_HEADERS = ['Task', 'Cost or price'];
 const TASK_WIDTHS = [70, 30];
 
@@ -45,6 +45,7 @@ function executiveSections(r: ReportData): Section[] {
   const { rows, actual, forecast, categoryTotals, completedPrices, openPrices } = r.algDelivery;
   add('Executive summary', [c.summary || '']);
   add('Decisions required', [c.decisions || '']);
+  sections.push({ heading: 'Activities', lines: [] });
   for (const [bucket, heading, empty] of [
     ['completed', 'Completed work', 'No tasks completed in this reporting period.'],
     ['forecast', 'Forecast', 'No in progress or to do tasks.'],
@@ -56,7 +57,7 @@ function executiveSections(r: ReportData): Section[] {
       if (category) category.push(row);
       else categories.set(row.category, [row]);
     }
-    sections.push({ heading, lines: categories.size ? [] : [empty] });
+    sections.push({ heading, lines: categories.size ? [] : [empty], level: 3 });
     for (const [name, category] of categories) {
       const amounts = categoryTotals[bucket].get(name);
       const subtotals = [
@@ -64,7 +65,7 @@ function executiveSections(r: ReportData): Section[] {
         amounts?.prices.size ? 'Category recorded prices ' + displayAmounts(amounts.prices) : '',
       ].filter(Boolean);
       sections.push({
-        heading: cleanText(name) || 'Uncategorised', lines: [], category: true,
+        heading: cleanText(name) || DEFAULT_ALG_CATEGORY, lines: [], level: 4,
         table: category.map(taskCells), subtotal: subtotals.join(', ') || undefined,
       });
     }
@@ -104,7 +105,7 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
       ...(section.table ? [TASK_HEADERS, ...section.table] : []),
       ...(section.subtotal ? [[section.subtotal]] : []),
     ])];
-    const deliveries = [['Section', 'Category', ...TASK_HEADERS], ...r.algDelivery!.rows.map(row => [row.bucket === 'completed' ? 'Completed work' : 'Forecast', cleanText(row.category), ...taskCells(row)])];
+    const deliveries = [['Section', 'Category', ...TASK_HEADERS], ...r.algDelivery!.rows.map(row => [row.bucket === 'completed' ? 'Completed work' : 'Forecast', cleanText(row.category) || DEFAULT_ALG_CATEGORY, ...taskCells(row)])];
     if (format === 'csv') return new TextEncoder().encode([...summary, [], ...deliveries].map(row => row.map(csvCell).join(',')).join('\r\n'));
     return renderWorkbook(r, [
       { name: 'Monthly brief', rows: summary, header: -1, widths: [60, 22, 23], portrait: true },
@@ -124,7 +125,7 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
     for (const section of sections) {
       const heading = new Paragraph({
         keepNext: true, spacing: { before: 150, after: 35 },
-        children: [new TextRun({ text: section.heading, bold: true, color: '152E50', size: section.category ? 22 : 27 })],
+        children: [new TextRun({ text: section.heading, bold: true, color: '152E50', size: section.level === 4 ? 22 : section.level === 3 ? 24 : 27 })],
       });
       children.push(heading, ...section.lines.map(line => para('•  ' + line)));
       if (section.table) {
@@ -165,7 +166,8 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
     for (const line of [subtitle, reportDate, author]) w.text(line, { size: 10 });
     for (const section of sections) {
       w.ensure(section.table ? 77 : 55);
-      if (section.category) w.h3(section.heading);
+      if (section.level === 4) w.text(section.heading, { size: 10, bold: true, color: navy, gap: 4 });
+      else if (section.level === 3) w.h3(section.heading);
       else w.h2(section.heading);
       if (section.lines.length) w.bullets(section.lines);
       if (section.table) w.table(TASK_HEADERS, section.table, TASK_WIDTHS, { size: 9, continuedTitle: section.heading, alignRight: [1] });
@@ -183,12 +185,13 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
     '<table class="tasks"><colgroup><col style="width:70%"><col style="width:30%"></colgroup>' +
     '<thead><tr>' + TASK_HEADERS.map(title => '<th scope="col">' + esc(title) + '</th>').join('') + '</tr></thead>' +
     '<tbody>' + rows.map(cells => '<tr>' + cells.map(value => '<td>' + esc(value) + '</td>').join('') + '</tr>').join('') + '</tbody></table>';
-  const htmlSections = sections.map(section =>
-    (section.category ? '<section><h3>' + esc(section.heading) + '</h3>' : '<section><h2>' + esc(section.heading) + '</h2>') + htmlList(section.lines) +
-    (section.table ? htmlTaskTable(section.table) : '') +
-    (section.subtotal ? '<p class="subtotal">' + esc(section.subtotal) + '</p>' : '') + '</section>',
-  ).join('');
+  const htmlSections = sections.map(section => {
+    const heading = 'h' + (section.level ?? 2);
+    return '<section><' + heading + '>' + esc(section.heading) + '</' + heading + '>' + htmlList(section.lines) +
+      (section.table ? htmlTaskTable(section.table) : '') +
+      (section.subtotal ? '<p class="subtotal">' + esc(section.subtotal) + '</p>' : '') + '</section>';
+  }).join('');
   return new TextEncoder().encode(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(r.meta.title)}</title><style>
-    @page{size:A4 portrait;margin:15mm}*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#152e50;font:10.5pt/1.35 Arial,sans-serif}article{max-width:190mm;margin:10px auto;padding:8mm;background:white}header img{float:right;width:30mm}small{color:#a3142a;font-weight:bold;letter-spacing:.1em}h1{margin:4px 0;font-size:24pt}h2{font-size:13pt;border-bottom:1px solid #c9d1dc;margin:12px 0 4px}h3{font-size:11pt;color:#304967;margin:9px 0 3px}.tasks{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10pt}.tasks th,.tasks td{padding:4px 6px;text-align:left;border-bottom:1px solid #dce3eb;vertical-align:top;overflow-wrap:anywhere}.tasks th{background:#edf1f6;font-weight:bold}.tasks td:last-child,.tasks th:last-child{text-align:right;font-variant-numeric:tabular-nums}.subtotal{text-align:right;font-weight:bold;margin:6px 0 2px}p{margin:3px 0;overflow-wrap:anywhere}ul{padding-left:18px;margin:4px 0}li{margin:3px 0;overflow-wrap:anywhere}footer{margin-top:16px;color:#506078;font-size:9pt}@media print{body{background:white}article{max-width:none;margin:0;padding:0}.tasks th{print-color-adjust:exact}h2,h3{break-after:avoid}thead{display:table-header-group}tr,li{break-inside:avoid}}
+    @page{size:A4 portrait;margin:15mm}*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#152e50;font:10.5pt/1.35 Arial,sans-serif}article{max-width:190mm;margin:10px auto;padding:8mm;background:white}header img{float:right;width:30mm}small{color:#a3142a;font-weight:bold;letter-spacing:.1em}h1{margin:4px 0;font-size:24pt}h2{font-size:13pt;border-bottom:1px solid #c9d1dc;margin:12px 0 4px}h3{font-size:12pt;margin:10px 0 4px}h4{font-size:10.5pt;color:#304967;margin:8px 0 3px}.tasks{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10pt}.tasks th,.tasks td{padding:4px 6px;text-align:left;border-bottom:1px solid #dce3eb;vertical-align:top;overflow-wrap:anywhere}.tasks th{background:#edf1f6;font-weight:bold}.tasks td:last-child,.tasks th:last-child{text-align:right;font-variant-numeric:tabular-nums}.subtotal{text-align:right;font-weight:bold;margin:6px 0 2px}p{margin:3px 0;overflow-wrap:anywhere}ul{padding-left:18px;margin:4px 0}li{margin:3px 0;overflow-wrap:anywhere}footer{margin-top:16px;color:#506078;font-size:9pt}@media print{body{background:white}article{max-width:none;margin:0;padding:0}.tasks th{print-color-adjust:exact}h2,h3,h4{break-after:avoid}thead{display:table-header-group}tr,li{break-inside:avoid}}
     </style></head><body><article><header><img alt="Alchin Long Group" src="data:image/png;base64,${algLogo}"><small>EXECUTIVE REPORT</small><h1>${title}</h1><p>${esc(subtitle)}</p><p>${esc(reportDate)}</p><p>${esc(author)}</p></header>${htmlSections}<footer>Alchin Long Group</footer></article></body></html>`);
 }
