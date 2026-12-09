@@ -11,6 +11,7 @@
 // Sections L to N (schedule, baseline, earned value) come from the project controls services at the report's status
 // date: see controls.ts.
 
+import { buildAlgDelivery } from './alg-delivery';
 import { getColumnType, labelsOf, type ColumnLike } from '../../../shared/columns';
 import { addDays, addMonths, startOfMonth, todayIn } from '../../../shared/dates';
 import { summariseFinance, type FinanceSummary } from '../../../shared/finance';
@@ -81,6 +82,7 @@ export interface TimelineEvent {
 }
 
 export interface ReportData {
+  algDelivery?: ReturnType<typeof buildAlgDelivery>;
   schema: number;
   meta: {
     title: string;
@@ -247,6 +249,7 @@ interface Change {
 }
 
 export interface BuildInput {
+  algExecutive?: boolean;
   board: BoardRow;
   organisation: string;
   options: ReportOptions;
@@ -656,6 +659,12 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
   const commentary = { ...(options.commentary ?? {}), author: input.generatedBy.name };
 
   const data: ReportData = {
+    ...(input.algExecutive ? { algDelivery: buildAlgDelivery({
+      items: top, columns, boardCurrency: board.currency ?? null, workspaceCurrency: input.workspaceCurrency,
+      start: S, end: E, completed: new Set(completedIn.map(i => i.id)), touched,
+      groupName, issues: new Map([...derived, ...recordedRisks].map(r => [r.taskId, r.kind])),
+      financeAllowed: wantFinance, isDone: i => statusAt(i, E) === 'done', milestone: isMilestone, valueAt,
+    }) } : {}),
     schema: REPORT_SCHEMA_VERSION,
     meta: {
       title: `${REPORT_TYPE_LABELS[options.type]}: ${board.name}`,

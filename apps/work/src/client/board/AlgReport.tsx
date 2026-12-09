@@ -4,7 +4,7 @@ import type { BoardDTO } from '../../shared/types';
 import { errorMessage, postForBlob } from '../lib/api';
 import { Field } from '../components/ui/ui';
 
-const formats = { docx: 'Word', pdf: 'PDF', xlsx: 'Excel', html: 'HTML', csv: 'Task CSV' };
+const formats = { docx: 'Word', pdf: 'PDF', xlsx: 'Excel', html: 'HTML', csv: 'Delivery CSV' };
 type Format = keyof typeof formats;
 
 export function AlgReport({ board, timezone, initialMonth }: { board: BoardDTO; timezone: string; initialMonth: string }) {
@@ -44,7 +44,7 @@ export function AlgReport({ board, timezone, initialMonth }: { board: BoardDTO; 
   return <div className="report-layout">
     <fieldset className="report-config" disabled={busy} onChange={() => setPreview('')}>
       <h3>Operation Excellence</h3>
-      <p>Alchin Long Group · CEO and Executive Team</p>
+      <p>Alchin Long Group</p>
       <Field label="Project" htmlFor="alg-project"><input id="alg-project" className="input" value={board.name} readOnly /></Field>
       <Field label="Reporting period" htmlFor="alg-reporting-period"><select id="alg-reporting-period" className="select" value={mode} onChange={e => setMode(e.target.value)}><option value="month">Calendar month</option><option value="range">Date range</option></select></Field>
       {mode === 'month' ? <Field label="Month" htmlFor="alg-month"><input id="alg-month" type="month" className="input" value={month} max={today.slice(0, 7)} onChange={e => setMonth(e.target.value)} /></Field> : <>
@@ -52,7 +52,7 @@ export function AlgReport({ board, timezone, initialMonth }: { board: BoardDTO; 
         <Field label="End date" htmlFor="alg-end-date"><input id="alg-end-date" type="date" className="input" value={end} min={start} max={today} onChange={e => setEnd(e.target.value)} /></Field>
       </>}
       <Field hint="Up to 240 characters per note." label="Executive summary" htmlFor="alg-executive-summary"><textarea id="alg-executive-summary" className="textarea" maxLength={240} value={summary} onChange={e => setSummary(e.target.value)} /></Field>
-      <Field label="Decisions required from the executive team" htmlFor="alg-decisions-required-from-the-executive-team"><textarea id="alg-decisions-required-from-the-executive-team" className="textarea" maxLength={240} value={decisions} onChange={e => setDecisions(e.target.value)} /></Field>
+      <Field label="Decisions required" htmlFor="alg-decisions-required-from-the-executive-team"><textarea id="alg-decisions-required-from-the-executive-team" className="textarea" maxLength={240} value={decisions} onChange={e => setDecisions(e.target.value)} /></Field>
       <Field label="Next period priorities" htmlFor="alg-next-period-priorities"><textarea id="alg-next-period-priorities" className="textarea" maxLength={240} value={nextPriorities} onChange={e => setPriorities(e.target.value)} /></Field>
     </fieldset>
     <div className="report-preview">

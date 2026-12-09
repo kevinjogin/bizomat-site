@@ -57,7 +57,7 @@ const FORMATS: Record<ExportFormat, { type: string; ext: string }> = {
   csv: { type: 'text/csv; charset=utf-8', ext: 'csv' },
 };
 
-async function prepare(c: Context<AppEnv>, boardId: string, options: ReportOptions, draft: boolean, version: number | null) {
+async function prepare(c: Context<AppEnv>, boardId: string, options: ReportOptions, draft: boolean, version: number | null, algExecutive = false) {
   const user = c.get('user');
   const p = await requireProject(c.env.DB, boardId, user.id, 'generateReports');
   const ws = await c.env.DB.prepare('SELECT name, settings_json FROM workspaces WHERE id = ?').bind(p.board.workspace_id).first<{ name: string; settings_json: string }>();
@@ -66,7 +66,7 @@ async function prepare(c: Context<AppEnv>, boardId: string, options: ReportOptio
   const wsSettings = parseJson<{ reportConfidentiality?: string }>(ws?.settings_json, {});
   const opts: ReportOptions = { ...options, timezone: options.timezone || userTz };
   const data = await buildReport(c.env.DB, {
-    board: p.board,
+    algExecutive, board: p.board,
     organisation: ws?.name ?? '',
     options: opts,
     generatedBy: { id: user.id, name: user.name },
@@ -99,8 +99,8 @@ reportRoutes.post('/boards/:id/reports/alg-executive', requirePlatformAdmin, asy
   await rateLimit(c.env.DB, 'alg-report:' + c.get('user').id, 60, 10 * 60_000);
   const { data } = await prepare(c, c.req.param('id'), {
     ...(period.mode === 'month' ? { type: 'monthly', month: period.month } : { type: 'custom', start: period.start, end: period.end }),
-    timezone, commentary, confidentiality: 'Confidential', sections: ['summary', 'overview', 'risks', 'finance', 'next'],
-  }, false, null);
+    timezone, commentary, sections: ['summary', 'overview', 'risks', 'finance', 'next'],
+  }, false, null, true);
   const { executiveExport } = await import('../services/reports/alg');
   const bytes = await executiveExport(data, format);
   return new Response(new Uint8Array(bytes).buffer, { headers: {
