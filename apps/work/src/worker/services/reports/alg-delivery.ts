@@ -6,12 +6,12 @@ import { isFinancialColumn } from '../../../shared/permissions';
 import type { ItemDTO, ColumnDTO } from '../../../shared/types';
 
 type Amounts = Map<string, bigint>;
-export type DeliveryRow = { name: string; group: string; status: string; milestone: boolean; actual: Amounts };
+export type DeliveryRow = { name: string; group: string; status: string; section: 'delivery' | 'priorities' | 'upcoming'; actual: Amounts };
 type Input = {
   items: ItemDTO[]; columns: ColumnDTO[]; boardCurrency: string | null; workspaceCurrency: string | null;
   start: number; end: number; completed: Set<string>; touched: Set<string>;
   groupName: Map<string, string>; issues: Map<string, string>; financeAllowed: boolean;
-  isDone: (item: ItemDTO) => boolean; milestone: (item: ItemDTO) => boolean;
+  statusAt: (item: ItemDTO, at: number) => import('./build').StatusClass;
   valueAt: (item: ItemDTO, column: string, at: number) => unknown;
 };
 
@@ -32,7 +32,7 @@ export function buildAlgDelivery(input: Input) {
     currency: resolveColumnCurrency(col.settings, input.boardCurrency, input.workspaceCurrency).currency ?? '',
   })).filter(col => col.role === 'actual_cost' || col.role === 'estimated_cost') : [];
   for (const item of input.items) {
-    if (item.parentItemId || item.createdAt > input.end || (item.archivedAt != null && item.archivedAt < input.start)) continue;
+    if (item.createdAt > input.end || (item.archivedAt != null && item.archivedAt < input.start)) continue;
     const end = Math.min(item.archivedAt ?? input.end, input.end);
     const spent = new Map<string, bigint>();
     const estimate = new Map<string, bigint>();
@@ -48,22 +48,32 @@ export function buildAlgDelivery(input: Input) {
       spent.set(col.currency, (spent.get(col.currency) ?? 0n) + (close ?? 0n));
       period.set(col.currency, (period.get(col.currency) ?? 0n) + (close ?? 0n) - (open ?? 0n));
     }
-    addAmounts(actual, period);
-    const done = input.isDone(item);
-    if (!done && end === input.end && (item.archivedAt == null || item.archivedAt > input.end)) {
+    if (!item.parentItemId) addAmounts(actual, period);
+    const state = input.statusAt(item, end);
+    const done = state === 'done';
+    if (!item.parentItemId && !done && end === input.end && (item.archivedAt == null || item.archivedAt > input.end)) {
       for (const [currency, total] of estimate) {
         const remaining = total - (spent.get(currency) ?? 0n);
         forecast.set(currency, (forecast.get(currency) ?? 0n) + (remaining > 0n ? remaining : 0n));
       }
     }
     const issue = input.issues.get(item.id);
-    const delivered = input.completed.has(item.id) || (done && item.completedAt != null && item.completedAt >= input.start && item.completedAt <= input.end);
-    const active = input.touched.has(item.id) || item.createdAt >= input.start;
+    const delivered = done && (input.completed.has(item.id) || (item.completedAt != null && item.completedAt >= input.start && item.completedAt <= end));
     const costChanged = Array.from(period.values()).some(v => v !== 0n);
-    if (!delivered && !issue && !active && !costChanged) continue;
-    const status = delivered && done ? 'Delivered' : delivered ? 'Reopened' : issue || (active ? 'Updated' : 'Cost adjustment');
-    rows.push({ name: item.name, group: input.groupName.get(item.groupId) || 'Other work', status, milestone: input.milestone(item), actual: period });
+    if (done && !delivered && !costChanged) continue;
+    if (state === 'unknown' && !issue && !costChanged && item.createdAt < input.start && !input.touched.has(item.id)) continue;
+
+    const section = done ? 'delivery' : state === 'not_started' ? 'upcoming' : 'priorities';
+    const status = issue || ({
+      done: delivered ? 'Completed' : 'Cost adjustment',
+      in_progress: 'In progress',
+      not_started: 'To do',
+      blocked: 'Blocked',
+      pending_approval: 'Pending approval',
+      unknown: 'Status unavailable',
+    })[state];
+    rows.push({ name: item.name, group: input.groupName.get(item.groupId) || 'Other work', status, section, actual: period });
   }
-  rows.sort((a,b) => Number(b.status === 'Delivered') - Number(a.status === 'Delivered') || Number(b.milestone) - Number(a.milestone) || a.name.localeCompare(b.name));
+  rows.sort((a, b) => a.name.localeCompare(b.name));
   return { actual, forecast, rows };
 }

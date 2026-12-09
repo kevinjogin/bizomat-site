@@ -1,3 +1,6 @@
+import { executiveExport } from '../src/worker/services/reports/alg';
+import type { ReportData } from '../src/worker/services/reports/build';
+import { PDFDocument } from 'pdf-lib';
 import { buildAlgDelivery, displayAmounts } from '../src/worker/services/reports/alg-delivery';
 import type { ItemDTO, ColumnDTO } from '../src/shared/types';
 import { env } from 'cloudflare:test';
@@ -47,14 +50,40 @@ it('reports period changes and remaining forecasts without mixing currencies or 
   const input = {
     items: [item, { ...item, id: 'sub', parentItemId: 'a' }], columns, boardCurrency: 'AUD', workspaceCurrency: 'AUD',
     start: 10, end: 20, completed: new Set<string>(), touched: new Set(['a']), groupName: new Map(), issues: new Map([['a','Blocked']]),
-    financeAllowed: true, isDone: () => false, milestone: () => false,
+    financeAllowed: true, statusAt: () => 'in_progress' as const,
     valueAt: (_item: ItemDTO, id: string, at: number) => id === 'paid' ? (at < 10 ? '100.15' : '125.55') : id === 'usd' ? (at < 10 ? 20 : 15) : 200,
   };
   const delivery = buildAlgDelivery(input);
-  expect(delivery.rows).toHaveLength(1);
-  expect(delivery.rows[0].status).toBe('Blocked');
+  expect(delivery.rows).toHaveLength(2);
+  expect(delivery.rows.every(row => row.section === 'priorities')).toBe(true);
+  expect(delivery.rows.some(row => row.status === 'Blocked')).toBe(true);
   expect(displayAmounts(delivery.actual)).toBe('AUD 25.40 / -USD 5.00');
   expect(displayAmounts(delivery.forecast)).toBe('AUD 74.45');
   expect(buildAlgDelivery({ ...input, financeAllowed: false }).actual.size).toBe(0);
-  expect(buildAlgDelivery({ ...input, isDone: () => true }).forecast.size).toBe(0);
+  expect(buildAlgDelivery({ ...input, statusAt: () => 'done' }).forecast.size).toBe(0);
+});
+
+it('lists every task on a long report and keeps scheduled dates out of priorities', async () => {
+  const delivered = Array.from({ length: 100 }, (_, i) => ({
+    name: 'Completed task ' + (i + 1), status: 'Completed', group: 'Workstream', section: 'delivery' as const, actual: new Map<string, bigint>(),
+  }));
+  const priorities = { ...delivered[0], name: 'Finish guard: install — brackets', status: 'In progress', section: 'priorities' as const };
+  const upcoming = { ...delivered[0], name: 'Order spares', status: 'To do', section: 'upcoming' as const };
+  const report = {
+    meta: { projectName: 'Plant improvements', period: { label: 'November 2026' } },
+    overview: { completed: 100, total: 102, percent: 98, blocked: 0, overdue: 0, hasStatusColumn: true },
+    summary: { status: { label: 'On track' }, commentary: {} },
+    algDelivery: { rows: [...delivered, priorities, upcoming], actual: new Map(), forecast: new Map() },
+    next: { planned: [{ name: priorities.name, due: '2026-12-15' }] },
+  } as unknown as ReportData;
+  const html = strFromU8(await executiveExport(report, 'html'));
+  for (const item of delivered) expect(html).toContain(item.name + ' (Completed');
+  expect(html).toContain('Next period priorities</h2><ul><li>Finish guard install brackets');
+  expect(html).toContain('Upcoming forecast</h2><ul><li>Order spares');
+  expect(html).not.toContain('2026-12-15');
+  const docx = unzipSync(await executiveExport(report, 'docx'));
+  expect(strFromU8(docx['word/document.xml'])).toContain('Completed task 100');
+  const pdf = await PDFDocument.load(await executiveExport(report, 'pdf'));
+  expect(pdf.getPageCount()).toBeGreaterThan(2);
+  expect(pdf.getPages().every(page => page.getHeight() > page.getWidth())).toBe(true);
 });
