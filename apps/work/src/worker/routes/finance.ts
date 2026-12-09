@@ -9,9 +9,9 @@ import { auditEventStmt, auditStmt } from '../services/audit';
 import { columnDTO, groupDTO, itemDTO, type ColumnRow, type GroupRow } from '../services/mappers';
 import { financePolicy, requireProject } from '../services/access';
 import { requireWorkspace, type ItemRow } from '../services/permissions';
-import { CURRENCIES, isSupportedCurrency } from '../../shared/money';
+import { CURRENCIES, isSupportedCurrency, scaledToDecimal } from '../../shared/money';
 import { FINANCE_ROLES, FINANCE_ROLE_LABELS, sanitizeColumnSettings } from '../../shared/columns';
-import { resolveColumnCurrency, summariseFinance } from '../../shared/finance';
+import { boardPriceTotals, resolveColumnCurrency, summariseFinance } from '../../shared/finance';
 import { isFinancialColumn } from '../../shared/permissions';
 import { broadcast } from '../realtime/board-room';
 
@@ -146,7 +146,13 @@ financeRoutes.get('/boards/:id/finance', async (c) => {
     db.prepare('SELECT * FROM groups WHERE board_id = ? AND archived_at IS NULL ORDER BY position').bind(p.board.id).all<GroupRow>(),
     db.prepare('SELECT * FROM items WHERE board_id = ? AND archived_at IS NULL').bind(p.board.id).all<ItemRow>(),
   ]);
-  const summary = summariseFinance(cols.results.map(columnDTO), items.results.map(itemDTO), groups.results.map(groupDTO), {
+  const columns = cols.results.map(columnDTO);
+  const tasks = items.results.map(itemDTO);
+  const prices = boardPriceTotals(columns, tasks);
+  for (const task of tasks) {
+    for (const [columnId, total] of prices.get(task.id) ?? []) task.values[columnId] = scaledToDecimal(total, 4);
+  }
+  const summary = summariseFinance(columns, tasks, groups.results.map(groupDTO), {
     boardCurrency: p.board.currency ?? null,
     workspaceCurrency: policy.defaultCurrency,
   });

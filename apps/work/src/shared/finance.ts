@@ -21,6 +21,39 @@ export interface FinanceItemLike {
   values: Record<string, unknown>;
 }
 
+/** Task-level prices used when no formal finance role is assigned. */
+export function taskPriceColumns<T extends FinanceColumnLike>(columns: readonly T[]): T[] {
+  const candidates = columns.filter(column => isFinancialColumn(column)
+    && (!column.settings.financeRole || column.settings.financeRole === 'other')
+    && !/\b(?:budget|forecast|estimate[ds]?|expected|commit(?:ted|ment)|variance|savings?|remaining)\b/i.test(column.title));
+  const named = candidates.filter(column => /\b(?:price|cost|finance|amount|paid|spend)\b/i.test(column.title));
+  return named.length ? named : candidates.length === 1 ? candidates : [];
+}
+
+/** Add entered subtask prices by parent and column, retaining explicit zeroes. */
+export function subtaskPriceTotals(columns: readonly FinanceColumnLike[], items: readonly FinanceItemLike[]): Map<string, Map<string, bigint>> {
+  const totals = new Map<string, Map<string, bigint>>();
+  for (const item of items) {
+    if (!item.parentItemId) continue;
+    for (const column of columns) {
+      const price = toScaled(item.values[column.id]);
+      if (price == null) continue;
+      const amounts = totals.get(item.parentItemId) ?? new Map<string, bigint>();
+      amounts.set(column.id, (amounts.get(column.id) ?? 0n) + price);
+      totals.set(item.parentItemId, amounts);
+    }
+  }
+  return totals;
+}
+
+export function boardPriceTotals(columns: readonly FinanceColumnLike[], items: readonly FinanceItemLike[]) {
+  const prices = new Set(taskPriceColumns(columns));
+  for (const column of columns) {
+    if (isFinancialColumn(column) && column.settings.financeRole === 'actual_cost' && /\bprice\b/i.test(column.title)) prices.add(column);
+  }
+  return subtaskPriceTotals([...prices], items);
+}
+
 export type CurrencySource = 'column' | 'project' | 'organisation' | 'unset';
 
 /** The currency a column's amounts are in: its own fixed code, else the project's, else the organisation's. */

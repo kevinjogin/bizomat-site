@@ -115,6 +115,8 @@ export interface ItemDTO {
   /** Permanent task key (PREFIX-0001), never reused or changed. */
   key?: string | null;
   subitemCount?: number;
+  /** Price columns computed from subtask entries for board display. */
+  subtaskPriceColumnIds?: string[];
   updateCount?: number;
 }
 

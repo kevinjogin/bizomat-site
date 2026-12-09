@@ -162,13 +162,14 @@ function alignFor(type: string) {
 export function Cell({ column, item, value, ctx, canEdit, onChange, variant = 'table' }: { column: ColumnDTO; item: ItemDTO; value: unknown; ctx: CellCtx; canEdit: boolean; onChange: (v: unknown) => void; variant?: 'table' | 'panel' }) {
   const [editing, setEditing] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const readOnly = !canEdit || isReadOnlyColumn(column);
+  const subtaskTotal = item.subtaskPriceColumnIds?.includes(column.id);
+  const readOnly = !canEdit || isReadOnlyColumn(column) || subtaskTotal;
   const start = () => {
     if (readOnly) return;
     if (column.type === 'checkbox') return onChange(!value);
     setEditing(true);
   };
-  if (editing && INLINE_TYPES.has(column.type)) {
+  if (editing && !readOnly && INLINE_TYPES.has(column.type)) {
     return <InlineInput column={column} value={value} onDone={(v, changed) => { setEditing(false); if (changed) onChange(v); }} />;
   }
   return (
@@ -179,6 +180,7 @@ export function Cell({ column, item, value, ctx, canEdit, onChange, variant = 't
         style={variant === 'panel' ? { justifyContent: 'flex-start' } : undefined}
         tabIndex={0}
         role="button"
+        title={subtaskTotal ? 'Total of subtask prices' : undefined}
         aria-label={`${column.title}: ${getColumnType(column.type).toText(value, column.settings, { userName: ctx.memberName }) || 'empty'}`}
         onClick={start}
         onKeyDown={(e) => {

@@ -676,11 +676,10 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
   const data: ReportData = {
     ...(input.algExecutive ? { algDelivery: buildAlgDelivery({
       items: reportItems, columns, boardCurrency: board.currency ?? null, workspaceCurrency: input.workspaceCurrency,
-      start: S, end: E, completed: new Set(reportItems.filter(item => inPeriod(item.createdAt) && statusAt(item, item.createdAt) === 'done'
+      start: S, end: E, generatedAt: at, completed: new Set(reportItems.filter(item => inPeriod(item.createdAt) && statusAt(item, item.createdAt) === 'done'
         || !!statusCol && (changes.get(`${item.id}:${statusCol.id}`) ?? []).some(ch =>
           inPeriod(ch.at) && classifyStatus(statusCol, ch.oldValue) !== 'done' && classifyStatus(statusCol, ch.newValue) === 'done')).map(item => item.id)),
-      touched,
-      categoryColumn, issues: new Map([...derived, ...recordedRisks].map(r => [r.taskId, r.kind])),
+      categoryColumn,
       financeAllowed: wantFinance, statusAt, valueAt,
     }) } : {}),
     schema: REPORT_SCHEMA_VERSION,

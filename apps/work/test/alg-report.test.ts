@@ -46,21 +46,21 @@ it('limits every private export to the named platform administrator and keeps it
 });
 
 it('reports period changes and remaining forecasts without mixing currencies or counting subitems twice', () => {
-  const item = { id: 'a', name: 'Guard installation', createdAt: 1, groupId: 'g', parentItemId: null } as ItemDTO;
+  const item = { id: 'a', name: 'Guard installation', createdAt: 1, groupId: 'g', parentItemId: null, values: { paid: '125.55', price: 200, usd: 15 } } as ItemDTO;
   const columns = [
     ['paid', 'actual_cost', 'AUD'], ['price', 'estimated_cost', 'AUD'], ['usd', 'actual_cost', 'USD'],
   ].map(([id, financeRole, currency]) => ({ id, boardId: 'board', title: id, type: 'currency', settings: { financeRole, currency }, position: 0, width: 120, hidden: false, required: false, description: '' }) satisfies ColumnDTO);
   const input = {
     items: [item, { ...item, id: 'sub', parentItemId: 'a' }], columns, boardCurrency: 'AUD', workspaceCurrency: 'AUD',
-    start: 10, end: 20, completed: new Set<string>(), touched: new Set(['a']), issues: new Map([['a','Blocked']]),
+    start: 10, end: 20, generatedAt: 30, completed: new Set<string>(),
     financeAllowed: true, statusAt: () => 'in_progress' as const,
     valueAt: (_item: ItemDTO, id: string, at: number) => id === 'paid' ? (at < 10 ? '100.15' : '125.55') : id === 'usd' ? (at < 10 ? 20 : 15) : 200,
   };
   const delivery = buildAlgDelivery(input);
   expect(delivery.rows).toHaveLength(2);
-  expect(delivery.rows.some(row => row.status === 'Blocked')).toBe(true);
+  expect(delivery.rows.every(row => row.bucket === 'forecast')).toBe(true);
   expect(displayAmounts(delivery.actual)).toBe('AUD 25.40 / -USD 5.00');
-  expect(displayAmounts(delivery.actualByCategory.get('Uncategorised')!)).toBe(displayAmounts(delivery.actual));
+  expect(displayAmounts(delivery.categoryTotals.forecast.get('Uncategorised')!.actual)).toBe(displayAmounts(delivery.actual));
   expect(displayAmounts(delivery.forecast)).toBe('AUD 74.45');
   expect(buildAlgDelivery({ ...input, financeAllowed: false }).actual.size).toBe(0);
   expect(buildAlgDelivery({ ...input, statusAt: () => 'done' }).forecast.size).toBe(0);
@@ -68,27 +68,27 @@ it('reports period changes and remaining forecasts without mixing currencies or 
 
 it('lists every task on a long report and keeps scheduled dates out of priorities', async () => {
   const delivered = Array.from({ length: 100 }, (_, i) => ({
-    name: 'Completed task ' + (i + 1), status: 'Completed', category: 'Tooling and Fixtures', actual: new Map<string, bigint>(), actualToDate: new Map<string, bigint>(), price: new Map<string, bigint>(),
+    name: 'Completed task ' + (i + 1), bucket: 'completed', category: 'Tooling and Fixtures', actual: new Map<string, bigint>(), actualToDate: new Map<string, bigint>(), price: new Map<string, bigint>(),
   }));
   const priorities = {
-    ...delivered[0], name: 'Adjust guard: install — brackets', status: 'In progress',
+    ...delivered[0], name: 'Adjust guard: install — brackets', bucket: 'forecast',
     actual: new Map([['AUD', 0n]]), actualToDate: new Map([['AUD', 4200000n]]),
   };
-  const upcoming = { ...delivered[0], name: 'Order spares', category: 'Production Support', status: 'To do' };
+  const upcoming = { ...delivered[0], name: 'Order spares', category: 'Production Support', bucket: 'forecast' };
   const report = {
     meta: { projectName: 'Plant improvements', generatedAt: Date.UTC(2026, 11, 9), period: { label: 'November 2026', timezone: 'Australia/Sydney' } },
     overview: { completed: 100, total: 102, percent: 98, blocked: 0, overdue: 0, hasStatusColumn: true },
     summary: { status: { label: 'On track' }, commentary: {} },
-    algDelivery: { rows: [priorities, ...delivered, upcoming], actual: new Map([['AUD', 1254000n]]), forecast: new Map(), actualByCategory: new Map([['Tooling and Fixtures', new Map([['AUD', 1254000n]])]]), priceByCategory: new Map(), completedPrices: new Map(), openPrices: new Map() },
+    algDelivery: { rows: [priorities, ...delivered, upcoming], actual: new Map([['AUD', 1254000n]]), forecast: new Map(), categoryTotals: { completed: new Map([['Tooling and Fixtures', { actual: new Map([['AUD', 1254000n]]), prices: new Map() }]]), forecast: new Map() }, completedPrices: new Map(), openPrices: new Map() },
     next: { planned: [{ name: priorities.name, due: '2026-12-15' }] },
   } as unknown as ReportData;
   const html = strFromU8(await executiveExport(report, 'html'));
-  for (const item of delivered) expect(html).toContain('<td>' + item.name + '</td><td>Completed</td>');
-  expect(html).toContain('<h2>Tooling and Fixtures</h2><table');
-  expect(html).toContain('<td>Adjust guard install brackets</td><td>In progress</td><td>Actual to date AUD 420.00</td>');
+  for (const item of delivered) expect(html).toContain('<td>' + item.name + '</td><td>Not recorded</td>');
+  expect(html).toContain('<h3>Tooling and Fixtures</h3><table');
+  expect(html).toContain('<td>Adjust guard install brackets</td><td>Actual to date AUD 420.00</td>');
   expect(html).toContain('Category actual cost AUD 125.40');
-  expect(html).toContain('<h2>Production Support</h2><table');
-  expect(html).toContain('<td>Order spares</td><td>To do</td>');
+  expect(html).toContain('<h3>Production Support</h3><table');
+  expect(html).toContain('<td>Order spares</td><td>Not recorded</td>');
   expect(html).not.toMatch(/<h[23]>(Delivery highlights|Next period priorities|Upcoming forecast)<\/h[23]>/);
   expect(html).not.toContain('2026-12-15');
   const docx = unzipSync(await executiveExport(report, 'docx'));
@@ -96,6 +96,37 @@ it('lists every task on a long report and keeps scheduled dates out of prioritie
   const pdf = await PDFDocument.load(await executiveExport(report, 'pdf'));
   expect(pdf.getPageCount()).toBeGreaterThan(2);
   expect(pdf.getPages().every(page => page.getHeight() > page.getWidth())).toBe(true);
+});
+
+it('keeps November completions and forecasts current open work using its own category and entered prices', () => {
+  const start = Date.UTC(2026, 10, 1);
+  const end = Date.UTC(2026, 11, 1) - 1;
+  const generatedAt = Date.UTC(2026, 11, 9);
+  const fields = { boardId: 'board', position: 0, width: 120, hidden: false, required: false, description: '' };
+  const category: ColumnDTO = { ...fields, id: 'category', title: 'Category', type: 'text', settings: {} };
+  const price: ColumnDTO = { ...fields, id: 'price', title: 'Price', type: 'currency', settings: { currency: 'AUD' } };
+  const item = { id: 'nov', name: 'November project', parentItemId: null, createdAt: start - 7, completedAt: start + 7, values: { category: 'Plant', price: 800 } } as ItemDTO;
+  const items = [
+    item,
+    { ...item, id: 'nov-child', parentItemId: item.id, name: 'November subtask', values: { price: 200 } },
+    { ...item, id: 'old', name: 'Earlier completion', completedAt: start - 1 },
+    { ...item, id: 'working', parentItemId: item.id, name: 'Open subtask', completedAt: null, values: { category: 'Tooling', price: 600 } },
+    { ...item, id: 'todo', name: 'December task', createdAt: end + 5, completedAt: null, values: { category: 'Planning' } },
+  ];
+  const delivery = buildAlgDelivery({
+    items, columns: [category, price], categoryColumn: category, boardCurrency: 'AUD', workspaceCurrency: null,
+    start, end, generatedAt, completed: new Set(), financeAllowed: true,
+    statusAt: task => task.completedAt ? 'done' : task.id === 'working' ? 'in_progress' : 'not_started',
+    valueAt: (task, column) => task.values[column],
+  });
+  expect(delivery.rows.map(({ name, bucket, category: label }) => [name, bucket, label])).toEqual([
+    ['November project', 'completed', 'Plant'],
+    ['November subtask', 'completed', 'Plant'],
+    ['December task', 'forecast', 'Planning'],
+    ['Open subtask', 'forecast', 'Tooling'],
+  ]);
+  expect(displayAmounts(delivery.completedPrices)).toBe('AUD 200.00');
+  expect(displayAmounts(delivery.openPrices)).toBe('AUD 600.00');
 });
 
 it('records completion and excludes cancelled tasks and their subtasks from ALG totals and exports', async () => {
@@ -123,7 +154,7 @@ it('records completion and excludes cancelled tasks and their subtasks from ALG 
   const report = await response.text();
   expect(response.status).toBe(200);
   expect(report).toContain('Delivered guard');
-  expect(report).toContain('1 of 1');
+  expect(report).toContain('<h2>Completed work</h2>');
   expect(report).not.toContain('Cancelled fixture');
   expect(report).not.toContain('Removed fixture subtask');
 });
@@ -170,12 +201,14 @@ it('uses the current category and unassigned finance price without using the boa
   const html = await response.text();
   expect(response.status).toBe(200);
   const compactHtml = html.slice(html.indexOf('<small>EXECUTIVE REPORT'));
-  expect(compactHtml).toContain('<h2>Equipment</h2><table');
-  expect(compactHtml).toContain('<h2>Tooling</h2><table');
-  expect(compactHtml).not.toContain('<h2>' + groups[0].name + '</h2>');
-  expect(compactHtml).toContain('<td>Delivered bracket</td><td>Completed</td><td>Price AUD 420.00</td>');
-  expect(compactHtml).toContain('<td>Upcoming repair</td><td>To do</td><td>Price AUD 100.00</td>');
+  expect(compactHtml).toContain('<h3>Equipment</h3><table');
+  expect(compactHtml).toContain('<h3>Tooling</h3><table');
+  expect(compactHtml).not.toContain('<h3>' + groups[0].name + '</h3>');
+  expect(compactHtml).toContain('<td>Delivered bracket</td><td>Price AUD 420.00</td>');
+  expect(compactHtml).toContain('<td>Upcoming repair</td><td>Price AUD 100.00</td>');
   expect(compactHtml).toContain('Recorded prices on completed work AUD 420.00');
   expect(compactHtml).toContain('Recorded prices on open work AUD 100.00');
   expect(compactHtml).toContain('<p>Report date ');
+  expect(compactHtml).not.toContain('>Status<');
+  expect(compactHtml).toContain('<h2>Forecast</h2>');
 });

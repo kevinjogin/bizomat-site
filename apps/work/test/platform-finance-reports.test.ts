@@ -80,6 +80,33 @@ describe('money and currencies', () => {
 });
 
 describe('finance settings on the API', () => {
+  it('shows the total of entered subtask prices under the parent and preserves its fallback price', async () => {
+    const owner = await signup();
+    const board = await owner.json('POST', `/api/workspaces/${owner.workspaceId}/boards`, { name: 'Subtask costing' });
+    const base = `/api/boards/${board.id}`;
+    await owner.json('PUT', `/api/workspaces/${owner.workspaceId}/finance`, { defaultCurrency: 'AUD' });
+    const price = await owner.json('POST', base + '/columns', { title: 'Price', type: 'currency' });
+    const parent = await owner.json('POST', base + '/items', { name: 'Parent', values: { [price.id]: 100 } });
+    const sub = (name: string, amount: number) => owner.json('POST', base + '/items', {
+      name, parentItemId: parent.id, values: { [price.id]: amount },
+    });
+    const first = await sub('First subtask', 10.1);
+    const second = await sub('Second subtask', 20.2);
+    async function expectPrice(amount: string) {
+      const summary = await owner.json('GET', base + '/finance');
+      expect(summary.columns.find((column: any) => column.columnId === price.id)).toMatchObject({ count: 1, total: { amount } });
+      expect(summary.tasks.find((task: any) => task.itemId === parent.id).amounts).toEqual([
+        expect.objectContaining({ columnId: price.id, amount: expect.objectContaining({ amount }) }),
+      ]);
+    }
+    await expectPrice('30.30');
+    await owner.json('PATCH', '/api/items/' + first.id, { values: { [price.id]: 0 } });
+    await owner.json('PATCH', '/api/items/' + second.id, { values: { [price.id]: null } });
+    await expectPrice('0.00');
+    await owner.json('PATCH', '/api/items/' + first.id, { values: { [price.id]: null } });
+    await expectPrice('100.00');
+  });
+
   it('keeps existing amounts untouched when the organisation currency is chosen; old columns stay unconfirmed until reviewed', async () => {
     const owner = await signup();
     const a = await project(owner);

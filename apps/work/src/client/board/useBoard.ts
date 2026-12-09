@@ -7,6 +7,8 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { BoardBundle, ColumnDTO, GroupDTO, ItemDTO, ViewDTO, ViewSettings } from '../../shared/types';
 import { computeValues } from '../../shared/items';
 import { positionBetween } from '../../shared/items';
+import { boardPriceTotals } from '../../shared/finance';
+import { scaledToDecimal } from '../../shared/money';
 import { del, errorMessage, get, patch, post } from '../lib/api';
 import { useToast } from '../components/ui/overlays';
 
@@ -98,7 +100,17 @@ export function useComputedItems(bundle: BoardBundle | undefined, memberName: (i
     if (!bundle) return [] as ItemDTO[];
     const subs = new Map<string, ItemDTO[]>();
     for (const i of bundle.items) if (i.parentItemId) subs.set(i.parentItemId, [...(subs.get(i.parentItemId) ?? []), i]);
-    return bundle.items.map((i) => ({ ...i, values: computeValues(i, bundle.columns, { userName: memberName, subitemsOf: (id) => subs.get(id) ?? [] }) }));
+    const prices = boardPriceTotals(bundle.columns, bundle.items);
+    return bundle.items.map(item => {
+      const totals = prices.get(item.id);
+      const values = { ...item.values };
+      for (const [columnId, total] of totals ?? []) values[columnId] = Number(scaledToDecimal(total, 4));
+      return {
+        ...item,
+        subtaskPriceColumnIds: totals ? [...totals.keys()] : undefined,
+        values: computeValues({ ...item, values }, bundle.columns, { userName: memberName, subitemsOf: (id) => subs.get(id) ?? [] }),
+      };
+    });
   }, [bundle, memberName]);
 }
 
