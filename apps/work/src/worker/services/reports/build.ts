@@ -11,7 +11,7 @@
 // Sections L to N (schedule, baseline, earned value) come from the project controls services at the report's status
 // date: see controls.ts.
 
-import { algCategoryColumns, defaultAlgCategoryColumn } from '../../../shared/alg-report';
+import { algCategoryColumns } from '../../../shared/alg-report';
 import { buildAlgDelivery } from './alg-delivery';
 import { getColumnType, isCancelledLabel, labelsOf, type ColumnLike } from '../../../shared/columns';
 import { addDays, addMonths, startOfMonth, todayIn } from '../../../shared/dates';
@@ -670,7 +670,7 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
 
   const categoryColumn = input.algExecutive?.categoryColumnId
     ? algCategoryColumns(columns).find(column => column.id === input.algExecutive?.categoryColumnId)
-    : input.algExecutive && defaultAlgCategoryColumn(columns);
+    : undefined;
   if (input.algExecutive?.categoryColumnId && !categoryColumn) throw badRequest('Choose a category column on this project.');
 
   const data: ReportData = {

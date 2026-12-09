@@ -224,3 +224,38 @@ it('uses the current category and unassigned finance price without using the boa
   expect(compactHtml).not.toContain('>Status<');
   expect(compactHtml).toContain('<h3>Forecast</h3>');
 });
+
+it('detects the populated category column for the report and groups completed work and forecast separately', async () => {
+  const { board, columns, groups } = await createBoard(kevin, 'Daily tasks report');
+  const base = '/api/boards/' + board.id;
+  await kevin.json('POST', base + '/columns', { title: 'Category', type: 'text' });
+  const category = await kevin.json<ColumnDTO>('POST', base + '/columns', { title: 'Task Catagory (s)', type: 'dropdown', settings: {
+    options: [
+      { id: 'production', label: 'Production', color: '#5b5bd6' },
+      { id: 'maintenance', label: 'Maintenance', color: '#5b5bd6' },
+      { id: 'projects', label: 'Projects', color: '#5b5bd6' },
+    ],
+  } });
+  const status = columns.find((column: ColumnDTO) => column.type === 'status') as ColumnDTO;
+  const add = (name: string, state: string, value: string[], parentItemId?: string) => kevin.json<ItemDTO>('POST', base + '/items', {
+    name, groupId: groups[0].id, parentItemId, values: { [status.id]: state, [category.id]: value },
+  });
+  const parent = await add('Plant repairs', 'working', ['maintenance']);
+  const completed = await add('Replaced worn component', 'done', [], parent.id);
+  await add('Completed first article', 'done', ['production']);
+  const project = await add('Plan new line', 'todo', ['projects']);
+  await env.DB.prepare('UPDATE items SET values_json = json_set(values_json, ?, ?) WHERE id = ?')
+    .bind(`$."${category.id}"`, 'Projects', project.id).run();
+  const day = completedDay(completed, 'Australia/Sydney')!;
+  const response = await kevin.req('POST', base + '/reports/alg-executive', {
+    period: { mode: 'range', start: day, end: day }, timezone: 'Australia/Sydney', format: 'html',
+  });
+  const html = await response.text();
+  expect(response.status).toBe(200);
+  expect(html).toContain('data-alg-category-field="Task Catagory (s)" data-alg-categorised="4" data-alg-task-count="4"');
+  const [done, forecast] = html.split('<h3>Forecast</h3>');
+  expect(done).toMatch(/<h4>Maintenance<\/h4>[\s\S]*?<td>Replaced worn component<\/td>/);
+  expect(done).toMatch(/<h4>Production<\/h4>[\s\S]*?<td>Completed first article<\/td>/);
+  expect(forecast).toMatch(/<h4>Projects<\/h4>[\s\S]*?<td>Plan new line<\/td>/);
+  expect(html).not.toContain('<h4>Activities</h4>');
+});

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { todayIn } from '../../shared/dates';
-import { algCategoryColumns, defaultAlgCategoryColumn } from '../../shared/alg-report';
+import { algCategoryColumns, namedAlgCategoryColumns } from '../../shared/alg-report';
 import type { BoardDTO, ColumnDTO } from '../../shared/types';
 import { errorMessage, postForBlob } from '../lib/api';
 import { Field } from '../components/ui/ui';
@@ -16,8 +16,8 @@ export function AlgReport({ board, columns, timezone, initialMonth }: { board: B
   const [summary, setSummary] = useState('');
   const [decisions, setDecisions] = useState('');
   const [nextPriorities, setPriorities] = useState('');
-  const [categoryColumnId, setCategoryColumnId] = useState(defaultAlgCategoryColumn(columns)?.id ?? '');
-  const [preview, setPreview] = useState<{ html: string; print: boolean } | null>(null);
+  const [categoryColumnId, setCategoryColumnId] = useState('');
+  const [preview, setPreview] = useState<{ html: string; print: boolean; categoryMessage: string } | null>(null);
   const categories = algCategoryColumns(columns);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -34,7 +34,16 @@ export function AlgReport({ board, columns, timezone, initialMonth }: { board: B
       if (action !== 'download') {
         const html = await blob.text();
         if (action === 'print' && html === preview?.html) frame.current?.contentWindow?.print();
-        else setPreview({ html, print: action === 'print' });
+        else {
+          const info = new DOMParser().parseFromString(html, 'text/html').documentElement.dataset;
+          const field = info.algCategoryField;
+          const taskCount = Number(info.algTaskCount);
+          const categorised = Number(info.algCategorised);
+          const categoryMessage = field
+            ? `Grouped using ${field}. ${categorised} of ${taskCount} tasks have a category.`
+            : taskCount ? 'No category field was detected. Select the board column that holds your categories.' : '';
+          setPreview({ html, print: action === 'print', categoryMessage });
+        }
       }
       else {
         const url = URL.createObjectURL(blob);
@@ -53,7 +62,7 @@ export function AlgReport({ board, columns, timezone, initialMonth }: { board: B
       <h3>Operation Excellence</h3>
       <p>Alchin Long Group</p>
       <Field label="Project" htmlFor="alg-project"><input id="alg-project" className="input" value={board.name} readOnly /></Field>
-      <Field label="Category field" htmlFor="alg-category-field">
+      <Field label="Category field" htmlFor="alg-category-field" hint={namedAlgCategoryColumns(columns).length ? undefined : 'Choose the board column that holds your categories.'}>
         <select id="alg-category-field" className="select" value={categoryColumnId} onChange={e => setCategoryColumnId(e.target.value)}>
           <option value="">Detect category field automatically</option>
           {categories.map(column => <option key={column.id} value={column.id}>{column.title}</option>)}
@@ -76,6 +85,7 @@ export function AlgReport({ board, columns, timezone, initialMonth }: { board: B
       </div>
       {busy && <p role="status">Generating report…</p>}
       {error && <p className="error-box" role="alert">{error}</p>}
+      {preview?.categoryMessage && <p className="small muted" role="status">{preview.categoryMessage}</p>}
       {preview && <iframe ref={frame} className="report-frame" title="ALG executive report preview" sandbox="allow-same-origin allow-modals" srcDoc={preview.html} onLoad={() => { if (preview.print) frame.current?.contentWindow?.print(); }} />}
     </div>
   </div>;

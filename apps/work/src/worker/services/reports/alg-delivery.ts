@@ -1,6 +1,8 @@
 // Period changes to actual costs and task prices recorded when the report is generated.
 // Keep original precision through every addition and separate each currency.
-import { getColumnType } from '../../../shared/columns';
+import { getColumnType, labelsOf } from '../../../shared/columns';
+import { namedAlgCategoryColumns } from '../../../shared/alg-report';
+import { computeValues } from '../../../shared/items';
 import { toScaled, formatScaled } from '../../../shared/money';
 import { resolveColumnCurrency, subtaskPriceTotals, taskPriceColumns } from '../../../shared/finance';
 import { isFinancialColumn } from '../../../shared/permissions';
@@ -26,14 +28,56 @@ export function displayAmounts(values: Amounts) {
   return Array.from(values, ([currency, value]) => formatScaled(value, currency) + (currency ? '' : ' (currency unset)')).join(' / ');
 }
 
-function categoryOf(item: ItemDTO, column: ColumnDTO): string {
-  const value = item.values[column.id];
-  const type = getColumnType(column.type);
-  if (Array.isArray(value)) {
-    const names = value.map(part => type.toText([part], column.settings).trim()).filter(Boolean);
-    return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b)).join(', ');
+function categoryOf(value: unknown, column: ColumnDTO): string {
+  const labels = labelsOf(column);
+  const choice = ['dropdown', 'status', 'priority'].includes(column.type);
+  const values = Array.isArray(value) ? value : column.type === 'tags' && typeof value === 'string' ? value.split(',') : [value];
+  const names = values.map(part => {
+    if (!choice) return column.type === 'tags' && typeof part === 'string'
+      ? part.trim()
+      : getColumnType(column.type).toText(part, column.settings).trim();
+    if (typeof part !== 'string') return '';
+    const key = part.trim();
+    const label = labels.find(option => option.id === key) ?? labels.find(option => option.label.trim().toLowerCase() === key.toLowerCase());
+    return label?.label.trim() ?? '';
+  }).filter(Boolean);
+  return Array.from(new Set(names)).sort((a, b) => a.localeCompare(b)).join(', ');
+}
+
+function deliveryBucket(item: ItemDTO, end: number, input: Input): Bucket | null {
+  const delivered = item.createdAt <= end && input.statusAt(item, end) === 'done'
+    && (input.completed.has(item.id) || (item.completedAt != null && item.completedAt >= input.start && item.completedAt <= end));
+  if (delivered) return 'completed';
+  const status = input.statusAt(item, input.generatedAt);
+  return item.archivedAt == null && (status === 'in_progress' || status === 'not_started') ? 'forecast' : null;
+}
+
+function deliveryCategories(input: Input, rows: { item: ItemDTO; bucket: Bucket | null }[]) {
+  const candidates = input.categoryColumn ? [input.categoryColumn] : namedAlgCategoryColumns(input.columns);
+  const formulaColumns = input.financeAllowed ? input.columns : input.columns.filter(col => !isFinancialColumn(col));
+  const computed = candidates.some(col => col.type === 'formula')
+    ? new Map(input.items.map(item => [item.id, computeValues(item, formulaColumns)]))
+    : new Map<string, Record<string, unknown>>();
+  let best = new Map<string, string>();
+  let source: ColumnDTO | undefined;
+  for (const column of candidates) {
+    const own = new Map(input.items.map(item => [
+      item.id,
+      categoryOf(column.type === 'formula' ? computed.get(item.id)?.[column.id] : item.values[column.id], column),
+    ]));
+    const resolved = new Map<string, string>();
+    for (const { item, bucket } of rows) {
+      if (!bucket) continue;
+      const category = own.get(item.id) || (item.parentItemId && own.get(item.parentItemId));
+      if (category) resolved.set(item.id, category);
+    }
+    // Prefer the populated category field. Title order breaks ties on boards with multiple category columns.
+    if (!source || resolved.size > best.size) {
+      best = resolved;
+      source = column;
+    }
   }
-  return type.toText(value, column.settings).trim();
+  return { categories: best, categoryField: source?.title };
 }
 
 export function buildAlgDelivery(input: Input) {
@@ -45,8 +89,11 @@ export function buildAlgDelivery(input: Input) {
   };
   const completedPrices = new Map<string, bigint>();
   const openPrices = new Map<string, bigint>();
-  const itemsById = new Map(input.items.map(item => [item.id, item]));
-  const categoryColumn = input.categoryColumn;
+  const entries = input.items.filter(item => item.archivedAt == null || item.archivedAt >= input.start).map(item => {
+    const end = Math.min(item.archivedAt ?? input.end, input.end);
+    return { item, end, bucket: deliveryBucket(item, end, input) };
+  });
+  const { categories, categoryField } = deliveryCategories(input, entries);
   const rows: DeliveryRow[] = [];
   const financeColumns = input.financeAllowed ? input.columns.filter(isFinancialColumn) : [];
   const prices = taskPriceColumns(financeColumns);
@@ -56,16 +103,7 @@ export function buildAlgDelivery(input: Input) {
     id: col.id, role: priceIds.has(col.id) ? 'price' : col.settings.financeRole,
     currency: resolveColumnCurrency(col.settings, input.boardCurrency, input.workspaceCurrency).currency ?? '',
   })).filter(col => col.role === 'actual_cost' || col.role === 'estimated_cost' || col.role === 'price');
-  for (const item of input.items) {
-    if (item.archivedAt != null && item.archivedAt < input.start) continue;
-    const end = Math.min(item.archivedAt ?? input.end, input.end);
-    const delivered = item.createdAt <= end && input.statusAt(item, end) === 'done'
-      && (input.completed.has(item.id) || (item.completedAt != null && item.completedAt >= input.start && item.completedAt <= end));
-    const currentStatus = input.statusAt(item, input.generatedAt);
-    const upcoming = item.archivedAt == null && (currentStatus === 'in_progress' || currentStatus === 'not_started');
-    const bucket = delivered ? 'completed' : upcoming ? 'forecast' : null;
-    const parent = item.parentItemId ? itemsById.get(item.parentItemId) : undefined;
-    const category = (categoryColumn && (categoryOf(item, categoryColumn) || (parent && categoryOf(parent, categoryColumn)))) || DEFAULT_ALG_CATEGORY;
+  for (const { item, end, bucket } of entries) {
     const spent = new Map<string, bigint>();
     const price = new Map<string, bigint>();
     const estimate = new Map<string, bigint>();
@@ -100,6 +138,7 @@ export function buildAlgDelivery(input: Input) {
       }
     }
     if (!bucket) continue;
+    const category = categories.get(item.id) ?? DEFAULT_ALG_CATEGORY;
     const totals = categoryTotals[bucket];
     const categoryAmounts = totals.get(category) ?? { actual: new Map(), prices: new Map() };
     if (!item.parentItemId) addAmounts(categoryAmounts.actual, period);
@@ -111,5 +150,5 @@ export function buildAlgDelivery(input: Input) {
   rows.sort((a, b) => a.bucket.localeCompare(b.bucket)
     || Number(a.category === DEFAULT_ALG_CATEGORY) - Number(b.category === DEFAULT_ALG_CATEGORY)
     || a.category.localeCompare(b.category) || a.name.localeCompare(b.name));
-  return { actual, forecast, rows, categoryTotals, completedPrices, openPrices };
+  return { actual, forecast, rows, categoryTotals, completedPrices, openPrices, categoryField, categorisedCount: categories.size };
 }
