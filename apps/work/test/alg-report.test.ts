@@ -46,7 +46,11 @@ it('limits every private export to the named platform administrator and keeps it
 });
 
 it('reports period changes and remaining forecasts without mixing currencies or counting subitems twice', () => {
-  const item = { id: 'a', name: 'Guard installation', createdAt: 1, groupId: 'g', parentItemId: null, values: { paid: '125.55', price: 200, usd: 15 } } as ItemDTO;
+  const item: ItemDTO = {
+    id: 'a', name: 'Guard installation', boardId: 'board', groupId: 'g', parentItemId: null,
+    description: '', position: 0, createdBy: 'test', createdAt: 1, updatedAt: 1, completedAt: null, archivedAt: null,
+    values: { paid: '125.55', price: 200, usd: 15 },
+  };
   const columns = [
     ['paid', 'actual_cost', 'AUD'], ['price', 'estimated_cost', 'AUD'], ['usd', 'actual_cost', 'USD'],
   ].map(([id, financeRole, currency]) => ({ id, boardId: 'board', title: id, type: 'currency', settings: { financeRole, currency }, position: 0, width: 120, hidden: false, required: false, description: '' }) satisfies ColumnDTO);
@@ -105,7 +109,11 @@ it('keeps November completions and forecasts current open work using its own cat
   const fields = { boardId: 'board', position: 0, width: 120, hidden: false, required: false, description: '' };
   const category: ColumnDTO = { ...fields, id: 'category', title: 'Category', type: 'text', settings: {} };
   const price: ColumnDTO = { ...fields, id: 'price', title: 'Price', type: 'currency', settings: { currency: 'AUD' } };
-  const item = { id: 'nov', name: 'November project', parentItemId: null, createdAt: start - 7, completedAt: start + 7, values: { category: 'Plant', price: 800 } } as ItemDTO;
+  const item: ItemDTO = {
+    id: 'nov', name: 'November project', boardId: 'board', groupId: 'g', parentItemId: null,
+    description: '', position: 0, createdBy: 'test', createdAt: start - 7, updatedAt: start + 7,
+    completedAt: start + 7, archivedAt: null, values: { category: 'Plant', price: 800 },
+  };
   const items = [
     item,
     { ...item, id: 'nov-child', parentItemId: item.id, name: 'November subtask', values: { price: 200 } },
