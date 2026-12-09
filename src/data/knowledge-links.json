@@ -11270,6 +11270,15 @@
    "note": "Computes CPI, SPI, estimates at completion, TCPI and a forecast duration from budget, planned value, earned value and actual cost, as the chapter does for the grandstand at week 14.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/inspecting-a-bolt-circle",
+   "chapter": "recover-the-diameter",
+   "tool": "bolt-circle-pins",
+   "type": "applies",
+   "note": "Uses the measured span over equal plugs in adjacent or alternate holes to infer the regular pitch diameter and predict the widest outside span.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }
