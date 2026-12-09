@@ -6,7 +6,7 @@ import { isFinancialColumn } from '../../../shared/permissions';
 import type { ItemDTO, ColumnDTO } from '../../../shared/types';
 
 type Amounts = Map<string, bigint>;
-export type DeliveryRow = { name: string; group: string; status: string; section: 'delivery' | 'priorities' | 'upcoming'; actual: Amounts };
+export type DeliveryRow = { name: string; group: string; groupId: string; status: string; section: 'delivery' | 'priorities' | 'upcoming'; actual: Amounts };
 type Input = {
   items: ItemDTO[]; columns: ColumnDTO[]; boardCurrency: string | null; workspaceCurrency: string | null;
   start: number; end: number; completed: Set<string>; touched: Set<string>;
@@ -26,6 +26,7 @@ export function displayAmounts(values: Amounts) {
 export function buildAlgDelivery(input: Input) {
   const actual = new Map<string, bigint>();
   const forecast = new Map<string, bigint>();
+  const actualByGroup = new Map<string, Amounts>();
   const rows: DeliveryRow[] = [];
   const columns = input.financeAllowed ? input.columns.filter(isFinancialColumn).map(col => ({
     id: col.id, role: col.settings.financeRole,
@@ -48,7 +49,12 @@ export function buildAlgDelivery(input: Input) {
       spent.set(col.currency, (spent.get(col.currency) ?? 0n) + (close ?? 0n));
       period.set(col.currency, (period.get(col.currency) ?? 0n) + (close ?? 0n) - (open ?? 0n));
     }
-    if (!item.parentItemId) addAmounts(actual, period);
+    if (!item.parentItemId && period.size) {
+      addAmounts(actual, period);
+      const categoryActual = actualByGroup.get(item.groupId) ?? new Map();
+      addAmounts(categoryActual, period);
+      actualByGroup.set(item.groupId, categoryActual);
+    }
     const state = input.statusAt(item, end);
     const done = state === 'done';
     if (!item.parentItemId && !done && end === input.end && (item.archivedAt == null || item.archivedAt > input.end)) {
@@ -72,8 +78,10 @@ export function buildAlgDelivery(input: Input) {
       pending_approval: 'Pending approval',
       unknown: 'Status unavailable',
     })[state];
-    rows.push({ name: item.name, group: input.groupName.get(item.groupId) || 'Other work', status, section, actual: period });
+    rows.push({ name: item.name, group: input.groupName.get(item.groupId) || 'Other work', groupId: item.groupId, status, section, actual: period });
   }
-  rows.sort((a, b) => a.name.localeCompare(b.name));
-  return { actual, forecast, rows };
+  const groupOrder = new Map(Array.from(input.groupName.keys(), (id, position) => [id, position]));
+  const positionOf = (id: string) => groupOrder.get(id) ?? groupOrder.size;
+  rows.sort((a, b) => positionOf(a.groupId) - positionOf(b.groupId) || a.group.localeCompare(b.group) || a.name.localeCompare(b.name));
+  return { actual, forecast, rows, actualByGroup };
 }
