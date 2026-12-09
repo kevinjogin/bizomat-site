@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react';
-import { labelsOf } from '../../../shared/columns';
+import { completionColumn, COMPLETED_DATE_ID, taskStatusBackground } from '../completion';
 import { addDays, addMonths, diffDays, startOfMonth, startOfWeek } from '../../../shared/dates';
 import type { ColumnDTO, ItemDTO } from '../../../shared/types';
 import type { BoardViewProps } from '../types';
-import { EmptyState } from '../../components/ui/ui';
 import { Icon } from '../../components/ui/Icon';
 import { todayISO } from '../../lib/format';
 import '../../styles/views.css';
@@ -19,9 +18,11 @@ function rangeOf(item: ItemDTO, col: ColumnDTO): [string, string] | null {
 }
 
 export function CalendarView(props: BoardViewProps) {
-  const { bundle, view, items, canEdit, actions, openItem, updateViewSettings } = props;
-  const dateCols = bundle.columns.filter((c) => c.type === 'date' || c.type === 'timeline');
-  const col = dateCols.find((c) => c.id === view.settings.calendarColumnId) ?? dateCols.find((c) => c.type === 'date') ?? dateCols[0];
+  const { bundle, view, items, allItems, canEdit: canEditBoard, actions, openItem, updateViewSettings } = props;
+  const completed = useMemo(() => completionColumn(bundle.board.id), [bundle.board.id]);
+  const dateCols = [completed, ...bundle.columns.filter(c => c.type === 'date' || c.type === 'timeline')];
+  const col = dateCols.find(c => c.id === view.settings.calendarColumnId) ?? completed;
+  const canEdit = canEditBoard && col.id !== COMPLETED_DATE_ID;
   const mode: Mode = (view.settings.calendarMode as Mode) ?? 'month';
   const today = todayISO();
   const [cursor, setCursor] = useState(today);
@@ -31,10 +32,7 @@ export function CalendarView(props: BoardViewProps) {
   const [newName, setNewName] = useState('');
 
   const statusCol = bundle.columns.find((c) => c.type === 'status');
-  const colorOf = (i: ItemDTO) => {
-    if (!statusCol) return 'var(--accent-fill)';
-    return labelsOf(statusCol).find((l) => l.id === i.values[statusCol.id])?.color ?? 'var(--accent-fill)';
-  };
+  const colorOf = (item: ItemDTO) => (statusCol && taskStatusBackground(item, statusCol, allItems)) || 'var(--accent-fill)';
 
   const days = useMemo(() => {
     if (mode === 'day') return [cursor];
@@ -50,7 +48,6 @@ export function CalendarView(props: BoardViewProps) {
 
   const byDay = useMemo(() => {
     const m = new Map<string, ItemDTO[]>();
-    if (!col) return m;
     const lo = days[0];
     const hi = days[days.length - 1];
     for (const it of items) {
@@ -66,14 +63,6 @@ export function CalendarView(props: BoardViewProps) {
     }
     return m;
   }, [items, col, days]);
-
-  if (!col) {
-    return (
-      <EmptyState icon="calendar" title="Calendar needs a date column" action={canEdit ? <button className="btn primary" onClick={() => actions.createColumn({ title: 'Due date', type: 'date' })}>Add a date column</button> : undefined}>
-        Items are placed on the calendar using a date or timeline column.
-      </EmptyState>
-    );
-  }
 
   const undated = items.filter((i) => !rangeOf(i, col));
 
@@ -198,11 +187,9 @@ export function CalendarView(props: BoardViewProps) {
         <button className="btn ghost icon sm" aria-label="Next" onClick={() => step(1)}><Icon name="chevronRight" /></button>
         <h2>{title}</h2>
         <span className="spacer" />
-        {dateCols.length > 1 ? (
-          <select className="select sm" style={{ width: 'auto' }} aria-label="Date column" value={col.id} onChange={(e) => updateViewSettings({ calendarColumnId: e.target.value })}>
+        <select className="select sm" style={{ width: 'auto' }} aria-label="Date column" value={col.id} onChange={(e) => updateViewSettings({ calendarColumnId: e.target.value })}>
             {dateCols.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
           </select>
-        ) : null}
         <div className="seg" role="group" aria-label="Calendar mode">
           {(['month', 'week', 'day'] as Mode[]).map((m) => (
             <button key={m} className={mode === m ? 'on' : ''} aria-pressed={mode === m} onClick={() => updateViewSettings({ calendarMode: m })}>
@@ -214,7 +201,7 @@ export function CalendarView(props: BoardViewProps) {
       {mode === 'day' ? (
         <div className="cal-day-list" onDragOver={(e) => canEdit && dragId && e.preventDefault()} onDrop={(e) => { const id = e.dataTransfer.getData('text/x-workos-item'); if (id && canEdit) moveTo(id, cursor); }}>
           {(byDay.get(cursor) ?? []).map((it) => event(it, cursor))}
-          {(byDay.get(cursor) ?? []).length === 0 ? <div className="muted small">Nothing scheduled.</div> : null}
+          {(byDay.get(cursor) ?? []).length === 0 ? <div className="muted small">No items for this date.</div> : null}
           {canEdit ? (
             adding === cursor ? (
               <input className="input sm" autoFocus placeholder="Item name" aria-label="New item" value={newName} onChange={(e) => setNewName(e.target.value)} onBlur={() => create(cursor)} onKeyDown={(e) => e.key === 'Enter' && create(cursor)} />

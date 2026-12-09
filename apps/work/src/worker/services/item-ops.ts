@@ -2,7 +2,7 @@
 // validation, activity tracking, notifications, realtime fan-out and
 // automation triggers behave identically no matter who makes the change.
 
-import { getColumnType, isComputed, normalizeColumnValue, doneLabelIds, labelsOf } from '../../shared/columns';
+import { getColumnType, isComputed, normalizeColumnValue, doneLabelIds, isCancelledLabel, labelsOf } from '../../shared/columns';
 import { allocateTaskKey } from './schedule/task-keys';
 import type { ColumnDTO } from '../../shared/types';
 import { assigneesOf, positionBetween } from '../../shared/items';
@@ -40,7 +40,12 @@ export function buildSearchText(name: string, description: string, values: Recor
   return parts.join(' • ').toLowerCase().slice(0, 4000);
 }
 
-function isDone(values: Record<string, unknown>, columns: ColumnDTO[]): boolean {
+function isDone(values: Record<string, unknown>, columns: ColumnDTO[], board: BoardRow): boolean {
+  const settings = parseJson<{ statusColumnId?: string }>(board.settings_json, {});
+  const primary = columns.find(c => c.type === 'status' && c.id === settings.statusColumnId)
+    ?? columns.find(c => c.type === 'status');
+  if (primary && labelsOf(primary).some(label => label.id === values[primary.id] && isCancelledLabel(label))) return false;
+
   return columns.some((c) => c.type === 'status' && typeof values[c.id] === 'string' && doneLabelIds(c).includes(values[c.id] as string));
 }
 
@@ -290,7 +295,7 @@ export async function createItem(svc: Svc, board: BoardRow, input: CreateItemInp
     created_by: svc.actor?.id ?? board.created_by,
     created_at: t,
     updated_at: t,
-    completed_at: isDone(values, cols) ? t : null,
+    completed_at: isDone(values, cols, board) ? t : null,
     archived_at: null,
   };
   // A permanent key (PREFIX-0001) from the project's counter (services/schedule/task-keys.ts).
@@ -338,7 +343,7 @@ export async function updateItem(svc: Svc, board: BoardRow, item: ItemRow, patch
   const description = patch.description !== undefined ? patch.description.slice(0, 20000) : item.description;
   const t = now();
   const wasDone = item.completed_at != null;
-  const nowDone = isDone(after, cols);
+  const nowDone = isDone(after, cols, board);
   const completedAt = nowDone ? (wasDone ? item.completed_at : t) : null;
 
   const stmts: D1PreparedStatement[] = [];

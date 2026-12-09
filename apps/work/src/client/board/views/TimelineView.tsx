@@ -1,6 +1,8 @@
+import { COMPLETED_DATE_ID, taskStatusBackground } from '../completion';
+import { formatDate } from '../../lib/format';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { labelsOf, doneLabelIds } from '../../../shared/columns';
+import { doneLabelIds } from '../../../shared/columns';
 import { addDays, diffDays, parseIsoDate } from '../../../shared/dates';
 import { formatLink, type LinkDTO, type TaskScheduleDTO } from '../../../shared/schedule';
 import type { ColumnDTO, ItemDTO } from '../../../shared/types';
@@ -142,7 +144,7 @@ export function TimelineView(props: BoardViewProps) {
     if (progressCol && typeof it.values[progressCol.id] === 'number') return it.values[progressCol.id] as number;
     return 0;
   };
-  const colorOf = (it: ItemDTO) => (statusCol ? labelsOf(statusCol).find((l) => l.id === it.values[statusCol.id])?.color : undefined) ?? 'var(--accent-fill)';
+  const colorOf = (it: ItemDTO) => (statusCol && taskStatusBackground(it, statusCol, allItems)) ?? 'var(--accent-fill)';
   const isDone = (it: ItemDTO) => !!it.completedAt || !!byItem.get(it.id)?.actualFinish;
 
   const onPointerDown = (e: React.PointerEvent, it: ItemDTO, mode: Drag['mode']) => {
@@ -269,7 +271,7 @@ export function TimelineView(props: BoardViewProps) {
             <Icon name={expanded.has(it.id) ? 'chevronDown' : 'chevronRight'} size={12} />
           </button>
         ) : null}
-        <button className="btn ghost sm ellipsis" style={{ justifyContent: 'flex-start', maxWidth: '100%' }} onClick={() => openItem(it.id)}>{it.name}</button>
+        <button className="btn ghost sm ellipsis" style={{ justifyContent: 'flex-start', maxWidth: '100%' }} onClick={() => openItem(it.id)}>{it.name}</button>{typeof it.values[COMPLETED_DATE_ID] === 'string' ? <span className="muted small" title="Completed date">{formatDate(it.values[COMPLETED_DATE_ID] as string)}</span> : null}
         <CriticalBadge criticality={s?.criticality} compact />
       </span>
     );
@@ -414,7 +416,7 @@ export function TimelineView(props: BoardViewProps) {
                           tabIndex={0}
                           aria-label={title}
                           title={title}
-                          style={{ left, width: Math.max(w, 8), top: 7, ...(crit || done ? {} : { background: colorOf(it) }), ...(isPlanned(it) ? {} : { opacity: 0.7 }) }}
+                          style={{ left, width: Math.max(w, 8), top: 7, ...(colorOf(it).startsWith('linear-gradient') || (!crit && !done) ? { background: colorOf(it) } : {}), ...(isPlanned(it) ? {} : { opacity: 0.7 }) }}
                           onPointerDown={(e) => onPointerDown(e, it, 'move')}
                           onClick={() => (linking || !editable) && void onBarClick(it)}
                           onKeyDown={(e) => onBarKey(e, it)}

@@ -1,15 +1,18 @@
 import { executiveExport } from '../src/worker/services/reports/alg';
 import type { ReportData } from '../src/worker/services/reports/build';
 import { PDFDocument } from 'pdf-lib';
+import { completedDay, taskStatusBackground } from '../src/client/board/completion';
 import { buildAlgDelivery, displayAmounts } from '../src/worker/services/reports/alg-delivery';
 import type { ItemDTO, ColumnDTO } from '../src/shared/types';
 import { env } from 'cloudflare:test';
-import { expect, it } from 'vitest';
+import { beforeAll, expect, it } from 'vitest';
 import { strFromU8, unzipSync } from 'fflate';
-import { addMember, createBoard, signup } from './helpers';
+import { addMember, createBoard, signup, type Client } from './helpers';
+
+let kevin: Client;
+beforeAll(async () => { kevin = await signup('Kevin', 'kevin@kevos.com'); });
 
 it('limits every private export to the named platform administrator and keeps it out of shared history', async () => {
-  const kevin = await signup('Kevin', 'kevin@kevos.com');
   const other = await signup('Other admin');
   const { board } = await createBoard(kevin, 'Plant improvements');
   await addMember(kevin, other, 'admin');
@@ -86,4 +89,51 @@ it('lists every task on a long report and keeps scheduled dates out of prioritie
   const pdf = await PDFDocument.load(await executiveExport(report, 'pdf'));
   expect(pdf.getPageCount()).toBeGreaterThan(2);
   expect(pdf.getPages().every(page => page.getHeight() > page.getWidth())).toBe(true);
+});
+
+it('records completion and excludes cancelled tasks and their subtasks from ALG totals and exports', async () => {
+  const owner = kevin;
+  await env.DB.prepare("INSERT OR IGNORE INTO platform_admins(user_id, role, granted_by, granted_at) VALUES (?, 'admin', 'test', ?)").bind(owner.userId, Date.now()).run();
+  const { board, columns } = await createBoard(owner, 'Cancelled work', { templateId: 'project-plan', withSampleItems: false });
+  const status = columns.find((column: ColumnDTO) => column.type === 'status') as ColumnDTO;
+  await env.DB.prepare('UPDATE columns SET settings_json = ? WHERE id = ?').bind(JSON.stringify({
+    labels: [{ id: 'working', label: 'In progress', color: '#f5a524' }, { id: 'done', label: 'Done', color: '#00a36c', done: true }],
+  }), status.id).run();
+
+  const create = (name: string, id: string, parentItemId?: string) =>
+    owner.json<ItemDTO>('POST', '/api/boards/' + board.id + '/items', { name, parentItemId, values: { [status.id]: id } });
+  const retained = await create('Delivered guard', 'done');
+  const cancelled = await create('Cancelled fixture', 'done');
+  await create('Removed fixture subtask', 'working', cancelled.id);
+  expect(retained.completedAt).toEqual(expect.any(Number));
+  const updated = await owner.json<ItemDTO>('PATCH', '/api/items/' + cancelled.id, { values: { [status.id]: 'cancelled' } });
+  expect(updated.completedAt).toBeNull();
+
+  const today = completedDay(retained, 'Australia/Sydney')!;
+  const response = await owner.req('POST', '/api/boards/' + board.id + '/reports/alg-executive', {
+    format: 'html', timezone: 'Australia/Sydney', period: { mode: 'range', start: today, end: today },
+  });
+  const report = await response.text();
+  expect(response.status).toBe(200);
+  expect(report).toContain('Delivered guard');
+  expect(report).toContain('1 of 1');
+  expect(report).not.toContain('Cancelled fixture');
+  expect(report).not.toContain('Removed fixture subtask');
+});
+
+it('uses subtask status colours to draw the parent status gradient', () => {
+  const column = { id: 'status', type: 'status', settings: { labels: [
+    { id: 'done', label: 'Done', color: '#00a36c' },
+    { id: 'working', label: 'In progress', color: '#f5a524' },
+  ] } } as ColumnDTO;
+  const parent = { id: 'parent', parentItemId: null, values: { status: 'working' } } as ItemDTO;
+  const children = [
+    { ...parent, id: 'done', parentItemId: parent.id, values: { status: 'done' } },
+    { ...parent, id: 'working', parentItemId: parent.id },
+    { ...parent, id: 'not-started', parentItemId: parent.id, values: {} },
+  ];
+  const gradient = taskStatusBackground(parent, column, children);
+  expect(gradient).toMatch(/^linear-gradient/);
+  for (const colour of ['#00a36c', '#f5a524', '#94a3b8']) expect(gradient).toContain(colour);
+  expect(taskStatusBackground({ ...parent, values: { status: 'cancelled' } }, column, children)).toBe('#475569');
 });

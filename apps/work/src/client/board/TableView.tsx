@@ -1,3 +1,4 @@
+import { COMPLETED_DATE_ID } from './completion';
 import { formatScaled, sumScaled } from '../../shared/money';
 import { Fragment, useMemo, useRef, useState } from 'react';
 import { getColumnType, labelsOf, PALETTE } from '../../shared/columns';
@@ -195,13 +196,13 @@ export function TableView(props: BoardViewProps) {
                   key={c.id}
                   col={c}
                   width={colWidth(c)}
-                  isAdmin={isAdmin}
+                  isAdmin={isAdmin && c.id !== COMPLETED_DATE_ID}
                   props={props}
                   onEdit={() => setColDialog({ column: c })}
-                  onResize={(e) => startResize(e, c)}
-                  draggable={isAdmin}
+                  onResize={c.id === COMPLETED_DATE_ID ? undefined : (e) => startResize(e, c)}
+                  draggable={isAdmin && c.id !== COMPLETED_DATE_ID}
                   onDragStart={() => setColDrag(c.id)}
-                  onDrop={() => dropColumn(c)}
+                  onDrop={() => { if (c.id !== COMPLETED_DATE_ID) dropColumn(c); }}
                   onDelete={async () => {
                     if (await confirm({ title: `Delete column "${c.title}"?`, message: 'All values in this column will be permanently removed from every item.', danger: true, confirmLabel: 'Delete column' })) await actions.deleteColumn(c.id);
                   }}
@@ -583,7 +584,7 @@ function ColumnSummary({ col, items }: { col: ColumnDTO; items: ItemDTO[]; color
   return null;
 }
 
-function ColumnHeader({ col, width, isAdmin, props, onEdit, onResize, onDelete, draggable, onDragStart, onDrop }: { col: ColumnDTO; width: number; isAdmin: boolean; props: BoardViewProps; onEdit: () => void; onResize: (e: React.PointerEvent) => void; onDelete: () => void; draggable: boolean; onDragStart: () => void; onDrop: () => void }) {
+function ColumnHeader({ col, width, isAdmin, props, onEdit, onResize, onDelete, draggable, onDragStart, onDrop }: { col: ColumnDTO; width: number; isAdmin: boolean; props: BoardViewProps; onEdit: () => void; onResize?: (e: React.PointerEvent) => void; onDelete: () => void; draggable: boolean; onDragStart: () => void; onDrop: () => void }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLButtonElement>(null);
   const sort = props.view.settings.sort ?? [];
@@ -594,7 +595,7 @@ function ColumnHeader({ col, width, isAdmin, props, onEdit, onResize, onDelete, 
         <span className="ellipsis">{col.title}{col.required ? ' *' : ''}</span>
         {current ? <Icon name="sort" size={12} /> : null}
         <button ref={ref} className="btn ghost icon sm" style={{ width: 20, height: 20 }} aria-label={`Column ${col.title} options`} onClick={() => setOpen(true)}><Icon name="chevronDown" size={12} /></button>
-        <span className="resize-handle" onPointerDown={onResize} role="separator" aria-label={`Resize ${col.title}`} />
+        {onResize ? <span className="resize-handle" onPointerDown={onResize} role="separator" aria-label={`Resize ${col.title}`} /> : null}
       </div>
       {open ? (
         <Popover anchor={ref} onClose={() => setOpen(false)} width={220}>

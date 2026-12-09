@@ -1,3 +1,5 @@
+import { COMPLETED_DATE_ID, taskStatusBackground } from '../completion';
+import { formatDate } from '../../lib/format';
 import { useState } from 'react';
 import { labelsOf } from '../../../shared/columns';
 import type { ItemDTO } from '../../../shared/types';
@@ -96,10 +98,11 @@ export function MapView(props: BoardViewProps) {
             const l = locOf(i)!;
             return (
               <div key={i.id} className="list-row" onMouseEnter={() => setHover(i.id)} onMouseLeave={() => setHover(null)}>
-                <span className="icon-dot" style={{ background: colorOf(i) }} />
+                <span className="icon-dot" style={{ background: statusCol ? taskStatusBackground(i, statusCol, props.allItems) : colorOf(i) }} />
                 <div className="grow" style={{ minWidth: 0 }}>
                   <button className="btn ghost sm ellipsis" style={{ padding: 0, maxWidth: '100%' }} onClick={() => openItem(i.id)}>{i.name}</button>
                   <div className="muted small ellipsis">{l.address || `${l.lat}, ${l.lng}`}</div>
+                  {typeof i.values[COMPLETED_DATE_ID] === 'string' ? <div className="muted small">Completed {formatDate(i.values[COMPLETED_DATE_ID] as string)}</div> : null}
                 </div>
                 <a className="btn ghost icon sm" href={`https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=12/${l.lat}/${l.lng}`} target="_blank" rel="noopener noreferrer" aria-label={`Open ${i.name} in OpenStreetMap`} title="Open in OpenStreetMap"><Icon name="globe" /></a>
               </div>

@@ -1,3 +1,4 @@
+import { completionColumn } from '../completion';
 import { useMemo } from 'react';
 import { getColumnType, labelsOf } from '../../../shared/columns';
 import type { ColumnDTO, ItemDTO, ViewSettings } from '../../../shared/types';
@@ -85,7 +86,7 @@ export function computeSegments(items: ItemDTO[], groupBy: string, metric: Metri
 
 export function ChartView(props: BoardViewProps) {
   const { bundle, view, items, updateViewSettings, memberName } = props;
-  const cols = bundle.columns;
+  const cols = useMemo(() => [...bundle.columns, completionColumn(bundle.board.id)], [bundle.columns, bundle.board.id]);
   const chartType = view.settings.chartType ?? 'bar';
   const groupBy = view.settings.chartGroupBy ?? (cols.some((c) => c.type === 'status') ? 'status' : 'group');
   const metric: Metric = view.settings.chartMetric ?? { kind: 'count' };

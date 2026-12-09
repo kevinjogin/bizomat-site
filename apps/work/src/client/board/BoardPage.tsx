@@ -11,6 +11,7 @@ import { Avatar, EmptyState, ErrorBox, Loading } from '../components/ui/ui';
 import { Dropdown, MenuItem, MenuSep, Modal, useConfirm } from '../components/ui/overlays';
 import { isUnsaved, resolveId, useBoardActions, useBoardQuery, useComputedItems } from './useBoard';
 import { applyView, visibleColumns, type QuickFilters } from './filtering';
+import { completedDay, completionColumn, COMPLETED_DATE_ID } from './completion';
 import { Toolbar } from './Toolbar';
 import { ItemPanel } from './ItemPanel';
 import { MoveDialog } from './MoveDialog';
@@ -39,7 +40,11 @@ export default function BoardPage() {
   const members = bundle?.members ?? [];
   const nameMap = useMemo(() => new Map(members.map((m) => [m.id, m.name])), [members]);
   const memberName = useCallback((id: string) => nameMap.get(id), [nameMap]);
-  const computed = useComputedItems(bundle, memberName);
+  const boardItems = useComputedItems(bundle, memberName);
+  const timezone = session!.user.timezone;
+  const computed = useMemo(() => boardItems.map(item => ({
+    ...item, values: { ...item.values, [COMPLETED_DATE_ID]: completedDay(item, timezone) },
+  })), [boardItems, timezone]);
   const [quick, setQuick] = useState<QuickFilters>({ search: '', personId: null });
   const [localSettings, setLocalSettings] = useState<Record<string, ViewSettings>>({});
   const [dialog, setDialog] = useState<null | 'settings' | 'members' | 'automations' | 'activity' | 'reports' | 'finance' | 'controls'>(params.get('automations') ? 'automations' : params.get('reports') ? 'reports' : params.get('controls') ? 'controls' : null);
@@ -98,9 +103,15 @@ export default function BoardPage() {
   }
   if (!bundle) return null;
 
-  const items = applyView(computed, bundle.columns, view, quick, { currentUserId: userId, memberName }).filter((i) => schedFilter === 'all' || matchesScheduleFilter(schedIndex.byItem.get(i.id), schedFilter));
+  const completed = completionColumn(bundle.board.id);
+  const dueColumn = bundle.columns.find(column => column.type === 'date' && /^due(?: date)?$/i.test(column.title.trim()));
+  const viewColumns = [...bundle.columns, completed];
+  const items = applyView(computed, viewColumns, view, quick, { currentUserId: userId, memberName }).filter((i) => schedFilter === 'all' || matchesScheduleFilter(schedIndex.byItem.get(i.id), schedFilter));
   const showSchedFilter = schedFilter !== 'all' || (sched.data?.links.length ?? 0) > 0;
-  const columns = visibleColumns(bundle.columns, view);
+  const tableColumns = dueColumn
+    ? bundle.columns.map(column => column.id === dueColumn.id ? completed : column)
+    : viewColumns;
+  const columns = visibleColumns(view.type === 'table' ? tableColumns : viewColumns, view);
   const reg = VIEW_REGISTRY[view.type] ?? VIEW_REGISTRY.table;
   const ViewComp = reg.component;
   const moveItems = (itemIds: string[], name?: string) => setMoving({ itemIds, name });
@@ -125,7 +136,7 @@ export default function BoardPage() {
     <div className="page full">
       <BoardHeader bundle={bundle} canEdit={canEdit} live={live} onOpen={setDialog} actions={actions} wsId={ws.id} />
       <ViewTabs views={views} activeId={baseView.id} wsId={ws.id} boardId={bundle.board.id} canEdit={canEdit} actions={actions} userId={userId} navigate={navigate} />
-      <Toolbar bundle={bundle} view={view} quick={quick} setQuick={setQuick} updateSettings={updateViewSettings} canEdit={canEdit} onNewItem={newItem} members={members} />
+      <Toolbar bundle={{ ...bundle, columns: view.type === 'table' ? tableColumns : viewColumns }} view={view} quick={quick} setQuick={setQuick} updateSettings={updateViewSettings} canEdit={canEdit} onNewItem={newItem} members={members} />
       {showSchedFilter ? (
         <div className="sched-filter-bar">
           <label className="small muted" htmlFor="sched-filter">Critical path</label>

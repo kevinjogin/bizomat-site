@@ -1,3 +1,5 @@
+import { completionColumn, COMPLETED_DATE_ID, taskStatusBackground } from '../completion';
+import { formatDate } from '../../lib/format';
 import { useMemo, useState } from 'react';
 import { addDays, startOfWeek } from '../../../shared/dates';
 import { isItemDone } from '../../../shared/filters';
@@ -25,7 +27,8 @@ export function WorkloadView(props: BoardViewProps) {
   const personCol = personCols.find((c) => c.id === view.settings.workloadPersonColumnId) ?? personCols[0];
   const numericCols = bundle.columns.filter((c) => NUMERIC.has(c.type));
   const effortCol = numericCols.find((c) => c.id === view.settings.workloadEffortColumnId);
-  const dateCols = bundle.columns.filter((c) => c.type === 'date' || c.type === 'timeline');
+  const dateCols = [...bundle.columns.filter(c => c.type === 'date' || c.type === 'timeline'), completionColumn(bundle.board.id)];
+  const statusCol = bundle.columns.find(c => c.type === 'status');
   const dateCol = dateCols.find((c) => c.id === view.settings.workloadDateColumnId) ?? dateCols.find((c) => c.type === 'timeline') ?? dateCols[0];
   const capacity = Number(view.settings.workloadCapacity ?? (effortCol ? 40 : 5)) || (effortCol ? 40 : 5);
   const [weekStart, setWeekStart] = useState(startOfWeek(todayISO()));
@@ -90,7 +93,9 @@ export function WorkloadView(props: BoardViewProps) {
       onDragEnd={() => { setDragging(null); setOver(null); }}
       onClick={(e) => (canEdit ? setMenu({ el: e.currentTarget, itemId: it.id, from }) : openItem(it.id))}
     >
+      {statusCol ? <span className="icon-dot" style={{ background: taskStatusBackground(it, statusCol, props.allItems) }} /> : null}
       <span>{it.name}</span>
+      {typeof it.values[COMPLETED_DATE_ID] === 'string' ? <span className="muted small" title="Completed date">{formatDate(it.values[COMPLETED_DATE_ID] as string)}</span> : null}
       {effortCol && typeof it.values[effortCol.id] === 'number' ? <strong>{it.values[effortCol.id] as number}</strong> : null}
     </button>
   );
@@ -108,6 +113,9 @@ export function WorkloadView(props: BoardViewProps) {
             {personCols.map((c) => <option key={c.id} value={c.id}>{c.title}</option>)}
           </select>
         ) : null}
+        <select className="select sm" style={{ width: 'auto' }} aria-label="Date column" value={dateCol.id} onChange={e => updateViewSettings({ workloadDateColumnId: e.target.value })}>
+          {dateCols.map(column => <option key={column.id} value={column.id}>{column.title}</option>)}
+        </select>
         <select className="select sm" style={{ width: 'auto' }} aria-label="Effort measure" value={effortCol?.id ?? ''} onChange={(e) => updateViewSettings({ workloadEffortColumnId: e.target.value || undefined })}>
           <option value="">Effort: item count</option>
           {numericCols.map((c) => <option key={c.id} value={c.id}>Effort: {c.title}</option>)}

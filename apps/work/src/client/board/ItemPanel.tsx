@@ -1,3 +1,4 @@
+import { completionColumn } from './completion';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -168,7 +169,7 @@ function DetailsTab({ item, columns, ctx, canEdit, editable, actions }: { item: 
         ))}
         <PropRow label="Created" icon="clock"><span className="small muted">{new Date(item.createdAt).toLocaleString()}</span></PropRow>
         <PropRow label="Last updated" icon="clock"><span className="small muted">{new Date(item.updatedAt).toLocaleString()}</span></PropRow>
-        {item.completedAt ? <PropRow label="Completed" icon="check"><span className="small success-text">{new Date(item.completedAt).toLocaleString()}</span></PropRow> : null}
+        {item.completedAt ? <PropRow label="Completed date" icon="check"><span className="small success-text">{new Date(item.completedAt).toLocaleString()}</span></PropRow> : null}
       </div>
       <div className="field">
         <label htmlFor="item-desc">Description</label>
@@ -367,7 +368,7 @@ function UpdatesTab({ itemId, members, onPosted, canComment = true }: { itemId: 
 
 function SubitemsTab({ item, subitems, columns, ctx, canEdit, actions, onOpen }: { item: ItemDTO; subitems: ItemDTO[]; columns: ColumnDTO[]; ctx: CellCtx; canEdit: boolean; actions: BoardActions; onOpen: (id: string) => void }) {
   const [name, setName] = useState('');
-  const keyCols = columns.filter((c) => ['status', 'person', 'people', 'date'].includes(c.type)).slice(0, 3);
+  const keyCols = [...columns.filter(c => ['status', 'person', 'people'].includes(c.type)).slice(0, 2), completionColumn(item.boardId)];
   return (
     <div className="stack">
       {subitems.length === 0 ? <EmptyState icon="subitem" title="No subitems">Break this item into smaller steps.</EmptyState> : (

@@ -1,3 +1,4 @@
+import { COMPLETED_DATE_ID, taskStatusBackground } from '../completion';
 import { useMemo, useState } from 'react';
 import { labelsOf } from '../../../shared/columns';
 import type { ColumnDTO, ItemDTO } from '../../../shared/types';
@@ -7,7 +8,7 @@ import { itemKey } from '../useBoard';
 import { Avatar, EmptyState } from '../../components/ui/ui';
 import { Icon } from '../../components/ui/Icon';
 import { MenuItem, MenuSep, Popover, useContextMenu } from '../../components/ui/overlays';
-import { formatDate, todayISO } from '../../lib/format';
+import { formatDate } from '../../lib/format';
 import { CriticalBadge, TaskKey, useScheduleIndex } from '../controls/schedule';
 import '../../styles/views.css';
 
@@ -36,7 +37,7 @@ export function KanbanView(props: BoardViewProps) {
   const schedule = useScheduleIndex().byItem;
 
   const personCol = bundle.columns.find((c) => c.type === 'person' || c.type === 'people');
-  const dateCol = bundle.columns.find((c) => c.type === 'date');
+  const statusCol = bundle.columns.find(c => c.type === 'status');
   const prioCol = bundle.columns.find((c) => c.type === 'priority' && c.id !== col?.id);
 
   const lanes = useMemo(() => {
@@ -121,9 +122,9 @@ export function KanbanView(props: BoardViewProps) {
             <div className="lane-body">
               {lane.items.map((item) => {
                 const people = personCol ? ([] as string[]).concat((item.values[personCol.id] as any) ?? []).filter(Boolean) : [];
-                const due = dateCol ? (item.values[dateCol.id] as string | undefined) : undefined;
+                const completed = item.values[COMPLETED_DATE_ID];
+                const statusBackground = statusCol && taskStatusBackground(item, statusCol, props.allItems);
                 const prio = prioCol ? labelsOf(prioCol).find((l) => l.id === item.values[prioCol.id]) : undefined;
-                const overdue = due && due.slice(0, 10) < todayISO() && !item.completedAt;
                 return (
                   <article
                     key={itemKey(item.id)}
@@ -155,6 +156,7 @@ export function KanbanView(props: BoardViewProps) {
                       ) : null}
                     </div>
                     <div className="kmeta">
+                      {statusBackground ? <span className="icon-dot" style={{ background: statusBackground }} title="Task and subtask status" /> : null}
                       <TaskKey value={item.key} />
                       <CriticalBadge criticality={schedule.get(item.id)?.criticality} compact />
                       {people.length ? (
@@ -165,7 +167,7 @@ export function KanbanView(props: BoardViewProps) {
                           })}
                         </span>
                       ) : null}
-                      {due ? <span className={overdue ? 'danger-text' : ''}><Icon name="calendar" size={12} /> {formatDate(due)}</span> : null}
+                      {typeof completed === 'string' ? <span title="Completed date"><Icon name="check" size={12} /> {formatDate(completed)}</span> : null}
                       {prio ? <span className="pill kpill" style={{ background: prio.color }}>{prio.label}</span> : null}
                       {item.subitemCount ? <span title="Subitems"><Icon name="subitem" size={12} /> {item.subitemCount}</span> : null}
                       {item.updateCount ? <span title="Updates"><Icon name="message" size={12} /> {item.updateCount}</span> : null}

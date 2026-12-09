@@ -11,6 +11,7 @@ import { formatDate, todayISO } from '../../lib/format';
 import { upload, errorMessage, get, put } from '../../lib/api';
 import { useQuery } from '@tanstack/react-query';
 import { appUrl } from '../../lib/base';
+import { COMPLETED_DATE_ID, taskStatusBackground } from '../completion';
 import { isUnsaved } from '../useBoard';
 
 export interface CellCtx {
@@ -30,12 +31,12 @@ export interface CellCtx {
 const COMPUTED = new Set(['formula', 'created_at', 'updated_at']);
 
 export function isReadOnlyColumn(col: ColumnDTO) {
-  return COMPUTED.has(col.type) || (col.type === 'progress' && !!col.settings?.mode && col.settings.mode !== 'manual');
+  return col.id === COMPLETED_DATE_ID || COMPUTED.has(col.type) || (col.type === 'progress' && !!col.settings?.mode && col.settings.mode !== 'manual');
 }
 
-export function LabelPill({ label, empty = '' }: { label?: LabelOption | null; empty?: string }) {
+export function LabelPill({ label, empty = '', background }: { label?: LabelOption | null; empty?: string; background?: string }) {
   return (
-    <div className="label-cell" style={{ background: label?.color ?? 'var(--surface-3)', color: label ? '#fff' : 'var(--text-3)' }}>
+    <div className="label-cell" title={background?.startsWith('linear-gradient') ? 'Subtask status mix' : undefined} style={{ background: background ?? label?.color ?? 'var(--surface-3)', color: label || background ? '#fff' : 'var(--text-3)' }}>
       {label?.label ?? empty}
     </div>
   );
@@ -61,7 +62,7 @@ export function CellDisplay({ column, value, item, ctx }: { column: ColumnDTO; v
     case 'status':
     case 'priority': {
       const l = labelsOf(column).find((x) => x.id === value);
-      return <LabelPill label={l} />;
+      return <LabelPill label={l} background={column.type === 'status' && item ? taskStatusBackground(item, column, ctx.items) : undefined} />;
     }
     case 'dropdown': {
       const ids = Array.isArray(value) ? (value as string[]) : [];
@@ -81,7 +82,7 @@ export function CellDisplay({ column, value, item, ctx }: { column: ColumnDTO; v
       return <PeopleDisplay ids={Array.isArray(value) ? (value as string[]) : []} ctx={ctx} />;
     case 'date': {
       if (typeof value !== 'string') return null;
-      const overdue = value.slice(0, 10) < todayISO() && item && !item.completedAt;
+      const overdue = column.id !== COMPLETED_DATE_ID && value.slice(0, 10) < todayISO() && item && !item.completedAt;
       return <span className={overdue ? 'danger-text' : ''} title={overdue ? 'Overdue' : undefined}>{formatDate(value)}{overdue ? ' !' : ''}</span>;
     }
     case 'timeline': {

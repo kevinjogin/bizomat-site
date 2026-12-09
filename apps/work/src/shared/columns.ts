@@ -152,13 +152,24 @@ function rid(prefix: string, i: number) {
   return `${prefix}${i}`;
 }
 
+export const CANCELLED_STATUS = 'cancelled';
+
+export function isCancelledLabel(label: Pick<LabelOption, 'id' | 'label'>): boolean {
+  return label.id === CANCELLED_STATUS || /^cancell?ed$/i.test(label.label.trim());
+}
+
+function statusLabels(settings: ColumnSettings): LabelOption[] {
+  const labels = labelList(settings);
+  return labels.some(isCancelledLabel) ? labels : [...labels, { id: CANCELLED_STATUS, label: 'Cancelled', color: '#475569' }];
+}
+
 export function defaultStatusLabels(): LabelOption[] {
-  return [
+  return statusLabels({ labels: [
     { id: 'todo', label: 'Not started', color: '#94a3b8' },
     { id: 'working', label: 'Working on it', color: '#f5a524' },
     { id: 'stuck', label: 'Stuck', color: '#e5484d' },
     { id: 'done', label: 'Done', color: '#00a36c', done: true },
-  ];
+  ] });
 }
 
 export function defaultPriorityLabels(): LabelOption[] {
@@ -282,10 +293,10 @@ const defs: Record<ColumnType, ColumnTypeDef> = {
   status: {
     type: 'status', label: 'Status', category: 'choice',
     defaultSettings: () => ({ labels: defaultStatusLabels() }),
-    normalize: labelNormalizer,
-    toText: labelText,
+    normalize: (value, settings) => labelNormalizer(value, { labels: statusLabels(settings) }),
+    toText: (value, settings) => labelText(value, { labels: statusLabels(settings) }),
     sortKey: (v, s) => {
-      const i = labelList(s).findIndex((l) => l.id === v);
+      const i = statusLabels(s).findIndex((l) => l.id === v);
       return i < 0 ? null : i;
     },
     operators: labelOps,
@@ -707,9 +718,9 @@ export function sanitizeColumnSettings(type: string, input: unknown): ColumnSett
 }
 
 export function doneLabelIds(col: ColumnLike): string[] {
-  return labelList(col.settings ?? {}).filter((l) => l.done).map((l) => l.id);
+  return labelsOf(col).filter((l) => l.done && (col.type !== 'status' || !isCancelledLabel(l))).map((l) => l.id);
 }
 
 export function labelsOf(col: ColumnLike): LabelOption[] {
-  return labelList(col.settings ?? {});
+  return col.type === 'status' ? statusLabels(col.settings ?? {}) : labelList(col.settings ?? {});
 }

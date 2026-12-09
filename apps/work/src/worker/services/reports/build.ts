@@ -12,7 +12,7 @@
 // date: see controls.ts.
 
 import { buildAlgDelivery } from './alg-delivery';
-import { getColumnType, labelsOf, type ColumnLike } from '../../../shared/columns';
+import { getColumnType, isCancelledLabel, labelsOf, type ColumnLike } from '../../../shared/columns';
 import { addDays, addMonths, startOfMonth, todayIn } from '../../../shared/dates';
 import { summariseFinance, type FinanceSummary } from '../../../shared/finance';
 import { isFinancialColumn } from '../../../shared/permissions';
@@ -426,16 +426,25 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
     };
   };
 
+  const cancelledIds = new Set<string>();
+  if (input.algExecutive && statusCol) {
+    const cancelledLabels = new Set(labelsOf(statusCol).filter(isCancelledLabel).map(label => label.id));
+    for (const item of allItems) {
+      if (cancelledLabels.has(String(item.values[statusCol.id])) || cancelledLabels.has(String(valueAt(item, statusCol.id, E)))) cancelledIds.add(item.id);
+    }
+  }
+  const reportItems = allItems.filter(item => !cancelledIds.has(item.id) && !cancelledIds.has(item.parentItemId ?? ''));
+
   // The tasks of the report: top-level, existing at the end of the period, not archived by then.
   const archivedBy = (it: ItemDTO, T: number) => it.archivedAt != null && it.archivedAt <= T;
-  const top = allItems.filter((i) => !i.parentItemId);
+  const top = reportItems.filter((i) => !i.parentItemId);
   const atEnd = top.filter((i) => i.createdAt <= E && !archivedBy(i, E));
   const archivedCount = top.filter((i) => i.createdAt <= E && archivedBy(i, E)).length;
   if (archivedCount) notes.push(`${archivedCount} archived task(s) are not included.`);
   const deleted = eventsInPeriod.filter((e) => e.action === 'item_deleted').length;
   if (deleted) notes.push(`${deleted} task(s) deleted during the period are not shown (deleted tasks keep only their deletion in the history).`);
   if (!statusCol) notes.push('This board has no status column, so completion and progress cannot be measured from recorded statuses.');
-  const subs = allItems.filter((i) => i.parentItemId && i.createdAt <= E && !archivedBy(i, E));
+  const subs = reportItems.filter((i) => i.parentItemId && i.createdAt <= E && !archivedBy(i, E));
 
   const statusFilter = new Set(options.statuses ?? []);
   const ownerFilter = new Set(options.owners ?? []);
@@ -660,8 +669,8 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
 
   const data: ReportData = {
     ...(input.algExecutive ? { algDelivery: buildAlgDelivery({
-      items: allItems, columns, boardCurrency: board.currency ?? null, workspaceCurrency: input.workspaceCurrency,
-      start: S, end: E, completed: new Set(allItems.filter(item => inPeriod(item.createdAt) && statusAt(item, item.createdAt) === 'done'
+      items: reportItems, columns, boardCurrency: board.currency ?? null, workspaceCurrency: input.workspaceCurrency,
+      start: S, end: E, completed: new Set(reportItems.filter(item => inPeriod(item.createdAt) && statusAt(item, item.createdAt) === 'done'
         || !!statusCol && (changes.get(`${item.id}:${statusCol.id}`) ?? []).some(ch =>
           inPeriod(ch.at) && classifyStatus(statusCol, ch.oldValue) !== 'done' && classifyStatus(statusCol, ch.newValue) === 'done')).map(item => item.id)),
       touched,
