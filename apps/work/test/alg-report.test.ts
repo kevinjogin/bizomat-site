@@ -58,7 +58,6 @@ it('reports period changes and remaining forecasts without mixing currencies or 
   };
   const delivery = buildAlgDelivery(input);
   expect(delivery.rows).toHaveLength(2);
-  expect(delivery.rows.every(row => row.section === 'priorities')).toBe(true);
   expect(delivery.rows.some(row => row.status === 'Blocked')).toBe(true);
   expect(displayAmounts(delivery.actual)).toBe('AUD 25.40 / -USD 5.00');
   expect(displayAmounts(delivery.actualByGroup.get('g')!)).toBe(displayAmounts(delivery.actual));
@@ -69,23 +68,23 @@ it('reports period changes and remaining forecasts without mixing currencies or 
 
 it('lists every task on a long report and keeps scheduled dates out of priorities', async () => {
   const delivered = Array.from({ length: 100 }, (_, i) => ({
-    name: 'Completed task ' + (i + 1), status: 'Completed', group: 'Tooling and Fixtures', groupId: 'tooling', section: 'delivery' as const, actual: new Map<string, bigint>(),
+    name: 'Completed task ' + (i + 1), status: 'Completed', group: 'Tooling and Fixtures', groupId: 'tooling', actual: new Map<string, bigint>(),
   }));
-  const priorities = { ...delivered[0], name: 'Finish guard: install — brackets', status: 'In progress', section: 'priorities' as const };
-  const upcoming = { ...delivered[0], name: 'Order spares', group: 'Production Support', groupId: 'production', status: 'To do', section: 'upcoming' as const };
+  const priorities = { ...delivered[0], name: 'Adjust guard: install — brackets', status: 'In progress' };
+  const upcoming = { ...delivered[0], name: 'Order spares', group: 'Production Support', groupId: 'production', status: 'To do' };
   const report = {
     meta: { projectName: 'Plant improvements', period: { label: 'November 2026' } },
     overview: { completed: 100, total: 102, percent: 98, blocked: 0, overdue: 0, hasStatusColumn: true },
     summary: { status: { label: 'On track' }, commentary: {} },
-    algDelivery: { rows: [...delivered, priorities, upcoming], actual: new Map([['AUD', 1254000n]]), forecast: new Map(), actualByGroup: new Map([['tooling', new Map([['AUD', 1254000n]])]]) },
+    algDelivery: { rows: [priorities, ...delivered, upcoming], actual: new Map([['AUD', 1254000n]]), forecast: new Map(), actualByGroup: new Map([['tooling', new Map([['AUD', 1254000n]])]]) },
     next: { planned: [{ name: priorities.name, due: '2026-12-15' }] },
   } as unknown as ReportData;
   const html = strFromU8(await executiveExport(report, 'html'));
   for (const item of delivered) expect(html).toContain(item.name + ' (Completed');
-  expect(html).toContain('<h2>Tooling and Fixtures</h2><h3>Delivery highlights</h3>');
-  expect(html).toContain('Next period priorities</h3><ul><li>Finish guard install brackets');
-  expect(html).toContain('Category cost</h3><ul><li>Recorded in period AUD 125.40');
-  expect(html).toContain('<h2>Production Support</h2><h3>Upcoming forecast</h3><ul><li>Order spares');
+  expect(html).toContain('<h2>Tooling and Fixtures</h2><ul><li>Adjust guard install brackets (In progress');
+  expect(html).toContain('Category cost recorded in period AUD 125.40');
+  expect(html).toContain('<h2>Production Support</h2><ul><li>Order spares (To do');
+  expect(html).not.toMatch(/<h[23]>(Delivery highlights|Next period priorities|Upcoming forecast)<\/h[23]>/);
   expect(html).not.toContain('2026-12-15');
   const docx = unzipSync(await executiveExport(report, 'docx'));
   expect(strFromU8(docx['word/document.xml'])).toContain('Completed task 100');

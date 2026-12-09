@@ -7,8 +7,7 @@ import { Writer } from './pdf';
 import { renderWorkbook, csvCell } from './xlsx';
 import { displayAmounts, type DeliveryRow } from './alg-delivery';
 
-type WorkBlock = { heading: string; lines: string[] };
-type Section = WorkBlock & { blocks: WorkBlock[] };
+type Section = { heading: string; lines: string[]; subtotal?: string };
 
 function cleanText(value: string) {
   return value.replace(/[—–:|·]/gu, ' ').replace(/\s+/gu, ' ').trim();
@@ -23,9 +22,9 @@ function compact(value: string, limit: number) {
 function executiveSections(r: ReportData): Section[] {
   const c = r.summary.commentary;
   const sections: Section[] = [];
-  function add(heading: string, lines: string[], blocks: WorkBlock[] = []) {
+  function add(heading: string, lines: string[], subtotal?: string) {
     const content = lines.map(cleanText).filter(Boolean);
-    if (content.length || blocks.length) sections.push({ heading: cleanText(heading), lines: content, blocks });
+    if (content.length) sections.push({ heading: cleanText(heading), lines: content, subtotal });
   }
   if (!r.algDelivery) throw new Error('Delivery data is required for the ALG report');
   const { rows, actual, forecast, actualByGroup } = r.algDelivery;
@@ -38,23 +37,14 @@ function executiveSections(r: ReportData): Section[] {
 
   add('Executive summary', [c.summary || '']);
   add('Decisions required', [c.decisions || '']);
-  if (!categories.size) add('Delivery highlights', ['No reportable tasks recorded in this period.']);
-  const workSections = [
-    ['delivery', 'Delivery highlights'],
-    ['priorities', 'Next period priorities'],
-    ['upcoming', 'Upcoming forecast'],
-  ] as const;
+  if (!categories.size) add('Categories', ['No reportable tasks recorded in this period.']);
   for (const [id, category] of categories) {
-    const blocks: WorkBlock[] = workSections.map(([section, heading]) => ({
-      heading,
-      lines: category.filter(row => row.section === section).map(row => {
-        const cost = displayAmounts(row.actual) || 'Cost unrecorded';
-        return cleanText(row.name + ' (' + row.status + ', ' + cost + ')');
-      }),
-    })).filter(block => block.lines.length);
+    const lines = category.map(row => {
+      const cost = displayAmounts(row.actual) || 'Cost unrecorded';
+      return row.name + ' (' + row.status + ', ' + cost + ')';
+    });
     const subtotal = actualByGroup.get(id);
-    if (subtotal?.size) blocks.push({ heading: 'Category cost', lines: ['Recorded in period ' + displayAmounts(subtotal)] });
-    add(category[0].group || 'Other work', [], blocks);
+    add(category[0].group || 'Other work', lines, subtotal?.size ? 'Category cost recorded in period ' + displayAmounts(subtotal) : undefined);
   }
 
   const capex: string[] = [];
@@ -68,7 +58,7 @@ function executiveSections(r: ReportData): Section[] {
   }
   add('Cost totals', ['Total cost recorded in period ' + (displayAmounts(actual) || 'Not recorded'),
     ...(forecast.size ? ['Forecast cost remaining on open work ' + displayAmounts(forecast)] : []), ...capex]);
-  add('Next period priorities', [c.nextPriorities || '']);
+  add('Next period notes', [c.nextPriorities || '']);
   return sections;
 }
 
@@ -87,7 +77,7 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
   if (format === 'xlsx' || format === 'csv') {
     const summary = [[title], [subtitle], [author], ...metrics, ...sections.flatMap(section => [
       [section.heading], ...section.lines.map(line => ['• ' + line]),
-      ...section.blocks.flatMap(block => [[block.heading], ...block.lines.map(line => ['• ' + line])]),
+      ...(section.subtotal ? [[section.subtotal]] : []),
     ])];
     const deliveries = [['Category', 'Task', 'Status', 'Recorded period cost'], ...r.algDelivery!.rows.map(row => [cleanText(row.group), cleanText(row.name), cleanText(row.status), displayAmounts(row.actual) || 'Not recorded'])];
     if (format === 'csv') return new TextEncoder().encode([...summary, [], ...deliveries].map(row => row.map(csvCell).join(',')).join('\r\n'));
@@ -115,12 +105,7 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
         children: [new TextRun({ text: section.heading, bold: true, color: '152E50', size: 24 })],
       });
       children.push(heading, ...section.lines.map(line => para('•  ' + line)));
-      for (const block of section.blocks) {
-        children.push(new Paragraph({
-          keepNext: true, spacing: { before: 85, after: 40 },
-          children: [new TextRun({ text: block.heading, bold: true, color: '4A607C', size: 20 })],
-        }), ...block.lines.map(line => para('•  ' + line)));
-      }
+      if (section.subtotal) children.push(para(section.subtotal, 20, true));
     }
     const page = { size: { width: 11906, height: 16838 }, margin: { top: 840, bottom: 840, left: 900, right: 900 } };
     return new Uint8Array(await Packer.toArrayBuffer(new Document({ title: r.meta.title, creator: authors, sections: [{ properties: { page }, children }] })));
@@ -145,14 +130,10 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
     });
     w.y -= 50;
     for (const section of sections) {
-      w.ensure(section.blocks.length ? 82 : 50);
+      w.ensure(55);
       w.h3(section.heading);
       if (section.lines.length) w.bullets(section.lines);
-      for (const block of section.blocks) {
-        w.ensure(36);
-        w.text(block.heading, { bold: true, color: navy, gap: 3 });
-        w.bullets(block.lines);
-      }
+      if (section.subtotal) w.text(section.subtotal, { bold: true, color: navy, gap: 6 });
     }
     const pages = w.doc.getPages();
     pages.forEach((page, i) => {
@@ -164,9 +145,9 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
   const htmlList = (lines: string[]) => lines.length ? '<ul>' + lines.map(line => '<li>' + esc(line) + '</li>').join('') + '</ul>' : '';
   const htmlSections = sections.map(section =>
     '<section><h2>' + esc(section.heading) + '</h2>' + htmlList(section.lines) +
-    section.blocks.map(block => '<h3>' + esc(block.heading) + '</h3>' + htmlList(block.lines)).join('') + '</section>',
+    (section.subtotal ? '<p class="subtotal">' + esc(section.subtotal) + '</p>' : '') + '</section>',
   ).join('');
   return new TextEncoder().encode(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(r.meta.title)}</title><style>
-    @page{size:A4 portrait;margin:15mm}*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#152e50;font:10.5pt/1.35 Arial,sans-serif}article{max-width:190mm;margin:10px auto;padding:8mm;background:white}header img{float:right;width:30mm}small{color:#a3142a;font-weight:bold;letter-spacing:.1em}h1{margin:4px 0;font-size:24pt}h2{font-size:13pt;border-bottom:1px solid #c9d1dc;margin:12px 0 4px}h3{font-size:10pt;color:#4a607c;margin:7px 0 2px}p{margin:3px 0;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:8px 0}.metrics div{background:#edf1f6;padding:8px}.metrics b{display:block;font-size:17pt}ul{padding-left:18px;margin:4px 0}li{margin:3px 0;overflow-wrap:anywhere}footer{margin-top:16px;color:#506078;font-size:9pt}@media print{body{background:white}article{max-width:none;margin:0;padding:0}.metrics{print-color-adjust:exact}h2,h3{break-after:avoid}li{break-inside:avoid}}
+    @page{size:A4 portrait;margin:15mm}*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#152e50;font:10.5pt/1.35 Arial,sans-serif}article{max-width:190mm;margin:10px auto;padding:8mm;background:white}header img{float:right;width:30mm}small{color:#a3142a;font-weight:bold;letter-spacing:.1em}h1{margin:4px 0;font-size:24pt}h2{font-size:13pt;border-bottom:1px solid #c9d1dc;margin:12px 0 4px}.subtotal{font-weight:bold;margin:7px 0 2px}p{margin:3px 0;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:8px 0}.metrics div{background:#edf1f6;padding:8px}.metrics b{display:block;font-size:17pt}ul{padding-left:18px;margin:4px 0}li{margin:3px 0;overflow-wrap:anywhere}footer{margin-top:16px;color:#506078;font-size:9pt}@media print{body{background:white}article{max-width:none;margin:0;padding:0}.metrics{print-color-adjust:exact}h2{break-after:avoid}li{break-inside:avoid}}
     </style></head><body><article><header><img alt="Alchin Long Group" src="data:image/png;base64,${algLogo}"><small>EXECUTIVE REPORT</small><h1>${title}</h1><p>${esc(subtitle)}</p><p>${esc(author)}</p></header><h2>Period end status ${esc(status)}</h2><div class="metrics">${metrics.map(([l,v])=>'<div>'+esc(l)+'<b>'+esc(v)+'</b></div>').join('')}</div>${htmlSections}<footer>Alchin Long Group</footer></article></body></html>`);
 }

@@ -6,7 +6,7 @@ import { isFinancialColumn } from '../../../shared/permissions';
 import type { ItemDTO, ColumnDTO } from '../../../shared/types';
 
 type Amounts = Map<string, bigint>;
-export type DeliveryRow = { name: string; group: string; groupId: string; status: string; section: 'delivery' | 'priorities' | 'upcoming'; actual: Amounts };
+export type DeliveryRow = { name: string; group: string; groupId: string; status: string; actual: Amounts };
 type Input = {
   items: ItemDTO[]; columns: ColumnDTO[]; boardCurrency: string | null; workspaceCurrency: string | null;
   start: number; end: number; completed: Set<string>; touched: Set<string>;
@@ -69,7 +69,6 @@ export function buildAlgDelivery(input: Input) {
     if (done && !delivered && !costChanged) continue;
     if (state === 'unknown' && !issue && !costChanged && item.createdAt < input.start && !input.touched.has(item.id)) continue;
 
-    const section = done ? 'delivery' : state === 'not_started' ? 'upcoming' : 'priorities';
     const status = issue || ({
       done: delivered ? 'Completed' : 'Cost adjustment',
       in_progress: 'In progress',
@@ -78,7 +77,7 @@ export function buildAlgDelivery(input: Input) {
       pending_approval: 'Pending approval',
       unknown: 'Status unavailable',
     })[state];
-    rows.push({ name: item.name, group: input.groupName.get(item.groupId) || 'Other work', groupId: item.groupId, status, section, actual: period });
+    rows.push({ name: item.name, group: input.groupName.get(item.groupId) || 'Other work', groupId: item.groupId, status, actual: period });
   }
   const groupOrder = new Map(Array.from(input.groupName.keys(), (id, position) => [id, position]));
   const positionOf = (id: string) => groupOrder.get(id) ?? groupOrder.size;
