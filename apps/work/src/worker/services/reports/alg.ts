@@ -45,7 +45,7 @@ function executiveSections(r: ReportData): Section[] {
     ['upcoming', 'Upcoming forecast'],
   ] as const;
   for (const [id, category] of categories) {
-    const blocks = workSections.map(([section, heading]) => ({
+    const blocks: WorkBlock[] = workSections.map(([section, heading]) => ({
       heading,
       lines: category.filter(row => row.section === section).map(row => {
         const cost = displayAmounts(row.actual) || 'Cost unrecorded';
