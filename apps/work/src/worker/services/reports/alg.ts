@@ -2,18 +2,26 @@ import { AlignmentType, BorderStyle, Document, ImageRun, Packer, Paragraph, Tabl
 import { rgb } from 'pdf-lib';
 import type { ReportData } from './build';
 import { algLogo } from './alg-logo';
-import { esc } from './html';
+import { esc, fmtDay } from './html';
 import { Writer } from './pdf';
 import { renderWorkbook, csvCell } from './xlsx';
 import { displayAmounts, type DeliveryRow } from './alg-delivery';
 
 type TaskCells = [task: string, status: string, cost: string];
 type Section = { heading: string; lines: string[]; table?: TaskCells[]; subtotal?: string };
-const TASK_HEADERS = ['Task', 'Status', 'Period cost'];
+const TASK_HEADERS = ['Task', 'Status', 'Cost or price'];
 const TASK_WIDTHS = [58, 19, 23];
 
 function taskCells(row: DeliveryRow): TaskCells {
-  return [cleanText(row.name), cleanText(row.status), displayAmounts(row.actual) || 'Not recorded'];
+  const periodCost = Array.from(row.actual.values()).some(amount => amount !== 0n);
+  const actual = periodCost
+    ? 'Actual ' + displayAmounts(row.actual)
+    : row.actualToDate.size ? 'Actual to date ' + displayAmounts(row.actualToDate) : '';
+  const amounts = [
+    actual,
+    row.price.size ? 'Price ' + displayAmounts(row.price) : '',
+  ].filter(Boolean);
+  return [cleanText(row.name), cleanText(row.status), amounts.join(', ') || 'Not recorded'];
 }
 
 function cleanText(value: string) {
@@ -34,24 +42,29 @@ function executiveSections(r: ReportData): Section[] {
     if (content.length) sections.push({ heading: cleanText(heading), lines: content });
   }
   if (!r.algDelivery) throw new Error('Delivery data is required for the ALG report');
-  const { rows, actual, forecast, actualByGroup } = r.algDelivery;
+  const { rows, actual, forecast, actualByCategory, priceByCategory, completedPrices, openPrices } = r.algDelivery;
   const categories = new Map<string, DeliveryRow[]>();
   for (const row of rows) {
-    const category = categories.get(row.groupId);
+    const category = categories.get(row.category);
     if (category) category.push(row);
-    else categories.set(row.groupId, [row]);
+    else categories.set(row.category, [row]);
   }
 
   add('Executive summary', [c.summary || '']);
   add('Decisions required', [c.decisions || '']);
   if (!categories.size) add('Categories', ['No reportable tasks recorded in this period.']);
-  for (const [id, category] of categories) {
-    const subtotal = actualByGroup.get(id);
+  for (const [name, category] of categories) {
+    const subtotal = actualByCategory.get(name);
+    const prices = priceByCategory.get(name);
+    const subtotals = [
+      subtotal?.size ? 'Category actual cost ' + displayAmounts(subtotal) : '',
+      prices?.size ? 'Category recorded prices ' + displayAmounts(prices) : '',
+    ].filter(Boolean);
     sections.push({
-      heading: cleanText(category[0].group) || 'Other work',
+      heading: cleanText(name) || 'Uncategorised',
       lines: [],
       table: category.map(taskCells),
-      subtotal: subtotal?.size ? 'Category cost ' + displayAmounts(subtotal) : undefined,
+      subtotal: subtotals.join(', ') || undefined,
     });
   }
 
@@ -65,7 +78,9 @@ function executiveSections(r: ReportData): Section[] {
     if (recorded.has('estimated_cost') && totals.estimatedCost) capex.push('Estimated cost at completion ' + totals.estimatedCost.display);
   }
   add('Cost totals', ['Total cost recorded in period ' + (displayAmounts(actual) || 'Not recorded'),
-    ...(forecast.size ? ['Forecast cost remaining on open work ' + displayAmounts(forecast)] : []), ...capex]);
+    ...(forecast.size ? ['Forecast cost remaining on open work ' + displayAmounts(forecast)] : []),
+    ...(completedPrices.size ? ['Recorded prices on completed work ' + displayAmounts(completedPrices)] : []),
+    ...(openPrices.size ? ['Recorded prices on open work ' + displayAmounts(openPrices)] : []), ...capex]);
   add('Next period notes', [c.nextPriorities || '']);
   return sections;
 }
@@ -73,6 +88,7 @@ function executiveSections(r: ReportData): Section[] {
 export async function executiveExport(r: ReportData, format: 'html' | 'docx' | 'pdf' | 'xlsx' | 'csv'): Promise<Uint8Array> {
   const title = 'Operation Excellence';
   const subtitle = compact(cleanText(r.meta.projectName), 70) + ' (' + r.meta.period.label + ')';
+  const reportDate = 'Report date ' + fmtDay(r.meta.generatedAt, r.meta.period.timezone);
   const authors = 'Kevin Jogin & Ranjeet Singh';
   const author = 'Prepared by ' + authors;
   const o = r.overview;
@@ -83,12 +99,12 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
   r.meta.typeLabel = r.meta.title;
   const sections = executiveSections(r);
   if (format === 'xlsx' || format === 'csv') {
-    const summary = [[title], [subtitle], [author], ...metrics, ...sections.flatMap(section => [
+    const summary = [[title], [subtitle], [reportDate], [author], ...metrics, ...sections.flatMap(section => [
       [section.heading], ...section.lines.map(line => [line]),
       ...(section.table ? [TASK_HEADERS, ...section.table] : []),
       ...(section.subtotal ? [[section.subtotal]] : []),
     ])];
-    const deliveries = [['Category', ...TASK_HEADERS], ...r.algDelivery!.rows.map(row => [cleanText(row.group), ...taskCells(row)])];
+    const deliveries = [['Category', ...TASK_HEADERS], ...r.algDelivery!.rows.map(row => [cleanText(row.category), ...taskCells(row)])];
     if (format === 'csv') return new TextEncoder().encode([...summary, [], ...deliveries].map(row => row.map(csvCell).join(',')).join('\r\n'));
     return renderWorkbook(r, [
       { name: 'Monthly brief', rows: summary, header: -1, widths: [60, 22, 23], portrait: true },
@@ -103,7 +119,7 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
     const children: (Paragraph | Table)[] = [
       new Paragraph({ children: [new ImageRun({ type: 'png', data: logo, transformation: { width: 114, height: 44 } })] }),
       para(title, 40, true), para('EXECUTIVE REPORT', 20, true, 'AA1629'),
-      para(subtitle), para(author, 18), para('Period end status ' + status, 22, true),
+      para(subtitle), para(reportDate, 18), para(author, 18), para('Period end status ' + status, 22, true),
       new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [new TableRow({ children: metrics.map(([label, value]) => new TableCell({
         width: { size: 25, type: WidthType.PERCENTAGE }, shading: { fill: 'EFF3F8' }, children: [para(label, 17), para(value, 26, true)],
       })) })] }),
@@ -149,7 +165,7 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
     w.page.drawImage(img, { x: 446, y: w.y - 37, width: 96, height: 37 });
     w.text('EXECUTIVE REPORT', { size: 10, bold: true, color: rgb(.7,.06,.14) });
     w.text(title, { size: 23, bold: true, color: navy });
-    for (const line of [subtitle, author]) w.text(line, { size: 10 });
+    for (const line of [subtitle, reportDate, author]) w.text(line, { size: 10 });
     w.text('Period end status ' + status, { size: 12, bold: true, gap: 9 });
     const width = w.width / metrics.length;
     metrics.forEach(([label, value], j) => {
@@ -185,5 +201,5 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
   ).join('');
   return new TextEncoder().encode(`<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(r.meta.title)}</title><style>
     @page{size:A4 portrait;margin:15mm}*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#152e50;font:10.5pt/1.35 Arial,sans-serif}article{max-width:190mm;margin:10px auto;padding:8mm;background:white}header img{float:right;width:30mm}small{color:#a3142a;font-weight:bold;letter-spacing:.1em}h1{margin:4px 0;font-size:24pt}h2{font-size:13pt;border-bottom:1px solid #c9d1dc;margin:12px 0 4px}.tasks{border-collapse:collapse;width:100%;table-layout:fixed;font-size:10pt}.tasks th,.tasks td{padding:4px 6px;text-align:left;border-bottom:1px solid #dce3eb;vertical-align:top;overflow-wrap:anywhere}.tasks th{background:#edf1f6;font-weight:bold}.tasks td:last-child,.tasks th:last-child{text-align:right;font-variant-numeric:tabular-nums}.subtotal{text-align:right;font-weight:bold;margin:6px 0 2px}p{margin:3px 0;overflow-wrap:anywhere}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:8px 0}.metrics div{background:#edf1f6;padding:8px}.metrics b{display:block;font-size:17pt}ul{padding-left:18px;margin:4px 0}li{margin:3px 0;overflow-wrap:anywhere}footer{margin-top:16px;color:#506078;font-size:9pt}@media print{body{background:white}article{max-width:none;margin:0;padding:0}.metrics,.tasks th{print-color-adjust:exact}h2{break-after:avoid}thead{display:table-header-group}tr,li{break-inside:avoid}}
-    </style></head><body><article><header><img alt="Alchin Long Group" src="data:image/png;base64,${algLogo}"><small>EXECUTIVE REPORT</small><h1>${title}</h1><p>${esc(subtitle)}</p><p>${esc(author)}</p></header><h2>Period end status ${esc(status)}</h2><div class="metrics">${metrics.map(([l,v])=>'<div>'+esc(l)+'<b>'+esc(v)+'</b></div>').join('')}</div>${htmlSections}<footer>Alchin Long Group</footer></article></body></html>`);
+    </style></head><body><article><header><img alt="Alchin Long Group" src="data:image/png;base64,${algLogo}"><small>EXECUTIVE REPORT</small><h1>${title}</h1><p>${esc(subtitle)}</p><p>${esc(reportDate)}</p><p>${esc(author)}</p></header><h2>Period end status ${esc(status)}</h2><div class="metrics">${metrics.map(([l,v])=>'<div>'+esc(l)+'<b>'+esc(v)+'</b></div>').join('')}</div>${htmlSections}<footer>Alchin Long Group</footer></article></body></html>`);
 }

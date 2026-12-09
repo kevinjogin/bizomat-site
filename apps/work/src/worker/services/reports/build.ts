@@ -11,6 +11,7 @@
 // Sections L to N (schedule, baseline, earned value) come from the project controls services at the report's status
 // date: see controls.ts.
 
+import { algCategoryColumns, defaultAlgCategoryColumn } from '../../../shared/alg-report';
 import { buildAlgDelivery } from './alg-delivery';
 import { getColumnType, isCancelledLabel, labelsOf, type ColumnLike } from '../../../shared/columns';
 import { addDays, addMonths, startOfMonth, todayIn } from '../../../shared/dates';
@@ -27,7 +28,7 @@ import {
   type ReportSection,
 } from '../../../shared/reports';
 import type { ColumnDTO, GroupDTO, ItemDTO } from '../../../shared/types';
-import { parseJson } from '../../lib/util';
+import { badRequest, parseJson } from '../../lib/util';
 import { columnDTO, groupDTO, itemDTO, type ColumnRow, type GroupRow } from '../mappers';
 import type { BoardRow, ItemRow } from '../permissions';
 import { ensureTaskKeys } from '../schedule/task-keys';
@@ -249,7 +250,7 @@ interface Change {
 }
 
 export interface BuildInput {
-  algExecutive?: boolean;
+  algExecutive?: { categoryColumnId?: string };
   board: BoardRow;
   organisation: string;
   options: ReportOptions;
@@ -667,6 +668,11 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
   const rowsOf = (items: ItemDTO[]) => items.filter(listed).map((i) => row(i, E));
   const commentary = { ...(options.commentary ?? {}), author: input.generatedBy.name };
 
+  const categoryColumn = input.algExecutive?.categoryColumnId
+    ? algCategoryColumns(columns).find(column => column.id === input.algExecutive?.categoryColumnId)
+    : input.algExecutive && defaultAlgCategoryColumn(columns);
+  if (input.algExecutive?.categoryColumnId && !categoryColumn) throw badRequest('Choose a category column on this project.');
+
   const data: ReportData = {
     ...(input.algExecutive ? { algDelivery: buildAlgDelivery({
       items: reportItems, columns, boardCurrency: board.currency ?? null, workspaceCurrency: input.workspaceCurrency,
@@ -674,7 +680,7 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
         || !!statusCol && (changes.get(`${item.id}:${statusCol.id}`) ?? []).some(ch =>
           inPeriod(ch.at) && classifyStatus(statusCol, ch.oldValue) !== 'done' && classifyStatus(statusCol, ch.newValue) === 'done')).map(item => item.id)),
       touched,
-      groupName, issues: new Map([...derived, ...recordedRisks].map(r => [r.taskId, r.kind])),
+      categoryColumn, issues: new Map([...derived, ...recordedRisks].map(r => [r.taskId, r.kind])),
       financeAllowed: wantFinance, statusAt, valueAt,
     }) } : {}),
     schema: REPORT_SCHEMA_VERSION,

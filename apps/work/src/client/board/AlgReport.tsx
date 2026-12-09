@@ -1,13 +1,14 @@
 import { useRef, useState } from 'react';
 import { todayIn } from '../../shared/dates';
-import type { BoardDTO } from '../../shared/types';
+import { algCategoryColumns, defaultAlgCategoryColumn } from '../../shared/alg-report';
+import type { BoardDTO, ColumnDTO } from '../../shared/types';
 import { errorMessage, postForBlob } from '../lib/api';
 import { Field } from '../components/ui/ui';
 
 const formats = { docx: 'Word', pdf: 'PDF', xlsx: 'Excel', html: 'HTML', csv: 'Delivery CSV' };
 type Format = keyof typeof formats;
 
-export function AlgReport({ board, timezone, initialMonth }: { board: BoardDTO; timezone: string; initialMonth: string }) {
+export function AlgReport({ board, columns, timezone, initialMonth }: { board: BoardDTO; columns: ColumnDTO[]; timezone: string; initialMonth: string }) {
   const [mode, setMode] = useState('month');
   const [month, setMonth] = useState(initialMonth);
   const [start, setStart] = useState('');
@@ -15,20 +16,26 @@ export function AlgReport({ board, timezone, initialMonth }: { board: BoardDTO; 
   const [summary, setSummary] = useState('');
   const [decisions, setDecisions] = useState('');
   const [nextPriorities, setPriorities] = useState('');
-  const [preview, setPreview] = useState('');
+  const [categoryColumnId, setCategoryColumnId] = useState(defaultAlgCategoryColumn(columns)?.id ?? '');
+  const [preview, setPreview] = useState<{ html: string; print: boolean } | null>(null);
+  const categories = algCategoryColumns(columns);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const frame = useRef<HTMLIFrameElement>(null);
   const today = todayIn(timezone);
   const valid = mode === 'month' ? !!month && month <= today.slice(0, 7) : !!start && start <= end && end <= today;
 
-  async function generate(format: Format, show = false) {
+  async function generate(format: Format, action: 'download' | 'preview' | 'print' = 'download') {
     setBusy(true);
     setError('');
     try {
       const period = mode === 'month' ? { mode, month } : { mode, start, end };
-      const blob = await postForBlob('/boards/' + board.id + '/reports/alg-executive', { period, timezone, format, commentary: { summary, decisions, nextPriorities } });
-      if (show) setPreview(await blob.text());
+      const blob = await postForBlob('/boards/' + board.id + '/reports/alg-executive', { period, timezone, format, categoryColumnId: categoryColumnId || undefined, commentary: { summary, decisions, nextPriorities } });
+      if (action !== 'download') {
+        const html = await blob.text();
+        if (action === 'print' && html === preview?.html) frame.current?.contentWindow?.print();
+        else setPreview({ html, print: action === 'print' });
+      }
       else {
         const url = URL.createObjectURL(blob);
         const link = document.createElement('a');
@@ -42,10 +49,16 @@ export function AlgReport({ board, timezone, initialMonth }: { board: BoardDTO; 
   }
 
   return <div className="report-layout">
-    <fieldset className="report-config" disabled={busy} onChange={() => setPreview('')}>
+    <fieldset className="report-config" disabled={busy} onChange={() => setPreview(null)}>
       <h3>Operation Excellence</h3>
       <p>Alchin Long Group</p>
       <Field label="Project" htmlFor="alg-project"><input id="alg-project" className="input" value={board.name} readOnly /></Field>
+      <Field label="Category field" htmlFor="alg-category-field">
+        <select id="alg-category-field" className="select" value={categoryColumnId} onChange={e => setCategoryColumnId(e.target.value)}>
+          <option value="">Detect category field automatically</option>
+          {categories.map(column => <option key={column.id} value={column.id}>{column.title}</option>)}
+        </select>
+      </Field>
       <Field label="Reporting period" htmlFor="alg-reporting-period"><select id="alg-reporting-period" className="select" value={mode} onChange={e => setMode(e.target.value)}><option value="month">Calendar month</option><option value="range">Date range</option></select></Field>
       {mode === 'month' ? <Field label="Month" htmlFor="alg-month"><input id="alg-month" type="month" className="input" value={month} max={today.slice(0, 7)} onChange={e => setMonth(e.target.value)} /></Field> : <>
         <Field label="Start date" htmlFor="alg-start-date"><input id="alg-start-date" type="date" className="input" value={start} max={end || today} onChange={e => setStart(e.target.value)} /></Field>
@@ -57,13 +70,13 @@ export function AlgReport({ board, timezone, initialMonth }: { board: BoardDTO; 
     </fieldset>
     <div className="report-preview">
       <div className="report-preview-bar row wrap">
-        <button className="btn primary" disabled={busy || !valid} onClick={() => generate('html', true)}>Preview</button>
-        {preview && <button className="btn" onClick={() => frame.current?.contentWindow?.print()}>Print</button>}
+        <button className="btn primary" disabled={busy || !valid} onClick={() => generate('html', 'preview')}>Preview</button>
+        {preview && <button className="btn" disabled={busy} onClick={() => generate('html', 'print')}>Print</button>}
         {(Object.keys(formats) as Format[]).map(f => <button key={f} className="btn" disabled={busy || !valid} onClick={() => generate(f)}>{formats[f]}</button>)}
       </div>
       {busy && <p role="status">Generating report…</p>}
       {error && <p className="error-box" role="alert">{error}</p>}
-      {preview && <iframe ref={frame} className="report-frame" title="ALG executive report preview" sandbox="allow-same-origin allow-modals" srcDoc={preview} />}
+      {preview && <iframe ref={frame} className="report-frame" title="ALG executive report preview" sandbox="allow-same-origin allow-modals" srcDoc={preview.html} onLoad={() => { if (preview.print) frame.current?.contentWindow?.print(); }} />}
     </div>
   </div>;
 }

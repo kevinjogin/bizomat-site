@@ -57,7 +57,7 @@ const FORMATS: Record<ExportFormat, { type: string; ext: string }> = {
   csv: { type: 'text/csv; charset=utf-8', ext: 'csv' },
 };
 
-async function prepare(c: Context<AppEnv>, boardId: string, options: ReportOptions, draft: boolean, version: number | null, algExecutive = false) {
+async function prepare(c: Context<AppEnv>, boardId: string, options: ReportOptions, draft: boolean, version: number | null, algExecutive?: { categoryColumnId?: string }) {
   const user = c.get('user');
   const p = await requireProject(c.env.DB, boardId, user.id, 'generateReports');
   const ws = await c.env.DB.prepare('SELECT name, settings_json FROM workspaces WHERE id = ?').bind(p.board.workspace_id).first<{ name: string; settings_json: string }>();
@@ -81,6 +81,7 @@ async function prepare(c: Context<AppEnv>, boardId: string, options: ReportOptio
 
 // Generated on demand. These private exports never enter shared board history or notifications.
 const algOptions = z.object({
+  categoryColumnId: z.string().min(1).max(64).optional(),
   period: z.discriminatedUnion('mode', [
     z.object({ mode: z.literal('month'), month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/) }),
     z.object({ mode: z.literal('range'), start: z.iso.date(), end: z.iso.date() }),
@@ -92,7 +93,7 @@ const algOptions = z.object({
 
 reportRoutes.post('/boards/:id/reports/alg-executive', requirePlatformAdmin, async (c) => {
   if (!canUseAlgReport(c.get('user').email, c.get('platformRole'))) throw notFound('Report');
-  const { period, timezone, commentary, format } = await body(c, algOptions);
+  const { period, timezone, commentary, format, categoryColumnId } = await body(c, algOptions);
   const today = todayIn(timezone);
   if (period.mode === 'range' && (period.start > period.end || period.end > today)) throw badRequest('Choose an ordered date range ending today or earlier.');
   if (period.mode === 'month' && period.month > today.slice(0, 7)) throw badRequest('Choose the current month or an earlier month.');
@@ -100,7 +101,7 @@ reportRoutes.post('/boards/:id/reports/alg-executive', requirePlatformAdmin, asy
   const { data } = await prepare(c, c.req.param('id'), {
     ...(period.mode === 'month' ? { type: 'monthly', month: period.month } : { type: 'custom', start: period.start, end: period.end }),
     timezone, commentary, sections: ['summary', 'overview', 'risks', 'finance', 'next'],
-  }, false, null, true);
+  }, false, null, { categoryColumnId });
   const { executiveExport } = await import('../services/reports/alg');
   const bytes = await executiveExport(data, format);
   return new Response(new Uint8Array(bytes).buffer, { headers: {

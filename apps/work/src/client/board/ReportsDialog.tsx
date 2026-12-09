@@ -165,7 +165,7 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
           {algAccess && <button role="tab" aria-selected={tab === 'alg'} className={'tab' + (tab === 'alg' ? ' active' : '')} onClick={() => setTab('alg')}>ALG executive report</button>}
           <button role="tab" aria-selected={tab === 'history'} className={`tab${tab === 'history' ? ' active' : ''}`} onClick={() => setTab('history')}><Icon name="history" size={14} /> Report history</button>
         </div>
-        {tab === 'alg' && algAccess ? <AlgReport board={bundle.board} timezone={tz} initialMonth={lastMonth()} /> : tab === 'history' ? (
+        {tab === 'alg' && algAccess ? <AlgReport board={bundle.board} columns={bundle.columns} timezone={tz} initialMonth={lastMonth()} /> : tab === 'history' ? (
           <History boardId={boardId} />
         ) : (
           <div className="report-layout">

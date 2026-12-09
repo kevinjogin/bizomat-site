@@ -52,7 +52,7 @@ it('reports period changes and remaining forecasts without mixing currencies or 
   ].map(([id, financeRole, currency]) => ({ id, boardId: 'board', title: id, type: 'currency', settings: { financeRole, currency }, position: 0, width: 120, hidden: false, required: false, description: '' }) satisfies ColumnDTO);
   const input = {
     items: [item, { ...item, id: 'sub', parentItemId: 'a' }], columns, boardCurrency: 'AUD', workspaceCurrency: 'AUD',
-    start: 10, end: 20, completed: new Set<string>(), touched: new Set(['a']), groupName: new Map(), issues: new Map([['a','Blocked']]),
+    start: 10, end: 20, completed: new Set<string>(), touched: new Set(['a']), issues: new Map([['a','Blocked']]),
     financeAllowed: true, statusAt: () => 'in_progress' as const,
     valueAt: (_item: ItemDTO, id: string, at: number) => id === 'paid' ? (at < 10 ? '100.15' : '125.55') : id === 'usd' ? (at < 10 ? 20 : 15) : 200,
   };
@@ -60,7 +60,7 @@ it('reports period changes and remaining forecasts without mixing currencies or 
   expect(delivery.rows).toHaveLength(2);
   expect(delivery.rows.some(row => row.status === 'Blocked')).toBe(true);
   expect(displayAmounts(delivery.actual)).toBe('AUD 25.40 / -USD 5.00');
-  expect(displayAmounts(delivery.actualByGroup.get('g')!)).toBe(displayAmounts(delivery.actual));
+  expect(displayAmounts(delivery.actualByCategory.get('Uncategorised')!)).toBe(displayAmounts(delivery.actual));
   expect(displayAmounts(delivery.forecast)).toBe('AUD 74.45');
   expect(buildAlgDelivery({ ...input, financeAllowed: false }).actual.size).toBe(0);
   expect(buildAlgDelivery({ ...input, statusAt: () => 'done' }).forecast.size).toBe(0);
@@ -68,22 +68,25 @@ it('reports period changes and remaining forecasts without mixing currencies or 
 
 it('lists every task on a long report and keeps scheduled dates out of priorities', async () => {
   const delivered = Array.from({ length: 100 }, (_, i) => ({
-    name: 'Completed task ' + (i + 1), status: 'Completed', group: 'Tooling and Fixtures', groupId: 'tooling', actual: new Map<string, bigint>(),
+    name: 'Completed task ' + (i + 1), status: 'Completed', category: 'Tooling and Fixtures', actual: new Map<string, bigint>(), actualToDate: new Map<string, bigint>(), price: new Map<string, bigint>(),
   }));
-  const priorities = { ...delivered[0], name: 'Adjust guard: install — brackets', status: 'In progress' };
-  const upcoming = { ...delivered[0], name: 'Order spares', group: 'Production Support', groupId: 'production', status: 'To do' };
+  const priorities = {
+    ...delivered[0], name: 'Adjust guard: install — brackets', status: 'In progress',
+    actual: new Map([['AUD', 0n]]), actualToDate: new Map([['AUD', 4200000n]]),
+  };
+  const upcoming = { ...delivered[0], name: 'Order spares', category: 'Production Support', status: 'To do' };
   const report = {
-    meta: { projectName: 'Plant improvements', period: { label: 'November 2026' } },
+    meta: { projectName: 'Plant improvements', generatedAt: Date.UTC(2026, 11, 9), period: { label: 'November 2026', timezone: 'Australia/Sydney' } },
     overview: { completed: 100, total: 102, percent: 98, blocked: 0, overdue: 0, hasStatusColumn: true },
     summary: { status: { label: 'On track' }, commentary: {} },
-    algDelivery: { rows: [priorities, ...delivered, upcoming], actual: new Map([['AUD', 1254000n]]), forecast: new Map(), actualByGroup: new Map([['tooling', new Map([['AUD', 1254000n]])]]) },
+    algDelivery: { rows: [priorities, ...delivered, upcoming], actual: new Map([['AUD', 1254000n]]), forecast: new Map(), actualByCategory: new Map([['Tooling and Fixtures', new Map([['AUD', 1254000n]])]]), priceByCategory: new Map(), completedPrices: new Map(), openPrices: new Map() },
     next: { planned: [{ name: priorities.name, due: '2026-12-15' }] },
   } as unknown as ReportData;
   const html = strFromU8(await executiveExport(report, 'html'));
   for (const item of delivered) expect(html).toContain('<td>' + item.name + '</td><td>Completed</td>');
   expect(html).toContain('<h2>Tooling and Fixtures</h2><table');
-  expect(html).toContain('<td>Adjust guard install brackets</td><td>In progress</td>');
-  expect(html).toContain('Category cost AUD 125.40');
+  expect(html).toContain('<td>Adjust guard install brackets</td><td>In progress</td><td>Actual to date AUD 420.00</td>');
+  expect(html).toContain('Category actual cost AUD 125.40');
   expect(html).toContain('<h2>Production Support</h2><table');
   expect(html).toContain('<td>Order spares</td><td>To do</td>');
   expect(html).not.toMatch(/<h[23]>(Delivery highlights|Next period priorities|Upcoming forecast)<\/h[23]>/);
@@ -143,4 +146,36 @@ it('uses subtask status colours to draw the parent status gradient', () => {
   expect(gradient).toMatch(/^linear-gradient/);
   for (const colour of ['#00a36c', '#f5a524', '#94a3b8']) expect(gradient).toContain(colour);
   expect(taskStatusBackground({ ...parent, values: { status: 'cancelled' } }, column, children)).toBe('#475569');
+});
+
+it('uses the current category and unassigned finance price without using the board group', async () => {
+  const owner = kevin;
+  await env.DB.prepare("INSERT OR IGNORE INTO platform_admins(user_id, role, granted_by, granted_at) VALUES (?, 'admin', 'test', ?)").bind(owner.userId, Date.now()).run();
+  const { board, columns, groups } = await createBoard(owner, 'ALG category and price');
+  const base = '/api/boards/' + board.id;
+  const category = await owner.json<ColumnDTO>('POST', base + '/columns', { title: 'Category', type: 'dropdown', settings: {
+    options: [{ id: 'tools', label: 'Tooling', color: '#5b5bd6' }, { id: 'plant', label: 'Equipment', color: '#5b5bd6' }],
+  } });
+  const price = await owner.json<ColumnDTO>('POST', base + '/columns', { title: 'Price', type: 'currency', settings: { currency: 'AUD' } });
+  const done = columns.find((column: ColumnDTO) => column.type === 'status') as ColumnDTO;
+  const groupId = groups[0].id;
+  const delivered = await owner.json<ItemDTO>('POST', base + '/items', { name: 'Delivered bracket', groupId, values: { [category.id]: ['tools'], [price.id]: 420, [done.id]: 'done' } });
+  await owner.json('POST', base + '/items', { name: 'Upcoming repair', groupId, values: { [category.id]: ['tools'], [price.id]: 100, [done.id]: 'todo' } });
+  await owner.json('PATCH', '/api/items/' + delivered.id, { values: { [category.id]: ['plant'] } });
+
+  const today = completedDay(delivered, 'Australia/Sydney')!;
+  const response = await owner.req('POST', base + '/reports/alg-executive', {
+    period: { mode: 'range', start: today, end: today }, timezone: 'Australia/Sydney', format: 'html',
+  });
+  const html = await response.text();
+  expect(response.status).toBe(200);
+  const compactHtml = html.slice(html.indexOf('<small>EXECUTIVE REPORT'));
+  expect(compactHtml).toContain('<h2>Equipment</h2><table');
+  expect(compactHtml).toContain('<h2>Tooling</h2><table');
+  expect(compactHtml).not.toContain('<h2>' + groups[0].name + '</h2>');
+  expect(compactHtml).toContain('<td>Delivered bracket</td><td>Completed</td><td>Price AUD 420.00</td>');
+  expect(compactHtml).toContain('<td>Upcoming repair</td><td>To do</td><td>Price AUD 100.00</td>');
+  expect(compactHtml).toContain('Recorded prices on completed work AUD 420.00');
+  expect(compactHtml).toContain('Recorded prices on open work AUD 100.00');
+  expect(compactHtml).toContain('<p>Report date ');
 });
