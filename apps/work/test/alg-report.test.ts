@@ -122,11 +122,14 @@ it('records completion and excludes cancelled tasks and their subtasks from ALG 
 });
 
 it('uses subtask status colours to draw the parent status gradient', () => {
-  const column = { id: 'status', type: 'status', settings: { labels: [
+  const column: ColumnDTO = { id: 'status', boardId: 'board', title: 'Status', type: 'status', position: 0, width: 150, hidden: false, required: false, description: '', settings: { labels: [
     { id: 'done', label: 'Done', color: '#00a36c' },
     { id: 'working', label: 'In progress', color: '#f5a524' },
-  ] } } as ColumnDTO;
-  const parent = { id: 'parent', parentItemId: null, values: { status: 'working' } } as ItemDTO;
+  ] } };
+  const parent: ItemDTO = {
+    id: 'parent', boardId: 'board', groupId: 'group', parentItemId: null, name: 'Parent', description: '', position: 0,
+    values: { status: 'working' }, createdBy: 'test', createdAt: 0, updatedAt: 0, completedAt: null, archivedAt: null,
+  };
   const children = [
     { ...parent, id: 'done', parentItemId: parent.id, values: { status: 'done' } },
     { ...parent, id: 'working', parentItemId: parent.id },
