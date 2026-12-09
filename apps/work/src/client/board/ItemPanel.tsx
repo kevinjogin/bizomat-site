@@ -44,7 +44,7 @@ export function columnEditable(caps: TaskCaps | undefined, fallback: boolean) {
   };
 }
 
-export function ItemPanel({ itemId, bundle, computedItems, actions, canEdit, onClose, onOpen, members, memberName, onMove }: { itemId: string; bundle: BoardBundle; computedItems: ItemDTO[]; actions: BoardActions; canEdit: boolean; onClose: () => void; onOpen: (id: string) => void; members: MemberDTO[]; memberName: (id: string) => string | undefined; onMove?: (itemIds: string[], name?: string) => void }) {
+export function ItemPanel({ itemId, bundle, computedItems, actions, canEdit, onClose, onOpen, members, memberName, onMove, onReparent }: { itemId: string; bundle: BoardBundle; computedItems: ItemDTO[]; actions: BoardActions; canEdit: boolean; onClose: () => void; onOpen: (id: string) => void; members: MemberDTO[]; memberName: (id: string) => string | undefined; onMove?: (itemIds: string[], name?: string) => void; onReparent?: (task: ItemDTO) => void }) {
   const [tab, setTab] = useState<Tab>('updates');
   // A just-added item opened before the server has saved it: BoardPage puts its real id in the address once saved.
   const unsaved = isUnsaved(itemId);
@@ -125,7 +125,7 @@ export function ItemPanel({ itemId, bundle, computedItems, actions, canEdit, onC
               {tab === 'details' ? <DetailsTab item={item} columns={bundle.columns} ctx={ctx} canEdit={editAll} editable={editable} actions={actions} /> : null}
               {tab === 'schedule' ? <TaskScheduleTab key={item.id} itemId={item.id} boardId={bundle.board.id} archived={!!bundle.board.archivedAt} memberName={memberName} /> : null}
               {tab === 'updates' ? <UpdatesTab itemId={item.id} members={members} onPosted={refresh} canComment={caps ? caps.comment : true} /> : null}
-              {tab === 'subitems' ? <SubitemsTab item={item} subitems={subitems} columns={bundle.columns} ctx={ctx} canEdit={editAll && (bundle.board.caps?.createTasks ?? canEdit)} actions={actions} onOpen={onOpen} /> : null}
+              {tab === 'subitems' ? <SubitemsTab item={item} subitems={subitems} columns={bundle.columns} ctx={ctx} canEdit={editAll && (bundle.board.caps?.createTasks ?? canEdit)} actions={actions} onOpen={onOpen} onReparent={editAll ? onReparent : undefined} /> : null}
               {tab === 'files' ? <FilesTab item={item} attachments={detail.data?.attachments ?? []} canEdit={caps ? caps.upload && canEdit : canEdit} refresh={refresh} /> : null}
               {tab === 'access' ? <TaskAccessTab item={item} bundle={bundle} canViewFinance={!!caps?.viewFinance} /> : null}
               {tab === 'activity' ? <ActivityTab itemId={item.id} columns={bundle.columns} ctx={ctx} /> : null}
@@ -138,7 +138,8 @@ export function ItemPanel({ itemId, bundle, computedItems, actions, canEdit, onC
                 {canEdit && caps?.via !== 'task' ? (
                   <>
                     <MenuItem icon="copy" onClick={() => { setMenu(false); actions.duplicateItem(item.id); toast('Item duplicated'); }}>Duplicate</MenuItem>
-                    {canMove && !item.parentItemId ? <MenuItem icon="folder" onClick={() => { setMenu(false); onMove?.([item.id], item.name); }}>Move to another project...</MenuItem> : null}
+                    {item.parentItemId && onReparent && editAll ? <MenuItem icon="folder" onClick={() => { setMenu(false); onReparent(item); }}>Move to another task</MenuItem> : null}
+                    {canMove && !item.parentItemId ? <MenuItem icon="folder" onClick={() => { setMenu(false); onMove?.([item.id], item.name); }}>Move to another project or company</MenuItem> : null}
                     <MenuSep />
                     <MenuItem icon="archive" onClick={() => { setMenu(false); actions.archiveItem(item.id); onClose(); toast('Item archived'); }}>Archive</MenuItem>
                     <MenuItem icon="trash" danger onClick={async () => { setMenu(false); if (await confirm({ title: `Delete "${item.name}"?`, message: 'This permanently deletes the item with its subitems, updates and files.', danger: true, confirmLabel: 'Delete' })) { await actions.deleteItem(item.id); onClose(); } }}>Delete</MenuItem>
@@ -366,7 +367,7 @@ function UpdatesTab({ itemId, members, onPosted, canComment = true }: { itemId: 
   );
 }
 
-function SubitemsTab({ item, subitems, columns, ctx, canEdit, actions, onOpen }: { item: ItemDTO; subitems: ItemDTO[]; columns: ColumnDTO[]; ctx: CellCtx; canEdit: boolean; actions: BoardActions; onOpen: (id: string) => void }) {
+function SubitemsTab({ item, subitems, columns, ctx, canEdit, actions, onOpen, onReparent }: { item: ItemDTO; subitems: ItemDTO[]; columns: ColumnDTO[]; ctx: CellCtx; canEdit: boolean; actions: BoardActions; onOpen: (id: string) => void; onReparent?: (task: ItemDTO) => void }) {
   const [name, setName] = useState('');
   const keyCols = [...columns.filter(c => ['status', 'person', 'people'].includes(c.type)).slice(0, 2), completionColumn(item.boardId)];
   return (
@@ -380,6 +381,7 @@ function SubitemsTab({ item, subitems, columns, ctx, canEdit, actions, onOpen }:
                 {keyCols.map((c) => (
                   <td key={c.id} style={{ width: 130 }}><Cell column={c} item={s} value={s.values[c.id]} ctx={ctx} canEdit={canEdit} onChange={(v) => actions.setValue(s.id, c.id, v)} /></td>
                 ))}
+                {onReparent ? <td><button className="btn ghost sm" onClick={() => onReparent(s)}>Move to another task</button></td> : null}
               </tr>
             ))}
           </tbody>

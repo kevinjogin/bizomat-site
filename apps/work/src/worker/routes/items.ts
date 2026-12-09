@@ -5,7 +5,7 @@ import { HttpError, badRequest, body, newId, notFound, now, parseJson, placehold
 import { rateLimit } from '../auth/rate-limit';
 import { activityStmt } from '../services/audit';
 import { svcFromContext } from '../services/context';
-import { createItem, deleteItem, duplicateItem, moveItem, setItemArchived, updateItem } from '../services/item-ops';
+import { createItem, deleteItem, duplicateItem, moveItem, reparentSubtask, setItemArchived, updateItem } from '../services/item-ops';
 import { itemDTO, loadColumns } from '../services/mappers';
 import { extractMentions, itemLink, notify } from '../services/notify';
 import { type ItemRow } from '../services/permissions';
@@ -92,6 +92,17 @@ itemRoutes.post('/items/:id/move', async (c) => {
   const input = await body(c, z.object({ groupId: z.string().optional(), beforeId: z.string().nullable().optional(), afterId: z.string().nullable().optional(), position: z.number().optional() }));
   const moved = await moveItem(svcFromContext(c), board, item, input);
   return c.json(itemDTO(moved));
+});
+
+itemRoutes.post('/items/:id/reparent', async (c) => {
+  const { item, board, caps } = await projectTask(c, 'edit');
+  if (!caps.edit) throw new HttpError(403, 'You need permission to edit this subtask.');
+  const { parentItemId } = await body(c, z.object({ parentItemId: z.string().min(1).max(64) }));
+  const parent = await requireTask(c.env.DB, parentItemId, c.get('user').id, 'edit');
+  if (!parent.project || parent.board.id !== board.id) throw badRequest('Choose another main task on this project.');
+  const hidden = caps.viewFinance ? new Set<string>() : financialColumnIds(await loadColumns(c.env.DB, board.id));
+  const moved = await reparentSubtask(svcFromContext(c), board, item, parent.item);
+  return c.json(stripValues(itemDTO(moved), hidden));
 });
 
 itemRoutes.post('/items/:id/duplicate', async (c) => {

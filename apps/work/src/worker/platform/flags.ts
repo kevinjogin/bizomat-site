@@ -478,20 +478,24 @@ export function resolve(key: string, rows: Row[], ctx: { companyId?: string | nu
 }
 
 /** A flag's value for a context, on the server. Unknown keys throw: a typo must never read as "off". */
-export async function flagValue(db: D1Database, key: string, ctx: FlagContext = {}): Promise<string> {
+export async function flagResolution(db: D1Database, key: string, ctx: FlagContext = {}) {
   if (!isFlag(key)) throw new Error(`Unknown feature flag: ${key}`);
   let rows: Row[];
   try {
     rows = (await db.prepare('SELECT scope, scope_id, value FROM feature_flags WHERE key = ?').bind(key).all<Row>()).results;
   } catch {
     // Before migration 0029 (an older database): every flag has its default.
-    return defaultOf(key);
+    return { value: defaultOf(key), from: 'default' as const };
   }
-  if (!rows.length) return defaultOf(key);
+  if (!rows.length) return { value: defaultOf(key), from: 'default' as const };
   const companyId = ctx.companyId ?? null;
   const stage = companyId ? await stageOf(db, companyId) : null;
   const country = ctx.country ?? (companyId ? await countryOf(db, companyId) : null);
-  return resolve(key, rows, { companyId, stage, country }).value;
+  return resolve(key, rows, { companyId, stage, country });
+}
+
+export async function flagValue(db: D1Database, key: string, ctx: FlagContext = {}): Promise<string> {
+  return (await flagResolution(db, key, ctx)).value;
 }
 
 export async function flagOn(db: D1Database, key: string, ctx: FlagContext = {}): Promise<boolean> {

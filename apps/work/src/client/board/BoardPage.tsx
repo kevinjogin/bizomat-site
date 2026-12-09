@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { ViewDTO, ViewSettings, ViewType } from '../../shared/types';
+import type { ItemDTO, ViewDTO, ViewSettings, ViewType } from '../../shared/types';
 import { ApiError, del, get, post } from '../lib/api';
 import { useSession, useWorkspace } from '../lib/session';
 import { useBoardRealtime, usePageTitle, useShortcut } from '../lib/hooks';
@@ -14,6 +14,7 @@ import { applyView, visibleColumns, type QuickFilters } from './filtering';
 import { completedDay, completionColumn, COMPLETED_DATE_ID } from './completion';
 import { Toolbar } from './Toolbar';
 import { ItemPanel } from './ItemPanel';
+import { ReparentDialog } from './ReparentDialog';
 import { MoveDialog } from './MoveDialog';
 import { BoardSettingsDialog } from './BoardSettings';
 import { VIEW_REGISTRY } from './views';
@@ -33,6 +34,7 @@ export default function BoardPage() {
   const userId = session!.user.id;
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  const qc = useQueryClient();
   const q = useBoardQuery(boardId);
   const actions = useBoardActions(boardId!);
   const live = useBoardRealtime(boardId, userId);
@@ -48,6 +50,7 @@ export default function BoardPage() {
   const [quick, setQuick] = useState<QuickFilters>({ search: '', personId: null });
   const [localSettings, setLocalSettings] = useState<Record<string, ViewSettings>>({});
   const [dialog, setDialog] = useState<null | 'settings' | 'members' | 'automations' | 'activity' | 'reports' | 'finance' | 'controls'>(params.get('automations') ? 'automations' : params.get('reports') ? 'reports' : params.get('controls') ? 'controls' : null);
+  const [reparenting, setReparenting] = useState<ItemDTO | null>(null);
   const [moving, setMoving] = useState<{ itemIds: string[]; name?: string } | null>(null);
   // One schedule calculation (on the server) shared by every view, the task panel and Project controls.
   const sched = useSchedule(bundle);
@@ -117,6 +120,7 @@ export default function BoardPage() {
   const moveItems = (itemIds: string[], name?: string) => setMoving({ itemIds, name });
   const viewProps: BoardViewProps = {
     moveItems,
+    reparent: setReparenting,
     bundle,
     view,
     items,
@@ -156,7 +160,12 @@ export default function BoardPage() {
           <ViewComp {...viewProps} />
         </Suspense>
       </div>
-      {itemId ? <ItemPanel itemId={itemId} bundle={bundle} computedItems={computed} actions={actions} canEdit={canEdit} onClose={closeItem} onOpen={openItem} members={members} memberName={memberName} onMove={moveItems} /> : null}
+      {itemId ? <ItemPanel itemId={itemId} bundle={bundle} computedItems={computed} actions={actions} canEdit={canEdit} onClose={closeItem} onOpen={openItem} members={members} memberName={memberName} onMove={moveItems} onReparent={setReparenting} /> : null}
+      {reparenting ? <ReparentDialog task={reparenting} items={computed} onClose={() => setReparenting(null)} onMoved={() => {
+        setReparenting(null);
+        void qc.invalidateQueries({ queryKey: ['item'] });
+        void actions.refresh();
+      }} /> : null}
       {moving ? (
         <MoveDialog
           boardId={bundle.board.id}

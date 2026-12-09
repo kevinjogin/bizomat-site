@@ -45,7 +45,7 @@ transferRoutes.get('/transfer/status', async (c) => {
   const from = await loadBoardAuth(db, c.req.query('from') ?? '', user.id);
   if (!from) return c.json({ enabled: false });
   const company = await workspaceCompany(db, from.board.workspace_id);
-  return c.json({ enabled: !!company && (await moveOn(db, company)) });
+  return c.json({ enabled: !!company && (await moveOn(db, company, c.get('authKind') === 'session' ? user : undefined)) });
 });
 
 transferRoutes.get('/transfer/targets', async (c) => {
@@ -55,14 +55,15 @@ transferRoutes.get('/transfer/targets', async (c) => {
   const from = fromId ? await loadBoardAuth(db, fromId, user.id) : null;
   if (fromId && !from) throw new HttpError(404, 'Project not found');
   const fromCompany = from ? await workspaceCompany(db, from.board.workspace_id) : null;
-  const on = fromCompany ? await moveOn(db, fromCompany) : false;
+  const ownerSession = c.get('authKind') === 'session' ? user : undefined;
+  const on = fromCompany ? await moveOn(db, fromCompany, ownerSession) : false;
   if (!on) return c.json({ enabled: false, companies: [] });
   const companies = await companiesFor(db, user);
   const fromDemo = companies.find((x) => x.id === fromCompany)?.kind === 'demo';
   const out: { id: string; name: string; kind: string; current: boolean; projects: { id: string; name: string; workspaceId: string; groups: { id: string; name: string }[] }[] }[] = [];
   for (const co of companies) {
     if ((co.kind === 'demo' || fromDemo) && co.id !== fromCompany) continue;
-    if (co.id !== fromCompany && !(await moveOn(db, co.id))) continue;
+    if (co.id !== fromCompany && !(await moveOn(db, co.id, ownerSession))) continue;
     const projects: (typeof out)[number]['projects'] = [];
     for (const tool of co.tools.filter((t) => t.app === 'tasks')) {
       const boards = await db
@@ -95,17 +96,17 @@ async function load(c: Context<AppEnv>) {
   const src = await requireProject(db, boardId, user.id, 'edit');
   const dst = await requireProject(db, req.toBoardId, user.id, 'view');
   const items = await loadSelected(db, src.board, req.itemIds);
-  return { src, dst, items, groupId: req.toGroupId };
+  return { src, dst, items, groupId: req.toGroupId, ownerSession: c.get('authKind') === 'session' ? user : undefined };
 }
 
 transferRoutes.post('/boards/:id/items/transfer/preview', async (c) => {
-  const { src, dst, items, groupId } = await load(c);
-  return c.json(await previewTransfer(svcFromContext(c), src, dst, items, groupId));
+  const { src, dst, items, groupId, ownerSession } = await load(c);
+  return c.json(await previewTransfer(svcFromContext(c), src, dst, items, groupId, ownerSession));
 });
 
 transferRoutes.post('/boards/:id/items/transfer', async (c) => {
   await rateLimit(c.env.DB, `transfer:${c.get('user').id}`, 30, 10 * 60_000);
-  const { src, dst, items, groupId } = await load(c);
-  const result = await transferItems(svcFromContext(c), src, dst, items, groupId);
+  const { src, dst, items, groupId, ownerSession } = await load(c);
+  const result = await transferItems(svcFromContext(c), src, dst, items, groupId, ownerSession);
   return c.json({ ok: result.tasks.every((t) => t.ok), ...result });
 });

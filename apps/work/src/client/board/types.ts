@@ -20,5 +20,6 @@ export interface BoardViewProps {
   updateViewSettings: (patch: Partial<ViewSettings>) => void;
   memberName: (id: string) => string | undefined;
   /** Opens the popup that moves tasks to another project or company (when moving is switched on). */
+  reparent?: (task: ItemDTO) => void;
   moveItems?: (itemIds: string[], name?: string) => void;
 }

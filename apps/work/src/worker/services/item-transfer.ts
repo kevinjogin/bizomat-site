@@ -16,7 +16,10 @@ import { resolveColumnCurrency } from '../../shared/finance';
 import { isFinancialColumn } from '../../shared/permissions';
 import type { ColumnDTO } from '../../shared/types';
 import { HttpError, badRequest, now, parseJson, placeholders } from '../lib/util';
-import { assertMemberRules, assertMoveAllowed, moveOn as moveOnFor, toolCompany } from '../platform/moves';
+import { assertMemberRules, isDemoCompany, toolCompany } from '../platform/moves';
+import { flagResolution, moduleEnabled } from '../platform/flags';
+import { getPlatformRole } from './platform-admin';
+import type { AuthUser } from '../env';
 import { broadcast } from '../realtime/board-room';
 import { activityStmt, auditEventStmt } from './audit';
 import type { Svc } from './context';
@@ -156,18 +159,33 @@ async function side(db: D1Database, auth: ProjectAuth): Promise<Side> {
   return { auth, companyId, columns: await loadColumns(db, auth.board.id), currency: policy.defaultCurrency };
 }
 
-/** Whether tasks may be moved from or to a company: the flag on for it, and its Project Management not switched off. */
-export const moveOn = (db: D1Database, companyId: string) => moveOnFor(db, companyId, 'tasks');
+/** Kevin can use task moves for companies he owns when the platform default applies. */
+export async function moveOn(db: D1Database, companyId: string, user?: AuthUser): Promise<boolean> {
+  if (!(await moduleEnabled(db, 'tasks', companyId))) return false;
+  const setting = await flagResolution(db, 'move_records', { companyId });
+  if (setting.value === 'on') return true;
+  if (setting.from !== 'default' || user?.email.toLowerCase() !== 'kevin@kevos.com' || !(await getPlatformRole(db, user.id))) return false;
+  const owner = await db.prepare(`SELECT 1 FROM sys_companies WHERE id = ?1 AND owner_id = ?2
+    UNION ALL SELECT 1 FROM co_members m JOIN co_companies c ON c.id = m.company_id
+    WHERE m.company_id = ?1 AND m.user_id = ?2 AND m.role = 'owner' AND c.suspended_at IS NULL AND c.deleted_at IS NULL LIMIT 1`)
+    .bind(companyId, user.id).first();
+  return !!owner;
+}
 
 /**
  * The checks shared by the preview and the move: both companies have the flag on, the example company's invented data
  * stays in it, the person may take tasks out of the first project and add them to the second, in both companies.
  */
-async function checkMove(db: D1Database, userId: string, from: Side, to: Side, items: ItemRow[]): Promise<void> {
+async function checkMove(db: D1Database, userId: string, from: Side, to: Side, items: ItemRow[], ownerSession?: AuthUser): Promise<void> {
   if (from.auth.board.id === to.auth.board.id) throw badRequest('The tasks are already in this project. To change their group, use Move to group.');
   if (to.auth.board.kind === 'template') throw badRequest('Tasks cannot be moved into a template.');
   if (to.auth.board.archived_at) throw new HttpError(409, 'The project is archived. Restore it before moving tasks into it.');
-  await assertMoveAllowed(db, from.companyId, to.companyId, 'tasks', 'tasks between projects');
+  if (!(await moveOn(db, from.companyId, ownerSession)) || !(await moveOn(db, to.companyId, ownerSession))) {
+    throw new HttpError(403, 'Moving tasks between projects is not switched on for this company.', { code: 'MOVE_OFF' });
+  }
+  if (from.companyId !== to.companyId && ((await isDemoCompany(db, from.companyId)) || (await isDemoCompany(db, to.companyId)))) {
+    throw new HttpError(403, 'The example company’s invented data stays in it, and nothing moves into it.', { code: 'MOVE_EXAMPLE' });
+  }
   if (!from.auth.caps.deleteTasks) throw new HttpError(403, 'Your access to this project does not include taking tasks out of it.');
   if (!to.auth.caps.createTasks) throw new HttpError(403, 'Your access to the new project does not include adding tasks.');
   // A company's member rules (company_members_v2), where they act: both must allow it.
@@ -284,19 +302,19 @@ async function plan(svc: Svc, from: Side, to: Side, items: ItemRow[], groupId: s
 }
 
 /** What a move would do, without doing it. */
-export async function previewTransfer(svc: Svc, src: ProjectAuth, dst: ProjectAuth, items: ItemRow[], groupId?: string): Promise<TransferResult> {
+export async function previewTransfer(svc: Svc, src: ProjectAuth, dst: ProjectAuth, items: ItemRow[], groupId?: string, ownerSession?: AuthUser): Promise<TransferResult> {
   const from = await side(svc.db, src);
   const to = await side(svc.db, dst);
-  await checkMove(svc.db, svc.actor!.id, from, to, items);
+  await checkMove(svc.db, svc.actor!.id, from, to, items, ownerSession);
   return (await plan(svc, from, to, items, groupId)).result;
 }
 
 /** Moves the tasks (each with its subtasks) to the new project. A task that cannot move is left where it is. */
-export async function transferItems(svc: Svc, src: ProjectAuth, dst: ProjectAuth, items: ItemRow[], groupId?: string): Promise<TransferResult> {
+export async function transferItems(svc: Svc, src: ProjectAuth, dst: ProjectAuth, items: ItemRow[], groupId?: string, ownerSession?: AuthUser): Promise<TransferResult> {
   const db = svc.db;
   const from = await side(db, src);
   const to = await side(db, dst);
-  await checkMove(db, svc.actor!.id, from, to, items);
+  await checkMove(db, svc.actor!.id, from, to, items, ownerSession);
   const { result, rows } = await plan(svc, from, to, items, groupId);
   const sb = from.auth.board;
   const tb = to.auth.board;

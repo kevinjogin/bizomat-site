@@ -415,7 +415,9 @@ function GroupSection(p: {
                               <Cell column={c} item={s} value={s.values[c.id]} ctx={ctx} canEdit={canEdit} onChange={(v) => actions.setValue(s.id, c.id, v)} />
                             </td>
                           ))}
-                          <td />
+                          <td>{canEdit && props.reparent ? (
+                            <button className="btn ghost icon sm" title="Move to another task" aria-label={'Move ' + s.name + ' to another task'} onClick={() => props.reparent?.(s)}><Icon name="folder" /></button>
+                          ) : null}</td>
                         </tr>
                       ))}
                       {canEdit ? <AddRow totalCols={p.totalCols} placeholder="+ Add subitem" indent onAdd={(name) => actions.createItem({ name, parentItemId: it.id })} color={section.color} /> : null}
@@ -629,6 +631,7 @@ export function ItemMenu({ item, props, close, onAddSubitem }: { item: ItemDTO; 
       <MenuItem icon="link" onClick={() => { close(); navigator.clipboard?.writeText(`${location.origin}${BASE}/w/${bundle.board.workspaceId}/boards/${bundle.board.id}?item=${item.id}`).then(() => toast('Link copied')); }}>Copy link</MenuItem>
       {canEdit ? (
         <>
+          {item.parentItemId && props.reparent ? <MenuItem icon="folder" onClick={() => { close(); props.reparent?.(item); }}>Move to another task</MenuItem> : null}
           {!item.parentItemId ? <MenuItem icon="subitem" onClick={() => { close(); onAddSubitem?.(item.id); actions.createItem({ name: 'New subitem', parentItemId: item.id }); }}>Add subitem</MenuItem> : null}
           <MenuItem icon="copy" onClick={() => { close(); actions.duplicateItem(item.id); }}>Duplicate</MenuItem>
           {!item.parentItemId ? (
@@ -639,7 +642,7 @@ export function ItemMenu({ item, props, close, onAddSubitem }: { item: ItemDTO; 
                   <span className="row"><span className="icon-dot" style={{ background: g.color }} />{g.name}</span>
                 </MenuItem>
               ))}
-              {canMove ? <MenuItem icon="folder" onClick={() => { close(); props.moveItems?.([item.id], item.name); }}>Move to another project...</MenuItem> : null}
+              {canMove ? <MenuItem icon="folder" onClick={() => { close(); props.moveItems?.([item.id], item.name); }}>Move to another project or company</MenuItem> : null}
             </>
           ) : null}
           <MenuSep />
@@ -670,7 +673,7 @@ function BulkBar({ props, selected, clear }: { props: BoardViewProps; selected: 
       <strong>{ids.length} selected</strong>
       <button ref={setRef} className="btn sm" onClick={() => setMenu('set')}>Set value</button>
       <button ref={moveRef} className="btn sm" onClick={() => setMenu('move')}>Move to</button>
-      {canMove ? <button className="btn sm" onClick={() => setMoving(true)}>Move to another project</button> : null}
+      {canMove ? <button className="btn sm" onClick={() => setMoving(true)}>Move to another project or company</button> : null}
       <button className="btn sm" onClick={async () => { await actions.bulk(ids, 'duplicate'); clear(); }}><Icon name="copy" /> Duplicate</button>
       <button className="btn sm" onClick={async () => { await actions.bulk(ids, 'archive'); clear(); }}><Icon name="archive" /> Archive</button>
       <button className="btn sm danger" onClick={async () => { if (await confirm({ title: `Delete ${ids.length} items?`, message: 'This cannot be undone.', danger: true, confirmLabel: 'Delete' })) { await actions.bulk(ids, 'delete'); clear(); } }}><Icon name="trash" /> Delete</button>

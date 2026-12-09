@@ -455,6 +455,30 @@ export async function moveItem(svc: Svc, board: BoardRow, item: ItemRow, to: { g
   return moved;
 }
 
+export async function reparentSubtask(svc: Svc, board: BoardRow, item: ItemRow, parent: ItemRow): Promise<ItemRow> {
+  if (!item.parent_item_id || item.archived_at) throw badRequest('Choose an active subtask.');
+  if (parent.parent_item_id || parent.archived_at || parent.board_id !== board.id || parent.id === item.id) {
+    throw badRequest('Choose an active main task on this project.');
+  }
+  if (item.parent_item_id === parent.id) return item;
+  const t = now();
+  const before = { parentItemId: item.parent_item_id, groupId: item.group_id };
+  const after = { parentItemId: parent.id, groupId: parent.group_id };
+  const [moved] = await svc.db.batch<ItemRow>([
+    svc.db.prepare(`UPDATE items SET parent_item_id = ?1, group_id = ?2, updated_at = ?3,
+      position = COALESCE((SELECT MAX(position) FROM items WHERE parent_item_id = ?1), 0) + 1
+      WHERE id = ?4 AND board_id = ?5 AND parent_item_id = ?6 AND archived_at IS NULL
+      AND EXISTS (SELECT 1 FROM items WHERE id = ?1 AND board_id = ?5 AND group_id = ?2 AND parent_item_id IS NULL AND archived_at IS NULL)
+      RETURNING *`).bind(parent.id, parent.group_id, t, item.id, board.id, item.parent_item_id),
+    activityStmt(svc.db, { workspaceId: board.workspace_id, boardId: board.id, itemId: item.id, actorId: actorId(svc), action: 'subtask_moved', oldValue: before, newValue: after }, true),
+    auditEventStmt(svc.db, { workspaceId: board.workspace_id, boardId: board.id, itemId: item.id, actorId: actorId(svc), type: 'task.moved', before, after, metadata: auditMeta(svc), at: t }, true),
+  ]);
+  const saved = moved.results[0];
+  if (!saved) throw new HttpError(409, 'The task changed while it was being moved. Refresh and try again.');
+  emitRealtime(svc, board.id, 'item_moved', { itemId: item.id });
+  return saved;
+}
+
 export async function setItemArchived(svc: Svc, board: BoardRow, item: ItemRow, archived: boolean) {
   const t = now();
   await svc.db.batch([

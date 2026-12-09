@@ -238,3 +238,45 @@ describe('carrying values from one project’s columns to another’s', () => {
     expect(carryValue(col('m', 'Budget', 'currency', { currency: 'AUD' }), col('n', 'Budget', 'currency', { currency: 'USD' }), 50, ctx)).toEqual({ dropped: 'the amount is in AUD and the new column is in USD' });
   });
 });
+
+it('moves a subtask between main tasks on the same project and keeps its record', async () => {
+  const owner = await signup();
+  const source = await createBoard(owner, 'Assembly planning');
+  const other = await createBoard(owner, 'Separate project');
+  const add = (boardId: string, name: string, parentItemId?: string, groupId?: string) =>
+    owner.json('POST', '/api/boards/' + boardId + '/items', { name, parentItemId, groupId });
+  const oldParent = await add(source.board.id, 'Original parent');
+  const newParent = await add(source.board.id, 'New parent', undefined, source.groups[1].id);
+  const sub = await add(source.board.id, 'Move drawing check', oldParent.id);
+  const foreign = await add(other.board.id, 'Other project parent');
+  const reparent = '/api/items/' + sub.id + '/reparent';
+  expect((await owner.req('POST', reparent, { parentItemId: foreign.id })).status).toBe(400);
+  expect((await owner.req('POST', reparent, { parentItemId: sub.id })).status).toBe(400);
+  await owner.json('POST', '/api/items/' + sub.id + '/updates', { body: 'Drawing received' });
+
+  const moved = await owner.json('POST', reparent, { parentItemId: newParent.id });
+  expect(moved).toMatchObject({ id: sub.id, key: sub.key, groupId: newParent.groupId, parentItemId: newParent.id });
+  expect((await owner.json('GET', '/api/items/' + oldParent.id)).subitems).toEqual([]);
+  expect((await owner.json('GET', '/api/items/' + newParent.id)).subitems.map((item: { id: string }) => item.id)).toEqual([sub.id]);
+  expect((await owner.json('GET', '/api/items/' + sub.id + '/activity')).map((entry: { action: string }) => entry.action)).toContain('subtask_moved');
+  expect(await env.DB.prepare("SELECT id FROM audit_events WHERE item_id = ? AND event_type = 'task.moved'").bind(sub.id).first()).toBeTruthy();
+  expect((await owner.json('GET', '/api/items/' + sub.id + '/updates')).map((update: { body: string }) => update.body)).toContain('Drawing received');
+});
+
+it('offers Kevin transfers between companies he owns and honours an explicit company override', async () => {
+  const kevin = await signup('Kevin', 'kevin@kevos.com');
+  await env.DB.prepare("INSERT INTO platform_admins(user_id, role, granted_by, granted_at) VALUES (?, 'admin', 'test', ?)").bind(kevin.userId, Date.now()).run();
+  const from = await createBoard(kevin, 'Origin project');
+  const destination = await company(kevin, 'Owned destination');
+  const target = await boardIn(kevin, destination.ws, 'Destination project');
+  const task = await kevin.json('POST', '/api/boards/' + from.board.id + '/items', { name: 'Move assembly fixture' });
+  const path = '/api/boards/' + from.board.id + '/items/transfer';
+  const input = { itemIds: [task.id], toBoardId: target.board.id };
+  const targets = await kevin.json('GET', '/api/transfer/targets?from=' + from.board.id);
+  expect(targets.companies.some((co: { id: string }) => co.id === destination.id)).toBe(true);
+  await flag('company', destination.id, 'off');
+  const denied = await kevin.req('POST', path, input);
+  expect(denied.status).toBe(403);
+  await env.DB.prepare("DELETE FROM feature_flags WHERE key = 'move_records' AND scope = 'company' AND scope_id = ?").bind(destination.id).run();
+  expect(await kevin.json('POST', path, input)).toMatchObject({ ok: true, moved: 1, sameCompany: false });
+});

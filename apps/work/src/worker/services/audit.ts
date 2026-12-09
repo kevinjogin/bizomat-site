@@ -28,11 +28,12 @@ export function activityStmt(
     oldValue?: unknown;
     newValue?: unknown;
   },
+  afterChange = false,
 ) {
   return db
     .prepare(
       `INSERT INTO activity_log (id, workspace_id, board_id, item_id, actor_id, action, column_id, old_value, new_value, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       ${afterChange ? 'SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE changes() > 0' : 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'}`,
     )
     .bind(
       newId(),
@@ -65,11 +66,11 @@ export interface AuditEvent {
   at?: number;
 }
 
-export function auditEventStmt(db: D1Database, e: AuditEvent) {
+export function auditEventStmt(db: D1Database, e: AuditEvent, afterChange = false) {
   return db
     .prepare(
       `INSERT INTO audit_events (id, workspace_id, board_id, item_id, actor_id, event_type, before_json, after_json, metadata_json, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       ${afterChange ? 'SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE changes() > 0' : 'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'}`,
     )
     .bind(
       newId(),
