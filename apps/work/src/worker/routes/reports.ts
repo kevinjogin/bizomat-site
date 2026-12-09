@@ -86,7 +86,7 @@ const algOptions = z.object({
     z.object({ mode: z.literal('range'), start: z.iso.date(), end: z.iso.date() }),
   ]),
   timezone: z.string().max(64),
-  commentary: optionsSchema.shape.commentary,
+  commentary: z.object({ summary: z.string().max(240).optional(), decisions: z.string().max(240).optional(), nextPriorities: z.string().max(240).optional() }).optional(),
   format: z.enum(['html', 'pdf', 'docx', 'xlsx', 'csv']),
 });
 

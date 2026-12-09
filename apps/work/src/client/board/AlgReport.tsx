@@ -51,9 +51,9 @@ export function AlgReport({ board, timezone, initialMonth }: { board: BoardDTO; 
         <Field label="Start date" htmlFor="alg-start-date"><input id="alg-start-date" type="date" className="input" value={start} max={end || today} onChange={e => setStart(e.target.value)} /></Field>
         <Field label="End date" htmlFor="alg-end-date"><input id="alg-end-date" type="date" className="input" value={end} min={start} max={today} onChange={e => setEnd(e.target.value)} /></Field>
       </>}
-      <Field label="Executive summary" htmlFor="alg-executive-summary"><textarea id="alg-executive-summary" className="textarea" maxLength={4000} value={summary} onChange={e => setSummary(e.target.value)} /></Field>
-      <Field label="Decisions required from the executive team" htmlFor="alg-decisions-required-from-the-executive-team"><textarea id="alg-decisions-required-from-the-executive-team" className="textarea" maxLength={4000} value={decisions} onChange={e => setDecisions(e.target.value)} /></Field>
-      <Field label="Next period priorities" htmlFor="alg-next-period-priorities"><textarea id="alg-next-period-priorities" className="textarea" maxLength={4000} value={nextPriorities} onChange={e => setPriorities(e.target.value)} /></Field>
+      <Field hint="Up to 240 characters per note." label="Executive summary" htmlFor="alg-executive-summary"><textarea id="alg-executive-summary" className="textarea" maxLength={240} value={summary} onChange={e => setSummary(e.target.value)} /></Field>
+      <Field label="Decisions required from the executive team" htmlFor="alg-decisions-required-from-the-executive-team"><textarea id="alg-decisions-required-from-the-executive-team" className="textarea" maxLength={240} value={decisions} onChange={e => setDecisions(e.target.value)} /></Field>
+      <Field label="Next period priorities" htmlFor="alg-next-period-priorities"><textarea id="alg-next-period-priorities" className="textarea" maxLength={240} value={nextPriorities} onChange={e => setPriorities(e.target.value)} /></Field>
     </fieldset>
     <div className="report-preview">
       <div className="report-preview-bar row wrap">
