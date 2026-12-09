@@ -43,7 +43,7 @@ it('reports period changes and remaining forecasts without mixing currencies or 
   const item = { id: 'a', name: 'Guard installation', createdAt: 1, groupId: 'g', parentItemId: null } as ItemDTO;
   const columns = [
     ['paid', 'actual_cost', 'AUD'], ['price', 'estimated_cost', 'AUD'], ['usd', 'actual_cost', 'USD'],
-  ].map(([id, financeRole, currency]) => ({ id, type: 'currency', settings: { financeRole, currency } }) as ColumnDTO);
+  ].map(([id, financeRole, currency]) => ({ id, boardId: 'board', title: id, type: 'currency', settings: { financeRole, currency }, position: 0, width: 120, hidden: false, required: false, description: '' }) satisfies ColumnDTO);
   const input = {
     items: [item, { ...item, id: 'sub', parentItemId: 'a' }], columns, boardCurrency: 'AUD', workspaceCurrency: 'AUD',
     start: 10, end: 20, completed: new Set<string>(), touched: new Set(['a']), groupName: new Map(), issues: new Map([['a','Blocked']]),
