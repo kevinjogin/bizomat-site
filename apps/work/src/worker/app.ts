@@ -53,6 +53,7 @@ import { scanRoutes } from './company/scan';
 import { maintenanceRoutes } from './maintenance';
 import { erpRoutes } from './erp';
 import { supplierPortalRoutes } from './erp/supplier-portal';
+import { customerPortalRoutes } from './erp/customer-portal';
 import { cadRoutes } from './cad/routes';
 import { cadAdminRoutes } from './cad/admin';
 import { drawingRoutes } from './cad/drawings';
@@ -285,6 +286,9 @@ export function createApp() {
   // The supplier portal (flag supplier_portal, off): a supplier's own people, signed in, see only that supplier's orders
   // and requests in one company (src/worker/erp/supplier-portal.ts). Never company members; browser sessions only.
   api.route('/supplier-portal', supplierPortalRoutes);
+  // The customer portal (flag customer_portal, off): a customer's own people see only that customer's orders, deliveries
+  // and invoices in one company (src/worker/erp/customer-portal.ts). Never company members; browser sessions only.
+  api.route('/customer-portal', customerPortalRoutes);
   // CAD Automation inside the ERP (flag cad_in_erp, off): src/worker/cad, docs/cad/README.md.
   api.route('/erp', cadRoutes);
   api.route('/erp', drawingRoutes);
