@@ -46,6 +46,7 @@ import {
 } from './api';
 import { CsvLink, FilterPanel, History, Pager, Props, RecordUpload, Section, options, requestKey, useAct } from './common';
 import { useListParams } from './Purchasing';
+import { CustomerPortalPanel } from './CustomerPortal';
 
 const tone = (map: Record<string, string>, v: string) => map[v] ?? '';
 const SO_TONE: Record<string, string> = { draft: '', confirmed: 'accent', partially_allocated: 'warning', allocated: 'accent', partially_shipped: 'warning', shipped: 'success', invoiced: 'success', closed: '', cancelled: 'danger' };
@@ -461,6 +462,7 @@ function OrderDetail({ companyId }: { companyId: string }) {
           <ul className="erp-list">{v.shipments.map((s) => <li key={s.id} className="small"><Link className="mt-num" to={supplyPage(companyId, `/shipments/${s.id}`)}>{s.number}</Link> <ShipmentBadge value={s.status} /> {s.carrierName ?? 'No carrier'}{s.trackingNumber ? `, tracking ${s.trackingNumber}` : ''}{s.plannedDate ? `, planned ${dateText(s.plannedDate)}` : ''}{s.invoice?.status === 'done' ? <span className="badge success">Invoice drafted</span> : null}</li>)}</ul>
         )}
       </Section>
+      {o.crmCompanyId || o.finContactId ? <CustomerPortalPanel companyId={companyId} customerKey={o.crmCompanyId ? `crm:${o.crmCompanyId}` : `fin:${o.finContactId}`} canEdit={!!v.can.edit || !!v.can.confirm} /> : null}
       {v.returns.length ? <Section title="Returns"><ul className="erp-list">{v.returns.map((r) => <li key={r.id} className="small"><Link className="mt-num" to={supplyPage(companyId, `/returns/${r.id}`)}>{r.number}</Link> <RmaBadge value={r.status} /> {RMA_REASONS[r.reason as keyof typeof RMA_REASONS] ?? r.reason}</li>)}</ul></Section> : null}
       {v.revisions.length ? (
         <Section title="Earlier versions">

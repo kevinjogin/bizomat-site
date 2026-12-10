@@ -165,6 +165,10 @@ const guide: Guide = {
       a: 'Open the product in Product Management and use Available to promise: give the quantity and it shows the first date it can be promised without taking stock already promised to other customers, from stock on hand, open purchase and manufacturing orders, and confirmed sales and material needs. It is a check only: nothing is reserved.',
     },
     {
+      q: 'Can our customers see their own orders and invoices?',
+      a: 'A customer portal is built: a sales manager invites a customer’s person from a sales order, and they see only that customer’s confirmed orders, deliveries and invoices, and send enquiries. It waits for BIZOMAT to switch it on for your company.',
+    },
+    {
       q: 'Can I track warranty on equipment we sold?',
       a: 'Yes. In Installed base and warranty, record the equipment with its serial number, installation date and months of cover; the warranty end date is worked out. A warranty claim says whether the fault date is within warranty, and someone other than whoever raised it approves or rejects it.',
     },
@@ -184,6 +188,7 @@ const guide: Guide = {
   chain: ['crm', 'supply-chain', 'inventory', 'manufacturing', 'finance'],
   workflows: ['sales-order-to-delivery', 'make-to-order', 'deal-to-invoice', 'production-to-quality'],
   notYet: [
+    { text: 'A customer portal for your customers’ own people (orders, deliveries, invoices, enquiries): built, and switched on by BIZOMAT company by company.', status: 'in-development' },
     { text: 'Posting the value of stock sold and returned to Finance\'s ledger. Each movement records it as planned; nothing is posted.', status: 'planned' },
     { text: 'Bookings and labels in a carrier\'s own system.', status: 'planned' },
     { text: 'Landed costs, demand forecasting, inventory optimisation, transfers between sites and distribution planning.', status: 'planned' },

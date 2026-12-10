@@ -3,6 +3,7 @@
 // credit holds and limits that stop a sales order being confirmed; installed equipment with its warranty end date and
 // claims judged in or out of warranty.
 import { describe, expect, it } from 'vitest';
+import { env } from 'cloudflare:test';
 import { signup, uniqueEmail, type Client } from './helpers';
 import { abnValid } from '../src/worker/company/verify';
 
@@ -33,7 +34,7 @@ async function team(label: string) {
     people[key] = p;
   }
   const customer = await owner.json('POST', `/api/fin/orgs/${data.tools.finance}/contacts`, { name: 'Harbour Fabrication', kind: 'customer' });
-  return { owner, co, customer: `fin:${customer.id}`, finContactId: customer.id as string, ...people };
+  return { owner, co, finOrg: data.tools.finance as string, customer: `fin:${customer.id}`, finContactId: customer.id as string, ...people };
 }
 
 describe('quote to cash', () => {
@@ -114,5 +115,42 @@ describe('quote to cash', () => {
     // 7 would take stock promised to the first customer: not covered
     expect((await t.sales.json('GET', `${erp(t.co, `/products/${product.id}/atp`)}?qty=7`)).promiseDate).toBeNull();
     expect((await t.sales.req('GET', `${erp(t.co, `/products/${product.id}/atp`)}?qty=0`)).status).toBe(400);
+  });
+
+  it('gives a customer’s invited people their own orders and invoices, and nothing else', async () => {
+    const t = await team('Qp');
+    const product = await t.owner.json('POST', erp(t.co, '/products'), { name: 'Valve', type: 'finished_product', priceCents: 20_000 });
+    const so = await t.sales.json('POST', erp(t.co, '/sales-orders'), { finContactId: t.finContactId, customerPo: 'HF-77', lines: [{ productId: product.id, quantity: 2, taxCode: 'GST' }], confirm: true });
+    // off: nothing answers
+    expect((await t.sales.req('POST', erp(t.co, '/customer-portal/invitations'), { customer: t.customer, email: uniqueEmail('cp') })).status).toBe(404);
+    await env.DB.prepare("INSERT OR REPLACE INTO feature_flags (key, scope, scope_id, value, reason, updated_by, updated_at) VALUES ('customer_portal', 'company', ?, 'on', 'test', 'test', ?)").bind(t.co, Date.now()).run();
+    // only sales managers invite
+    expect((await t.controller.req('POST', erp(t.co, '/customer-portal/invitations'), { customer: t.customer, email: uniqueEmail('cp') })).status).toBe(403);
+    const email = uniqueEmail('cp-buyer');
+    const inv = await t.sales.json('POST', erp(t.co, '/customer-portal/invitations'), { customer: t.customer, email });
+    const buyer = await signup('Harbour Buyer', email);
+    const token = decodeURIComponent(inv.url.split('/customer-portal/join/')[1]);
+    const someoneElse = await signup('Not Invited');
+    expect((await someoneElse.req('POST', `/api/customer-portal/invitations/${encodeURIComponent(token)}/accept`, {})).status).toBe(403);
+    const joined = await buyer.json('POST', `/api/customer-portal/invitations/${encodeURIComponent(token)}/accept`, {});
+    const home = await buyer.json('GET', `/api/customer-portal/${joined.portal}`);
+    expect(home.customer.name).toBe('Harbour Fabrication');
+    expect(home.orders.map((o: any) => o.id)).toEqual([so.id]);
+    expect(home.orders[0].reference).toBe('HF-77');
+    const order = await buyer.json('GET', `/api/customer-portal/${joined.portal}/orders/${so.id}`);
+    expect(order.lines).toHaveLength(1);
+    // another customer's order is not found
+    const other = await t.owner.json('POST', `/api/fin/orgs/${t.finOrg}/contacts`, { name: 'Other Customer', kind: 'customer' });
+    const theirs = await t.sales.json('POST', erp(t.co, '/sales-orders'), { finContactId: other.id, lines: [{ productId: product.id, quantity: 1, taxCode: 'GST' }], confirm: true });
+    expect((await buyer.req('GET', `/api/customer-portal/${joined.portal}/orders/${theirs.id}`)).status).toBe(404);
+    expect((await someoneElse.req('GET', `/api/customer-portal/${joined.portal}`)).status).toBe(404);
+    // an enquiry reaches the company
+    await buyer.json('POST', `/api/customer-portal/${joined.portal}/enquiries`, { subject: 'Reorder', message: 'Two more valves please', orderId: so.id });
+    const enq = await t.sales.json('GET', `${erp(t.co, '/customer-portal/enquiries')}?customer=${encodeURIComponent(t.customer)}`);
+    expect(enq.enquiries[0]).toMatchObject({ subject: 'Reorder', soNumber: home.orders[0].number });
+    // ended access closes the portal
+    const people = await t.sales.json('GET', `${erp(t.co, '/customer-portal')}?customer=${encodeURIComponent(t.customer)}`);
+    await t.sales.json('POST', erp(t.co, `/customer-portal/${people.people[0].id}/revoke`), {});
+    expect((await buyer.req('GET', `/api/customer-portal/${joined.portal}`)).status).toBe(404);
   });
 });

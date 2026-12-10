@@ -124,6 +124,15 @@ const BASE: Record<string, FlagDef> = {
     enforcement: false,
     release: 'Batch 2',
   },
+  customer_portal: {
+    label: 'Customer portal',
+    description: 'Sales managers invite a customer’s people by email; they sign in with their own BIZOMAT account and see only that customer’s orders, deliveries and invoices in the company, and send enquiries. Off: invitations and the portal answer as not found.',
+    values: ONOFF,
+    scopes: ['global', 'stage', 'company'],
+    risk: 'medium',
+    enforcement: false,
+    release: 'Batch B1',
+  },
   account_two_factor: {
     label: 'Two-factor sign-in for everyone',
     description: 'Anyone can turn on two-factor sign-in (an authenticator app, with ten recovery codes) in Settings, Security; from then on signing in with a password or Google needs a code too. Off: only platform admins use it, in the ERP console, as before.',

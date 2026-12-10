@@ -136,6 +136,8 @@ export interface ErpEvent {
     | 'cad_review'
     | 'cad_settings'
     | 'cad_access'
+    // the customer portal (customer-portal.ts): a customer key, crm:<id> or fin:<id>
+    | 'customer'
     // the modules framework (src/worker/erp/objects)
     | 'record';
   entityId?: string | null;

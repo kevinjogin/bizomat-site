@@ -42,6 +42,7 @@ const ProcurementArea = lazy(() => import('./erp/Suppliers').then((m) => ({ defa
 const ErpRolesPage = lazy(() => import('./erp/Roles').then((m) => ({ default: m.ErpRolesPage })));
 const ErpReportsArea = lazy(() => import('./erp/Reports').then((m) => ({ default: m.ErpReportsArea })));
 const SupplierPortalArea = lazy(() => import('./erp/SupplierPortal').then((m) => ({ default: m.SupplierPortalArea })));
+const CustomerPortalArea = lazy(() => import('./erp/CustomerPortal').then((m) => ({ default: m.CustomerPortalArea })));
 const MarketplaceArea = lazy(() => import('./marketplace/MarketplaceArea').then((m) => ({ default: m.MarketplaceArea })));
 const StaffConsole = lazy(() => import('./marketplace/StaffConsole').then((m) => ({ default: m.StaffConsole })));
 const SurveysArea = lazy(() => import('./marketplace/Surveys').then((m) => ({ default: m.SurveysArea })));
@@ -255,6 +256,8 @@ export function SystemRoutes() {
       <Route path="/admin/*" element={<Shell><AdminArea /></Shell>} />
       {/* A supplier's own people (flag supplier_portal): src/client/system/erp/SupplierPortal.tsx */}
       <Route path="/supplier-portal/*" element={<Shell><Suspense fallback={<Loading />}><SupplierPortalArea /></Suspense></Shell>} />
+      {/* A customer's own people (flag customer_portal): src/client/system/erp/CustomerPortal.tsx */}
+      <Route path="/customer-portal/*" element={<Shell><Suspense fallback={<Loading />}><CustomerPortalArea /></Suspense></Shell>} />
       {/* BIZOMAT Marketplace and Intelligence: the staff console (staff roles, two-factor sign-in) and research surveys. */}
       <Route path="/mkt-admin/*" element={<Shell><Suspense fallback={<Loading />}><StaffConsole /></Suspense></Shell>} />
       <Route path="/surveys/*" element={<Shell><Suspense fallback={<Loading />}><SurveysArea /></Suspense></Shell>} />
