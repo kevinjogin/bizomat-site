@@ -25,11 +25,11 @@ async function team(label: string) {
   if (res.status !== 201) throw new Error(`create company ${res.status}: ${JSON.stringify(data)}`);
   const co = data.company.id as string;
   const people = {} as Record<'sales' | 'controller' | 'service', Client>;
-  for (const [key, role] of [['sales', 'sales_manager'], ['controller', 'finance_controller'], ['service', 'service_agent']] as const) {
+  for (const [key, roles] of [['sales', ['sales_manager']], ['controller', ['finance_controller', 'procurement_manager']], ['service', ['service_agent']]] as const) {
     const p = await signup(`${label} ${key}`);
     const inv = await owner.json('POST', `/api/company/c/${co}/invitations`, { email: p.email, role: 'member', tasksRole: 'member', crmRole: 'manager', finRole: 'finance_manager' });
     await p.json('POST', `/api/company/invitations/${decodeURIComponent(inv.url.split('/join/')[1])}/accept`, {});
-    await owner.json('PUT', erp(co, `/roles/${p.userId}`), { roles: [role] });
+    await owner.json('PUT', erp(co, `/roles/${p.userId}`), { roles: [...roles] });
     people[key] = p;
   }
   const customer = await owner.json('POST', `/api/fin/orgs/${data.tools.finance}/contacts`, { name: 'Harbour Fabrication', kind: 'customer' });
@@ -98,7 +98,8 @@ describe('quote to cash', () => {
     const t = await team('Qa');
     const product = await t.owner.json('POST', erp(t.co, '/products'), { name: 'Pump', type: 'purchased_item', priceCents: 10_000 });
     const supplier = await t.owner.json('POST', erp(t.co, '/suppliers'), { legalName: 'Pump Supplies Pty Ltd' });
-    await t.owner.json('POST', erp(t.co, `/suppliers/${supplier.id}/status`), { status: 'approved' });
+    // someone other than whoever made the supplier approves it
+    await t.controller.json('POST', erp(t.co, `/suppliers/${supplier.id}/status`), { status: 'approved' });
     const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
     const po = await t.owner.json('POST', erp(t.co, '/purchase-orders'), { supplierId: supplier.id, lines: [{ item: 'Pump', productId: product.id, quantity: 10, unitPriceCents: 6_000, requiredDate: day(10) }] });
     await t.owner.json('POST', erp(t.co, `/purchase-orders/${po.id}/submit`), {});
