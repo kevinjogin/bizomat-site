@@ -103,6 +103,8 @@ describe('quote to cash', () => {
     const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
     const po = await t.owner.json('POST', erp(t.co, '/purchase-orders'), { supplierId: supplier.id, lines: [{ item: 'Pump', productId: product.id, quantity: 10, unitPriceCents: 6_000, requiredDate: day(10) }] });
     await t.owner.json('POST', erp(t.co, `/purchase-orders/${po.id}/submit`), {});
+    // approved by someone other than whoever raised it, then sent
+    await t.controller.json('POST', erp(t.co, `/purchase-orders/${po.id}/approve`), {});
     await t.owner.json('POST', erp(t.co, `/purchase-orders/${po.id}/sent`), {});
     // 4 already promised to a customer for day 20
     await t.sales.json('POST', erp(t.co, '/sales-orders'), { finContactId: t.finContactId, lines: [{ productId: product.id, quantity: 4, taxCode: 'GST', promisedDate: day(20) }], confirm: true });
