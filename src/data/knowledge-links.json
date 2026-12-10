@@ -11279,6 +11279,42 @@
    "note": "Uses the measured span over equal plugs in adjacent or alternate holes to infer the regular pitch diameter and predict the widest outside span.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/checking-a-machined-taper",
+   "chapter": "translate-the-angle",
+   "tool": "taper-geometry",
+   "type": "applies",
+   "note": "Find the diameter ratio and both angles from two end diameters and their axial separation.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/checking-a-machined-taper",
+   "chapter": "set-the-sine-height",
+   "tool": "sine-bar",
+   "type": "applies",
+   "note": "Calculate roller support height for the specified inclination and calibrated sine bar length.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/indexing-without-losing-a-division",
+   "chapter": "choose-the-circle",
+   "tool": "simple-indexing",
+   "type": "applies",
+   "note": "Select an exact hole circle and convert the required crank movement to whole turns and forward spaces.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/indexing-without-losing-a-division",
+   "chapter": "compare-approximations",
+   "tool": "angular-indexing",
+   "type": "applies",
+   "note": "Compare the desired angular increment with available plate settings and calculate the resulting work angle.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }

@@ -106,6 +106,8 @@ export const CATEGORY_COVERS: Record<string, Look> = {
 
 /** Individually authored publications and guides. */
 const SPECIAL_COVERS: Record<string, Look> = {
+  'checking-a-machined-taper': { motif: 'triangle', tone: 'ember' },
+  'indexing-without-losing-a-division': { motif: 'compass', tone: 'paper' },
   'inspecting-a-bolt-circle': { motif: 'fixture', tone: 'graphite' },
   'waterworks-in-eight-decisions': { motif: 'waterwheel', tone: 'ember' },
   'read-the-numbers-understand-the-business': { motif: 'lens', tone: 'graphite' },
