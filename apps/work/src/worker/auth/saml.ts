@@ -173,7 +173,7 @@ const time = (s: string | null) => (s ? Date.parse(s) : NaN);
 export async function checkResponse(env: Env, conn: Connection, samlResponse: string, at = now()): Promise<{ email: string; assertionId: string; inResponseTo: string; expiresAt: number }> {
   let xml: string;
   try {
-    xml = new TextDecoder('utf-8', { fatal: true }).decode(b64(samlResponse));
+    xml = new TextDecoder().decode(b64(samlResponse));
   } catch {
     throw new HttpError(400, 'The answer is not base64 text');
   }
