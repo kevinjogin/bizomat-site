@@ -166,8 +166,14 @@ async function portal(c: Context<AppEnv>): Promise<Portal> {
 function ordersWhere(p: Portal): { sql: string; binds: unknown[] } {
   const parts: string[] = [];
   const binds: unknown[] = [];
-  if (p.crmCompanyId) (parts.push('o.crm_company_id = ?'), binds.push(p.crmCompanyId));
-  if (p.finContactId) (parts.push('o.fin_contact_id = ?'), binds.push(p.finContactId));
+  if (p.crmCompanyId) {
+    parts.push('o.crm_company_id = ?');
+    binds.push(p.crmCompanyId);
+  }
+  if (p.finContactId) {
+    parts.push('o.fin_contact_id = ?');
+    binds.push(p.finContactId);
+  }
   if (!parts.length) parts.push('0');
   return { sql: `(${parts.join(' OR ')}) AND o.status IN (${SHOWN_SO.map(() => '?').join(',')})`, binds: [...binds, ...SHOWN_SO] };
 }
