@@ -20,6 +20,24 @@ This chapter completes Physiological Adaptation: endocrine emergencies, fluids a
 
 **Sick-day rules (type 1):** never stop basal insulin; check glucose every 2–4 hours and ketones; drink fluids; seek help for vomiting, ketones or glucose that won't come down.
 
+```figure
+type: decision
+title: A client with diabetes is unwell
+question: What do the glucose and ketones show?
+- High glucose, ketones, acidosis | DKA | IV fluids first, then IV insulin; watch potassium
+- Very high glucose, little ketosis | HHS | Large-volume fluids, insulin, neuro checks
+- * Glucose under 3.9 mmol/L | Hypoglycaemia | Rule of 15, or glucagon if unconscious
+```
+
+```figure
+type: cycle
+title: The rule of 15
+- Give 15 g fast carbohydrate | 120–150 mL of juice
+- Wait 15 minutes
+- Recheck glucose
+- Repeat if still low | Then a snack with protein
+```
+
 ## 12.2 Thyroid, adrenal and pituitary emergencies
 
 | Condition | Signs | Priority actions |
@@ -48,6 +66,16 @@ This chapter completes Physiological Adaptation: endocrine emergencies, fluids a
 | Fluid volume deficit | Vomiting, diarrhoea, bleeding, burns | Tachycardia, low BP, low urine output, high haematocrit and specific gravity | – | Isotonic fluids |
 | Fluid volume excess | Heart or kidney failure, excess IV fluid | Crackles, JVD, oedema, hypertension, weight gain | – | Restrict fluid and sodium; diuretics |
 
+```figure
+type: compare
+title: Potassium too low or too high
+rowhead: Feature
+cols: Hypokalaemia | Hyperkalaemia
+- Common causes | Diuretics, vomiting, NG suction | Kidney failure, ACE inhibitors, spironolactone
+- ECG | Flat T waves, U waves | Peaked T waves, wide QRS
+- First treatment | Potassium replacement, never IV push | IV calcium gluconate, then insulin and glucose
+```
+
 ## 12.4 Kidneys and urinary tract
 
 - **Acute kidney injury:** pre-renal (low perfusion: dehydration, shock), intrinsic (nephrotoxic drugs, contrast, sepsis), post-renal (obstruction). Watch urine output (< 0.5 mL/kg/h), creatinine, potassium, fluid overload, metabolic acidosis.
@@ -72,6 +100,19 @@ This chapter completes Physiological Adaptation: endocrine emergencies, fluids a
 
 **Sepsis – first hour:** measure lactate; blood cultures **before** antibiotics; broad-spectrum antibiotics; 30 mL/kg crystalloid for hypotension or lactate ≥ 4 mmol/L; vasopressors to keep MAP ≥ 65 mmHg if hypotension persists; re-measure lactate if raised.
 
+```figure
+type: tree
+title: Types of shock
+- Shock: tissues are not perfused
+  - Hypovolaemic | Loss of blood or fluid
+  - Cardiogenic | Pump failure
+  - Obstructive | Tamponade, tension pneumothorax, massive PE
+  - Distributive | Vessels dilate
+    - Septic | Infection; raised lactate
+    - * Anaphylactic | IM adrenaline first
+    - Neurogenic | Hypotension with bradycardia
+```
+
 ## 12.6 Burns
 
 - **Airway first:** facial burns, singed nasal hair, hoarseness, stridor or soot in sputum suggest inhalation injury → early intubation.
@@ -80,6 +121,29 @@ This chapter completes Physiological Adaptation: endocrine emergencies, fluids a
 - **Parkland formula:** 4 mL × weight (kg) × %TBSA of crystalloid (lactated Ringer's) in 24 h; **half in the first 8 h from the time of injury**, the rest over the next 16 h. Titrate to urine output (0.5 mL/kg/h adults; about 1 mL/kg/h children).
 - **Other priorities:** pain relief (IV), hypothermia prevention, tetanus, high-protein high-calorie nutrition, infection prevention, escharotomy for circumferential burns, watch for hyperkalaemia early.
 - **Electrical burns:** cardiac monitoring; myoglobinuria (dark urine) → kidney injury.
+
+```figure
+type: stack
+title: Rule of nines (adult)
+unit: %
+caption: The client’s palm with fingers is about 1% for small or scattered burns.
+- Head | 9
+- Arms (9% each) | 18
+- Front of trunk | 18
+- Back of trunk | 18
+- Legs (18% each) | 36
+- Perineum | 1
+```
+
+```figure
+type: formula
+title: Parkland formula, worked
+formula: 24-hour fluid = 4 mL × weight (kg) × %TBSA
+step: 4 × 80 kg × 40% = 12,800 mL in 24 h
+step: Half in the first 8 h from the burn = 6,400 mL
+step: The other 6,400 mL over the next 16 h
+- %TBSA | Partial and full thickness burns only
+```
 
 ## 12.7 Gastrointestinal and liver emergencies
 
@@ -134,6 +198,15 @@ This chapter completes Physiological Adaptation: endocrine emergencies, fluids a
 | Kawasaki disease | Fever 5 days or more, red eyes, strawberry tongue, swollen hands and feet, rash | IV immunoglobulin and aspirin; watch for coronary aneurysm |
 | Dehydration | Dry mucosa, sunken fontanelle/eyes, few wet nappies, tachycardia | Oral rehydration; IV fluids if moderate to severe |
 | Wilms tumour | Abdominal mass | **Don't palpate the abdomen** |
+
+```figure
+type: checklist
+title: Suspected epiglottitis
+- Keep the child calm | On the parent’s lap, upright
+- x Examine the throat | A tongue depressor can cause complete obstruction
+- x Lie the child down
+- Prepare for airway management | Equipment and expert help ready
+```
 
 ## 12.11 Running case – Ava's dehydration
 

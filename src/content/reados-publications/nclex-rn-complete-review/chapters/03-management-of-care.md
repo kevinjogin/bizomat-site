@@ -53,6 +53,25 @@ Rules that answer most delegation items:
 5. **A float nurse** gets clients similar to those on their home unit; an agency or new nurse gets stable, predictable clients.
 6. **When a UAP reports an abnormal finding,** the RN goes and assesses the client. Re-checking through the UAP wastes time.
 
+```figure
+type: checklist
+title: The five rights of delegation
+- Right task | Routine, with a predictable outcome
+- Right circumstance | Stable client, suitable setting
+- Right person | Trained, competent and within legal scope
+- Right direction | Clear instructions and exactly what to report
+- Right supervision | The RN monitors, intervenes and evaluates
+```
+
+```figure
+type: decision
+title: Who takes this task?
+question: Is the client stable and the outcome predictable?
+- * No | RN | Unstable, new, changing, or needs assessment, teaching or evaluation
+- Yes, a skilled task | LPN/LVN | Medications, dressings, tube feeds on a stable client
+- Yes, routine care | UAP | ADLs, ambulation, vital signs on a stable client
+```
+
 ## 3.3 Prioritisation and assignment
 
 **This is an illustration.** You are the RN on a surgical ward with an LPN and a UAP. Your clients at 0700:
@@ -85,6 +104,16 @@ Rules that answer most delegation items:
 
 **Discharge priority during a surge:** discharge the most stable clients first (for example, a client on day 3 after an uncomplicated procedure who is eating, voiding and mobile).
 
+```figure
+type: layers
+title: Mass-casualty triage tags
+caption: The aim changes from sickest first to the most good for the most people.
+- * Red: immediate | Life-threatening but survivable with prompt care
+- Yellow: delayed | Serious, can wait 30 minutes to 2 hours
+- Green: minor | Walking wounded
+- Black: expectant | Not breathing after airway opened, or unsurvivable
+```
+
 ## 3.4 Client rights and informed consent
 
 **Informed consent** requires: a competent adult (or legal decision-maker), voluntary agreement, and enough information about the procedure, risks, benefits and alternatives.
@@ -111,6 +140,16 @@ Rules that answer most delegation items:
 
 - A competent adult may refuse any treatment. The nurse makes sure the client understands the consequences, informs the provider and documents.
 - Leaving against medical advice (AMA): the nurse cannot physically detain a competent client. Explain the risks, notify the provider, ask the client to sign the AMA form, document. If the client is a danger to self or others, follow the mental health legislation.
+
+```figure
+type: steps
+title: Informed consent, step by step
+- Provider explains | Procedure, risks, benefits and alternatives
+- Client asks questions | Before any sedating premedication
+- Nurse checks understanding | And witnesses a voluntary signature
+- * Doubt or questions remain | Stop and notify the provider
+- Consent can be withdrawn | At any time, even after signing
+```
 
 ## 3.5 Confidentiality and information technology
 
@@ -147,6 +186,16 @@ Rules that answer most delegation items:
 | Veracity | Telling the truth | Not giving a placebo deceptively |
 
 **Advocacy** means speaking up for the client: ensuring their wishes are heard, questioning orders that seem unsafe, and protecting vulnerable clients. If an order appears unsafe, clarify with the prescriber. If the concern remains, use the **chain of command**: charge nurse → nurse manager → director of nursing or medical director.
+
+```figure
+type: steps
+title: Escalating an unsafe order
+caption: Clarify first; use the chain of command only if the concern remains.
+- Clarify with the prescriber | Say what is unsafe and why
+- Charge nurse | If still unresolved
+- Nurse manager | Next level of authority
+- Director of nursing or medical director | Final internal escalation
+```
 
 ## 3.8 Continuity of care, collaboration and referrals
 

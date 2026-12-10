@@ -29,6 +29,16 @@ Activity statements include: adverse effects, contraindications, side effects an
 
 **Controlled substances:** count at each shift change with two nurses; any wasted dose is witnessed and documented; report discrepancies immediately.
 
+```figure
+type: checklist
+title: Before every dose
+- Two identifiers | Name and date of birth
+- Three checks | Storage, preparation, bedside
+- Rights of administration | Client, drug, dose, route, time, documentation, reason, response
+- Know the drug | Purpose, dose, key adverse effect, what to check first
+- High-alert drug | Independent double check
+```
+
 ## 8.3 Routes and techniques
 
 | Route | Technique points |
@@ -80,6 +90,26 @@ gtt/min = (Volume (mL) × Drop factor (gtt/mL)) ÷ (Time (min))
 
 **Safe-dose check:** if a child's order is 500 mg and the safe range is 20–25 mg/kg/dose for a 16 kg child (320–400 mg), the order is unsafe. Hold it and clarify with the prescriber.
 
+```figure
+type: formula
+title: Worked example: Ava’s paracetamol
+formula: Dose (mg) = mg/kg × weight; Volume = dose ÷ strength × volume
+step: 15 mg/kg × 16 kg = 240 mg
+step: 240 mg ÷ 120 mg × 5 mL = 10 mL
+- mg/kg | Prescribed dose per kilogram
+- Strength | 120 mg in 5 mL suspension
+```
+
+```figure
+type: formula
+title: Worked example: a drip rate
+formula: gtt/min = volume (mL) × drop factor ÷ time (min)
+step: 500 mL × 20 gtt/mL = 10,000 drops
+step: 4 h = 240 min
+step: 10,000 ÷ 240 = 41.7, so 42 gtt/min
+- Drop factor | Drops per mL, printed on the giving set
+```
+
 ## 8.5 IV fluids
 
 | Type | Examples | Effect | Use / caution |
@@ -88,6 +118,16 @@ gtt/min = (Volume (mL) × Drop factor (gtt/mL)) ÷ (Time (min))
 | Hypotonic | 0.45% sodium chloride | Moves water into cells | Cellular dehydration, hypernatraemia. Avoid with raised ICP and burns (worsens oedema/hypovolaemia) |
 | Hypertonic | 3% sodium chloride; 10% dextrose | Draws water out of cells | Severe hyponatraemia (3% NaCl, slowly, in ICU, with frequent sodium checks) |
 | Dextrose 5% in water | D5W | Isotonic in the bag, effectively hypotonic once the glucose is used | Free water; not for resuscitation or raised ICP |
+
+```figure
+type: compare
+title: IV fluids by tonicity
+rowhead: Type
+cols: Example | Water moves | Watch for
+- Isotonic | 0.9% NaCl, lactated Ringer’s | Stays outside cells | Fluid overload
+- Hypotonic | 0.45% NaCl | Into cells | Avoid with raised ICP
+- Hypertonic | 3% NaCl | Out of cells | Slow, ICU, frequent sodium
+```
 
 ## 8.6 IV complications
 
@@ -146,6 +186,17 @@ gtt/min = (Volume (mL) × Drop factor (gtt/mL)) ÷ (Time (min))
 | Transfusion-related acute lung injury (TRALI) | Acute hypoxaemia, bilateral infiltrates, often hypotension, within 6 h | Respiratory support |
 
 **For any suspected reaction:** **stop the transfusion**; keep the IV open with 0.9% sodium chloride through **new tubing**; check vital signs and stay with the client; notify the prescriber and blood bank; return the bag and set; collect blood and urine samples as required; document.
+
+```figure
+type: steps
+title: A transfusion reaction
+caption: Stopping comes first, whatever the type of reaction.
+- * Stop the transfusion | Immediately
+- Keep the vein open | 0.9% NaCl through new tubing
+- Stay and assess | Vital signs, airway, breathing
+- Notify | Prescriber and blood bank
+- Return and collect | Bag and set; blood and urine samples; document
+```
 
 ## 8.10 Medication reconciliation and teaching
 

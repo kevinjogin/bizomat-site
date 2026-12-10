@@ -39,6 +39,14 @@ Activity statements include: abuse and neglect, behavioural interventions, chemi
 
 **On the exam,** the best answer usually acknowledges the feeling *and* invites the client to say more. If two answers do that, choose the one that addresses safety.
 
+```figure
+type: decision
+title: Choosing the communication answer
+question: Has the client mentioned harm, a plan or voices?
+- * Yes | Safety first | Ask directly, observe, notify
+- No | Acknowledge the feeling | Then invite the client to say more
+```
+
 ## 6.3 Defence mechanisms
 
 | Mechanism | Example |
@@ -67,6 +75,15 @@ Activity statements include: abuse and neglect, behavioural interventions, chemi
 - **Post-traumatic stress disorder:** flashbacks, nightmares, avoidance, hyperarousal; trauma-informed care, predictable routines, ask permission before touch.
 - **Obsessive-compulsive disorder:** don't block rituals abruptly; allow time for them, then gradually set limits as the client agrees.
 
+```figure
+type: layers
+title: Anxiety levels and what to do
+- Mild | Teach now: learning is easy
+- Moderate | Help focus; simple explanations
+- Severe | Stay; calm room; short sentences; no teaching
+- * Panic | Safety; stay; reduce stimuli; medication as prescribed
+```
+
 ## 6.5 Mood disorders and suicide
 
 **Depression:** low mood, loss of interest, sleep and appetite change, fatigue, guilt, poor concentration. Nursing: assess suicide risk, small achievable goals, structured routine, encourage nutrition and activity, monitor response to antidepressants (2–6 weeks for full effect).
@@ -79,6 +96,15 @@ Activity statements include: abuse and neglect, behavioural interventions, chemi
 4. **Actions:** remove dangerous items (belts, cords, sharps, plastic bags); one-to-one observation for high risk; check belongings and visitors' items; involve the treating team. A "no-harm contract" never replaces observation.
 
 **Bipolar disorder – mania:** elevated or irritable mood, decreased need for sleep, pressured speech, flight of ideas, grandiosity, risky behaviour. Nursing: low-stimulation environment, avoid group and competitive activities, firm and consistent limits, high-calorie finger foods and fluids they can take on the move, monitor sleep, weight and lithium levels.
+
+```figure
+type: steps
+title: Assessing suicide risk
+- Ask directly | Are you thinking of killing yourself?
+- Plan, means, timing, intent | A specific plan with means is highest risk
+- Look at risk factors | Previous attempt is the strongest predictor
+- * Act | Remove hazards; observe one to one for high risk; involve the team
+```
 
 ## 6.6 Psychotic disorders
 
@@ -118,6 +144,14 @@ Nursing: use a validated scale (such as the CIWA-Ar) to guide symptom-triggered 
 
 **Motivational interviewing:** express empathy, develop discrepancy between goals and behaviour, roll with resistance, support self-efficacy.
 
+```figure
+type: timeline
+title: Alcohol withdrawal after the last drink
+- 6–24 h | Tremor and anxiety | Sweating, tachycardia, hypertension
+- 12–48 h | Seizures | Hallucinations with a clear mind
+- * 48–72 h | Delirium tremens | Confusion, fever, autonomic instability
+```
+
 ## 6.9 Crisis, abuse and violence
 
 - **Crisis intervention** is short-term and focused on safety and immediate coping: assess risk, identify the precipitating event, mobilise support, agree on next steps.
@@ -133,6 +167,17 @@ Nursing: use a validated scale (such as the CIWA-Ar) to guide symptom-triggered 
 - Use the deceased person's name; listen; avoid clichés.
 - Ask the family about cultural and religious practices for dying and after death, such as who should be present, washing the body, and timing of burial.
 - Hearing is thought to be one of the last senses lost; encourage family to speak to the dying client.
+
+```figure
+type: cycle
+title: Grief is not a straight line
+caption: People move back and forth between stages; there is no correct order.
+- Denial
+- Anger
+- Bargaining
+- Depression
+- Acceptance
+```
 
 ## 6.11 Culture, spirituality and sensory alterations
 

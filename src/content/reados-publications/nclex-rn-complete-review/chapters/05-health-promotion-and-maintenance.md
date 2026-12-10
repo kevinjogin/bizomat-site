@@ -59,6 +59,16 @@ Activity statements include: the ageing process; ante-, intra- and postpartum an
 | Slower gut motility; tendency to constipation | Severe memory loss interfering with daily life |
 | Lower kidney function; slower drug clearance |  |
 
+```figure
+type: timeline
+title: Infant milestones in the first year
+- 2 months | Social smile | Posterior fontanelle closed
+- 4 months | Rolls front to back | No head lag
+- 6 months | Sits with support | Birth weight doubled
+- * About 8 months | Sits alone | Stranger anxiety begins
+- 12 months | Walks holding on | Birth weight tripled
+```
+
 ## 5.3 Health promotion and screening
 
 - **Levels of prevention:** primary prevents disease (immunisation, exercise, seat belts); secondary detects it early (screening); tertiary limits disability (rehabilitation).
@@ -108,6 +118,21 @@ Activity statements include: the ageing process; ante-, intra- and postpartum an
 
 **Rh-negative mothers** receive Rh immune globulin at about 28 weeks, within 72 hours of the birth of an Rh-positive baby, and after any event that may mix blood (miscarriage, abortion, amniocentesis, abdominal trauma, ectopic pregnancy).
 
+```figure
+type: line
+title: Fundal height tracks gestation
+x: Weeks of gestation
+y: Fundal height (cm)
+caption: From 20 to 36 weeks the height in centimetres is about the number of weeks (±2 cm).
+ymin: 0
+ymax: 40
+- 20 | 20
+- 24 | 24
+- 28 | 28
+- 32 | 32
+- 36 | 36
+```
+
 ## 5.5 Labour and birth
 
 | True labour | False labour |
@@ -136,6 +161,17 @@ Activity statements include: the ageing process; ante-, intra- and postpartum an
 - **Uterine rupture:** sudden severe pain, loss of contractions, fetal distress, shock.
 - **Shoulder dystocia:** McRoberts manoeuvre (thighs flexed sharply onto abdomen) and suprapubic pressure; never fundal pressure.
 
+```figure
+type: compare
+title: VEAL CHOP
+rowhead: Pattern
+cols: Cause | First action
+- Variable decelerations | Cord compression | Reposition
+- Early decelerations | Head compression | None: reassuring
+- Accelerations | Okay | None: reassuring
+- * Late decelerations | Placental insufficiency | Stop oxytocin, left side, fluids, notify
+```
+
 ## 5.6 The postpartum period
 
 - **Fundus:** at the umbilicus in the first 12–24 hours, then descends about 1 cm a day. Firm and midline.
@@ -145,6 +181,18 @@ Activity statements include: the ageing process; ante-, intra- and postpartum an
 - **Assessment (BUBBLE-LE):** Breasts, Uterus, Bladder, Bowel, Lochia, Episiotomy/incision, Legs (DVT), Emotions.
 - **Emotional changes:** "baby blues" in the first 2 weeks are common and short-lived; persistent low mood, inability to care for self or baby, or thoughts of harm need urgent assessment for postpartum depression or psychosis.
 - **Breastfeeding:** baby's mouth covers much of the areola; feed on demand 8–12 times a day; 6 or more wet nappies a day after day 5 suggests adequate intake. Mastitis: continue breastfeeding or expressing.
+
+```figure
+type: range
+title: Lochia over the first six weeks
+min: 0
+max: 42
+unit: days
+ticks: Day 0 | Day 21 | Day 42
+- Rubra | 1 | 3 | Red
+- Serosa | 4 | 10 | Pinkish-brown
+- Alba | 10 | 42 | Yellow-white
+```
 
 ## 5.7 The newborn
 
@@ -169,6 +217,15 @@ Activity statements include: the ageing process; ante-, intra- and postpartum an
 | Pseudomenstruation, breast swelling | Bilious (green) vomiting |
 
 **Routine care:** dry and keep warm (skin-to-skin); vitamin K IM to prevent bleeding; eye prophylaxis per local protocol; hepatitis B vaccine with consent; newborn screening blood test after 24–48 hours; hearing screen; safe sleep teaching.
+
+```figure
+type: stats
+title: Newborn normals to know
+- 110–160 | Heart rate per minute
+- 30–60 | Respirations per minute
+- 36.5–37.5 °C | Axillary temperature
+- * 7–10 | APGAR score: good
+```
 
 ## 5.8 Running case – Ms Nair at 34 weeks
 

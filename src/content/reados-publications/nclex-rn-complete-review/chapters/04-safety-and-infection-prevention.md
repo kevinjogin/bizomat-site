@@ -26,6 +26,18 @@ Infection spreads through six links. Breaking **any** link prevents it.
 | Portal of entry | Broken skin, catheters, mucous membranes | Asepsis, skin care, removing devices early |
 | Susceptible host | Older adults, immunosuppressed, neonates | Immunisation, nutrition, protective precautions |
 
+```figure
+type: cycle
+title: The chain of infection
+caption: Break any one link and the infection cannot spread.
+- Infectious agent | Treat early
+- Reservoir | Clean, disinfect, sterilise
+- Portal of exit | Cover coughs, dress wounds
+- Mode of transmission | Hand hygiene, PPE, isolation
+- Portal of entry | Asepsis, remove devices early
+- Susceptible host | Immunise, nourish, protect
+```
+
 ## 4.3 Hand hygiene
 
 - **Alcohol-based hand rub** is the default for clean-looking hands: rub all surfaces for about 20–30 seconds until dry.
@@ -56,6 +68,27 @@ Infection spreads through six links. Breaking **any** link prevents it.
 | 3. Goggles / face shield | 3. Gown |
 | 4. Gloves (over gown cuffs) | 4. Mask or respirator (outside the room for airborne) |
 |  | 5. Hand hygiene |
+
+```figure
+type: decision
+title: Choosing transmission-based precautions
+question: How does the organism spread?
+- By touch | Contact | Gown and gloves; dedicated equipment
+- Large droplets within 1–2 m | Droplet | Surgical mask; client masked for transport
+- * Small particles that stay in the air | Airborne | Fit-tested N95, negative-pressure room, door closed
+```
+
+```figure
+type: compare
+title: PPE order
+rowhead: Step
+cols: Putting on | Taking off
+- 1 | Gown | Gloves
+- 2 | Mask or respirator | Goggles or face shield
+- 3 | Goggles or face shield | Gown
+- 4 | Gloves over the gown cuffs | Mask or respirator, outside the room for airborne
+- 5 | – | Hand hygiene
+```
 
 ## 4.5 Health care-associated infections
 
@@ -110,6 +143,17 @@ Used when the absolute neutrophil count is low (below about 1,000/mm³; severe b
 
 Four raised side rails count as a restraint.
 
+```figure
+type: layers
+title: Least restrictive first
+shape: pyramid
+caption: Move down only when the layer above has failed to keep the client safe.
+- Observe and reorient | Frequent checks, clocks, calm explanation
+- Treat the cause | Pain, hypoxia, full bladder, withdrawal
+- Change the environment | Sitter, near the station, bed low, alarm
+- * Restraint with an order | Least restrictive device, full monitoring
+```
+
 ## 4.10 Seizure precautions and emergency response
 
 - **Precautions:** bed low, padded side rails per policy, suction and oxygen at the bedside, IV access in high-risk clients.
@@ -118,6 +162,15 @@ Four raised side rails count as a restraint.
 - **Fire (RACE):** Rescue → Alarm → Contain → Extinguish or evacuate. **Extinguisher (PASS):** Pull → Aim at base → Squeeze → Sweep.
 - **Evacuation order** from a unit: ambulatory clients first, then those needing some help, then bedbound clients. Move horizontally to a safe zone before moving vertically.
 - **Bioterrorism and chemical exposure:** decontaminate before entering the clinical area; follow the facility's emergency plan.
+
+```figure
+type: steps
+title: Fire: RACE, then PASS
+- * Rescue | Move clients in immediate danger
+- Alarm | Raise it
+- Contain | Close doors and windows
+- Extinguish or evacuate | Pull, aim at the base, squeeze, sweep
+```
 
 ## 4.11 Hazardous materials
 

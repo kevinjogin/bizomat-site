@@ -20,6 +20,16 @@ Activity statements include: alterations in body systems; fluid and electrolyte 
 - **First actions:** 12-lead ECG within 10 minutes; aspirin (chewed) unless contraindicated; oxygen only if SpO₂ is below 90%; nitroglycerin unless SBP < 90 or a phosphodiesterase inhibitor was taken recently; IV access; troponin; morphine if pain persists; continuous monitoring.
 - **Complications:** dysrhythmias (most common early cause of death), heart failure, cardiogenic shock, pericarditis, papillary muscle rupture.
 
+```figure
+type: steps
+title: First 10 minutes of suspected ACS
+- * 12-lead ECG | Within 10 minutes
+- Aspirin | Chewed, unless contraindicated
+- Oxygen only if SpO₂ under 90%
+- Nitroglycerin | Unless SBP under 90 or recent sildenafil-type drug
+- IV access, troponin, monitoring | Morphine if pain persists
+```
+
 ## 11.3 Heart failure
 
 |  | Left-sided | Right-sided |
@@ -30,6 +40,15 @@ Activity statements include: alterations in body systems; fluid and electrolyte 
 **Acute pulmonary oedema:** sit upright with legs down; high-flow oxygen; IV loop diuretic; nitrates; morphine per prescriber; prepare for non-invasive ventilation.
 
 **Long-term teaching:** daily weight at the same time on the same scale; report a gain of more than 1 kg (2.2 lb) in a day or 2 kg (about 5 lb) in a week; sodium and fluid restriction as prescribed; take medications (ACE inhibitor/ARB, beta blocker, diuretic, SGLT2 inhibitor); recognise worsening symptoms.
+
+```figure
+type: compare
+title: Left or right heart failure
+rowhead: Side
+cols: Backs up into | Key signs
+- Left | The lungs | Dyspnoea, orthopnoea, crackles, pink frothy sputum
+- Right | The body | Dependent oedema, JVD, weight gain, ascites
+```
 
 ## 11.4 Dysrhythmias and cardiac arrest
 
@@ -48,6 +67,16 @@ Activity statements include: alterations in body systems; fluid and electrolyte 
 **CPR essentials (adult):** compressions 100–120/min, depth 5–6 cm, full recoil, minimal pauses; 30:2 without an advanced airway; switch compressors every 2 minutes; defibrillate a shockable rhythm as soon as possible.
 
 **Pacemakers and ICDs:** check the incision; limit arm raising on the insertion side for the time advised; carry the device card; avoid strong magnetic fields; report hiccups (may mean diaphragm pacing), dizziness or a pulse below the set rate.
+
+```figure
+type: decision
+title: Rhythm on the monitor: first action
+question: Does the client have a pulse?
+- * No, VF or pulseless VT | CPR and defibrillate | Adrenaline, amiodarone
+- No, asystole or PEA | CPR and adrenaline | No shock; look for reversible causes
+- Yes, but unstable | Synchronised cardioversion or pacing | Depends on the rhythm
+- Yes, stable | Treat the rhythm and the cause | Rate control, vagal manoeuvres, adenosine
+```
 
 ## 11.5 Other cardiovascular emergencies
 
@@ -102,6 +131,18 @@ Activity statements include: alterations in body systems; fluid and electrolyte 
 | High pressure | Secretions, kinked tube, biting, coughing, bronchospasm, pneumothorax | Suction; check tubing; bite block; assess breath sounds |
 | Low pressure / low volume | Disconnection, cuff leak, extubation | Check connections and cuff; if unsure, disconnect and ventilate with a bag-valve device and call for help |
 
+```figure
+type: bars
+title: Oxygen devices: highest approximate FiO₂
+unit: %
+max: 100
+- Nasal cannula, 1–6 L/min | 44
+- Venturi mask | 50 | Precise: good for COPD
+- Simple face mask, 5–10 L/min | 60
+- Non-rebreather, 10–15 L/min | 90
+- * High-flow nasal cannula | 100
+```
+
 ## 11.7 Neurological system
 
 **Stroke**
@@ -144,6 +185,25 @@ Activity statements include: alterations in body systems; fluid and electrolyte 
 | Parkinson's disease | Falls, swallowing, timing of levodopa |
 | Multiple sclerosis | Relapses; fatigue; avoid heat; bladder care |
 | Status epilepticus | Airway, oxygen, IV benzodiazepine, then a second-line antiepileptic |
+
+```figure
+type: layers
+title: Raised intracranial pressure: early to late
+shape: pyramid
+- * Change in level of consciousness | Earliest sign
+- Headache, vomiting, pupil changes | Developing
+- Cushing’s triad | Rising SBP, bradycardia, irregular breathing
+- Fixed dilated pupils, posturing | Late
+```
+
+```figure
+type: timeline
+title: Stroke: the clock that matters
+- * Last known well | The start of the clock | Not when the client was found
+- On arrival | Non-contrast CT | Ischaemic or haemorrhagic?
+- Up to about 4.5 h | Thrombolysis window | BP under 185/110 first
+- Before anything by mouth | Swallow screen | Including medications
+```
 
 ## 11.8 Running case – Mr Okafor's chest pain
 

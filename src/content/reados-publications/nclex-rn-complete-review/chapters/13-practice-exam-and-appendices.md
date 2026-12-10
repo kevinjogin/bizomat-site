@@ -9,6 +9,21 @@ draft: false
 
 This 40-item exam follows the 2026 test plan's proportions. Allow 80 minutes (2 minutes an item), answer without looking anything up, then mark it with the key at the end. Score every select-all item by the +/− rule. A score of 75% or more across all areas suggests you are working at about the right level; below 65% in any area, return to that chapter.
 
+```figure
+type: bars
+title: Items in this practice exam by area
+unit: items
+max: 7
+- Management of Care | 7
+- Safety and Infection Prevention | 5
+- Health Promotion | 4
+- Psychosocial Integrity | 4
+- Basic Care and Comfort | 4
+- Pharmacological Therapies | 6
+- Reduction of Risk Potential | 5
+- Physiological Adaptation | 5
+```
+
 ## Management of Care (items 1–7)
 
 **1.** Which client should the RN assign to the LPN?
@@ -344,7 +359,14 @@ This 40-item exam follows the 2026 test plan's proportions. Allow 80 minutes (2 
 | 39 | B | Insulin with K⁺ below about 3.3 risks life-threatening hypokalaemia; potassium is replaced first |
 | 40 | B | Loss of gastric acid |
 
-
+```figure
+type: steps
+title: Reviewing your practice exam
+- Mark every item | Score select-all items by the +/− rule
+- Score by area | Compare with 75% overall
+- * Log the rule you broke | Not just the fact you missed
+- Return to the chapter | For any area under 65%
+```
 
 ## Appendix A – US vs Australian practice
 
@@ -384,6 +406,16 @@ Answer the NCLEX as a US entry-level RN. Switch back to Australian practice for 
 | Haemoglobin | g/L ÷ 10 = g/dL |
 | Calcium | mmol/L × 4 = mg/dL (approximately) |
 | Urea | mmol/L × 2.8 = BUN mg/dL |
+
+```figure
+type: formula
+title: Converting glucose units
+formula: mmol/L × 18 = mg/dL
+step: 5.5 mmol/L × 18 = 99 mg/dL, about 100
+step: 3.9 mmol/L × 18 = 70 mg/dL, the hypoglycaemia line
+- mmol/L | Australian units
+- mg/dL | NCLEX units
+```
 
 ## Appendix C – Common abbreviations
 

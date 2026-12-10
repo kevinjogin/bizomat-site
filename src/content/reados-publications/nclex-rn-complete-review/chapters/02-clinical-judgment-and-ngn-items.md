@@ -34,6 +34,18 @@ The exam tests **Layer 3**, using items that each target one step:
 
 **Layer 4 factors** include the client's age, culture, history, preferences and resources, plus the environment: time pressure, staffing, available equipment. A question about a client who "lives alone, 2 hours from the nearest hospital" is telling you that discharge teaching and follow-up are part of the answer.
 
+```figure
+type: cycle
+title: The six clinical judgment steps
+caption: Each unfolding case study asks one item for each step, in this order.
+- Recognise cues | What matters in this data?
+- Analyse cues | What could these cues mean?
+- Prioritise hypotheses | Which problem is most urgent?
+- Generate solutions | Which outcomes and interventions fit?
+- Take action | What do I do now, and in what order?
+- Evaluate outcomes | Did it work?
+```
+
 ## 2.2 Unfolding case studies
 
 Each case study gives you an electronic health record with tabs (nurses' notes, vital signs, labs, orders, history). It then asks six items in CJMM order. New information appears as the case unfolds, often a few hours later.
@@ -78,6 +90,16 @@ What this means in practice:
 | Bow-tie | Condition in the centre, 2 actions on the left, 2 parameters to monitor on the right | Decide the condition first; actions and monitoring must follow from it |
 | Trend | Data across several times, in any of the formats above | Look at direction of change, not single values |
 
+```figure
+type: compare
+title: Three ways NGN items are scored
+rowhead: Rule
+cols: How points are earned | Cost of a wrong selection | Typical items
+- 0/1 | 1 point per correct response | None | Single answer, select N, matrix rows, bow-tie
+- +/− | +1 per correct, −1 per incorrect, floor 0 | Cancels a correct one | Select all that apply, highlight
+- Rationale | Only when linked parts all agree | Loses the pair | Paired or triad drop-downs
+```
+
 ## 2.4 The priority frameworks
 
 Most multiple-choice NCLEX items are priority questions in disguise: *first, best, most important, immediate, priority*. Use these frameworks in order.
@@ -104,6 +126,27 @@ Most multiple-choice NCLEX items are priority questions in disguise: *first, bes
 **5. Safety and risk reduction.** Falls, infection, medication errors and suicide risk outrank comfort, teaching and convenience.
 
 **6. Least restrictive, least invasive first.** Reorientation before restraint; non-drug comfort before sedation; oral before IV; nursing interventions before calling the provider, when they are safe and within scope.
+
+```figure
+type: layers
+title: The priority order
+shape: pyramid
+caption: Work from the top: a higher layer always wins over a lower one.
+- * Immediate threat to life | Airway, breathing, circulation, then disability
+- Acute and unexpected | New findings before chronic, expected ones
+- Physiological needs | Maslow: body before psychosocial
+- Safety and risk | Falls, infection, errors, self-harm
+- Comfort, teaching and feelings | Important once the client is safe
+```
+
+```figure
+type: decision
+title: Assess first or act now?
+question: What does the stem already tell you?
+- * The problem is described | Act | The assessment has been done for you
+- An emergency is happening | Act | No pulse, airway, haemorrhage, seizure, anaphylaxis
+- Data is incomplete, client stable | Assess first | Gather what you need before intervening
+```
 
 ## 2.5 Reading the stem
 
@@ -147,6 +190,17 @@ Continue with Mr Okafor. His lactate comes back at 3.2 mmol/L.
 **Answer:** condition = sepsis. Actions = cultures then antibiotics; crystalloid bolus. Monitor = lactate; urine output.
 
 **How to solve it:** fix the centre first. Fever, tachycardia, hypotension, tachypnoea, infected wound and raised lactate point to sepsis. Each action and parameter must then follow from sepsis: fluid restriction would worsen hypoperfusion; haemoglobin would matter for haemorrhage, not sepsis.
+
+```figure
+type: tree
+title: Reading the bow-tie for Mr Okafor
+caption: Fix the condition in the centre first; every action and parameter must follow from it.
+- * Condition: sepsis | Fever, tachycardia, hypotension, infected wound, lactate 3.2
+  - Action: cultures, then antibiotics | Within the first hour
+  - Action: crystalloid bolus | Restores perfusion
+  - Monitor: lactate | Should fall
+  - Monitor: urine output | At least 0.5 mL/kg/h
+```
 
 ## 2.8 Common error: assessing when you should act
 
