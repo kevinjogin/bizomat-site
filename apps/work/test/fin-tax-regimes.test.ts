@@ -80,3 +80,26 @@ describe('tax regimes', () => {
     expect((await a.req('GET', fin(p, '/withholding'))).status).toBeGreaterThanOrEqual(400);
   });
 });
+
+describe('customer statements', () => {
+  it('shows the balance brought forward, each invoice and payment, what is owed and how old it is', async () => {
+    const a = await signup('St Owner');
+    const ws = await createWs(a, 'business', { gstRegistered: true });
+    const acc = await accounts(a, ws);
+    const tax = await taxCodes(a, ws);
+    const cust = await a.json('POST', fin(ws, '/contacts'), { name: 'Statement Customer', kind: 'customer' });
+    const mk = async (date: string, due: string, amount: number) => {
+      return a.json('POST', fin(ws, '/docs'), { kind: 'invoice', contactId: cust.id, issueDate: date, dueDate: due, taxMode: 'exclusive', lines: [{ description: 'Work', quantity: 1, unitPrice: amount, accountId: byCode(acc, '200'), taxCodeId: tax.GST }], action: 'approve' });
+    };
+    const old = await mk('2026-06-10', '2026-07-10', 10_000);
+    await mk('2026-08-05', '2026-09-04', 20_000);
+    await a.json('POST', fin(ws, `/docs/${old.id}/payments`), { accountId: byCode(acc, '090'), date: '2026-08-10', amount: 11_000 });
+    const s = await a.json('GET', `${fin(ws, `/contacts/${cust.id}/statement`)}?from=2026-08-01&to=2026-10-31`);
+    expect(s.opening).toBe(11_000);
+    expect(s.lines.map((l: any) => l.kind)).toEqual(['invoice', 'payment']);
+    expect(s.closing).toBe(22_000);
+    expect(s.ageing.d31to60).toBe(22_000);
+    const csv = await a.req('GET', `${fin(ws, `/contacts/${cust.id}/statement`)}?from=2026-08-01&to=2026-10-31&format=csv`);
+    expect(await csv.text()).toContain('Brought forward');
+  });
+});
