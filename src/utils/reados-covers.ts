@@ -106,6 +106,7 @@ export const CATEGORY_COVERS: Record<string, Look> = {
 
 /** Individually authored publications and guides. */
 const SPECIAL_COVERS: Record<string, Look> = {
+  'nclex-rn-complete-review': { motif: 'team', tone: 'carbon' },
   'checking-a-machined-taper': { motif: 'triangle', tone: 'ember' },
   'indexing-without-losing-a-division': { motif: 'compass', tone: 'paper' },
   'inspecting-a-bolt-circle': { motif: 'fixture', tone: 'graphite' },
