@@ -32,6 +32,7 @@ const QuoteList = lazy(() => import('./Sales').then((m) => ({ default: m.QuoteLi
 const QuotePage = lazy(() => import('./Sales').then((m) => ({ default: m.QuotePage })));
 const CreditList = lazy(() => import('./Sales').then((m) => ({ default: m.CreditList })));
 const CreditPage = lazy(() => import('./Sales').then((m) => ({ default: m.CreditPage })));
+const Collections = lazy(() => import('./Collections').then((m) => ({ default: m.Collections })));
 const Contacts = lazy(() => import('./Contacts').then((m) => ({ default: m.Contacts })));
 const ContactPage = lazy(() => import('./Contacts').then((m) => ({ default: m.ContactPage })));
 const Reports = lazy(() => import('./Reports').then((m) => ({ default: m.Reports })));
@@ -63,6 +64,7 @@ const NAV: { title: string | null; items: NavEntry[] }[] = [
       { to: 'quotes', label: 'Quotes', icon: 'file', show: (p, o) => business(o) && p.sales.view !== 'none' },
       { to: 'invoices', label: 'Invoices', icon: 'doc', show: (p, o) => business(o) && p.sales.view !== 'none' },
       { to: 'credit-notes', label: 'Credit notes', icon: 'undo', show: (p, o) => business(o) && p.sales.view !== 'none' },
+      { to: 'collections', label: 'Collections', icon: 'clock', show: (p, o) => business(o) && p.sales.view === 'all' },
       { to: 'contacts', label: 'Customers and suppliers', icon: 'users', show: (p, o) => business(o) && p.contacts.view !== 'none' },
     ],
   },
@@ -156,6 +158,7 @@ function OrgArea() {
         <Route path="quotes/:id" element={page(<QuotePage />)} />
         <Route path="credit-notes" element={page(<CreditList />)} />
         <Route path="credit-notes/:id" element={page(<CreditPage />)} />
+        <Route path="collections" element={page(<Collections />)} />
         <Route path="invoices" element={page(<DocList kind="invoice" />)} />
         <Route path="invoices/:id" element={page(<DocPage kind="invoice" />)} />
         <Route path="bills" element={page(<DocList kind="bill" />)} />

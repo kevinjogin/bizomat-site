@@ -25,11 +25,11 @@ async function team(label: string) {
   if (res.status !== 201) throw new Error(`create company ${res.status}: ${JSON.stringify(data)}`);
   const co = data.company.id as string;
   const people = {} as Record<'sales' | 'controller' | 'service', Client>;
-  for (const [key, role] of [['sales', 'sales_manager'], ['controller', 'finance_controller'], ['service', 'service_agent']] as const) {
+  for (const [key, roles] of [['sales', ['sales_manager']], ['controller', ['finance_controller', 'procurement_manager']], ['service', ['service_agent']]] as const) {
     const p = await signup(`${label} ${key}`);
     const inv = await owner.json('POST', `/api/company/c/${co}/invitations`, { email: p.email, role: 'member', tasksRole: 'member', crmRole: 'manager', finRole: 'finance_manager' });
     await p.json('POST', `/api/company/invitations/${decodeURIComponent(inv.url.split('/join/')[1])}/accept`, {});
-    await owner.json('PUT', erp(co, `/roles/${p.userId}`), { roles: [role] });
+    await owner.json('PUT', erp(co, `/roles/${p.userId}`), { roles: [...roles] });
     people[key] = p;
   }
   const customer = await owner.json('POST', `/api/fin/orgs/${data.tools.finance}/contacts`, { name: 'Harbour Fabrication', kind: 'customer' });
@@ -92,5 +92,27 @@ describe('quote to cash', () => {
     expect(inside.record.data.inWarranty).toBe(true);
     const outside = await create(t.service, t.co, 'sv_warranty', { equipment: eq.record.id, faultDate: '2027-03-01', fault: 'Cable worn' });
     expect(outside.record.data.inWarranty).toBe(false);
+  });
+
+  it('works out the first date a quantity can be promised', async () => {
+    const t = await team('Qa');
+    const product = await t.owner.json('POST', erp(t.co, '/products'), { name: 'Pump', type: 'purchased_item', priceCents: 10_000 });
+    const supplier = await t.owner.json('POST', erp(t.co, '/suppliers'), { legalName: 'Pump Supplies Pty Ltd' });
+    // someone other than whoever made the supplier approves it
+    await t.controller.json('POST', erp(t.co, `/suppliers/${supplier.id}/status`), { status: 'approved' });
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    const po = await t.owner.json('POST', erp(t.co, '/purchase-orders'), { supplierId: supplier.id, lines: [{ item: 'Pump', productId: product.id, quantity: 10, unitPriceCents: 6_000, requiredDate: day(10) }] });
+    await t.owner.json('POST', erp(t.co, `/purchase-orders/${po.id}/submit`), {});
+    // approved by someone other than whoever raised it, then sent
+    await t.controller.json('POST', erp(t.co, `/purchase-orders/${po.id}/approve`), {});
+    await t.owner.json('POST', erp(t.co, `/purchase-orders/${po.id}/sent`), {});
+    // 4 already promised to a customer for day 20
+    await t.sales.json('POST', erp(t.co, '/sales-orders'), { finContactId: t.finContactId, lines: [{ productId: product.id, quantity: 4, taxCode: 'GST', promisedDate: day(20) }], confirm: true });
+    const five = await t.sales.json('GET', `${erp(t.co, `/products/${product.id}/atp`)}?qty=5`);
+    expect(five).toMatchObject({ availableToday: 0, promisableToday: 0, promiseDate: day(10) });
+    expect(five.events.map((e: any) => [e.kind, e.balance])).toEqual([['purchase', 10], ['sales', 6]]);
+    // 7 would take stock promised to the first customer: not covered
+    expect((await t.sales.json('GET', `${erp(t.co, `/products/${product.id}/atp`)}?qty=7`)).promiseDate).toBeNull();
+    expect((await t.sales.req('GET', `${erp(t.co, `/products/${product.id}/atp`)}?qty=0`)).status).toBe(400);
   });
 });

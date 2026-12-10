@@ -102,4 +102,21 @@ describe('customer statements', () => {
     const csv = await a.req('GET', `${fin(ws, `/contacts/${cust.id}/statement`)}?from=2026-08-01&to=2026-10-31&format=csv`);
     expect(await csv.text()).toContain('Brought forward');
   });
+
+  it('lists overdue customers for collections and records follow-ups', async () => {
+    const a = await signup('Cl Owner');
+    const ws = await createWs(a, 'business', { gstRegistered: true });
+    const acc = await accounts(a, ws);
+    const tax = await taxCodes(a, ws);
+    const cust = await a.json('POST', fin(ws, '/contacts'), { name: 'Slow Payer', kind: 'customer' });
+    await a.json('POST', fin(ws, '/docs'), { kind: 'invoice', contactId: cust.id, issueDate: '2026-01-10', dueDate: '2026-02-10', taxMode: 'exclusive', lines: [{ description: 'Work', quantity: 1, unitPrice: 50_000, accountId: byCode(acc, '200'), taxCodeId: tax.GST }], action: 'approve' });
+    let list = await a.json('GET', fin(ws, '/collections'));
+    expect(list.rows[0]).toMatchObject({ name: 'Slow Payer', overdue: 55_000, due: true, lastNote: null });
+    expect((await a.req('POST', fin(ws, '/collections/notes'), { contactId: cust.id, action: 'promise', note: 'Will pay Friday' })).status).toBe(400);
+    await a.json('POST', fin(ws, '/collections/notes'), { contactId: cust.id, action: 'promise', note: 'Will pay Friday', promisedDate: '2099-01-09', nextDate: '2099-01-10' });
+    list = await a.json('GET', fin(ws, '/collections'));
+    expect(list.rows[0]).toMatchObject({ due: false, promisedDate: '2099-01-09', nextDate: '2099-01-10' });
+    expect(list.rows[0].lastNote).toMatchObject({ action: 'promise', note: 'Will pay Friday' });
+    expect((await a.json('GET', fin(ws, `/collections/${cust.id}`))).notes).toHaveLength(1);
+  });
 });

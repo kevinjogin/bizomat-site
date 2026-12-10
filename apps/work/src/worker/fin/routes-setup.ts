@@ -328,7 +328,7 @@ setupRoutes.get('/orgs/:org/contacts/:id/statement', async (c) => {
   const from = /^\d{4}-\d{2}-\d{2}$/.test(c.req.query('from') ?? '') ? c.req.query('from')! : `${to.slice(0, 7)}-01`;
   if (from > to) throw new HttpError(400, 'The statement starts after it ends');
   const db = c.env.DB;
-  const docs = (await db.prepare("SELECT id, number, issue_date, due_date, total FROM fin_docs WHERE org_id = ? AND contact_id = ? AND kind = 'invoice' AND status IN ('approved','part_paid','paid') AND issue_date <= ? ORDER BY issue_date, number").bind(a.orgId, contact.id, to).all<any>()).results;
+  const docs = (await db.prepare("SELECT id, number, issue_date, due_date, total FROM fin_docs WHERE org_id = ? AND contact_id = ? AND kind = 'invoice' AND deleted_at IS NULL AND status IN ('approved','part_paid','paid') AND issue_date <= ? ORDER BY issue_date, number").bind(a.orgId, contact.id, to).all<any>()).results;
   const ids = docs.map((d) => d.id);
   const pays = ids.length ? (await db.prepare(`SELECT p.doc_id, p.date, p.amount, p.reference FROM fin_payments p WHERE p.org_id = ? AND p.voided_at IS NULL AND p.date <= ? AND p.doc_id IN (${placeholders(ids.length)}) ORDER BY p.date`).bind(a.orgId, to, ...ids).all<any>()).results : [];
   let opening = 0;
@@ -362,6 +362,76 @@ setupRoutes.get('/orgs/:org/contacts/:id/statement', async (c) => {
     return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="statement-${to}.csv"` } });
   }
   return c.json({ customer: { id: contact.id, name: contact.name, email: contact.email, address: contact.address }, from, to, currency: a.org.currency, opening, lines: rows, closing, ageing });
+});
+
+// ------------------------------------------------------------------ collections worklist (batch B1, 11 Dec 2026)
+//
+// Customers with overdue invoices, most urgent first: those whose next follow-up date has come, then by the amount overdue.
+// Each follow-up (a call, an email, a letter, a promise to pay, a dispute) is recorded with a note and, where agreed, the
+// promised date and the next follow-up date. Nothing is sent to the customer from here.
+
+const COLLECTION_ACTIONS = ['call', 'email', 'letter', 'promise', 'dispute', 'other'] as const;
+
+setupRoutes.get('/orgs/:org/collections', async (c) => {
+  const a = await requireOrg(c);
+  requireBusiness(a);
+  // the worklist spans every customer, so it needs sight of all sales, not only one's own
+  if ((a.perms.sales as unknown as { view: string }).view !== 'all') throw new HttpError(403, 'The collections worklist needs a role that sees all sales');
+  const db = c.env.DB;
+  const today = todayIn(a.org.timezone);
+  const docs = (
+    await db
+      .prepare("SELECT d.id, d.number, d.contact_id, d.due_date, d.total - d.amount_paid AS owed, k.name, k.email, k.phone FROM fin_docs d JOIN fin_contacts k ON k.org_id = d.org_id AND k.id = d.contact_id WHERE d.org_id = ? AND d.kind = 'invoice' AND d.deleted_at IS NULL AND d.status IN ('approved','part_paid') AND d.due_date < ? AND d.total > d.amount_paid ORDER BY d.due_date LIMIT 5000")
+      .bind(a.orgId, today)
+      .all<any>()
+  ).results;
+  const notes = (await db.prepare('SELECT n.*, u.name AS by_name FROM fin_collection_notes n LEFT JOIN users u ON u.id = n.created_by WHERE n.org_id = ? ORDER BY n.created_at DESC LIMIT 5000').bind(a.orgId).all<any>()).results;
+  const day = (s: string) => Date.parse(`${s}T00:00:00Z`) / 86_400_000;
+  const byCustomer = new Map<string, any>();
+  for (const d of docs) {
+    const x = byCustomer.get(d.contact_id) ?? { contactId: d.contact_id, name: d.name, email: d.email, phone: d.phone, overdue: 0, oldestDays: 0, invoices: [] as any[], lastNote: null as any, nextDate: null as string | null, promisedDate: null as string | null };
+    const late = Math.floor(day(today) - day(d.due_date));
+    x.overdue += d.owed;
+    x.oldestDays = Math.max(x.oldestDays, late);
+    x.invoices.push({ id: d.id, number: d.number, dueDate: d.due_date, owed: d.owed, daysOverdue: late });
+    byCustomer.set(d.contact_id, x);
+  }
+  for (const n of notes) {
+    const x = byCustomer.get(n.contact_id);
+    if (!x || x.lastNote) continue;
+    x.lastNote = { action: n.action, note: n.note, at: n.created_at, by: n.by_name ?? null };
+    x.nextDate = n.next_date;
+    x.promisedDate = n.promised_date;
+  }
+  const rows = [...byCustomer.values()].map((x) => ({ ...x, due: !x.nextDate || x.nextDate <= today }));
+  rows.sort((p, q) => (p.due === q.due ? q.overdue - p.overdue : p.due ? -1 : 1));
+  return c.json({ today, rows, totals: { customers: rows.length, overdue: rows.reduce((n, r) => n + r.overdue, 0), dueForFollowUp: rows.filter((r) => r.due).length } });
+});
+
+setupRoutes.get('/orgs/:org/collections/:contact', async (c) => {
+  const a = await requireOrg(c);
+  requireBusiness(a);
+  requirePerm(a, 'sales', 'view', 'Your role does not include sales');
+  const notes = (await c.env.DB.prepare('SELECT n.*, u.name AS by_name FROM fin_collection_notes n LEFT JOIN users u ON u.id = n.created_by WHERE n.org_id = ? AND n.contact_id = ? ORDER BY n.created_at DESC LIMIT 200').bind(a.orgId, c.req.param('contact')).all<any>()).results;
+  return c.json({ notes: notes.map((n) => ({ id: n.id, action: n.action, note: n.note, docId: n.doc_id, promisedDate: n.promised_date, nextDate: n.next_date, at: n.created_at, by: n.by_name ?? null })) });
+});
+
+setupRoutes.post('/orgs/:org/collections/notes', async (c) => {
+  const a = await requireOrg(c);
+  requireBusiness(a);
+  requirePerm(a, 'sales', 'view', 'Your role does not include sales');
+  const input = await body(c, z.object({ contactId: id(), docId: id().nullable().optional(), action: z.enum(COLLECTION_ACTIONS), note: text(1000).min(1), promisedDate: isoDate().nullable().optional(), nextDate: isoDate().nullable().optional() }));
+  const db = c.env.DB;
+  const k = await db.prepare("SELECT 1 FROM fin_contacts WHERE org_id = ? AND id = ? AND kind IN ('customer','both')").bind(a.orgId, input.contactId).first();
+  if (!k) throw notFound('Customer');
+  if (input.docId && !(await db.prepare("SELECT 1 FROM fin_docs WHERE org_id = ? AND id = ? AND contact_id = ? AND kind = 'invoice'").bind(a.orgId, input.docId, input.contactId).first())) throw notFound('Invoice');
+  if (input.action === 'promise' && !input.promisedDate) throw new HttpError(400, 'Give the date the customer promised to pay');
+  const nid = newId();
+  await runBatch(db, [
+    db.prepare('INSERT INTO fin_collection_notes (id, org_id, contact_id, doc_id, action, note, promised_date, next_date, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(nid, a.orgId, input.contactId, input.docId ?? null, input.action, input.note.trim(), input.promisedDate ?? null, input.nextDate ?? null, a.userId, now()),
+    auditStmt(db, { orgId: a.orgId, actorId: a.userId, action: 'collections.noted', targetType: 'contact', targetId: input.contactId, after: { action: input.action, promisedDate: input.promisedDate ?? null, nextDate: input.nextDate ?? null } }),
+  ]);
+  return c.json({ id: nid }, 201);
 });
 
 // ------------------------------------------------------------------ withholding register (catalogue module 19)
