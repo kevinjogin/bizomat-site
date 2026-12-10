@@ -18,7 +18,10 @@ const tlv = (tag: number, body: Uint8Array) => new Uint8Array([tag, ...len(body.
 const cat = (...parts: Uint8Array[]) => {
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let i = 0;
-  for (const p of parts) (out.set(p, i), (i += p.length));
+  for (const p of parts) {
+    out.set(p, i);
+    i += p.length;
+  }
   return out;
 };
 const seq = (...p: Uint8Array[]) => tlv(0x30, cat(...p));

@@ -53,7 +53,9 @@ test('Finance facts are the application\'s own lists, item for item', () => {
   const descriptions = objectBlock('apps/work/src/shared/fin/roles.ts', /FIN_ROLE_DESCRIPTIONS: Record/);
   for (const r of FINANCE.roles) assert.ok(descriptions.includes(`'${r.text}'`), `${r.name}: the application's own description`);
   const tax = read('apps/work/src/shared/fin/tax.ts');
-  assert.deepEqual([...tax.slice(tax.indexOf('DEFAULT_TAX_CODES')).matchAll(/code: '([A-Z]+)', name: '([^']+)'/g)].map((m) => ({ code: m[1], name: m[2] })), FINANCE.taxCodes.map((t) => ({ ...t })));
+  // Australia's starting codes only (the New Zealand and UK codes follow in their own lists)
+  const auCodes = tax.slice(tax.indexOf('DEFAULT_TAX_CODES'), tax.indexOf('];', tax.indexOf('DEFAULT_TAX_CODES')));
+  assert.deepEqual([...auCodes.matchAll(/code: '([A-Z]+)', name: '([^']+)'/g)].map((m) => ({ code: m[1], name: m[2] })), FINANCE.taxCodes.map((t) => ({ ...t })));
   const dates = read('apps/work/src/shared/fin/dates.ts');
   const freq = /FREQUENCIES: Frequency\[\] = \[([^\]]+)\]/.exec(dates)![1];
   assert.deepEqual([...freq.matchAll(/'([a-z]+)'/g)].map((m) => m[1][0].toUpperCase() + m[1].slice(1)), [...FINANCE.frequencies]);
