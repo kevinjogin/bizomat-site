@@ -312,6 +312,58 @@ setupRoutes.patch('/orgs/:org/tax-codes/:id', async (c) => {
   return c.json({ ok: true });
 });
 
+// ------------------------------------------------------------------ customer statements (batch B1, 10 Dec 2026)
+//
+// A customer's account for a period: the balance brought forward, each invoice and payment with a running balance, the
+// balance owed and how old it is (current, 1 to 30, 31 to 60, 61 to 90 and over 90 days past due) at the end date.
+// From the ledger's own records (approved invoices and their payments); CSV for sending. Nothing is emailed from here.
+
+setupRoutes.get('/orgs/:org/contacts/:id/statement', async (c) => {
+  const a = await requireOrg(c);
+  requireBusiness(a);
+  requirePerm(a, 'sales', 'view', 'Your role does not include sales');
+  const contact = await c.env.DB.prepare("SELECT id, name, email, address FROM fin_contacts WHERE org_id = ? AND id = ? AND kind IN ('customer','both')").bind(a.orgId, c.req.param('id')).first<any>();
+  if (!contact) throw notFound('Customer');
+  const to = /^\d{4}-\d{2}-\d{2}$/.test(c.req.query('to') ?? '') ? c.req.query('to')! : todayIn(a.org.timezone);
+  const from = /^\d{4}-\d{2}-\d{2}$/.test(c.req.query('from') ?? '') ? c.req.query('from')! : `${to.slice(0, 7)}-01`;
+  if (from > to) throw new HttpError(400, 'The statement starts after it ends');
+  const db = c.env.DB;
+  const docs = (await db.prepare("SELECT id, number, issue_date, due_date, total FROM fin_docs WHERE org_id = ? AND contact_id = ? AND kind = 'invoice' AND status IN ('approved','part_paid','paid') AND issue_date <= ? ORDER BY issue_date, number").bind(a.orgId, contact.id, to).all<any>()).results;
+  const ids = docs.map((d) => d.id);
+  const pays = ids.length ? (await db.prepare(`SELECT p.doc_id, p.date, p.amount, p.reference FROM fin_payments p WHERE p.org_id = ? AND p.voided_at IS NULL AND p.date <= ? AND p.doc_id IN (${placeholders(ids.length)}) ORDER BY p.date`).bind(a.orgId, to, ...ids).all<any>()).results : [];
+  let opening = 0;
+  for (const d of docs) if (d.issue_date < from) opening += d.total;
+  for (const p of pays) if (p.date < from) opening -= p.amount;
+  const byDoc = new Map(docs.map((d) => [d.id, d]));
+  const lines = [
+    ...docs.filter((d) => d.issue_date >= from).map((d) => ({ date: d.issue_date, kind: 'invoice' as const, reference: d.number, dueDate: d.due_date, charge: d.total, payment: 0 })),
+    ...pays.filter((p) => p.date >= from).map((p) => ({ date: p.date, kind: 'payment' as const, reference: `${byDoc.get(p.doc_id)?.number ?? ''}${p.reference ? ` (${p.reference})` : ''}`, dueDate: null, charge: 0, payment: p.amount })),
+  ].sort((x, y) => (x.date === y.date ? (x.kind === 'invoice' ? -1 : 1) : x.date < y.date ? -1 : 1));
+  let running = opening;
+  const rows = lines.map((l) => ({ ...l, balance: (running += l.charge - l.payment) }));
+  // ageing at the end date: what is still owed on each invoice, by days past its due date
+  const paidBy = new Map<string, number>();
+  for (const p of pays) paidBy.set(p.doc_id, (paidBy.get(p.doc_id) ?? 0) + p.amount);
+  const ageing = { current: 0, d1to30: 0, d31to60: 0, d61to90: 0, over90: 0 };
+  const day = (s: string) => Date.parse(`${s}T00:00:00Z`) / 86_400_000;
+  for (const d of docs) {
+    const owed = d.total - (paidBy.get(d.id) ?? 0);
+    if (owed <= 0) continue;
+    const late = Math.floor(day(to) - day(d.due_date ?? d.issue_date));
+    if (late <= 0) ageing.current += owed;
+    else if (late <= 30) ageing.d1to30 += owed;
+    else if (late <= 60) ageing.d31to60 += owed;
+    else if (late <= 90) ageing.d61to90 += owed;
+    else ageing.over90 += owed;
+  }
+  const closing = running;
+  if (c.req.query('format') === 'csv') {
+    const csv = csvOf([['Date', 'Kind', 'Reference', 'Due', 'Charge', 'Payment', 'Balance'], ['', 'Brought forward', '', '', '', '', (opening / 100).toFixed(2)], ...rows.map((r) => [r.date, r.kind === 'invoice' ? 'Invoice' : 'Payment', r.reference, r.dueDate ?? '', r.charge ? (r.charge / 100).toFixed(2) : '', r.payment ? (r.payment / 100).toFixed(2) : '', (r.balance / 100).toFixed(2)])]);
+    return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': `attachment; filename="statement-${to}.csv"` } });
+  }
+  return c.json({ customer: { id: contact.id, name: contact.name, email: contact.email, address: contact.address }, from, to, currency: a.org.currency, opening, lines: rows, closing, ageing });
+});
+
 // ------------------------------------------------------------------ withholding register (catalogue module 19)
 //
 // Amounts kept back from a payment for a tax authority (for example where a supplier quotes no ABN, or a payment to a

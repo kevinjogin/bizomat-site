@@ -423,6 +423,69 @@ const COMPUTE: Record<string, Compute> = {
     d.spent = (ctx.lines ?? []).reduce((s, l) => s + num(l.spentLine), 0);
     d.remaining = num(d.awarded) - num(d.spent);
   },
+  // ---- quote to cash, batch B1 (defs/commerce.ts)
+  qt_estimate: (ctx) => {
+    const d = ctx.data;
+    const by: Record<string, number> = { material: 0, labour: 0, burden: 0, subcontract: 0 };
+    for (const l of ctx.lines ?? []) {
+      l.amount = Math.round(num(l.quantity) * num(l.unitCost));
+      by[str(l.kind)] = (by[str(l.kind)] ?? 0) + num(l.amount);
+    }
+    const qty = num(d.quantity);
+    if (!(qty > 0)) throw new HttpError(400, 'Give the quantity the customer asks for');
+    d.materialCost = by.material;
+    d.labourCost = by.labour;
+    d.burdenCost = by.burden;
+    d.subcontractCost = by.subcontract;
+    const cost = by.material + by.labour + by.burden + by.subcontract;
+    d.totalCost = cost;
+    d.price = Math.round(cost * (1 + num(d.markupPct) / 100));
+    d.unitPrice = Math.round(num(d.price) / qty);
+    d.marginPct = num(d.price) > 0 ? round2(((num(d.price) - cost) / num(d.price)) * 100) : null;
+    d.summary = `${label(ctx, 'customer')}: ${str(d.enquiry)}`;
+  },
+  so_blanket: (ctx) => {
+    const d = ctx.data;
+    order(d.validFrom, d.validTo, 'The agreement ends before it starts');
+    const lines = ctx.lines ?? [];
+    const live = lines.filter((l) => l.state !== 'cancelled');
+    const scheduled = live.reduce((n, l) => n + num(l.quantity), 0);
+    const released = live.filter((l) => l.state === 'released' || l.state === 'delivered').reduce((n, l) => n + num(l.quantity), 0);
+    const agreed = num(d.agreedQty);
+    if (!(agreed > 0)) throw new HttpError(400, 'Give the agreed quantity');
+    if (scheduled > agreed + 1e-9) throw new HttpError(400, `The releases add up to ${scheduled}, more than the agreed ${agreed}`);
+    for (const l of live) {
+      if (typeof l.date === 'string' && ((typeof d.validFrom === 'string' && l.date < d.validFrom) || (typeof d.validTo === 'string' && l.date > d.validTo))) throw new HttpError(400, `A release on ${l.date} is outside the agreement`);
+      if ((l.state === 'released' || l.state === 'delivered') && !l.salesOrder && ctx.def.key === 'so_blanket') throw new HttpError(400, 'Link the sales order of every release that is released or delivered');
+    }
+    d.scheduledQty = scheduled;
+    d.releasedQty = released;
+    d.remainingQty = round2(agreed - released);
+    d.agreedValue = Math.round(agreed * num(d.unitPrice));
+    d.summary = `${label(ctx, 'customer')}: ${agreed} of ${label(ctx, 'product')}`;
+  },
+  cr_account: async (ctx) => {
+    const d = ctx.data;
+    if (d.onHold && !str(d.holdReason).trim()) throw new HttpError(400, 'Give the reason for the hold');
+    // one account per customer
+    const other = await ctx.db.prepare("SELECT 1 FROM erp_objects WHERE company_id = ? AND object = 'cr_account' AND status = 'active' AND archived_at IS NULL AND id <> ? AND json_extract(data_json, '$.customer') = ?").bind(ctx.a.companyId, ctx.recordId, str(d.customer)).first();
+    if (other) throw new HttpError(409, 'This customer already has a credit account');
+    d.summary = `${label(ctx, 'customer')}${d.onHold ? ' (on hold)' : ''}`;
+  },
+  sv_installed: (ctx) => {
+    const d = ctx.data;
+    d.warrantyEnds = typeof d.installedOn === 'string' ? addMonths(d.installedOn, num(d.warrantyMonths)) : null;
+    d.summary = `${label(ctx, 'product')} ${str(d.serial)}`;
+  },
+  sv_warranty: async (ctx) => {
+    const d = ctx.data;
+    const eq = await getObj(ctx.db, ctx.a.companyId, 'sv_installed', d.equipment);
+    const from = str(eq?.data.installedOn);
+    const until = str(eq?.data.warrantyEnds);
+    const fault = str(d.faultDate);
+    d.inWarranty = !!(eq && fault && from && until && fault >= from && fault <= until);
+    d.summary = `${label(ctx, 'equipment')}: ${fault}`;
+  },
   rs_production: (ctx) => {
     const d = ctx.data;
     d.summary = `${label(ctx, 'site')} ${str(d.date)}: ${d.quantity} ${str(d.unit)} ${str(d.commodity)}`;

@@ -754,9 +754,42 @@ salesRoutes.put('/c/:company/sales-orders/:id', async (c) => {
   return c.json({ id: o.id });
 });
 
+/**
+ * Credit control (Credit control module, cr_account; batch B1, 10 Dec 2026): a customer on hold is not confirmed, and
+ * nor is an order that would take what the customer owes over their credit limit. What they owe = Finance's approved,
+ * unpaid invoices of the linked Finance customer + confirmed sales orders not yet invoiced (in the account's currency;
+ * other currencies are left out and said so). A customer without a credit account is not checked.
+ */
+export async function creditCheck(db: D1Database, companyId: string, o: any): Promise<void> {
+  const keys = [o.crm_company_id ? `crm:${o.crm_company_id}` : null, o.fin_contact_id ? `fin:${o.fin_contact_id}` : null].filter((k): k is string => !!k);
+  if (!keys.length) return;
+  const acct = await db
+    .prepare(`SELECT data_json FROM erp_objects WHERE company_id = ? AND object = 'cr_account' AND status = 'active' AND archived_at IS NULL AND json_extract(data_json, '$.customer') IN (${keys.map(() => '?').join(',')}) LIMIT 1`)
+    .bind(companyId, ...keys)
+    .first<{ data_json: string }>()
+    .catch(() => null);
+  if (!acct) return;
+  const d = JSON.parse(acct.data_json || '{}');
+  if (d.onHold) badState(`${o.customer_name} is on credit hold${d.holdReason ? `: ${d.holdReason}` : ''}. Credit control must lift the hold before the order is confirmed`);
+  const limit = typeof d.creditLimit === 'number' ? d.creditLimit : null;
+  if (limit === null) return;
+  const currency = d.currency || 'AUD';
+  const unpaid = o.fin_contact_id
+    ? await db.prepare("SELECT COALESCE(SUM(total - amount_paid), 0) AS n FROM fin_docs WHERE org_id = ? AND contact_id = ? AND kind = 'invoice' AND status IN ('approved','part_paid')").bind(o.fin_org_id ?? '', o.fin_contact_id).first<{ n: number }>()
+    : { n: 0 };
+  const open = await db
+    .prepare(`SELECT COALESCE(SUM(total_cents), 0) AS n FROM erp_sales_orders WHERE company_id = ? AND id <> ? AND currency = ? AND status IN ('confirmed','partially_allocated','allocated','partially_shipped','shipped') AND (${o.crm_company_id ? 'crm_company_id = ?' : '0'} OR ${o.fin_contact_id ? 'fin_contact_id = ?' : '0'})`)
+    .bind(companyId, o.id, currency, ...(o.crm_company_id ? [o.crm_company_id] : []), ...(o.fin_contact_id ? [o.fin_contact_id] : []))
+    .first<{ n: number }>();
+  const thisOrder = o.currency === currency ? o.total_cents : 0;
+  const exposure = (unpaid?.n ?? 0) + (open?.n ?? 0) + thisOrder;
+  if (exposure > limit) badState(`Confirming this order takes ${o.customer_name} to ${dollars(exposure)} ${currency} owed and on order, over their credit limit of ${dollars(limit)} ${currency}. Ask credit control to raise the limit, or take payment first`);
+}
+
 async function confirmSo(db: D1Database, a: ErpAccess, id: string) {
   const o = await loadSo(db, a.companyId, id);
   if (o.status !== 'draft') badState(`${o.number} is ${label(SO_STATUS, o.status).toLowerCase()}`);
+  await creditCheck(db, a.companyId, o);
   const t = now();
   const r = await db.batch([
     db.prepare("UPDATE erp_sales_orders SET status = 'confirmed', confirmed_by = ?, confirmed_at = ?, updated_at = ? WHERE company_id = ? AND id = ? AND status = 'draft'").bind(a.userId, t, t, a.companyId, o.id),

@@ -34,6 +34,40 @@ const guide: Guide = {
   },
   tutorials: [
     {
+      id: 'estimate-blanket-credit',
+      title: 'Estimate a job, agree a blanket order and check credit',
+      outcome: 'A costed, approved price for the enquiry, a long-term agreement with its releases, and orders confirmed only within the customer’s credit.',
+      needs: 'Sales manager for estimates and blanket orders; finance controller for credit accounts; someone other than the maker approves estimates and blanket orders.',
+      steps: [
+        {
+          title: 'Make an estimate',
+          body: 'In All modules, Estimating, choose New. Pick the customer, describe the enquiry and the quantity, and add cost lines: material, labour, burden and subcontract, each with a quantity and unit cost. The markup gives the price, the price each and the gross margin.',
+          where: 'Estimating',
+        },
+        {
+          title: 'Have it approved',
+          body: 'Choose Submit for approval. Another sales manager or a finance controller approves the price, or returns it with a note. Mark it won or lost once the customer answers.',
+          where: 'Submit for approval',
+        },
+        {
+          title: 'Agree a blanket order',
+          body: 'In Blanket orders, record the customer, product, agreed quantity and price and the dates it runs. Add the releases (delivery date and quantity). Releases beyond the agreed quantity or outside the dates are refused; released and remaining quantities are worked out.',
+          where: 'Blanket orders',
+        },
+        {
+          title: 'Set the customer’s credit',
+          body: 'In Credit control, a finance controller records the credit limit, terms and, where needed, a hold with its reason. A sales order for a customer on hold, or one that takes what they owe and have on order over the limit, is not confirmed.',
+          where: 'Credit control',
+        },
+        {
+          title: 'Send a statement',
+          body: 'In Finance and Accounting, open the customer and see Statement: the balance brought forward, each invoice and payment, what is owed and how old it is. Download the CSV or print it.',
+          where: 'Statement',
+        },
+      ],
+      after: 'The estimate does not make a quote or an order by itself: quote the approved price from Finance’s quotes or put it on a sales order. Each blanket release is put on a sales order and linked.',
+    },
+    {
       id: 'make-a-sales-order',
       title: 'Make and confirm a sales order',
       outcome: 'A confirmed sales order with its customer, dates, lines and totals, ready for its stock to be allocated.',
@@ -122,6 +156,14 @@ const guide: Guide = {
     { label: 'Export CSV', does: 'Downloads the list as filtered: orders, shipments, returns or the delivery schedule.', when: 'To work on the records in a spreadsheet.' },
   ],
   faqs: [
+    {
+      q: 'Why will a sales order not confirm?',
+      a: 'If the customer has a credit account, the order is refused while they are on hold, or when what they owe in Finance plus their confirmed orders and this one is over their credit limit. Ask a finance controller to lift the hold or raise the limit, or take payment first.',
+    },
+    {
+      q: 'Can I track warranty on equipment we sold?',
+      a: 'Yes. In Installed base and warranty, record the equipment with its serial number, installation date and months of cover; the warranty end date is worked out. A warranty claim says whether the fault date is within warranty, and someone other than whoever raised it approves or rejects it.',
+    },
     { q: 'Where does a line’s price come from?', a: 'When you choose a product, the order takes the price the Pricing module gives for the customer and the quantity: the customer’s own price list, else the lowest list price whose quantity is met, else the product’s standard price, then the best promotion in use (lists for a customer group and promotions with a code are given by hand). Each line says which; a price you type is kept and shown as typed.' },
     { q: 'Why can I not choose a customer?', a: 'Choosing a customer needs access to the company\'s CRM companies or its Finance customers. If you have neither, the order screen says so. Ask an administrator for a CRM role that sees the customer (see /learn/roles-and-permissions/).' },
     { q: 'Why can I not see New sales order?', a: 'Only sales managers and ERP administrators make and change sales orders. Others can read them. ERP roles are given in Administration, ERP roles.' },

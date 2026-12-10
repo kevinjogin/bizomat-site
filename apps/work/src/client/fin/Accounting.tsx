@@ -17,6 +17,7 @@ import {
   ACCOUNT_TYPE_LABELS,
   SUBTYPES,
   accountLabel,
+  appUrl,
   fin,
   orderedAccounts,
   pct,
@@ -1474,7 +1475,7 @@ function Withholding() {
         ) : null}
       </section>
       <div className="card">
-        <div className="row card-pad"><a className="btn ghost sm" href={`${fin(org.id, '/withholding')}?format=csv`}><Icon name="download" /> CSV</a></div>
+        <div className="row card-pad"><a className="btn ghost sm" href={appUrl(`/api${fin(org.id, '/withholding')}?format=csv`)}><Icon name="download" /> CSV</a></div>
         <div className="table-wrap">
           <table className="table">
             <thead><tr><th>Date</th><th>Paid to</th><th>Kind</th><th className="fin-num">Gross</th><th className="fin-num">Rate</th><th className="fin-num">Withheld</th><th>Reference</th><th aria-label="Actions" /></tr></thead>

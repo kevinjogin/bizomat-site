@@ -666,6 +666,7 @@ function ContactDetail({ org, id }: { org: FinOrgDTO; id: string }) {
           }}
         />
       ) : null}
+      {sells && org.kind === 'business' && org.perms.sales.view ? <Statement org={org} contactId={c.id} /> : null}
     </div>
   );
 }
@@ -727,6 +728,56 @@ function OpenDocs({ org, contactId, kind }: { org: FinOrgDTO; contactId: string;
           </table>
         </div>
       )}
+    </section>
+  );
+}
+
+// ------------------------------------------------------------------ customer statement (batch B1)
+
+interface StatementDTO {
+  from: string;
+  to: string;
+  currency: string;
+  opening: number;
+  closing: number;
+  lines: { date: string; kind: 'invoice' | 'payment'; reference: string; dueDate: string | null; charge: number; payment: number; balance: number }[];
+  ageing: { current: number; d1to30: number; d31to60: number; d61to90: number; over90: number };
+}
+
+function Statement({ org, contactId }: { org: FinOrgDTO; contactId: string }) {
+  const today = new Date().toISOString().slice(0, 10);
+  const [from, setFrom] = useState(`${today.slice(0, 7)}-01`);
+  const [to, setTo] = useState(today);
+  const path = fin(org.id, `/contacts/${contactId}/statement`);
+  const q = useQuery({ queryKey: ['fin', org.id, 'statement', contactId, from, to], queryFn: () => get<StatementDTO>(`${path}?from=${from}&to=${to}`) });
+  const s = q.data;
+  return (
+    <section className="card card-pad stack">
+      <h2 className="crm-subhead">Statement</h2>
+      <div className="row wrap">
+        <label className="row small">From <input className="input" type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></label>
+        <label className="row small">To <input className="input" type="date" value={to} onChange={(e) => setTo(e.target.value)} /></label>
+        <a className="btn ghost sm" href={appUrl(`/api${path}?from=${from}&to=${to}&format=csv`)}><Icon name="download" /> CSV</a>
+        <button className="btn ghost sm" onClick={() => window.print()}>Print</button>
+      </div>
+      {q.error ? <ErrorBox error={q.error} /> : null}
+      {s ? (
+        <>
+          <div className="table-wrap">
+            <table className="table">
+              <thead><tr><th>Date</th><th>Item</th><th>Due</th><th className="fin-num">Charge</th><th className="fin-num">Payment</th><th className="fin-num">Balance</th></tr></thead>
+              <tbody>
+                <tr><td>{shortDate(s.from)}</td><td>Brought forward</td><td /><td /><td /><td className="fin-num"><Money value={s.opening} /></td></tr>
+                {s.lines.map((l, i) => (
+                  <tr key={i}><td>{shortDate(l.date)}</td><td>{l.kind === 'invoice' ? `Invoice ${l.reference}` : `Payment ${l.reference}`}</td><td>{l.dueDate ? shortDate(l.dueDate) : ''}</td><td className="fin-num">{l.charge ? <Money value={l.charge} /> : null}</td><td className="fin-num">{l.payment ? <Money value={l.payment} /> : null}</td><td className="fin-num"><Money value={l.balance} /></td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Owed at {shortDate(s.to)}: <Money value={s.closing} /></strong></p>
+          <p className="small muted">Current <Money value={s.ageing.current} /> · 1 to 30 days <Money value={s.ageing.d1to30} /> · 31 to 60 <Money value={s.ageing.d31to60} /> · 61 to 90 <Money value={s.ageing.d61to90} /> · over 90 <Money value={s.ageing.over90} /></p>
+        </>
+      ) : !q.error ? <Loading /> : null}
     </section>
   );
 }
