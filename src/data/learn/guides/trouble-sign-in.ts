@@ -50,7 +50,7 @@ const guide: Guide = {
         },
         {
           title: 'If you forgot your password',
-          body: 'Forgot your password? appears under the form only where BIZOMAT has switched self-service password reset on, and it is off for now. Otherwise contact BIZOMAT support through the contact page. Once they have confirmed who you are, they can set a temporary password, and you choose your own the next time you sign in.',
+          body: 'Choose Forgot your password? under the form and give your email address. A link that works once, for one hour, goes to a confirmed address; choose a new password there. If no email comes, check your spam folder, then contact BIZOMAT support through the contact page.',
         },
       ],
       after: 'Once you are in, you can change your password and see where you are signed in under Project Management, Settings, Security.',
@@ -97,7 +97,7 @@ const guide: Guide = {
     },
     {
       q: 'I forgot my password. Can I reset it myself?',
-      a: 'Not yet for most people. The Forgot your password? link appears only where BIZOMAT has switched self-service password reset on, and it is off for now. Contact BIZOMAT support through the contact page: after confirming who you are, they can set a temporary password. Your other sign-ins and API tokens end, and you choose your own password the next time you sign in.',
+      a: 'Yes. Choose Forgot your password? on the sign-in page. The link goes only to a confirmed address, works once and ends after an hour. Setting the new password ends every other sign-in. If your address was never confirmed, contact BIZOMAT support through the contact page.',
     },
     {
       q: 'Why does it say "Choose a new password" after I signed in?',
@@ -129,7 +129,7 @@ const guide: Guide = {
     },
     {
       q: 'Is there two-factor sign-in?',
-      a: "Two-factor sign-in is used by BIZOMAT's own platform administrators for the platform console. There is no two-factor setting for other accounts today.",
+      a: 'Yes, for everyone. Turn it on in Settings, Security, Two-factor sign-in. If you lose your phone, sign in with one of your recovery codes; without them, contact BIZOMAT support, who can remove it after confirming who you are.',
     },
     {
       q: 'I was signed out unexpectedly.',
@@ -146,7 +146,7 @@ const guide: Guide = {
   ],
   related: ['account-and-sign-in', 'security', 'trouble-access', 'companies'],
   notYet: [
-    { text: 'Resetting a forgotten password yourself, by an email link: built, but switched off for now.', status: 'in-development' },
+    { text: 'Single sign-on through a company’s SAML identity provider: built, and switched on by BIZOMAT company by company.', status: 'in-development' },
   ],
   keywords: ['login', 'log in', 'cannot sign in', 'password', 'forgot password', 'reset password', 'locked out', 'invitation', 'invite link', 'confirm email', 'verification email', 'two-factor', '2FA', 'suspended', 'Google sign-in'],
   sources: [

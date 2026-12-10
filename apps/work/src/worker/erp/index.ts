@@ -24,6 +24,7 @@ import { HttpError, body, now } from '../lib/util';
 import { CAPABILITIES, ERP_ROLES, ROLE_LABELS, can, capabilities, companyPeople, requireErp } from './access';
 import { eventDTO, eventStmt } from './util';
 import { productRoutes } from './products';
+import { configuratorRoutes } from './configurator';
 import { sdsRoutes } from './sds';
 import { engineeringRoutes } from './engineering';
 import { changeRoutes } from './changes';
@@ -236,6 +237,8 @@ erpRoutes.get('/c/:company/events', async (c) => {
 
 erpRoutes.route('/', sdsRoutes);
 erpRoutes.route('/', productRoutes);
+// configure-to-order (catalogue 63, 10 Dec 2026)
+erpRoutes.route('/', configuratorRoutes);
 erpRoutes.route('/', engineeringRoutes);
 erpRoutes.route('/', changeRoutes);
 erpRoutes.route('/', documentRoutes);

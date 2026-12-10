@@ -38,6 +38,7 @@ import { DocumentDetail, DocumentsPage, NewDocumentDialog } from './Documents';
 import { RevisionCadPanel } from '../cad/Cad';
 import { SalesAnalysis, StockAnalysis } from './Analysis';
 import { ProductSds } from './ProductSds';
+import { Configurator } from './Configurator';
 
 export function ProductsArea({ companyId, companyName, cad }: { companyId: string; companyName: string; cad: ReactNode }) {
   const me = useErpMe(companyId);
@@ -589,6 +590,7 @@ function ProductOverview({ companyId, v, refresh }: { companyId: string; v: Prod
             ) : <p className="muted small">No variants. A variant is its own product with the size, model, configuration, material, finish or options that set it apart.</p>}
           </Section>
         ) : null}
+        {!p.variantOf ? <Configurator companyId={companyId} productId={p.id} onMade={refresh} /> : null}
         <Section title="Images and attachments" actions={v.can.edit ? <ErpUpload companyId={companyId} target={{ productId: p.id }} onDone={refresh} /> : undefined}>
           <ErpFiles files={v.files} canRemove={v.can.edit} onRemove={(f) => void removeFile(f)} />
         </Section>

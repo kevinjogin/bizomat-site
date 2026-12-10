@@ -10,7 +10,7 @@ import { SUITE } from '../lib/base';
 import { Icon } from '../components/ui/Icon';
 import { EmptyState, ErrorBox, Loading, PageHeader } from '../components/ui/ui';
 import { Modal, useConfirm, useToast } from '../components/ui/overlays';
-import { BAS_LABELS, BAS_ORDER, SIMPLER_BAS, type BasLabel } from '../../shared/fin/tax';
+import { LABELS_BY_REGIME, REGIMES, RETURN_LABELS, SIMPLER_BAS, WITHHOLDING_KINDS, regimeOf, withheld, type ReturnLabel, type WithholdingKind } from '../../shared/fin/tax';
 import { NUMBERED_KINDS, NUMBERED_LABELS, type NumberedKind } from '../../shared/fin/settings';
 import { ACCOUNT_TYPES, type AccountType } from '../../shared/fin/charts';
 import {
@@ -35,7 +35,7 @@ import {
 } from './lib';
 import { AccountSelect, ContactSelect, Hint, Money, MoneyInput, TRACKING_LABELS, TabLinks, TaxCodeSelect, TrackingSelect, taxCodeName, useHasTracking, type TrackingKind } from './ui';
 
-type Tab = 'chart' | 'journals' | 'tax-codes' | 'tracking' | 'rules' | 'numbering' | 'lock';
+type Tab = 'chart' | 'journals' | 'tax-codes' | 'withholding' | 'tracking' | 'rules' | 'numbering' | 'lock';
 
 export function Accounting() {
   const org = useCurrentOrg();
@@ -55,6 +55,7 @@ export function Accounting() {
     { key: 'chart', label: business ? 'Chart of accounts' : 'Categories and accounts', to: `${base}/chart` },
     { key: 'journals', label: 'Journals', to: `${base}/journals` },
     { key: 'tax-codes', label: 'Tax codes', to: `${base}/tax-codes`, hidden: !business },
+    { key: 'withholding', label: 'Withholding', to: `${base}/withholding`, hidden: !business },
     { key: 'tracking', label: 'Departments and projects', to: `${base}/tracking` },
     { key: 'rules', label: 'Rules', to: `${base}/rules` },
     { key: 'numbering', label: 'Numbering', to: `${base}/numbering`, hidden: !business },
@@ -73,6 +74,7 @@ export function Accounting() {
       {current === 'chart' ? <Chart /> : null}
       {current === 'journals' ? <Journals /> : null}
       {current === 'tax-codes' ? <TaxCodes /> : null}
+      {current === 'withholding' ? <Withholding /> : null}
       {current === 'tracking' ? <Tracking /> : null}
       {current === 'rules' ? <Rules /> : null}
       {current === 'numbering' ? <Numbering /> : null}
@@ -897,7 +899,7 @@ function TaxCodes() {
                 <th>Name</th>
                 <th className="fin-num">Rate</th>
                 <th>Used on</th>
-                <th>BAS labels</th>
+                <th>{regimeOf(org.country) === 'AU' ? 'BAS labels' : 'Return boxes'}</th>
                 <th aria-label="Actions" />
               </tr>
             </thead>
@@ -911,7 +913,7 @@ function TaxCodes() {
                   <td className="fin-num">{pct(t.rateBp)}</td>
                   <td className="small">{DIRECTION_LABELS[t.direction]}</td>
                   <td className="small">
-                    {t.bas.length ? t.bas.map((b) => <span key={b} className="badge" title={BAS_LABELS[b as BasLabel]}>{b}</span>) : <span className="muted">Not reported</span>}
+                    {t.bas.length ? t.bas.map((b) => <span key={b} className="badge" title={RETURN_LABELS[b as ReturnLabel]}>{b}</span>) : <span className="muted">Not reported</span>}
                   </td>
                   <td>
                     {can ? (
@@ -929,15 +931,16 @@ function TaxCodes() {
         {!list.length ? <EmptyState icon="dollar" title="No tax codes" /> : null}
       </div>
       <section className="card card-pad">
-        <h2 className="crm-subhead">BAS labels</h2>
+        <h2 className="crm-subhead">{regimeOf(org.country) === 'AU' ? 'BAS labels' : `${REGIMES[regimeOf(org.country)].returnName}: boxes the codes count toward`}</h2>
         <dl className="fin-detail small">
-          {BAS_ORDER.map((b) => (
+          {LABELS_BY_REGIME[regimeOf(org.country)].map((b) => (
             <Fragment key={b}>
               <dt>{b}</dt>
-              <dd>{BAS_LABELS[b]}{SIMPLER_BAS.includes(b) ? '' : ' (full reporting only)'}</dd>
+              <dd>{RETURN_LABELS[b]}{regimeOf(org.country) === 'AU' && !SIMPLER_BAS.includes(b as (typeof SIMPLER_BAS)[number]) ? ' (full reporting only)' : ''}</dd>
             </Fragment>
           ))}
         </dl>
+        <p className="muted small">The tax regime follows the workspace's country (Settings, Workspace): Australia, New Zealand or the United Kingdom. BIZOMAT prepares a worksheet only; it does not lodge or submit any return.</p>
       </section>
       {editing ? <TaxCodeDialog code={editing === 'new' ? null : editing} onClose={() => setEditing(null)} /> : null}
     </div>
@@ -948,7 +951,7 @@ function TaxCodeDialog({ code, onClose }: { code: TaxCodeDTO | null; onClose: ()
   const org = useCurrentOrg();
   const toast = useToast();
   const refresh = useRefresh();
-  const [f, setF] = useState({ code: code?.code ?? '', name: code?.name ?? '', rate: code ? String(code.rateBp / 100) : '10', direction: code?.direction ?? ('sales' as TaxCodeDTO['direction']), bas: (code?.bas ?? []) as string[] });
+  const [f, setF] = useState({ code: code?.code ?? '', name: code?.name ?? '', rate: code ? String(code.rateBp / 100) : String(REGIMES[regimeOf(org.country)].standardRateBp / 100), direction: code?.direction ?? ('sales' as TaxCodeDTO['direction']), bas: (code?.bas ?? []) as string[] });
   const [busy, setBusy] = useState(false);
   const rateBp = Math.round(Number(f.rate) * 100);
   const validRate = f.rate.trim() !== '' && Number.isFinite(rateBp) && rateBp >= 0 && rateBp <= 10_000;
@@ -956,7 +959,7 @@ function TaxCodeDialog({ code, onClose }: { code: TaxCodeDTO | null; onClose: ()
     e.preventDefault();
     setBusy(true);
     try {
-      const body = { code: f.code.trim(), name: f.name.trim(), rateBp, direction: f.direction, bas: BAS_ORDER.filter((b) => f.bas.includes(b)) };
+      const body = { code: f.code.trim(), name: f.name.trim(), rateBp, direction: f.direction, bas: LABELS_BY_REGIME[regimeOf(org.country)].filter((b) => f.bas.includes(b)) };
       if (code) await patch(fin(org.id, `/tax-codes/${code.id}`), body);
       else await post(fin(org.id, '/tax-codes'), body);
       toast('Saved');
@@ -993,10 +996,10 @@ function TaxCodeDialog({ code, onClose }: { code: TaxCodeDTO | null; onClose: ()
           </div>
         </div>
         <fieldset className="crm-fieldset">
-          <legend>Counts toward these BAS labels</legend>
-          {BAS_ORDER.map((b) => (
+          <legend>{regimeOf(org.country) === 'AU' ? 'Counts toward these BAS labels' : 'Counts toward these return boxes'}</legend>
+          {LABELS_BY_REGIME[regimeOf(org.country)].map((b) => (
             <label key={b} className="checkbox small">
-              <input type="checkbox" checked={f.bas.includes(b)} onChange={(e) => setF({ ...f, bas: e.target.checked ? [...f.bas, b] : f.bas.filter((x) => x !== b) })} /> {b}: {BAS_LABELS[b]}
+              <input type="checkbox" checked={f.bas.includes(b)} onChange={(e) => setF({ ...f, bas: e.target.checked ? [...f.bas, b] : f.bas.filter((x) => x !== b) })} /> {b}: {RETURN_LABELS[b]}
             </label>
           ))}
         </fieldset>
@@ -1384,6 +1387,115 @@ function PeriodLock() {
           Every change to the lock is recorded in the <Link to={`/o/${org.id}/settings/audit`}>audit trail</Link>.
         </p>
       ) : null}
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ withholding register
+
+interface WithholdingEntry {
+  id: string;
+  date: string;
+  payee: string;
+  kind: WithholdingKind;
+  kindLabel: string;
+  grossCents: number;
+  rateBp: number;
+  withheldCents: number;
+  reference: string;
+  note: string;
+  voided: boolean;
+  voidReason: string | null;
+}
+
+function Withholding() {
+  const org = useCurrentOrg();
+  const toast = useToast();
+  const qc = useQueryClient();
+  const can = org.perms.accounting.manage;
+  const q = useQuery({ queryKey: ['fin', org.id, 'withholding'], queryFn: () => get<{ entries: WithholdingEntry[]; totals: Record<string, { grossCents: number; withheldCents: number; count: number }> }>(fin(org.id, '/withholding')) });
+  const [f, setF] = useState({ date: todayLocal(), payee: '', kind: 'no_abn' as WithholdingKind, gross: null as number | null, rate: '47', reference: '' });
+  const [busy, setBusy] = useState(false);
+  const rateBp = Math.round(Number(f.rate) * 100);
+  const validRate = f.rate.trim() !== '' && Number.isFinite(rateBp) && rateBp >= 0 && rateBp <= 10_000;
+  const preview = f.gross && validRate ? withheld(f.gross, rateBp) : null;
+  const reload = () => qc.invalidateQueries({ queryKey: ['fin', org.id, 'withholding'] });
+  const add = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!f.gross || !validRate) return;
+    setBusy(true);
+    try {
+      await post(fin(org.id, '/withholding'), { date: f.date, payee: f.payee.trim(), kind: f.kind, grossCents: f.gross, rateBp, reference: f.reference.trim() });
+      toast('Recorded');
+      setF({ ...f, payee: '', gross: null, reference: '' });
+      await reload();
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const voidIt = async (w: WithholdingEntry) => {
+    const reason = window.prompt(`Why void the entry for ${w.payee}?`);
+    if (!reason || reason.trim().length < 3) return;
+    try {
+      await post(fin(org.id, `/withholding/${w.id}/void`), { reason: reason.trim() });
+      toast('Voided');
+      await reload();
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    }
+  };
+  if (q.error) return <ErrorBox error={q.error} retry={() => q.refetch()} />;
+  if (!q.data) return <Loading />;
+  return (
+    <div className="stack">
+      <section className="card card-pad stack">
+        <h2 className="crm-subhead">Withholding register</h2>
+        <Hint>Record an amount kept back from a payment for a tax authority, such as where a supplier quotes no ABN, or a payment to a foreign resident or a contractor. The register is a record and a report: it posts nothing to the ledger by itself, and BIZOMAT reports nothing to any tax authority. Check the rate that applies with the authority or your adviser.</Hint>
+        {can ? (
+          <form className="crm-form-grid" onSubmit={add}>
+            <div className="field"><label htmlFor="wh-date">Date</label><input id="wh-date" className="input" type="date" required value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></div>
+            <div className="field"><label htmlFor="wh-payee">Paid to</label><input id="wh-payee" className="input" required maxLength={120} value={f.payee} onChange={(e) => setF({ ...f, payee: e.target.value })} /></div>
+            <div className="field">
+              <label htmlFor="wh-kind">Kind</label>
+              <select id="wh-kind" className="select" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value as WithholdingKind })}>
+                {(Object.keys(WITHHOLDING_KINDS) as WithholdingKind[]).map((k) => <option key={k} value={k}>{WITHHOLDING_KINDS[k]}</option>)}
+              </select>
+            </div>
+            <div className="field"><label htmlFor="wh-gross">Gross payment</label><MoneyInput id="wh-gross" value={f.gross} onChange={(v) => setF({ ...f, gross: v })} required /></div>
+            <div className="field"><label htmlFor="wh-rate">Rate (%)</label><input id="wh-rate" className="input" inputMode="decimal" value={f.rate} onChange={(e) => setF({ ...f, rate: e.target.value.replace(/[^0-9.]/g, '') })} aria-invalid={!validRate || undefined} /></div>
+            <div className="field"><label htmlFor="wh-ref">Reference</label><input id="wh-ref" className="input" maxLength={80} value={f.reference} onChange={(e) => setF({ ...f, reference: e.target.value })} /></div>
+            <div className="field">
+              <span className="muted small">Withheld: {preview === null ? 'enter the gross and rate' : <Money value={preview} />}</span>
+              <button className="btn primary" type="submit" disabled={busy || !f.payee.trim() || !f.gross || !validRate}>{busy ? 'Saving…' : 'Record'}</button>
+            </div>
+          </form>
+        ) : null}
+      </section>
+      <div className="card">
+        <div className="row card-pad"><a className="btn ghost sm" href={`${fin(org.id, '/withholding')}?format=csv`}><Icon name="download" /> CSV</a></div>
+        <div className="table-wrap">
+          <table className="table">
+            <thead><tr><th>Date</th><th>Paid to</th><th>Kind</th><th className="fin-num">Gross</th><th className="fin-num">Rate</th><th className="fin-num">Withheld</th><th>Reference</th><th aria-label="Actions" /></tr></thead>
+            <tbody>
+              {q.data.entries.map((w) => (
+                <tr key={w.id} className={w.voided ? 'muted' : ''}>
+                  <td>{shortDate(w.date)}</td>
+                  <td>{w.payee}</td>
+                  <td className="small">{w.kindLabel}{w.voided ? <> <span className="badge">Voided</span></> : null}</td>
+                  <td className="fin-num"><Money value={w.grossCents} /></td>
+                  <td className="fin-num">{pct(w.rateBp)}</td>
+                  <td className="fin-num"><Money value={w.withheldCents} /></td>
+                  <td className="small">{w.reference}</td>
+                  <td>{can && !w.voided ? <button className="btn ghost sm" onClick={() => voidIt(w)}>Void</button> : null}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        {!q.data.entries.length ? <EmptyState icon="dollar" title="Nothing withheld yet" /> : null}
+      </div>
     </div>
   );
 }

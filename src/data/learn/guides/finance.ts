@@ -245,6 +245,35 @@ const guide: Guide = {
       ],
       after: "Adjustments go in Accounting, Journals with New manual journal; Post journal works once debits equal credits.",
     },
+    {
+      id: "nz-uk-tax-and-withholding",
+      title: "Use New Zealand GST or UK VAT, and record withholding",
+      outcome: "Your workspace has the tax codes of its country, a return worksheet for it, and a register of amounts withheld from payments.",
+      needs: "Owner, Administrator or Accountant to change the workspace and tax codes; anyone who may view accounting reads the register.",
+      steps: [
+        {
+          title: "Set the country",
+          body: "In Settings, Workspace, set Country to New Zealand or United Kingdom before you register for GST or VAT. A business workspace then starts with that country's codes: 15% GST and zero-rated in New Zealand; 20% standard, 5% reduced, zero-rated, exempt and outside the scope in the United Kingdom.",
+          where: "Country",
+        },
+        {
+          title: "Check the tax codes",
+          body: "Accounting, Tax codes shows each code with the return boxes it counts toward: boxes 5, 6 and 11 of the New Zealand GST return, or boxes 1, 4, 6 and 7 of the UK VAT Return. Change them only if your adviser tells you to.",
+          where: "Tax codes",
+        },
+        {
+          title: "Read the return worksheet",
+          body: "In Reports, the GST report shows the GST return worksheet (New Zealand, boxes 5 to 15) or the VAT Return worksheet (United Kingdom, boxes 1 to 9) for the period. Adjustments, and the Northern Ireland boxes 2, 8 and 9, are entered by hand on the return. BIZOMAT files nothing with Inland Revenue or HMRC.",
+          where: "Reports",
+        },
+        {
+          title: "Record withholding",
+          body: "In Accounting, Withholding, record an amount kept back from a payment: the date, who was paid, the kind (no ABN quoted, foreign resident, contractor or other), the gross payment and the rate. The amount withheld is worked out, and the register totals it by kind, with CSV. A wrong entry is voided with a reason, never deleted.",
+          where: "Withholding",
+        },
+      ],
+      after: "The withholding register posts nothing to the ledger by itself: record the payment and the amount owed to the tax authority as usual.",
+    },
   ],
   buttons: [
     {
@@ -315,6 +344,14 @@ const guide: Guide = {
     },
   ],
   faqs: [
+    {
+      q: "Does Finance work for New Zealand and the United Kingdom?",
+      a: "Yes for tax codes and the return worksheet: set the workspace's Country to New Zealand or United Kingdom and it uses New Zealand GST (the GST return worksheet) or UK VAT (the VAT Return worksheet). BIZOMAT does not file returns with Inland Revenue or HMRC and is not Making Tax Digital software; check the figures with your adviser and file through the authority or compatible software.",
+    },
+    {
+      q: "Can I record tax withheld from a supplier who quotes no ABN?",
+      a: "Yes. Accounting, Withholding records the gross payment, the rate and the amount withheld, and totals them by kind. It is a register: it does not post to the ledger by itself, and BIZOMAT reports nothing to the ATO.",
+    },
     {
       q: "Can overheads be spread across departments?",
       a: "Yes, in BIZOMAT ERP: Cost allocation spreads what an account (for example Rent) holds in a period without a department across departments by percentage. Someone else approves it, and Post to Finance makes one journal here, with each department's share. Each department must be in Finance.",

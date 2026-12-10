@@ -1,0 +1,82 @@
+// Tax management (catalogue module 19, completed 10 Dec 2026): a business workspace's country picks its tax regime.
+// New Zealand starts with 15% GST codes and gets a GST return (GST101A) worksheet; the United Kingdom starts with 20% and
+// 5% VAT codes and gets a VAT Return worksheet; Australia keeps the BAS. None of them is filed by BIZOMAT. The withholding
+// register records amounts kept back from payments and voids them with a reason.
+import { describe, expect, it } from 'vitest';
+import { signup } from './helpers';
+import { accounts, byCode, createWs, fin, taxCodes } from './fin-helpers';
+import { gbReturn, nzReturn, regimeOf, sumLabels, withheld } from '../src/shared/fin/tax';
+
+describe('tax regimes', () => {
+  it('works out the return boxes', () => {
+    expect([regimeOf('New Zealand'), regimeOf('UK'), regimeOf('United Kingdom'), regimeOf('Australia'), regimeOf('')]).toEqual(['NZ', 'GB', 'GB', 'AU', 'AU']);
+    const nz = nzReturn(sumLabels([{ labels: ['NZ5'], net: 100_000, tax: 15_000 }, { labels: ['NZ5', 'NZ6'], net: 50_000, tax: 0 }, { labels: ['NZ11'], net: 20_000, tax: 3_000 }]));
+    expect(Object.fromEntries(nz.boxes.map((b) => [b.box, b.cents]))).toMatchObject({ '5': 165_000, '6': 50_000, '7': 115_000, '8': 15_000, '10': 15_000, '11': 23_000, '12': 3_000, '14': 3_000, '15': 12_000 });
+    const gb = gbReturn(sumLabels([{ labels: ['VAT1', 'VAT6'], net: 100_000, tax: 20_000 }, { labels: ['VAT6'], net: 33_333, tax: 0 }, { labels: ['VAT4', 'VAT7'], net: 40_000, tax: 8_000 }]));
+    expect(Object.fromEntries(gb.boxes.map((b) => [b.box, b.cents]))).toMatchObject({ '1': 20_000, '3': 20_000, '4': 8_000, '5': 12_000, '6': 133_300, '7': 40_000, '8': 0, '9': 0 });
+    expect(withheld(100_000, 4_700)).toBe(47_000);
+  });
+
+  it('gives a New Zealand workspace 15% GST codes and the GST return worksheet', async () => {
+    const a = await signup('Nz Owner');
+    const ws = await createWs(a, 'business', { country: 'New Zealand', currency: 'NZD', gstRegistered: true });
+    const tax = await taxCodes(a, ws);
+    const list = await a.json('GET', fin(ws, '/tax-codes'));
+    expect(list.find((t: any) => t.code === 'GST')).toMatchObject({ rateBp: 1500, bas: ['NZ5'] });
+    expect(list.find((t: any) => t.code === 'ZER')).toMatchObject({ rateBp: 0, bas: ['NZ5', 'NZ6'] });
+    const acc = await accounts(a, ws);
+    const bank = byCode(acc, '090');
+    await a.json('POST', fin(ws, '/transactions'), { kind: 'receive', accountId: bank, date: '2026-08-01', taxMode: 'inclusive', lines: [{ accountId: byCode(acc, '200'), amount: 115_000, taxCodeId: tax.GST }] });
+    await a.json('POST', fin(ws, '/transactions'), { kind: 'spend', accountId: bank, date: '2026-08-02', taxMode: 'inclusive', lines: [{ accountId: byCode(acc, '453'), amount: 23_000, taxCodeId: tax.GSTP }] });
+    const g = await a.json('GET', `${fin(ws, '/reports/gst')}?from=2026-08-01&to=2026-08-31`);
+    expect(g.title).toBe('GST return worksheet');
+    expect(g.summary).toMatchObject({ regime: 'NZ', net: 15_000 - 3_000 });
+    expect(g.notes.join(' ')).toMatch(/does not file GST returns/);
+    // a code may count toward New Zealand's boxes; an unknown label is refused
+    expect((await a.req('POST', fin(ws, '/tax-codes'), { code: 'X1', name: 'Test', rateBp: 1500, direction: 'sales', bas: ['NZ5'] })).status).toBe(201);
+    expect((await a.req('POST', fin(ws, '/tax-codes'), { code: 'X2', name: 'Test', rateBp: 1500, direction: 'sales', bas: ['Z9'] })).status).toBe(400);
+  });
+
+  it('gives a UK workspace VAT codes and the VAT Return worksheet', async () => {
+    const a = await signup('Uk Owner');
+    const ws = await createWs(a, 'business', { country: 'United Kingdom', currency: 'GBP', gstRegistered: true });
+    const tax = await taxCodes(a, ws);
+    expect(Object.keys(tax)).toEqual(expect.arrayContaining(['SR', 'RR', 'ZR', 'EX', 'SRP', 'RRP', 'ZRP', 'OOS']));
+    const acc = await accounts(a, ws);
+    const bank = byCode(acc, '090');
+    await a.json('POST', fin(ws, '/transactions'), { kind: 'receive', accountId: bank, date: '2026-08-01', taxMode: 'exclusive', lines: [{ accountId: byCode(acc, '200'), amount: 100_000, taxCodeId: tax.SR }] });
+    await a.json('POST', fin(ws, '/transactions'), { kind: 'spend', accountId: bank, date: '2026-08-02', taxMode: 'exclusive', lines: [{ accountId: byCode(acc, '453'), amount: 40_000, taxCodeId: tax.SRP }] });
+    const g = await a.json('GET', `${fin(ws, '/reports/gst')}?from=2026-08-01&to=2026-08-31`);
+    expect(g.title).toBe('VAT Return worksheet');
+    expect(g.summary).toMatchObject({ regime: 'GB', net: 20_000 - 8_000 });
+    expect(g.notes.join(' ')).toMatch(/not Making Tax Digital software/);
+  });
+
+  it('keeps Australia on the BAS', async () => {
+    const a = await signup('Au Owner');
+    const ws = await createWs(a, 'business', { gstRegistered: true });
+    const list = await a.json('GET', fin(ws, '/tax-codes'));
+    expect(list.find((t: any) => t.code === 'GST')).toMatchObject({ rateBp: 1000, bas: ['G1', '1A'] });
+  });
+
+  it('records withholding, voids it with a reason and totals it by kind', async () => {
+    const a = await signup('Wh Owner');
+    const ws = await createWs(a, 'business', { gstRegistered: true });
+    const r = await a.json('POST', fin(ws, '/withholding'), { date: '2026-08-01', payee: 'No ABN Supplies', kind: 'no_abn', grossCents: 100_000, rateBp: 4_700, reference: 'BILL-1' });
+    expect(r.withheldCents).toBe(47_000);
+    const r2 = await a.json('POST', fin(ws, '/withholding'), { date: '2026-08-02', payee: 'Overseas Design', kind: 'foreign_resident', grossCents: 50_000, rateBp: 1_000 });
+    let list = await a.json('GET', fin(ws, '/withholding'));
+    expect(list.totals.no_abn).toMatchObject({ withheldCents: 47_000, count: 1 });
+    expect((await a.req('POST', fin(ws, `/withholding/${r2.id}/void`), { reason: '' })).status).toBe(400);
+    await a.json('POST', fin(ws, `/withholding/${r2.id}/void`), { reason: 'Entered twice' });
+    expect((await a.req('POST', fin(ws, `/withholding/${r2.id}/void`), { reason: 'Again please' })).status).toBe(404);
+    list = await a.json('GET', fin(ws, '/withholding'));
+    expect(list.totals.foreign_resident).toBeUndefined();
+    expect(list.entries.find((e: any) => e.id === r2.id)).toMatchObject({ voided: true, voidReason: 'Entered twice' });
+    const csv = await a.req('GET', `${fin(ws, '/withholding')}?format=csv`);
+    expect(await csv.text()).toContain('No ABN Supplies');
+    // a personal workspace has no register
+    const p = await createWs(a, 'personal');
+    expect((await a.req('GET', fin(p, '/withholding'))).status).toBeGreaterThanOrEqual(400);
+  });
+});

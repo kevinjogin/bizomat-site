@@ -8,7 +8,7 @@ import type { AppEnv } from '../env';
 import { HttpError, body, clientIp, newId, notFound, now, placeholders } from '../lib/util';
 import { rateLimit } from '../auth/rate-limit';
 import { SUBTYPES, SUBTYPE_KEYS } from '../../shared/fin/charts';
-import { BAS_ORDER, basOf } from '../../shared/fin/tax';
+import { ALL_RETURN_LABELS, WITHHOLDING_KINDS, labelsOf, withheld } from '../../shared/fin/tax';
 import { NUMBERED_KINDS, type NumberedKind } from '../../shared/fin/settings';
 import { todayIn } from '../../shared/fin/dates';
 import { type FinAccess, assertRecord, deny, hasPerm, requireBusiness, requireOrg, requirePerm, scopeSql } from './access';
@@ -257,7 +257,7 @@ setupRoutes.post('/orgs/:org/accounts/:id/opening-balance', async (c) => {
 // ------------------------------------------------------------------ tax codes
 
 function taxDTO(t: any) {
-  return { id: t.id, code: t.code, name: t.name, rateBp: t.rate_bp, direction: t.direction, bas: basOf(t.bas_json), systemKey: t.system_key, archived: !!t.archived_at };
+  return { id: t.id, code: t.code, name: t.name, rateBp: t.rate_bp, direction: t.direction, bas: labelsOf(t.bas_json), systemKey: t.system_key, archived: !!t.archived_at };
 }
 
 setupRoutes.get('/orgs/:org/tax-codes', async (c) => {
@@ -271,7 +271,8 @@ const taxInput = z.object({
   name: text(80).min(1),
   rateBp: z.number().int().min(0).max(10_000),
   direction: z.enum(['sales', 'purchases', 'both']),
-  bas: z.array(z.enum(BAS_ORDER as [string, ...string[]])).max(7),
+  // return labels of any regime (Australia's BAS, New Zealand's GST return, the UK's VAT Return)
+  bas: z.array(z.enum(ALL_RETURN_LABELS as [string, ...string[]])).max(14),
 });
 
 setupRoutes.post('/orgs/:org/tax-codes', async (c) => {
@@ -308,6 +309,80 @@ setupRoutes.patch('/orgs/:org/tax-codes/:id', async (c) => {
     auditStmt(c.env.DB, { orgId: a.orgId, actorId: a.userId, action: 'tax_code.updated', targetType: 'tax_code', targetId: t.id, before: taxDTO(t), after: input }),
   ]);
   forgetChart(a);
+  return c.json({ ok: true });
+});
+
+// ------------------------------------------------------------------ withholding register (catalogue module 19)
+//
+// Amounts kept back from a payment for a tax authority (for example where a supplier quotes no ABN, or a payment to a
+// foreign resident or a contractor): recorded with the gross, the rate and the amount withheld, and voided with a reason,
+// never edited or deleted. The register is a record and a report: it posts nothing to the ledger by itself (enter the
+// payment and the liability as usual) and BIZOMAT reports nothing to any tax authority.
+
+function withholdingDTO(r: any) {
+  return { id: r.id, date: r.date, payee: r.payee, contactId: r.contact_id, kind: r.kind, kindLabel: WITHHOLDING_KINDS[r.kind as keyof typeof WITHHOLDING_KINDS] ?? r.kind, grossCents: r.gross_cents, rateBp: r.rate_bp, withheldCents: r.withheld_cents, reference: r.reference, note: r.note, voided: !!r.voided_at, voidReason: r.void_reason, createdAt: r.created_at };
+}
+
+setupRoutes.get('/orgs/:org/withholding', async (c) => {
+  const a = await requireOrg(c);
+  requireBusiness(a);
+  requirePerm(a, 'accounting', 'view', 'Your role does not include accounting');
+  const from = c.req.query('from') ?? '0000-01-01';
+  const to = c.req.query('to') ?? '9999-12-31';
+  const rows = (await c.env.DB.prepare('SELECT * FROM fin_withholdings WHERE org_id = ? AND date >= ? AND date <= ? ORDER BY date DESC, created_at DESC LIMIT 2000').bind(a.orgId, from, to).all<any>()).results.map(withholdingDTO);
+  if (c.req.query('format') === 'csv') {
+    const csv = csvOf([['Date', 'Payee', 'Kind', 'Gross', 'Rate %', 'Withheld', 'Reference', 'Voided'], ...rows.map((r) => [r.date, r.payee, r.kindLabel, (r.grossCents / 100).toFixed(2), (r.rateBp / 100).toFixed(2), (r.withheldCents / 100).toFixed(2), r.reference, r.voided ? `Voided: ${r.voidReason}` : ''])]);
+    return new Response(csv, { headers: { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="withholding.csv"' } });
+  }
+  const totals: Record<string, { grossCents: number; withheldCents: number; count: number }> = {};
+  for (const r of rows) {
+    if (r.voided) continue;
+    const t = (totals[r.kind] ??= { grossCents: 0, withheldCents: 0, count: 0 });
+    t.grossCents += r.grossCents;
+    t.withheldCents += r.withheldCents;
+    t.count += 1;
+  }
+  return c.json({ entries: rows, totals, kinds: WITHHOLDING_KINDS });
+});
+
+setupRoutes.post('/orgs/:org/withholding', async (c) => {
+  const a = await requireOrg(c);
+  requireBusiness(a);
+  requirePerm(a, 'accounting', 'manage', 'You cannot record withholding');
+  const input = await body(
+    c,
+    z.object({
+      date: isoDate(),
+      payee: text(120).min(1),
+      contactId: id().nullable().optional(),
+      kind: z.enum(Object.keys(WITHHOLDING_KINDS) as [string, ...string[]]),
+      grossCents: z.number().int().min(1).max(1_000_000_000_000),
+      rateBp: z.number().int().min(0).max(10_000),
+      reference: text(80).optional(),
+      note: text(500).optional(),
+    }),
+  );
+  if (input.contactId) {
+    const ok = await c.env.DB.prepare('SELECT 1 FROM fin_contacts WHERE org_id = ? AND id = ?').bind(a.orgId, input.contactId).first();
+    if (!ok) throw notFound('Contact');
+  }
+  const wid = newId();
+  const amount = withheld(input.grossCents, input.rateBp);
+  await runBatch(c.env.DB, [
+    c.env.DB.prepare('INSERT INTO fin_withholdings (id, org_id, date, payee, contact_id, kind, gross_cents, rate_bp, withheld_cents, reference, note, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(wid, a.orgId, input.date, input.payee, input.contactId ?? null, input.kind, input.grossCents, input.rateBp, amount, input.reference ?? '', input.note ?? '', a.userId, now()),
+    auditStmt(c.env.DB, { orgId: a.orgId, actorId: a.userId, action: 'withholding.recorded', targetType: 'withholding', targetId: wid, after: { ...input, withheldCents: amount } }),
+  ]);
+  return c.json({ id: wid, withheldCents: amount }, 201);
+});
+
+setupRoutes.post('/orgs/:org/withholding/:id/void', async (c) => {
+  const a = await requireOrg(c);
+  requireBusiness(a);
+  requirePerm(a, 'accounting', 'manage', 'You cannot void withholding');
+  const input = await body(c, z.object({ reason: text(300).min(3) }));
+  const res = await c.env.DB.prepare('UPDATE fin_withholdings SET voided_at = ?, voided_by = ?, void_reason = ? WHERE org_id = ? AND id = ? AND voided_at IS NULL').bind(now(), a.userId, input.reason, a.orgId, c.req.param('id')).run();
+  if (!res.meta.changes) throw notFound('Withholding entry');
+  await auditStmt(c.env.DB, { orgId: a.orgId, actorId: a.userId, action: 'withholding.voided', targetType: 'withholding', targetId: c.req.param('id'), after: input }).run();
   return c.json({ ok: true });
 });
 

@@ -154,4 +154,69 @@ describe('the supplier portal', () => {
     await env.DB.prepare("UPDATE feature_flags SET value = 'on' WHERE key = 'supplier_portal' AND scope = 'company' AND scope_id = ?").bind(co).run();
     expect((await buyer.req('POST', erp(co, `/suppliers/${s.id}/portal/invitations`), { email: rep.email })).status).toBe(409);
   });
+
+  it('takes invoices, catalogue updates and changes of details from the supplier, decided by the company', async () => {
+    const buyer = await signup('Sx Buyer');
+    const co = await ownCompany(buyer);
+    const acme = await supplier(buyer, co, 'Acme Invoicing');
+    await portalOn(co);
+    const bolt = await buyer.json('POST', erp(co, '/products'), { name: 'Hex bolt M10', type: 'purchased_item' });
+    await buyer.json('PUT', erp(co, `/products/${bolt.id}/suppliers/${acme.id}`), { supplierPartNumber: 'HB-10', priceCents: 30 });
+    const other = await buyer.json('POST', erp(co, '/products'), { name: 'Nut M10', type: 'purchased_item' });
+    const po = await buyer.json('POST', erp(co, '/purchase-orders'), { supplierId: acme.id, lines: [{ item: 'Hex bolt M10', productId: bolt.id, quantity: 100, unitPriceCents: 30 }] });
+    await buyer.json('POST', erp(co, `/purchase-orders/${po.id}/submit`), {});
+    await buyer.json('POST', erp(co, `/purchase-orders/${po.id}/sent`), {});
+    const email = uniqueEmail('inv-rep');
+    const inv = await buyer.json('POST', erp(co, `/suppliers/${acme.id}/portal/invitations`), { email });
+    const rep = await signup('Inv Rep', email);
+    await rep.json('POST', `/api/supplier-portal/invitations/${encodeURIComponent(decodeURIComponent(inv.url.split('/supplier-portal/join/')[1]))}/accept`, {});
+    const base = `/api/supplier-portal/${co}/${acme.id}`;
+    const lineId = (await rep.json('GET', `${base}/orders/${po.id}`)).lines[0].id;
+
+    // an invoice: only lines of that order, once per invoice number
+    expect((await rep.req('POST', `${base}/orders/${po.id}/invoices`, { invoiceNumber: 'INV-1', invoiceDate: day(0), lines: [{ poLineId: 'nope', quantity: 1, unitPriceCents: 1 }] })).status).toBe(400);
+    const sent = await rep.json('POST', `${base}/orders/${po.id}/invoices`, { invoiceNumber: 'INV-1', invoiceDate: day(0), taxCents: 300, lines: [{ poLineId: lineId, quantity: 100, unitPriceCents: 30 }] });
+    expect(sent.totalCents).toBe(3_300);
+    expect((await rep.req('POST', `${base}/orders/${po.id}/invoices`, { invoiceNumber: 'inv-1', invoiceDate: day(0), lines: [{ poLineId: lineId, quantity: 1, unitPriceCents: 30 }] })).status).toBe(409);
+    let reqs = await buyer.json('GET', erp(co, `/suppliers/${acme.id}/portal/requests`));
+    expect(reqs.invoices[0]).toMatchObject({ invoiceNumber: 'INV-1', status: 'submitted', totalCents: 3_300 });
+    expect((await buyer.req('POST', erp(co, `/supplier-invoices/${sent.id}/decide`), { decision: 'reject' })).status).toBe(400);
+    const accepted = await buyer.json('POST', erp(co, `/supplier-invoices/${sent.id}/decide`), { decision: 'accept' });
+    expect(accepted.status).toBe('accepted');
+    if (accepted.matchId) {
+      const m = await env.DB.prepare('SELECT status FROM erp_objects WHERE company_id = ? AND id = ?').bind(co, accepted.matchId).first<any>();
+      expect(m?.status).toBe('draft');
+    }
+    expect((await buyer.req('POST', erp(co, `/supplier-invoices/${sent.id}/decide`), { decision: 'accept' })).status).toBe(409);
+    expect((await rep.json('GET', `${base}/invoices`)).invoices[0]).toMatchObject({ status: 'accepted' });
+
+    // the catalogue: their own items only; an accepted update changes who supplies what
+    const cat = await rep.json('GET', `${base}/catalogue`);
+    expect(cat.items.map((x: any) => x.productId)).toEqual([bolt.id]);
+    expect((await rep.req('POST', `${base}/catalogue/proposals`, { items: [{ productId: other.id, priceCents: 5 }] })).status).toBe(400);
+    const prop = await rep.json('POST', `${base}/catalogue/proposals`, { items: [{ productId: bolt.id, priceCents: 33, leadTimeDays: 4 }, { description: 'Hex bolt M12', priceCents: 45 }] });
+    reqs = await buyer.json('GET', erp(co, `/suppliers/${acme.id}/portal/requests`));
+    expect(reqs.proposals[0].id).toBe(prop.id);
+    const applied = await buyer.json('POST', erp(co, `/catalogue-proposals/${prop.id}/decide`), { decision: 'accept', map: { '1': other.id } });
+    expect(applied.applied).toBe(2);
+    const link = await env.DB.prepare('SELECT price_cents, lead_time_days, supplier_part_number FROM erp_product_suppliers WHERE company_id = ? AND product_id = ? AND supplier_id = ?').bind(co, bolt.id, acme.id).first<any>();
+    expect(link).toMatchObject({ price_cents: 33, lead_time_days: 4, supplier_part_number: 'HB-10' });
+    expect(await env.DB.prepare('SELECT 1 FROM erp_product_suppliers WHERE company_id = ? AND product_id = ? AND supplier_id = ?').bind(co, other.id, acme.id).first()).toBeTruthy();
+
+    // details: never bank details; one change waits at a time; accepted changes apply, with certificates
+    expect((await rep.req('POST', `${base}/details`, { bankAccount: '123456' })).status).toBe(400);
+    expect((await rep.req('POST', `${base}/details`, {})).status).toBe(400);
+    const ch = await rep.json('POST', `${base}/details`, { phone: '02 9000 1111', contacts: [{ name: 'Pat Accounts', role: 'Accounts', email: 'pat@example.com' }], certificates: [{ name: 'ISO 9001', number: 'Q-123', expiresOn: day(300) }] });
+    expect((await rep.req('POST', `${base}/details`, { phone: '02 9000 2222' })).status).toBe(409);
+    await buyer.json('POST', erp(co, `/supplier-detail-requests/${ch.id}/decide`), { decision: 'accept' });
+    const det = await rep.json('GET', `${base}/details`);
+    expect(det.details.phone).toBe('02 9000 1111');
+    expect(det.contacts.map((x: any) => x.name)).toContain('Pat Accounts');
+    expect(det.certificates[0]).toMatchObject({ name: 'ISO 9001', number: 'Q-123' });
+
+    // another company cannot decide this supplier's requests
+    const stranger = await signup('Sx Stranger');
+    const theirs = await ownCompany(stranger);
+    expect((await stranger.req('POST', erp(theirs, `/supplier-detail-requests/${ch.id}/decide`), { decision: 'reject', note: 'no' })).status).toBe(404);
+  });
 });
