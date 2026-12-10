@@ -25,6 +25,7 @@ import { CAPABILITIES, ERP_ROLES, ROLE_LABELS, can, capabilities, companyPeople,
 import { eventDTO, eventStmt } from './util';
 import { productRoutes } from './products';
 import { configuratorRoutes } from './configurator';
+import { atpRoutes } from './atp';
 import { sdsRoutes } from './sds';
 import { engineeringRoutes } from './engineering';
 import { changeRoutes } from './changes';
@@ -239,6 +240,8 @@ erpRoutes.route('/', sdsRoutes);
 erpRoutes.route('/', productRoutes);
 // configure-to-order (catalogue 63, 10 Dec 2026)
 erpRoutes.route('/', configuratorRoutes);
+// available to promise (batch B1, 11 Dec 2026)
+erpRoutes.route('/', atpRoutes);
 erpRoutes.route('/', engineeringRoutes);
 erpRoutes.route('/', changeRoutes);
 erpRoutes.route('/', documentRoutes);

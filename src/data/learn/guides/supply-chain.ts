@@ -161,6 +161,10 @@ const guide: Guide = {
       a: 'If the customer has a credit account, the order is refused while they are on hold, or when what they owe in Finance plus their confirmed orders and this one is over their credit limit. Ask a finance controller to lift the hold or raise the limit, or take payment first.',
     },
     {
+      q: 'When can I promise a customer this quantity?',
+      a: 'Open the product in Product Management and use Available to promise: give the quantity and it shows the first date it can be promised without taking stock already promised to other customers, from stock on hand, open purchase and manufacturing orders, and confirmed sales and material needs. It is a check only: nothing is reserved.',
+    },
+    {
       q: 'Can I track warranty on equipment we sold?',
       a: 'Yes. In Installed base and warranty, record the equipment with its serial number, installation date and months of cover; the warranty end date is worked out. A warranty claim says whether the fault date is within warranty, and someone other than whoever raised it approves or rejects it.',
     },

@@ -666,7 +666,7 @@ function ContactDetail({ org, id }: { org: FinOrgDTO; id: string }) {
           }}
         />
       ) : null}
-      {sells && org.kind === 'business' && org.perms.sales.view ? <Statement org={org} contactId={c.id} /> : null}
+      {sells && org.kind === 'business' && org.perms.sales.view !== 'none' ? <Statement org={org} contactId={c.id} /> : null}
     </div>
   );
 }

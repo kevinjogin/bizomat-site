@@ -93,4 +93,23 @@ describe('quote to cash', () => {
     const outside = await create(t.service, t.co, 'sv_warranty', { equipment: eq.record.id, faultDate: '2027-03-01', fault: 'Cable worn' });
     expect(outside.record.data.inWarranty).toBe(false);
   });
+
+  it('works out the first date a quantity can be promised', async () => {
+    const t = await team('Qa');
+    const product = await t.owner.json('POST', erp(t.co, '/products'), { name: 'Pump', type: 'purchased_item', priceCents: 10_000 });
+    const supplier = await t.owner.json('POST', erp(t.co, '/suppliers'), { legalName: 'Pump Supplies Pty Ltd' });
+    await t.owner.json('POST', erp(t.co, `/suppliers/${supplier.id}/status`), { status: 'approved' });
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+    const po = await t.owner.json('POST', erp(t.co, '/purchase-orders'), { supplierId: supplier.id, lines: [{ item: 'Pump', productId: product.id, quantity: 10, unitPriceCents: 6_000, requiredDate: day(10) }] });
+    await t.owner.json('POST', erp(t.co, `/purchase-orders/${po.id}/submit`), {});
+    await t.owner.json('POST', erp(t.co, `/purchase-orders/${po.id}/sent`), {});
+    // 4 already promised to a customer for day 20
+    await t.sales.json('POST', erp(t.co, '/sales-orders'), { finContactId: t.finContactId, lines: [{ productId: product.id, quantity: 4, taxCode: 'GST', promisedDate: day(20) }], confirm: true });
+    const five = await t.sales.json('GET', `${erp(t.co, `/products/${product.id}/atp`)}?qty=5`);
+    expect(five).toMatchObject({ availableToday: 0, promisableToday: 0, promiseDate: day(10) });
+    expect(five.events.map((e: any) => [e.kind, e.balance])).toEqual([['purchase', 10], ['sales', 6]]);
+    // 7 would take stock promised to the first customer: not covered
+    expect((await t.sales.json('GET', `${erp(t.co, `/products/${product.id}/atp`)}?qty=7`)).promiseDate).toBeNull();
+    expect((await t.sales.req('GET', `${erp(t.co, `/products/${product.id}/atp`)}?qty=0`)).status).toBe(400);
+  });
 });

@@ -345,6 +345,10 @@ const guide: Guide = {
   ],
   faqs: [
     {
+      q: "How do I chase overdue invoices?",
+      a: "Open Sales, Collections. It lists customers with invoices past their due date, those due for a follow-up first. Choose Record to note a call, email, letter, promise to pay or dispute, with the promised date and the next follow-up date. Nothing is sent to the customer from BIZOMAT; a customer's Statement can be downloaded or printed to send yourself.",
+    },
+    {
       q: "Does Finance work for New Zealand and the United Kingdom?",
       a: "Yes for tax codes and the return worksheet: set the workspace's Country to New Zealand or United Kingdom and it uses New Zealand GST (the GST return worksheet) or UK VAT (the VAT Return worksheet). BIZOMAT does not file returns with Inland Revenue or HMRC and is not Making Tax Digital software; check the figures with your adviser and file through the authority or compatible software.",
     },
