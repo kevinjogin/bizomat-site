@@ -219,7 +219,7 @@ export const DISCOVERY_TOPIC: Record<string, { slug: string; name: string } | nu
   operations: { slug: 'manufacturing-production', name: 'Manufacturing & Production' },
   projects: { slug: 'projects-improvement', name: 'Projects & Improvement' },
   business: { slug: 'business-commercial', name: 'Business & Commercial' },
-  products: null, technology: null, ideas: null,
+  products: null, technology: null, ideas: null, medical: null,
 };
 
 // ---------- Learning pathways: Learn → Apply → Verify → Improve ----------

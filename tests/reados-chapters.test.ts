@@ -9,7 +9,7 @@ import worker, { type Env } from '../src/worker.ts';
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const CHAPTERS = 'src/content/reados-chapters';
-const NAMES: Record<string, string> = { Engineering: 'engineering', Manufacturing: 'manufacturing', Operations: 'operations', Projects: 'projects', Ideas: 'ideas', Products: 'products', Technology: 'technology', Business: 'business' };
+const NAMES: Record<string, string> = { Engineering: 'engineering', Manufacturing: 'manufacturing', Operations: 'operations', Projects: 'projects', Ideas: 'ideas', Products: 'products', Technology: 'technology', Business: 'business', Medical: 'medical' };
 
 const chapters = readdirSync(join(process.cwd(), CHAPTERS))
   .filter((f) => /^[^_].*\.mdx?$/.test(f))
