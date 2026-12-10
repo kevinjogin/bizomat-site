@@ -24,7 +24,7 @@ async function team(label: string) {
   const data = (await res.json()) as any;
   if (res.status !== 201) throw new Error(`create company ${res.status}: ${JSON.stringify(data)}`);
   const co = data.company.id as string;
-  const people: Record<string, Client> = {};
+  const people = {} as Record<'sales' | 'controller' | 'service', Client>;
   for (const [key, role] of [['sales', 'sales_manager'], ['controller', 'finance_controller'], ['service', 'service_agent']] as const) {
     const p = await signup(`${label} ${key}`);
     const inv = await owner.json('POST', `/api/company/c/${co}/invitations`, { email: p.email, role: 'member', tasksRole: 'member', crmRole: 'manager', finRole: 'finance_manager' });
