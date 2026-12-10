@@ -1,7 +1,8 @@
 # The supplier portal
 
-Batch 2, item 5 (owner's request of 20 Nov 2026). Catalogue module 41. **Built behind the flag `supplier_portal`, which
-ships off**: nothing of it answers until a platform admin switches it on in the Admin Control Centre (for everyone, a
+Batch 2, item 5 (owner's request of 20 Nov 2026). Catalogue module 41. **Switched on for everyone on 10 Dec 2026** (the
+owner's approval; migration 0050 sets the global value, a platform admin can switch it off again). It was built behind
+the flag `supplier_portal`, which shipped off: nothing of it answers until a platform admin switches it on in the Admin Control Centre (for everyone, a
 rollout stage or one company). Code: `apps/work/src/worker/erp/supplier-portal.ts`; screens
 `apps/work/src/client/system/erp/SupplierPortal.tsx`; migration `0041_erp_batch2.sql`; tests
 `apps/work/test/supplier-portal.test.ts`.
@@ -37,9 +38,24 @@ two-factor sign-in when that is on), and never company membership:
 
 Everything is in the company's history (`erp_events`) and the audit log.
 
+## Invoices, catalogue and details (10 Dec 2026)
+
+- **Invoices** (`erp_supplier_invoices`): sent against one of the supplier's sent orders, line by line (order line,
+  quantity, unit price) with tax; one invoice number per supplier. A buyer, procurement manager or ERP administrator
+  accepts it, which starts a draft three-way invoice match (`im_match`, Invoice matching) with the invoiced lines loaded
+  against the order and receipts where that module is on, or disputes it with a note the supplier sees.
+- **Catalogue updates** (`erp_catalogue_proposals`): proposed part numbers, prices, lead times and minimum orders for
+  products the company already buys from the supplier, and new items. Accepting (`product_suppliers.edit`) applies them
+  to `erp_product_suppliers`; a new item counts only when linked to a product. Five open updates at most.
+- **Changes of details** (`erp_supplier_detail_requests`): email, phone, website, addresses, contacts and certificates
+  (`erp_supplier_certificates`, recorded as stated). One open change at a time; accepted by `suppliers.edit`. Anything
+  that looks like bank details is refused: a changed bank account is the classic invoice fraud, so it is confirmed by
+  phone and entered in Finance.
+
 ## Not done
 
-- Supplier invoices are not entered through the portal (they reach Finance as bills from receipts, as before).
-- Catalogues, price updates and the supplier's own details (bank account, certificates register) are not self-service.
+- An accepted invoice does not make a Finance bill by itself: the bill still comes from the receipt, and the match
+  compares them.
+- Bank details are never self-service.
 - Documents uploaded through the portal are not scanned for malware (the scanning of verification documents is a
   separate service behind its own flag); only PDF and image types are accepted.
