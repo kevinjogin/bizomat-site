@@ -19,6 +19,7 @@ export const READOS_SUBJECTS: ReadosSubject[] = [
   { name: 'Business', slug: 'business', icon: 'briefcase', description: 'Finance, strategy, governance and leadership' },
   { name: 'Products', slug: 'products', icon: 'box', description: 'Product development, validation and launches' },
   { name: 'Ideas', slug: 'ideas', icon: 'bulb', description: 'Innovation, exploration and practical concepts' },
+  { name: 'Medical', slug: 'medical', icon: 'cross', description: 'Nursing, health care and clinical exam preparation' },
 ];
 
 // Each entry carries its chapter titles and links, so search can point straight to a matching chapter.

@@ -102,6 +102,7 @@ export const CATEGORY_COVERS: Record<string, Look> = {
   business: { motif: 'compass', tone: 'graphite' },
   products: { motif: 'exploded', tone: 'graphite' },
   ideas: { motif: 'orbit', tone: 'carbon' },
+  medical: { motif: 'mind', tone: 'ember' },
 };
 
 /** Individually authored publications and guides. */

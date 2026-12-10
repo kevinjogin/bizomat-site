@@ -38,6 +38,23 @@ Activity statements include: assistive devices, elimination, mobility and immobi
 | Urinary | Urinary stasis, infection, calculi | Fluids, mobilisation |
 | Psychological | Depression, sensory deprivation | Social contact, routine, involvement in care |
 
+```figure
+type: steps
+title: Walking with a walker
+- Move the walker | About one step forward
+- * Step in with the weak leg | Weight through the hands
+- Bring the strong leg through | Then repeat
+```
+
+```figure
+type: compare
+title: Stairs with crutches
+rowhead: Direction
+cols: Leads | Follows
+- Up | Strong leg | Crutches and weak leg
+- Down | Crutches and weak leg | Strong leg
+```
+
 ## 7.3 Positioning
 
 | Situation | Position | Why |
@@ -79,12 +96,32 @@ Activity statements include: assistive devices, elimination, mobility and immobi
 - Signs of wound infection: increasing redness, warmth, swelling, pain, purulent drainage, fever.
 - Don't massage reddened bony prominences; use barrier creams for moisture; lift, don't drag (shear).
 
+```figure
+type: layers
+title: Pressure injury stages, from surface to depth
+- Stage 1 | Intact skin, non-blanchable redness
+- Stage 2 | Partial thickness, dermis exposed or blister
+- Stage 3 | Full thickness, fat visible
+- * Stage 4 | Bone, tendon or muscle exposed
+```
+
 ## 7.5 Casts and traction
 
 - **Neurovascular checks (the 6 Ps):** pain (especially out of proportion or with passive stretch), pallor, pulselessness, paraesthesia, paralysis, poikilothermia (coolness).
 - **Compartment syndrome** is an emergency: severe pain unrelieved by opioids and worse with passive stretch. Notify immediately; don't elevate above heart level; the cast may need to be split.
 - **New plaster cast:** handle with palms, not fingertips; leave uncovered to dry; elevate on pillows.
 - **Traction:** weights hang freely and are never removed without an order; keep the client centred in bed; pin-site care per policy.
+
+```figure
+type: checklist
+title: Neurovascular checks: the 6 Ps
+- Pain | Out of proportion, or worse with passive stretch
+- Pallor | Pale or dusky skin
+- Pulselessness | Weak or absent distal pulse
+- Paraesthesia | Tingling or burning
+- Paralysis | Cannot move the fingers or toes
+- Poikilothermia | Cool to touch
+```
 
 ## 7.6 Nutrition and hydration
 
@@ -128,6 +165,15 @@ Activity statements include: assistive devices, elimination, mobility and immobi
 - **Pain scales:** numeric 0–10 for adults; FACES for children from about 3 years; FLACC (Face, Legs, Activity, Cry, Consolability) for infants and non-verbal clients; tools such as PAINAD for advanced dementia.
 - **Non-drug measures:** repositioning, heat (chronic muscle pain) or cold (acute injury, first 24–48 h), massage (not over a suspected DVT), distraction, music, guided imagery, relaxation breathing, TENS.
 - **Reassess** after every intervention, typically 30 minutes after an IV analgesic and 60 minutes after an oral one.
+
+```figure
+type: cycle
+title: The pain management loop
+- Assess | Location, intensity, quality, timing
+- Intervene | Drug and non-drug measures
+- Reassess | About 30 min after IV, 60 min after oral
+- Adjust | Change the plan if relief is not enough
+```
 
 ## 7.9 Hygiene, dignity and privacy
 

@@ -29,7 +29,7 @@ The former Insights section was retired on 17 October 2026: all 750 articles bec
 title: "Specific, useful title"          # 5–120 characters
 description: "Plain summary…"            # 50–200 (aim 120–190)
 publishDate: 2026-10-08                  # today in Sydney; never a future date
-category: "Business"                     # Engineering, Manufacturing, Operations, Projects, Ideas, Products, Technology or Business
+category: "Business"                     # Engineering, Manufacturing, Operations, Projects, Ideas, Products, Technology, Business or Medical
 tags:                                     # 2–5 from src/config/taxonomy.ts
   - operations
   - strategy

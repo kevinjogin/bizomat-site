@@ -40,6 +40,25 @@ The NCLEX uses generic names and expects you to know each major class: what it d
 | -triptan | Serotonin agonist (migraine) | sumatriptan |
 | -mab | Monoclonal antibody | infliximab, adalimumab |
 
+```figure
+type: tree
+title: Read the class from the name
+- Common drug-name endings
+  - Heart and blood pressure
+    - -olol | Beta blocker
+    - -pril | ACE inhibitor
+    - -sartan | Angiotensin receptor blocker
+  - Clotting
+    - -parin | Heparin
+    - -xaban | Direct oral anticoagulant
+  - Infection
+    - -mycin, -micin | Aminoglycoside
+    - -floxacin | Fluoroquinolone
+  - Lungs
+    - -terol | Beta-2 agonist
+    - -tropium | Anticholinergic
+```
+
 ## 9.2 Cardiovascular drugs
 
 | Class | Main uses | Key adverse effects | Nursing checks and teaching |
@@ -68,6 +87,16 @@ The NCLEX uses generic names and expects you to know each major class: what it d
 | Dabigatran | No routine test | Idarucizumab | Swallow capsules whole |
 | Aspirin, clopidogrel | – | – | Stop before surgery as directed; GI bleeding risk |
 | Alteplase / tenecteplase | Neuro checks, bleeding | – | Avoid IM injections and invasive procedures; watch for bleeding and intracranial haemorrhage |
+
+```figure
+type: checklist
+title: What makes you hold the dose?
+- Digoxin | Apical pulse under 60, low potassium, toxicity signs
+- Beta blocker | Heart rate under 60 or low systolic BP
+- Loop diuretic | Potassium low, client hypotensive
+- Warfarin | INR above the target range
+- Rapid-acting insulin | Low glucose, or no meal ready
+```
 
 ## 9.3 Respiratory drugs
 
@@ -113,6 +142,20 @@ The NCLEX uses generic names and expects you to know each major class: what it d
 | Corticosteroids | Hyperglycaemia, infection risk, mood change, osteoporosis, peptic ulcer, fluid retention; take with food in the morning; **taper, never stop suddenly** (adrenal crisis) |
 | Desmopressin | Diabetes insipidus; watch for hyponatraemia and fluid overload |
 
+```figure
+type: range
+title: How long insulin lasts
+min: 0
+max: 24
+unit: h
+ticks: 0 h | 12 h | 24 h
+caption: Bars run from onset to the end of action; hypoglycaemia is most likely at the peak.
+- Rapid-acting | 0.2 | 5 | Peak 1–2 h
+- Short-acting (regular) | 0.5 | 8 | Peak 2–4 h
+- Intermediate (NPH) | 1 | 18 | Peak 4–12 h
+- * Long-acting | 1 | 24 | Little or no peak
+```
+
 ## 9.5 Neurological and psychiatric drugs
 
 | Drug / class | Key adverse effects | Nursing points |
@@ -136,6 +179,15 @@ The NCLEX uses generic names and expects you to know each major class: what it d
 | Benzodiazepines | Sedation, respiratory depression, dependence | Flumazenil reverses; taper |
 | Stimulants for ADHD (methylphenidate) | Insomnia, appetite loss, growth slowing | Give in the morning; monitor growth |
 
+```figure
+type: decision
+title: A client on an antipsychotic is unwell
+question: Which pattern fits?
+- Muscle spasm, restlessness, tremor | Extrapyramidal effects | Report; anticholinergic for acute dystonia
+- * Fever, severe rigidity, confusion | Neuroleptic malignant syndrome | Emergency: stop the drug, cool, support
+- Sore throat and fever on clozapine | Possible agranulocytosis | Hold, notify, full blood count
+```
+
 ## 9.6 Analgesics
 
 | Drug | Key points |
@@ -144,6 +196,16 @@ The NCLEX uses generic names and expects you to know each major class: what it d
 | Patient-controlled analgesia | Only the client presses the button; monitor sedation and RR; naloxone available |
 | NSAIDs (ibuprofen, naproxen) | GI bleeding, kidney injury, raised BP; take with food; avoid in late pregnancy, kidney disease, peptic ulcer |
 | Paracetamol (acetaminophen) | Maximum usually 4 g/day for adults (lower with liver disease or alcohol use); overdose → liver failure → acetylcysteine |
+
+```figure
+type: steps
+title: Opioid respiratory depression
+- Recognise | RR under 12, increasing sedation
+- * Stop the opioid | Including the PCA
+- Stimulate and support breathing | Oxygen, airway
+- Give naloxone as prescribed | Watch for re-sedation
+- Notify | And document
+```
 
 ## 9.7 Anti-infectives
 

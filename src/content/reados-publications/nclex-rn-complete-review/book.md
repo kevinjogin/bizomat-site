@@ -2,7 +2,7 @@
 title: NCLEX-RN Complete Review
 subtitle: Clinical judgment for the 2026 test plan, written for nurses on the Australian OBA pathway
 description: An original NCLEX-RN review across all eight client-needs areas, with NGN strategies, worked cases, practice items and US–Australian practice notes.
-category: Ideas
+category: Medical
 tags: [people, quality, communication]
 author: BIZOMAT
 publisher: BIZOMAT Library

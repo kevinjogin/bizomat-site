@@ -38,6 +38,10 @@ export const CATEGORIES = {
     name: 'Business',
     description: 'Operations, building businesses, systems and decisions.',
   },
+  medical: {
+    name: 'Medical',
+    description: 'Nursing, health care and clinical exam preparation.',
+  },
 } as const;
 
 export type CategorySlug = keyof typeof CATEGORIES;

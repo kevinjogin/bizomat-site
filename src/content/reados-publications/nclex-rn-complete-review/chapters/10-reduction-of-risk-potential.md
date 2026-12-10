@@ -34,6 +34,16 @@ Example: BP 90/60 → MAP = (90 + 120) ÷ 3 = 70 mmHg.
 
 **Orthostatic hypotension:** a fall of at least 20 mmHg systolic or 10 mmHg diastolic within 3 minutes of standing, often with a rise in heart rate. Measure lying, then sitting or standing; stop if the client becomes dizzy.
 
+```figure
+type: formula
+title: Mean arterial pressure
+formula: MAP = (SBP + 2 × DBP) ÷ 3
+step: BP 90/60: (90 + 120) ÷ 3 = 70 mmHg
+step: BP 84/48: (84 + 96) ÷ 3 = 60 mmHg, below the 65 target
+- SBP | Systolic pressure
+- DBP | Diastolic pressure
+```
+
 ## 10.3 Laboratory values
 
 **Electrolytes and kidney function**
@@ -94,6 +104,19 @@ Example: BP 90/60 → MAP = (90 + 120) ÷ 3 = 70 mmHg.
 
 **Specimen collection:** midstream clean-catch urine for culture (clean front to back, start voiding, collect midstream); 24-hour urine (discard the first void, then collect everything including the final void at 24 hours; keep on ice if required); blood cultures before antibiotics, from two sites; stool for occult blood (avoid red meat and some drugs before, per the test).
 
+```figure
+type: range
+title: Potassium: the narrow safe band
+min: 2
+max: 7
+unit: mmol/L
+ticks: 2 | 4.5 | 7
+caption: Either side of the band risks dysrhythmias.
+- Hypokalaemia | 2 | 3.5 | Flat T, U waves
+- * Normal | 3.5 | 5 | Target
+- Hyperkalaemia | 5 | 7 | Peaked T, wide QRS
+```
+
 ## 10.4 Arterial blood gases
 
 | Value | Normal |
@@ -129,6 +152,15 @@ Example: BP 90/60 → MAP = (90 + 120) ÷ 3 = 70 mmHg.
 | 7.30 | 30 | 14 | Metabolic acidosis, partially compensated |
 | 7.37 | 58 | 33 | Respiratory acidosis, fully compensated (pH on the acid side) |
 | 7.52 | 46 | 36 | Metabolic alkalosis, partially compensated |
+
+```figure
+type: steps
+title: Interpreting an ABG in four steps
+- Look at pH | Under 7.35 acidosis; over 7.45 alkalosis
+- Check PaCO₂ | Opposite direction to pH means respiratory
+- Check HCO₃⁻ | Same direction as pH means metabolic
+- * Look for compensation | Other value moving: partial if pH abnormal, full if normal
+```
 
 ## 10.5 Diagnostic tests
 
@@ -177,6 +209,16 @@ Example: BP 90/60 → MAP = (90 + 120) ÷ 3 = 70 mmHg.
 | DVT | Day 5–14 | Unilateral calf swelling, pain, warmth | Don't massage; notify; anticoagulation |
 | Pulmonary embolism | Any time | Sudden dyspnoea, pleuritic pain, tachycardia, anxiety, hypoxaemia | High Fowler's, oxygen, rapid response, anticoagulation |
 
+```figure
+type: timeline
+title: When post-operative complications usually appear
+- Recovery | Airway obstruction | Jaw thrust, suction
+- First 24–48 h | Haemorrhage, atelectasis | Pulse, BP, breath sounds
+- Day 3–7 | Pneumonia, wound infection | Fever, crackles, drainage
+- * Day 5–8 | Dehiscence, evisceration | Cover with moist sterile dressing
+- Day 5–14 | DVT and PE | Calf pain, sudden dyspnoea
+```
+
 ## 10.7 Tubes, drains and airways
 
 **Chest drain**
@@ -197,6 +239,15 @@ Example: BP 90/60 → MAP = (90 + 120) ÷ 3 = 70 mmHg.
 - Spare tracheostomy tube (same size and one smaller), obturator and suction at the bedside.
 - Suction: pre-oxygenate; sterile technique; apply suction only while withdrawing; no more than 10–15 seconds per pass; rest and re-oxygenate between passes.
 - If the tube is dislodged in the first days after insertion: call for help; keep the stoma open with the obturator or retention sutures per policy; oxygenate.
+
+```figure
+type: decision
+title: Bubbling in a chest drain
+question: Where and when is it bubbling?
+- Water seal, with coughing (pneumothorax) | Expected | Air leaving the pleural space
+- * Water seal, continuously | Air leak | Check from the client outwards
+- Suction-control chamber, gently | Expected | Wet suction working
+```
 
 ## 10.8 Running case – Mr Okafor's pre-operative check
 

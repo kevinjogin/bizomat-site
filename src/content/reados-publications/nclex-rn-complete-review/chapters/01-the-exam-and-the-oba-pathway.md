@@ -23,6 +23,17 @@ The NMBA uses the OBA to assess internationally qualified registered nurses whos
 
 **Check before you book:** AHPRA's requirements, fees and timelines change. Confirm each step on the AHPRA and NMBA websites, and keep copies of every letter and reference number.
 
+```figure
+type: steps
+title: Your path to Australian registration
+caption: The NCLEX-RN is the first assessment stage; the OSCE can be booked only after you pass it.
+- Self-check and application | AHPRA streams you by where and how you qualified
+- AHPRA referral | You are referred to the Outcomes-Based Assessment
+- * OBA Part 1: NCLEX-RN | Register with Pearson VUE, receive your Authorisation to Test, book a centre
+- OBA Part 2: OSCE | Ten timed clinical stations run by AHPRA
+- Registration with the NMBA | Once both parts and all registration standards are met
+```
+
 ## 1.2 What the exam is designed to measure
 
 The NCLEX tests whether you can make **safe, effective decisions as a newly licensed nurse**. It is not a test of everything a nurse knows. It is built from a practice analysis: NCSBN surveys thousands of newly licensed nurses every three years about what they do, how often, and how important each activity is. The 2026 test plan comes from the 2024 practice analysis.
@@ -52,6 +63,22 @@ Running through every category are **integrated processes**: the nursing process
 
 **What changed in 2026:** the weightings did not change from the 2023 plan. The plan adds health equity to its foundational beliefs, renames the safety subcategory to emphasise infection *prevention*, and adds an activity statement on maintaining client dignity and privacy during care. If your study materials were written after the 2023 Next Generation NCLEX launch, they are still current; materials written before 2023 miss the clinical judgment item types.
 
+```figure
+type: bars
+title: Share of items by client-needs area
+caption: Bars show the middle of each 2026 test plan range; the range itself is beside each bar.
+unit: %
+max: 21
+- * Management of Care | 18 | 15–21%
+- Safety and Infection Prevention | 13 | 10–16%
+- Health Promotion | 9 | 6–12%
+- Psychosocial Integrity | 9 | 6–12%
+- Basic Care and Comfort | 9 | 6–12%
+- * Pharmacological Therapies | 16 | 13–19%
+- Reduction of Risk Potential | 12 | 9–15%
+- Physiological Adaptation | 14 | 11–17%
+```
+
 ## 1.4 How computerised adaptive testing works
 
 The NCLEX is a **computerised adaptive test (CAT)**. Every item has a known difficulty level. After each answer, the computer re-estimates your ability and chooses the next item so that you have about a 50% chance of answering it correctly. If you answer well, items get harder; if you struggle, they get easier.
@@ -59,6 +86,16 @@ The NCLEX is a **computerised adaptive test (CAT)**. Every item has a known diff
 This is why the exam **feels hard for everyone.** A strong candidate is pushed into very difficult items; a weaker candidate gets easier items but still finds them about 50/50. Feeling unsure during the exam is normal and tells you nothing about your result.
 
 **The passing standard** is a fixed point on the ability scale (0.00 logits for the RN exam under the current plan). You pass when the computer is confident your ability is above that line. There is no set percentage of correct answers.
+
+```figure
+type: cycle
+title: How the adaptive test chooses each item
+caption: The loop repeats until the computer is confident which side of the passing standard you are on.
+- You answer an item | Right or wrong, the answer is recorded
+- Ability is re-estimated | The estimate moves up or down
+- The next item is chosen | About a 50% chance of a correct answer at your level
+- Confidence is checked | Stop if clearly above or below the standard
+```
 
 ## 1.5 Exam length and the stopping rules
 
@@ -78,6 +115,15 @@ The exam stops under one of three rules:
 3. **Run-out-of-time rule.** If time expires, you fail if you have not answered the minimum number of items. If you have, the result is based on your ability estimate at that point. Pace yourself so this rule never applies.
 
 **Myth:** "If the exam shuts off at 85, you passed" (or failed). Neither is true. A short exam simply means the computer reached a confident decision early, in either direction.
+
+```figure
+type: decision
+title: Why the exam stopped
+question: Which stopping rule applied?
+- Confident early | Exam ends | Can happen at item 85, for a pass or a fail
+- Close to the standard | Runs to 150 items | The final ability estimate decides
+- * Time runs out | Below the minimum = fail | Otherwise the estimate at that point decides
+```
 
 ## 1.6 Pacing
 
@@ -123,6 +169,16 @@ This plan assumes 2–3 hours a day, 5–6 days a week, and a question bank alon
 3. In a log, write the **rule** you broke, not the fact you missed. For example: "I chose to assess when the stem showed an emergency – act first."
 4. Every Sunday, reread the log. The same five or six errors usually cause most wrong answers.
 
+```figure
+type: timeline
+title: The 12-week plan at a glance
+- Weeks 1–2 | The exam and Management of Care | Item formats, priority frameworks, delegation
+- Weeks 3–6 | Safety to Basic Care | Infection prevention, lifespan, mental health, positioning
+- * Weeks 7–8 | Pharmacology | Calculations, IV, blood, drug classes
+- Weeks 9–11 | Risk reduction and adaptation | Labs, perioperative care, emergencies, timed practice
+- Week 12 | Full practice test | Review weak areas, then rest for two days
+```
+
 ## 1.9 Preparing as an internationally qualified nurse
 
 Experienced nurses from other countries often find the NCLEX harder than expected. The content is familiar; the frame of reference is not. Four adjustments make the biggest difference.
@@ -136,6 +192,15 @@ Experienced nurses from other countries often find the NCLEX harder than expecte
 **Use a question bank written for the current exam.** Choose one that includes NGN case studies, bow-tie and trend items and partial-credit scoring. Track your scores by client-needs area, not just overall, and compare them with the test-plan weightings in section 1.3.
 
 Exam anxiety is common and manageable. Sleep normally the week before, take the scheduled breaks, and remember the adaptive design: every candidate meets items that feel too hard. Return to slow breathing and the priority frameworks whenever a run of difficult items shakes your confidence.
+
+```figure
+type: checklist
+title: Four adjustments for internationally qualified nurses
+- Answer as a US entry-level RN | The textbook safe answer wins over local habit
+- Learn US drug names and units | Acetaminophen, albuterol, pounds, Fahrenheit, mg/dL
+- Practise reading at exam pace | Question first, then the record, numbers on the noteboard
+- Use a current NGN question bank | Track scores by client-needs area
+```
 
 ## 1.10 Common error: studying for recall instead of judgment
 
