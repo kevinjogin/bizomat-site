@@ -212,6 +212,38 @@ const guide: Guide = {
       ],
       after: 'Supplier performance (on time, in full, lead time) is measured from receipts and shows on the supplier’s page.',
     },
+    {
+      id: 'supplier-portal',
+      title: 'Work with a supplier through the supplier portal',
+      outcome: 'The supplier’s own people answer orders, quote, send invoices and keep their catalogue and details up to date, and you decide each one.',
+      needs: 'Buyer, procurement manager or ERP administrator invites and decides invoices; buyers and engineers decide catalogue updates; buyers and procurement managers decide changes to details.',
+      steps: [
+        {
+          title: 'Invite the supplier’s person',
+          body: 'Open the supplier, find Supplier portal, type their email address and choose Invite. They sign in or create a BIZOMAT account with that address and accept. They never become members of your company.',
+          where: 'Invite',
+        },
+        {
+          title: 'Let them answer and quote',
+          body: 'In the portal they see only this supplier’s sent purchase orders and requests for quotation. They accept an order with a promised date or decline it with a reason, send a quotation while a request is open, and add documents.',
+        },
+        {
+          title: 'Receive their invoice',
+          body: 'On an order’s page in the portal they choose Send the invoice with its number, date, tax and line quantities and prices. It shows under From the supplier portal on the supplier’s page.',
+          where: 'From the supplier portal',
+        },
+        {
+          title: 'Accept or dispute the invoice',
+          body: 'Accept starts a three-way match in Invoice matching (where that module is on), with the invoiced lines loaded against the order and receipts; check the match there. Dispute asks for a note that the supplier sees.',
+          where: 'Accept',
+        },
+        {
+          title: 'Decide catalogue updates and changes of details',
+          body: 'Catalogue updates change the part number, price, lead time and minimum order you record for products the supplier sells you. New items are recorded for you to link to a product. Changes to contact details, contacts and certificates apply only once you accept. Bank details are never changed through the portal: confirm them by phone on a number you already hold.',
+        },
+      ],
+      after: 'Ending a person’s access closes the portal to them at once. Certificates are recorded as the supplier states them; BIZOMAT does not check them.',
+    },
   ],
   buttons: [
     { label: 'New supplier', does: 'Adds a supplier, pending approval.', when: 'Before you ask a new supplier for prices or order from it.' },
@@ -226,6 +258,8 @@ const guide: Guide = {
     { label: 'Amend', does: 'Reopens an approved, sent or partly received order to change it, keeping the version before.', when: 'When quantities, prices or dates change after approval.', after: 'It goes back through approval.' },
     { label: 'Receive goods', does: 'Records a goods receipt against the order and brings accepted goods into stock.', when: 'When a delivery arrives. Warehouse roles only.' },
     { label: 'Make a draft bill in Finance', does: 'Makes one draft supplier bill in Finance from the receipt.', when: 'After the receipt, by someone whose Finance role may create bills.', after: 'The bill is approved and its payment recorded in Finance.' },
+    { label: 'Invite', does: 'On a supplier’s Supplier portal: invites one of the supplier’s people by email.', when: 'When the supplier should answer orders, quote and invoice in BIZOMAT.' },
+    { label: 'Accept', does: 'Under From the supplier portal: accepts an invoice (starting an invoice match), a catalogue update or a change of details.', when: 'After checking what the supplier sent.', after: 'Reject or Dispute asks for a note the supplier sees.' },
   ],
   faqs: [
     {
@@ -270,9 +304,7 @@ const guide: Guide = {
   workflows: ['procure-to-pay', 'bom-to-production'],
   notYet: [
     { text: 'Emailing purchase orders and requests for quotation with the PDF attached (today: download, send from your own email, record as sent).', status: 'planned' },
-    { text: 'Three-way matching against the supplier’s own invoice (receipts and their draft bills are linked today).', status: 'planned' },
     { text: 'Supplier qualification, supplier contracts and purchase scheduling.', status: 'planned' },
-    { text: 'A supplier portal where the supplier’s own people see their orders and requests for quotation, answer orders, send quotations and add documents: built, and switched off until BIZOMAT turns it on.', status: 'in-development' },
     { text: 'Posting the value of goods received to Finance’s ledger (recorded as planned; nothing is posted).', status: 'planned' },
   ],
   keywords: [

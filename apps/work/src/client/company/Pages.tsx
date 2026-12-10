@@ -926,6 +926,7 @@ export function Settings() {
         </section>
       ) : null}
       {admin ? <SupportAccess companyId={c.id} /> : null}
+      {admin ? <SingleSignOn companyId={c.id} /> : null}
       {view.me.role === 'owner' ? (
         <section className="card card-pad stack">
           <h2 className="crm-subhead">Close the company account</h2>
@@ -1076,5 +1077,57 @@ export function Projects() {
       ) : <EmptyState icon="grid" title="No shared projects yet">Projects made in Project Management, or started from a CRM deal, show here.</EmptyState>}
       <p className="muted small">Figures come from posted entries in Finance tagged with the project. A dash means the project is not tracked in Finance, or your Finance role does not show reports. Tracking a project needs a Finance role that manages accounting.</p>
     </div>
+  );
+}
+
+// ------------------------------------------------------------------ single sign-on (SAML; flag sso_saml)
+
+interface SsoView {
+  available: boolean;
+  sp: { entityId: string; acs: string };
+  connection: { idpEntityId: string; ssoUrl: string; certificate: string; domains: string[]; enabled: boolean } | null;
+}
+
+export function SingleSignOn({ companyId }: { companyId: string }) {
+  const key = ['company', companyId, 'sso'];
+  const q = useQuery({ queryKey: key, queryFn: () => get<SsoView>(`/auth/sso/config/${companyId}`), retry: false });
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [f, setF] = useState<{ idpEntityId: string; ssoUrl: string; certificate: string; domains: string; enabled: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+  if (!q.data?.available) return null;
+  const v = q.data;
+  const form = f ?? { idpEntityId: v.connection?.idpEntityId ?? '', ssoUrl: v.connection?.ssoUrl ?? '', certificate: v.connection?.certificate ?? '', domains: (v.connection?.domains ?? []).join(', '), enabled: v.connection?.enabled ?? false };
+  const save = async (e: FormEvent) => {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      await put(`/auth/sso/config/${companyId}`, { idpEntityId: form.idpEntityId.trim(), ssoUrl: form.ssoUrl.trim(), certificate: form.certificate.trim(), domains: form.domains.split(/[\s,]+/).filter(Boolean), enabled: form.enabled });
+      toast('Single sign-on saved');
+      setF(null);
+      await qc.invalidateQueries({ queryKey: key });
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="card card-pad stack">
+      <h2>Single sign-on (SAML)</h2>
+      <p className="muted small">People with an email address in your domains sign in through your identity provider. Give your provider these two addresses. Only existing members of the company are signed in; invite people as before. Encrypted assertions are not accepted, and the answer must be signed with RSA and SHA-256 or SHA-512.</p>
+      <dl className="small">
+        <dt>Entity id (audience)</dt><dd><code>{v.sp.entityId}</code></dd>
+        <dt>Assertion consumer service (reply address)</dt><dd><code>{v.sp.acs}</code></dd>
+      </dl>
+      <form className="stack" onSubmit={save}>
+        <div className="field"><label htmlFor="sso-entity">Identity provider entity id</label><input id="sso-entity" className="input" required value={form.idpEntityId} onChange={(e) => setF({ ...form, idpEntityId: e.target.value })} /></div>
+        <div className="field"><label htmlFor="sso-url">Sign-in address (https)</label><input id="sso-url" className="input" type="url" required value={form.ssoUrl} onChange={(e) => setF({ ...form, ssoUrl: e.target.value })} /></div>
+        <div className="field"><label htmlFor="sso-cert">Signing certificate (PEM)</label><textarea id="sso-cert" className="textarea mono" rows={5} required value={form.certificate} onChange={(e) => setF({ ...form, certificate: e.target.value })} /></div>
+        <div className="field"><label htmlFor="sso-domains">Email domains, separated by commas</label><input id="sso-domains" className="input" required value={form.domains} onChange={(e) => setF({ ...form, domains: e.target.value })} placeholder="example.com" /></div>
+        <label className="checkbox"><input type="checkbox" checked={form.enabled} onChange={(e) => setF({ ...form, enabled: e.target.checked })} /> Turn single sign-on on for these domains</label>
+        <div><button className="btn primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button></div>
+      </form>
+    </section>
   );
 }

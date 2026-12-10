@@ -133,6 +133,15 @@ const BASE: Record<string, FlagDef> = {
     enforcement: false,
     release: 'Batch 2',
   },
+  sso_saml: {
+    label: 'Single sign-on (SAML)',
+    description: 'A company’s owner or administrators connect its SAML 2.0 identity provider in the company settings; people of its email domains then sign in through it. Off: the settings and every single sign-on address answer as not found.',
+    values: ONOFF,
+    scopes: ['global', 'stage', 'company'],
+    risk: 'high',
+    enforcement: false,
+    release: 'SSO',
+  },
   self_service_password_reset: {
     label: 'Forgotten password',
     description: 'People can reset a forgotten password with a one-hour link sent to their proven email address.',

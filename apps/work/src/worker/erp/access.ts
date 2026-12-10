@@ -108,6 +108,8 @@ const READERS = ['executive', 'engineer', 'engineering_approver', 'buyer', 'proc
 export const CAPABILITIES = {
   'products.view': READERS,
   'products.edit': ['engineer', 'engineering_approver'],
+  // configure-to-order: turn a configuration of a base product into its variant (catalogue 63, 10 Dec 2026)
+  'products.configure': ['engineer', 'engineering_approver', 'sales_manager'],
   'changes.raise': ['engineer', 'engineering_approver'],
   'changes.review': ['engineering_approver'],
   'changes.approve': ['engineering_approver'],
@@ -193,6 +195,7 @@ export function capabilities(a: Pick<ErpAccess, 'roles'>): Record<Capability, bo
 
 const NEEDED: Partial<Record<Capability, string>> = {
   'products.edit': 'Only engineers, engineering approvers and ERP administrators can change products',
+  'products.configure': 'Only engineers, engineering approvers, sales managers and ERP administrators can configure a product to order',
   'changes.raise': 'Only engineers, engineering approvers and ERP administrators can raise engineering changes',
   'changes.review': 'Only engineering approvers and ERP administrators can review change requests',
   'changes.approve': 'Only engineering approvers and ERP administrators can approve or release change orders',

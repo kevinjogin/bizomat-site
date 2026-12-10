@@ -83,7 +83,7 @@ const SPECS: Record<ReportKey, Spec> = {
   aged_payables: { group: 'position', about: 'What you owe suppliers and claimants, by days past the due date.', asAt: true, schedule: true },
   cash_flow: { group: 'cash', about: 'Where cash came from and went: operating, investing and financing.', range: true, schedule: true },
   cash_forecast: { group: 'cash', about: 'Cash week by week from open invoices, bills and recurring items.', weeks: true },
-  gst: { group: 'tax', about: 'GST on sales and purchases by tax code, and a BAS worksheet.', range: true, basis: true, schedule: true },
+  gst: { group: 'tax', about: 'GST or VAT on sales and purchases by tax code, with a worksheet for the BAS, New Zealand GST return or UK VAT Return.', range: true, basis: true, schedule: true },
   trial_balance: { group: 'books', about: 'Every account’s debit or credit balance on a date. Debits equal credits.', asAt: true, schedule: true },
   general_ledger: { group: 'books', about: 'Every posted journal line, account by account, with running balances.', range: true, filters: true },
   account_transactions: { group: 'books', about: 'The posted entries of one account, with its opening and running balance.', range: true, account: true, filters: true },

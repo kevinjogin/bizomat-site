@@ -16,7 +16,7 @@ import '../../styles/erp.css';
 import { SUPPLIER_STATUS, dayText, erpPath, money, numOrNull, procurementPage, productsPage, qualityPage, useErpMe, type ErpEvent, type ErpFile, type ErpMe, type Supplier } from './api';
 import { CsvLink, ErpFiles, ErpUpload, FilterPanel, History, Pager, Props, Section, SupplierBadge, options } from './common';
 import { NoteDialog } from './Changes';
-import { SupplierPortalPanel } from './SupplierPortal';
+import { SupplierPortalPanel, SupplierPortalRequests } from './SupplierPortal';
 import { PoEditor, PurchaseOrderDetail, PurchaseOrdersPage, ReceiptDetail, ReceiptsPage, RequisitionDetail, RequisitionsPage, RfqDetail, RfqsPage } from './Purchasing';
 
 export function ProcurementArea({ companyId, companyName }: { companyId: string; companyName: string }) {
@@ -400,6 +400,7 @@ function SupplierDetail({ companyId, me }: { companyId: string; me: ErpMe }) {
             <ErpFiles files={v.files} canRemove={v.can.edit} onRemove={(f) => void removeFile(f)} />
           </Section>
           <SupplierPortalPanel companyId={companyId} supplierId={s.id} canEdit={v.can.edit} />
+          <SupplierPortalRequests companyId={companyId} supplierId={s.id} />
           <Section title="History"><History events={v.history as any} /></Section>
         </div>
       </div>

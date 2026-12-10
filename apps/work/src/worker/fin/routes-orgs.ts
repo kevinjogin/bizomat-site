@@ -15,7 +15,7 @@ import { validateUpload } from '../routes/files';
 import { isSupportedCurrency } from '../../shared/money';
 import { CONFIGURABLE_ROLES, FIN_MODULES, FIN_ROLE_LABELS, INVITABLE_ROLES, WORKSPACE_KINDS, defaultPerms, isScopedAction, moduleActions, resolvePerms, type FinRole, type WorkspaceKind } from '../../shared/fin/roles';
 import { BUSINESS_CHART, PERSONAL_CHART } from '../../shared/fin/charts';
-import { DEFAULT_TAX_CODES } from '../../shared/fin/tax';
+import { defaultTaxCodes, regimeOf } from '../../shared/fin/tax';
 import { finSettings } from '../../shared/fin/settings';
 import { type FinAccess, type FinOrgRow, deny, requireOrg, requirePerm } from './access';
 import { FIN_NOTIFICATION_KEYS, FIN_NOTIFICATION_TYPES, auditStmt, finNotify, finUrl } from './util';
@@ -108,7 +108,8 @@ export function createOrgStmts(db: D1Database, input: { name: string; kind: Work
   ];
   const taxIds = new Map<string, string>();
   if (business) {
-    for (const tc of DEFAULT_TAX_CODES) {
+    // the tax codes of the workspace's country: Australia's GST, New Zealand's GST or the UK's VAT (shared/fin/tax.ts)
+    for (const tc of defaultTaxCodes(regimeOf(input.country ?? 'Australia'))) {
       const tid = newId();
       taxIds.set(tc.key, tid);
       stmts.push(db.prepare('INSERT INTO fin_tax_codes (id, org_id, code, name, rate_bp, direction, bas_json, system_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(tid, id, tc.code, tc.name, tc.rateBp, tc.direction, JSON.stringify(tc.bas), tc.key, t));
@@ -234,7 +235,7 @@ orgRoutes.patch('/orgs/:org', async (c) => {
     const has = await c.env.DB.prepare('SELECT COUNT(*) AS n FROM fin_tax_codes WHERE org_id = ?').bind(a.orgId).first<{ n: number }>();
     if (!has?.n) {
       const taxIds = new Map<string, string>();
-      for (const tc of DEFAULT_TAX_CODES) {
+      for (const tc of defaultTaxCodes(regimeOf(next.country))) {
         const tid = newId();
         taxIds.set(tc.key, tid);
         stmts.push(c.env.DB.prepare('INSERT INTO fin_tax_codes (id, org_id, code, name, rate_bp, direction, bas_json, system_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(tid, a.orgId, tc.code, tc.name, tc.rateBp, tc.direction, JSON.stringify(tc.bas), tc.key, now()));

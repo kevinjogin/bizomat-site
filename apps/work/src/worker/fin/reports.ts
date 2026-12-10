@@ -5,7 +5,7 @@
 import { HttpError, parseJson, placeholders } from '../lib/util';
 import { SUBTYPES, CASH_SUBTYPES } from '../../shared/fin/charts';
 import { addDays, addMonths, daysBetween, endOfMonth, fyStart, monthOf, monthsBetween, nextDate, startOfMonth } from '../../shared/fin/dates';
-import { BAS_LABELS, BAS_ORDER, SIMPLER_BAS, basOf, type BasLabel } from '../../shared/fin/tax';
+import { BAS_LABELS, BAS_ORDER, REGIMES, SIMPLER_BAS, basOf, gbReturn, labelsOf, nzReturn, regimeOf, sumLabels, type BasLabel } from '../../shared/fin/tax';
 import type { FinAccess } from './access';
 import { type AccountRow, chartOf, natural } from './ledger';
 import type { ReportTable } from './pdf';
@@ -728,7 +728,10 @@ export async function gstReport(db: D1Database, a: FinAccess, p: ReportParams): 
     }
   }
   const rows: ReportRow[] = [];
+  const regime = regimeOf(a.org.country);
+  const info = REGIMES[regime];
   const bas = Object.fromEntries(BAS_ORDER.map((k) => [k, 0])) as Record<BasLabel, number>;
+  const totals: { labels: ReturnType<typeof labelsOf>; net: number; tax: number }[] = [];
   for (const dir of ['sales', 'purchases', 'both'] as const) {
     const codes = [...per.entries()].filter(([id]) => dirOf(id) === dir);
     if (!codes.length) continue;
@@ -737,7 +740,29 @@ export async function gstReport(db: D1Database, a: FinAccess, p: ReportParams): 
       const tc = chart.taxCodes.get(codeId)!;
       rows.push({ cells: [`${tc.code} ${tc.name}`, v.net, v.gst, v.net + v.gst], indent: 1 });
       for (const lbl of basOf(tc.bas_json)) bas[lbl] += lbl === '1A' || lbl === '1B' ? v.gst : v.net + v.gst;
+      totals.push({ labels: labelsOf(tc.bas_json), net: v.net, tax: v.gst });
     }
+  }
+  const columns = [{ label: 'Tax code' }, { label: 'Net', align: 'right' as const }, { label: info.tax, align: 'right' as const }, { label: 'Total', align: 'right' as const }];
+  if (regime !== 'AU') {
+    // New Zealand's GST return or the UK's VAT Return, from the labels on the tax codes (src/shared/fin/tax.ts).
+    const ret = regime === 'NZ' ? nzReturn(sumLabels(totals)) : gbReturn(sumLabels(totals));
+    rows.push({ cells: [`${info.returnName} worksheet`, null, null, null], style: 'heading' });
+    for (const b of ret.boxes) rows.push({ cells: [`Box ${b.box}  ${b.label}${b.manual ? ' (enter by hand if it applies)' : ''}`, null, null, b.cents], indent: b.total ? 0 : 1, ...(b.total ? { style: 'total' as const } : {}) });
+    return {
+      key: 'gst',
+      title: regime === 'GB' ? 'VAT Return worksheet' : 'GST return worksheet',
+      subtitle: `${a.org.name}: ${shortDate(p.from!)} to ${shortDate(p.to!)}, ${basis === 'cash' ? 'payments' : 'invoice'} basis, ${info.returnName}`,
+      columns,
+      rows,
+      summary: { net: ret.payable, regime },
+      notes: [
+        `A worksheet to help prepare your ${info.returnName}, from the tax codes on your records and the return labels each code counts toward.`,
+        regime === 'GB'
+          ? 'Boxes 2, 8 and 9 are for trade in goods between Northern Ireland and the EU and are not worked out here. BIZOMAT does not submit VAT Returns, is not Making Tax Digital software and is not certified tax software: check the figures against HMRC guidance or with your accountant, and submit through compatible software.'
+          : 'Adjustments (boxes 9 and 13) are not worked out here. BIZOMAT does not file GST returns with Inland Revenue and is not certified tax software: check the figures against Inland Revenue guidance or with your tax agent before you file.',
+      ],
+    };
   }
   const shown = a.org.bas_method === 'simpler' ? SIMPLER_BAS : BAS_ORDER;
   rows.push({ cells: ['BAS worksheet', null, null, null], style: 'heading' });
@@ -749,7 +774,7 @@ export async function gstReport(db: D1Database, a: FinAccess, p: ReportParams): 
     key: 'gst',
     title: REPORTS.gst,
     subtitle: `${a.org.name}: ${shortDate(p.from!)} to ${shortDate(p.to!)}, ${basis} basis, ${a.org.bas_method === 'simpler' ? 'Simpler BAS' : 'full reporting'}`,
-    columns: [{ label: 'Tax code' }, { label: 'Net', align: 'right' }, { label: 'GST', align: 'right' }, { label: 'Total', align: 'right' }],
+    columns,
     rows,
     summary: { ...bas, net },
     notes: [

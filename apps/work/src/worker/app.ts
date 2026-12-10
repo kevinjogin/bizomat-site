@@ -4,6 +4,7 @@ import type { AppEnv } from './env';
 import { HttpError } from './lib/util';
 import { isSecureEnv, requireAuth, resolveAuth, sessionCookieName } from './auth/session';
 import { authRoutes } from './routes/auth';
+import { ssoRoutes } from './auth/saml';
 import { passwordResetRoutes } from './routes/password-reset';
 import { twoFactorRoutes } from './auth/two-factor';
 import { workspaceRoutes } from './routes/workspaces';
@@ -176,6 +177,8 @@ export function createApp() {
   app.route('/api/auth', passwordResetRoutes);
   // Two-factor sign-in for everyone (batch 2; flag account_two_factor, off): enrolment in Settings, Security.
   app.route('/api/auth/two-factor', twoFactorRoutes);
+  // SAML single sign-on per company (catalogue 4, 10 Dec 2026; flag sso_saml, off): src/worker/auth/saml.ts
+  app.route('/api/auth/sso', ssoRoutes);
   // CRM invitation previews and calendar feeds: no session, the token in the address is the secret.
   app.route('/api/crm-public', crmPublicRoutes);
   // Finance invitation previews: no session, the token in the address is the secret.

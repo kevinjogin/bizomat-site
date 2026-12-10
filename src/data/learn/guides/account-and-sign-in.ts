@@ -101,19 +101,18 @@ const guide: Guide = {
     { label: 'Continue with BIZOMAT', does: 'Signs you in to CAD Automation with your BIZOMAT account.', when: 'When CAD Automation asks you to sign in.' },
   ],
   faqs: [
-    { q: 'I forgot my password. What do I do?', a: 'A Forgot your password? link appears on the sign-in page only once self-service password reset is switched on, and it is not yet. Until then, contact BIZOMAT through bizomat.ai/contact/. After confirming who is asking, BIZOMAT can set a temporary password; when you sign in with it, you must choose your own on the Choose a new password page before anything else.' },
+    { q: 'I forgot my password. What do I do?', a: 'Choose Forgot your password? on the sign-in page and give your email address. If the address is confirmed, BIZOMAT sends a link that works once, for one hour. Choose a new password there; every other sign-in ends. If the email does not come, check your spam folder or contact BIZOMAT through bizomat.ai/contact/.' },
     { q: 'Why does it say "Confirm your email address first"?', a: 'Your address has not been confirmed yet. Open the link in the email BIZOMAT sent, then sign in. Choose Send the link again for a new one; it works for 24 hours. Signing up from an invitation link counts as confirming the address.' },
     { q: 'Why is my account locked?', a: 'After 10 wrong passwords in a row the account is locked for 15 minutes, and the page says "This account is temporarily locked after repeated failed sign-ins. Try again later." Wait, then sign in with the right password (/learn/trouble-sign-in/).' },
     { q: 'Do I need separate accounts for the CRM, Finance, Projects or CAD Automation?', a: 'No. One BIZOMAT account opens every module of BIZOMAT ERP. CAD Automation takes the same account: choose Continue with BIZOMAT on its sign-in page.' },
     { q: 'Why was I signed out?', a: 'A sign-in lasts a fixed time (three days on bizomat.ai) and then ends. You are also signed out everywhere else when you change your password, and a single session ends when you revoke it under Active sessions (/learn/security/).' },
     { q: 'Can I change the email address I sign in with?', a: 'Not in your profile: the Profile tab says "Your sign-in email cannot be changed here." Contact BIZOMAT through bizomat.ai/contact/ if it must change.' },
-    { q: 'Is there two-factor sign-in?', a: 'Not for customer accounts yet. It is built (an authenticator app, with recovery codes) and waits for BIZOMAT to switch it on; today it is used only by BIZOMAT’s own platform administrators for the platform console. You sign in with your email and password, or with Google where it is set up.' },
+    { q: 'Is there two-factor sign-in?', a: 'Yes. Turn it on in Settings, Security, Two-factor sign-in with an authenticator app; keep the ten recovery codes. Every sign-in then asks for a code as well.' },
     { q: 'Why does the screen look different on my other computer?', a: 'The theme belongs to the computer, not the account. Each computer opens in its own system theme until you choose Light or Dark on it.' },
   ],
   related: ['what-is-bizomat', 'navigation', 'security', 'trouble-sign-in', 'cad-automation'],
   notYet: [
-    { text: 'A Forgot your password? link on the sign-in page that sends a one-hour reset link to your confirmed address.', status: 'in-development' },
-    { text: 'Two-factor sign-in for every account, turned on in Settings, Security, with a code at each sign-in.', status: 'in-development' },
+    { text: 'Single sign-on through your company’s SAML identity provider (Company, Settings, Single sign-on): built, and switched on by BIZOMAT company by company.', status: 'in-development' },
   ],
   keywords: ['login', 'log in', 'log out', 'logout', 'sign up', 'register account', 'password', 'reset password', 'forgot password', 'email confirmation', 'verify email', 'dark mode', 'light mode', 'theme', 'profile', 'single sign-on', 'SSO', 'Google'],
   sources: [

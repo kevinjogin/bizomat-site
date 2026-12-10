@@ -145,6 +145,33 @@ const guide: Guide = {
       ],
     },
     {
+      id: 'configure-to-order',
+      title: 'Configure a product to order',
+      outcome: 'A configuration chosen within the rules is priced and becomes a variant, ready for a sales order.',
+      needs: 'Engineers and engineering approvers set the options and rules; engineers, engineering approvers and sales managers make configurations.',
+      steps: [
+        {
+          title: 'Choose Options and rules',
+          body: 'On the base product’s Overview, under Configure to order, add each option a customer chooses (for example Length, Base and Finish), its values, and what each value adds to the price and standard cost and to the SKU. Mark options as required or optional.',
+          where: 'Options and rules',
+        },
+        {
+          title: 'Add the rules',
+          body: 'A rule says that when one option has a value, another option requires one of some values (a 2400 mm bench requires the heavy base) or excludes them (stainless excludes the light base). Choose Save.',
+        },
+        {
+          title: 'Choose the configuration',
+          body: 'Pick a value for each option. The price shows as you go, and anything the rules refuse is listed with the reason.',
+        },
+        {
+          title: 'Choose Make this configuration',
+          body: 'The variant is made with its own number (the base number with -C and a sequence), name, price, cost and SKU. The same configuration later finds the same variant instead of making another.',
+          where: 'Make this configuration',
+        },
+      ],
+      after: 'Add the variant to a sales order like any product. Its bill of materials and routing are added in the usual way; they are not generated from the configuration yet.',
+    },
+    {
       id: 'add-a-document',
       title: 'Add an engineering document',
       outcome: 'The product has a numbered document with its versions, approved by an engineering approver.',

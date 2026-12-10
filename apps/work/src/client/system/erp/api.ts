@@ -10,6 +10,7 @@ export type ErpRole = 'erp_admin' | 'executive' | 'engineer' | 'engineering_appr
 export type Capability =
   | 'products.view'
   | 'products.edit'
+  | 'products.configure'
   | 'changes.raise'
   | 'changes.review'
   | 'changes.approve'
