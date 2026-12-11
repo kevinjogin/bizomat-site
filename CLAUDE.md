@@ -372,6 +372,13 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   (`/marketplace/listings/`) and source coverage and methodology in Intelligence; `test/marketplace-journey.test.ts`.
   Nothing is switched on: the pilot starts only when the owner switches the flags on for named companies, after the
   open items in that document.
+  **One company and a Personal space** (owner, 11 Dec 2026; `docs/system/README.md`, "One switcher"): one switcher in
+  every tool (`components/company/CompanySwitcher.tsx`) lists Personal (the own company), Companies and Shared with you,
+  and opens the same tool in the one chosen; tools show no switcher of their own. One registered company per person
+  (flag `one_company_per_person`, on in production by migration 0056; invitations unaffected). The company report at
+  `/erp/c/<company>/report` puts every tool and module on one page. **Batch B2** (Epicor benchmark plan): financial
+  periods and the year-end close (no closing journal; `docs/finance/periods.md`), supplier payment runs with the ABA
+  bank file (`docs/finance/payment-runs.md`: BIZOMAT makes the file, never sends it or connects to a bank).
   **Example company** (owner, 14 Nov 2026; `src/worker/system/example.ts`, migration 0019): every account gets its own
   "Acme Studio (example)" of invented data in every tool on its first ERP visit, made through the app's own API; only
   its owner sees it, nobody can be invited to it, it sends no email, it is counted apart in the console, and it is

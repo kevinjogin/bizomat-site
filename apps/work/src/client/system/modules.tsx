@@ -250,6 +250,7 @@ function menu(module: ErpModule, o: { cad: boolean; admin: boolean; mtReports: b
           items: [
             { to: 'home', label: 'Dashboard', icon: 'home', match: /^(home)?$/ },
             { to: 'inbox', label: 'Waiting for me', icon: 'inbox', match: /^inbox$/ },
+            { to: 'report', label: 'Company report', icon: 'chart', match: /^report$/ },
             { to: 'settings', label: 'Company', icon: 'building' },
             ...(o.admin ? [{ to: 'company-admin', label: 'Company Admin', icon: 'users' }] : []),
           ],

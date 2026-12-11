@@ -39,7 +39,7 @@ const guide: Guide = {
         { title: 'Confirm your email address', body: 'If you see Check your inbox, open the link in the email BIZOMAT sent you. The link works for 24 hours. No email? Choose Send the link again and look in the spam folder too.', where: 'Send the link again' },
         { title: 'Sign in', body: 'The link opens Email address confirmed. Choose Sign in and enter your email and password.', where: 'Sign in' },
       ],
-      after: 'BIZOMAT ERP opens on your own company and prepares your example company, Acme Studio (example), to learn with. Then set up your company (/learn/companies/).',
+      after: 'BIZOMAT ERP opens on your Personal space and prepares your example company, Acme Studio (example), to learn with. Then set up your company (/learn/companies/).',
     },
     {
       id: 'sign-in-out',

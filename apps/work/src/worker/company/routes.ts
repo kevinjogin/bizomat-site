@@ -3,6 +3,7 @@
 // role in each, and has departments that appear in every tool. See src/worker/company/access.ts (roles),
 // verify.ts (registration checks), sync.ts (keeping the tools in step) and summary.ts (the control centre's numbers).
 
+import { flagOn } from '../platform/flags';
 import { Hono } from 'hono';
 import { hasOpenSubscription, requestSeatSync } from '../billing/seats';
 import { z } from 'zod';
@@ -345,6 +346,10 @@ companyRoutes.post('/companies', async (c) => {
   const input = await body(c, createSchema);
   const owned = await db.prepare("SELECT COUNT(*) AS n, SUM(CASE WHEN co.kind = 'individual' THEN 1 ELSE 0 END) AS ind FROM co_companies co JOIN co_members m ON m.company_id = co.id AND m.user_id = ? AND m.role = 'owner' WHERE co.deleted_at IS NULL").bind(user.id).first<{ n: number; ind: number | null }>();
   if ((owned?.n ?? 0) >= 10) throw new HttpError(400, 'You own ten company accounts already.');
+  // Owner's decision, 11 Dec 2026: one company of one's own, plus the Personal space; other companies by invitation.
+  if ((owned?.n ?? 0) >= 1 && (await flagOn(db, 'one_company_per_person', {}).catch(() => false))) {
+    throw new HttpError(409, 'You already have a company account. Each person registers one company; other companies can invite you into theirs. Your Personal space is for everything else.', { code: 'ONE_COMPANY' });
+  }
   if (input.kind === 'individual' && (owned?.ind ?? 0) >= 1) throw new HttpError(400, 'You already have a company account in your own name.');
   const checked = await checkDetails(c.env, input);
   if (checked.problems.length) throw new HttpError(400, checked.problems[0].message, { code: 'COMPANY_DETAILS', problems: checked.problems, warnings: checked.warnings });

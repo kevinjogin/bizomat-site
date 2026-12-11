@@ -1,5 +1,6 @@
 // Customers and suppliers (business workspaces): the list with search, type filter, what each owes or is owed, CSV
 // export and import; one contact with its details, defaults for new documents, and its open invoices and bills.
+import { SupplierBankDetails } from './PaymentRuns';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -667,6 +668,7 @@ function ContactDetail({ org, id }: { org: FinOrgDTO; id: string }) {
         />
       ) : null}
       {sells && org.kind === 'business' && org.perms.sales.view !== 'none' ? <Statement org={org} contactId={c.id} /> : null}
+      {buys && org.kind === 'business' && org.perms.purchases.view === 'all' ? <SupplierBankDetails contactId={c.id} /> : null}
     </div>
   );
 }

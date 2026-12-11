@@ -1,5 +1,6 @@
 // BIZOMAT CRM: the app served under /crm by the same SPA and API as Project Management, on the same sign-in.
 // Routes (inside the /crm base): /, /start, /join/:token, /o/:orgId/<page>. The sign-in pages are the shared ones.
+import { CompanySwitcher } from '../components/company/CompanySwitcher';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -136,7 +137,7 @@ function CrmShell({ children }: { children: ReactNode }) {
           <span className="mobile-only"><BrandMark size={28} /></span>
           <span className="desktop-only"><ProductLockup height={15} /></span>
         </Link>
-        <OrgSwitcher />
+        <CompanySwitcher app="crm" toolId={org.id} />
         <TopSearch />
         <div className="spacer" />
         <Bell />
@@ -169,40 +170,6 @@ function CrmShell({ children }: { children: ReactNode }) {
   );
 }
 
-function OrgSwitcher() {
-  const org = useOrg().data!;
-  const orgs = useOrgs();
-  const navigate = useNavigate();
-  const unread = useQuery({ queryKey: ['crm', 'unread'], queryFn: () => get<Record<string, number>>('/crm/notifications/unread'), refetchInterval: 60_000 });
-  return (
-    <Dropdown
-      width={280}
-      label="Organisations"
-      trigger={(open, ref) => (
-        <button ref={ref} className="btn ws-switcher crm-org-switcher" onClick={open} aria-label={`Organisation: ${org.name}. Switch organisation`}>
-          {org.logoUrl ? <img src={appUrl(org.logoUrl)} alt="" className="crm-org-logo" /> : <span className="crm-org-logo crm-org-initial" aria-hidden>{org.name[0]}</span>}
-          <span className="ellipsis">{org.name}</span>
-          <Icon name="chevronDown" size={14} />
-        </button>
-      )}
-    >
-      {(close) => (
-        <>
-          <div className="menu-label">Your organisations</div>
-          {(orgs.data?.orgs ?? []).map((o) => (
-            <MenuItem key={o.id} active={o.id === org.id} onClick={() => { close(); navigate(`/o/${o.id}/overview`); }}>
-              <span className="grow ellipsis">{o.name}</span>
-              <span className="muted small">{CRM_ROLE_LABELS[o.role]}</span>
-              {unread.data?.[o.id] ? <span className="badge danger">{unread.data[o.id]}</span> : null}
-            </MenuItem>
-          ))}
-          <MenuSep />
-          <MenuItem icon="plus" onClick={() => { close(); navigate('/start'); }}>Create or join an organisation</MenuItem>
-        </>
-      )}
-    </Dropdown>
-  );
-}
 
 function TopSearch() {
   const org = useOrg().data!;

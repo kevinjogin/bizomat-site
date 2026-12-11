@@ -2,6 +2,7 @@
 // uses, in one place, organised by company, with CAD Automation as its own section and, for the super admin, every
 // account and company with their activity. The server (src/worker/system) decides what each person may see; this
 // screen only shows it. Routes (inside the /system base): /, /c/:companyId/<home|cad|settings>, /admin/<section>.
+import { CompanySwitcher as SharedCompanySwitcher } from '../components/company/CompanySwitcher';
 import { lazy, Suspense, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -41,6 +42,7 @@ const ProductsArea = lazy(() => import('./erp/Products').then((m) => ({ default:
 const ProcurementArea = lazy(() => import('./erp/Suppliers').then((m) => ({ default: m.ProcurementArea })));
 const ErpRolesPage = lazy(() => import('./erp/Roles').then((m) => ({ default: m.ErpRolesPage })));
 const ErpReportsArea = lazy(() => import('./erp/Reports').then((m) => ({ default: m.ErpReportsArea })));
+const CompanyReport = lazy(() => import('./CompanyReport').then((m) => ({ default: m.CompanyReport })));
 const SupplierPortalArea = lazy(() => import('./erp/SupplierPortal').then((m) => ({ default: m.SupplierPortalArea })));
 const CustomerPortalArea = lazy(() => import('./erp/CustomerPortal').then((m) => ({ default: m.CustomerPortalArea })));
 const MarketplaceArea = lazy(() => import('./marketplace/MarketplaceArea').then((m) => ({ default: m.MarketplaceArea })));
@@ -238,7 +240,7 @@ const rememberCompany = setCurrentCompany;
 function kindLine(c: Pick<CompanyLite, 'kind' | 'role'>): string {
   if (c.role === 'guest') return 'Shared with you: only the tools you were added to';
   if (c.kind === 'demo') return 'Example company: invented data to learn BIZOMAT, only for you';
-  if (c.kind === 'own') return 'Your own company (not registered)';
+  if (c.kind === 'own') return 'Your Personal space (not registered)';
   return `Registered company · ${ROLE_LABELS[c.role]}`;
 }
 
@@ -328,7 +330,7 @@ function MaintenanceRedirect() {
   if (!q.data) return <Loading label="Opening maintenance…" />;
   const list = q.data.companies;
   const pick = list.find((c) => c.id === lastCompany()) ?? list.find((c) => c.kind === 'registered') ?? list[0];
-  if (!pick) return <Shell><div className="page"><EmptyState title="No company yet" icon="building">Reload the page to make your own company.</EmptyState></div></Shell>;
+  if (!pick) return <Shell><div className="page"><EmptyState title="No company yet" icon="building">Reload the page to make your Personal space.</EmptyState></div></Shell>;
   return <Navigate to={`/c/${pick.id}/maintenance${location.pathname.replace(/^\/maintenance/, '')}${location.search}`} replace />;
 }
 
@@ -340,7 +342,7 @@ function CompanyRedirect({ section }: { section: 'marketplace' | 'products' | 'e
   if (!q.data) return <Loading />;
   const list = q.data.companies.filter((c) => c.role !== 'guest');
   const pick = list.find((c) => c.id === lastCompany()) ?? list.find((c) => c.kind === 'registered') ?? list.find((c) => c.kind !== 'demo') ?? list[0];
-  if (!pick) return <Shell><div className="page"><EmptyState title="No company yet" icon="building">Reload the page to make your own company.</EmptyState></div></Shell>;
+  if (!pick) return <Shell><div className="page"><EmptyState title="No company yet" icon="building">Reload the page to make your Personal space.</EmptyState></div></Shell>;
   return <Navigate to={`/c/${pick.id}/${section}${location.pathname.replace(new RegExp(`^/${section}`), '')}${location.search}`} replace />;
 }
 
@@ -395,7 +397,7 @@ function CadRedirect() {
           <PageHeader title={pairing ? 'Add a computer' : 'CAD Automation'} subtitle={pairing ? 'Choose the company this computer works in. Its work, AI assistants and history stay in that company.' : 'Choose a company.'} />
           <ul className="erp-list">
             {(pairing ? list.filter((c) => c.operate) : list).map((c) => (
-              <li key={c.id}><Link to={`/c/${c.id}/cad${rest}${location.search}`}>{c.name}</Link>{c.kind === 'own' ? <span className="muted small"> · your own company</span> : null}</li>
+              <li key={c.id}><Link to={`/c/${c.id}/cad${rest}${location.search}`}>{c.name}</Link>{c.kind === 'own' ? <span className="muted small"> · Personal</span> : null}</li>
             ))}
           </ul>
         </div>
@@ -405,7 +407,7 @@ function CadRedirect() {
   if (pick) return <Navigate to={`/c/${pick.id}/cad${rest}${location.search}`} replace />;
   const all = me.data.companies;
   const fallback = all.find((c) => c.id === lastCompany() && c.kind !== 'demo') ?? all.find((c) => c.kind !== 'demo') ?? all[0];
-  if (!fallback) return <Shell><div className="page"><EmptyState title="No company yet" icon="building">Reload the page to make your own company.</EmptyState></div></Shell>;
+  if (!fallback) return <Shell><div className="page"><EmptyState title="No company yet" icon="building">Reload the page to make your Personal space.</EmptyState></div></Shell>;
   return <Navigate to={`/c/${fallback.id}/products/cad`} replace />;
 }
 
@@ -416,7 +418,7 @@ function SystemHome({ page = 'home' }: { page?: 'home' | 'cad' }) {
   if (!q.data) return <Loading label={`Loading ${BRAND.full}…`} />;
   const list = q.data.companies;
   const pick = list.find((c) => c.id === lastCompany()) ?? list.find((c) => c.kind !== 'demo') ?? list[0];
-  if (!pick) return <Shell><div className="page"><EmptyState title="No company yet" icon="building">Reload the page to make your own company.</EmptyState></div></Shell>;
+  if (!pick) return <Shell><div className="page"><EmptyState title="No company yet" icon="building">Reload the page to make your Personal space.</EmptyState></div></Shell>;
   return <Navigate to={`/c/${pick.id}/${page}`} replace />;
 }
 
@@ -437,6 +439,7 @@ function CompanyArea() {
     <Shell view={q.data}>
       <Routes>
         <Route path="home" element={<CompanyHome view={q.data} />} />
+        <Route path="report" element={<Suspense fallback={<Loading />}><CompanyReport view={q.data} /></Suspense>} />
         <Route path="company-admin/*" element={<Suspense fallback={<Loading />}><CompanyAdminArea companyId={q.data.company.id} /></Suspense>} />
         <Route path="cad/*" element={<Suspense fallback={<Loading />}><CadArea companyId={q.data.company.id} companyName={q.data.company.name} fallback={<CadPage view={q.data} />} /></Suspense>} />
         <Route path="settings" element={<CompanySettings view={q.data} />} />
@@ -630,68 +633,19 @@ function ComplianceBanner() {
 }
 
 function CompanySwitcher({ current }: { current?: string }) {
-  const me = useMe().data;
   const navigate = useNavigate();
   const qc = useQueryClient();
   // Switching company (brief 3.4): every cached record of the old company goes, so nothing of it shows in the new one;
-  // leaving its pages closes their live connections and open forms. Only the list of companies is kept.
-  const switchTo = (id: string) => {
-    if (id !== current) qc.removeQueries({ predicate: (q) => !(q.queryKey[0] === 'system' && q.queryKey[1] === 'me') });
-    navigate(`/c/${id}/home`);
-  };
-  const list = me?.companies ?? [];
-  const active = list.find((c) => c.id === current);
-  const yours = list.filter((c) => c.role !== 'guest' && c.kind !== 'demo');
-  const shared = list.filter((c) => c.role === 'guest');
-  const examples = list.filter((c) => c.kind === 'demo');
-  const item = (c: CompanyLite, close: () => void) => (
-    <MenuItem key={c.id} active={c.id === current} onClick={() => { close(); switchTo(c.id); }}>
-      <span className="grow ellipsis">{c.name}</span>
-      <span className="muted small">{c.role === 'guest' ? `${c.toolCount} ${c.toolCount === 1 ? 'tool' : 'tools'}` : c.kind === 'demo' ? 'Example' : c.kind === 'own' ? 'Own' : ROLE_LABELS[c.role]}</span>
-    </MenuItem>
-  );
+  // leaving its pages closes their live connections and open forms. Only the list of companies is kept. The same
+  // switcher is in every tool (components/company/CompanySwitcher.tsx).
   return (
-    <Dropdown
-      width={320}
-      label="Companies"
-      trigger={(open, ref) => (
-        <button ref={ref} className="btn ws-switcher crm-org-switcher" onClick={open}>
-          <span className="crm-org-logo crm-org-initial" aria-hidden>{(active?.name ?? 'C')[0]?.toUpperCase()}</span>
-          {/* The name read out holds the text shown: "Company: <name>. Switch company", in one piece (hidden pieces around
-              the name would put a space before the full stop). */}
-          {active ? (
-            <>
-              <span className="ellipsis" aria-hidden="true">{active.name}</span>
-              <span className="sr-only">Company: {active.name}. Switch company</span>
-            </>
-          ) : <span className="ellipsis">Choose a company</span>}
-          <Icon name="chevronDown" size={14} />
-        </button>
-      )}
-    >
-      {(close) => (
-        <>
-          <div className="menu-label">Your companies</div>
-          {yours.map((c) => item(c, close))}
-          {shared.length ? (
-            <>
-              <MenuSep />
-              <div className="menu-label">Shared with you</div>
-              {shared.map((c) => item(c, close))}
-            </>
-          ) : null}
-          {examples.length ? (
-            <>
-              <MenuSep />
-              <div className="menu-label">Example company</div>
-              {examples.map((c) => item(c, close))}
-            </>
-          ) : null}
-          <MenuSep />
-          <MenuItem icon="plus" onClick={() => { close(); window.location.href = `${PLATFORM_URLS.company}new`; }}>Register a company</MenuItem>
-        </>
-      )}
-    </Dropdown>
+    <SharedCompanySwitcher
+      current={current}
+      onPick={(c) => {
+        if (c.id !== current) qc.removeQueries({ predicate: (q) => !(q.queryKey[0] === 'system' && q.queryKey[1] === 'me') });
+        navigate(`/c/${c.id}/home`);
+      }}
+    />
   );
 }
 
@@ -780,7 +734,7 @@ function ExampleBanner() {
     <section className="co-prompt sys-example-banner">
       <p>
         <strong>Example company.</strong> Acme Studio is invented data to learn BIZOMAT: projects, customers, finance, maintenance, products, suppliers and health and safety. Only you can see it, and
-        nothing you change here affects your own companies. It sends no email. Remove it any time in Administration.
+        nothing you change here affects your Personal space or your companies. It sends no email. Remove it any time in Administration.
       </p>
       <Link className="btn" to="/administration">Administration</Link>
     </section>
@@ -852,7 +806,7 @@ function CompanyHome({ view }: { view: CompanyView }) {
       {c.kind === 'demo' ? <ExampleBanner /> : null}
       {c.kind === 'own' && c.role === 'owner' ? (
         <section className="co-prompt">
-          <p>This is your own company. It holds the tools you own that no registered company runs. Register your business to add its ABN, people and departments, and to give each person a role in each tool.</p>
+          <p>This is your Personal space: it holds the tools you own that no company runs, kept apart from your company’s. Register your business as your company to add its ABN, people and departments, and to give each person a role in each tool.</p>
           <a className="btn" href={`${PLATFORM_URLS.company}new`}>Register a company</a>
         </section>
       ) : null}
@@ -937,7 +891,7 @@ function CadPage({ view, embedded }: { view: CompanyView; embedded?: boolean }) 
           ? `You see your own CAD computers. The owner and administrators of ${c.name} see everyone's in it.`
           : 'You see your own CAD computers. Nobody else sees them here.'
         : c.kind === 'demo'
-          ? 'The example company has no CAD computers. Yours are listed under your own company.'
+          ? 'The example company has no CAD computers. Yours are listed under your Personal space.'
           : `CAD computers are not shared with people who only share a tool with ${c.name}.`;
   const reported = (q.data?.people ?? []).filter((p) => p.status);
   const inErp = (useCadCompanies().data?.companies ?? []).some((x) => x.id === c.id);
@@ -949,7 +903,7 @@ function CadPage({ view, embedded }: { view: CompanyView; embedded?: boolean }) 
       <div className={embedded ? 'stack' : 'page crm-page'}>
         {embedded ? null : <PageHeader title="Engineering" subtitle="CAD Automation: your AI assistant builds native SOLIDWORKS parts, assemblies and drawings on your own computer." />}
         <section className="card card-pad stack">
-          <p>The example company has no CAD Automation. Set it up and use it in your own company: your computers, AI assistants and history stay there.</p>
+          <p>The example company has no CAD Automation. Set it up and use it in your Personal space or your company: your computers, AI assistants and history stay there.</p>
           <div className="row"><Link className="btn primary" to="/cad">Open CAD Automation in my company</Link></div>
         </section>
       </div>
@@ -1055,7 +1009,7 @@ function CompanySettings({ view }: { view: CompanyView }) {
             <label htmlFor="sys-company-name">Company name</label>
             <input id="sys-company-name" className="input" value={name} maxLength={100} required onChange={(e) => setName(e.target.value)} />
           </div>
-          <p className="muted small">Your own company is not registered and has no ABN. It is the home of the tools you own outside a registered company.</p>
+          <p className="muted small">Your Personal space is not registered and has no ABN. It holds the tools you own outside a company, kept apart from your company’s.</p>
           <div className="row">
             <button className="btn primary" disabled={busy || !name.trim() || name.trim() === c.name}>{busy ? 'Saving…' : 'Save'}</button>
             <a className="btn ghost" href={`${PLATFORM_URLS.company}new`}>Register a company</a>
@@ -1193,7 +1147,7 @@ function Administration() {
         </section>
       ) : c.kind === 'own' && c.role === 'owner' ? (
         <section className="card card-pad stack">
-          <h2 className="crm-subhead">Your own company</h2>
+          <h2 className="crm-subhead">Your Personal space</h2>
           <p className="muted">It is not registered, so it has no people or departments of its own. Register your business to add them and to give each person a role in each tool.</p>
           <div className="row wrap">
             <Link className="btn" to={`/c/${c.id}/settings`}>Rename it</Link>
