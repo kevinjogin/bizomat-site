@@ -115,7 +115,7 @@ stockReportRoutes.get('/c/:company/reports/price-variance', async (c) => {
   }
   const rows = await db
     .prepare(
-      `SELECT x.id, x.accepted_qty, r.id AS receipt_id, r.number AS receipt_number, r.received_date, o.id AS po_id, o.number AS po_number, o.currency, p.id AS product_id, p.number AS product_number, p.name AS product_name, p.standard_cost_cents, p.currency AS product_currency,
+      `SELECT x.id, x.accepted_qty, COALESCE(x.stock_qty, x.accepted_qty) AS stock_qty, r.id AS receipt_id, r.number AS receipt_number, r.received_date, o.id AS po_id, o.number AS po_number, o.currency, p.id AS product_id, p.number AS product_number, p.name AS product_name, p.standard_cost_cents, p.currency AS product_currency,
               ${NET_UNIT} AS unit_net, s.legal_name AS supplier
          FROM erp_receipt_lines x JOIN erp_receipts r ON r.company_id = x.company_id AND r.id = x.receipt_id JOIN erp_purchase_orders o ON o.company_id = r.company_id AND o.id = r.po_id
          JOIN erp_po_lines pl ON pl.company_id = x.company_id AND pl.id = x.po_line_id JOIN erp_products p ON p.company_id = x.company_id AND p.id = x.product_id JOIN erp_suppliers s ON s.company_id = r.company_id AND s.id = r.supplier_id
@@ -125,8 +125,11 @@ stockReportRoutes.get('/c/:company/reports/price-variance', async (c) => {
     .all<any>();
   const list = rows.results.map((r) => {
     const comparable = r.standard_cost_cents !== null && r.currency === r.product_currency;
-    const variance = comparable ? Math.round((r.unit_net - r.standard_cost_cents) * r.accepted_qty) : null;
-    return { receiptId: r.receipt_id, receiptNumber: r.receipt_number, receivedDate: r.received_date, poId: r.po_id, poNumber: r.po_number, supplier: r.supplier, productId: r.product_id, productNumber: r.product_number, productName: r.product_name, quantity: q6(r.accepted_qty), unitPaidCents: r.unit_net, standardCostCents: r.standard_cost_cents, currency: r.currency, varianceCents: variance, flag: comparable ? null : r.standard_cost_cents === null ? 'No standard cost' : 'Other currency' };
+    // per stock unit, so a box of 12 is compared with the standard cost of one each (units of measure)
+    const factor = r.accepted_qty > 0 && r.stock_qty > 0 ? r.stock_qty / r.accepted_qty : 1;
+    r.unit_net = r.unit_net / factor;
+    const variance = comparable ? Math.round((r.unit_net - r.standard_cost_cents) * r.stock_qty) : null;
+    return { receiptId: r.receipt_id, receiptNumber: r.receipt_number, receivedDate: r.received_date, poId: r.po_id, poNumber: r.po_number, supplier: r.supplier, productId: r.product_id, productNumber: r.product_number, productName: r.product_name, quantity: q6(r.stock_qty), unitPaidCents: r.unit_net, standardCostCents: r.standard_cost_cents, currency: r.currency, varianceCents: variance, flag: comparable ? null : r.standard_cost_cents === null ? 'No standard cost' : 'Other currency' };
   });
   const total = list.reduce((s, r) => s + (r.varianceCents ?? 0), 0);
   if (wantsCsv(c)) return csvResponse('purchase-price-variance', [['Receipt', 'Received', 'Order', 'Supplier', 'Product', 'Name', 'Quantity', 'Unit paid (net)', 'Standard cost', 'Currency', 'Variance', 'Note'], ...list.map((r) => [r.receiptNumber, r.receivedDate, r.poNumber, r.supplier, r.productNumber, r.productName, r.quantity, (r.unitPaidCents / 100).toFixed(4), dollars(r.standardCostCents), r.currency, dollars(r.varianceCents), r.flag ?? ''])]);

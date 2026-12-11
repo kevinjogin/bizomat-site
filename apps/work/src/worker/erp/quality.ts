@@ -757,7 +757,7 @@ qualityRoutes.post('/c/:company/inspections', async (c) => {
     if (!l.product_id) throw new HttpError(400, 'This line is not a product: there is nothing in stock to inspect');
     if (!(l.accepted_qty > 0)) throw new HttpError(400, 'Nothing was accepted on this line: there is nothing in stock to inspect');
     const serials: string[] = JSON.parse(l.serials_json || '[]');
-    Object.assign(x, { kind: 'incoming', sourceId: l.id, productId: l.product_id, supplierId: l.supplier_id, receiptId: l.receipt_id, receiptLineId: l.id, locationId: l.location_id, lot: l.lot, serial: serials.length === 1 ? serials[0] : '', quantity: Math.min(input.quantity ?? l.accepted_qty, l.accepted_qty), what: `goods receipt ${l.receipt_number}` });
+    Object.assign(x, { kind: 'incoming', sourceId: l.id, productId: l.product_id, supplierId: l.supplier_id, receiptId: l.receipt_id, receiptLineId: l.id, locationId: l.location_id, lot: l.lot, serial: serials.length === 1 ? serials[0] : '', quantity: Math.min(input.quantity ?? (l.stock_qty ?? l.accepted_qty), l.stock_qty ?? l.accepted_qty), what: `goods receipt ${l.receipt_number}` });
   } else if (input.sourceType === 'mo_operation') {
     const o = await db
       .prepare('SELECT o.*, mo.number AS mo_number, mo.product_id, mo.routing_id, mo.bom_revision_id, mo.quantity AS mo_qty, mo.status AS mo_status FROM erp_mo_operations o JOIN erp_mfg_orders mo ON mo.company_id = o.company_id AND mo.id = o.mo_id WHERE o.company_id = ? AND o.id = ?')
@@ -1211,7 +1211,7 @@ export async function inspectionQueue(db: D1Database, companyId: string, limit =
   const [lines, ops, fgs, plans] = await db.batch([
     db
       .prepare(
-        `SELECT x.id, x.accepted_qty, x.lot, r.id AS receipt_id, r.number AS receipt_number, r.received_date, p.id AS product_id, p.number AS product_number, p.name AS product_name, p.uom, s.id AS supplier_id, s.legal_name AS supplier_name
+        `SELECT x.id, COALESCE(x.stock_qty, x.accepted_qty) AS accepted_qty, x.lot, r.id AS receipt_id, r.number AS receipt_number, r.received_date, p.id AS product_id, p.number AS product_number, p.name AS product_name, p.uom, s.id AS supplier_id, s.legal_name AS supplier_name
            FROM erp_receipt_lines x JOIN erp_receipts r ON r.company_id = x.company_id AND r.id = x.receipt_id JOIN erp_products p ON p.company_id = x.company_id AND p.id = x.product_id
            JOIN erp_suppliers s ON s.company_id = r.company_id AND s.id = r.supplier_id
           WHERE x.company_id = ?1 AND x.inspection_required = 1 AND x.accepted_qty > 0

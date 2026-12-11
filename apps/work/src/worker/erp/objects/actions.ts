@@ -25,6 +25,7 @@ import { shareCharges } from '../landed-cost';
 import { loadSettings } from '../settings';
 import { StockOps, onceStmt, runStock } from '../stock';
 import { debitNotePdf } from '../print';
+import { convertQty, trimNum } from '../../../shared/erp-uom';
 
 export interface ActionResult {
   record?: RecordRow;
@@ -254,7 +255,9 @@ const ACTIONS: Record<string, Action> = {
         .bind(c.a.companyId, po, str(l.product))
         .first<{ location_id: string }>();
       if (!loc) badState('A product on this return was never received into stock on the order');
-      await ops.takeOut('supplier_return', { productId: str(l.product), locationId: loc.location_id, lot: str(l.lot) }, num(l.quantity), { source: 'supplier_return', sourceId: c.row.id, reference: c.row.number, reason: `Returned to the supplier: ${str(c.data.reason)}` });
+      // the return is counted in the order's unit; stock leaves in the product's stock unit at the factor the receipt used
+      const f = await db.prepare('SELECT MAX(COALESCE(stock_factor, 1)) AS factor FROM erp_po_lines WHERE company_id = ? AND po_id = ? AND product_id = ? AND received_qty > 0').bind(c.a.companyId, po, str(l.product)).first<{ factor: number | null }>();
+      await ops.takeOut('supplier_return', { productId: str(l.product), locationId: loc.location_id, lot: str(l.lot) }, convertQty(num(l.quantity), f?.factor ?? 1), { source: 'supplier_return', sourceId: c.row.id, reference: c.row.number, reason: `Returned to the supplier: ${str(c.data.reason)}` });
     }
     const stmts = ops.all([onceStmt(db, c.a.companyId, `pr_return.ship:${c.row.id}`)], statusStmts(db, c.a, c.def, c.row, 'shipped', `${c.def.label} ${c.row.number}: goods sent back to the supplier`), { type: 'supplier_return', id: c.row.id });
     await runStock(db, stmts);
@@ -269,6 +272,9 @@ const ACTIONS: Record<string, Action> = {
     if (!po) badState('The purchase order is gone');
     const products = await db.prepare(`SELECT id, number, name, uom FROM erp_products WHERE company_id = ? AND id IN (${lines.map(() => '?').join(',')})`).bind(c.a.companyId, ...lines.map((l) => str(l.product))).all<{ id: string; number: string; name: string; uom: string | null }>();
     const byId = new Map(products.results.map((p) => [p.id, p]));
+    // the order's unit, as the supplier invoiced it (units of measure)
+    const ordered = await db.prepare('SELECT product_id, MIN(uom) AS uom FROM erp_po_lines WHERE company_id = ? AND po_id = ? AND product_id IS NOT NULL GROUP BY product_id').bind(c.a.companyId, str(c.data.purchaseOrder)).all<{ product_id: string; uom: string }>();
+    const orderUnit = new Map(ordered.results.map((r) => [r.product_id, r.uom]));
     const reasons: Record<string, string> = { damaged: 'Damaged', wrong: 'Wrong item', quality: 'Failed quality', excess: 'Too many sent', other: 'Other' };
     const pdf = await debitNotePdf(
       c.env,
@@ -277,7 +283,7 @@ const ACTIONS: Record<string, Action> = {
       { name: po.trading_name || po.legal_name, abn: po.abn ?? undefined, address: po.postal_address ?? undefined, email: po.email ?? undefined },
       lines.map((l) => {
         const p = byId.get(str(l.product));
-        return { itemCode: p?.number ?? '', description: `${p?.name ?? 'Product'}${str(l.lot) ? `, lot ${str(l.lot)}` : ''}`, quantity: num(l.quantity), unit: p?.uom ?? '', unitPriceCents: num(l.unitPrice) };
+        return { itemCode: p?.number ?? '', description: `${p?.name ?? 'Product'}${str(l.lot) ? `, lot ${str(l.lot)}` : ''}`, quantity: num(l.quantity), unit: orderUnit.get(str(l.product)) ?? p?.uom ?? '', unitPriceCents: num(l.unitPrice) };
       }),
     );
     const id = newId();
@@ -290,6 +296,18 @@ const ACTIONS: Record<string, Action> = {
       eventStmt(db, { companyId: c.a.companyId, actorId: c.a.userId, action: 'file.uploaded', entityType: 'record', entityId: c.row.id, summary: `Debit note made for ${c.def.label.toLowerCase()} ${c.row.number}`, after: { file: id, name, size: pdf.byteLength }, at: t }),
     ]);
     return { record: c.row, message: `${name} is under Files: download it and send it to the supplier.`, result: { fileId: id } };
+  },
+
+  'uom_conversion.convert': async (c) => {
+    const quantity = num(c.input.quantity);
+    if (!(quantity > 0)) badState('Give a quantity');
+    const factor = num(c.data.factor);
+    if (!(factor > 0)) badState('This conversion has no factor');
+    const unit = str(c.data.unit);
+    const stock = str(c.data.stockUnit);
+    const into = convertQty(quantity, factor);
+    const back = Math.round((quantity / factor) * 1e6) / 1e6;
+    return { message: `${trimNum(quantity)} ${unit} = ${trimNum(into)} ${stock}; ${trimNum(quantity)} ${stock} = ${trimNum(back)} ${unit}`, result: { quantity, unit, stockQty: into, stockUnit: stock, fromStock: back } };
   },
 
   'lc_voucher.preview': async (c) => {

@@ -10,6 +10,7 @@ import { del, errorMessage, get, post, put } from '../../lib/api';
 import { toolUrl } from '../../lib/base';
 import { usePageTitle } from '../../lib/hooks';
 import { Icon } from '../../components/ui/Icon';
+import { describeFactor, factorFor, normUnit, unitKind } from '../../../shared/erp-uom';
 import { EmptyState, ErrorBox, Loading } from '../../components/ui/ui';
 import { Modal, useConfirm, useToast } from '../../components/ui/overlays';
 import { LivePreview } from '../../fin/sales-ui';
@@ -95,6 +96,32 @@ interface ProductOption {
   label: string;
 }
 
+/** Units of measure: the standard units and every product's active conversions, for the unit pickers. */
+function useUnits(companyId: string) {
+  return useQuery({ queryKey: ['erp', companyId, 'units'], queryFn: () => get<UnitsView>(erpPath(companyId, '/units')), staleTime: 60_000 }).data;
+}
+
+interface UnitsView {
+  standard: { kind: string; units: string[] }[];
+  conversions: { productId: string; unit: string; factor: number; stockUnit: string }[];
+}
+
+/** A product line's unit picker: its stock unit, its own packs and the standard units of the same kind, and what the unit chosen is in stock units. */
+function UnitChoices({ id, product, units, unit }: { id: string; product: ProductOption | undefined; units: UnitsView | undefined; unit: string }) {
+  if (!product) return null;
+  const own = (units?.conversions ?? []).filter((c) => c.productId === product.id);
+  const kind = unitKind(product.uom);
+  const same = kind ? (units?.standard.find((k) => k.kind === kind)?.units ?? []) : [];
+  const choices = [...new Set([product.uom, ...own.map((c) => c.unit), ...same])];
+  const f = factorFor(unit, product.uom, new Map(own.map((c) => [normUnit(c.unit), c.factor])));
+  return (
+    <>
+      <datalist id={id}>{choices.map((u) => <option key={u} value={u} />)}</datalist>
+      {f.source === 'product' || f.source === 'standard' ? <div className="muted small">{describeFactor(unit, f)}</div> : f.source === 'none' ? <div className="warning-text small">No conversion to {product.uom}</div> : null}
+    </>
+  );
+}
+
 /** The company's products for the line editors: typed by number or name, picked from a list. */
 function useProducts(companyId: string) {
   const q = useQuery({ queryKey: ['erp', companyId, 'product-options'], queryFn: () => get<{ products: Product[] }>(erpPath(companyId, '/products?limit=500')), staleTime: 60_000 });
@@ -152,6 +179,7 @@ export const fromLine = (l: Line | PoLine, price?: number | null): EditLine =>
  */
 function LinesEditor({ companyId, lines, setLines, price, taxCodes }: { companyId: string; lines: EditLine[]; setLines: (l: EditLine[]) => void; price?: 'estimate' | 'order'; taxCodes?: { value: string; label: string }[] }) {
   const products = useProducts(companyId);
+  const units = useUnits(companyId);
   const listId = `erp-products-${companyId}`;
   const update = (key: string, patch: Partial<EditLine>) => setLines(lines.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   const typed = (l: EditLine, text: string) => {
@@ -184,7 +212,10 @@ function LinesEditor({ companyId, lines, setLines, price, taxCodes }: { companyI
                 </td>
                 <td data-label="Specification"><input className="input" aria-label={`Line ${i + 1}: specification`} value={l.specification} onChange={(e) => update(l.key, { specification: e.target.value })} maxLength={2000} /></td>
                 <td data-label="Quantity" className="num"><input className="input erp-qty-input" type="number" min="0" step="any" inputMode="decimal" aria-label={`Line ${i + 1}: quantity`} value={l.quantity} onChange={(e) => update(l.key, { quantity: e.target.value })} /></td>
-                <td data-label="Unit"><input className="input erp-unit-input" aria-label={`Line ${i + 1}: unit`} value={l.uom} onChange={(e) => update(l.key, { uom: e.target.value })} maxLength={20} /></td>
+                <td data-label="Unit">
+                  <input className="input erp-unit-input" list={l.productId ? `erp-units-${l.key}` : undefined} aria-label={`Line ${i + 1}: unit`} value={l.uom} onChange={(e) => update(l.key, { uom: e.target.value })} maxLength={20} />
+                  {l.productId ? <UnitChoices id={`erp-units-${l.key}`} product={products.find((p) => p.id === l.productId)} units={units} unit={l.uom} /> : null}
+                </td>
                 {price ? <td data-label={price === 'estimate' ? 'Estimated unit cost' : 'Unit price'} className="num"><input className="input erp-money-input" inputMode="decimal" aria-label={`Line ${i + 1}: ${price === 'estimate' ? 'estimated unit cost' : 'unit price'}`} value={l.price} onChange={(e) => update(l.key, { price: e.target.value })} placeholder="0.00" /></td> : null}
                 {price === 'order' ? <td data-label="Discount %" className="num"><input className="input erp-qty-input" type="number" min="0" max="100" step="any" aria-label={`Line ${i + 1}: discount percent`} value={l.discount} onChange={(e) => update(l.key, { discount: e.target.value })} /></td> : null}
                 {price === 'order' && taxCodes ? (
@@ -1066,7 +1097,7 @@ export function PurchaseOrderDetail({ companyId }: { companyId: string }) {
                 <tr key={l.id}>
                   <td data-label="#">{l.position}</td>
                   <td data-label="Product or item">{l.productId ? <Link to={productsPage(companyId, `/${l.productId}`)}><span className="mt-num">{l.productNumber}</span> {l.item}</Link> : l.item}{l.specification ? <div className="muted small">{l.specification}</div> : null}</td>
-                  <td data-label="Ordered" className="num">{qty(l.quantity)} {l.uom}</td>
+                  <td data-label="Ordered" className="num">{qty(l.quantity)} {l.uom}<StockUnitNote line={l} quantity={l.quantity} /></td>
                   <td data-label="Unit price" className="num">{money(l.unitPriceCents, o.currency)}{l.discountBp ? <div className="muted small">less {l.discountBp / 100}%</div> : null}</td>
                   <td data-label="Net" className="num">{money(l.netCents, o.currency)}</td>
                   <td data-label="Tax" className="num">{money(l.taxCents, o.currency)}</td>
@@ -1198,6 +1229,7 @@ function ReceiveDialog({ companyId, view, onClose }: { companyId: string; view: 
           return (
             <fieldset key={l.id} className="card card-pad erp-receive-line">
               <legend><strong>{l.productNumber ? `${l.productNumber} ` : ''}{l.item}</strong> <span className="muted small">{qty(l.outstanding)} {l.uom} outstanding</span></legend>
+              {Number(r.received) > 0 ? <StockUnitNote line={l} quantity={Math.max(0, Number(r.received) - (Number(r.damaged) || 0) - (Number(r.rejected) || 0))} lead="Into stock: " /> : <StockUnitNote line={l} quantity={1} lead="Each unit received: " />}
               <div className="form-grid">
                 <div className="field"><label htmlFor={`gr-q-${l.id}`}>Received</label><input id={`gr-q-${l.id}`} className="input" type="number" min="0" step="any" inputMode="decimal" value={r.received} onChange={(e) => upd(l.id, { received: e.target.value })} /></div>
                 <div className="field"><label htmlFor={`gr-d-${l.id}`}>Damaged</label><input id={`gr-d-${l.id}`} className="input" type="number" min="0" step="any" value={r.damaged} onChange={(e) => upd(l.id, { damaged: e.target.value })} /></div>
@@ -1274,7 +1306,7 @@ export function ReceiptsPage({ companyId }: { companyId: string }) {
 
 interface ReceiptView {
   receipt: Receipt;
-  lines: { id: string; productId: string | null; productNumber: string | null; item: string; uom: string; ordered: number; received: number; accepted: number; damaged: number; rejected: number; reason: string; location: string | null; lot: string; serials: string[]; expiry: string | null; unitCostCents: number | null; inspectionRequired: boolean }[];
+  lines: { id: string; productId: string | null; productNumber: string | null; item: string; uom: string; ordered: number; received: number; accepted: number; stockQty: number | null; stockUnit: string | null; damaged: number; rejected: number; reason: string; location: string | null; lot: string; serials: string[]; expiry: string | null; unitCostCents: number | null; inspectionRequired: boolean }[];
   integration: { id: string; kind: string; kindLabel: string; status: string; attempts: number; lastError: string; amountCents: number | null; createdAt: number }[];
   bill: { status: string; billId: string | null; url: string | null; canCreate: boolean; reason: string | null; lastError: string | null };
   files: RecordFile[];
@@ -1325,7 +1357,7 @@ export function ReceiptDetail({ companyId, me }: { companyId: string; me: ErpMe 
                 <tr key={l.id}>
                   <td data-label="Product or item">{l.productId ? <Link to={inventoryPage(companyId, `/stock/${l.productId}`)}><span className="mt-num">{l.productNumber}</span> {l.item}</Link> : l.item}<LineInspection companyId={companyId} me={me} line={l} found={v.inspections?.find((i) => i.receiptLineId === l.id)} onStart={async () => { const res = (await act(() => post<{ id: string }>(erpPath(companyId, '/inspections'), { sourceType: 'receipt_line', sourceId: l.id }), 'Inspection started')) as { id: string } | null; if (res) navigate(qualityPage(companyId, `/inspections/${res.id}`)); }} />{l.reason ? <div className="muted small">{l.reason}</div> : null}</td>
                   <td data-label="Received" className="num">{qty(l.received)} {l.uom}</td>
-                  <td data-label="Accepted" className="num">{qty(l.accepted)}</td>
+                  <td data-label="Accepted" className="num">{qty(l.accepted)}{l.stockQty !== null && l.stockUnit && l.stockQty !== l.accepted ? <div className="muted small">{qty(l.stockQty)} {l.stockUnit} into stock</div> : null}</td>
                   <td data-label="Damaged" className="num">{l.damaged ? qty(l.damaged) : ''}</td>
                   <td data-label="Rejected" className="num">{l.rejected ? qty(l.rejected) : ''}</td>
                   <td data-label="Put away at">{l.location ?? ''}</td>
@@ -1356,4 +1388,12 @@ export function ReceiptDetail({ companyId, me }: { companyId: string; me: ErpMe 
       </div>
     </div>
   );
+}
+
+/** Units of measure: what a quantity of an order line puts into stock, when the line is in another unit than the stock unit. */
+function StockUnitNote({ line, quantity, lead = '' }: { line: PoLine; quantity: number; lead?: string }) {
+  if (!line.productId || !line.stockUnit || !line.unitSource || line.unitSource === 'same') return null;
+  if (line.unitSource === 'none') return <div className="warning-text small">No conversion from {line.uom} to {line.stockUnit}: one {line.uom} goes into stock as one {line.stockUnit}.</div>;
+  const into = Math.round(quantity * (line.stockFactor ?? 1) * 1e6) / 1e6;
+  return <div className="muted small">{lead}{lead ? '' : '= '}{qty(into)} {line.stockUnit}</div>;
 }
