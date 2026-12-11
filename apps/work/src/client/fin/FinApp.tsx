@@ -1,5 +1,6 @@
 // BIZOMAT Finance: the app served under /finance by the same SPA and API as Project Management and the CRM, on the same
 // sign-in. Routes (inside the /finance base): /, /start, /join/:token, /o/:orgId/<page>. The sign-in pages are shared.
+import { useManagingCompany } from '../components/company/CompanyManaged';
 import { CompanySwitcher } from '../components/company/CompanySwitcher';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -196,6 +197,8 @@ function OrgArea() {
 
 function FinShell({ children }: { children: ReactNode }) {
   const org = useFinOrg().data!;
+  // A company's books: its team is the company's Members page, under Settings (one place).
+  const managedBy = useManagingCompany('finance', org.id);
   const [navOpen, setNavOpen] = useState(false);
   const location = useLocation();
   const base = `/o/${org.id}`;
@@ -219,7 +222,7 @@ function FinShell({ children }: { children: ReactNode }) {
       </header>
       <nav className="sidebar" aria-label="Finance navigation">
         {NAV.map((section) => {
-          const items = section.items.filter((n) => !n.show || n.show(org.perms, org));
+          const items = section.items.filter((n) => (!n.show || n.show(org.perms, org)) && !(managedBy && n.to === 'team'));
           if (!items.length) return null;
           return (
             <div key={section.title ?? 'top'} role="group" aria-label={section.title ?? 'Overview'}>

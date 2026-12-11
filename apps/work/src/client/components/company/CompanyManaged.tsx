@@ -28,7 +28,7 @@ export function CompanyManagedNote({ company, what = 'name, legal details and co
       <strong>Managed by {company.name}</strong>
       <p className="small">
         Set once for every tool, on the company’s Company page: {what}.{' '}
-        <a href={companyDetailsUrl(company.id)}>Edit them there</a>.
+        <a href={companyDetailsUrl(company.id)}>Edit them there</a>, or see <a href={`/erp/c/${encodeURIComponent(company.id)}/settings`}>all settings</a>.
       </p>
     </div>
   );

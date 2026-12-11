@@ -699,6 +699,9 @@ html[data-ui="new"] .report-table .ind-2 { padding-left: var(--bz-space-8); }
 html[data-ui="new"] .report-table .ind-3 { padding-left: var(--bz-space-12); }
 html[data-ui="new"] .report-foot { padding-top: var(--bz-space-3); }
 @media print { html[data-ui="new"] .report-page { padding: 0; } }
+html[data-ui="new"] .settings-hub { gap: var(--bz-space-4); margin-top: var(--bz-space-4); }
+html[data-ui="new"] .settings-card { gap: var(--bz-space-2); }
+html[data-ui="new"] .settings-links { margin: var(--bz-space-2) 0 0; gap: var(--bz-space-2); }
 
 /* fin.css */
 html[data-ui="new"] .fin-hint { margin: 0 0 var(--bz-space-3); }

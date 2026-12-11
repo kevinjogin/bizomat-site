@@ -280,3 +280,10 @@ button.erp-stat { text-align: left; font: inherit; color: inherit; cursor: point
   .report-kpi { border-color: #bbb; }
   .report-section { break-inside: avoid-page; }
 }
+
+/* the one Settings page (system/SystemApp.tsx, SettingsHub) */
+.settings-hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 16px; }
+.settings-card { display: flex; flex-direction: column; gap: 6px; }
+.settings-card .crm-subhead { margin: 0; }
+.settings-links { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.settings-links a { font-weight: 600; }

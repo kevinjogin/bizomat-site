@@ -1,5 +1,6 @@
 // BIZOMAT CRM: the app served under /crm by the same SPA and API as Project Management, on the same sign-in.
 // Routes (inside the /crm base): /, /start, /join/:token, /o/:orgId/<page>. The sign-in pages are the shared ones.
+import { useManagingCompany } from '../components/company/CompanyManaged';
 import { CompanySwitcher } from '../components/company/CompanySwitcher';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -120,6 +121,8 @@ function OrgArea() {
 
 function CrmShell({ children }: { children: ReactNode }) {
   const org = useOrg().data!;
+  // A company's CRM: its team is the company's Members page, under Settings (one place).
+  const managedBy = useManagingCompany('crm', org.id);
   const [navOpen, setNavOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -145,7 +148,7 @@ function CrmShell({ children }: { children: ReactNode }) {
         <Profile />
       </header>
       <nav className="sidebar" aria-label="CRM navigation">
-        {NAV.filter((n) => !n.show || n.show(org.perms)).map((n) => (
+        {NAV.filter((n) => (!n.show || n.show(org.perms)) && !(managedBy && n.to === 'team')).map((n) => (
           <NavLink key={n.to} to={`${base}/${n.to}`} className={({ isActive }) => `nav-item${isActive ? ' active' : ''}`}>
             <Icon name={n.icon} /> {n.label}
           </NavLink>
