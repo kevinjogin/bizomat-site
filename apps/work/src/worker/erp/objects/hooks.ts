@@ -14,6 +14,7 @@ import { disposalBeforeStep, disposalCompute } from './disposals';
 import { releasedUnder } from '../contracts-po';
 import { applyCharges, shareCharges } from '../landed-cost';
 import { loadSettings } from '../settings';
+import { clean, normUnit, standardFactor, trimNum } from '../../../shared/erp-uom';
 
 export interface HookCtx {
   env: Env;
@@ -484,6 +485,27 @@ const COMPUTE: Record<string, Compute> = {
       d.alreadyIssued = 0;
     }
     d.summary = `${label(ctx, 'purchaseOrder')}${str(d.reference) ? `: ${str(d.reference)}` : ''}`;
+  },
+  uom_conversion: async (ctx) => {
+    const d = ctx.data;
+    const p = await ctx.db.prepare('SELECT number, uom FROM erp_products WHERE company_id = ? AND id = ?').bind(ctx.a.companyId, str(d.product)).first<{ number: string; uom: string }>();
+    if (!p) throw new HttpError(400, 'Choose the product');
+    const unit = str(d.unit).trim().replace(/\s+/g, ' ');
+    if (!unit) throw new HttpError(400, 'Give the unit the product is bought in');
+    if (normUnit(unit) === normUnit(p.uom)) throw new HttpError(400, `${p.number} is kept in ${p.uom}: a conversion is for another unit`);
+    if (standardFactor(unit, p.uom) !== null) throw new HttpError(400, `${unit} and ${p.uom} convert on their own (1 ${unit} = ${trimNum(standardFactor(unit, p.uom)!)} ${p.uom}): no conversion is needed`);
+    const factor = num(d.factor);
+    if (!(factor > 0)) throw new HttpError(400, 'Give how many of the stock unit are in one');
+    // one live conversion per product and unit (drafts and active ones; retired ones are history)
+    const others = await ctx.db
+      .prepare("SELECT json_extract(data_json, '$.unit') AS unit FROM erp_objects WHERE company_id = ? AND object = 'uom_conversion' AND status IN ('draft','active') AND id <> ? AND json_extract(data_json, '$.product') = ?")
+      .bind(ctx.a.companyId, ctx.recordId, str(d.product))
+      .all<{ unit: string }>();
+    if (others.results.some((o) => normUnit(o.unit) === normUnit(unit))) throw new HttpError(400, `${p.number} already has a conversion for ${unit}: retire it first`);
+    d.unit = unit;
+    d.factor = clean(factor);
+    d.stockUnit = p.uom;
+    d.summary = `${p.number}: 1 ${unit} = ${trimNum(factor)} ${p.uom}`;
   },
   pr_return: async (ctx) => {
     const d = ctx.data;

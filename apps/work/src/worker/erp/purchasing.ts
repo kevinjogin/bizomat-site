@@ -41,6 +41,8 @@ import { approvedSupplier, checkLines, loadRfq } from './procurement';
 import { recordFiles } from './record-files';
 import { purchaseOrderPdf } from './print';
 import { type Contract, loadContract, releaseRefusal, releasedUnder } from './contracts-po';
+import { lineUnits } from './uom';
+import { STANDARD_UNITS, convertQty } from '../../shared/erp-uom';
 
 export const purchasingRoutes = new Hono<AppEnv>();
 
@@ -280,7 +282,7 @@ export async function loadPo(db: D1Database, companyId: string, id: string) {
 async function poLines(db: D1Database, companyId: string, poId: string) {
   return (
     await db
-      .prepare('SELECT l.*, p.number AS product_number, p.name AS product_name FROM erp_po_lines l LEFT JOIN erp_products p ON p.company_id = l.company_id AND p.id = l.product_id WHERE l.company_id = ? AND l.po_id = ? ORDER BY l.position')
+      .prepare('SELECT l.*, p.number AS product_number, p.name AS product_name, p.uom AS product_uom FROM erp_po_lines l LEFT JOIN erp_products p ON p.company_id = l.company_id AND p.id = l.product_id WHERE l.company_id = ? AND l.po_id = ? ORDER BY l.position')
       .bind(companyId, poId)
       .all<any>()
   ).results;
@@ -469,9 +471,11 @@ purchasingRoutes.get('/c/:company/purchase-orders/:id', async (c) => {
   const editor = can(a, 'purchasing.edit');
   const mine = o.submitted_by === a.userId;
   const received = lines.some((l) => l.received_qty > 0);
+  const units = await lineUnits(db, a.companyId, lines);
   return c.json({
     purchaseOrder: poDTO(o),
-    lines: lines.map(poLineDTO),
+    // each line with what it puts into stock per unit ordered (units of measure)
+    lines: lines.map((l, i) => ({ ...poLineDTO(l), stockUnit: units[i].stockUnit, stockFactor: units[i].factor, unitSource: units[i].source })),
     taxCodes: options,
     receipts: receipts.results.map((r) => ({ id: r.id, number: r.number, receivedDate: r.received_date, deliveryRef: r.delivery_ref, onTime: r.on_time === null ? null : !!r.on_time, inspectionRequired: !!r.inspection_required, byName: r.by_name ?? null, createdAt: r.created_at })),
     revisions: revisions.results.map((v) => ({ revision: v.revision, reason: v.reason, changedAt: v.changed_at, byName: v.by_name ?? null, snapshot: JSON.parse(v.snapshot_json) })),
@@ -519,6 +523,7 @@ purchasingRoutes.put('/c/:company/purchase-orders/:id', async (c) => {
       keep.add(old.id);
       if (l.quantity < old.received_qty - 1e-9) throw new HttpError(400, `Line ${i + 1}: ${old.received_qty} has already been received, so the quantity cannot be lower`);
       if (old.received_qty > 0 && (old.product_id ?? null) !== (l.productId ?? null)) throw new HttpError(400, `Line ${i + 1} has been received: its product cannot change`);
+      if (old.received_qty > 0 && old.uom.trim().toLowerCase() !== l.uom.trim().toLowerCase()) throw new HttpError(400, `Line ${i + 1} has been received in ${old.uom}: its unit cannot change`);
       stmts.push(
         db
           .prepare('UPDATE erp_po_lines SET position = ?, product_id = ?, item = ?, specification = ?, quantity = ?, uom = ?, unit_price_cents = ?, discount_bp = ?, tax_code = ?, tax_rate_bp = ?, net_cents = ?, tax_cents = ?, required_date = ? WHERE company_id = ? AND id = ?')
@@ -776,6 +781,8 @@ purchasingRoutes.post('/c/:company/purchase-orders/:id/receipts', async (c) => {
   if (!RECEIVABLE.includes(o.status)) badState(`${o.number} is ${PO_LABELS[o.status as keyof typeof PO_LABELS]}: goods are received against an approved order`);
   const lines = await poLines(db, a.companyId, o.id);
   const byId = new Map(lines.map((l) => [l.id, l]));
+  // units of measure: what each line puts into stock per unit ordered (uom.ts), fixed on the line at its first receipt
+  const units = new Map((await lineUnits(db, a.companyId, lines)).map((u, i) => [lines[i].id, u]));
   const settings = await loadSettings(db, a.companyId);
   const t = now();
   const receivedDate = input.receivedDate ?? new Date(t).toISOString().slice(0, 10);
@@ -805,6 +812,8 @@ purchasingRoutes.post('/c/:company/purchase-orders/:id/receipts', async (c) => {
     let expiry: string | null = null;
     let unitCost: number | null = null;
     let lineInspection = false;
+    const factor = units.get(l.id)?.factor ?? 1;
+    const toStock = convertQty(accepted, factor);
     if (l.product_id && accepted > 0) {
       const p = await loadStockProduct(db, a.companyId, l.product_id);
       if (p.type !== 'service') {
@@ -816,31 +825,34 @@ purchasingRoutes.post('/c/:company/purchase-orders/:id/receipts', async (c) => {
         expiry = x.expiry ?? null;
         serials = p.track_serials ? [...new Set((x.serials ?? []).map((s) => s.trim()).filter(Boolean))] : [];
         if (p.track_serials) {
-          if (!Number.isInteger(accepted)) throw new HttpError(400, `Line ${i + 1} (${p.number}): serial-numbered items are received in whole units`);
-          if (serials.length !== accepted) throw new HttpError(400, `Line ${i + 1} (${p.number}): give ${accepted} different serial number${accepted === 1 ? '' : 's'}, one for each unit accepted`);
+          if (!Number.isInteger(toStock)) throw new HttpError(400, `Line ${i + 1} (${p.number}): serial-numbered items are received in whole units`);
+          if (serials.length !== toStock) throw new HttpError(400, `Line ${i + 1} (${p.number}): give ${toStock} different serial number${toStock === 1 ? '' : 's'}, one for each ${p.uom} accepted`);
         }
         // the same checks as any stock coming in (lot, expiry, an open location)
         await stockKey(db, a.companyId, { productId: p.id, locationId: loc.id, lot, serial: serials[0] }, { incoming: true, expiry });
         // the order's net price per unit, in the company's stock currency; another currency is valued at standard cost
         const net = splitTax(docLineAmount(l.unit_price_cents, Math.round(l.quantity * 1000), l.discount_bp), l.tax_rate_bp, o.tax_mode).net;
-        unitCost = o.currency === settings.currency ? net / l.quantity : (p.standard_cost_cents ?? 0);
+        // per stock unit: the price per unit ordered over the line's factor (a box of 12 at $24 is $2 each)
+        unitCost = o.currency === settings.currency ? net / l.quantity / factor : (p.standard_cost_cents ?? 0);
         lineInspection = !!p.inspection_required;
         inspection ||= lineInspection;
         const ref = `${o.number} / receipt`;
         if (serials.length) for (const s of serials) await ops.addIn('receipt', { productId: p.id, locationId: loc.id, lot, serial: s }, 1, { source: 'receipt', sourceId: id, reference: ref, unitCost, expiry });
-        else await ops.addIn('receipt', { productId: p.id, locationId: loc.id, lot, serial: '' } as StockKey, accepted, { source: 'receipt', sourceId: id, reference: ref, unitCost, expiry });
+        else await ops.addIn('receipt', { productId: p.id, locationId: loc.id, lot, serial: '' } as StockKey, toStock, { source: 'receipt', sourceId: id, reference: ref, unitCost, expiry });
       }
     }
     lineStmts.push(
       db
         .prepare(
-          'INSERT INTO erp_receipt_lines (id, company_id, receipt_id, po_line_id, product_id, location_id, received_qty, accepted_qty, damaged_qty, rejected_qty, reason, lot, serials_json, expiry, unit_cost_cents, inspection_required) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO erp_receipt_lines (id, company_id, receipt_id, po_line_id, product_id, location_id, received_qty, accepted_qty, damaged_qty, rejected_qty, reason, lot, serials_json, expiry, unit_cost_cents, inspection_required, stock_qty) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
-        .bind(newId(), a.companyId, id, l.id, l.product_id, locationId, x.received, accepted, damaged, rejected, x.reason ?? '', lot, JSON.stringify(serials), expiry, unitCost, lineInspection ? 1 : 0),
+        .bind(newId(), a.companyId, id, l.id, l.product_id, locationId, x.received, accepted, damaged, rejected, x.reason ?? '', lot, JSON.stringify(serials), expiry, unitCost, lineInspection ? 1 : 0, l.product_id ? toStock : null),
     );
+    // the factor is fixed on the line at its first receipt, so later receipts of the line use the same one
+    if (l.product_id && factor !== 1 && !l.stock_factor) poStmts.push(db.prepare('UPDATE erp_po_lines SET stock_factor = ? WHERE company_id = ? AND id = ? AND stock_factor IS NULL').bind(factor, a.companyId, l.id));
     // the CHECK on erp_po_lines refuses more accepted than ordered, so a concurrent receipt of the same units fails whole
     poStmts.push(db.prepare('UPDATE erp_po_lines SET received_qty = round(received_qty + ?, 6), rejected_qty = round(rejected_qty + ?, 6) WHERE company_id = ? AND id = ?').bind(accepted, q6(damaged + rejected), a.companyId, l.id));
-    summary.push(`${l.product_number ?? l.item}: ${accepted} accepted${damaged ? `, ${damaged} damaged` : ''}${rejected ? `, ${rejected} rejected` : ''}`);
+    summary.push(`${l.product_number ?? l.item}: ${accepted} accepted${factor !== 1 && l.product_id ? ` (${toStock} ${units.get(l.id)?.stockUnit ?? ''} into stock)` : ''}${damaged ? `, ${damaged} damaged` : ''}${rejected ? `, ${rejected} rejected` : ''}`);
   }
   if (!lineStmts.length) throw new HttpError(400, 'Give the quantity received on at least one line');
   const number = await nextNumber(db, a.companyId, 'receipt');
@@ -886,6 +898,19 @@ purchasingRoutes.post('/c/:company/purchase-orders/:id/receipts', async (c) => {
   return c.json({ id, number, inspectionRequired: inspection, onTime: onTime === null ? null : !!onTime, sdsNeeded }, 201);
 });
 
+// Units of measure for the order line's unit picker: the standard units and every product's active conversions.
+purchasingRoutes.get('/c/:company/units', async (c) => {
+  const a = await requireErp(c, 'purchasing.view');
+  const rows = await c.env.DB.prepare(
+    `SELECT json_extract(o.data_json, '$.product') AS product_id, json_extract(o.data_json, '$.unit') AS unit, json_extract(o.data_json, '$.factor') AS factor, p.uom AS stock_unit
+       FROM erp_objects o JOIN erp_products p ON p.company_id = o.company_id AND p.id = json_extract(o.data_json, '$.product')
+      WHERE o.company_id = ? AND o.object = 'uom_conversion' AND o.status = 'active' ORDER BY p.number LIMIT 5000`,
+  )
+    .bind(a.companyId)
+    .all<{ product_id: string; unit: string; factor: number; stock_unit: string }>();
+  return c.json({ standard: STANDARD_UNITS, conversions: rows.results.map((r) => ({ productId: r.product_id, unit: r.unit, factor: Number(r.factor), stockUnit: r.stock_unit })) });
+});
+
 purchasingRoutes.get('/c/:company/receipts', async (c) => {
   const a = await requireErp(c, 'purchasing.view');
   const db = c.env.DB;
@@ -922,7 +947,7 @@ purchasingRoutes.get('/c/:company/receipts/:id', async (c) => {
   const r = await loadReceipt(db, a.companyId, c.req.param('id'));
   const lines = await db
     .prepare(
-      `SELECT x.*, pl.item, pl.uom, pl.quantity AS ordered, pl.unit_price_cents, p.number AS product_number, l.code AS location_code, w.code AS warehouse_code
+      `SELECT x.*, pl.item, pl.uom, pl.quantity AS ordered, pl.unit_price_cents, p.number AS product_number, p.uom AS product_uom, l.code AS location_code, w.code AS warehouse_code
          FROM erp_receipt_lines x JOIN erp_po_lines pl ON pl.company_id = x.company_id AND pl.id = x.po_line_id LEFT JOIN erp_products p ON p.company_id = x.company_id AND p.id = x.product_id
          LEFT JOIN erp_locations l ON l.company_id = x.company_id AND l.id = x.location_id LEFT JOIN erp_warehouses w ON w.company_id = l.company_id AND w.id = l.warehouse_id
         WHERE x.company_id = ? AND x.receipt_id = ? ORDER BY pl.position`,
@@ -944,6 +969,8 @@ purchasingRoutes.get('/c/:company/receipts/:id', async (c) => {
       ordered: x.ordered,
       received: q6(x.received_qty),
       accepted: q6(x.accepted_qty),
+      stockQty: x.product_id ? q6(x.stock_qty ?? x.accepted_qty) : null,
+      stockUnit: x.product_uom ?? null,
       damaged: q6(x.damaged_qty),
       rejected: q6(x.rejected_qty),
       reason: x.reason,

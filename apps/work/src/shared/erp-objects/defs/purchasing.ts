@@ -9,6 +9,35 @@ const PROC_READ = ['buyer', 'procurement_manager', 'finance_controller', 'execut
 
 export const PURCHASING_OBJECTS: ObjectDef[] = [
   {
+    key: 'uom_conversion',
+    module: 'units',
+    label: 'Unit conversion',
+    plural: 'Unit conversions',
+    prefix: 'UOM-',
+    title: 'summary',
+    what: 'How many of a product’s stock unit are in another unit it is bought in: a box of 12, a roll of 50 metres, a 20 kg bag. Once someone else approves it, a purchase order line in that unit is received into stock in the stock unit, at the price per stock unit.',
+    fields: [
+      F.ref('product', 'Product', 'product', { required: true, list: true }),
+      F.text('unit', 'Unit (as ordered, for example box)', { required: true, max: 20, list: true }),
+      F.num('factor', 'Stock units in one', { required: true, list: true, min: 0.000001, max: 1000000 }),
+      F.text('stockUnit', 'Stock unit', { computed: true, list: true }),
+      F.text('summary', 'Summary', { computed: true }),
+      F.long('notes', 'Notes'),
+    ],
+    statuses: [S('draft', 'Draft'), S('active', 'Active', 'success'), S('retired', 'Retired', 'neutral')],
+    initial: 'draft',
+    editable: ['draft'],
+    closed: ['retired'],
+    transitions: [
+      T('activate', 'Approve and activate', ['draft'], 'active', 'approve', { segregation: true }),
+      T('retire', 'Retire', ['active'], 'retired', 'edit', { note: 'required', confirm: 'Retire this conversion? Order lines already received keep the factor they used; new receipts in this unit go into stock one for one.' }),
+    ],
+    access: { view: ['buyer', 'procurement_manager', 'warehouse_manager', 'warehouse_operator', 'production_manager', 'finance_controller', 'executive', 'viewer'], edit: ['buyer', 'procurement_manager', 'warehouse_manager'], approve: ['procurement_manager', 'warehouse_manager'] },
+    notice: 'Units of the same kind convert on their own (grams and kilograms, millimetres and metres, litres and millilitres, a dozen and each): record only a product’s own packs and units here. A conversion changes how much goes into stock, so someone other than its maker approves it, and it does not change once active: retire it and make another.',
+    reports: [byStatus(), byField('product', 'Product')],
+    actions: [{ key: 'convert', label: 'Work out a quantity', what: 'Shows how much of the stock unit a quantity in this unit is, and the reverse.', cap: 'edit', statuses: ['draft', 'active'], input: [F.num('quantity', 'Quantity', { required: true })] }],
+  },
+  {
     key: 'pr_return',
     module: 'purchase_returns',
     label: 'Purchase return',
@@ -29,7 +58,7 @@ export const PURCHASING_OBJECTS: ObjectDef[] = [
       label: 'Goods returned',
       fields: [
         F.ref('product', 'Product', 'product', { required: true }),
-        F.num('quantity', 'Quantity', { required: true }),
+        F.num('quantity', 'Quantity (in the order’s unit)', { required: true }),
         F.text('lot', 'Lot', { max: 60 }),
         F.money('unitPrice', 'Price each (from the order)', { computed: true }),
         F.money('amount', 'Amount', { computed: true }),
@@ -161,6 +190,17 @@ export const PURCHASING_OBJECTS: ObjectDef[] = [
 ];
 
 export const PURCHASING_MODULES: ModuleDef[] = [
+  {
+    key: 'units',
+    label: 'Units of measure',
+    area: 'inventory',
+    catalogue: [46],
+    summary: 'Each product’s own packs and units (a box of 12, a roll of 50 metres) approved by someone else, so goods ordered in them are received into stock in the stock unit at the right cost.',
+    icon: 'layers',
+    objects: ['uom_conversion'],
+    switch: 'trade',
+    limits: ['Conversions apply to purchase orders and their receipts, returns and landed cost; sales orders, bills of materials and manufacturing stay in the stock unit.', 'An order line keeps the factor of its first receipt.'],
+  },
   {
     key: 'purchase_returns',
     label: 'Purchase returns',

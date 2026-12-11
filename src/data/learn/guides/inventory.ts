@@ -15,6 +15,7 @@ const guide: Guide = {
     'Issue, move, reserve, quarantine, return and scrap stock.',
     'Correct stock with adjustments, and check it with stocktakes and cycle counts.',
     'Value stock by weighted average or first in, first out.',
+    'Buy in packs (a box of 12, a roll of 50 metres) and keep stock in the product’s own unit.',
     'Trace a lot or serial number from its supplier to where it went.',
   ],
   who: [
@@ -28,7 +29,7 @@ const guide: Guide = {
     path: ['BIZOMAT ERP', 'Warehouse', 'Stock'],
     href: 'https://bizomat.ai/erp/inventory',
     label: 'Open Inventory',
-    note: 'Choose Warehouse in the module rail, then Stock in its side menu. Under Stock the side menu lists Stock, Warehouses, Movements, Adjustments, Counts, Valuation and Warehouse screen.',
+    note: 'Choose Warehouse in the module rail, then Stock in its side menu. Under Stock the side menu lists Stock, Warehouses, Movements, Adjustments, Counts, Valuation, Units of measure and Warehouse screen.',
   },
   tutorials: [
     {
@@ -192,6 +193,39 @@ const guide: Guide = {
         },
       ],
     },
+    {
+      id: 'units-of-measure',
+      title: 'Buy in boxes, rolls or bags and keep stock in each, metres or kilograms',
+      outcome: 'A product bought in a pack the supplier sells (a box of 12, a roll of 50 metres) is received into stock in the product’s own unit, at the price per stock unit.',
+      needs: 'Buyers, procurement managers and warehouse managers record a conversion; a procurement manager or warehouse manager who did not make it approves it. The Units of measure module answers to the switch for trade compliance, invoice matching and subcontracting.',
+      steps: [
+        {
+          title: 'Check whether you need one',
+          body: 'Units of the same kind convert on their own: grams, kilograms and tonnes; millimetres, centimetres, metres and kilometres; millilitres, litres and cubic metres; each, pair, dozen, hundred and thousand. A product kept in metres can be ordered in kilometres with nothing to set up.',
+        },
+        {
+          title: 'Open Units of measure',
+          body: 'In Warehouse, choose Units of measure in the side menu, then New. Choose the product, type the unit it is bought in (for example box) and how many of its stock unit are in one (for example 12). The stock unit is filled in from the product.',
+          where: 'Units of measure',
+        },
+        {
+          title: 'Check the figures',
+          body: 'Choose Work out a quantity and type a quantity: it shows that quantity in the stock unit, and the reverse.',
+          where: 'Work out a quantity',
+        },
+        {
+          title: 'Have it approved',
+          body: 'Someone else with approval chooses Approve and activate. From then on the conversion does not change: to use another factor, retire it with a note and make a new one.',
+          where: 'Approve and activate',
+        },
+        {
+          title: 'Order and receive in the pack',
+          body: 'On a purchase order line, the Unit box lists the product’s stock unit, its packs and the standard units of the same kind, and shows what one is in stock units. The order shows what each line puts into stock; receiving 2 boxes of 12 puts 24 each into stock at the price of a box divided by 12. A unit nothing converts is flagged: it goes into stock one for one.',
+          where: 'Unit',
+        },
+      ],
+      after: 'An order line keeps the factor of its first receipt, so every receipt of it counts the same way. Purchase returns are counted and priced in the order’s unit and leave stock in the stock unit.',
+    },
   ],
   buttons: [
     { label: 'Act…', does: 'Opens the actions for one stock row: Issue, Move, Reserve, Quarantine, Return to supplier, Scrap, or Release from quarantine.', when: 'For any change to stock at a location.', after: 'The movement is written to the ledger at once.' },
@@ -205,8 +239,13 @@ const guide: Guide = {
     { label: 'Customer return', does: 'Brings goods a customer sent back into a location.', when: 'For a return outside a sales order.' },
     { label: 'Trace', does: 'Shows where a lot or serial number came from and everywhere it went.', when: 'For a recall, a complaint or an audit trail.' },
     { label: 'Export CSV', does: 'Downloads the stock list, movements or valuation with your filters.', when: 'To work with the figures in a spreadsheet.' },
+    { label: 'Work out a quantity', does: 'On a unit conversion: shows a quantity in the stock unit and the reverse.', when: 'Before approving a conversion, or to check a delivery.' },
   ],
   faqs: [
+    {
+      q: 'Can I buy in boxes and keep stock in each?',
+      a: 'Yes. Record the box as a unit conversion of the product in Warehouse, Units of measure, and have someone else approve it. A purchase order line in boxes is then received into stock in each, at the price of a box divided by the number in it. Grams and kilograms, metres and millimetres, litres and millilitres, and a dozen and each convert on their own. Sales orders, bills of materials and manufacturing use the product’s stock unit.',
+    },
     { q: 'How do I reorder what is running low?', a: 'Open Stock, Replenishment. It lists every product whose available stock and what is on order is at or below its reorder point, and what would bring it up to its maximum level. Choose Draft a requisition: one draft requisition is made for them, approved as any other. A product already on an open requisition is not asked for twice; one without a maximum level is listed and not ordered.' },
     { q: 'Where does a received item go if I do not choose?', a: 'To the product’s default location, else where it is already stored the most, else the warehouse’s receiving area. The receipt shows the suggestion as Suggested.' },
     {
@@ -255,6 +294,7 @@ const guide: Guide = {
     'stock', 'inventory', 'warehouse', 'bin', 'location', 'stock on hand', 'SOH', 'stocktake', 'cycle count',
     'stock adjustment', 'write-off', 'scrap', 'quarantine', 'reservation', 'lot', 'batch', 'serial number', 'expiry',
     'FIFO', 'weighted average', 'valuation', 'traceability', 'QR code', 'barcode', 'reorder point',
+    'unit of measure', 'UOM', 'unit conversion', 'pack size', 'carton',
   ],
   sources: [
     'apps/work/src/client/system/erp/Inventory.tsx',
@@ -265,12 +305,15 @@ const guide: Guide = {
     'apps/work/src/worker/erp/access.ts',
     'apps/work/src/worker/erp/stock.ts',
     'apps/work/src/worker/erp/inventory.ts',
+    'apps/work/src/shared/erp-uom.ts',
+    'apps/work/src/worker/erp/uom.ts',
+    'apps/work/src/shared/erp-objects/defs/purchasing.ts',
     'docs/erp/release-2.md',
     'docs/erp/release-5-supply-chain.md',
     'docs/erp/STATUS.md',
     'src/data/erp-capabilities.ts',
   ],
-  updated: '2026-11-20',
+  updated: '2026-12-11',
 };
 
 export default guide;

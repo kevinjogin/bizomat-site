@@ -23,7 +23,7 @@ export function moduleOf(rest: string): ErpModule {
   if (/^(products\/(changes|documents|cad)|cad|engineering|manufacturing|quality)(\/|$)/.test(r)) return 'engineering';
   if (/^products(\/|$)/.test(r)) return 'product';
   if (/^(procurement|m\/(purchase_contracts|purchase_returns|landed_cost|matching))(\/|$)/.test(r)) return 'procurement';
-  if (/^(inventory|supply-chain|warehouse)(\/|$)/.test(r)) return 'warehouse';
+  if (/^(inventory|supply-chain|warehouse|m\/units)(\/|$)/.test(r)) return 'warehouse';
   if (/^maintenance(\/|$)/.test(r)) return 'maintenance';
   if (/^whs(\/|$)/.test(r)) return 'whs';
   if (/^marketplace(\/|$)/.test(r)) return 'marketplace';
@@ -154,6 +154,7 @@ function menu(module: ErpModule, o: { cad: boolean; admin: boolean; mtReports: b
             { to: 'inventory/adjustments', label: 'Adjustments', icon: 'edit' },
             { to: 'inventory/counts', label: 'Counts', icon: 'checkSquare' },
             { to: 'inventory/valuation', label: 'Valuation', icon: 'dollar' },
+            { to: 'm/units', label: 'Units of measure', icon: 'layers' },
             { to: 'inventory/scan', label: 'Warehouse screen', icon: 'search' },
           ],
         },

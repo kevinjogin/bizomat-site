@@ -251,6 +251,10 @@ export interface PoLine {
   rejected: number;
   outstanding: number;
   requiredDate: string | null;
+  /** Units of measure: what one unit ordered puts into stock (the purchase order's detail only). */
+  stockUnit?: string | null;
+  stockFactor?: number;
+  unitSource?: 'same' | 'standard' | 'product' | 'none' | 'fixed';
 }
 
 export interface Receipt {
