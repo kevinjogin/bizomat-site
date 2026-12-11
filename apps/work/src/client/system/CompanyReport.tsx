@@ -71,7 +71,7 @@ export function CompanyReport({ view }: { view: View }) {
   const csv = () => {
     const esc = (v: string) => (/[",\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
     const text = [['Section', 'Figure', 'Value'], [view.company.name, `From ${from} to ${to}`, ''], ...lines].map((r) => r.map(esc).join(',')).join('\r\n');
-    const url = URL.createObjectURL(new Blob([`﻿${text}\r\n`], { type: 'text/csv;charset=utf-8' }));
+    const url = URL.createObjectURL(new Blob([`${String.fromCharCode(0xfeff)}${text}\r\n`], { type: 'text/csv;charset=utf-8' }));
     const a = document.createElement('a');
     a.href = url;
     a.download = `${view.company.name.replace(/[^A-Za-z0-9 _.-]/g, '')} company report ${from} to ${to}.csv`;
