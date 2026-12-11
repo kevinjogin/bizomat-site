@@ -311,3 +311,19 @@ The console is for platform admins only (`platform_admins`, founder or admin). F
   - the console: 404 for non-admins, founder-only actions, activity filters.
 - `test/mount.test.ts` checks the cookie paths.
 - `infrastructure/proxy/test/routes.test.mjs` and `tests/worker.test.ts` check the routing.
+
+## One switcher, the Personal space and the company report (owner, 11 Dec 2026)
+
+- **One switcher** (`apps/work/src/client/components/company/CompanySwitcher.tsx`) at the top of the ERP, Project
+  Management, the CRM and Finance. It lists Personal (the person's own company, `sys_companies`), Companies, Shared
+  with you and the example company, from `/api/system/me`, which now names each company's tools. Choosing one opens the
+  same tool in it (`toolOf`: business books in a company, personal books in the Personal space), or the company's ERP
+  home when it has no such tool. Tools no longer show switchers of their own ("Workspaces", "Organisations").
+- **Personal space** is what the screens call the own company. Owners rename it in Company; closing a registered
+  company returns its tools, untouched, to its owner's Personal space.
+- **One registered company per person** while the flag `one_company_per_person` is on (migration 0056 switches it on
+  globally, the owner's decision): registration answers 409 `ONE_COMPANY` to someone who already owns a company.
+  Invitations into other companies are unaffected; people who already own several keep them.
+- **Company report** (`/erp/c/<company>/report`, `apps/work/src/client/system/CompanyReport.tsx`): Finance for a period
+  (profit and loss, net assets, money owed) and the current figures of every tool and module, from their own endpoints
+  and permissions; print or save as PDF, or CSV.
