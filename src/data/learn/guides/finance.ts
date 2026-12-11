@@ -209,9 +209,9 @@ const guide: Guide = {
     },
     {
       id: "reports-and-gst",
-      title: "Run the reports, check GST and lock a period",
-      outcome: "You have read the period's reports, checked the GST and BAS worksheet and locked the period against changes.",
-      needs: "Reports need the reports right (not Contributors by default); the period lock needs the Owner, Administrator or Accountant role.",
+      title: "Run the reports, check GST and close the month",
+      outcome: "You have read the period's reports, checked the GST and BAS worksheet and closed the month against changes.",
+      needs: "Reports need the reports right (not Contributors by default); closing periods needs the Owner, Administrator or Accountant role.",
       steps: [
         {
           title: "Open Reports",
@@ -238,12 +238,51 @@ const guide: Guide = {
           where: "GST and BAS worksheet",
         },
         {
-          title: "Lock the period",
-          body: "Open Accounting, Period lock and set the Lock date. Nothing can be posted, changed or voided on or before it; corrections go into a later period.",
-          where: "Period lock",
+          title: "Close the month",
+          body: "Open Accounting, Periods and year end, and choose Close beside the month. Nothing can be posted, changed or voided in a closed month; corrections go into a later, open month.",
+          where: "Periods and year end",
         },
       ],
       after: "Adjustments go in Accounting, Journals with New manual journal; Post journal works once debits equal credits.",
+    },
+    {
+      id: "close-month-and-year",
+      title: "Close a month and the financial year",
+      outcome: "Each month of the year closed in order once its open items are dealt with, and the year closed with its profit recorded.",
+      needs: "The Lock periods permission (Owner, Administrator or Accountant by default). Anyone who sees Accounting sees the periods.",
+      steps: [
+        {
+          title: "Open the periods",
+          body: "Open Accounting, Periods and year end. The twelve months of the financial year show as Open, Partly locked or Closed, each with its open items. Earlier year and Later year move between years.",
+          where: "Periods and year end",
+        },
+        {
+          title: "Deal with the open items",
+          body: "Open items are money in or out not yet posted, invoices in draft, bills and expense claims in draft or awaiting approval, credit notes in draft and bank statement lines not reconciled, dated in the month. Post, approve, reconcile or redate them.",
+          where: "Open items",
+        },
+        {
+          title: "Close the month",
+          body: "Choose Close beside a month that has ended. Every earlier open month closes with it. If items are still open, the list shows them and Close anyway closes regardless; add a note if useful.",
+          where: "Close",
+        },
+        {
+          title: "Reopen if you must",
+          body: "Choose Reopen beside a closed month and say why (at least 10 characters). That month and every later month open again; the reason stays in History and the audit trail.",
+          where: "Reopen",
+        },
+        {
+          title: "Close the year",
+          body: "Once the financial year has ended, choose Close under Year end. All its months close and the year’s profit is recorded. No closing journal is posted: the balance sheet carries the profit into retained earnings by itself.",
+          where: "Year end",
+        },
+        {
+          title: "Reopen a year",
+          body: "A closed year stays locked: its months cannot be reopened and the lock date cannot move into it. Choose Reopen under Year end, with a reason, latest closed year first. Its last month opens; reopen earlier months one by one if needed.",
+          where: "Reopen",
+        },
+      ],
+      after: "Closing never changes an entry. The lock date under the periods shows how far the books are closed.",
     },
     {
       id: "nz-uk-tax-and-withholding",
@@ -276,6 +315,8 @@ const guide: Guide = {
     },
   ],
   buttons: [
+    { label: "Close (month)", does: "Closes a month that has ended, and every earlier open month, after showing what is still open in it.", when: "At month end, once entries are posted and the bank is reconciled.", after: "Nothing can be posted, changed or voided in the closed months." },
+    { label: "Close the year", does: "Closes every month of an ended financial year and records its profit.", when: "At year end, when the accounts are final.", after: "The year stays locked until it is reopened with a reason." },
     {
       label: "New transaction",
       does: "Records money in, money out or a transfer between your own accounts.",
@@ -344,6 +385,10 @@ const guide: Guide = {
     },
   ],
   faqs: [
+    {
+      q: "How do I close the month or the financial year?",
+      a: "In Accounting, Periods and year end, close each month once it has ended; open items in it (drafts, bills awaiting approval, unreconciled bank lines) are shown first. Close the year once it has ended: its months close and its profit is recorded. No closing journal is posted, because the balance sheet carries each year's profit into retained earnings. Reopening needs a reason and is kept in the history.",
+    },
     {
       q: "How do I chase overdue invoices?",
       a: "Open Sales, Collections. It lists customers with invoices past their due date, those due for a follow-up first. Choose Record to note a call, email, letter, promise to pay or dispute, with the promised date and the next follow-up date. Nothing is sent to the customer from BIZOMAT; a customer's Statement can be downloaded or printed to send yourself.",
