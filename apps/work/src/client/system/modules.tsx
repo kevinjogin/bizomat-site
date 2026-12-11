@@ -251,6 +251,7 @@ function menu(module: ErpModule, o: { cad: boolean; admin: boolean; mtReports: b
             { to: 'home', label: 'Dashboard', icon: 'home', match: /^(home)?$/ },
             { to: 'inbox', label: 'Waiting for me', icon: 'inbox', match: /^inbox$/ },
             { to: 'report', label: 'Company report', icon: 'chart', match: /^report$/ },
+            { to: 'directory', label: 'Customers and suppliers', icon: 'users', match: /^directory$/ },
             { to: 'settings', label: 'Settings', icon: 'settings' },
             ...(o.admin ? [{ to: 'company-admin', label: 'Company Admin', icon: 'users' }] : []),
           ],

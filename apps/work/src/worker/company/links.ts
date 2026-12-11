@@ -322,6 +322,123 @@ linkRoutes.get('/finance/:org/crm-customers', async (c) => {
   });
 });
 
+// ------------------------------------------------------------------ one customer and supplier list (one app, stage 2)
+
+/** A name reduced for matching: lower case, no punctuation, no "pty ltd" or "limited". */
+export function matchName(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9 ]+/g, ' ')
+    .replace(/\b(pty|ltd|limited|proprietary|inc|llc|co|the)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Owner, 11 Dec 2026 ("one tool ... manages data in one place"): every organisation the company deals with, once. A CRM
+ * company and the Finance contact it is billed as are one entry (co_customer_links); the rest show on their own with a
+ * suggested partner of the same name. Each side is shown only to someone whose role in that area sees it.
+ */
+async function directory(c: any, companyId: string) {
+  const db = c.env.DB as D1Database;
+  const user = c.get('user');
+  const co = await db.prepare('SELECT id, name FROM co_companies WHERE id = ? AND deleted_at IS NULL').bind(companyId).first<{ id: string; name: string }>();
+  if (!co) throw notFound('Company');
+  const tools = await companyTools(db, companyId);
+  let ca: OrgAccess | null = null;
+  if (tools.crm) {
+    try {
+      ca = await crmAccess(db, tools.crm, user);
+    } catch {
+      ca = null;
+    }
+  }
+  const fa = await maybeFin(db, tools.finance, user);
+  if (!ca && !fa) throw notFound('Company');
+  const crmRows: any[] = [];
+  if (ca && ca.perms.companies.view !== 'none') {
+    const scope = crmScopeSql(ca, 'companies', 'co');
+    crmRows.push(...(await db.prepare(`SELECT co.id, co.name, co.email, co.phone, co.website, co.address, (SELECT COUNT(*) FROM crm_deals d WHERE d.org_id = co.org_id AND d.company_id = co.id AND d.status = 'open' AND d.deleted_at IS NULL) AS open_deals FROM crm_companies co WHERE co.org_id = ? AND co.deleted_at IS NULL AND ${scope.sql} ORDER BY co.name COLLATE NOCASE LIMIT 2000`).bind(tools.crm, ...scope.args).all<any>()).results);
+  }
+  const finRows: any[] = [];
+  if (fa && fa.perms.contacts.view !== 'none') {
+    const own = fa.perms.contacts.view === 'own';
+    finRows.push(...(await db.prepare(`SELECT f.id, f.name, f.kind, f.email, f.phone, f.address FROM fin_contacts f WHERE f.org_id = ? AND f.archived_at IS NULL ${own ? 'AND f.created_by = ?' : ''} ORDER BY f.name COLLATE NOCASE LIMIT 2000`).bind(fa.orgId, ...(own ? [fa.userId] : [])).all<any>()).results);
+  }
+  const money = new Map<string, { owed: number; owing: number }>();
+  if (fa && finRows.length) {
+    const sales = hasPerm(fa, 'sales', 'view');
+    const buys = hasPerm(fa, 'purchases', 'view');
+    const r = await db.prepare(`SELECT contact_id, SUM(CASE WHEN kind = 'invoice' THEN total - amount_paid ELSE 0 END) AS owed, SUM(CASE WHEN kind = 'bill' THEN total - amount_paid ELSE 0 END) AS owing FROM fin_docs WHERE org_id = ? AND kind IN ('invoice', 'bill') AND status IN ('approved', 'part_paid') AND deleted_at IS NULL GROUP BY contact_id`).bind(fa.orgId).all<{ contact_id: string; owed: number; owing: number }>();
+    for (const x of r.results) money.set(x.contact_id, { owed: sales ? x.owed : 0, owing: buys ? x.owing : 0 });
+  }
+  const links = (await db.prepare('SELECT crm_company_id, fin_contact_id FROM co_customer_links WHERE company_id = ?').bind(companyId).all<{ crm_company_id: string; fin_contact_id: string }>()).results;
+  const finById = new Map(finRows.map((f) => [f.id, f]));
+  const crmById = new Map(crmRows.map((r) => [r.id, r]));
+  const usedFin = new Set<string>();
+  const usedCrm = new Set<string>();
+  type Entry = { key: string; name: string; email: string; phone: string; address: string; roles: string[]; crm: { id: string; openDeals: number } | null; finance: { id: string; kind: string; owed: number; owing: number } | null; suggestion: { side: 'crm' | 'finance'; id: string; name: string } | null };
+  const entries: Entry[] = [];
+  const finSide = (f: any) => ({ id: f.id, kind: f.kind, ...(money.get(f.id) ?? { owed: 0, owing: 0 }) });
+  const roles = (crm: any, fin: any) => [...(crm ? [crm.open_deals ? 'prospect' : 'customer'] : []), ...(fin ? (fin.kind === 'both' ? ['customer', 'supplier'] : [fin.kind]) : [])].filter((v, i, a) => a.indexOf(v) === i);
+  for (const l of links) {
+    const crm = crmById.get(l.crm_company_id);
+    const fin = finById.get(l.fin_contact_id);
+    if (!crm && !fin) continue;
+    if (crm) usedCrm.add(crm.id);
+    if (fin) usedFin.add(fin.id);
+    const base = crm ?? fin;
+    entries.push({ key: `c:${l.crm_company_id}`, name: base.name, email: base.email ?? '', phone: base.phone ?? '', address: base.address ?? '', roles: roles(crm, fin), crm: crm ? { id: crm.id, openDeals: crm.open_deals } : null, finance: fin ? finSide(fin) : null, suggestion: null });
+  }
+  const freeFinByName = new Map<string, any>();
+  for (const f of finRows) if (!usedFin.has(f.id) && !links.some((l) => l.fin_contact_id === f.id)) freeFinByName.set(matchName(f.name), f);
+  const suggested = new Set<string>();
+  for (const r of crmRows) {
+    if (usedCrm.has(r.id) || links.some((l) => l.crm_company_id === r.id)) continue;
+    const m = freeFinByName.get(matchName(r.name));
+    if (m) suggested.add(m.id);
+    entries.push({ key: `c:${r.id}`, name: r.name, email: r.email ?? '', phone: r.phone ?? '', address: r.address ?? '', roles: roles(r, null), crm: { id: r.id, openDeals: r.open_deals }, finance: null, suggestion: m ? { side: 'finance', id: m.id, name: m.name } : null });
+  }
+  for (const f of finRows) {
+    if (usedFin.has(f.id) || links.some((l) => l.fin_contact_id === f.id) || suggested.has(f.id)) continue;
+    entries.push({ key: `f:${f.id}`, name: f.name, email: f.email ?? '', phone: f.phone ?? '', address: f.address ?? '', roles: roles(null, f), crm: null, finance: finSide(f), suggestion: null });
+  }
+  entries.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+  return { company: co, tools: { crm: ca ? tools.crm ?? null : null, finance: fa ? tools.finance ?? null : null }, currency: fa?.org.currency ?? 'AUD', ca, fa, entries, crmById, finById };
+}
+
+linkRoutes.get('/directory/:company', async (c) => {
+  const d = await directory(c, c.req.param('company'));
+  return c.json({
+    company: d.company,
+    tools: d.tools,
+    currency: d.currency,
+    can: {
+      createCustomer: !!(d.ca && d.ca.perms.companies.create && d.fa?.perms.contacts.create),
+      createSupplier: !!d.fa?.perms.contacts.create,
+      link: !!(d.ca && d.fa && d.fa.perms.contacts.edit !== 'none'),
+    },
+    entries: d.entries,
+  });
+});
+
+/** Links every unlinked CRM company to the unlinked Finance contact of the same name, one each. */
+linkRoutes.post('/directory/:company/match', async (c) => {
+  const db = c.env.DB;
+  const user = c.get('user');
+  await rateLimit(db, `co-link:${user.id}`, 20, 60_000);
+  const d = await directory(c, c.req.param('company'));
+  if (!d.ca || !d.fa || d.fa.perms.contacts.edit === 'none') throw new HttpError(403, 'Linking needs access to both Sales and CRM and Finance customers');
+  const t = now();
+  const pairs = d.entries.filter((e) => e.crm && e.suggestion?.side === 'finance');
+  const stmts = pairs.flatMap((e) => [
+    db.prepare('INSERT OR IGNORE INTO co_customer_links (company_id, crm_company_id, fin_contact_id, created_by, created_at) VALUES (?, ?, ?, ?, ?)').bind(d.company.id, e.crm!.id, e.suggestion!.id, user.id, t),
+  ]);
+  if (stmts.length) await runBatch(db, [...stmts, coAuditStmt(db, { companyId: d.company.id, actorId: user.id, action: 'link.customers_matched', targetType: 'company', targetId: d.company.id, metadata: { linked: pairs.length }, ip: clientIp(c) })]);
+  return c.json({ linked: pairs.length });
+});
+
 /** Choose a CRM company as a Finance customer: its linked contact, or a new one made from its details and linked. */
 linkRoutes.post('/finance/:org/crm-customers/:id', async (c) => {
   const db = c.env.DB;

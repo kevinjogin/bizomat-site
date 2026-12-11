@@ -43,6 +43,7 @@ const ProcurementArea = lazy(() => import('./erp/Suppliers').then((m) => ({ defa
 const ErpRolesPage = lazy(() => import('./erp/Roles').then((m) => ({ default: m.ErpRolesPage })));
 const ErpReportsArea = lazy(() => import('./erp/Reports').then((m) => ({ default: m.ErpReportsArea })));
 const CompanyReport = lazy(() => import('./CompanyReport').then((m) => ({ default: m.CompanyReport })));
+const Directory = lazy(() => import('./Directory').then((m) => ({ default: m.Directory })));
 const SupplierPortalArea = lazy(() => import('./erp/SupplierPortal').then((m) => ({ default: m.SupplierPortalArea })));
 const CustomerPortalArea = lazy(() => import('./erp/CustomerPortal').then((m) => ({ default: m.CustomerPortalArea })));
 const MarketplaceArea = lazy(() => import('./marketplace/MarketplaceArea').then((m) => ({ default: m.MarketplaceArea })));
@@ -440,6 +441,7 @@ function CompanyArea() {
       <Routes>
         <Route path="home" element={<CompanyHome view={q.data} />} />
         <Route path="report" element={<Suspense fallback={<Loading />}><CompanyReport view={q.data} /></Suspense>} />
+        <Route path="directory" element={<Suspense fallback={<Loading />}>{q.data.company.kind === 'demo' || q.data.company.role === 'guest' ? <Navigate to="../home" replace /> : <Directory companyId={q.data.company.id} />}</Suspense>} />
         <Route path="company-admin/*" element={<Suspense fallback={<Loading />}><CompanyAdminArea companyId={q.data.company.id} /></Suspense>} />
         <Route path="cad/*" element={<Suspense fallback={<Loading />}><CadArea companyId={q.data.company.id} companyName={q.data.company.name} fallback={<CadPage view={q.data} />} /></Suspense>} />
         <Route path="settings" element={<CompanySettings view={q.data} />} />
