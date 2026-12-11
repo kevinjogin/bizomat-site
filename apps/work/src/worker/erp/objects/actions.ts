@@ -5,9 +5,9 @@
 // order and checks it against the receipts. Every one runs on the server with the caller's access.
 
 import type { Env } from '../../env';
-import { HttpError, parseJson } from '../../lib/util';
-import type { ErpAccess } from '../access';
-import { badState } from '../util';
+import { HttpError, newId, now, parseJson } from '../../lib/util';
+import { can, type ErpAccess } from '../access';
+import { badState, eventStmt } from '../util';
 import { loadAccess as crmAccess, scopeSql as crmScopeSql } from '../../crm/access';
 import { crmOrgsFor } from '../sales';
 import { OBJECT_BY_KEY, type ObjectDef } from '../../../shared/erp-objects';
@@ -23,6 +23,8 @@ import { createReleaseOrder } from '../purchasing';
 import { loadContract } from '../contracts-po';
 import { shareCharges } from '../landed-cost';
 import { loadSettings } from '../settings';
+import { StockOps, onceStmt, runStock } from '../stock';
+import { debitNotePdf } from '../print';
 
 export interface ActionResult {
   record?: RecordRow;
@@ -236,6 +238,58 @@ const ACTIONS: Record<string, Action> = {
     const inv = await draftInvoice(c.env, c.a, c.user, { customer, lines: [{ description: `${str(c.data.summary)}: billable hours (${c.row.number})`, quantity: hours, unitPrice: rate }], reference: `${c.row.number} timesheet`, notes: `Made from BIZOMAT ERP timesheet ${c.row.number}. Check the amounts, tax and accounts before approving.`, key: `invoice:ts:${c.a.companyId}:${c.row.id}`, sourceType: 'ts_sheet', sourceId: c.row.id });
     if (c.row.status !== 'billed') await db.batch(statusStmts(db, c.a, c.def, c.row, 'billed', `Draft invoice made in Finance for ${c.row.number}: ${hours} hours`, { ...c.data, billedRate: rate, billedCustomer: customer }));
     return { record: await loadRow(db, c.a.companyId, c.def, c.row.id), message: inv.existing ? 'The draft invoice was already made' : 'Draft invoice made in Finance', link: inv.url };
+  },
+
+  'pr_return.ship': async (c) => {
+    const db = c.env.DB;
+    if (!can(c.a, 'inventory.operate')) throw new HttpError(403, 'Only people who move stock in the warehouse send goods back');
+    const lines = await linesOf(db, c.a.companyId, c.row.id);
+    if (!lines.length) badState('Add the goods to return first');
+    const po = str(c.data.purchaseOrder);
+    const settings = await loadSettings(db, c.a.companyId);
+    const ops = new StockOps(db, c.a, settings);
+    for (const l of lines) {
+      const loc = await db
+        .prepare('SELECT rl.location_id FROM erp_receipt_lines rl JOIN erp_receipts r ON r.company_id = rl.company_id AND r.id = rl.receipt_id WHERE rl.company_id = ? AND r.po_id = ? AND rl.product_id = ? AND rl.location_id IS NOT NULL ORDER BY r.created_at DESC LIMIT 1')
+        .bind(c.a.companyId, po, str(l.product))
+        .first<{ location_id: string }>();
+      if (!loc) badState('A product on this return was never received into stock on the order');
+      await ops.takeOut('supplier_return', { productId: str(l.product), locationId: loc.location_id, lot: str(l.lot) }, num(l.quantity), { source: 'supplier_return', sourceId: c.row.id, reference: c.row.number, reason: `Returned to the supplier: ${str(c.data.reason)}` });
+    }
+    const stmts = ops.all([onceStmt(db, c.a.companyId, `pr_return.ship:${c.row.id}`)], statusStmts(db, c.a, c.def, c.row, 'shipped', `${c.def.label} ${c.row.number}: goods sent back to the supplier`), { type: 'supplier_return', id: c.row.id });
+    await runStock(db, stmts);
+    return { record: await loadRow(db, c.a.companyId, c.def, c.row.id), message: 'The goods are out of stock as returned to the supplier. Make the debit note to ask for the credit.' };
+  },
+
+  'pr_return.debit_note': async (c) => {
+    const db = c.env.DB;
+    const lines = await linesOf(db, c.a.companyId, c.row.id);
+    if (!lines.length) badState('Add the goods to return first');
+    const po = await db.prepare('SELECT o.number, o.currency, s.legal_name, s.trading_name, s.abn, s.postal_address, s.email FROM erp_purchase_orders o JOIN erp_suppliers s ON s.company_id = o.company_id AND s.id = o.supplier_id WHERE o.company_id = ? AND o.id = ?').bind(c.a.companyId, str(c.data.purchaseOrder)).first<any>();
+    if (!po) badState('The purchase order is gone');
+    const products = await db.prepare(`SELECT id, number, name, uom FROM erp_products WHERE company_id = ? AND id IN (${lines.map(() => '?').join(',')})`).bind(c.a.companyId, ...lines.map((l) => str(l.product))).all<{ id: string; number: string; name: string; uom: string | null }>();
+    const byId = new Map(products.results.map((p) => [p.id, p]));
+    const reasons: Record<string, string> = { damaged: 'Damaged', wrong: 'Wrong item', quality: 'Failed quality', excess: 'Too many sent', other: 'Other' };
+    const pdf = await debitNotePdf(
+      c.env,
+      c.a,
+      { number: c.row.number, date: todayUtc(), reference: [po.number, str(c.data.supplierAuthority)].filter(Boolean).join(', return authority '), buyer: c.user.name, currency: po.currency, reason: reasons[str(c.data.reason)] ?? '', notes: str(c.data.notes) },
+      { name: po.trading_name || po.legal_name, abn: po.abn ?? undefined, address: po.postal_address ?? undefined, email: po.email ?? undefined },
+      lines.map((l) => {
+        const p = byId.get(str(l.product));
+        return { itemCode: p?.number ?? '', description: `${p?.name ?? 'Product'}${str(l.lot) ? `, lot ${str(l.lot)}` : ''}`, quantity: num(l.quantity), unit: p?.uom ?? '', unitPriceCents: num(l.unitPrice) };
+      }),
+    );
+    const id = newId();
+    const key = `erp/${c.a.companyId}/object/${c.row.id}/${id}`;
+    const name = `Debit note ${c.row.number}.pdf`;
+    await c.env.FILES.put(key, pdf, { httpMetadata: { contentType: 'application/pdf' }, customMetadata: { uploader: c.a.userId } });
+    const t = now();
+    await db.batch([
+      db.prepare("INSERT INTO erp_record_files (id, company_id, entity_type, entity_id, name, mime, size, r2_key, uploaded_by, created_at) VALUES (?, ?, 'object', ?, ?, 'application/pdf', ?, ?, ?, ?)").bind(id, c.a.companyId, c.row.id, name, pdf.byteLength, key, c.a.userId, t),
+      eventStmt(db, { companyId: c.a.companyId, actorId: c.a.userId, action: 'file.uploaded', entityType: 'record', entityId: c.row.id, summary: `Debit note made for ${c.def.label.toLowerCase()} ${c.row.number}`, after: { file: id, name, size: pdf.byteLength }, at: t }),
+    ]);
+    return { record: c.row, message: `${name} is under Files: download it and send it to the supplier.`, result: { fileId: id } };
   },
 
   'lc_voucher.preview': async (c) => {

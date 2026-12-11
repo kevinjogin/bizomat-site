@@ -10,7 +10,7 @@ import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont, type PDFPage, t
 import { pdfSafe } from '../services/reports/pdf';
 import { formatMoney } from '../../shared/crm/money';
 
-export type RenderKind = 'quote' | 'invoice' | 'credit_note' | 'bill' | 'purchase_order' | 'expense_claim' | 'rfq';
+export type RenderKind = 'quote' | 'invoice' | 'credit_note' | 'bill' | 'purchase_order' | 'expense_claim' | 'rfq' | 'debit_note';
 
 export interface RenderLine {
   kind: 'item' | 'heading';
@@ -234,7 +234,7 @@ export function documentTitle(kind: RenderKind, gstOnIt: boolean, tpl: RenderTem
   }
   if (kind === 'quote') return tpl?.quote_title || 'Quote';
   if (kind === 'credit_note') return tpl?.credit_note_title || 'Credit note';
-  return { bill: 'Bill', purchase_order: 'Purchase order', expense_claim: 'Expense claim', rfq: 'Request for quotation' }[kind];
+  return { bill: 'Bill', purchase_order: 'Purchase order', expense_claim: 'Expense claim', rfq: 'Request for quotation', debit_note: 'Debit note' }[kind];
 }
 
 export async function documentPdf(i: RenderInput): Promise<Uint8Array> {
@@ -397,7 +397,7 @@ export async function documentPdf(i: RenderInput): Promise<Uint8Array> {
   }
   if (d.taxMode !== 'inclusive') totals.push([d.discountBp ? 'Net' : 'Subtotal', money(d.subtotal), false]);
   if (showGst) totals.push([d.taxMode === 'inclusive' ? 'Includes GST' : 'GST', money(d.taxTotal), false]);
-  totals.push([d.kind === 'credit_note' ? 'Total credit' : 'Total', money(d.total), true]);
+  totals.push([d.kind === 'credit_note' ? 'Total credit' : d.kind === 'debit_note' ? 'Credit requested' : 'Total', money(d.total), true]);
   if (d.amountPaid && d.kind !== 'quote') {
     const credited = d.kind === 'invoice' ? (d.credited ?? 0) : 0;
     if (credited) totals.push(['Credited', money(-credited), false]);

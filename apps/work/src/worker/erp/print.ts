@@ -127,3 +127,39 @@ export async function rfqPdf(
   };
   return documentPdf({ org: { ...org, currency: rfq.currency }, gst: false, doc, contact: supplier, template: b.template, logo: b.logo });
 }
+
+/** A debit note to a supplier for goods returned (batch B2, purchase returns): the credit the company asks for. */
+export async function debitNotePdf(
+  env: Env,
+  a: ErpAccess,
+  dn: { number: string; date: string; reference: string; buyer: string; currency: string; reason: string; notes: string },
+  supplier: { name: string; abn?: string; address?: string; email?: string },
+  lines: { itemCode: string; description: string; quantity: number; unit: string; unitPriceCents: number }[],
+) {
+  const org = await companyParty(env.DB, a);
+  const b = await basicsFor(env, a);
+  const renderLines: RenderLine[] = lines.map((l) => ({ kind: 'item', itemCode: l.itemCode, description: l.description, quantity: l.quantity, unit: l.unit, unitPrice: l.unitPriceCents, discountBp: 0, taxRateBp: null, amount: docLineAmount(l.unitPriceCents, Math.round(l.quantity * 1000), 0), optional: false }));
+  const total = renderLines.reduce((n, l) => n + l.amount, 0);
+  const doc: RenderDoc = {
+    kind: 'debit_note',
+    number: dn.number,
+    status: 'open',
+    issueDate: dn.date,
+    dueDate: null,
+    reference: dn.reference,
+    salesRep: dn.buyer,
+    taxMode: 'none',
+    discountBp: 0,
+    discountTotal: 0,
+    subtotal: total,
+    taxTotal: 0,
+    total,
+    amountPaid: 0,
+    amountDue: 0,
+    notes: [`We have returned the goods below. Please send a credit note for ${dn.currency} ${(total / 100).toFixed(2)} before tax, quoting ${dn.number}.`, dn.reason ? `Reason: ${dn.reason}` : '', dn.notes].filter(Boolean).join('\n'),
+    terms: '',
+    deliveryAddress: '',
+    lines: renderLines,
+  };
+  return documentPdf({ org: { ...org, currency: dn.currency }, gst: false, doc, contact: supplier, template: b.template, logo: b.logo });
+}
