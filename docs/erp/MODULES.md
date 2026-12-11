@@ -4,7 +4,7 @@ Generated from `apps/work/src/shared/erp-catalogue.ts` by `npx tsx scripts/erp/m
 (`apps/work/test-node/erp-modules-doc.test.ts` fails when this file is out of step). The same catalogue is the ERP's
 All modules page (`/erp/c/<company>/modules`) and its API (`GET /api/erp/c/<company>/catalogue`).
 
-Totals: 97 modules; 35 live, 28 live and extended, 34 new, 0 partly built, 0 planned.
+Totals: 97 modules; 34 live, 29 live and extended, 34 new, 0 partly built, 0 planned.
 
 Statuses: Live (built, tested and live before 20 Nov 2026), Live, extended (extended on 20 Nov 2026), New (built on
 20 Nov 2026 on the modules framework, `apps/work/src/shared/erp-objects`), Partly built (what is missing is named),
@@ -80,7 +80,7 @@ Planned (not built). Implemented 20 Nov 2026 for New and extended modules; produ
 | No. | Module | Status | Opens at | What exists | Not yet | Builds on | Tests |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 45 | Inventory management | Live, extended | `/erp/c/{co}/inventory` | Stock by product, location, lot and serial; the append-only ledger; reservations; valuation by weighted average or FIFO. Landed cost (11 Dec 2026): freight, duty and other charges on a purchase order shared over the goods received by value or quantity and added to their stock value once someone else applies them; the share of goods already issued is shown and left out. | Stock value is not posted to Finance’s ledger (recorded as planned); landed cost already issued is not added to the cost of what was issued. |  | test/erp-r2.test.ts, test/erp-landed-cost.test.ts |
-| 46 | Warehouse management | Live | `/erp/c/{co}/inventory` | Warehouses and a location tree, transfers, quarantine. |  |  | test/erp-r2.test.ts |
+| 46 | Warehouse management | Live, extended | `/erp/c/{co}/inventory` | Warehouses and a location tree, transfers, quarantine. Units of measure (11 Dec 2026): standard units convert on their own (grams and kilograms, millimetres and metres, litres and millilitres, a dozen and each), and each product’s own packs (a box of 12, a roll of 50 metres) are recorded and approved by someone else; a purchase order line in another unit is received into stock in the stock unit at the price per stock unit, with its factor fixed at the first receipt, and returns, landed cost, incoming inspections and the price variance report count in the stock unit. | Sales orders, bills of materials and manufacturing stay in the product’s stock unit. |  | test/erp-r2.test.ts, test/erp-units.test.ts |
 | 47 | Warehouse management system (WMS) | Live | `/erp/c/{co}/inventory` | The warehouse screen for phones, QR labels, scanning, receive, issue, move and count. |  |  | test/erp-r2.test.ts |
 | 48 | Goods receiving and inbound processing | Live | `/erp/c/{co}/procurement/receipts` | Partial receipts, damage and refusals, lots, serials and expiry, inspection on receipt. |  |  | test/erp-r2.test.ts |
 | 49 | Putaway and warehouse location management | Live, extended | `/erp/c/{co}/inventory` | Locations by store, zone, rack, shelf and bin; moves between them; now a suggested putaway location on every receipt line (the product’s default, else where it is stored the most, else the receiving area), used when none is chosen. | Putaway rules by zone, product family or free space. |  | test/erp-r2.test.ts, test/erp-r3.test.ts |
