@@ -1,5 +1,6 @@
 // Finance settings of one workspace (details, GST, approvals and alerts, the audit trail, deleting it) and the
 // person's own notification preferences. The server checks every change.
+import { CompanyManagedNote, useManagingCompany } from '../components/company/CompanyManaged';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -68,6 +69,8 @@ function WorkspaceSettings() {
   const logo = useRef<HTMLInputElement>(null);
   const business = org.kind === 'business';
   const manage = org.perms.settings.manage;
+  // A company's books take its name and details from the company (one place to edit them).
+  const managed = useManagingCompany('finance', org.id);
   const initial = () => ({
     name: org.name,
     legalName: org.legalName,
@@ -103,6 +106,7 @@ function WorkspaceSettings() {
         fyStartMonth: f.fyStartMonth,
       };
       if (business) Object.assign(body, { legalName: f.legalName, abn: f.abn, gstRegistered: f.gstRegistered, gstBasis: f.gstBasis, gstPeriod: f.gstPeriod, basMethod: f.basMethod });
+      if (managed) for (const k of ['name', 'legalName', 'abn', 'address', 'email', 'phone']) delete body[k];
       await patch(fin(org.id), body);
       toast('Saved');
       await refresh();
@@ -149,34 +153,35 @@ function WorkspaceSettings() {
           <p className="muted small">The logo on your invoices and purchase orders (PNG or JPEG, up to 5 MB).</p>
         </div>
       ) : null}
+      {managed ? <CompanyManagedNote company={managed} what="name, legal name, ABN, address, email and phone" /> : null}
       <fieldset className="crm-fieldset" disabled={!manage}>
         <legend>Details</legend>
         <div className="crm-form-grid">
           <div className="field">
             <label htmlFor="ws-name">Workspace name</label>
-            <input id="ws-name" className="input" required maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+            <input id="ws-name" disabled={!!managed} readOnly={!!managed} className="input" required maxLength={120} value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
           </div>
           {business ? (
             <>
               <div className="field">
                 <label htmlFor="ws-legal">Legal name</label>
-                <input id="ws-legal" className="input" maxLength={160} value={f.legalName} onChange={(e) => setF({ ...f, legalName: e.target.value })} />
+                <input id="ws-legal" disabled={!!managed} readOnly={!!managed} className="input" maxLength={160} value={f.legalName} onChange={(e) => setF({ ...f, legalName: e.target.value })} />
                 <span className="hint">Shown on tax invoices.</span>
               </div>
               <div className="field">
                 <label htmlFor="ws-abn">ABN</label>
-                <input id="ws-abn" className="input" inputMode="numeric" maxLength={20} value={f.abn} onChange={(e) => setF({ ...f, abn: e.target.value.replace(/[^0-9 ]/g, '') })} />
+                <input id="ws-abn" disabled={!!managed} readOnly={!!managed} className="input" inputMode="numeric" maxLength={20} value={f.abn} onChange={(e) => setF({ ...f, abn: e.target.value.replace(/[^0-9 ]/g, '') })} />
                 <span className="hint">A tax invoice shows the seller's ABN.</span>
               </div>
             </>
           ) : null}
           <div className="field">
             <label htmlFor="ws-email">Email</label>
-            <input id="ws-email" className="input" type="email" maxLength={320} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+            <input id="ws-email" disabled={!!managed} readOnly={!!managed} className="input" type="email" maxLength={320} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
           </div>
           <div className="field">
             <label htmlFor="ws-phone">Phone</label>
-            <input id="ws-phone" className="input" maxLength={60} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
+            <input id="ws-phone" disabled={!!managed} readOnly={!!managed} className="input" maxLength={60} value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} />
           </div>
           <div className="field">
             <label htmlFor="ws-country">Country</label>
@@ -184,7 +189,7 @@ function WorkspaceSettings() {
           </div>
           <div className="field crm-span">
             <label htmlFor="ws-address">Address</label>
-            <textarea id="ws-address" className="textarea" rows={2} maxLength={300} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} />
+            <textarea id="ws-address" disabled={!!managed} readOnly={!!managed} className="textarea" rows={2} maxLength={300} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} />
           </div>
         </div>
       </fieldset>

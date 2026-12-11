@@ -1,4 +1,5 @@
 // The organisation's people: members and their roles, invitations, teams, ownership and leaving.
+import { CompanyPeopleNote, useManagingCompany } from '../components/company/CompanyManaged';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -15,11 +16,13 @@ import { crm, dateTime, useCurrentOrg, useMembers, useRefreshOrg } from './lib';
 
 export function Team() {
   const org = useCurrentOrg();
+  const managed = useManagingCompany('crm', org.id);
   const [tab, setTab] = useState<'members' | 'invitations' | 'teams'>('members');
   usePageTitle('Team');
   return (
     <div className="page crm-page">
       <PageHeader title="Team" icon="users" subtitle={`The people of ${org.name}, their roles and teams.`} />
+      {managed ? <CompanyPeopleNote company={managed} /> : null}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'members'} className={`tab${tab === 'members' ? ' active' : ''}`} onClick={() => setTab('members')}>Members</button>
         {org.perms.members.invite ? <button role="tab" aria-selected={tab === 'invitations'} className={`tab${tab === 'invitations' ? ' active' : ''}`} onClick={() => setTab('invitations')}>Invitations</button> : null}

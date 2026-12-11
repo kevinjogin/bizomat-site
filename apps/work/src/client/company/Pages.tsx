@@ -872,6 +872,10 @@ export function Settings() {
   return (
     <div className="page crm-page">
       <PageHeader title="Company settings" subtitle="The company’s registered details and how they were checked." />
+      <div className="info-box" role="note">
+        <strong>One place for the organisation</strong>
+        <p className="small">The name, legal name, ABN, address, email, phone and website you save here are used by every tool the company runs: Project Management, Sales and CRM, and Finance (on its invoices too). The tools show them read-only, and people and their roles are managed under Members.</p>
+      </div>
       <section className="card card-pad stack">
         <h2 className="crm-subhead">Checks</h2>
         <Verification c={c} />

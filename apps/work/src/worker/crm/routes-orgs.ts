@@ -1,6 +1,7 @@
 // CRM organisations: creating one, its settings, members and roles, invitations, teams, permissions, ownership and the
 // audit trail. Every check is made here, on the server.
 
+import { assertNotCompanyManaged } from '../company/managed';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
@@ -175,6 +176,8 @@ orgRoutes.patch('/orgs/:org', async (c) => {
     }) as z.ZodType<Record<string, any>>,
   );
   const detailKeys = Object.keys(orgFields).filter((k) => input[k] !== undefined);
+  // The organisation's details come from its company, when one runs it (company/managed.ts).
+  await assertNotCompanyManaged(c.env.DB, 'crm', a.orgId, input, { name: a.org.name, website: a.org.website, phone: a.org.phone, email: a.org.email, address: a.org.address });
   // Organisation details and permissions: administrators. CRM lists (statuses, sources...): whoever manages settings.
   if (detailKeys.length && a.role !== 'owner' && a.role !== 'admin') deny('Only the owner and administrators can change organisation details');
   if (input.settings && !a.perms.settings.manage) deny('You cannot change CRM settings');

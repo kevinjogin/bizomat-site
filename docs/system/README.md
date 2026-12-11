@@ -327,3 +327,13 @@ The console is for platform admins only (`platform_admins`, founder or admin). F
 - **Company report** (`/erp/c/<company>/report`, `apps/work/src/client/system/CompanyReport.tsx`): Finance for a period
   (profit and loss, net assets, money owed) and the current figures of every tool and module, from their own endpoints
   and permissions; print or save as PDF, or CSV.
+
+## One place to edit the organisation (owner, 11 Dec 2026)
+
+A tool that a registered company runs (`co_tools`) takes its organisation details from the company
+(`apps/work/src/worker/company/managed.ts`): the name (Project Management), the name, website, phone, email and address
+(CRM), and the name, legal name, ABN, address, email and phone (Finance, shown on invoices). They are saved on the
+company's Company page and written into every tool in the same batch, and also when a company is registered with tools
+brought in or links a tool later. The tools refuse a change to them (409 `COMPANY_MANAGED`; a value sent back unchanged
+is not a change) and show them read-only with a link (`components/company/CompanyManaged.tsx`); their own settings stay
+editable. Each tool's people page points to the company's Members page. Tools in a Personal space keep their own names.

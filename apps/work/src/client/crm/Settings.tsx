@@ -1,4 +1,5 @@
 // CRM settings of one organisation, and the person's own CRM preferences.
+import { CompanyManagedNote, useManagingCompany } from '../components/company/CompanyManaged';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -78,10 +79,15 @@ function OrgSettings() {
   const [f, setF] = useState({ name: org.name, industry: org.industry, website: org.website, phone: org.phone, email: org.email, address: org.address, country: org.country, description: org.description, currency: org.currency, timezone: org.timezone });
   const [money, setMoney] = useState({ highValueDeal: org.settings.highValueDeal, closingSoonDays: org.settings.closingSoonDays });
   const [deleting, setDeleting] = useState(false);
+  // A company's CRM takes its name and contact details from the company (one place to edit them).
+  const managed = useManagingCompany('crm', org.id);
+  const LOCKED = ['name', 'website', 'phone', 'email', 'address'];
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await patch(crm(org.id), { ...f, settings: money });
+      const body: Record<string, unknown> = { ...f, settings: money };
+      if (managed) for (const k of LOCKED) delete body[k];
+      await patch(crm(org.id), body);
       toast('Saved');
       await refresh();
       await qc.invalidateQueries({ queryKey: ['crm', 'orgs'] });
@@ -113,10 +119,11 @@ function OrgSettings() {
           <p className="muted small">Your organisation's logo (PNG, JPEG, GIF or WebP, up to 5 MB).</p>
         </div>
         <div className="crm-form-grid">
+          {managed ? <div className="crm-span"><CompanyManagedNote company={managed} what="name, website, phone, email and address" /></div> : null}
           {(['name', 'industry', 'website', 'phone', 'email', 'country'] as const).map((k) => (
-            <div className="field" key={k}><label htmlFor={`org-${k}`}>{{ name: 'Name', industry: 'Industry', website: 'Website', phone: 'Phone', email: 'Email', country: 'Country' }[k]}</label><input id={`org-${k}`} className="input" value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></div>
+            <div className="field" key={k}><label htmlFor={`org-${k}`}>{{ name: 'Name', industry: 'Industry', website: 'Website', phone: 'Phone', email: 'Email', country: 'Country' }[k]}</label><input id={`org-${k}`} className="input" disabled={!!managed && LOCKED.includes(k)} readOnly={!!managed && LOCKED.includes(k)} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></div>
           ))}
-          <div className="field crm-span"><label htmlFor="org-address">Address</label><input id="org-address" className="input" value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></div>
+          <div className="field crm-span"><label htmlFor="org-address">Address</label><input id="org-address" className="input" disabled={!!managed} readOnly={!!managed} value={f.address} onChange={(e) => setF({ ...f, address: e.target.value })} /></div>
           <div className="field crm-span"><label htmlFor="org-desc">About the business</label><textarea id="org-desc" className="textarea" rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></div>
           <div className="field"><label htmlFor="org-cur">Currency</label><select id="org-cur" className="select" value={f.currency} onChange={(e) => setF({ ...f, currency: e.target.value })}>{CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code}: {c.name}</option>)}</select><span className="hint">Fixed once the organisation has deals.</span></div>
           <div className="field"><label htmlFor="org-tz">Time zone</label><select id="org-tz" className="select" value={f.timezone} onChange={(e) => setF({ ...f, timezone: e.target.value })}>{[...new Set(['UTC', org.timezone, ...zones])].map((z) => <option key={z} value={z}>{z}</option>)}</select><span className="hint">Today, overdue and calendar times follow it.</span></div>

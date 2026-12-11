@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { assertNotCompanyManaged } from '../company/managed';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { HttpError, badRequest, body, clientIp, newId, notFound, now, parseJson } from '../lib/util';
@@ -64,6 +65,8 @@ workspaceRoutes.patch('/workspaces/:ws', async (c) => {
   }
   const cur = await c.env.DB.prepare('SELECT * FROM workspaces WHERE id = ?').bind(wsId).first<{ name: string; description: string; color: string; settings_json: string }>();
   if (!cur) throw notFound('Workspace');
+  // The workspace's name comes from its company, when one runs it (company/managed.ts).
+  await assertNotCompanyManaged(c.env.DB, 'tasks', wsId, { name: input.name }, { name: cur.name });
   const renamed = name !== undefined && name !== cur.name;
   if (renamed) {
     const key = workspaceNameKey(name);
