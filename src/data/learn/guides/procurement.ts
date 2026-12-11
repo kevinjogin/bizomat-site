@@ -29,7 +29,7 @@ const guide: Guide = {
     path: ['BIZOMAT ERP', 'Procurement'],
     href: 'https://bizomat.ai/erp/procurement',
     label: 'Open Procurement',
-    note: 'Choose Procurement in the module rail: it opens in the company you used last. Its side menu lists Suppliers, Requisitions, Quotations, Purchase orders, Receipts, Purchase contracts and Invoice matching.',
+    note: 'Choose Procurement in the module rail: it opens in the company you used last. Its side menu lists Suppliers, Requisitions, Quotations, Purchase orders, Receipts, Purchase contracts, Landed cost and Invoice matching.',
   },
   tutorials: [
     {
@@ -252,6 +252,35 @@ const guide: Guide = {
       after: 'One product goes on each release order; add other lines to the draft order by hand if you need to.',
     },
     {
+      id: 'landed-cost',
+      title: 'Add freight and duty to the cost of goods received',
+      outcome: 'The freight, duty and other charges on a purchase order are shared over the goods received on it and added to their stock value.',
+      needs: 'Buyers, procurement managers and warehouse managers make the record; a procurement manager or finance controller who did not make it applies it. The Landed cost module answers to the switch for trade compliance, invoice matching and subcontracting.',
+      steps: [
+        {
+          title: 'Open Landed cost',
+          body: 'In Procurement, choose Landed cost in the side menu, then New. Choose the purchase order whose goods have been received, how to share the charges (by the value of the goods received or by quantity) and a reference such as the freight bill.',
+          where: 'Landed cost',
+        },
+        {
+          title: 'Add the charges',
+          body: 'Under Charges, add each one: freight, duty, insurance, customs brokerage or other, with a description, who charged it and the amount before tax. The order must be in the company’s stock currency.',
+          where: 'Charges',
+        },
+        {
+          title: 'Check the sharing',
+          body: 'Choose Show the sharing. Each product received on the order shows its share, what goes to stock now and the share of goods already issued, which is left out so stock is never valued above what is held.',
+          where: 'Show the sharing',
+        },
+        {
+          title: 'Apply it',
+          body: 'Someone who did not make the record chooses Approve and apply to stock. The amounts are added to the stock value of the goods still held in one movement in the stock ledger; with FIFO costing, the receipt’s cost layers go up.',
+          where: 'Approve and apply to stock',
+        },
+      ],
+      after: 'Bill the charges in Finance as usual. Stock value is not posted to Finance’s ledger: it is recorded as planned, as for every stock movement.',
+    },
+    {
       id: 'supplier-portal',
       title: 'Work with a supplier through the supplier portal',
       outcome: 'The supplier’s own people answer orders, quote, send invoices and keep their catalogue and details up to date, and you decide each one.',
@@ -285,6 +314,7 @@ const guide: Guide = {
     },
   ],
   buttons: [
+    { label: 'Approve and apply to stock', does: 'On a landed cost record: adds the charges to the stock value of the goods still held from the purchase order.', when: 'Once the charges are complete; by someone who did not make the record.', after: 'The record is applied and cannot change.' },
     { label: 'Release an order', does: 'On an active purchase contract: makes a draft purchase order for one agreed product at the agreed price, within what remains.', when: 'Each time you call off goods under the agreement.', after: 'The order is approved and received as any purchase order.' },
     { label: 'New supplier', does: 'Adds a supplier, pending approval.', when: 'Before you ask a new supplier for prices or order from it.' },
     { label: 'Approve', does: 'On a supplier, a requisition or a purchase order awaiting approval: approves it. On a supplier, Put on hold and Block stop its use, with a reason.', when: 'Procurement managers only, never for something they created, raised or submitted.' },
@@ -302,6 +332,10 @@ const guide: Guide = {
     { label: 'Accept', does: 'Under From the supplier portal: accepts an invoice (starting an invoice match), a catalogue update or a change of details.', when: 'After checking what the supplier sent.', after: 'Reject or Dispute asks for a note the supplier sees.' },
   ],
   faqs: [
+    {
+      q: 'Can freight and import duty be added to the cost of stock?',
+      a: 'Yes, with Landed cost in Procurement. The charges on a purchase order are shared over the goods received on it, by value or quantity, and added to their stock value once someone else applies them. The share of goods already issued is shown and left out. Stock value is not posted to Finance’s ledger.',
+    },
     {
       q: 'Does BIZOMAT handle blanket purchase orders and supplier price agreements?',
       a: 'Yes, as purchase contracts in Procurement. A blanket order agrees quantities and prices for products from one supplier between two dates; a price agreement agrees prices only. Release an order makes a draft purchase order at the agreed price, and released and remaining quantities are worked out from those orders. Releases beyond the agreed quantity, outside the dates, at another price or over the contract limit are refused.',

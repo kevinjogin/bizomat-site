@@ -4,7 +4,7 @@ Generated from `apps/work/src/shared/erp-catalogue.ts` by `npx tsx scripts/erp/m
 (`apps/work/test-node/erp-modules-doc.test.ts` fails when this file is out of step). The same catalogue is the ERP's
 All modules page (`/erp/c/<company>/modules`) and its API (`GET /api/erp/c/<company>/catalogue`).
 
-Totals: 97 modules; 37 live, 26 live and extended, 34 new, 0 partly built, 0 planned.
+Totals: 97 modules; 36 live, 27 live and extended, 34 new, 0 partly built, 0 planned.
 
 Statuses: Live (built, tested and live before 20 Nov 2026), Live, extended (extended on 20 Nov 2026), New (built on
 20 Nov 2026 on the modules framework, `apps/work/src/shared/erp-objects`), Partly built (what is missing is named),
@@ -79,7 +79,7 @@ Planned (not built). Implemented 20 Nov 2026 for New and extended modules; produ
 
 | No. | Module | Status | Opens at | What exists | Not yet | Builds on | Tests |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 45 | Inventory management | Live | `/erp/c/{co}/inventory` | Stock by product, location, lot and serial; the append-only ledger; reservations; valuation by weighted average or FIFO. |  |  | test/erp-r2.test.ts |
+| 45 | Inventory management | Live, extended | `/erp/c/{co}/inventory` | Stock by product, location, lot and serial; the append-only ledger; reservations; valuation by weighted average or FIFO. Landed cost (11 Dec 2026): freight, duty and other charges on a purchase order shared over the goods received by value or quantity and added to their stock value once someone else applies them; the share of goods already issued is shown and left out. | Stock value is not posted to Finance’s ledger (recorded as planned); landed cost already issued is not added to the cost of what was issued. |  | test/erp-r2.test.ts, test/erp-landed-cost.test.ts |
 | 46 | Warehouse management | Live | `/erp/c/{co}/inventory` | Warehouses and a location tree, transfers, quarantine. |  |  | test/erp-r2.test.ts |
 | 47 | Warehouse management system (WMS) | Live | `/erp/c/{co}/inventory` | The warehouse screen for phones, QR labels, scanning, receive, issue, move and count. |  |  | test/erp-r2.test.ts |
 | 48 | Goods receiving and inbound processing | Live | `/erp/c/{co}/procurement/receipts` | Partial receipts, damage and refusals, lots, serials and expiry, inspection on receipt. |  |  | test/erp-r2.test.ts |
