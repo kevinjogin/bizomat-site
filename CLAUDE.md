@@ -377,7 +377,8 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   and opens the same tool in the one chosen; tools show no switcher of their own. One registered company per person
   (flag `one_company_per_person`, on in production by migration 0056; invitations unaffected). The company report at
   `/erp/c/<company>/report` puts every tool and module on one page. One place to edit the organisation (owner, 11 Dec 2026; `company/managed.ts`): a
-  company's tools take their name and details from its Company page and refuse them (409 `COMPANY_MANAGED`). **Batch B2** (Epicor benchmark plan): financial
+  company's tools take their name, details and one logo (migration 0057) from its Company page and refuse them (409
+  `COMPANY_MANAGED`); people join a company's tools only through its Members page (409 `COMPANY_MANAGED_PEOPLE`). **Batch B2** (Epicor benchmark plan): financial
   periods and the year-end close (no closing journal; `docs/finance/periods.md`), supplier payment runs with the ABA
   bank file (`docs/finance/payment-runs.md`: BIZOMAT makes the file, never sends it or connects to a bank).
   **Example company** (owner, 14 Nov 2026; `src/worker/system/example.ts`, migration 0019): every account gets its own
