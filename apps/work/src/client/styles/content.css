@@ -4,6 +4,16 @@
 .chart-donut { flex-direction: row; align-items: center; gap: 14px; flex-wrap: wrap; }
 .chart-donut .legend { flex-direction: column; flex-wrap: nowrap; flex: 1; min-width: 120px; }
 .chart-empty { padding: 16px 0; text-align: center; }
+/* charts are drawn at their real width (components/charts/useWidth.ts) */
+.chart-svg { display: block; max-width: 100%; }
+.fin-chart .chart-svg text { font-size: 12px; }
+.fin-chart g[tabindex]:focus { outline: none; }
+.fin-chart g[tabindex]:focus-visible > rect:first-child { stroke: var(--accent); stroke-width: 2px; }
+.chart-readout text { fill: var(--text-2); font-size: 12px; }
+.chart-readout .chart-readout-title { fill: var(--text); font-weight: 600; }
+.chart-readout .chart-readout-value { fill: var(--text); font-variant-numeric: tabular-nums; }
+.chart-readout > rect:first-child { filter: drop-shadow(0 2px 6px rgb(0 0 0 / .12)); }
+.chart-svg .chart-empty-text { fill: var(--text-3); font-size: 13px; }
 
 .widget { position: relative; }
 .widget-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 2px; padding: 2px; border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow-1); border: 1px solid var(--border); opacity: 0; pointer-events: none; transition: opacity .12s; z-index: 2; }
