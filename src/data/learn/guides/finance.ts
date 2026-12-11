@@ -285,6 +285,45 @@ const guide: Guide = {
       after: "Closing never changes an entry. The lock date under the periods shows how far the books are closed.",
     },
     {
+      id: "payment-runs",
+      title: "Pay suppliers in a payment run with an ABA bank file",
+      outcome: "Approved supplier bills paid together: one bank file uploaded to your bank and each payment recorded on its bill.",
+      needs: "Two people: one prepares (creates bills) and one approves (approves bills). Bank file settings need the right to manage workspace settings. Business workspaces only.",
+      steps: [
+        {
+          title: "Record suppliers' bank details",
+          body: "On a supplier's page, under Bank details for payments, choose Add bank details and enter the BSB, account number and account name. Someone else who approves bills checks them with the supplier by phone on a number you already hold, then chooses Approve.",
+          where: "Bank details for payments",
+        },
+        {
+          title: "Set up the bank file",
+          body: "In Payment runs, choose Bank file settings. For the bank account you pay from, enter its BSB and number, your bank's three-letter code, the APCA user id and user name your bank issued for direct entry, and the name suppliers see.",
+          where: "Bank file settings",
+        },
+        {
+          title: "Prepare the run",
+          body: "Choose New payment run, the account to pay from, the pay date and Bills due by. Tick the approved bills to pay; change an amount to pay part of a bill. Choose Prepare the run.",
+          where: "New payment run",
+        },
+        {
+          title: "Have it approved",
+          body: "Someone other than the preparer, who approves bills, opens the run and chooses Approve the run. Every supplier in it needs approved bank details.",
+          where: "Approve the run",
+        },
+        {
+          title: "Download the file and upload it to your bank",
+          body: "Choose Download the ABA file and upload it in your bank's internet banking. Each download is recorded. BIZOMAT never connects to your bank and never sends money.",
+          where: "Download the ABA file",
+        },
+        {
+          title: "Record the payments",
+          body: "Once the bank has paid, choose Record the payments. Each bill gets its payment, dated the pay date, with the run's number as its reference. Reconcile them against the bank statement in Banking.",
+          where: "Record the payments",
+        },
+      ],
+      after: "A run can be cancelled, with a reason, until its payments are recorded. A bill is in one open run at a time.",
+    },
+    {
       id: "nz-uk-tax-and-withholding",
       title: "Use New Zealand GST or UK VAT, and record withholding",
       outcome: "Your workspace has the tax codes of its country, a return worksheet for it, and a register of amounts withheld from payments.",
@@ -315,6 +354,8 @@ const guide: Guide = {
     },
   ],
   buttons: [
+    { label: "New payment run", does: "Starts a run of approved supplier bills to pay together from one bank account.", when: "On your regular supplier payment day.", after: "Someone else approves it before the bank file can be made." },
+    { label: "Download the ABA file", does: "Makes the bank file of an approved payment run, to upload to your bank.", when: "After the run is approved.", after: "Record the payments once the bank has paid." },
     { label: "Close (month)", does: "Closes a month that has ended, and every earlier open month, after showing what is still open in it.", when: "At month end, once entries are posted and the bank is reconciled.", after: "Nothing can be posted, changed or voided in the closed months." },
     { label: "Close the year", does: "Closes every month of an ended financial year and records its profit.", when: "At year end, when the accounts are final.", after: "The year stays locked until it is reopened with a reason." },
     {
@@ -385,6 +426,14 @@ const guide: Guide = {
     },
   ],
   faqs: [
+    {
+      q: "Can BIZOMAT pay my suppliers?",
+      a: "It prepares the payment: a payment run of approved bills, approved by a second person, makes an ABA file that you upload to your own bank's internet banking. BIZOMAT never connects to your bank and never sends money. Once the bank has paid, Record the payments marks each bill paid.",
+    },
+    {
+      q: "Why must someone else approve a supplier's new bank details?",
+      a: "Changed bank details are a common way to redirect payments. One person records them and another, who approves bills, approves them after checking with the supplier on a number already held. Only approved details go into a bank file, and people who do not approve bills see the account number masked.",
+    },
     {
       q: "How do I close the month or the financial year?",
       a: "In Accounting, Periods and year end, close each month once it has ended; open items in it (drafts, bills awaiting approval, unreconciled bank lines) are shown first. Close the year once it has ended: its months close and its profit is recorded. No closing journal is posted, because the balance sheet carries each year's profit into retained earnings. Reopening needs a reason and is kept in the history.",
