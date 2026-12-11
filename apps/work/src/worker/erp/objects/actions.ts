@@ -21,6 +21,8 @@ import { intercompanyDocuments } from './intercompany';
 import { linesOf, saveRecord, statusStmts, todayUtc, type User } from './store';
 import { createReleaseOrder } from '../purchasing';
 import { loadContract } from '../contracts-po';
+import { shareCharges } from '../landed-cost';
+import { loadSettings } from '../settings';
 
 export interface ActionResult {
   record?: RecordRow;
@@ -234,6 +236,16 @@ const ACTIONS: Record<string, Action> = {
     const inv = await draftInvoice(c.env, c.a, c.user, { customer, lines: [{ description: `${str(c.data.summary)}: billable hours (${c.row.number})`, quantity: hours, unitPrice: rate }], reference: `${c.row.number} timesheet`, notes: `Made from BIZOMAT ERP timesheet ${c.row.number}. Check the amounts, tax and accounts before approving.`, key: `invoice:ts:${c.a.companyId}:${c.row.id}`, sourceType: 'ts_sheet', sourceId: c.row.id });
     if (c.row.status !== 'billed') await db.batch(statusStmts(db, c.a, c.def, c.row, 'billed', `Draft invoice made in Finance for ${c.row.number}: ${hours} hours`, { ...c.data, billedRate: rate, billedCustomer: customer }));
     return { record: await loadRow(db, c.a.companyId, c.def, c.row.id), message: inv.existing ? 'The draft invoice was already made' : 'Draft invoice made in Finance', link: inv.url };
+  },
+
+  'lc_voucher.preview': async (c) => {
+    const db = c.env.DB;
+    const lines = await linesOf(db, c.a.companyId, c.row.id);
+    const total = lines.reduce((n, l) => n + Math.round(num(l.amount)), 0);
+    if (!(total > 0)) badState('Add the charges first');
+    const rows = await shareCharges(db, c.a.companyId, await loadSettings(db, c.a.companyId), str(c.data.purchaseOrder), total, c.data.method === 'quantity' ? 'quantity' : 'value');
+    if (!rows.length) badState('Nothing has been received on this order yet');
+    return { message: `${rows.length} ${rows.length === 1 ? 'product' : 'products'} received on the order`, result: rows.map((r) => ({ product: r.product, share: r.share, toStock: r.toStock, alreadyIssued: r.alreadyIssued })) };
   },
 
   'pc_contract.release': async (c) => {

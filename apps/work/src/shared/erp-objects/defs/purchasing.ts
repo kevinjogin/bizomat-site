@@ -9,6 +9,49 @@ const PROC_READ = ['buyer', 'procurement_manager', 'finance_controller', 'execut
 
 export const PURCHASING_OBJECTS: ObjectDef[] = [
   {
+    key: 'lc_voucher',
+    module: 'landed_cost',
+    label: 'Landed cost',
+    plural: 'Landed costs',
+    prefix: 'LC-',
+    title: 'summary',
+    what: 'Freight, duty, insurance and other charges on a purchase order, shared over the goods received on it by value or by quantity and added to their stock value once someone else applies it. The share of goods already issued is shown, not added to stock.',
+    fields: [
+      F.ref('purchaseOrder', 'Purchase order', 'purchase_order', { required: true, list: true }),
+      F.select('method', 'Share by', { value: 'Value of the goods received', quantity: 'Quantity received' }, { required: true, default: 'value' }),
+      F.text('reference', 'Reference (for example the freight bill)', { max: 80 }),
+      F.money('totalCharges', 'Charges', { computed: true, list: true }),
+      F.money('addedToStock', 'Added to stock', { computed: true, list: true }),
+      F.money('alreadyIssued', 'For goods already issued', { computed: true }),
+      F.text('summary', 'Summary', { computed: true }),
+      F.long('notes', 'Notes'),
+    ],
+    lines: {
+      label: 'Charges',
+      fields: [
+        F.select('kind', 'Kind', { freight: 'Freight', duty: 'Duty', insurance: 'Insurance', brokerage: 'Customs brokerage', other: 'Other' }, { required: true, default: 'freight', filter: false }),
+        F.text('description', 'Description', { required: true, max: 200 }),
+        F.text('chargedBy', 'Charged by', { max: 120 }),
+        F.money('amount', 'Amount (before tax)', { required: true }),
+      ],
+      editableIn: ['draft'],
+      max: 50,
+    },
+    statuses: [S('draft', 'Draft'), S('applied', 'Applied', 'success'), S('cancelled', 'Cancelled', 'neutral')],
+    initial: 'draft',
+    editable: ['draft'],
+    closed: ['applied', 'cancelled'],
+    transitions: [
+      T('apply', 'Approve and apply to stock', ['draft'], 'applied', 'approve', { segregation: true, confirm: 'Add these charges to the stock value of the goods received? This cannot be undone here.' }),
+      T('cancel', 'Cancel', ['draft'], 'cancelled', 'edit', { note: 'required' }),
+    ],
+    access: { view: ['buyer', 'procurement_manager', 'warehouse_manager', 'finance_controller', 'executive', 'viewer'], edit: ['buyer', 'procurement_manager', 'warehouse_manager'], approve: ['procurement_manager', 'finance_controller'] },
+    amountField: 'totalCharges',
+    notice: 'The charges are billed in Finance as usual. Applying adds them to the stock value of the goods received; that value is not posted to Finance’s ledger (recorded as planned), as for every stock movement.',
+    reports: [byStatus('totalCharges')],
+    actions: [{ key: 'preview', label: 'Show the sharing', what: 'Shows how the charges are shared over the products received on the order, and how much goes to stock now.', cap: 'edit', statuses: ['draft'] }],
+  },
+  {
     key: 'pc_contract',
     module: 'purchase_contracts',
     label: 'Purchase contract',
@@ -71,6 +114,17 @@ export const PURCHASING_OBJECTS: ObjectDef[] = [
 ];
 
 export const PURCHASING_MODULES: ModuleDef[] = [
+  {
+    key: 'landed_cost',
+    label: 'Landed cost',
+    area: 'procurement',
+    catalogue: [45],
+    summary: 'Freight, duty and other charges on a purchase order added to the stock value of the goods received, shared by value or quantity, applied by someone else.',
+    icon: 'layers',
+    objects: ['lc_voucher'],
+    switch: 'trade',
+    limits: ['The share of goods already issued is shown, not added to the cost of what was issued.', 'Stock value is not posted to Finance’s ledger (recorded as planned).'],
+  },
   {
     key: 'purchase_contracts',
     label: 'Purchase contracts',

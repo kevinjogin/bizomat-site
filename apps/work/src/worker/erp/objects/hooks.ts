@@ -12,6 +12,8 @@ import { OBJECT_BY_KEY, type ObjectDef, type TransitionDef } from '../../../shar
 import { addDays, addMonths, cutsOf, monthEnd, monthsBetween, positionAt } from './schedule';
 import { disposalBeforeStep, disposalCompute } from './disposals';
 import { releasedUnder } from '../contracts-po';
+import { applyCharges, shareCharges } from '../landed-cost';
+import { loadSettings } from '../settings';
 
 export interface HookCtx {
   env: Env;
@@ -465,6 +467,24 @@ const COMPUTE: Record<string, Compute> = {
     d.agreedValue = Math.round(agreed * num(d.unitPrice));
     d.summary = `${label(ctx, 'customer')}: ${agreed} of ${label(ctx, 'product')}`;
   },
+  lc_voucher: async (ctx) => {
+    const d = ctx.data;
+    const total = (ctx.lines ?? []).reduce((n, l) => n + Math.round(num(l.amount)), 0);
+    for (const l of ctx.lines ?? []) if (!(num(l.amount) > 0)) throw new HttpError(400, 'Give the amount of each charge');
+    const po = await ctx.db.prepare('SELECT number, currency FROM erp_purchase_orders WHERE company_id = ? AND id = ?').bind(ctx.a.companyId, str(d.purchaseOrder)).first<{ number: string; currency: string }>();
+    const settings = await loadSettings(ctx.db, ctx.a.companyId);
+    if (po && po.currency !== settings.currency) throw new HttpError(400, `${po.number} is in ${po.currency}: landed cost is added to orders in the company’s stock currency (${settings.currency})`);
+    d.totalCharges = total;
+    if (po && total > 0) {
+      const rows = await shareCharges(ctx.db, ctx.a.companyId, settings, str(d.purchaseOrder), total, d.method === 'quantity' ? 'quantity' : 'value');
+      d.addedToStock = rows.reduce((n, r) => n + r.toStock, 0);
+      d.alreadyIssued = rows.reduce((n, r) => n + r.alreadyIssued, 0);
+    } else {
+      d.addedToStock = 0;
+      d.alreadyIssued = 0;
+    }
+    d.summary = `${label(ctx, 'purchaseOrder')}${str(d.reference) ? `: ${str(d.reference)}` : ''}`;
+  },
   pc_contract: async (ctx) => {
     const d = ctx.data;
     order(d.validFrom, d.validTo, 'The contract ends before it starts');
@@ -589,6 +609,21 @@ async function postedParts(db: D1Database, companyId: string, object: string, id
 }
 
 const AFTER: Record<string, After> = {
+  lc_voucher: async (ctx) => {
+    if (ctx.t.key !== 'apply') return [];
+    const d = ctx.data;
+    const total = (ctx.lines ?? []).reduce((n, l) => n + Math.round(num(l.amount)), 0);
+    if (!(total > 0)) badState('Add the charges first');
+    const settings = await loadSettings(ctx.db, ctx.a.companyId);
+    const rows = await shareCharges(ctx.db, ctx.a.companyId, settings, str(d.purchaseOrder), total, d.method === 'quantity' ? 'quantity' : 'value');
+    if (!rows.length) badState('Nothing has been received on this order yet: record the receipt first');
+    if (!rows.some((r) => r.toStock > 0)) badState('None of the goods received on this order is still in stock: nothing can be added to stock');
+    // the figures as applied, kept on the record
+    d.totalCharges = total;
+    d.addedToStock = rows.reduce((n, r) => n + r.toStock, 0);
+    d.alreadyIssued = rows.reduce((n, r) => n + r.alreadyIssued, 0);
+    return applyCharges(ctx.db, ctx.a, settings, rows, { id: ctx.row.id, number: ctx.row.number });
+  },
   cal_record: async (ctx) => {
     if (ctx.t.key !== 'complete') return [];
     const ins = await getObj(ctx.db, ctx.a.companyId, 'cal_instrument', ctx.data.instrument);

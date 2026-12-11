@@ -23,7 +23,7 @@ import type { ErpSettings } from './settings';
 
 export type InType = 'receipt' | 'customer_return' | 'adjust_in' | 'count_in' | 'production_receipt' | 'production_return' | MaintenanceInType;
 export type OutType = 'issue' | 'supplier_return' | 'adjust_out' | 'count_out' | 'scrap' | 'production_issue' | 'production_scrap' | MaintenanceOutType | SalesOutType;
-export type SourceType = 'receipt' | 'issue' | 'transfer' | 'reservation' | 'adjustment' | 'customer_return' | 'supplier_return' | 'count' | 'quarantine' | 'scrap' | 'manufacturing_order' | MaintenanceSourceType | SalesSourceType;
+export type SourceType = 'receipt' | 'issue' | 'transfer' | 'reservation' | 'adjustment' | 'customer_return' | 'supplier_return' | 'count' | 'quarantine' | 'scrap' | 'manufacturing_order' | 'landed_cost' | MaintenanceSourceType | SalesSourceType;
 
 // Release 4 (Maintenance, stage M3): spare parts issued to a maintenance work order and returned from it
 // (src/worker/maintenance/routes-parts.ts). Kept in their own block.
@@ -67,6 +67,8 @@ export const MOVE_LABELS: Record<string, string> = {
   maintenance_return: 'Returned from maintenance',
   // Release 5 (supply chain)
   sales_dispatch: 'Dispatched to a customer',
+  // Batch B2: landed cost (freight, duty and other charges) added to goods received
+  landed_cost: 'Landed cost added',
 };
 
 export interface StockKey {
@@ -275,6 +277,37 @@ export class StockOps {
       this.valueChanged = true;
     }
     this.stmts.push(this.valuationStmt(k.productId, -qty, moveId));
+    this.kinds.add(type);
+    return { moveId };
+  }
+
+  /**
+   * A change in the value of stock already held, with no change in quantity (batch B2: landed cost added to goods
+   * received). Weighted average: the value is added to the product's valuation. FIFO: it is spread over the given open
+   * layers by their remaining quantity, raising their unit cost, and added to the valuation in the same way.
+   */
+  async addValue(type: 'landed_cost', k: StockKey, cents: number, m: MoveInfo & { layers?: { id: string; remaining: number }[] }) {
+    if (!Number.isSafeInteger(cents) || cents <= 0) throw new HttpError(400, 'Use an amount above zero');
+    const moveId = newId();
+    this.stmts.push(this.moveStmt(moveId, type, k, m, { onHand: 0, reserved: 0, unitCost: null, value: cents }));
+    this.stmts.push(this.valuationStmt(k.productId, 0, moveId));
+    if (this.method === 'fifo') {
+      const layers = (m.layers ?? []).filter((l) => l.remaining > EPS);
+      const total = layers.reduce((n, l) => n + l.remaining, 0);
+      if (!(total > EPS)) throw new HttpError(409, 'None of these goods is still in stock');
+      for (const l of layers) {
+        const share = (cents * l.remaining) / total;
+        // guarded on the quantity read: an issue from the layer at the same moment makes this transaction fail whole
+        this.stmts.push(
+          this.db
+            .prepare('UPDATE erp_cost_layers SET unit_cost_cents = unit_cost_cents + ?, qty_remaining = qty_remaining - (CASE WHEN abs(qty_remaining - ?) < 1e-9 THEN 0 ELSE 1e12 END) WHERE company_id = ? AND id = ?')
+            .bind(share / l.remaining, l.remaining, this.a.companyId, l.id),
+        );
+        const cached = this.layers.get(k.productId)?.find((x) => x.id === l.id);
+        if (cached) cached.cost += share / l.remaining;
+      }
+    }
+    this.valueChanged = true;
     this.kinds.add(type);
     return { moveId };
   }
