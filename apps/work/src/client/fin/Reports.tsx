@@ -571,7 +571,7 @@ function ReportView({ r, reportKey, value }: { r: ReportDTO; reportKey: ReportKe
           ) : chart.kind === 'line' ? (
             <>
               <h2 className="crm-subhead">Closing cash by week <span className="muted small">({currency})</span></h2>
-              <SignedLine data={chart.series.map((s, i) => ({ key: `${i}`, label: s.label, value: major(s.value) }))} format={fmtMajor} />
+              <SignedLine data={chart.series.map((s, i) => ({ key: `${i}`, label: s.label, value: major(s.value) }))} format={fmtMajor} seriesLabel="Closing cash" />
             </>
           ) : chart.compare ? (
             <>

@@ -207,7 +207,7 @@ function Full({ d }: { d: DashFull }) {
               groups={d.trend.map((t) => ({ key: t.month, label: t.label, values: [major(t.income), major(t.expenses)] }))}
               series={[{ label: 'Income', color: seriesColor(0) }, { label: business ? 'Expenses' : 'Spending', color: seriesColor(1) }]}
               format={fmtMajor}
-              height={210}
+              height={240}
             />
           ) : (
             <p className="muted">Nothing posted in the last twelve months yet. Record transactions or import a bank statement to see the trend.</p>
@@ -225,7 +225,7 @@ function Full({ d }: { d: DashFull }) {
             <h2 className="crm-subhead grow">Cash at the end of each month</h2>
             <Link to={`${base}/reports/cash_flow`} className="small">Cash flow</Link>
           </div>
-          {trendHasData || d.cash ? <SignedLine data={d.trend.map((t) => ({ key: t.month, label: t.label, value: major(t.cash) }))} format={fmtMajor} /> : <p className="muted">No bank or cash balances yet.</p>}
+          {trendHasData || d.cash ? <SignedLine data={d.trend.map((t) => ({ key: t.month, label: t.label, value: major(t.cash) }))} format={fmtMajor} seriesLabel="Cash" /> : <p className="muted">No bank or cash balances yet.</p>}
         </section>
         <section className="card card-pad">
           <div className="row">

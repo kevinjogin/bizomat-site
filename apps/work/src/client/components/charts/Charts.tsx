@@ -1,6 +1,7 @@
 // Dependency-free, accessible SVG charts. Colours come from the data (label
 // colours) or an original fallback palette led by BIZOMAT teal; text uses theme CSS variables.
 
+import { useWidth } from './useWidth';
 import { BRAND } from '../../lib/brand';
 
 export interface ChartDatum {
@@ -68,16 +69,17 @@ function NoData() {
 }
 
 export function BarChart({ data, height = 180, horizontal, showLegend = false }: { data: ChartDatum[]; height?: number; horizontal?: boolean; showLegend?: boolean }) {
+  const [ref, W] = useWidth();
   if (!data.length) return <NoData />;
   const max = Math.max(1, ...data.map((d) => d.value));
   if (horizontal) {
     const rowH = 26;
     const h = data.length * rowH + 4;
     return (
-      <div className="chart">
-        <svg className="chart-svg" role="img" aria-label={summary(data, 'Bar chart')} width="100%" height={h} viewBox={`0 0 400 ${h}`} preserveAspectRatio="none">
+      <div className="chart" ref={ref}>
+        <svg className="chart-svg" role="img" aria-label={summary(data, 'Bar chart')} width={W} height={h} viewBox={`0 0 ${W} ${h}`}>
           {data.map((d, i) => {
-            const w = Math.max(2, (d.value / max) * 250);
+            const w = Math.max(2, (d.value / max) * Math.max(60, W - 200));
             return (
               <g key={d.key} transform={`translate(0 ${i * rowH})`}>
                 <text x={0} y={16} style={{ fontSize: 'var(--ui-f11, 11px)' }}>{d.label.length > 18 ? d.label.slice(0, 17) + '…' : d.label}</text>
@@ -93,15 +95,15 @@ export function BarChart({ data, height = 180, horizontal, showLegend = false }:
       </div>
     );
   }
-  const W = 400;
-  const pad = { l: 30, b: 34, t: 10, r: 6 };
+  const pad = { l: 40, b: 34, t: 10, r: 6 };
   const inner = W - pad.l - pad.r;
   const bw = inner / data.length;
+  const barW = Math.min(bw * 0.7, 36);
   const ih = height - pad.b - pad.t;
   const { top, ticks } = scale(data);
   return (
-    <div className="chart">
-      <svg className="chart-svg" role="img" aria-label={summary(data, 'Bar chart')} width="100%" height={height} viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none">
+    <div className="chart" ref={ref}>
+      <svg className="chart-svg" role="img" aria-label={summary(data, 'Bar chart')} width={W} height={height} viewBox={`0 0 ${W} ${height}`}>
         {ticks.map((t) => {
           const y = pad.t + ih - (t / top) * ih;
           return (
@@ -113,13 +115,13 @@ export function BarChart({ data, height = 180, horizontal, showLegend = false }:
         })}
         {data.map((d, i) => {
           const h = Math.max(1, (d.value / top) * ih);
-          const x = pad.l + i * bw + bw * 0.15;
+          const x = pad.l + i * bw + (bw - barW) / 2;
           return (
             <g key={d.key}>
-              <rect x={x} y={pad.t + ih - h} width={bw * 0.7} height={h} rx={3} fill={colorOf(d, i)}>
+              <rect x={x} y={pad.t + ih - h} width={barW} height={h} rx={3} fill={colorOf(d, i)}>
                 <title>{`${d.label}: ${fmt(d.value)}`}</title>
               </rect>
-              <text x={x + bw * 0.35} y={height - pad.b + 14} textAnchor="middle">
+              <text x={x + barW / 2} y={height - pad.b + 14} textAnchor="middle">
                 {d.label.length > Math.max(4, Math.floor(bw / 7)) ? d.label.slice(0, Math.max(3, Math.floor(bw / 7) - 1)) + '…' : d.label}
               </text>
             </g>
@@ -174,21 +176,22 @@ export function DonutChart({ data, size = 140, centerLabel }: { data: ChartDatum
 }
 
 export function LineChart({ data, height = 180 }: { data: ChartDatum[]; height?: number }) {
+  const [ref, W] = useWidth();
   if (!data.length) return <NoData />;
-  const W = 400;
-  const pad = { l: 30, b: 30, t: 10, r: 10 };
+  const pad = { l: 40, b: 30, t: 10, r: 14 };
   const { top, ticks } = scale(data);
   const ih = height - pad.t - pad.b;
-  const step = data.length > 1 ? (W - pad.l - pad.r) / (data.length - 1) : 0;
-  // One point sits in the middle rather than on the axis.
-  const x0 = data.length > 1 ? pad.l : pad.l + (W - pad.l - pad.r) / 2;
+  // Inset so the first and last points (and their labels) sit inside the chart; one point sits in the middle.
+  const inset = data.length > 1 ? Math.min(24, (W - pad.l - pad.r) / (data.length - 1) / 2) : 0;
+  const step = data.length > 1 ? (W - pad.l - pad.r - 2 * inset) / (data.length - 1) : 0;
+  const x0 = data.length > 1 ? pad.l + inset : pad.l + (W - pad.l - pad.r) / 2;
   const pts = data.map((d, i) => [x0 + i * step, pad.t + ih - (d.value / top) * ih] as const);
   const path = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0]},${p[1]}`).join(' ');
   const color = data[0].color || FALLBACK[0];
-  const labelEvery = Math.max(1, Math.ceil(data.length / 8));
+  const labelEvery = Math.max(1, Math.ceil(data.length / Math.max(2, Math.floor((W - pad.l - pad.r) / 64))));
   return (
-    <div className="chart">
-      <svg className="chart-svg" role="img" aria-label={summary(data, 'Line chart')} width="100%" height={height} viewBox={`0 0 ${W} ${height}`} preserveAspectRatio="none">
+    <div className="chart" ref={ref}>
+      <svg className="chart-svg" role="img" aria-label={summary(data, 'Line chart')} width={W} height={height} viewBox={`0 0 ${W} ${height}`}>
         {ticks.map((t) => {
           const y = pad.t + ih - (t / top) * ih;
           return (
