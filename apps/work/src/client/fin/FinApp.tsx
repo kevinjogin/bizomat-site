@@ -1,5 +1,6 @@
 // BIZOMAT Finance: the app served under /finance by the same SPA and API as Project Management and the CRM, on the same
 // sign-in. Routes (inside the /finance base): /, /start, /join/:token, /o/:orgId/<page>. The sign-in pages are shared.
+import { CompanySwitcher } from '../components/company/CompanySwitcher';
 import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,6 +34,8 @@ const QuotePage = lazy(() => import('./Sales').then((m) => ({ default: m.QuotePa
 const CreditList = lazy(() => import('./Sales').then((m) => ({ default: m.CreditList })));
 const CreditPage = lazy(() => import('./Sales').then((m) => ({ default: m.CreditPage })));
 const Collections = lazy(() => import('./Collections').then((m) => ({ default: m.Collections })));
+const PaymentRuns = lazy(() => import('./PaymentRuns').then((m) => ({ default: m.PaymentRuns })));
+const PaymentRunPage = lazy(() => import('./PaymentRuns').then((m) => ({ default: m.PaymentRunPage })));
 const Contacts = lazy(() => import('./Contacts').then((m) => ({ default: m.Contacts })));
 const ContactPage = lazy(() => import('./Contacts').then((m) => ({ default: m.ContactPage })));
 const Reports = lazy(() => import('./Reports').then((m) => ({ default: m.Reports })));
@@ -74,6 +77,7 @@ const NAV: { title: string | null; items: NavEntry[] }[] = [
       { to: 'bills', label: 'Bills', icon: 'file', show: (p, o) => business(o) && p.purchases.view !== 'none' },
       { to: 'purchase-orders', label: 'Purchase orders', icon: 'checkSquare', show: (p, o) => business(o) && p.purchases.view !== 'none' },
       { to: 'expense-claims', label: 'Expense claims', icon: 'dollar', show: (p, o) => business(o) && p.purchases.view !== 'none' },
+      { to: 'payment-runs', label: 'Payment runs', icon: 'upload', show: (p, o) => business(o) && p.purchases.view === 'all' },
     ],
   },
   {
@@ -159,6 +163,8 @@ function OrgArea() {
         <Route path="credit-notes" element={page(<CreditList />)} />
         <Route path="credit-notes/:id" element={page(<CreditPage />)} />
         <Route path="collections" element={page(<Collections />)} />
+        <Route path="payment-runs" element={page(<PaymentRuns />)} />
+        <Route path="payment-runs/:runId" element={page(<PaymentRunPage />)} />
         <Route path="invoices" element={page(<DocList kind="invoice" />)} />
         <Route path="invoices/:id" element={page(<DocPage kind="invoice" />)} />
         <Route path="bills" element={page(<DocList kind="bill" />)} />
@@ -205,7 +211,7 @@ function FinShell({ children }: { children: ReactNode }) {
           <span className="mobile-only"><BrandMark size={28} /></span>
           <span className="desktop-only"><ProductLockup height={15} /></span>
         </Link>
-        <OrgSwitcher />
+        <CompanySwitcher app="finance" toolId={org.id} />
         <div className="spacer" />
         <Bell />
         <ThemeButton />
@@ -253,40 +259,6 @@ function OrgInitial({ name, kind, url }: { name: string; kind: WorkspaceKind; ur
   return url ? <img src={appUrl(url)} alt="" className="crm-org-logo" /> : <span className={`crm-org-logo crm-org-initial fin-org-initial ${kind}`} aria-hidden>{name[0]?.toUpperCase()}</span>;
 }
 
-function OrgSwitcher() {
-  const org = useFinOrg().data!;
-  const orgs = useFinOrgs();
-  const navigate = useNavigate();
-  const unread = useQuery({ queryKey: ['fin', 'unread'], queryFn: () => get<Record<string, number>>('/fin/me/unread'), refetchInterval: 60_000 });
-  return (
-    <Dropdown
-      width={300}
-      label="Workspaces"
-      trigger={(open, ref) => (
-        <button ref={ref} className="btn ws-switcher crm-org-switcher" onClick={open} aria-label={`Workspace: ${org.name}. Switch workspace`}>
-          <OrgInitial name={org.name} kind={org.kind} url={org.logoUrl} />
-          <span className="ellipsis">{org.name}</span>
-          <Icon name="chevronDown" size={14} />
-        </button>
-      )}
-    >
-      {(close) => (
-        <>
-          <div className="menu-label">Your workspaces</div>
-          {(orgs.data?.orgs ?? []).map((o) => (
-            <MenuItem key={o.id} active={o.id === org.id} onClick={() => { close(); navigate(`/o/${o.id}/dashboard`); }}>
-              <span className="grow ellipsis">{o.name}</span>
-              <span className="muted small">{WORKSPACE_KIND_LABELS[o.kind]}</span>
-              {unread.data?.[o.id] ? <span className="badge danger">{unread.data[o.id]}</span> : null}
-            </MenuItem>
-          ))}
-          <MenuSep />
-          <MenuItem icon="plus" onClick={() => { close(); navigate('/start'); }}>Create or join a workspace</MenuItem>
-        </>
-      )}
-    </Dropdown>
-  );
-}
 
 function Bell() {
   const org = useFinOrg().data!;

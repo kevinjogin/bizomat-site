@@ -381,7 +381,7 @@ export function MenuItem({ icon, children, onClick, danger, shortcut, disabled, 
   return (
     <button className={`menu-item${danger ? ' danger' : ''}${active ? ' active' : ''}`} role="menuitem" onClick={onClick} disabled={disabled}>
       {icon ? <Icon name={icon} size={15} /> : null}
-      <span className="grow ellipsis">{children}</span>
+      <span className="grow ellipsis menu-item-body">{children}</span>
       {shortcut ? <span className="shortcut">{shortcut}</span> : null}
     </button>
   );

@@ -18,7 +18,7 @@ systemRoutes.get('/me', async (c) => {
   return c.json({
     user: { id: user.id, name: user.name, email: user.email },
     platformRole: await getPlatformRole(c.env.DB, user.id),
-    companies: companies.map(({ tools, ...co }) => ({ ...co, toolCount: tools.length, apps: [...new Set(tools.map((t) => t.app))] })),
+    companies: companies.map(({ tools, ...co }) => ({ ...co, toolCount: tools.length, apps: [...new Set(tools.map((t) => t.app))], tools: tools.map((t) => ({ app: t.app, id: t.id, name: t.name, kind: t.kind ?? null })) })),
     // CAD Automation can report to the System once its BIZOMAT client is configured (company/id-provider.ts).
     cadConnected: idClients(c.env).some((x) => x.id === 'cad'),
     // The person's example company: none (the client asks for one), building, ready, failed or removed.

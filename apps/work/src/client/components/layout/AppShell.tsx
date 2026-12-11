@@ -1,8 +1,9 @@
+import { CompanySwitcher } from '../company/CompanySwitcher';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { get, post, errorMessage } from '../../lib/api';
-import { canEdit, isAdmin, isGuest, useSession, useWorkspace } from '../../lib/session';
+import { canEdit, isGuest, useSession, useWorkspace } from '../../lib/session';
 import { applyTheme, storedTheme, useShortcut, useDebounced, type ThemePref } from '../../lib/hooks';
 import { timeAgo } from '../../lib/format';
 import { BrandMark, Icon, ProductLockup } from '../ui/Icon';
@@ -12,7 +13,6 @@ import { CreateBoardDialog, CreateDashboardDialog, CreateWorkspaceDialog, useBoa
 import type { BoardDTO, NotificationDTO } from '../../../shared/types';
 import { FolderIcon, buildTree, useFolders } from '../folders/Folders';
 import { PlatformFooter } from './PlatformLinks';
-import { WorkspaceDot, WorkspaceIdentityDialog } from '../workspace/WorkspaceIdentity';
 import { BRAND, PLATFORM_URLS, platformLinkProps } from '../../lib/brand';
 import { appUrl } from '../../lib/base';
 import { SUITE_SHELL, SuiteRail } from './SuiteRail';
@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <span className="mobile-only"><BrandMark size={28} /></span>
           <span className="desktop-only"><ProductLockup height={15} /></span>
         </Link>
-        <WorkspaceSwitcher onCreate={() => setCreate('workspace')} />
+        <CompanySwitcher app="tasks" toolId={ws.id} />
         <button className="search-trigger" onClick={() => setSearchOpen(true)} aria-label="Search (Ctrl+K)">
           <Icon name="search" /> <span className="label">Search everything</span> <kbd>Ctrl K</kbd>
         </button>
@@ -209,64 +209,6 @@ export function entityPath(base: string, e: { type: string; id: string; boardId?
   return base;
 }
 
-function WorkspaceSwitcher({ onCreate }: { onCreate: () => void }) {
-  const ws = useWorkspace();
-  const { session } = useSession();
-  const navigate = useNavigate();
-  // Renaming and recolouring: owners and admins, as the API requires. The same actions are on a right-click menu.
-  const admin = isAdmin(ws.role);
-  const [renaming, setRenaming] = useState(false);
-  const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
-  return (
-    <>
-      <Dropdown
-        label="Workspaces"
-        width={280}
-        trigger={(open, ref) => (
-          <button
-            ref={ref}
-            className="btn ghost ws-switcher"
-            onClick={open}
-            onContextMenu={(e) => {
-              e.preventDefault();
-              setCtx({ x: e.clientX, y: e.clientY });
-            }}
-            aria-haspopup="menu"
-            aria-label={`Workspace: ${ws.name}`}
-          >
-            <WorkspaceDot color={ws.color} />
-            <span className="ellipsis">{ws.name}</span>
-            <Icon name="chevronDown" size={14} />
-          </button>
-        )}
-      >
-        {(close) => (
-          <>
-            {session!.workspaces.map((w) => (
-              <MenuItem key={w.id} active={w.id === ws.id} onClick={() => { close(); navigate(`/w/${w.id}/home`); }}>
-                <span className="row"><WorkspaceDot color={w.color} /> <span className="ellipsis">{w.name}</span> <span className="muted small">{w.role}</span></span>
-              </MenuItem>
-            ))}
-            <MenuSep />
-            {admin ? <MenuItem icon="edit" onClick={() => { close(); setRenaming(true); }}>Rename or change colour</MenuItem> : null}
-            <MenuItem icon="plus" onClick={() => { close(); onCreate(); }}>New workspace</MenuItem>
-            <MenuItem icon="settings" onClick={() => { close(); navigate(`/w/${ws.id}/settings/workspace`); }}>Workspace settings</MenuItem>
-          </>
-        )}
-      </Dropdown>
-      {ctx ? (
-        <Popover point={ctx} onClose={() => setCtx(null)} width={240}>
-          <div className="menu-label row"><WorkspaceDot color={ws.color} size="sm" /> <span className="ellipsis">{ws.name}</span></div>
-          {admin ? <MenuItem icon="edit" onClick={() => { setCtx(null); setRenaming(true); }}>Rename workspace</MenuItem> : null}
-          {admin ? <MenuItem icon="droplet" onClick={() => { setCtx(null); setRenaming(true); }}>Change colour</MenuItem> : null}
-          <MenuItem icon="settings" onClick={() => { setCtx(null); navigate(`/w/${ws.id}/settings/workspace`); }}>Workspace settings</MenuItem>
-          <MenuItem icon="layers" onClick={() => { setCtx(null); navigate(`/w/${ws.id}/workspaces`); }}>All workspaces</MenuItem>
-        </Popover>
-      ) : null}
-      {renaming ? <WorkspaceIdentityDialog workspace={ws} onClose={() => setRenaming(false)} /> : null}
-    </>
-  );
-}
 
 function CreateMenu({ onCreate }: { onCreate: (k: 'board' | 'dashboard' | 'workspace') => void }) {
   const ws = useWorkspace();

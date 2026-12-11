@@ -133,6 +133,15 @@ const BASE: Record<string, FlagDef> = {
     enforcement: false,
     release: 'Batch B1',
   },
+  one_company_per_person: {
+    label: 'One registered company per person',
+    description: 'Each person registers one company account of their own (besides their Personal space, which everyone has); they can still be invited into other companies. People who already own more keep them. Off: up to ten.',
+    values: ONOFF,
+    scopes: ['global'],
+    risk: 'low',
+    enforcement: false,
+    release: 'One company',
+  },
   account_two_factor: {
     label: 'Two-factor sign-in for everyone',
     description: 'Anyone can turn on two-factor sign-in (an authenticator app, with ten recovery codes) in Settings, Security; from then on signing in with a password or Google needs a code too. Off: only platform admins use it, in the ERP console, as before.',
