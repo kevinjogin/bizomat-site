@@ -382,7 +382,8 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   periods and the year-end close (no closing journal; `docs/finance/periods.md`), supplier payment runs with the ABA
   bank file (`docs/finance/payment-runs.md`: BIZOMAT makes the file, never sends it or connects to a bank), foreign
   currency revaluation of accounts held in another currency (`docs/finance/revaluation.md`, migration 0058: the person's
-  or the company's own rates, never market rates; receivables and payables stay in the workspace's currency).
+  or the company's own rates, never market rates; receivables and payables stay in the workspace's currency), budget
+  versions approved by someone who neither made nor submitted them (`docs/finance/budget-versions.md`, migration 0059).
   **Example company** (owner, 14 Nov 2026; `src/worker/system/example.ts`, migration 0019): every account gets its own
   "Acme Studio (example)" of invented data in every tool on its first ERP visit, made through the app's own API; only
   its owner sees it, nobody can be invited to it, it sends no email, it is counted apart in the console, and it is
