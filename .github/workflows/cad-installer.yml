@@ -1,0 +1,159 @@
+# Put a CAD Automation installer on the work Machine of the Fly app `bizomat`, so "Download for SOLIDWORKS"
+# (https://bizomat.ai/cad/download/solidworks, signed in) gives it. CAD Automation serves
+# /data/cad/downloads/BIZOMAT-CAD-Automation-x64.msi itself when the file is there (apps/cad/opensketch/server.py,
+# local_installer); /download/solidworks.sha256 answers its SHA-256. Run by hand only; type PLACE to confirm.
+#
+# The installer comes from this repository: an .msi under apps/cad/backups/installer/ (brought across from CAD
+# Automation with scripts/sync-cad.mjs, never added here by hand). It is checked on the runner (SHA-256, product name,
+# version, signer), sent over flyctl ssh sftp (WireGuard), checked again on the Machine and swapped in with one rename.
+# The file it replaces is kept beside it as previous-<time>-<sha>.msi. Nothing is restarted: the server reads the file
+# on each download.
+#
+# Repository secret: FLY_BIZOMAT_TOKEN (the token bizomat-deploy.yml uses).
+name: CAD installer on the work Machine
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_path:
+        description: Path of the .msi under apps/cad/backups/installer/
+        required: true
+        default: apps/cad/backups/installer/original/2026-12-06/BIZOMAT-CAD-Automation-0.14.0-x64-UNSIGNED.msi
+      sha256:
+        description: The installer's SHA-256 (64 hexadecimal characters, from its .sha256 file)
+        required: true
+      version:
+        description: Its ProductVersion (e.g. 0.14.0)
+        required: true
+      signer:
+        description: SHA-1 thumbprint of the signing certificate (40 hex characters), or "unsigned"
+        required: true
+        default: unsigned
+      confirm:
+        description: Type PLACE to replace the installer people download
+        required: true
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cad-installer
+  cancel-in-progress: false
+
+jobs:
+  place:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      APP: bizomat
+      DEST_DIR: /data/cad/downloads
+      DEST_NAME: BIZOMAT-CAD-Automation-x64.msi
+      SOURCE_PATH: ${{ inputs.source_path }}
+      EXPECTED_SHA256: ${{ inputs.sha256 }}
+      EXPECTED_VERSION: ${{ inputs.version }}
+      EXPECTED_SIGNER: ${{ inputs.signer }}
+      CONFIRM: ${{ inputs.confirm }}
+    steps:
+      - name: Check the inputs and the secret
+        env:
+          HAS_TOKEN: ${{ secrets.FLY_BIZOMAT_TOKEN != '' }}
+        run: |
+          fail() { echo "::error::$1"; exit 1; }
+          [ "$HAS_TOKEN" = "true" ] || fail "Add the repository secret FLY_BIZOMAT_TOKEN."
+          [ "$CONFIRM" = "PLACE" ] || fail "Type PLACE in confirm to replace the installer people download."
+          [[ "$SOURCE_PATH" =~ ^apps/cad/backups/installer/[A-Za-z0-9._/-]+\.msi$ && "$SOURCE_PATH" != *..* ]] || fail "source_path must be an .msi under apps/cad/backups/installer/."
+          [[ "$EXPECTED_SHA256" =~ ^[0-9a-f]{64}$ ]] || fail "sha256 must be 64 lower-case hexadecimal characters."
+          [[ "$EXPECTED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version must look like 0.14.0."
+          [[ "$EXPECTED_SIGNER" =~ ^[0-9A-F]{40}$ || "$EXPECTED_SIGNER" = unsigned ]] || fail "signer must be a 40-character upper-case thumbprint, or unsigned."
+
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Check the installer on the runner
+        run: |
+          f="$SOURCE_PATH"
+          [ -f "$f" ] || { echo "::error::$SOURCE_PATH is not in this commit"; exit 1; }
+          sum="$(sha256sum "$f" | cut -d' ' -f1)"
+          [ "$sum" = "$EXPECTED_SHA256" ] || { echo "::error::SHA-256 is $sum, not $EXPECTED_SHA256"; exit 1; }
+          sudo apt-get install -y -qq msitools osslsigncode > /dev/null
+          product="$(msiinfo export "$f" Property | awk -F'\t' '$1=="ProductName"{print $2}' | tr -d '\r')"
+          version="$(msiinfo export "$f" Property | awk -F'\t' '$1=="ProductVersion"{print $2}' | tr -d '\r')"
+          [ "$product" = "BIZOMAT CAD Automation for SOLIDWORKS" ] || { echo "::error::product is '$product'"; exit 1; }
+          [ "$version" = "$EXPECTED_VERSION" ] || { echo "::error::version is $version, not $EXPECTED_VERSION"; exit 1; }
+          if [ "$EXPECTED_SIGNER" = unsigned ]; then
+            if bash apps/cad/.github/scripts/msi-signer.sh "$f" > /dev/null 2>&1; then echo "::error::the installer is signed, but signer says unsigned"; exit 1; fi
+            signed_by="no signature (unsigned, as asked)"
+          else
+            signers="$(bash apps/cad/.github/scripts/msi-signer.sh "$f")"
+            grep -q "^$EXPECTED_SIGNER " <<<"$signers" || { echo "::error::not signed by $EXPECTED_SIGNER"; exit 1; }
+            signed_by="signed by \`$EXPECTED_SIGNER\`"
+          fi
+          {
+            echo "### Installer checked on the runner"
+            echo "- $product $version, $(stat -c %s "$f") bytes, SHA-256 \`$sum\`"
+            echo "- $signed_by"
+            echo "- from \`$SOURCE_PATH\` at \`$GITHUB_SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: superfly/flyctl-actions/setup-flyctl@ed8efb33836e8b2096c7fd3ba1c8afe303ebbff1 # v1.6
+
+      - name: Find the work Machine
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_BIZOMAT_TOKEN }}
+        run: |
+          machine="$(flyctl machines list --app "$APP" --json | jq -r '[.[] | select(.config.metadata.fly_process_group == "work")][0].id')"
+          [ -n "$machine" ] && [ "$machine" != "null" ] || { echo "::error::no work Machine on $APP"; exit 1; }
+          echo "MACHINE=$machine" >> "$GITHUB_ENV"
+          echo "work Machine: $machine"
+
+      - name: Send it, check it on the Machine and swap it in
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_BIZOMAT_TOKEN }}
+        run: |
+          incoming="$DEST_DIR/incoming-$GITHUB_RUN_ID.msi"
+          flyctl ssh console --app "$APP" --machine "$MACHINE" -C "mkdir -p $DEST_DIR"
+          flyctl ssh sftp put "$SOURCE_PATH" "$incoming" --app "$APP" --machine "$MACHINE" -m 0644 > /dev/null
+          # The script runs on the Machine; it is sent base64-encoded so no quoting reaches the remote shell.
+          cat > place.sh <<'SH'
+          set -eu
+          cd "@DIR@"
+          got="$(sha256sum "@IN@" | cut -d' ' -f1)"
+          if [ "$got" != "@SHA@" ]; then rm -f "@IN@"; echo "MISMATCH sha256=$got"; exit 1; fi
+          if [ -f "@NAME@" ]; then
+            old="$(sha256sum "@NAME@" | cut -d' ' -f1)"
+            echo "BEFORE sha256=$old"
+            if [ "$old" = "@SHA@" ]; then rm -f "@IN@"; echo "ALREADY sha256=$old"; ls -la; exit 0; fi
+            cp -p "@NAME@" "previous-$(date -u +%Y%m%dT%H%M%SZ)-$(printf %.12s "$old").msi"
+          else
+            echo "BEFORE none"
+          fi
+          owner="$(stat -c %u:%g "$(dirname "$PWD")")"
+          chown "$owner" "@IN@"
+          chown "$owner" .
+          mv -f "@IN@" "@NAME@"
+          echo "PLACED sha256=$(sha256sum "@NAME@" | cut -d' ' -f1)"
+          ls -la
+          SH
+          sed -i -e "s|@DIR@|$DEST_DIR|g" -e "s|@IN@|$incoming|g" -e "s|@SHA@|$EXPECTED_SHA256|g" -e "s|@NAME@|$DEST_NAME|g" place.sh
+          b64="$(base64 -w0 place.sh)"
+          flyctl ssh console --app "$APP" --machine "$MACHINE" -C "sh -c 'echo $b64 | base64 -d > /tmp/place-installer.sh && sh /tmp/place-installer.sh'" | tee out.txt || true
+          grep -Eq "^(PLACED|ALREADY) sha256=$EXPECTED_SHA256" out.txt || { echo "::error::the Machine did not confirm the new installer"; exit 1; }
+          before="$(grep -E '^BEFORE' out.txt | head -1 || true)"
+          echo "BEFORE_LINE=$before" >> "$GITHUB_ENV"
+
+      - name: Check what CAD Automation now serves
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_BIZOMAT_TOKEN }}
+        run: |
+          flyctl ssh console --app "$APP" --machine "$MACHINE" -C "sha256sum $DEST_DIR/$DEST_NAME" | tee now.txt
+          grep -q "^$EXPECTED_SHA256 " now.txt || { echo "::error::the Machine does not hold the new installer"; exit 1; }
+          health="$(curl -fsS --max-time 20 https://bizomat.ai/cad/healthz)"
+          echo "healthz: $health"
+          {
+            echo "### On the work Machine ($MACHINE)"
+            echo "- $DEST_DIR/$DEST_NAME: SHA-256 \`$EXPECTED_SHA256\`, version $EXPECTED_VERSION (served by Download for SOLIDWORKS, signed in)"
+            echo "- before: ${BEFORE_LINE:-unknown} (kept as previous-<time>-<sha>.msi)"
+            echo "- nothing restarted: /cad/healthz $health"
+          } >> "$GITHUB_STEP_SUMMARY"
