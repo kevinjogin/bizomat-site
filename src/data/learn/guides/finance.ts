@@ -363,6 +363,45 @@ const guide: Guide = {
       after: "The journal shows in Accounting, Journals and in every report like any other entry.",
     },
     {
+      id: "budget-versions",
+      title: "Save, approve and compare budget versions",
+      outcome: "A budget's amounts saved as a version, approved by a second person, and compared with the working amounts or reported against actual.",
+      needs: "Saving, submitting, approving and restoring versions needs the right to manage budgets (Owner, Administrator, Accountant or Finance Manager by default). Anyone who sees budgets sees the versions and can compare them.",
+      steps: [
+        {
+          title: "Open the budget",
+          body: "Open Budgets and choose the budget. Enter the amounts and choose Save budget: a version is a copy of the saved amounts.",
+          where: "Budgets",
+        },
+        {
+          title: "Save a version",
+          body: "Under Versions, choose Save as version, give it a name such as Original budget and an optional note. It is a draft, and its amounts never change.",
+          where: "Save as version",
+        },
+        {
+          title: "Submit it for approval",
+          body: "Choose Submit beside the version. People who manage budgets are told it is waiting. You can Withdraw it while it waits.",
+          where: "Submit",
+        },
+        {
+          title: "Approve or reject",
+          body: "Someone who neither saved nor submitted the version chooses Approve, or Reject with a reason. Approving a version supersedes the one approved before; the person who submitted it is told.",
+          where: "Approve",
+        },
+        {
+          title: "Compare and report",
+          body: "Choose Compare to see each category's total in any two versions, or a version and the working budget, with the change. Approved against actual opens Budget against actual on the approved version; in Reports, Amounts chooses the working budget or the approved version.",
+          where: "Compare",
+        },
+        {
+          title: "Restore a version",
+          body: "Restore copies a version's amounts back into the working budget, replacing what is there. Save a version of the working amounts first if you want to keep them.",
+          where: "Restore",
+        },
+      ],
+      after: "Approved and submitted versions are kept; a draft or rejected version can be deleted.",
+    },
+    {
       id: "nz-uk-tax-and-withholding",
       title: "Use New Zealand GST or UK VAT, and record withholding",
       outcome: "Your workspace has the tax codes of its country, a return worksheet for it, and a register of amounts withheld from payments.",
@@ -393,6 +432,7 @@ const guide: Guide = {
     },
   ],
   buttons: [
+    { label: "Save as version", does: "Copies a budget's saved amounts into a new draft version that never changes.", when: "When the amounts are ready to be approved, or before changing an approved budget.", after: "The version can be submitted, compared or restored." },
     { label: "Post revaluation", does: "Restates the accounts held in another currency at the date and rates entered, and posts the difference as an unrealised exchange gain or loss in one journal.", when: "At month end, once the statements in each currency are in.", after: "The journal is in Journals and the reports; it can be reversed the next day or later." },
     { label: "Accounts in other currencies", does: "Marks which bank, cash, card, loan or other asset and liability accounts are kept in another currency.", when: "When you open an account in another currency, before its first revaluation.", after: "The account appears on Currency revaluation; its currency is fixed once revalued." },
     { label: "New payment run", does: "Starts a run of approved supplier bills to pay together from one bank account.", when: "On your regular supplier payment day.", after: "Someone else approves it before the bank file can be made." },
@@ -467,6 +507,10 @@ const guide: Guide = {
     },
   ],
   faqs: [
+    {
+      q: "Can a budget be approved, and can I keep earlier versions?",
+      a: "Yes. On a budget, Save as version copies its amounts into a version that never changes. Submit it, and someone who neither saved nor submitted it approves or rejects it; approving supersedes the earlier approved version. Compare shows two versions side by side, Restore puts a version's amounts back, and Budget against actual can use the approved version.",
+    },
     {
       q: "Can Finance revalue a foreign currency bank account or loan?",
       a: "Yes. In Accounting, Currency revaluation, mark the account with its currency, then at month end enter what it holds or owes in that currency and the rate. The difference from the book balance is posted as an unrealised exchange gain or loss to the income or expense account you choose, optionally reversed the next day. Rates are yours or your company's own exchange rates; BIZOMAT fetches no market rates. Invoices and bills are kept in the workspace's currency, so receivables and payables are not revalued.",

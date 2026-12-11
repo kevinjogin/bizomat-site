@@ -99,7 +99,7 @@ const GROUPS: { key: Spec['group']; title: string }[] = [
 
 const COMPARE_LABELS = { none: 'No comparison', previous_period: 'Previous period', previous_year: 'Same period last year', months: 'Month by month' } as const;
 
-const PARAM_KEYS = ['from', 'to', 'date', 'compare', 'account', 'department', 'project', 'costCentre', 'person', 'budget', 'basis', 'weeks'] as const;
+const PARAM_KEYS = ['from', 'to', 'date', 'compare', 'account', 'department', 'project', 'costCentre', 'person', 'budget', 'version', 'basis', 'weeks'] as const;
 
 function useReportList() {
   const org = useCurrentOrg();
@@ -358,11 +358,21 @@ function Controls({ spec, value, set, budgets }: { spec: Spec; value: (k: (typeo
       items.push(
         <label key="budget" className="field">
           <span className="small muted">Budget</span>
-          <select className="select" value={value('budget')} onChange={(e) => set({ budget: e.target.value || null, from: null, to: null })}>
+          <select className="select" value={value('budget')} onChange={(e) => set({ budget: e.target.value || null, version: null, from: null, to: null })}>
             <option value="">Choose a budget…</option>
             {budgets.filter((b) => !b.archived || b.id === value('budget')).map((b) => (
               <option key={b.id} value={b.id}>{b.name}</option>
             ))}
+          </select>
+        </label>,
+      );
+    if (org.perms.budgets.view && value('budget'))
+      items.push(
+        <label key="version" className="field">
+          <span className="small muted">Amounts</span>
+          <select className="select" value={value('version') === 'approved' ? 'approved' : ''} onChange={(e) => set({ version: e.target.value || null })}>
+            <option value="">Working budget</option>
+            <option value="approved">Approved version</option>
           </select>
         </label>,
       );
