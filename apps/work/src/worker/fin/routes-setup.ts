@@ -965,6 +965,9 @@ setupRoutes.put('/orgs/:org/lock', async (c) => {
   const { lockDate } = await body(c, z.object({ lockDate: isoDate().nullable() }));
   const today = todayIn(a.org.timezone);
   if (lockDate && lockDate > today) throw new HttpError(400, 'Lock up to today at the latest');
+  // A closed financial year stays locked: it is reopened on the Periods screen, with a reason (routes-periods.ts).
+  const closedTo = await c.env.DB.prepare('SELECT MAX(fy_end) AS e FROM fin_year_closes WHERE org_id = ? AND reopened_at IS NULL').bind(a.orgId).first<{ e: string | null }>();
+  if (closedTo?.e && (!lockDate || lockDate < closedTo.e)) throw new HttpError(409, `The financial year ending ${closedTo.e} is closed. Reopen it under Periods first.`);
   await c.env.DB.batch([
     c.env.DB.prepare('UPDATE fin_orgs SET lock_date = ?, updated_at = ? WHERE id = ?').bind(lockDate, now(), a.orgId),
     auditStmt(c.env.DB, { orgId: a.orgId, actorId: a.userId, action: lockDate ? 'period.locked' : 'period.unlocked', targetType: 'org', targetId: a.orgId, before: { lockDate: a.org.lock_date }, after: { lockDate }, ip: clientIp(c) }),

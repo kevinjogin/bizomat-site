@@ -34,6 +34,7 @@ import {
   type TaxCodeDTO,
   type TrackingDTO,
 } from './lib';
+import { Periods } from './Periods';
 import { AccountSelect, ContactSelect, Hint, Money, MoneyInput, TRACKING_LABELS, TabLinks, TaxCodeSelect, TrackingSelect, taxCodeName, useHasTracking, type TrackingKind } from './ui';
 
 type Tab = 'chart' | 'journals' | 'tax-codes' | 'withholding' | 'tracking' | 'rules' | 'numbering' | 'lock';
@@ -60,7 +61,7 @@ export function Accounting() {
     { key: 'tracking', label: 'Departments and projects', to: `${base}/tracking` },
     { key: 'rules', label: 'Rules', to: `${base}/rules` },
     { key: 'numbering', label: 'Numbering', to: `${base}/numbering`, hidden: !business },
-    { key: 'lock', label: 'Period lock', to: `${base}/lock` },
+    { key: 'lock', label: 'Periods and year end', to: `${base}/lock` },
   ];
   const visible = tabs.filter((t) => !t.hidden);
   const current = (visible.find((t) => t.key === tab) ?? visible[0]).key;
@@ -79,7 +80,12 @@ export function Accounting() {
       {current === 'tracking' ? <Tracking /> : null}
       {current === 'rules' ? <Rules /> : null}
       {current === 'numbering' ? <Numbering /> : null}
-      {current === 'lock' ? <PeriodLock /> : null}
+      {current === 'lock' ? (
+        <>
+          <Periods />
+          <PeriodLock />
+        </>
+      ) : null}
     </div>
   );
 }
@@ -1358,7 +1364,7 @@ function PeriodLock() {
   return (
     <div className="stack">
       <section className="card card-pad stack">
-        <h2 className="crm-subhead">Period lock</h2>
+        <h2 className="crm-subhead">Lock date</h2>
         <p>
           {org.lockDate ? (
             <>

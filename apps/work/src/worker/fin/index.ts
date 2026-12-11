@@ -14,6 +14,7 @@ import { bankingRoutes } from './routes-banking';
 import { planRoutes } from './routes-plan';
 import { fileRoutes } from './routes-files';
 import { reportRoutes } from './routes-reports';
+import { periodRoutes } from './routes-periods';
 
 export const finRoutes = new Hono<AppEnv>();
 finRoutes.route('/', orgRoutes);
@@ -25,6 +26,7 @@ finRoutes.route('/', bankingRoutes);
 finRoutes.route('/', planRoutes);
 finRoutes.route('/', fileRoutes);
 finRoutes.route('/', reportRoutes);
+finRoutes.route('/', periodRoutes);
 
 export const finPublicRoutes = new Hono<AppEnv>();
 finPublicRoutes.route('/', publicInviteRoutes);
