@@ -29,5 +29,5 @@ and year end"); migration `0054_fin_periods.sql`; tests `apps/work/test/fin-peri
 
 ## Not built
 
-Multiple accounting books, foreign currency revaluation and budget versions are later B2 releases. Period close does
+Multiple accounting books and budget versions are later B2 releases; foreign currency revaluation is in `revaluation.md`. Period close does
 not lodge or prepare any return.
