@@ -2,6 +2,7 @@
 // settings, members and roles, invitations, permissions, ownership, notifications and the audit trail. Every check is
 // made here, on the server, in the same way as the CRM's organisations (src/worker/crm/routes-orgs.ts).
 
+import { assertNotCompanyManaged } from '../company/managed';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
@@ -190,6 +191,8 @@ orgRoutes.patch('/orgs/:org', async (c) => {
   const a = await requireOrg(c);
   requirePerm(a, 'settings', 'manage', 'You cannot change the workspace settings');
   const input = await body(c, z.object({ ...orgFields, name: orgFields.name.optional(), settings: settingsPatch }));
+  // The workspace's organisation details come from its company, when one runs it (company/managed.ts).
+  await assertNotCompanyManaged(c.env.DB, 'finance', a.orgId, input, { name: a.org.name, legalName: a.org.legal_name, abn: a.org.abn, address: a.org.address, email: a.org.email, phone: a.org.phone });
   const o = a.org;
   if (input.currency && input.currency !== o.currency) {
     const used = await c.env.DB.prepare("SELECT 1 FROM fin_journals WHERE org_id = ? AND status = 'posted' LIMIT 1").bind(a.orgId).first();

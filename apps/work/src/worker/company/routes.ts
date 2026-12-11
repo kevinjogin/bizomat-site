@@ -3,6 +3,7 @@
 // role in each, and has departments that appear in every tool. See src/worker/company/access.ts (roles),
 // verify.ts (registration checks), sync.ts (keeping the tools in step) and summary.ts (the control centre's numbers).
 
+import { detailsToToolsStmts } from './managed';
 import { flagOn } from '../platform/flags';
 import { Hono } from 'hono';
 import { hasOpenSubscription, requestSeatSync } from '../billing/seats';
@@ -431,6 +432,8 @@ companyRoutes.post('/companies', async (c) => {
     coAuditStmt(db, { companyId: id, actorId: user.id, action: 'company.created', targetType: 'company', targetId: id, metadata: { kind: input.kind, abnStatus: checked.abnStatus, tools: Object.keys(toolIds) }, ip: clientIp(c) }),
     // The company's row in the registry of every company (Stage 1, R3), in the same transaction.
     ...syncCompanyStatements(db, id, t),
+    // Tools brought in take the company's details too: they are edited in one place from now on.
+    ...detailsToToolsStmts(db, toolIds, { name: input.name, legalName: checked.legalName, abn: checked.abn, email: input.email, phone: displayPhone(checked.phone), website: input.website ?? '', addressLine1: input.addressLine1, addressLine2: input.addressLine2 ?? '', suburb: input.suburb.trim(), state: input.state, postcode: input.postcode }, t),
   );
   await db.batch(stmts);
   // The first registry check (Stage 1, R6): only when automatic registry checks are on for the company's country.
@@ -558,6 +561,8 @@ one.patch('/', async (c) => {
         a.companyId,
       ),
     coAuditStmt(c.env.DB, { companyId: a.companyId, actorId: a.userId, action: 'company.updated', targetType: 'company', targetId: a.companyId, metadata: { abnChanged, emailChanged }, ip: clientIp(c) }),
+    // One place to edit the organisation: its details go into every tool it runs (company/managed.ts).
+    ...detailsToToolsStmts(c.env.DB, a.tools, { name: input.name, legalName: keepAbr ? a.company.legal_name : checked.legalName, abn: checked.abn, email: input.email, phone: displayPhone(checked.phone), website: input.website, addressLine1: input.addressLine1, addressLine2: input.addressLine2, suburb: input.suburb.trim(), state: input.state, postcode: input.postcode }, t),
     ...syncCompanyStatements(c.env.DB, a.companyId, t),
   ]);
   // A new number, or a new legal name, is checked again (R6; only while automatic registry checks are on).
@@ -1133,6 +1138,10 @@ one.post('/tools', async (c) => {
     stmts.push(...made.stmts);
   }
   stmts.push(db.prepare('INSERT INTO co_tools (company_id, app, ref_id, linked_by, linked_at) VALUES (?, ?, ?, ?, ?)').bind(a.companyId, input.app, refId, a.userId, t));
+  {
+    const co = a.company;
+    stmts.push(...detailsToToolsStmts(db, { [input.app]: refId }, { name: co.name, legalName: co.legal_name, abn: co.abn, email: co.email, phone: displayPhone(co.phone), website: co.website, addressLine1: co.address_line1, addressLine2: co.address_line2, suburb: co.suburb, state: co.state, postcode: co.postcode }, t));
+  }
   stmts.push(db.prepare(`UPDATE co_members SET ${roleColumn[input.app]} = 'owner' WHERE company_id = ? AND user_id = ?`).bind(a.companyId, a.userId));
   // People of the company who already work in a linked tool keep their role there.
   if (input.link) {

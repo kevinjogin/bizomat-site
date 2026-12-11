@@ -1,5 +1,6 @@
 // The workspace's people: members and their roles, invitations, ownership and leaving, and what each role may do.
 // The server checks every change; these screens only offer what the person may do.
+import { CompanyPeopleNote, useManagingCompany } from '../components/company/CompanyManaged';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -30,6 +31,7 @@ type Tab = 'members' | 'invitations' | 'permissions';
 
 export function Team() {
   const org = useCurrentOrg();
+  const managed = useManagingCompany('finance', org.id);
   const [tab, setTab] = useState<Tab>('members');
   const tabs: { key: Tab; label: string; show: boolean }[] = [
     { key: 'members', label: 'Members', show: true },
@@ -39,6 +41,7 @@ export function Team() {
   return (
     <div className="page crm-page">
       <PageHeader title="Team" icon="users" subtitle={`The people of ${org.name}, their roles and what each role may do.`} />
+      {managed ? <CompanyPeopleNote company={managed} /> : null}
       {org.kind === 'personal' ? (
         <Hint>This personal workspace is private: only you see it. If you invite someone, they see what their role allows, and you can remove them at any time.</Hint>
       ) : org.kind === 'household' ? (

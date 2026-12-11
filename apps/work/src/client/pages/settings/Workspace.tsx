@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { CompanyManagedNote, useManagingCompany } from '../../components/company/CompanyManaged';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ApiError, del, errorMessage, get, patch, upload } from '../../lib/api';
@@ -27,6 +28,8 @@ export function WorkspaceSettings() {
   const toast = useToast();
   const confirm = useConfirm();
   const navigate = useNavigate();
+  // A company's workspace takes its name from the company (one place to edit it).
+  const managed = useManagingCompany('tasks', ws.id);
 
   useEffect(() => {
     if (!q.data) return;
@@ -43,12 +46,12 @@ export function WorkspaceSettings() {
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     // The same rules as the API: 1 to 100 characters, and not the name of another workspace you belong to.
-    const issue = workspaceNameIssue(name, ws.id, session?.workspaces ?? []);
+    const issue = managed ? null : workspaceNameIssue(name, ws.id, session?.workspaces ?? []);
     setNameError(issue);
     if (issue || !colorOk) return;
     setBusy(true);
     try {
-      const res = await patch<{ workspace?: { name: string; color: string; description: string } | null }>(`/workspaces/${ws.id}`, { name: name.trim(), description, color, settings: { allowMembersToInvite: allowInvite, defaultMemberRole: defaultRole } });
+      const res = await patch<{ workspace?: { name: string; color: string; description: string } | null }>(`/workspaces/${ws.id}`, { ...(managed ? {} : { name: name.trim() }), description, color, settings: { allowMembersToInvite: allowInvite, defaultMemberRole: defaultRole } });
       // The new name and colour show at once in the switcher, home and breadcrumbs; the session refresh confirms it.
       applyWorkspaceUpdate(qc, ws.id, res?.workspace ?? { name: name.trim(), color, description });
       await Promise.all([refresh(), qc.invalidateQueries({ queryKey: ['workspace', ws.id] }), qc.invalidateQueries({ queryKey: ['audit-events', ws.id] })]);
@@ -112,8 +115,9 @@ export function WorkspaceSettings() {
           ) : null}
         </div>
         <fieldset disabled={!admin} style={{ border: 0, padding: 0, margin: 0 }}>
-          <Field label="Name" htmlFor="ws-name-s" error={nameError} hint="Up to 100 characters. Renaming keeps every link, board and member.">
-            <input id="ws-name-s" className="input" value={name} onChange={(e) => { setName(e.target.value); setNameError(null); }} maxLength={100} required aria-invalid={!!nameError} />
+          {managed ? <CompanyManagedNote company={managed} what="workspace’s name" /> : null}
+          <Field label="Name" htmlFor="ws-name-s" error={nameError} hint={managed ? `The name of ${managed.name}.` : 'Up to 100 characters. Renaming keeps every link, board and member.'}>
+            <input id="ws-name-s" className="input" disabled={!!managed} readOnly={!!managed} value={name} onChange={(e) => { setName(e.target.value); setNameError(null); }} maxLength={100} required aria-invalid={!!nameError} />
           </Field>
           <Field label="Description" htmlFor="ws-desc"><textarea id="ws-desc" className="textarea" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} /></Field>
           <Field label="Colour" hint="Shown as a small dot next to the workspace name.">

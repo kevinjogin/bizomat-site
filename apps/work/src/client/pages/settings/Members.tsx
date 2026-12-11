@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CompanyPeopleNote, useManagingCompany } from '../../components/company/CompanyManaged';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { del, errorMessage, get, patch, post } from '../../lib/api';
@@ -51,8 +52,10 @@ const DELIVERY: Record<string, string> = {
 export function MembersSettings() {
   const ws = useWorkspace();
   const admin = isAdmin(ws.role);
+  const managed = useManagingCompany('tasks', ws.id);
   return (
     <div className="col" style={{ gap: 'var(--ui-s16, 16px)' }}>
+      {managed ? <CompanyPeopleNote company={managed} /> : null}
       {ROLE_RANK[ws.role] >= ROLE_RANK.project_manager || ws.role === 'member' ? <InviteCard /> : null}
       {admin ? <Directory /> : <SimpleList />}
       {admin ? <Invitations /> : null}

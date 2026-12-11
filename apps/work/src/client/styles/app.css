@@ -598,3 +598,7 @@ tr:hover .name-cell .open-btn { opacity: 1; }
 .company-switcher { gap: 8px; max-width: 340px; }
 .company-switcher .menu-tag { font-weight: 600; }
 .crm-org-initial.personal { background: var(--accent); color: #fff; }
+
+/* organisation details held by the company (components/company/CompanyManaged.tsx) */
+.company-managed { margin-bottom: 12px; }
+.company-managed p { margin: 4px 0 0; }
