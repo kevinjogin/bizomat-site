@@ -11,6 +11,7 @@ import type { ObjAccess, RecordRow, Data, Line } from './engine';
 import { OBJECT_BY_KEY, type ObjectDef, type TransitionDef } from '../../../shared/erp-objects';
 import { addDays, addMonths, cutsOf, monthEnd, monthsBetween, positionAt } from './schedule';
 import { disposalBeforeStep, disposalCompute } from './disposals';
+import { releasedUnder } from '../contracts-po';
 
 export interface HookCtx {
   env: Env;
@@ -464,6 +465,32 @@ const COMPUTE: Record<string, Compute> = {
     d.agreedValue = Math.round(agreed * num(d.unitPrice));
     d.summary = `${label(ctx, 'customer')}: ${agreed} of ${label(ctx, 'product')}`;
   },
+  pc_contract: async (ctx) => {
+    const d = ctx.data;
+    order(d.validFrom, d.validTo, 'The contract ends before it starts');
+    const lines = ctx.lines ?? [];
+    const seen = new Set<string>();
+    for (const l of lines) {
+      const p = str(l.product);
+      if (seen.has(p)) throw new HttpError(400, 'Agree each product once');
+      seen.add(p);
+      if (d.kind === 'blanket' && !(num(l.agreedQty) > 0)) throw new HttpError(400, 'A blanket order agrees a quantity for each product');
+      if (!(num(l.unitPrice) > 0)) throw new HttpError(400, 'Give the agreed price of each product');
+    }
+    // what has been released is read from the purchase orders that name this contract (contracts-po.ts)
+    const rel = await releasedUnder(ctx.db, ctx.a.companyId, ctx.recordId);
+    for (const l of lines) {
+      const released = rel.qty.get(str(l.product)) ?? 0;
+      l.releasedQty = Math.round(released * 1000) / 1000;
+      l.remainingQty = num(l.agreedQty) > 0 ? Math.round((num(l.agreedQty) - released) * 1000) / 1000 : null;
+    }
+    const cap = num(d.valueCap);
+    if (cap > 0 && rel.value > cap) throw new HttpError(400, `More than the limit has already been released (${(rel.value / 100).toFixed(2)})`);
+    d.agreedValue = d.kind === 'blanket' ? lines.reduce((n, l) => n + Math.round(num(l.agreedQty) * num(l.unitPrice)), 0) : null;
+    d.releasedValue = rel.value;
+    d.releases = rel.orders;
+    d.summary = `${label(ctx, 'supplier')}: ${lines.length} product${lines.length === 1 ? '' : 's'}${d.kind === 'price' ? ' at agreed prices' : ''}`;
+  },
   cr_account: async (ctx) => {
     const d = ctx.data;
     if (d.onHold && !str(d.holdReason).trim()) throw new HttpError(400, 'Give the reason for the hold');
@@ -532,6 +559,9 @@ const BEFORE: Record<string, Before> = {
   },
   im_match: (ctx) => {
     if (!(ctx.lines ?? []).length) badState('Load the order lines first');
+  },
+  pc_contract: (ctx) => {
+    if (ctx.t.key === 'activate' && !(ctx.lines ?? []).length) badState('Agree at least one product first');
   },
   fa_asset: (ctx) => {
     if (ctx.t.key === 'place' && !(num(ctx.data.cost) > 0)) badState('Give the asset’s cost');

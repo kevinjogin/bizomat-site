@@ -40,6 +40,7 @@ import { financeOrgsFor, maybeFin } from './suppliers';
 import { approvedSupplier, checkLines, loadRfq } from './procurement';
 import { recordFiles } from './record-files';
 import { purchaseOrderPdf } from './print';
+import { type Contract, loadContract, releaseRefusal, releasedUnder } from './contracts-po';
 
 export const purchasingRoutes = new Hono<AppEnv>();
 
@@ -176,11 +177,51 @@ async function priceLines(db: D1Database, companyId: string, lines: PoLineIn[], 
   return { lines: priced, subtotal, tax, total: subtotal + tax };
 }
 
+/** Refuses (409) an order released under a contract that no longer fits it (contracts-po.ts). */
+async function assertRelease(db: D1Database, companyId: string, contractId: string, po: { id: string; supplierId: string; orderDate: string; currency: string }, lines: { productId: string | null; quantity: number; unitPriceCents: number; net: number }[]) {
+  const k = await loadContract(db, companyId, contractId);
+  if (!k) badState('The contract this order was released under is gone');
+  const why = releaseRefusal(k, await releasedUnder(db, companyId, contractId, po.id), po, lines);
+  if (why) badState(why);
+}
+
+/**
+ * A draft purchase order released under a purchase contract (the framework's 'pc_contract.release' action): one agreed
+ * product at the agreed price, within the remaining quantity, dates and limit; priced and numbered as any order.
+ */
+export async function createReleaseOrder(db: D1Database, a: ErpAccess, k: Contract, input: { productId: string; quantity: number; requiredDate: string | null }) {
+  if (!can(a, 'purchasing.edit')) throw new HttpError(403, 'Your ERP roles do not let you make purchase orders');
+  const agreed = k.lines.find((l) => l.product === input.productId);
+  if (!agreed) badState(`That product is not agreed in ${k.number}`);
+  const supplier = await approvedSupplier(db, a.companyId, k.supplier);
+  const org = await financeOrgFor(db, a, supplier);
+  const options = await taxOptions(db, org?.id ?? null);
+  const priced = await priceLines(db, a.companyId, [{ productId: input.productId, quantity: input.quantity, unitPriceCents: agreed.unitPrice, requiredDate: input.requiredDate ?? undefined }], options, 'exclusive');
+  const t = now();
+  const today = new Date(t).toISOString().slice(0, 10);
+  const why = releaseRefusal(k, await releasedUnder(db, a.companyId, k.id), { supplierId: supplier.id, orderDate: today, currency: k.currency }, priced.lines);
+  if (why) badState(why);
+  const id = newId();
+  const number = await nextNumber(db, a.companyId, 'purchase_order');
+  await db.batch([
+    db
+      .prepare(
+        `INSERT INTO erp_purchase_orders (id, company_id, number, supplier_id, contract_id, order_date, required_date, delivery_address, payment_terms_days, currency, tax_mode, fin_org_id, notes, terms, subtotal_cents, tax_cents, total_cents, search, created_by, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, ?, 'exclusive', ?, ?, '', ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(id, a.companyId, number, supplier.id, k.id, today, input.requiredDate, supplier.payment_terms_days ?? null, k.currency, org?.id ?? null, `Released under purchase contract ${k.number}.`, priced.subtotal, priced.tax, priced.total, searchText(number, supplier.legal_name, supplier.trading_name, k.number, ...priced.lines.map((l) => l.item)), a.userId, t, t),
+    ...priced.lines.map((l, i) => lineInsert(db, a.companyId, id, l, i + 1)),
+    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'po.created', entityType: 'purchase_order', entityId: id, summary: `${number} drafted for ${supplier.number} ${supplier.legal_name}: ${dollars(priced.total)} ${k.currency}, released under ${k.number}`, at: t }),
+  ]);
+  return { id, number, totalCents: priced.total };
+}
+
 const PO_SELECT = `SELECT o.*, s.number AS supplier_number, s.legal_name AS supplier_name, s.trading_name AS supplier_trading, s.abn AS supplier_abn, s.postal_address AS supplier_address, s.email AS supplier_email,
-  s.fin_org_id AS supplier_fin_org, s.fin_contact_id AS supplier_fin_contact, cb.name AS created_name, ab.name AS approved_name, sb.name AS submitted_name, q.number AS rfq_number, rq.number AS requisition_number
+  s.fin_org_id AS supplier_fin_org, s.fin_contact_id AS supplier_fin_contact, cb.name AS created_name, ab.name AS approved_name, pk.number AS contract_number, sb.name AS submitted_name, q.number AS rfq_number, rq.number AS requisition_number
   FROM erp_purchase_orders o JOIN erp_suppliers s ON s.company_id = o.company_id AND s.id = o.supplier_id
   LEFT JOIN users cb ON cb.id = o.created_by LEFT JOIN users ab ON ab.id = o.approved_by LEFT JOIN users sb ON sb.id = o.submitted_by
-  LEFT JOIN erp_rfqs q ON q.company_id = o.company_id AND q.id = o.rfq_id LEFT JOIN erp_requisitions rq ON rq.company_id = o.company_id AND rq.id = o.requisition_id`;
+  LEFT JOIN erp_rfqs q ON q.company_id = o.company_id AND q.id = o.rfq_id LEFT JOIN erp_requisitions rq ON rq.company_id = o.company_id AND rq.id = o.requisition_id
+  LEFT JOIN erp_objects pk ON pk.company_id = o.company_id AND pk.id = o.contract_id AND pk.object = 'pc_contract'`;
 
 export function poDTO(o: any) {
   return {
@@ -197,6 +238,8 @@ export function poDTO(o: any) {
     rfqId: o.rfq_id,
     rfqNumber: o.rfq_number ?? null,
     quotationId: o.quotation_id,
+    contractId: o.contract_id ?? null,
+    contractNumber: o.contract_number ?? null,
     orderDate: o.order_date,
     requiredDate: o.required_date,
     deliveryAddress: o.delivery_address,
@@ -465,6 +508,7 @@ purchasingRoutes.put('/c/:company/purchase-orders/:id', async (c) => {
     input.lines ??
     existing.map((l) => ({ id: l.id, productId: l.product_id, item: l.item, specification: l.specification, quantity: l.quantity, uom: l.uom, unitPriceCents: l.unit_price_cents, discountBp: l.discount_bp, taxCode: l.tax_code, requiredDate: l.required_date }));
   const priced = await priceLines(db, a.companyId, linesIn, await taxOptions(db, o.fin_org_id), mode);
+  if (o.contract_id) await assertRelease(db, a.companyId, o.contract_id, { id: o.id, supplierId: o.supplier_id, orderDate: input.orderDate ?? o.order_date, currency: input.currency ?? o.currency }, priced.lines);
   const byId = new Map(existing.map((l) => [l.id, l]));
   const keep = new Set<string>();
   const stmts: D1PreparedStatement[] = [];
@@ -535,6 +579,7 @@ purchasingRoutes.post('/c/:company/purchase-orders/:id/:action{submit|approve|re
     if (o.status !== 'draft') badState(`${o.number} is ${PO_LABELS[o.status as keyof typeof PO_LABELS]}`);
     const lines = await poLines(db, a.companyId, o.id);
     if (!lines.length) badState('Add at least one line first');
+    if (o.contract_id) await assertRelease(db, a.companyId, o.contract_id, { id: o.id, supplierId: o.supplier_id, orderDate: o.order_date, currency: o.currency }, lines.map((l) => ({ productId: l.product_id, quantity: l.quantity, unitPriceCents: l.unit_price_cents, net: l.net_cents })));
     const supplier = await approvedSupplier(db, a.companyId, o.supplier_id);
     const settings = await loadSettings(db, a.companyId);
     const limit = settings.poApprovalLimitCents;

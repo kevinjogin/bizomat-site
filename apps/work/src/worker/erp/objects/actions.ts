@@ -19,6 +19,8 @@ import { assetReversalScope, disposalInvoice, disposalPage, noDisposalChangeGuar
 import { versionGuard } from './guards';
 import { intercompanyDocuments } from './intercompany';
 import { linesOf, saveRecord, statusStmts, todayUtc, type User } from './store';
+import { createReleaseOrder } from '../purchasing';
+import { loadContract } from '../contracts-po';
 
 export interface ActionResult {
   record?: RecordRow;
@@ -232,6 +234,18 @@ const ACTIONS: Record<string, Action> = {
     const inv = await draftInvoice(c.env, c.a, c.user, { customer, lines: [{ description: `${str(c.data.summary)}: billable hours (${c.row.number})`, quantity: hours, unitPrice: rate }], reference: `${c.row.number} timesheet`, notes: `Made from BIZOMAT ERP timesheet ${c.row.number}. Check the amounts, tax and accounts before approving.`, key: `invoice:ts:${c.a.companyId}:${c.row.id}`, sourceType: 'ts_sheet', sourceId: c.row.id });
     if (c.row.status !== 'billed') await db.batch(statusStmts(db, c.a, c.def, c.row, 'billed', `Draft invoice made in Finance for ${c.row.number}: ${hours} hours`, { ...c.data, billedRate: rate, billedCustomer: customer }));
     return { record: await loadRow(db, c.a.companyId, c.def, c.row.id), message: inv.existing ? 'The draft invoice was already made' : 'Draft invoice made in Finance', link: inv.url };
+  },
+
+  'pc_contract.release': async (c) => {
+    const db = c.env.DB;
+    const k = await loadContract(db, c.a.companyId, c.row.id);
+    if (!k) badState('Contract not found');
+    const quantity = num(c.input.quantity);
+    if (!(quantity > 0)) badState('Give the quantity to release');
+    const po = await createReleaseOrder(db, c.a, k, { productId: str(c.input.product), quantity, requiredDate: str(c.input.requiredDate) || null });
+    // the released figures are read from the orders: save the contract again to show them
+    const record = await saveRecord(c.env, c.a, c.user, c.def, { id: c.row.id, input: {}, system: true });
+    return { record, message: `Purchase order ${po.number} drafted at the agreed price: submit it for approval as any order`, link: `/c/${encodeURIComponent(c.a.companyId)}/procurement/purchase-orders/${po.id}`, result: { purchaseOrderId: po.id, number: po.number } };
   },
 
   'im_match.load': async (c) => {

@@ -1090,6 +1090,7 @@ export function PurchaseOrderDetail({ companyId }: { companyId: string }) {
                 ['Payment terms', o.paymentTermsDays !== null ? `${o.paymentTermsDays} days` : ''],
                 ['Prices', o.taxMode === 'exclusive' ? 'Before GST' : o.taxMode === 'inclusive' ? 'Including GST' : 'No GST'],
                 ['Deliver to', o.deliveryAddress],
+                ['Contract', o.contractNumber ? <Link key="k" to={`/c/${encodeURIComponent(companyId)}/m/purchase_contracts/pc_contract/${o.contractId}`}>{o.contractNumber}</Link> : ''],
                 ['From', o.rfqNumber ? <Link key="r" to={procurementPage(companyId, `/rfqs/${o.rfqId}`)}>{o.rfqNumber}</Link> : o.requisitionNumber ? <Link key="q" to={procurementPage(companyId, `/requisitions/${o.requisitionId}`)}>{o.requisitionNumber}</Link> : ''],
                 ['Approval', o.approvedAt ? `${dayText(o.approvedAt)}${o.approvedByName ? ` by ${o.approvedByName}` : ''}${o.approvalLimitCents !== null ? `, limit ${money(o.approvalLimitCents, v.companyCurrency)}` : ''}` : ''],
                 ['Sent', o.sentAt ? `${dayText(o.sentAt)}, by hand` : ''],
