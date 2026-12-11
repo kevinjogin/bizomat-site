@@ -9,6 +9,53 @@ const PROC_READ = ['buyer', 'procurement_manager', 'finance_controller', 'execut
 
 export const PURCHASING_OBJECTS: ObjectDef[] = [
   {
+    key: 'pr_return',
+    module: 'purchase_returns',
+    label: 'Purchase return',
+    plural: 'Purchase returns',
+    prefix: 'PRT-',
+    title: 'summary',
+    what: 'Goods sent back to the supplier from a purchase order: approved by someone else, taken out of stock when they leave, with a debit note asking for the credit, and closed when the supplier’s credit note arrives.',
+    fields: [
+      F.ref('purchaseOrder', 'Purchase order', 'purchase_order', { required: true, list: true }),
+      F.select('reason', 'Reason', { damaged: 'Damaged', wrong: 'Wrong item', quality: 'Failed quality', excess: 'Too many sent', other: 'Other' }, { required: true, default: 'damaged', list: true }),
+      F.text('supplierAuthority', 'Supplier’s return authority', { max: 80 }),
+      F.money('creditValue', 'Credit expected (before tax)', { computed: true, list: true }),
+      F.text('supplierCredit', 'Supplier’s credit note number', { max: 80 }),
+      F.text('summary', 'Summary', { computed: true }),
+      F.long('notes', 'Notes'),
+    ],
+    lines: {
+      label: 'Goods returned',
+      fields: [
+        F.ref('product', 'Product', 'product', { required: true }),
+        F.num('quantity', 'Quantity', { required: true }),
+        F.text('lot', 'Lot', { max: 60 }),
+        F.money('unitPrice', 'Price each (from the order)', { computed: true }),
+        F.money('amount', 'Amount', { computed: true }),
+      ],
+      editableIn: ['draft'],
+      max: 100,
+    },
+    statuses: [S('draft', 'Draft'), S('approved', 'Approved', 'info'), S('shipped', 'Sent back, credit awaited', 'warning'), S('credited', 'Credited', 'success'), S('cancelled', 'Cancelled', 'neutral')],
+    initial: 'draft',
+    editable: ['draft', 'approved', 'shipped'],
+    closed: ['credited', 'cancelled'],
+    transitions: [
+      T('approve', 'Approve the return', ['draft'], 'approved', 'approve', { segregation: true }),
+      T('credit', 'Record the supplier’s credit', ['shipped'], 'credited', 'edit', { requires: ['supplierCredit'] }),
+      T('cancel', 'Cancel', ['draft', 'approved'], 'cancelled', 'edit', { note: 'required' }),
+    ],
+    access: { view: ['buyer', 'procurement_manager', 'warehouse_manager', 'finance_controller', 'executive', 'viewer'], edit: ['buyer', 'procurement_manager', 'warehouse_manager'], approve: ['procurement_manager'] },
+    amountField: 'creditValue',
+    notice: 'Sending the goods back takes them out of stock. The supplier’s credit note is entered in Finance by hand: Finance has no supplier credit notes yet, so the return records its number.',
+    reports: [byStatus('creditValue'), byField('reason', 'Reason', 'creditValue')],
+    actions: [
+      { key: 'ship', label: 'Send the goods back', what: 'Takes the goods out of stock, from where the order’s receipt put them, as a return to the supplier.', cap: 'edit', statuses: ['approved'], confirm: 'Take these goods out of stock as returned to the supplier?' },
+      { key: 'debit_note', label: 'Make the debit note', what: 'Makes a PDF debit note to the supplier asking for the credit, and keeps it under Files.', cap: 'edit', statuses: ['approved', 'shipped', 'credited'] },
+    ],
+  },
+  {
     key: 'lc_voucher',
     module: 'landed_cost',
     label: 'Landed cost',
@@ -114,6 +161,17 @@ export const PURCHASING_OBJECTS: ObjectDef[] = [
 ];
 
 export const PURCHASING_MODULES: ModuleDef[] = [
+  {
+    key: 'purchase_returns',
+    label: 'Purchase returns',
+    area: 'procurement',
+    catalogue: [38],
+    summary: 'Goods sent back to suppliers from a purchase order, approved by someone else, taken out of stock, with a debit note and the supplier’s credit recorded.',
+    icon: 'inbox',
+    objects: ['pr_return'],
+    switch: 'trade',
+    limits: ['Finance has no supplier credit notes yet: enter the supplier’s credit in Finance by hand.', 'Goods leave from where the order’s receipt put them.'],
+  },
   {
     key: 'landed_cost',
     label: 'Landed cost',

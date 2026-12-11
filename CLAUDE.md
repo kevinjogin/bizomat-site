@@ -386,7 +386,8 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   versions approved by someone who neither made nor submitted them (`docs/finance/budget-versions.md`, migration 0059),
   purchase contracts and blanket purchase orders with releases at the agreed price (`docs/erp/purchase-contracts.md`,
   migration 0060), landed cost added to the stock value of goods still held (`docs/erp/landed-cost.md`; never posted to
-  Finance's ledger, recorded as planned).
+  Finance's ledger, recorded as planned), purchase returns with a debit note PDF (`docs/erp/purchase-returns.md`; Finance has
+  no supplier credit notes: never claim the credit is posted).
   **Example company** (owner, 14 Nov 2026; `src/worker/system/example.ts`, migration 0019): every account gets its own
   "Acme Studio (example)" of invented data in every tool on its first ERP visit, made through the app's own API; only
   its owner sees it, nobody can be invited to it, it sends no email, it is counted apart in the console, and it is

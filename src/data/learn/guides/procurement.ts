@@ -29,7 +29,7 @@ const guide: Guide = {
     path: ['BIZOMAT ERP', 'Procurement'],
     href: 'https://bizomat.ai/erp/procurement',
     label: 'Open Procurement',
-    note: 'Choose Procurement in the module rail: it opens in the company you used last. Its side menu lists Suppliers, Requisitions, Quotations, Purchase orders, Receipts, Purchase contracts, Landed cost and Invoice matching.',
+    note: 'Choose Procurement in the module rail: it opens in the company you used last. Its side menu lists Suppliers, Requisitions, Quotations, Purchase orders, Receipts, Purchase contracts, Purchase returns, Landed cost and Invoice matching.',
   },
   tutorials: [
     {
@@ -252,6 +252,45 @@ const guide: Guide = {
       after: 'One product goes on each release order; add other lines to the draft order by hand if you need to.',
     },
     {
+      id: 'purchase-returns',
+      title: 'Send goods back to a supplier',
+      outcome: 'Goods returned from a purchase order are taken out of stock, the supplier has a debit note asking for the credit, and the return is closed with the supplier’s credit note number.',
+      needs: 'Buyers, procurement managers and warehouse managers make the return; a procurement manager who did not make it approves it; only people who move stock send the goods back. The Purchase returns module answers to the switch for trade compliance, invoice matching and subcontracting.',
+      steps: [
+        {
+          title: 'Open Purchase returns',
+          body: 'In Procurement, choose Purchase returns in the side menu, then New. Choose the purchase order, the reason (damaged, wrong item, failed quality, too many sent or other) and the supplier’s return authority if they gave one.',
+          where: 'Purchase returns',
+        },
+        {
+          title: 'Add the goods',
+          body: 'Under Goods returned, add each product with the quantity and its lot if it has one. Each is priced at the order’s price. Only products on the order, and no more than was received and not returned already, can be added.',
+          where: 'Goods returned',
+        },
+        {
+          title: 'Have it approved',
+          body: 'A procurement manager who did not make the return chooses Approve the return.',
+          where: 'Approve the return',
+        },
+        {
+          title: 'Send the goods back',
+          body: 'Someone who moves stock chooses Send the goods back. The goods leave stock from where the order’s receipt put them, once, as a return to the supplier.',
+          where: 'Send the goods back',
+        },
+        {
+          title: 'Make the debit note',
+          body: 'Choose Make the debit note. A PDF asking the supplier for the credit is kept under Files: download it and send it.',
+          where: 'Make the debit note',
+        },
+        {
+          title: 'Record the credit',
+          body: 'When the supplier’s credit note arrives, enter its number on the return and choose Record the supplier’s credit. Enter the credit in Finance by hand: Finance has no supplier credit notes yet.',
+          where: 'Record the supplier’s credit',
+        },
+      ],
+      after: 'Each return shows the credit expected before tax; Purchase returns reports it by status and reason.',
+    },
+    {
       id: 'landed-cost',
       title: 'Add freight and duty to the cost of goods received',
       outcome: 'The freight, duty and other charges on a purchase order are shared over the goods received on it and added to their stock value.',
@@ -314,6 +353,7 @@ const guide: Guide = {
     },
   ],
   buttons: [
+    { label: 'Send the goods back', does: 'On an approved purchase return: takes the goods out of stock as returned to the supplier.', when: 'When the goods leave for the supplier; warehouse roles only.', after: 'Make the debit note and wait for the supplier’s credit.' },
     { label: 'Approve and apply to stock', does: 'On a landed cost record: adds the charges to the stock value of the goods still held from the purchase order.', when: 'Once the charges are complete; by someone who did not make the record.', after: 'The record is applied and cannot change.' },
     { label: 'Release an order', does: 'On an active purchase contract: makes a draft purchase order for one agreed product at the agreed price, within what remains.', when: 'Each time you call off goods under the agreement.', after: 'The order is approved and received as any purchase order.' },
     { label: 'New supplier', does: 'Adds a supplier, pending approval.', when: 'Before you ask a new supplier for prices or order from it.' },
@@ -332,6 +372,10 @@ const guide: Guide = {
     { label: 'Accept', does: 'Under From the supplier portal: accepts an invoice (starting an invoice match), a catalogue update or a change of details.', when: 'After checking what the supplier sent.', after: 'Reject or Dispute asks for a note the supplier sees.' },
   ],
   faqs: [
+    {
+      q: 'How do I return goods to a supplier and ask for a credit?',
+      a: 'Make a purchase return in Procurement for the order, with the goods and the reason. Once someone else approves it, the warehouse sends the goods back, which takes them out of stock, and Make the debit note keeps a PDF under Files for you to send. When the supplier’s credit note arrives, record its number on the return and enter the credit in Finance by hand: Finance has no supplier credit notes yet.',
+    },
     {
       q: 'Can freight and import duty be added to the cost of stock?',
       a: 'Yes, with Landed cost in Procurement. The charges on a purchase order are shared over the goods received on it, by value or quantity, and added to their stock value once someone else applies them. The share of goods already issued is shown and left out. Stock value is not posted to Finance’s ledger.',

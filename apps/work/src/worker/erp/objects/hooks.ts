@@ -485,6 +485,45 @@ const COMPUTE: Record<string, Compute> = {
     }
     d.summary = `${label(ctx, 'purchaseOrder')}${str(d.reference) ? `: ${str(d.reference)}` : ''}`;
   },
+  pr_return: async (ctx) => {
+    const d = ctx.data;
+    const po = str(d.purchaseOrder);
+    if (ctx.before && ctx.before.status !== 'draft') {
+      const was = parseJson<Data>(ctx.before.data_json, {});
+      if (str(was.purchaseOrder) !== po) throw new HttpError(400, 'The purchase order of an approved return does not change');
+    }
+    const lines = ctx.lines ?? [];
+    // the order's price and what was accepted on it, by product; less what other returns (not cancelled) send back
+    const ordered = await ctx.db.prepare('SELECT product_id, MIN(unit_price_cents) AS price, SUM(received_qty) AS received FROM erp_po_lines WHERE company_id = ? AND po_id = ? AND product_id IS NOT NULL GROUP BY product_id').bind(ctx.a.companyId, po).all<{ product_id: string; price: number; received: number }>();
+    const byProduct = new Map(ordered.results.map((r) => [r.product_id, r]));
+    const others = await ctx.db
+      .prepare("SELECT l.data_json FROM erp_object_lines l JOIN erp_objects o ON o.company_id = l.company_id AND o.id = l.record_id WHERE l.company_id = ? AND o.object = 'pr_return' AND o.status <> 'cancelled' AND o.id <> ? AND json_extract(o.data_json, '$.purchaseOrder') = ?")
+      .bind(ctx.a.companyId, ctx.recordId, po)
+      .all<{ data_json: string }>();
+    const returned = new Map<string, number>();
+    for (const r of others.results) {
+      const l = parseJson<Data>(r.data_json, {});
+      returned.set(str(l.product), (returned.get(str(l.product)) ?? 0) + num(l.quantity));
+    }
+    const here = new Map<string, number>();
+    let total = 0;
+    for (const l of lines) {
+      const p = str(l.product);
+      const o = byProduct.get(p);
+      if (!o) throw new HttpError(400, `A product is not on ${label(ctx, 'purchaseOrder') || 'the purchase order'}`);
+      if (!(num(l.quantity) > 0)) throw new HttpError(400, 'Give the quantity of each line');
+      here.set(p, (here.get(p) ?? 0) + num(l.quantity));
+      l.unitPrice = num(o.price);
+      l.amount = Math.round(num(l.quantity) * num(o.price));
+      total += num(l.amount);
+    }
+    for (const [p, q] of here) {
+      const left = num(byProduct.get(p)!.received) - (returned.get(p) ?? 0);
+      if (q > left + 1e-9) throw new HttpError(400, `Only ${Math.max(0, Math.round(left * 1000) / 1000)} of a product were received on the order and not returned yet`);
+    }
+    d.creditValue = total;
+    d.summary = `${label(ctx, 'purchaseOrder')}: ${opt(ctx, 'reason').toLowerCase()}`;
+  },
   pc_contract: async (ctx) => {
     const d = ctx.data;
     order(d.validFrom, d.validTo, 'The contract ends before it starts');
@@ -579,6 +618,9 @@ const BEFORE: Record<string, Before> = {
   },
   im_match: (ctx) => {
     if (!(ctx.lines ?? []).length) badState('Load the order lines first');
+  },
+  pr_return: (ctx) => {
+    if (ctx.t.key === 'approve' && !(ctx.lines ?? []).length) badState('Add the goods to return first');
   },
   pc_contract: (ctx) => {
     if (ctx.t.key === 'activate' && !(ctx.lines ?? []).length) badState('Agree at least one product first');
