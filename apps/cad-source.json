@@ -1,7 +1,7 @@
 {
   "repository": "kevinjogin/bizomat-cad",
-  "commit": "80b238c81687b8e55ab54003580d2cc201f09c94",
-  "tree": "fb1f5a7832c073d3e33964943d9c3177781a83dd",
-  "subject": "Merge pull request #28: add-in 0.14.0 professional modelling [skip ci]",
+  "commit": "8fa75f82708fcd926bf7722cb3a0610e3adbc78b",
+  "tree": "e4c5ef6de563487561d4603610b715d047ac970d",
+  "subject": "Merge pull request #29: installer backup 0.14.0 as released",
   "note": "apps/cad is this CADOS commit byte for byte (scripts/sync-cad.mjs). Change CAD Automation in CADOS, then sync."
 }
