@@ -100,7 +100,7 @@ function OrgSettings() {
     <>
       <form className="card card-pad stack" onSubmit={save}>
         <div className="row">
-          <button type="button" className="crm-avatar" onClick={() => logo.current?.click()} aria-label="Change the organisation's logo">
+          <button type="button" className="crm-avatar" disabled={!!managed} onClick={() => logo.current?.click()} aria-label="Change the organisation's logo">
             {org.logoUrl ? <img className="crm-avatar-img" src={appUrl(org.logoUrl)} alt="" /> : <span className="crm-avatar-icon"><Icon name="building" size={22} /></span>}
           </button>
           <input ref={logo} type="file" hidden accept="image/png,image/jpeg,image/gif,image/webp" onChange={async (e) => {
@@ -116,10 +116,10 @@ function OrgSettings() {
               toast(errorMessage(err), 'error');
             }
           }} />
-          <p className="muted small">Your organisation's logo (PNG, JPEG, GIF or WebP, up to 5 MB).</p>
+          <p className="muted small">{managed ? `The logo of ${managed.name}, changed on the company's Company page.` : "Your organisation's logo (PNG, JPEG, GIF or WebP, up to 5 MB)."}</p>
         </div>
         <div className="crm-form-grid">
-          {managed ? <div className="crm-span"><CompanyManagedNote company={managed} what="name, website, phone, email and address" /></div> : null}
+          {managed ? <div className="crm-span"><CompanyManagedNote company={managed} what="logo, name, website, phone, email and address" /></div> : null}
           {(['name', 'industry', 'website', 'phone', 'email', 'country'] as const).map((k) => (
             <div className="field" key={k}><label htmlFor={`org-${k}`}>{{ name: 'Name', industry: 'Industry', website: 'Website', phone: 'Phone', email: 'Email', country: 'Country' }[k]}</label><input id={`org-${k}`} className="input" disabled={!!managed && LOCKED.includes(k)} readOnly={!!managed && LOCKED.includes(k)} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} /></div>
           ))}

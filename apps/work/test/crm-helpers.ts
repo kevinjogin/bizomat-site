@@ -1,5 +1,6 @@
 // Helpers for the BIZOMAT CRM suites: organisations, invitations and waiting for automations (they run after the
 // response, in waitUntil).
+import { env } from 'cloudflare:test';
 import { expect } from 'vitest';
 import type { Client } from './helpers';
 
@@ -33,3 +34,12 @@ export async function eventually<T>(fn: () => Promise<T>, check: (v: T) => boole
 }
 
 export const q = (query: unknown) => `query=${encodeURIComponent(JSON.stringify(query))}`;
+
+/**
+ * Someone in a company's CRM without being in the company: a guest from before the owner's decision of 11 Dec 2026
+ * (people join a company's tools only through its Members page, so the CRM's own invitations refuse it now). Written
+ * straight into the members table, as such people already exist.
+ */
+export async function seedCrmGuest(orgId: string, guest: Client, role: 'admin' | 'manager' | 'sales' | 'member' | 'viewer' = 'member') {
+  await env.DB.prepare('INSERT INTO crm_members (org_id, user_id, role, joined_at) VALUES (?, ?, ?, ?)').bind(orgId, guest.userId, role, Date.now()).run();
+}

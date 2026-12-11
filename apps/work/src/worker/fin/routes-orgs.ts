@@ -2,7 +2,7 @@
 // settings, members and roles, invitations, permissions, ownership, notifications and the audit trail. Every check is
 // made here, on the server, in the same way as the CRM's organisations (src/worker/crm/routes-orgs.ts).
 
-import { assertNotCompanyManaged } from '../company/managed';
+import { assertLogoNotCompanyManaged, assertNotCompanyManaged, assertPeopleNotCompanyManaged, ownsLogo } from '../company/managed';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
@@ -271,6 +271,7 @@ orgRoutes.delete('/orgs/:org', async (c) => {
 orgRoutes.post('/orgs/:org/logo', async (c) => {
   const a = await requireOrg(c);
   requirePerm(a, 'settings', 'manage', 'You cannot change the logo');
+  await assertLogoNotCompanyManaged(c.env.DB, 'finance', a.orgId);
   await rateLimit(c.env.DB, `fin-upload:${a.userId}`, 60, 60_000);
   const form = await c.req.formData().catch(() => null);
   const file = form?.get('file');
@@ -280,7 +281,8 @@ orgRoutes.post('/orgs/:org/logo', async (c) => {
   const key = `fin/${a.orgId}/logo-${newId()}`;
   await c.env.FILES.put(key, bytes, { httpMetadata: { contentType: type } });
   await c.env.DB.batch([c.env.DB.prepare('UPDATE fin_orgs SET logo_key = ?, updated_at = ? WHERE id = ?').bind(key, now(), a.orgId), auditStmt(c.env.DB, { orgId: a.orgId, actorId: a.userId, action: 'org.logo_changed', targetType: 'org', targetId: a.orgId })]);
-  if (a.org.logo_key) c.executionCtx.waitUntil(c.env.FILES.delete(a.org.logo_key));
+  // Only the books' own earlier file is deleted: a company's logo is shared by its tools.
+  if (ownsLogo(a.org.logo_key, `fin/${a.orgId}/`)) c.executionCtx.waitUntil(c.env.FILES.delete(a.org.logo_key!));
   return c.json({ url: `/api/fin/orgs/${a.orgId}/logo?v=${key.slice(-8)}` }, 201);
 });
 
@@ -315,6 +317,7 @@ async function targetMember(db: D1Database, orgId: string, userId: string) {
 
 orgRoutes.patch('/orgs/:org/members/:userId', async (c) => {
   const a = await requireOrg(c);
+  await assertPeopleNotCompanyManaged(c.env.DB, 'finance', a.orgId);
   const targetId = c.req.param('userId');
   const input = await body(c, z.object({ role: z.enum(INVITABLE_ROLES).optional(), title: text(80).optional() }));
   const target = await targetMember(c.env.DB, a.orgId, targetId);
@@ -344,6 +347,7 @@ orgRoutes.patch('/orgs/:org/members/:userId', async (c) => {
 
 orgRoutes.delete('/orgs/:org/members/:userId', async (c) => {
   const a = await requireOrg(c);
+  await assertPeopleNotCompanyManaged(c.env.DB, 'finance', a.orgId);
   const targetId = c.req.param('userId');
   if (targetId === a.userId) throw new HttpError(400, 'Use "Leave workspace" to remove yourself');
   if (!a.perms.members.manage) deny('You cannot remove members');
@@ -447,6 +451,7 @@ orgRoutes.get('/orgs/:org/invitations', async (c) => {
 
 orgRoutes.post('/orgs/:org/invitations', async (c) => {
   const a = await requireOrg(c);
+  await assertPeopleNotCompanyManaged(c.env.DB, 'finance', a.orgId);
   requirePerm(a, 'members', 'invite', 'You cannot invite people');
   await refuseExample(c.env.DB, 'finance', a.orgId, 'invite');
   const input = await body(c, z.object({ email: z.string().trim().toLowerCase().email().max(320), role: z.enum(INVITABLE_ROLES).default('contributor'), message: text(600).optional() }));
@@ -476,6 +481,7 @@ orgRoutes.post('/orgs/:org/invitations', async (c) => {
 
 orgRoutes.post('/orgs/:org/invitations/:id/resend', async (c) => {
   const a = await requireOrg(c);
+  await assertPeopleNotCompanyManaged(c.env.DB, 'finance', a.orgId);
   requirePerm(a, 'members', 'invite', 'You cannot invite people');
   const inv = await c.env.DB.prepare('SELECT * FROM fin_invitations WHERE id = ? AND org_id = ?').bind(c.req.param('id'), a.orgId).first<InviteRow>();
   if (!inv) throw notFound('Invitation');

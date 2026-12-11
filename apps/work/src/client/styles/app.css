@@ -602,3 +602,8 @@ tr:hover .name-cell .open-btn { opacity: 1; }
 /* organisation details held by the company (components/company/CompanyManaged.tsx) */
 .company-managed { margin-bottom: 12px; }
 .company-managed p { margin: 4px 0 0; }
+.company-logo-row { align-items: center; gap: 16px; }
+.company-logo-box { width: 96px; height: 96px; border: 1px solid var(--border); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; background: var(--surface-2); color: var(--text-3); overflow: hidden; flex: none; }
+.company-logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.company-logo-text { flex: 1; min-width: 220px; gap: 8px; }
+.company-switcher-logo { object-fit: contain; background: var(--surface); }

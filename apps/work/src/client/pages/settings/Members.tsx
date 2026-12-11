@@ -56,9 +56,9 @@ export function MembersSettings() {
   return (
     <div className="col" style={{ gap: 'var(--ui-s16, 16px)' }}>
       {managed ? <CompanyPeopleNote company={managed} /> : null}
-      {ROLE_RANK[ws.role] >= ROLE_RANK.project_manager || ws.role === 'member' ? <InviteCard /> : null}
-      {admin ? <Directory /> : <SimpleList />}
-      {admin ? <Invitations /> : null}
+      {!managed && (ROLE_RANK[ws.role] >= ROLE_RANK.project_manager || ws.role === 'member') ? <InviteCard /> : null}
+      {admin && !managed ? <Directory /> : <SimpleList />}
+      {admin && !managed ? <Invitations /> : null}
       <RoleGuide />
     </div>
   );

@@ -1,4 +1,5 @@
 // The pages of a company: Overview (the control centre), Departments, People, Tools, Settings and Activity.
+import { appUrl } from '../lib/base';
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -874,8 +875,9 @@ export function Settings() {
       <PageHeader title="Company settings" subtitle="The company’s registered details and how they were checked." />
       <div className="info-box" role="note">
         <strong>One place for the organisation</strong>
-        <p className="small">The name, legal name, ABN, address, email, phone and website you save here are used by every tool the company runs: Project Management, Sales and CRM, and Finance (on its invoices too). The tools show them read-only, and people and their roles are managed under Members.</p>
+        <p className="small">The name, legal name, ABN, address, email, phone, website and logo you save here are used by every tool the company runs: Project Management, Sales and CRM, and Finance (on its invoices too). The tools show them read-only. People join the tools only through Members, where each person gets their role in each tool.</p>
       </div>
+      <CompanyLogo company={c} admin={admin} />
       <section className="card card-pad stack">
         <h2 className="crm-subhead">Checks</h2>
         <Verification c={c} />
@@ -1132,6 +1134,65 @@ export function SingleSignOn({ companyId }: { companyId: string }) {
         <label className="checkbox"><input type="checkbox" checked={form.enabled} onChange={(e) => setF({ ...form, enabled: e.target.checked })} /> Turn single sign-on on for these domains</label>
         <div><button className="btn primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save'}</button></div>
       </form>
+    </section>
+  );
+}
+
+// One logo for the company and all its tools (owner, 11 Dec 2026): uploaded here once, shown by every tool and printed
+// on Finance's invoices (src/worker/company/routes.ts, POST /c/:company/logo).
+function CompanyLogo({ company, admin }: { company: CompanyDTO; admin: boolean }) {
+  const qc = useQueryClient();
+  const toast = useToast();
+  const [busy, setBusy] = useState(false);
+  const upload = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy(true);
+    try {
+      const form = new FormData();
+      form.set('file', file);
+      await api(co(company.id, '/logo'), { method: 'POST', form });
+      await qc.invalidateQueries({ queryKey: ['company'] });
+      await qc.invalidateQueries({ queryKey: ['system', 'me'] });
+      toast('Logo saved for every tool');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  const remove = async () => {
+    setBusy(true);
+    try {
+      await del(co(company.id, '/logo'));
+      await qc.invalidateQueries({ queryKey: ['company'] });
+      await qc.invalidateQueries({ queryKey: ['system', 'me'] });
+      toast('Logo removed from every tool');
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section className="card card-pad stack">
+      <h2 className="crm-subhead">Logo</h2>
+      <div className="row wrap company-logo-row">
+        <div className="company-logo-box" aria-hidden={!company.logoUrl}>
+          {company.logoUrl ? <img src={appUrl(company.logoUrl)} alt={`${company.name} logo`} /> : <Icon name="building" size={28} />}
+        </div>
+        <div className="stack company-logo-text">
+          <p className="small">One logo for the company, shown in Project Management, Sales and CRM and Finance, and printed on invoices. PNG or JPEG, up to 5 MB.</p>
+          {admin ? (
+            <div className="row">
+              <label className={`btn${busy ? ' disabled' : ''}`}>
+                <Icon name="upload" /> {company.logoUrl ? 'Replace the logo' : 'Upload a logo'}
+                <input type="file" hidden accept="image/png,image/jpeg" disabled={busy} onChange={(e) => void upload(e.target.files?.[0])} />
+              </label>
+              {company.logoUrl ? <button className="btn ghost" disabled={busy} onClick={() => void remove()}>Remove</button> : null}
+            </div>
+          ) : <p className="muted small">The owner and administrators change it.</p>}
+        </div>
+      </div>
     </section>
   );
 }

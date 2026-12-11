@@ -79,6 +79,7 @@ export type AbnStatus = 'none' | 'format_ok' | 'active' | 'cancelled' | 'not_fou
 export interface CompanyDTO {
   id: string;
   name: string;
+  logoUrl: string | null;
   kind: 'business' | 'individual';
   legalName: string;
   country: string;

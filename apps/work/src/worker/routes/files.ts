@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { assertLogoNotCompanyManaged, ownsLogo } from '../company/managed';
 import type { AppEnv } from '../env';
 import { HttpError, badRequest, newId, notFound, now } from '../lib/util';
 import { rateLimit } from '../auth/rate-limit';
@@ -130,12 +131,14 @@ fileRoutes.post('/files', async (c) => {
   if (scope === 'logo') {
     const wsId = String(form.get('workspaceId') ?? '');
     await requireWorkspace(c.env.DB, wsId, user.id, 'admin');
+    await assertLogoNotCompanyManaged(c.env.DB, 'tasks', wsId);
     const { type, bytes } = await validateUpload(file, { imagesOnly: true });
     const key = `ws/${wsId}/logo-${id}`;
     const old = await c.env.DB.prepare('SELECT logo_key FROM workspaces WHERE id = ?').bind(wsId).first<{ logo_key: string | null }>();
     await c.env.FILES.put(key, bytes, { httpMetadata: { contentType: type } });
     await c.env.DB.prepare('UPDATE workspaces SET logo_key = ?, updated_at = ? WHERE id = ?').bind(key, t, wsId).run();
-    if (old?.logo_key) c.executionCtx.waitUntil(c.env.FILES.delete(old.logo_key));
+    // Only the workspace's own earlier file is deleted: a company's logo is shared by its tools.
+    if (ownsLogo(old?.logo_key, `ws/${wsId}/`)) c.executionCtx.waitUntil(c.env.FILES.delete(old!.logo_key!));
     return c.json({ logoUrl: `/api/workspaces/${wsId}/logo?v=${key.slice(-8)}` }, 201);
   }
   throw badRequest('Unknown upload scope');

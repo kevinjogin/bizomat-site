@@ -106,7 +106,8 @@ export function WorkspaceSettings() {
           <div className="ws-swatch" style={{ background: color, width: 52, height: 52 }}>
             {ws.logoUrl ? <img src={ws.logoUrl} alt="" /> : ws.name[0]?.toUpperCase()}
           </div>
-          {admin ? (
+          {managed ? <span className="muted small">The logo of {managed.name}, changed on the company’s Company page.</span> : null}
+          {admin && !managed ? (
             <div className="col" style={{ gap: 'var(--ui-s4, 4px)' }}>
               <button type="button" className="btn sm" onClick={() => fileRef.current?.click()}><Icon name="upload" size={14} /> Upload logo</button>
               <span className="muted small">Square image, up to 5 MB.</span>
@@ -115,7 +116,7 @@ export function WorkspaceSettings() {
           ) : null}
         </div>
         <fieldset disabled={!admin} style={{ border: 0, padding: 0, margin: 0 }}>
-          {managed ? <CompanyManagedNote company={managed} what="workspace’s name" /> : null}
+          {managed ? <CompanyManagedNote company={managed} what="the logo and the workspace’s name" /> : null}
           <Field label="Name" htmlFor="ws-name-s" error={nameError} hint={managed ? `The name of ${managed.name}.` : 'Up to 100 characters. Renaming keeps every link, board and member.'}>
             <input id="ws-name-s" className="input" disabled={!!managed} readOnly={!!managed} value={name} onChange={(e) => { setName(e.target.value); setNameError(null); }} maxLength={100} required aria-invalid={!!nameError} />
           </Field>

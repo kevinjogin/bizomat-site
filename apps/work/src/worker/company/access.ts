@@ -53,6 +53,8 @@ export const TOOL_LABELS: Record<ToolApp, string> = { tasks: 'Project Management
 export interface CompanyRow {
   id: string;
   name: string;
+  /** One logo for the company and all its tools (migration 0057). */
+  logo_key: string | null;
   kind: 'business' | 'individual';
   legal_name: string;
   country: string;

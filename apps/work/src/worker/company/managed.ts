@@ -60,9 +60,10 @@ export function oneLineAddress(d: Pick<CompanyDetails, 'addressLine1' | 'address
   return [d.addressLine1, d.addressLine2, `${d.suburb} ${d.state} ${d.postcode}`.trim()].filter((x) => x && x.trim()).join(', ').slice(0, 300);
 }
 
-/** The statements that write a company's details into each tool it runs. */
-export function detailsToToolsStmts(db: D1Database, tools: Partial<Record<ToolApp, string>>, d: CompanyDetails, at: number): D1PreparedStatement[] {
+/** The statements that write a company's details (and its logo, when it has one) into each tool it runs. */
+export function detailsToToolsStmts(db: D1Database, tools: Partial<Record<ToolApp, string>>, d: CompanyDetails, at: number, logoKey?: string | null): D1PreparedStatement[] {
   const out: D1PreparedStatement[] = [];
+  if (logoKey) out.push(...logoToToolsStmts(db, tools, logoKey, at));
   const name = d.name.slice(0, 100);
   const address = oneLineAddress(d);
   if (tools.tasks) out.push(db.prepare('UPDATE workspaces SET name = ?, updated_at = ? WHERE id = ?').bind(name, at, tools.tasks));
@@ -70,3 +71,31 @@ export function detailsToToolsStmts(db: D1Database, tools: Partial<Record<ToolAp
   if (tools.finance) out.push(db.prepare('UPDATE fin_orgs SET name = ?, legal_name = ?, abn = ?, address = ?, email = ?, phone = ?, updated_at = ? WHERE id = ?').bind(d.name.slice(0, 120), d.legalName.slice(0, 160), (d.abn ?? '').replace(/\s+/g, ''), address, d.email.slice(0, 320), d.phone.slice(0, 60), at, tools.finance));
   return out;
 }
+
+/**
+ * Refuses adding, changing or removing people inside a tool that a registered company runs (owner, 11 Dec 2026:
+ * "everyone joins through the company's Members page"). The company's own code writes tool roles directly
+ * (syncCompanyStatements), so it is not affected. Cancelling an invitation sent earlier stays allowed.
+ */
+export async function assertPeopleNotCompanyManaged(db: D1Database, app: ToolApp, toolId: string) {
+  const co = await companyOfTool(db, app, toolId);
+  if (!co) return;
+  throw new HttpError(409, `People in ${co.name}'s tools are added, changed and removed in one place: the company's Members page.`, { code: 'COMPANY_MANAGED_PEOPLE', companyId: co.id });
+}
+
+const LOGO_TABLE: Record<ToolApp, string> = { tasks: 'workspaces', crm: 'crm_orgs', finance: 'fin_orgs' };
+
+/** The statements that point every tool's logo at the company's one stored logo (or clear it, with null). */
+export function logoToToolsStmts(db: D1Database, tools: Partial<Record<ToolApp, string>>, logoKey: string | null, at: number): D1PreparedStatement[] {
+  return (Object.keys(tools) as ToolApp[]).filter((app) => tools[app]).map((app) => db.prepare(`UPDATE ${LOGO_TABLE[app]} SET logo_key = ?, updated_at = ? WHERE id = ?`).bind(logoKey, at, tools[app]!));
+}
+
+/** Refuses a tool's own logo upload while a registered company runs the tool: the company's logo is used. */
+export async function assertLogoNotCompanyManaged(db: D1Database, app: ToolApp, toolId: string) {
+  const co = await companyOfTool(db, app, toolId);
+  if (!co) return;
+  throw new HttpError(409, `${co.name}'s tools use the company's one logo. Change it on the company's Company page.`, { code: 'COMPANY_MANAGED', companyId: co.id, fields: ['logo'] });
+}
+
+/** A stored logo file belongs to a tool only when its key has the tool's own prefix; a company's is shared. */
+export const ownsLogo = (key: string | null | undefined, prefix: string) => !!key && key.startsWith(prefix);

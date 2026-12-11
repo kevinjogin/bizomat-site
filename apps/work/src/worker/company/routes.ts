@@ -3,7 +3,8 @@
 // role in each, and has departments that appear in every tool. See src/worker/company/access.ts (roles),
 // verify.ts (registration checks), sync.ts (keeping the tools in step) and summary.ts (the control centre's numbers).
 
-import { detailsToToolsStmts } from './managed';
+import { validateUpload } from '../routes/files';
+import { detailsToToolsStmts, logoToToolsStmts, ownsLogo } from './managed';
 import { flagOn } from '../platform/flags';
 import { Hono } from 'hono';
 import { hasOpenSubscription, requestSeatSync } from '../billing/seats';
@@ -188,6 +189,7 @@ export async function checkDetails(env: Env, d: Details, opts: { exceptCompanyId
 export interface CompanyDTO {
   id: string;
   name: string;
+  logoUrl: string | null;
   kind: 'business' | 'individual';
   legalName: string;
   country: string;
@@ -212,6 +214,7 @@ export function companyDTO(env: Env, co: CompanyRow): CompanyDTO {
     id: co.id,
     name: co.name,
     kind: co.kind,
+    logoUrl: co.logo_key ? `/api/company/c/${co.id}/logo?v=${co.logo_key.slice(-8)}` : null,
     legalName: co.legal_name,
     country: co.country,
     abn: co.abn ? formatAbn(co.abn) : null,
@@ -515,6 +518,63 @@ one.get('/', async (c) => {
     counts,
   });
 });
+
+// ------------------------------------------------------------------ one logo for the company and all its tools
+
+one.get('/logo', async (c) => {
+  const a = await requireCompany(c);
+  const key = a.company.logo_key;
+  if (!key) throw notFound('Logo');
+  const obj = await c.env.FILES.get(key);
+  if (!obj) throw notFound('Logo');
+  return new Response(obj.body, { headers: { 'Content-Type': obj.httpMetadata?.contentType ?? 'image/png', 'Cache-Control': 'private, max-age=3600', 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'; sandbox" } });
+});
+
+// Owner's decision, 11 Dec 2026: one logo for all tools. Uploaded once and written into every tool the company runs
+// (they share the one stored file); PNG or JPEG, because Finance prints it on invoices.
+one.post('/logo', async (c) => {
+  const a = await requireCompany(c, 'admin');
+  await rateLimit(c.env.DB, `co-upload:${a.userId}`, 30, 60_000);
+  const form = await c.req.formData().catch(() => null);
+  const file = form?.get('file');
+  if (!(file instanceof File)) throw new HttpError(400, 'Missing file');
+  const { type, bytes } = await validateUpload(file, { imagesOnly: true });
+  if (type !== 'image/png' && type !== 'image/jpeg') throw new HttpError(400, 'Use a PNG or JPEG logo (Finance prints it on invoices)');
+  const key = `co/${a.companyId}/logo-${newId()}`;
+  await c.env.FILES.put(key, bytes, { httpMetadata: { contentType: type } });
+  const t = now();
+  const old = await toolLogoKeys(c.env.DB, a.tools);
+  await c.env.DB.batch([
+    c.env.DB.prepare('UPDATE co_companies SET logo_key = ?, updated_at = ? WHERE id = ?').bind(key, t, a.companyId),
+    ...logoToToolsStmts(c.env.DB, a.tools, key, t),
+    coAuditStmt(c.env.DB, { companyId: a.companyId, actorId: a.userId, action: 'company.logo_changed', targetType: 'company', targetId: a.companyId, metadata: { tools: Object.keys(a.tools) }, ip: clientIp(c) }),
+  ]);
+  // The tools' own earlier files go; earlier company files are kept, since a tool that left the company may still show one.
+  for (const [prefix, k] of old) if (ownsLogo(k, prefix)) c.executionCtx.waitUntil(c.env.FILES.delete(k!));
+  return c.json({ logoUrl: `/api/company/c/${a.companyId}/logo?v=${key.slice(-8)}` }, 201);
+});
+
+one.delete('/logo', async (c) => {
+  const a = await requireCompany(c, 'admin');
+  const t = now();
+  const old = await toolLogoKeys(c.env.DB, a.tools);
+  await c.env.DB.batch([
+    c.env.DB.prepare('UPDATE co_companies SET logo_key = NULL, updated_at = ? WHERE id = ?').bind(t, a.companyId),
+    ...logoToToolsStmts(c.env.DB, a.tools, null, t),
+    coAuditStmt(c.env.DB, { companyId: a.companyId, actorId: a.userId, action: 'company.logo_removed', targetType: 'company', targetId: a.companyId, ip: clientIp(c) }),
+  ]);
+  for (const [prefix, k] of old) if (ownsLogo(k, prefix)) c.executionCtx.waitUntil(c.env.FILES.delete(k!));
+  return c.json({ ok: true });
+});
+
+/** Each tool's current logo file with the prefix of the files it owns. */
+async function toolLogoKeys(db: D1Database, tools: Partial<Record<'tasks' | 'crm' | 'finance', string>>): Promise<[string, string | null][]> {
+  const out: [string, string | null][] = [];
+  if (tools.tasks) out.push([`ws/${tools.tasks}/`, (await db.prepare('SELECT logo_key FROM workspaces WHERE id = ?').bind(tools.tasks).first<{ logo_key: string | null }>())?.logo_key ?? null]);
+  if (tools.crm) out.push([`crm/${tools.crm}/`, (await db.prepare('SELECT logo_key FROM crm_orgs WHERE id = ?').bind(tools.crm).first<{ logo_key: string | null }>())?.logo_key ?? null]);
+  if (tools.finance) out.push([`fin/${tools.finance}/`, (await db.prepare('SELECT logo_key FROM fin_orgs WHERE id = ?').bind(tools.finance).first<{ logo_key: string | null }>())?.logo_key ?? null]);
+  return out;
+}
 
 one.patch('/', async (c) => {
   const a = await requireCompany(c, 'admin');
@@ -1140,7 +1200,7 @@ one.post('/tools', async (c) => {
   stmts.push(db.prepare('INSERT INTO co_tools (company_id, app, ref_id, linked_by, linked_at) VALUES (?, ?, ?, ?, ?)').bind(a.companyId, input.app, refId, a.userId, t));
   {
     const co = a.company;
-    stmts.push(...detailsToToolsStmts(db, { [input.app]: refId }, { name: co.name, legalName: co.legal_name, abn: co.abn, email: co.email, phone: displayPhone(co.phone), website: co.website, addressLine1: co.address_line1, addressLine2: co.address_line2, suburb: co.suburb, state: co.state, postcode: co.postcode }, t));
+    stmts.push(...detailsToToolsStmts(db, { [input.app]: refId }, { name: co.name, legalName: co.legal_name, abn: co.abn, email: co.email, phone: displayPhone(co.phone), website: co.website, addressLine1: co.address_line1, addressLine2: co.address_line2, suburb: co.suburb, state: co.state, postcode: co.postcode }, t, co.logo_key));
   }
   stmts.push(db.prepare(`UPDATE co_members SET ${roleColumn[input.app]} = 'owner' WHERE company_id = ? AND user_id = ?`).bind(a.companyId, a.userId));
   // People of the company who already work in a linked tool keep their role there.
