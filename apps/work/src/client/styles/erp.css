@@ -280,3 +280,20 @@ button.erp-stat { text-align: left; font: inherit; color: inherit; cursor: point
   .report-kpi { border-color: #bbb; }
   .report-section { break-inside: avoid-page; }
 }
+
+/* the one Settings page (system/SystemApp.tsx, SettingsHub) */
+.settings-hub { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-top: 16px; }
+.settings-card { display: flex; flex-direction: column; gap: 6px; }
+.settings-card .crm-subhead { margin: 0; }
+.settings-links { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.settings-links a { font-weight: 600; }
+
+/* Customers and suppliers (system/Directory.tsx) */
+.dir-toolbar { align-items: center; gap: 12px; margin: 8px 0 12px; }
+.dir-search { width: 280px; max-width: 100%; }
+.dir-roles { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.dir-roles .dir-customer { background: var(--accent-soft, var(--surface-2)); color: var(--accent); }
+.dir-roles .dir-supplier { background: var(--surface-2); color: var(--text-2); }
+.dir-roles .dir-prospect { background: var(--surface-2); color: var(--text-3); }
+.dir-actions { white-space: nowrap; text-align: right; }
+.dir-actions .btn + .btn { margin-left: 6px; }

@@ -43,6 +43,7 @@ const ProcurementArea = lazy(() => import('./erp/Suppliers').then((m) => ({ defa
 const ErpRolesPage = lazy(() => import('./erp/Roles').then((m) => ({ default: m.ErpRolesPage })));
 const ErpReportsArea = lazy(() => import('./erp/Reports').then((m) => ({ default: m.ErpReportsArea })));
 const CompanyReport = lazy(() => import('./CompanyReport').then((m) => ({ default: m.CompanyReport })));
+const Directory = lazy(() => import('./Directory').then((m) => ({ default: m.Directory })));
 const SupplierPortalArea = lazy(() => import('./erp/SupplierPortal').then((m) => ({ default: m.SupplierPortalArea })));
 const CustomerPortalArea = lazy(() => import('./erp/CustomerPortal').then((m) => ({ default: m.CustomerPortalArea })));
 const MarketplaceArea = lazy(() => import('./marketplace/MarketplaceArea').then((m) => ({ default: m.MarketplaceArea })));
@@ -440,6 +441,7 @@ function CompanyArea() {
       <Routes>
         <Route path="home" element={<CompanyHome view={q.data} />} />
         <Route path="report" element={<Suspense fallback={<Loading />}><CompanyReport view={q.data} /></Suspense>} />
+        <Route path="directory" element={<Suspense fallback={<Loading />}>{q.data.company.kind === 'demo' || q.data.company.role === 'guest' ? <Navigate to="../home" replace /> : <Directory companyId={q.data.company.id} />}</Suspense>} />
         <Route path="company-admin/*" element={<Suspense fallback={<Loading />}><CompanyAdminArea companyId={q.data.company.id} /></Suspense>} />
         <Route path="cad/*" element={<Suspense fallback={<Loading />}><CadArea companyId={q.data.company.id} companyName={q.data.company.name} fallback={<CadPage view={q.data} />} /></Suspense>} />
         <Route path="settings" element={<CompanySettings view={q.data} />} />
@@ -985,7 +987,7 @@ function CompanySettings({ view }: { view: CompanyView }) {
   const toast = useToast();
   const [name, setName] = useState(c.name);
   const [busy, setBusy] = useState(false);
-  usePageTitle('Company');
+  usePageTitle('Settings');
   const save = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
@@ -1001,7 +1003,7 @@ function CompanySettings({ view }: { view: CompanyView }) {
   };
   return (
     <div className="page crm-page">
-      <PageHeader title="Company" subtitle={kindLine(c)} />
+      <PageHeader title="Settings" subtitle={`${kindLine(c)}. Everything ${c.name} is set up with, in one place.`} />
       {c.kind === 'demo' ? <ExampleBanner /> : null}
       {c.kind === 'own' && c.role === 'owner' ? (
         <form className="card card-pad stack crm-start-form" onSubmit={save}>
@@ -1031,7 +1033,77 @@ function CompanySettings({ view }: { view: CompanyView }) {
           <p>You were added to tools held by {c.name}. You are not a member of the company itself, so its settings are not shown to you.</p>
         </section>
       )}
+      {c.role !== 'guest' ? <SettingsHub view={view} /> : null}
     </div>
+  );
+}
+
+// One place for every setting (owner, 11 Dec 2026: "one settings and one place"): the company's details, logo and
+// people, then each area's own settings, each opening inside the ERP. Areas a person's roles do not cover are left out.
+function SettingsHub({ view }: { view: CompanyView }) {
+  const c = view.company;
+  const id = encodeURIComponent(c.id);
+  const of = (app: SysApp) => view.tools.filter((t) => t.app === app);
+  const admin = (t: Tool) => t.role === 'owner' || t.role === 'admin';
+  const FIN_KIND: Record<string, string> = { personal: 'Personal books', household: 'Household books', business: 'Business books' };
+  type Card = { title: string; text: string; links: { label: string; href: string }[] };
+  const cards: Card[] = [];
+  if (c.kind === 'registered') {
+    cards.push({
+      title: 'Company and logo',
+      text: 'Name, legal name, ABN, address, contact details and the one logo, used by every area and on invoices.',
+      links: [{ label: 'Company details and logo', href: `${PLATFORM_URLS.company}c/${id}/settings` }],
+    });
+    cards.push({
+      title: 'People and roles',
+      text: 'Invite people once and give each a role in every area; departments and who may see what.',
+      links: [
+        { label: 'Members', href: `${PLATFORM_URLS.company}c/${id}/members` },
+        { label: 'Departments', href: `${PLATFORM_URLS.company}c/${id}/departments` },
+      ],
+    });
+  }
+  for (const t of of('tasks'))
+    cards.push({ title: of('tasks').length > 1 ? `Projects: ${t.name}` : 'Projects', text: 'Workspace colour and description, who may invite, the default role, and statuses.', links: [{ label: admin(t) ? 'Project settings' : 'View', href: `/erp/tasks/w/${encodeURIComponent(t.id)}/settings/workspace` }] });
+  for (const t of of('crm'))
+    cards.push({ title: 'Sales and CRM', text: 'Pipelines and stages, lead sources, custom fields, currency, time zone and the high-value deal.', links: [{ label: 'Sales settings', href: `/erp/crm/o/${encodeURIComponent(t.id)}/settings` }] });
+  for (const t of of('finance')) {
+    const base = `/erp/finance/o/${encodeURIComponent(t.id)}`;
+    cards.push({
+      title: of('finance').length > 1 ? `Finance: ${t.kind ? FIN_KIND[t.kind] ?? t.name : t.name}` : 'Finance',
+      text: 'Currency, GST and tax codes, financial year and periods, invoice numbering, the chart of accounts and bank files.',
+      links: [
+        { label: 'Finance settings', href: `${base}/settings` },
+        { label: 'Accounting, tax codes and periods', href: `${base}/accounting` },
+        ...(t.kind === 'business' ? [{ label: 'Bank file settings', href: `${base}/payment-runs` }] : []),
+      ],
+    });
+  }
+  cards.push({
+    title: 'Operations',
+    text: 'Settings of the ERP’s own modules, where your roles include them.',
+    links: [
+      { label: 'Maintenance', href: `/erp/c/${id}/maintenance/settings` },
+      { label: 'Health and Safety', href: `/erp/c/${id}/whs/settings` },
+      { label: 'All modules and their switches', href: `/erp/c/${id}/modules` },
+    ],
+  });
+  return (
+    <section className="settings-hub" aria-label="All settings">
+      {cards.map((card) => (
+        <article key={card.title} className="card card-pad settings-card">
+          <h2 className="crm-subhead">{card.title}</h2>
+          <p className="muted small">{card.text}</p>
+          <ul className="settings-links">
+            {card.links.map((l) => (
+              <li key={l.href}>
+                <a href={l.href}>{l.label}</a>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+    </section>
   );
 }
 
