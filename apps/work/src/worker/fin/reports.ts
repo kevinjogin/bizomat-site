@@ -51,6 +51,8 @@ export interface ReportParams {
   costCentre?: string;
   person?: string;
   budget?: string;
+  /** Budget against actual: a version's id, or 'approved'; the working amounts when absent. */
+  version?: string;
   basis?: 'cash' | 'accrual';
   weeks?: number;
 }
@@ -478,7 +480,20 @@ export async function budgetActual(db: D1Database, a: FinAccess, p: ReportParams
   if (!months.length) throw new HttpError(400, 'The dates are outside the budget');
   const from = `${months[0]}-01`;
   const to = endOfMonth(`${months[months.length - 1]}-01`);
-  const lines = await db.prepare('SELECT account_id, month, amount FROM fin_budget_lines WHERE budget_id = ? AND org_id = ?').bind(b.id, a.orgId).all<any>();
+  // the working amounts, or a saved version of them (the approved one, or any by id)
+  let versionLabel = '';
+  let lines: { results: any[] };
+  if (p.version) {
+    const v = await db
+      .prepare(`SELECT id, number, name FROM fin_budget_versions WHERE budget_id = ? AND org_id = ? AND ${p.version === 'approved' ? "status = 'approved'" : 'id = ?'}`)
+      .bind(...(p.version === 'approved' ? [b.id, a.orgId] : [b.id, a.orgId, p.version]))
+      .first<{ id: string; number: number; name: string }>();
+    if (!v) throw new HttpError(p.version === 'approved' ? 409 : 404, p.version === 'approved' ? 'No version of this budget is approved yet' : 'Version not found');
+    versionLabel = ` (version ${v.number}${p.version === 'approved' ? ', approved' : ''}: ${v.name})`;
+    lines = await db.prepare('SELECT account_id, month, amount FROM fin_budget_version_lines WHERE version_id = ? AND org_id = ?').bind(v.id, a.orgId).all<any>();
+  } else {
+    lines = await db.prepare('SELECT account_id, month, amount FROM fin_budget_lines WHERE budget_id = ? AND org_id = ?').bind(b.id, a.orgId).all<any>();
+  }
   const budget = new Map<string, number>();
   for (const l of lines.results) if (months.includes(l.month)) budget.set(l.account_id, (budget.get(l.account_id) ?? 0) + l.amount);
   const actual = await sums(db, a.orgId, from, to, { department: b.department_id ?? undefined, project: b.project_id ?? undefined, costCentre: b.cost_centre_id ?? undefined });
@@ -507,7 +522,7 @@ export async function budgetActual(db: D1Database, a: FinAccess, p: ReportParams
   rows.push({ cells: ['Net', ib - eb, ia - ea, ia - ea - (ib - eb), ''], style: 'total' });
   return {
     key: 'budget_actual',
-    title: `${REPORTS.budget_actual}: ${b.name}`,
+    title: `${REPORTS.budget_actual}: ${b.name}${versionLabel}`,
     subtitle: `${a.org.name}: ${monthLabel(months[0])} to ${monthLabel(months[months.length - 1])}. A positive variance is better than budget.`,
     columns: [{ label: 'Category' }, { label: 'Budget', align: 'right' }, { label: 'Actual', align: 'right' }, { label: 'Variance', align: 'right' }, { label: 'Used', align: 'right' }],
     rows,

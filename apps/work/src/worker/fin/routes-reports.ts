@@ -44,6 +44,7 @@ reportRoutes.get('/orgs/:org/reports/:key', async (c) => {
     costCentre: q.costCentre || undefined,
     person: q.person || undefined,
     budget: q.budget || undefined,
+    version: q.version && q.version.length <= 64 ? q.version : undefined,
     basis: q.basis === 'cash' || q.basis === 'accrual' ? q.basis : undefined,
     weeks: q.weeks ? Number(q.weeks) : undefined,
   };

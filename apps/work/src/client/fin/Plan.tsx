@@ -13,6 +13,7 @@ import { EmptyState, ErrorBox, Loading, PageHeader } from '../components/ui/ui';
 import { Modal, useConfirm, useToast } from '../components/ui/overlays';
 import { FREQUENCIES, FREQUENCY_LABELS, type Frequency, addMonths, fyStart, monthOf } from '../../shared/fin/dates';
 import { accountLabel, fin, longDate, orderedAccounts, shortDate, todayLocal, useAccounts, useCurrentOrg, useMoney, useTracking, type AccountDTO } from './lib';
+import { BudgetVersions } from './BudgetVersions';
 import { AccountSelect, ContactSelect, Hint, MoneyInput, TaxCodeSelect, TrackingSelect, useHasTracking, type TrackingKind } from './ui';
 
 // ------------------------------------------------------------------ shared
@@ -442,6 +443,7 @@ export function BudgetPage() {
           {dirty ? <span className="small warning-text">Unsaved changes</span> : null}
         </div>
       ) : null}
+      <BudgetVersions budgetId={b.id} dirty={dirty} onRestored={() => void q.refetch()} />
       {editing ? <BudgetForm budget={b} onClose={() => setEditing(false)} onSaved={() => q.refetch()} /> : null}
       {filling ? <FromActuals budget={b} onClose={() => setFilling(false)} onDone={() => q.refetch()} /> : null}
     </div>
