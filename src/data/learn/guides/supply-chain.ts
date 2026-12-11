@@ -68,6 +68,21 @@ const guide: Guide = {
       after: 'The estimate does not make a quote or an order by itself: quote the approved price from Finance’s quotes or put it on a sales order. Each blanket release is put on a sales order and linked.',
     },
     {
+      id: 'customer-portal',
+      title: 'Give a customer their own view of orders and invoices',
+      outcome: 'A person at the customer signed in to the customer portal, seeing that customer’s orders, deliveries and invoices, with their enquiries reaching you.',
+      needs: 'Sales manager (or ERP administrator) to invite and end access; the customer’s person needs a BIZOMAT account with the invited email address.',
+      steps: [
+        { title: 'Open a sales order of the customer', body: 'In Supply Chain, Sales orders, open any order of the customer. Customer portal shows who already uses the portal for this customer.', where: 'Customer portal' },
+        { title: 'Invite the person', body: 'In Invite by email, type their work email and choose Invite. The invitation is emailed; the link also shows on the screen to send yourself. It works once, for 14 days, and only for that email address.', where: 'Invite' },
+        { title: 'They accept', body: 'They open the link, sign in or create an account with that address, and choose Accept and open the portal. Their list of portals is at bizomat.ai/erp/customer-portal.', where: 'Accept and open the portal' },
+        { title: 'What they see', body: 'Your orders (confirmed and later, with their reference, dates and status), each order’s lines and deliveries with carrier and tracking, and Your invoices with what is owed and overdue. Nothing else of your company.', where: 'Your orders' },
+        { title: 'Answer enquiries', body: 'Their enquiries show under Enquiries from the portal on the customer’s orders, with who sent them. Reply to them directly.', where: 'Enquiries from the portal' },
+        { title: 'End access', body: 'Choose End access beside the person. The portal closes for them at once.', where: 'End access' },
+      ],
+      after: 'The portal shows only. Customers cannot change orders or pay invoices there; ask them to send an enquiry instead.',
+    },
+    {
       id: 'make-a-sales-order',
       title: 'Make and confirm a sales order',
       outcome: 'A confirmed sales order with its customer, dates, lines and totals, ready for its stock to be allocated.',
@@ -142,6 +157,7 @@ const guide: Guide = {
     },
   ],
   buttons: [
+    { label: 'Invite (customer portal)', does: 'Invites a person of the order’s customer to the customer portal by email.', when: 'When a customer wants to follow its orders, deliveries and invoices itself.', after: 'They accept with their own account and see only that customer’s records.' },
     { label: 'New sales order', does: 'Opens a new order for a customer of the company\'s CRM and Finance.', when: 'When a customer orders products.', after: 'Save it as a draft or save and confirm it.' },
     { label: 'Save and confirm', does: 'Saves a new order and confirms it in one step.', when: 'When the order is agreed.', after: 'The order is Confirmed and counts as demand in MRP.' },
     { label: 'Amend', does: 'Changes a confirmed order, with a reason. The version before is kept under Earlier versions.', when: 'When the customer changes quantities, prices or dates.', after: 'A line can never go below what is already allocated or shipped.' },
@@ -166,7 +182,7 @@ const guide: Guide = {
     },
     {
       q: 'Can our customers see their own orders and invoices?',
-      a: 'A customer portal is built: a sales manager invites a customer’s person from a sales order, and they see only that customer’s confirmed orders, deliveries and invoices, and send enquiries. It waits for BIZOMAT to switch it on for your company.',
+      a: 'Yes, through the customer portal. On a sales order, under Customer portal, a sales manager invites a person of that customer by email. Signed in with their own BIZOMAT account, they see only that customer’s confirmed orders, deliveries and invoices, and send enquiries, which show on the order. End access there at any time.',
     },
     {
       q: 'Can I track warranty on equipment we sold?',
@@ -188,7 +204,6 @@ const guide: Guide = {
   chain: ['crm', 'supply-chain', 'inventory', 'manufacturing', 'finance'],
   workflows: ['sales-order-to-delivery', 'make-to-order', 'deal-to-invoice', 'production-to-quality'],
   notYet: [
-    { text: 'A customer portal for your customers’ own people (orders, deliveries, invoices, enquiries): built, and switched on by BIZOMAT company by company.', status: 'in-development' },
     { text: 'Posting the value of stock sold and returned to Finance\'s ledger. Each movement records it as planned; nothing is posted.', status: 'planned' },
     { text: 'Bookings and labels in a carrier\'s own system.', status: 'planned' },
     { text: 'Landed costs, demand forecasting, inventory optimisation, transfers between sites and distribution planning.', status: 'planned' },
