@@ -35,9 +35,10 @@ import {
   type TrackingDTO,
 } from './lib';
 import { Periods } from './Periods';
+import { Revaluation } from './Revaluation';
 import { AccountSelect, ContactSelect, Hint, Money, MoneyInput, TRACKING_LABELS, TabLinks, TaxCodeSelect, TrackingSelect, taxCodeName, useHasTracking, type TrackingKind } from './ui';
 
-type Tab = 'chart' | 'journals' | 'tax-codes' | 'withholding' | 'tracking' | 'rules' | 'numbering' | 'lock';
+type Tab = 'chart' | 'journals' | 'tax-codes' | 'withholding' | 'tracking' | 'rules' | 'numbering' | 'lock' | 'revaluation';
 
 export function Accounting() {
   const org = useCurrentOrg();
@@ -62,6 +63,7 @@ export function Accounting() {
     { key: 'rules', label: 'Rules', to: `${base}/rules` },
     { key: 'numbering', label: 'Numbering', to: `${base}/numbering`, hidden: !business },
     { key: 'lock', label: 'Periods and year end', to: `${base}/lock` },
+    { key: 'revaluation', label: 'Currency revaluation', to: `${base}/revaluation` },
   ];
   const visible = tabs.filter((t) => !t.hidden);
   const current = (visible.find((t) => t.key === tab) ?? visible[0]).key;
@@ -80,6 +82,7 @@ export function Accounting() {
       {current === 'tracking' ? <Tracking /> : null}
       {current === 'rules' ? <Rules /> : null}
       {current === 'numbering' ? <Numbering /> : null}
+      {current === 'revaluation' ? <Revaluation /> : null}
       {current === 'lock' ? (
         <>
           <Periods />

@@ -324,6 +324,45 @@ const guide: Guide = {
       after: "A run can be cancelled, with a reason, until its payments are recorded. A bill is in one open run at a time.",
     },
     {
+      id: "currency-revaluation",
+      title: "Revalue accounts held in another currency",
+      outcome: "A bank account, card or loan kept in another currency restated in the workspace's currency at month end, with the unrealised exchange gain or loss posted as one journal.",
+      needs: "Marking accounts needs the right to change the chart of accounts; posting needs the right to post journals (Owner, Administrator or Accountant by default). Anyone who sees Accounting sees the screen.",
+      steps: [
+        {
+          title: "Open Currency revaluation",
+          body: "Open Accounting, Currency revaluation. It lists the accounts held in another currency with their book balance in the workspace's currency at the chosen date.",
+          where: "Currency revaluation",
+        },
+        {
+          title: "Mark the accounts",
+          body: "Choose Accounts in other currencies and pick the currency beside each bank, cash, card, loan or other asset or liability account kept in another currency. Receivables, payables and GST stay in the workspace's currency. An account's currency is fixed once it has been revalued.",
+          where: "Accounts in other currencies",
+        },
+        {
+          title: "Choose the date and rates",
+          body: "Set Revalue at, usually the last day of the month. Enter the rate for each currency as the workspace's currency for one unit of it. Where the company keeps its own exchange rates (Organisation structure, Exchange rates), the rate on that date is filled in and named; nothing is fetched from a market.",
+          where: "Revalue at",
+        },
+        {
+          title: "Enter the statement balances",
+          body: "For each account, type what it holds or owes in its own currency, from the bank or lender's statement. The revalued amount and the gain or loss show at once; the net gain or loss is at the foot.",
+          where: "Held or owed in currency",
+        },
+        {
+          title: "Post the revaluation",
+          body: "Choose the income or expense account for exchange gains and losses, tick Reverse it on the next day if you want the next revaluation to start from the original amounts, and choose Post revaluation. One balanced journal is posted; a date in a closed month is refused.",
+          where: "Post revaluation",
+        },
+        {
+          title: "Check or reverse it",
+          body: "Under Revaluations, choose View to see each account's amount, rate and where the rate came from. Reverse posts a journal that undoes it; the original never changes.",
+          where: "Revaluations",
+        },
+      ],
+      after: "The journal shows in Accounting, Journals and in every report like any other entry.",
+    },
+    {
       id: "nz-uk-tax-and-withholding",
       title: "Use New Zealand GST or UK VAT, and record withholding",
       outcome: "Your workspace has the tax codes of its country, a return worksheet for it, and a register of amounts withheld from payments.",
@@ -354,6 +393,8 @@ const guide: Guide = {
     },
   ],
   buttons: [
+    { label: "Post revaluation", does: "Restates the accounts held in another currency at the date and rates entered, and posts the difference as an unrealised exchange gain or loss in one journal.", when: "At month end, once the statements in each currency are in.", after: "The journal is in Journals and the reports; it can be reversed the next day or later." },
+    { label: "Accounts in other currencies", does: "Marks which bank, cash, card, loan or other asset and liability accounts are kept in another currency.", when: "When you open an account in another currency, before its first revaluation.", after: "The account appears on Currency revaluation; its currency is fixed once revalued." },
     { label: "New payment run", does: "Starts a run of approved supplier bills to pay together from one bank account.", when: "On your regular supplier payment day.", after: "Someone else approves it before the bank file can be made." },
     { label: "Download the ABA file", does: "Makes the bank file of an approved payment run, to upload to your bank.", when: "After the run is approved.", after: "Record the payments once the bank has paid." },
     { label: "Close (month)", does: "Closes a month that has ended, and every earlier open month, after showing what is still open in it.", when: "At month end, once entries are posted and the bank is reconciled.", after: "Nothing can be posted, changed or voided in the closed months." },
@@ -426,6 +467,10 @@ const guide: Guide = {
     },
   ],
   faqs: [
+    {
+      q: "Can Finance revalue a foreign currency bank account or loan?",
+      a: "Yes. In Accounting, Currency revaluation, mark the account with its currency, then at month end enter what it holds or owes in that currency and the rate. The difference from the book balance is posted as an unrealised exchange gain or loss to the income or expense account you choose, optionally reversed the next day. Rates are yours or your company's own exchange rates; BIZOMAT fetches no market rates. Invoices and bills are kept in the workspace's currency, so receivables and payables are not revalued.",
+    },
     {
       q: "Can BIZOMAT pay my suppliers?",
       a: "It prepares the payment: a payment run of approved bills, approved by a second person, makes an ABA file that you upload to your own bank's internet banking. BIZOMAT never connects to your bank and never sends money. Once the bank has paid, Record the payments marks each bill paid.",

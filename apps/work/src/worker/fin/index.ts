@@ -15,6 +15,7 @@ import { planRoutes } from './routes-plan';
 import { fileRoutes } from './routes-files';
 import { reportRoutes } from './routes-reports';
 import { periodRoutes } from './routes-periods';
+import { revaluationRoutes } from './routes-revaluation';
 import { paymentRunRoutes } from './routes-payment-runs';
 
 export const finRoutes = new Hono<AppEnv>();
@@ -28,6 +29,7 @@ finRoutes.route('/', planRoutes);
 finRoutes.route('/', fileRoutes);
 finRoutes.route('/', reportRoutes);
 finRoutes.route('/', periodRoutes);
+finRoutes.route('/', revaluationRoutes);
 finRoutes.route('/', paymentRunRoutes);
 
 export const finPublicRoutes = new Hono<AppEnv>();
