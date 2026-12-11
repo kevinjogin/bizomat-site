@@ -57,6 +57,8 @@ import { supplyReportRoutes, supplyCounts } from './supply-reports';
 import { objectRoutes } from './objects/routes';
 import { analysisRoutes } from './analysis';
 import { NEW_ROLE_HELP } from '../../shared/erp-objects/roles';
+// Batch B2: unit of measure conversions
+import { unitRoutes } from './units';
 
 export const erpRoutes = new Hono<AppEnv>();
 
@@ -112,7 +114,7 @@ erpRoutes.get('/c/:company/operations', async (c) => {
       .prepare(
         `SELECT COUNT(*) AS n FROM erp_product_stock ps WHERE ps.company_id = ? AND ps.reorder_point IS NOT NULL AND
            (SELECT COALESCE(SUM(s.on_hand - s.reserved), 0) FROM erp_stock s JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id WHERE s.company_id = ps.company_id AND s.product_id = ps.product_id AND l.kind <> 'quarantine')
-           + (SELECT COALESCE(SUM(pl.quantity - pl.received_qty), 0) FROM erp_po_lines pl JOIN erp_purchase_orders o ON o.company_id = pl.company_id AND o.id = pl.po_id WHERE pl.company_id = ps.company_id AND pl.product_id = ps.product_id AND o.status IN ('approved','sent','partially_received')) <= ps.reorder_point`,
+           + (SELECT COALESCE(SUM((pl.quantity - pl.received_qty) * pl.stock_factor), 0) FROM erp_po_lines pl JOIN erp_purchase_orders o ON o.company_id = pl.company_id AND o.id = pl.po_id WHERE pl.company_id = ps.company_id AND pl.product_id = ps.product_id AND o.status IN ('approved','sent','partially_received')) <= ps.reorder_point`,
       )
       .bind(a.companyId),
     db.prepare("SELECT COUNT(*) AS n FROM erp_adjustments WHERE company_id = ? AND status = 'pending'").bind(a.companyId),
@@ -257,6 +259,7 @@ erpRoutes.route('/', procurementRoutes);
 erpRoutes.route('/', purchasingRoutes);
 erpRoutes.route('/', recordFileRoutes);
 erpRoutes.route('/', inventoryRoutes);
+erpRoutes.route('/', unitRoutes);
 erpRoutes.route('/', stockReportRoutes);
 // Release 3: manufacturing
 erpRoutes.route('/', manufacturingRoutes);

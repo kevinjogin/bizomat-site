@@ -45,7 +45,7 @@ export async function availableToPromise(db: D1Database, companyId: string, prod
   const [pos, mos, sales, mats] = await db.batch([
     db
       .prepare(
-        `SELECT o.number, COALESCE(l.required_date, o.required_date, o.order_date) AS date, l.quantity - l.received_qty AS qty FROM erp_po_lines l JOIN erp_purchase_orders o ON o.company_id = l.company_id AND o.id = l.po_id
+        `SELECT o.number, COALESCE(l.required_date, o.required_date, o.order_date) AS date, (l.quantity - l.received_qty) * l.stock_factor AS qty FROM erp_po_lines l JOIN erp_purchase_orders o ON o.company_id = l.company_id AND o.id = l.po_id
           WHERE l.company_id = ? AND l.product_id = ? AND o.status IN ('approved','sent','partially_received') AND l.received_qty < l.quantity - 1e-9`,
       )
       .bind(companyId, productId),

@@ -468,7 +468,7 @@ inventoryRoutes.get('/c/:company/stock', async (c) => {
   const res = `(SELECT COALESCE(SUM(CASE WHEN l.kind <> 'quarantine' THEN s.reserved END), 0) FROM erp_stock s JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id WHERE s.company_id = p.company_id AND s.product_id = p.id ${stockFilter})`;
   const qua = `(SELECT COALESCE(SUM(CASE WHEN l.kind = 'quarantine' THEN s.on_hand END), 0) FROM erp_stock s JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id WHERE s.company_id = p.company_id AND s.product_id = p.id ${stockFilter})`;
   const any = `EXISTS (SELECT 1 FROM erp_stock s JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id WHERE s.company_id = p.company_id AND s.product_id = p.id AND (s.on_hand <> 0 OR s.reserved <> 0) ${stockFilter})`;
-  const onOrderSql = `(SELECT COALESCE(SUM(pl.quantity - pl.received_qty), 0) FROM erp_po_lines pl JOIN erp_purchase_orders o ON o.company_id = pl.company_id AND o.id = pl.po_id WHERE pl.company_id = p.company_id AND pl.product_id = p.id AND o.status IN ('approved','sent','partially_received'))`;
+  const onOrderSql = `(SELECT COALESCE(SUM((pl.quantity - pl.received_qty) * pl.stock_factor), 0) FROM erp_po_lines pl JOIN erp_purchase_orders o ON o.company_id = pl.company_id AND o.id = pl.po_id WHERE pl.company_id = p.company_id AND pl.product_id = p.id AND o.status IN ('approved','sent','partially_received'))`;
   const filter = c.req.query('filter');
   if (filter === 'in_stock' || wh || loc) {
     where.push(any);

@@ -494,7 +494,14 @@ const COMPUTE: Record<string, Compute> = {
     }
     const lines = ctx.lines ?? [];
     // the order's price and what was accepted on it, by product; less what other returns (not cancelled) send back
-    const ordered = await ctx.db.prepare('SELECT product_id, MIN(unit_price_cents) AS price, SUM(received_qty) AS received FROM erp_po_lines WHERE company_id = ? AND po_id = ? AND product_id IS NOT NULL GROUP BY product_id').bind(ctx.a.companyId, po).all<{ product_id: string; price: number; received: number }>();
+    const ordered = await ctx.db
+      .prepare(
+        `SELECT pl.product_id, MIN(pl.unit_price_cents / pl.stock_factor) AS price,
+                (SELECT COALESCE(SUM(COALESCE(rl.stock_qty, rl.accepted_qty)), 0) FROM erp_receipt_lines rl WHERE rl.company_id = pl.company_id AND rl.po_line_id IN (SELECT x.id FROM erp_po_lines x WHERE x.company_id = pl.company_id AND x.po_id = pl.po_id AND x.product_id = pl.product_id)) AS received
+           FROM erp_po_lines pl WHERE pl.company_id = ? AND pl.po_id = ? AND pl.product_id IS NOT NULL GROUP BY pl.product_id`,
+      )
+      .bind(ctx.a.companyId, po)
+      .all<{ product_id: string; price: number; received: number }>();
     const byProduct = new Map(ordered.results.map((r) => [r.product_id, r]));
     const others = await ctx.db
       .prepare("SELECT l.data_json FROM erp_object_lines l JOIN erp_objects o ON o.company_id = l.company_id AND o.id = l.record_id WHERE l.company_id = ? AND o.object = 'pr_return' AND o.status <> 'cancelled' AND o.id <> ? AND json_extract(o.data_json, '$.purchaseOrder') = ?")
@@ -513,7 +520,7 @@ const COMPUTE: Record<string, Compute> = {
       if (!o) throw new HttpError(400, `A product is not on ${label(ctx, 'purchaseOrder') || 'the purchase order'}`);
       if (!(num(l.quantity) > 0)) throw new HttpError(400, 'Give the quantity of each line');
       here.set(p, (here.get(p) ?? 0) + num(l.quantity));
-      l.unitPrice = num(o.price);
+      l.unitPrice = Math.round(num(o.price));
       l.amount = Math.round(num(l.quantity) * num(o.price));
       total += num(l.amount);
     }

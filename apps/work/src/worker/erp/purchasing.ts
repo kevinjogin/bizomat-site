@@ -41,6 +41,7 @@ import { approvedSupplier, checkLines, loadRfq } from './procurement';
 import { recordFiles } from './record-files';
 import { purchaseOrderPdf } from './print';
 import { type Contract, loadContract, releaseRefusal, releasedUnder } from './contracts-po';
+import { stockFactor } from './units';
 
 export const purchasingRoutes = new Hono<AppEnv>();
 
@@ -152,11 +153,21 @@ interface PricedLine {
   net: number;
   tax: number;
   requiredDate: string | null;
+  /** Stock units in one unit of the line (units.ts). */
+  stockFactor: number;
 }
 
 /** Lines priced as Finance prices them (whole cents, three-decimal quantities, GST split per line). */
 async function priceLines(db: D1Database, companyId: string, lines: PoLineIn[], options: TaxOption[], mode: 'exclusive' | 'inclusive' | 'none') {
   const checked = await checkLines(db, companyId, lines);
+  const ids = [...new Set(checked.map((l) => l.productId).filter((x): x is string => !!x))];
+  const stockUnits = new Map<string, string>();
+  for (let i = 0; i < ids.length; i += 50) {
+    const chunk = ids.slice(i, i + 50);
+    const rows = await db.prepare(`SELECT id, uom FROM erp_products WHERE company_id = ? AND id IN (${chunk.map(() => '?').join(',')})`).bind(companyId, ...chunk).all<{ id: string; uom: string }>();
+    for (const r of rows.results) stockUnits.set(r.id, r.uom);
+  }
+  const factors = await Promise.all(checked.map((l) => stockFactor(db, companyId, l.productId, l.uom, l.productId ? (stockUnits.get(l.productId) ?? null) : null)));
   const rates = new Map(options.map((o) => [o.value, o.rateBp]));
   const defaultCode = options.find((o) => o.rateBp === 1000)?.value ?? options[0].value;
   const priced: PricedLine[] = checked.map((l, i) => {
@@ -170,7 +181,7 @@ async function priceLines(db: D1Database, companyId: string, lines: PoLineIn[], 
     const rate = mode === 'none' ? 0 : (rates.get(taxCode) ?? 0);
     const amount = docLineAmount(input.unitPriceCents, Math.round(quantity * 1000), input.discountBp ?? 0);
     const s = splitTax(amount, rate, mode);
-    return { id: input.id ?? null, productId: l.productId, productNumber: l.productNumber, item: l.item, specification: l.specification, quantity, uom: l.uom, unitPriceCents: input.unitPriceCents, discountBp: input.discountBp ?? 0, taxCode, taxRateBp: rate, net: s.net, tax: s.tax, requiredDate: input.requiredDate ?? null };
+    return { id: input.id ?? null, productId: l.productId, productNumber: l.productNumber, item: l.item, specification: l.specification, quantity, uom: l.uom, unitPriceCents: input.unitPriceCents, discountBp: input.discountBp ?? 0, taxCode, taxRateBp: rate, net: s.net, tax: s.tax, requiredDate: input.requiredDate ?? null, stockFactor: factors[i] };
   });
   const subtotal = priced.reduce((s, l) => s + l.net, 0);
   const tax = priced.reduce((s, l) => s + l.tax, 0);
@@ -305,12 +316,13 @@ const poLineDTO = (l: any) => ({
   rejected: q6(l.rejected_qty),
   outstanding: Math.max(0, q6(l.quantity - l.received_qty)),
   requiredDate: l.required_date,
+  stockFactor: l.stock_factor ?? 1,
 });
 
 function lineInsert(db: D1Database, companyId: string, poId: string, l: PricedLine, position: number) {
   return db
-    .prepare('INSERT INTO erp_po_lines (id, company_id, po_id, position, product_id, item, specification, quantity, uom, unit_price_cents, discount_bp, tax_code, tax_rate_bp, net_cents, tax_cents, required_date) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(newId(), companyId, poId, position, l.productId, l.item, l.specification, l.quantity, l.uom, l.unitPriceCents, l.discountBp, l.taxCode, l.taxRateBp, l.net, l.tax, l.requiredDate);
+    .prepare('INSERT INTO erp_po_lines (id, company_id, po_id, position, product_id, item, specification, quantity, uom, unit_price_cents, discount_bp, tax_code, tax_rate_bp, net_cents, tax_cents, required_date, stock_factor) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(newId(), companyId, poId, position, l.productId, l.item, l.specification, l.quantity, l.uom, l.unitPriceCents, l.discountBp, l.taxCode, l.taxRateBp, l.net, l.tax, l.requiredDate, l.stockFactor);
 }
 
 purchasingRoutes.get('/c/:company/purchase-orders', async (c) => {
@@ -519,10 +531,11 @@ purchasingRoutes.put('/c/:company/purchase-orders/:id', async (c) => {
       keep.add(old.id);
       if (l.quantity < old.received_qty - 1e-9) throw new HttpError(400, `Line ${i + 1}: ${old.received_qty} has already been received, so the quantity cannot be lower`);
       if (old.received_qty > 0 && (old.product_id ?? null) !== (l.productId ?? null)) throw new HttpError(400, `Line ${i + 1} has been received: its product cannot change`);
+      if (old.received_qty > 0 && Math.abs((old.stock_factor ?? 1) - l.stockFactor) > 1e-9) throw new HttpError(400, `Line ${i + 1} has been received: its unit cannot change to one of another size`);
       stmts.push(
         db
-          .prepare('UPDATE erp_po_lines SET position = ?, product_id = ?, item = ?, specification = ?, quantity = ?, uom = ?, unit_price_cents = ?, discount_bp = ?, tax_code = ?, tax_rate_bp = ?, net_cents = ?, tax_cents = ?, required_date = ? WHERE company_id = ? AND id = ?')
-          .bind(i + 1, l.productId, l.item, l.specification, l.quantity, l.uom, l.unitPriceCents, l.discountBp, l.taxCode, l.taxRateBp, l.net, l.tax, l.requiredDate, a.companyId, old.id),
+          .prepare('UPDATE erp_po_lines SET position = ?, product_id = ?, item = ?, specification = ?, quantity = ?, uom = ?, unit_price_cents = ?, discount_bp = ?, tax_code = ?, tax_rate_bp = ?, net_cents = ?, tax_cents = ?, required_date = ?, stock_factor = ? WHERE company_id = ? AND id = ?')
+          .bind(i + 1, l.productId, l.item, l.specification, l.quantity, l.uom, l.unitPriceCents, l.discountBp, l.taxCode, l.taxRateBp, l.net, l.tax, l.requiredDate, l.stockFactor, a.companyId, old.id),
       );
     } else stmts.push(lineInsert(db, a.companyId, o.id, l, i + 1));
   });
@@ -805,6 +818,7 @@ purchasingRoutes.post('/c/:company/purchase-orders/:id/receipts', async (c) => {
     let expiry: string | null = null;
     let unitCost: number | null = null;
     let lineInspection = false;
+    let stockQty: number | null = null;
     if (l.product_id && accepted > 0) {
       const p = await loadStockProduct(db, a.companyId, l.product_id);
       if (p.type !== 'service') {
@@ -815,28 +829,30 @@ purchasingRoutes.post('/c/:company/purchase-orders/:id/receipts', async (c) => {
         lot = p.track_lots ? (x.lot ?? '').trim() : '';
         expiry = x.expiry ?? null;
         serials = p.track_serials ? [...new Set((x.serials ?? []).map((s) => s.trim()).filter(Boolean))] : [];
+        // in the product's stock unit: the line's unit times its factor (units.ts)
+        stockQty = q6(accepted * (l.stock_factor ?? 1));
         if (p.track_serials) {
-          if (!Number.isInteger(accepted)) throw new HttpError(400, `Line ${i + 1} (${p.number}): serial-numbered items are received in whole units`);
-          if (serials.length !== accepted) throw new HttpError(400, `Line ${i + 1} (${p.number}): give ${accepted} different serial number${accepted === 1 ? '' : 's'}, one for each unit accepted`);
+          if (!Number.isInteger(stockQty)) throw new HttpError(400, `Line ${i + 1} (${p.number}): serial-numbered items are received in whole units`);
+          if (serials.length !== stockQty) throw new HttpError(400, `Line ${i + 1} (${p.number}): give ${stockQty} different serial number${stockQty === 1 ? '' : 's'}, one for each unit accepted`);
         }
         // the same checks as any stock coming in (lot, expiry, an open location)
         await stockKey(db, a.companyId, { productId: p.id, locationId: loc.id, lot, serial: serials[0] }, { incoming: true, expiry });
         // the order's net price per unit, in the company's stock currency; another currency is valued at standard cost
         const net = splitTax(docLineAmount(l.unit_price_cents, Math.round(l.quantity * 1000), l.discount_bp), l.tax_rate_bp, o.tax_mode).net;
-        unitCost = o.currency === settings.currency ? net / l.quantity : (p.standard_cost_cents ?? 0);
+        unitCost = o.currency === settings.currency ? net / (l.quantity * (l.stock_factor ?? 1)) : (p.standard_cost_cents ?? 0);
         lineInspection = !!p.inspection_required;
         inspection ||= lineInspection;
         const ref = `${o.number} / receipt`;
         if (serials.length) for (const s of serials) await ops.addIn('receipt', { productId: p.id, locationId: loc.id, lot, serial: s }, 1, { source: 'receipt', sourceId: id, reference: ref, unitCost, expiry });
-        else await ops.addIn('receipt', { productId: p.id, locationId: loc.id, lot, serial: '' } as StockKey, accepted, { source: 'receipt', sourceId: id, reference: ref, unitCost, expiry });
+        else await ops.addIn('receipt', { productId: p.id, locationId: loc.id, lot, serial: '' } as StockKey, stockQty, { source: 'receipt', sourceId: id, reference: ref, unitCost, expiry });
       }
     }
     lineStmts.push(
       db
         .prepare(
-          'INSERT INTO erp_receipt_lines (id, company_id, receipt_id, po_line_id, product_id, location_id, received_qty, accepted_qty, damaged_qty, rejected_qty, reason, lot, serials_json, expiry, unit_cost_cents, inspection_required) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          'INSERT INTO erp_receipt_lines (id, company_id, receipt_id, po_line_id, product_id, location_id, received_qty, accepted_qty, damaged_qty, rejected_qty, reason, lot, serials_json, expiry, unit_cost_cents, inspection_required, stock_qty) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
         )
-        .bind(newId(), a.companyId, id, l.id, l.product_id, locationId, x.received, accepted, damaged, rejected, x.reason ?? '', lot, JSON.stringify(serials), expiry, unitCost, lineInspection ? 1 : 0),
+        .bind(newId(), a.companyId, id, l.id, l.product_id, locationId, x.received, accepted, damaged, rejected, x.reason ?? '', lot, JSON.stringify(serials), expiry, unitCost, lineInspection ? 1 : 0, stockQty),
     );
     // the CHECK on erp_po_lines refuses more accepted than ordered, so a concurrent receipt of the same units fails whole
     poStmts.push(db.prepare('UPDATE erp_po_lines SET received_qty = round(received_qty + ?, 6), rejected_qty = round(rejected_qty + ?, 6) WHERE company_id = ? AND id = ?').bind(accepted, q6(damaged + rejected), a.companyId, l.id));

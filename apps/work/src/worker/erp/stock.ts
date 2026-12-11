@@ -405,7 +405,7 @@ export async function availableByProduct(db: D1Database, companyId: string, prod
 export async function onOrderByProduct(db: D1Database, companyId: string): Promise<Map<string, number>> {
   const rows = await db
     .prepare(
-      `SELECT l.product_id, SUM(l.quantity - l.received_qty) AS q FROM erp_po_lines l
+      `SELECT l.product_id, SUM((l.quantity - l.received_qty) * l.stock_factor) AS q FROM erp_po_lines l
          JOIN erp_purchase_orders o ON o.company_id = l.company_id AND o.id = l.po_id
         WHERE l.company_id = ? AND l.product_id IS NOT NULL AND o.status IN ('approved','sent','partially_received') GROUP BY l.product_id`,
     )

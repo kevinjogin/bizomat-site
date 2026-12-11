@@ -317,6 +317,7 @@ function ProductStock({ companyId }: { companyId: string }) {
         <Section title="Settings">
           <Props items={[['Reorder point', v.settings.reorderPoint ?? ''], ['Minimum', v.settings.minQty ?? ''], ['Maximum', v.settings.maxQty ?? ''], ['Tracking', [v.settings.trackLots ? 'lots' : '', v.settings.trackSerials ? 'serial numbers' : '', v.settings.trackExpiry ? 'expiry dates' : ''].filter(Boolean).join(', ') || 'None']]} />
         </Section>
+        <UnitsSection companyId={companyId} productId={p.id} stockUnit={p.uom} canEdit={v.can.setup} />
         <Section title="Recent movements" actions={<Link className="btn sm" to={inventoryPage(companyId, `/movements?productId=${p.id}`)}>All movements</Link>}>
           <MovesList companyId={companyId} moves={moves.data?.moves ?? []} compact />
         </Section>
@@ -393,6 +394,75 @@ export function OperationDialog({ companyId, productId, productLabel, op, row, t
         {op !== 'reserve' ? <div className="field span-2"><label htmlFor="op-why">{needsReason ? 'Reason' : 'Note (optional)'}</label><input id="op-why" className="input" value={f.reason} maxLength={500} onChange={(e) => setF({ ...f, reason: e.target.value })} /></div> : null}
       </div>
       {op === 'scrap' ? <p className="muted small">Scrap worth more than the company’s approval threshold needs a warehouse manager.</p> : null}
+    </Modal>
+  );
+}
+
+// ------------------------------------------------------------------ units of measure (batch B2, worker/erp/units.ts)
+
+interface UnitsView {
+  stockUnit: string;
+  units: { uom: string; factor: number }[];
+}
+
+function UnitsSection({ companyId, productId, stockUnit, canEdit }: { companyId: string; productId: string; stockUnit: string; canEdit: boolean }) {
+  const q = useQuery({ queryKey: ['erp', companyId, 'units', productId], queryFn: () => get<UnitsView>(erpPath(companyId, `/products/${productId}/units`)) });
+  const [editing, setEditing] = useState(false);
+  return (
+    <Section title="Units" actions={canEdit ? <button className="btn sm" onClick={() => setEditing(true)}>Edit units</button> : undefined}>
+      {q.error ? <ErrorBox error={q.error} /> : !q.data ? <Loading /> : (
+        <>
+          <p className="small">Stocked in <strong>{stockUnit}</strong>.</p>
+          {q.data.units.length ? (
+            <table className="data-table">
+              <thead><tr><th>Bought in</th><th className="num">Holds ({stockUnit})</th></tr></thead>
+              <tbody>{q.data.units.map((u) => <tr key={u.uom}><td>1 {u.uom}</td><td className="num">{qty(u.factor)}</td></tr>)}</tbody>
+            </table>
+          ) : <p className="muted small">Bought only in {stockUnit}. Add a unit such as a box or a roll to order in it: receipts then bring in the right quantity at the right unit cost.</p>}
+        </>
+      )}
+      {editing && q.data ? <UnitsDialog companyId={companyId} productId={productId} view={q.data} onClose={() => setEditing(false)} /> : null}
+    </Section>
+  );
+}
+
+function UnitsDialog({ companyId, productId, view, onClose }: { companyId: string; productId: string; view: UnitsView; onClose: () => void }) {
+  const toast = useToast();
+  const qc = useQueryClient();
+  const [rows, setRows] = useState(view.units.map((u) => ({ uom: u.uom, factor: String(u.factor) })));
+  const [busy, setBusy] = useState(false);
+  const set = (i: number, k: 'uom' | 'factor', v: string) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
+  const save = async () => {
+    setBusy(true);
+    try {
+      await put(erpPath(companyId, `/products/${productId}/units`), { units: rows.filter((r) => r.uom.trim()).map((r) => ({ uom: r.uom.trim(), factor: Number(r.factor) })) });
+      toast('Units saved');
+      await qc.invalidateQueries({ queryKey: ['erp', companyId, 'units', productId] });
+      onClose();
+    } catch (err) {
+      toast(errorMessage(err), 'error');
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <Modal title="Units" onClose={onClose} footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" disabled={busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Save'}</button></>}>
+      <div className="stack">
+        <p className="muted small">How many {view.stockUnit} each unit holds. A unit used by an open purchase order cannot change its size until the order is finished.</p>
+        <table className="data-table">
+          <thead><tr><th>Unit</th><th className="num">Holds ({view.stockUnit})</th><th><span className="sr-only">Remove</span></th></tr></thead>
+          <tbody>
+            {rows.map((r, i) => (
+              <tr key={i}>
+                <td><input className="input" aria-label="Unit" maxLength={20} placeholder="box" value={r.uom} onChange={(e) => set(i, 'uom', e.target.value)} /></td>
+                <td className="num"><input className="input erp-qty-input" aria-label={`${view.stockUnit} in one ${r.uom || 'unit'}`} inputMode="decimal" value={r.factor} onChange={(e) => set(i, 'factor', e.target.value)} /></td>
+                <td className="erp-actions"><button className="btn ghost sm" onClick={() => setRows(rows.filter((_, j) => j !== i))}>Remove</button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div><button className="btn sm" onClick={() => setRows([...rows, { uom: '', factor: '1' }])}><Icon name="plus" /> Add a unit</button></div>
+      </div>
     </Modal>
   );
 }
