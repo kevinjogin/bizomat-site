@@ -22,7 +22,7 @@ export function moduleOf(rest: string): ErpModule {
   const r = rest.replace(/^\/+/, '');
   if (/^(products\/(changes|documents|cad)|cad|engineering|manufacturing|quality)(\/|$)/.test(r)) return 'engineering';
   if (/^products(\/|$)/.test(r)) return 'product';
-  if (/^procurement(\/|$)/.test(r)) return 'procurement';
+  if (/^(procurement|m\/(purchase_contracts|matching))(\/|$)/.test(r)) return 'procurement';
   if (/^(inventory|supply-chain|warehouse)(\/|$)/.test(r)) return 'warehouse';
   if (/^maintenance(\/|$)/.test(r)) return 'maintenance';
   if (/^whs(\/|$)/.test(r)) return 'whs';
@@ -135,6 +135,8 @@ function menu(module: ErpModule, o: { cad: boolean; admin: boolean; mtReports: b
             { to: 'procurement/rfqs', label: 'Quotations', icon: 'message' },
             { to: 'procurement/purchase-orders', label: 'Purchase orders', icon: 'briefcase' },
             { to: 'procurement/receipts', label: 'Receipts', icon: 'inbox' },
+            { to: 'm/purchase_contracts', label: 'Purchase contracts', icon: 'doc' },
+            { to: 'm/matching', label: 'Invoice matching', icon: 'checkSquare' },
           ],
         },
       ];

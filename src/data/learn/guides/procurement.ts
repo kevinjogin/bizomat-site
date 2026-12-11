@@ -29,7 +29,7 @@ const guide: Guide = {
     path: ['BIZOMAT ERP', 'Procurement'],
     href: 'https://bizomat.ai/erp/procurement',
     label: 'Open Procurement',
-    note: 'Choose Procurement in the module rail: it opens in the company you used last. Its side menu lists Suppliers, Requisitions, Quotations, Purchase orders and Receipts.',
+    note: 'Choose Procurement in the module rail: it opens in the company you used last. Its side menu lists Suppliers, Requisitions, Quotations, Purchase orders, Receipts, Purchase contracts and Invoice matching.',
   },
   tutorials: [
     {
@@ -213,6 +213,45 @@ const guide: Guide = {
       after: 'Supplier performance (on time, in full, lead time) is measured from receipts and shows on the supplier’s page.',
     },
     {
+      id: 'purchase-contracts',
+      title: 'Agree a purchase contract and release orders from it',
+      outcome: 'A supplier agreement with agreed prices (and, for a blanket order, quantities), active once someone else approves it, with purchase orders released from it at the agreed price.',
+      needs: 'Buyers and procurement managers make and release contracts; a procurement manager who did not make it approves it. Releasing an order also needs the right to make purchase orders. The Purchase contracts module answers to the switch for contracts and commercial modules.',
+      steps: [
+        {
+          title: 'Open Purchase contracts',
+          body: 'In Procurement, choose Purchase contracts in the side menu, then New. Choose the supplier, the kind (a blanket order with agreed quantities, or a price agreement with no quantities), the dates, the currency and, if you want one, the most that may be ordered in all.',
+          where: 'Purchase contracts',
+        },
+        {
+          title: 'Add the agreed products',
+          body: 'Under Agreed products, add each product with its agreed price each and, for a blanket order, the agreed quantity. Each product once. The agreed products are fixed once the contract is active.',
+          where: 'Agreed products',
+        },
+        {
+          title: 'Have it approved',
+          body: 'A procurement manager who did not make the contract chooses Approve and activate.',
+          where: 'Approve and activate',
+        },
+        {
+          title: 'Release an order',
+          body: 'Choose Release an order, pick one agreed product, the quantity and the date it is needed by. A draft purchase order is made to the supplier at the agreed price and names the contract. A quantity beyond what remains, a date outside the contract or more than its limit is refused.',
+          where: 'Release an order',
+        },
+        {
+          title: 'Approve, send and receive the order',
+          body: 'The released order is submitted, approved, sent and received like any purchase order. Changing its price, or raising its quantity beyond what remains, is refused while it names the contract.',
+          where: 'Purchase orders',
+        },
+        {
+          title: 'Follow what remains',
+          body: 'Each agreed product shows what has been released and what remains, and the contract shows its release orders and released value. A cancelled order gives its quantity back. Complete the contract when it is finished.',
+          where: 'Released',
+        },
+      ],
+      after: 'One product goes on each release order; add other lines to the draft order by hand if you need to.',
+    },
+    {
       id: 'supplier-portal',
       title: 'Work with a supplier through the supplier portal',
       outcome: 'The supplier’s own people answer orders, quote, send invoices and keep their catalogue and details up to date, and you decide each one.',
@@ -246,6 +285,7 @@ const guide: Guide = {
     },
   ],
   buttons: [
+    { label: 'Release an order', does: 'On an active purchase contract: makes a draft purchase order for one agreed product at the agreed price, within what remains.', when: 'Each time you call off goods under the agreement.', after: 'The order is approved and received as any purchase order.' },
     { label: 'New supplier', does: 'Adds a supplier, pending approval.', when: 'Before you ask a new supplier for prices or order from it.' },
     { label: 'Approve', does: 'On a supplier, a requisition or a purchase order awaiting approval: approves it. On a supplier, Put on hold and Block stop its use, with a reason.', when: 'Procurement managers only, never for something they created, raised or submitted.' },
     { label: 'New requisition', does: 'Asks for goods, with lines, a date, a department, a budget reference and a reason.', when: 'Whenever someone needs something bought.', after: 'Submit for approval sends it to a procurement manager.' },
@@ -262,6 +302,10 @@ const guide: Guide = {
     { label: 'Accept', does: 'Under From the supplier portal: accepts an invoice (starting an invoice match), a catalogue update or a change of details.', when: 'After checking what the supplier sent.', after: 'Reject or Dispute asks for a note the supplier sees.' },
   ],
   faqs: [
+    {
+      q: 'Does BIZOMAT handle blanket purchase orders and supplier price agreements?',
+      a: 'Yes, as purchase contracts in Procurement. A blanket order agrees quantities and prices for products from one supplier between two dates; a price agreement agrees prices only. Release an order makes a draft purchase order at the agreed price, and released and remaining quantities are worked out from those orders. Releases beyond the agreed quantity, outside the dates, at another price or over the contract limit are refused.',
+    },
     {
       q: 'Why can I not approve my own requisition, supplier choice or purchase order?',
       a: 'Nobody approves what they raised, selected or submitted (segregation of duties): another procurement manager must. In a company of one person the approval goes through and is recorded as an exception on the record and in its history (see /learn/roles-and-permissions/).',

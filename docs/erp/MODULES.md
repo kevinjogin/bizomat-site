@@ -4,7 +4,7 @@ Generated from `apps/work/src/shared/erp-catalogue.ts` by `npx tsx scripts/erp/m
 (`apps/work/test-node/erp-modules-doc.test.ts` fails when this file is out of step). The same catalogue is the ERP's
 All modules page (`/erp/c/<company>/modules`) and its API (`GET /api/erp/c/<company>/catalogue`).
 
-Totals: 97 modules; 38 live, 25 live and extended, 34 new, 0 partly built, 0 planned.
+Totals: 97 modules; 37 live, 26 live and extended, 34 new, 0 partly built, 0 planned.
 
 Statuses: Live (built, tested and live before 20 Nov 2026), Live, extended (extended on 20 Nov 2026), New (built on
 20 Nov 2026 on the modules framework, `apps/work/src/shared/erp-objects`), Partly built (what is missing is named),
@@ -68,7 +68,7 @@ Planned (not built). Implemented 20 Nov 2026 for New and extended modules; produ
 | 36 | Strategic sourcing and RFQ | Live | `/erp/c/{co}/procurement/rfqs` | Requests for quotation, quotations compared, selection approved. |  |  | test/erp-r2.test.ts |
 | 37 | Purchase requisition management | Live | `/erp/c/{co}/procurement/requisitions` | Requisitions approved by a procurement manager who did not raise them. |  |  | test/erp-r2.test.ts |
 | 38 | Procurement and purchasing management | Live | `/erp/c/{co}/procurement` | The purchasing cycle from requisition to receipt, approval limits, reports. |  |  | test/erp-r2.test.ts |
-| 39 | Purchase order management | Live | `/erp/c/{co}/procurement/purchase-orders` | Purchase orders with approval limits, amendments, PDF, receipts. | Emailing the PDF from BIZOMAT. |  | test/erp-r2.test.ts |
+| 39 | Purchase order management | Live, extended | `/erp/c/{co}/procurement/purchase-orders` | Purchase orders with approval limits, amendments, PDF, receipts. Purchase contracts (11 Dec 2026): blanket orders with agreed quantities and price agreements with a supplier, activated by someone else, with orders released at the agreed price and released and remaining quantities worked out from those orders; releases beyond the agreed quantity, outside the dates, at another price or over the limit are refused. | Emailing the PDF from BIZOMAT; one product per release order; no price breaks in a contract. |  | test/erp-r2.test.ts, test/erp-purchase-contracts.test.ts |
 | 40 | Supplier contract management | New | `/erp/c/{co}/m/contracts` | Supplier contracts in Contracts: review, approval, signing recorded and renewal reminders. Records: contracts. |  | 35 | test/erp-modules.test.ts |
 | 41 | Supplier portal | Live, extended | `/supplier-portal` | Switched on 10 Dec 2026. Buyers invite a supplier’s people by email; they sign in with their own account and see only that supplier’s sent orders and requests for quotation, answer orders, send quotations and add documents; they send invoices against an order (accepted into a three-way invoice match, or disputed), propose catalogue updates (prices, part numbers, lead times, new items) and changes to their details, contacts and certificates, each accepted or rejected by the company. | Bank details are never changed through the portal; documents from the portal are not malware-scanned; certificates are recorded as the supplier states them. | 35, 39, 44 | test/supplier-portal.test.ts |
 | 42 | Supplier performance and evaluation | Live | `/erp/c/{co}/procurement` | On time, in full, lead time, refused quantities and quality defects per supplier. |  |  | test/erp-r2.test.ts, test/erp-r4-quality.test.ts |

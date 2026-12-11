@@ -206,6 +206,8 @@ export interface PurchaseOrder {
   requisitionNumber: string | null;
   rfqId: string | null;
   rfqNumber: string | null;
+  contractId?: string | null;
+  contractNumber?: string | null;
   orderDate: string;
   requiredDate: string | null;
   deliveryAddress: string;
