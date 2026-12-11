@@ -6,6 +6,7 @@
 // listed under it. The server still decides what each person may open.
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../../lib/api';
+import { appUrl } from '../../lib/base';
 import { setCurrentCompany } from '../../lib/company-context';
 import { Icon } from '../ui/Icon';
 import { Dropdown, MenuItem, MenuSep } from '../ui/overlays';
@@ -22,6 +23,7 @@ export interface SwitchCompany {
   kind: 'registered' | 'own' | 'demo';
   name: string;
   role: string;
+  logoUrl?: string | null;
   tools: SwitchTool[];
 }
 
@@ -105,7 +107,11 @@ export function CompanySwitcher({ app, toolId, current, onPick }: { app?: Switch
       label="Personal and companies"
       trigger={(open, ref) => (
         <button ref={ref} className="btn ws-switcher crm-org-switcher company-switcher" onClick={open}>
-          <span className={`crm-org-logo crm-org-initial${tag?.personal ? ' personal' : ''}`} aria-hidden>{(name || 'C')[0]?.toUpperCase()}</span>
+          {active?.logoUrl ? (
+            <img className="crm-org-logo company-switcher-logo" src={appUrl(active.logoUrl)} alt="" aria-hidden />
+          ) : (
+            <span className={`crm-org-logo crm-org-initial${tag?.personal ? ' personal' : ''}`} aria-hidden>{(name || 'C')[0]?.toUpperCase()}</span>
+          )}
           <span className="ellipsis" aria-hidden="true">{name}</span>
           {tag ? <span className={`menu-tag${tag.personal ? ' personal' : ''}`} aria-hidden="true">{tag.text}</span> : null}
           <span className="sr-only">{active ? `${tag?.text === 'Personal' ? 'Personal space' : 'Company'}: ${active.name}. Switch` : 'Choose a company'}</span>

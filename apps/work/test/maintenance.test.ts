@@ -9,7 +9,7 @@
 import { env } from 'cloudflare:test';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { signup, uniqueEmail, type Client } from './helpers';
-import { createOrg, joinOrg } from './crm-helpers';
+import { seedCrmGuest, createOrg, joinOrg } from './crm-helpers';
 import { abnValid } from '../src/worker/company/verify';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4, 5, 6, 7, 8]);
@@ -479,7 +479,7 @@ describe('J: access across companies and the four maintenance roles', () => {
 
     // Someone who only shares a tool with the company (a guest) has no access.
     const guest = await signup('Gail Guest');
-    await joinOrg(one.owner, one.tools.crm!, guest, 'member');
+    await seedCrmGuest(one.tools.crm!, guest, 'member');
     expect((await guest.req('GET', mt(one.co, '/me'))).status).toBe(404);
     expect((await guest.json('GET', '/api/maintenance/companies')).companies.map((c: any) => c.id)).not.toContain(one.co);
 

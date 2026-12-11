@@ -136,7 +136,7 @@ function WorkspaceSettings() {
       </p>
       {business ? (
         <div className="row">
-          <button type="button" className="crm-avatar" disabled={!manage} onClick={() => logo.current?.click()} aria-label="Change the logo shown on invoices">
+          <button type="button" className="crm-avatar" disabled={!manage || !!managed} onClick={() => logo.current?.click()} aria-label="Change the logo shown on invoices">
             {org.logoUrl ? <img className="crm-avatar-img" src={appUrl(org.logoUrl)} alt="" /> : <span className="crm-avatar-icon"><Icon name="image" size={22} /></span>}
           </button>
           <input
@@ -150,10 +150,10 @@ function WorkspaceSettings() {
               if (file) uploadLogo(file);
             }}
           />
-          <p className="muted small">The logo on your invoices and purchase orders (PNG or JPEG, up to 5 MB).</p>
+          <p className="muted small">{managed ? `The logo of ${managed.name}, on your invoices and purchase orders. It is changed on the company's Company page.` : 'The logo on your invoices and purchase orders (PNG or JPEG, up to 5 MB).'}</p>
         </div>
       ) : null}
-      {managed ? <CompanyManagedNote company={managed} what="name, legal name, ABN, address, email and phone" /> : null}
+      {managed ? <CompanyManagedNote company={managed} what="logo, name, legal name, ABN, address, email and phone" /> : null}
       <fieldset className="crm-fieldset" disabled={!manage}>
         <legend>Details</legend>
         <div className="crm-form-grid">

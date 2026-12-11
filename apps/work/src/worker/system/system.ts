@@ -44,6 +44,8 @@ export interface SysCompany {
   kind: SysKind;
   name: string;
   role: SysRole;
+  /** Registered companies: the one logo of the company and its tools (owner, 11 Dec 2026). */
+  logoUrl?: string | null;
   /** Registered companies: what the registration checks found (never more than that). */
   registration?: { abnStatus: string; emailConfirmed: boolean; suspended: boolean };
   tools: SysTool[];
@@ -132,16 +134,17 @@ export async function companiesFor(db: D1Database, user: AuthUser): Promise<SysC
     memberTools(db, user.id),
     db
       .prepare(
-        `SELECT co.id, co.name, co.abn_status, co.email_verified_at, co.suspended_at, m.role FROM co_members m
+        `SELECT co.id, co.name, co.abn_status, co.email_verified_at, co.suspended_at, co.logo_key, m.role FROM co_members m
            JOIN co_companies co ON co.id = m.company_id WHERE m.user_id = ? AND co.deleted_at IS NULL ORDER BY co.name`,
       )
       .bind(user.id)
-      .all<{ id: string; name: string; abn_status: string; email_verified_at: number | null; suspended_at: number | null; role: SysRole }>(),
+      .all<{ id: string; name: string; abn_status: string; email_verified_at: number | null; suspended_at: number | null; logo_key: string | null; role: SysRole }>(),
   ]);
   const out = new Map<string, SysCompany>();
   // The person's example company (invented data to learn with): its tools are listed there, never in a real company.
   const example = await exampleSpaces(db, user.id);
-  const registered = (r: { id: string; name: string; abn_status: string; email_verified_at: number | null; suspended_at: number | null }, role: SysRole): SysCompany => ({
+  const registered = (r: { id: string; name: string; abn_status: string; email_verified_at: number | null; suspended_at: number | null; logo_key?: string | null }, role: SysRole): SysCompany => ({
+    logoUrl: r.logo_key ? `/api/company/c/${r.id}/logo?v=${r.logo_key.slice(-8)}` : null,
     id: r.id,
     kind: 'registered',
     name: r.name,
@@ -168,9 +171,9 @@ export async function companiesFor(db: D1Database, user: AuthUser): Promise<SysC
   const unknownRegistered = [...new Set(tools.filter((t) => t.companyId && !out.has(t.companyId)).map((t) => t.companyId))];
   if (unknownRegistered.length) {
     const rows = await db
-      .prepare(`SELECT id, name, abn_status, email_verified_at, suspended_at FROM co_companies WHERE id IN (${placeholders(unknownRegistered.length)})`)
+      .prepare(`SELECT id, name, abn_status, email_verified_at, suspended_at, logo_key FROM co_companies WHERE id IN (${placeholders(unknownRegistered.length)})`)
       .bind(...unknownRegistered)
-      .all<{ id: string; name: string; abn_status: string; email_verified_at: number | null; suspended_at: number | null }>();
+      .all<{ id: string; name: string; abn_status: string; email_verified_at: number | null; suspended_at: number | null; logo_key: string | null }>();
     for (const r of rows.results) out.set(r.id, registered(r, 'guest'));
   }
   for (const t of tools) {

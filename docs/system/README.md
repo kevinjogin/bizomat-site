@@ -337,3 +337,16 @@ company's Company page and written into every tool in the same batch, and also w
 brought in or links a tool later. The tools refuse a change to them (409 `COMPANY_MANAGED`; a value sent back unchanged
 is not a change) and show them read-only with a link (`components/company/CompanyManaged.tsx`); their own settings stay
 editable. Each tool's people page points to the company's Members page. Tools in a Personal space keep their own names.
+
+## People and the logo, also in one place (owner, 11 Dec 2026)
+
+- **People:** a company's tools refuse inviting, re-sending invitations, changing roles, suspending and removing people
+  (409 `COMPANY_MANAGED_PEOPLE`, `assertPeopleNotCompanyManaged`); people join through the company's Members page,
+  whose own code writes each tool's roles. Cancelling an invitation sent before stays allowed. The tools' Team pages are
+  read-only lists with a link to Members. People who joined a tool directly before this stay as they are ("Shared with
+  you").
+- **Logo:** one per company (`co_companies.logo_key`, migration 0057), uploaded on the Company page
+  (`POST /api/company/c/<company>/logo`, PNG or JPEG for Finance's invoices) and written into every tool it runs, which
+  share the one stored file; removing it clears every tool. Linking a tool later gives it the logo. The tools refuse
+  their own uploads (409 `COMPANY_MANAGED`) and delete only files with their own prefix, so the shared file is never
+  removed by a tool. The switcher shows the logo.

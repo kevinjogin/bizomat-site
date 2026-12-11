@@ -1,5 +1,6 @@
 // Organisation members and invitations (an organisation is a workspace). Every check is made here, on the server.
 
+import { assertPeopleNotCompanyManaged } from '../company/managed';
 import { Hono } from 'hono';
 import { AppUrlError, inviteUrl } from '../services/app-url';
 import { z } from 'zod';
@@ -107,6 +108,7 @@ orgRoutes.patch('/workspaces/:ws/members/:userId', async (c) => {
   const wsId = c.req.param('ws');
   const targetId = c.req.param('userId');
   const myRole = await requireWorkspace(c.env.DB, wsId, user.id, 'admin');
+  await assertPeopleNotCompanyManaged(c.env.DB, 'tasks', wsId);
   const { role } = await body(c, z.object({ role: ROLE }));
   const target = await c.env.DB.prepare('SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?').bind(wsId, targetId).first<{ role: WorkspaceRole }>();
   if (!target) throw notFound('Member');
@@ -139,6 +141,7 @@ orgRoutes.post('/workspaces/:ws/members/:userId/suspend', async (c) => {
   const wsId = c.req.param('ws');
   const targetId = c.req.param('userId');
   const myRole = await requireWorkspace(c.env.DB, wsId, user.id, 'admin');
+  await assertPeopleNotCompanyManaged(c.env.DB, 'tasks', wsId);
   const { suspended } = await body(c, z.object({ suspended: z.boolean() }));
   if (targetId === user.id) throw new HttpError(400, 'You cannot suspend yourself');
   const target = await c.env.DB.prepare('SELECT role, status FROM workspace_members WHERE workspace_id = ? AND user_id = ?').bind(wsId, targetId).first<{ role: WorkspaceRole; status: string }>();
@@ -159,6 +162,7 @@ orgRoutes.delete('/workspaces/:ws/members/:userId', async (c) => {
   const wsId = c.req.param('ws');
   const targetId = c.req.param('userId');
   const myRole = await requireWorkspace(c.env.DB, wsId, user.id);
+  await assertPeopleNotCompanyManaged(c.env.DB, 'tasks', wsId);
   const self = targetId === user.id;
   if (!self && !wsAtLeast(myRole, 'admin')) throw new HttpError(403, 'Only admins can remove members');
   const target = await c.env.DB.prepare('SELECT role FROM workspace_members WHERE workspace_id = ? AND user_id = ?').bind(wsId, targetId).first<{ role: string }>();
@@ -276,6 +280,7 @@ orgRoutes.post('/workspaces/:ws/invitations', async (c) => {
   const user = c.get('user');
   const wsId = c.req.param('ws');
   const role = await requireWorkspace(c.env.DB, wsId, user.id, 'member');
+  await assertPeopleNotCompanyManaged(c.env.DB, 'tasks', wsId);
   await refuseExample(c.env.DB, 'tasks', wsId, 'invite');
   const ws = await wsName(c.env.DB, wsId);
   const settings = parseJson<{ allowMembersToInvite?: boolean }>(ws?.settings_json, {});
@@ -357,6 +362,7 @@ orgRoutes.post('/workspaces/:ws/invitations/:id/resend', async (c) => {
   const user = c.get('user');
   const wsId = c.req.param('ws');
   await requireWorkspace(c.env.DB, wsId, user.id, 'admin');
+  await assertPeopleNotCompanyManaged(c.env.DB, 'tasks', wsId);
   const inv = await c.env.DB.prepare('SELECT * FROM invitations WHERE id = ? AND workspace_id = ?').bind(c.req.param('id'), wsId).first<InvitationRow>();
   if (!inv) throw notFound('Invitation');
   if (inv.accepted_at || inv.revoked_at) throw new HttpError(409, `This invitation is ${invitationStatus(inv)}`);

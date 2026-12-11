@@ -3,7 +3,7 @@
 Generated from `src/data/learn/` by `node scripts/learn/coverage.ts`; do not edit by hand (`tests/learn.test.ts`
 fails when this file is out of step). The Knowledge Centre is at https://bizomat.ai/learn/.
 
-Totals: 36 guides, 16 workflows, 183 tutorials (985 steps), 454 questions, 313 buttons explained.
+Totals: 36 guides, 16 workflows, 183 tutorials (985 steps), 455 questions, 313 buttons explained.
 
 Columns: A what, B purpose, C who, D access path, E tutorials (steps), F buttons, G questions, H related guides,
 I workflows, J link into the ERP. "Not yet" counts the parts listed as planned or in development.
@@ -15,7 +15,7 @@ I workflows, J link into the ERP. "Not yet" counts the parts listed as planned o
 | [What is BIZOMAT ERP?](/learn/#what-is-bizomat) | Live | yes | 3 (15) | 6 | 9 | 6 | 6 | 5 | 2026-11-20 |
 | [Your account and signing in](/learn/#account-and-sign-in) | Live | yes | 5 (23) | 9 | 8 | 5 | 0 | 1 | 2026-11-20 |
 | [Finding your way around](/learn/#navigation) | Live | yes | 5 (22) | 7 | 7 | 5 | 1 | 1 | 2026-11-20 |
-| [Companies](/learn/#companies) | Live | yes | 5 (25) | 8 | 15 | 5 | 0 | 4 | 2026-11-20 |
+| [Companies](/learn/#companies) | Live | yes | 5 (25) | 8 | 16 | 5 | 0 | 4 | 2026-11-20 |
 | [Roles and permissions](/learn/#roles-and-permissions) | Live | yes | 5 (19) | 7 | 8 | 6 | 3 | 2 | 2026-11-20 |
 | [Research surveys](/learn/#research-surveys) | In development | yes | 1 (4) | 0 | 4 | 3 | 0 | 1 | 2026-11-26 |
 

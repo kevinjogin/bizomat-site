@@ -6,7 +6,7 @@
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { signup, uniqueEmail, type Client } from './helpers';
-import { createOrg, joinOrg } from './crm-helpers';
+import { seedCrmGuest, createOrg, joinOrg } from './crm-helpers';
 import { abnValid } from '../src/worker/company/verify';
 
 const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4, 5, 6, 7, 8]);
@@ -661,7 +661,7 @@ describe('isolation and roles', () => {
 
     // A guest (shares only a CRM organisation with the company) and an outsider: 404.
     const guest = await signup('Iota guest');
-    await joinOrg(one.owner, one.tools.crm!, guest, 'member');
+    await seedCrmGuest(one.tools.crm!, guest, 'member');
     expect((await guest.req('GET', erp(one.co, '/me'))).status).toBe(404);
     const outsider = await signup('Outsider');
     expect((await outsider.req('GET', erp(one.co, '/products'))).status).toBe(404);

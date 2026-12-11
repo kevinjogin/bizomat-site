@@ -35,7 +35,7 @@ export function Team() {
   const [tab, setTab] = useState<Tab>('members');
   const tabs: { key: Tab; label: string; show: boolean }[] = [
     { key: 'members', label: 'Members', show: true },
-    { key: 'invitations', label: 'Invitations', show: org.perms.members.invite },
+    { key: 'invitations', label: 'Invitations', show: org.perms.members.invite && !managed },
     { key: 'permissions', label: 'Roles and permissions', show: true },
   ];
   return (
@@ -58,7 +58,7 @@ export function Team() {
       </div>
       <div className="crm-pad-top">
         {tab === 'members' ? <Members /> : null}
-        {tab === 'invitations' && org.perms.members.invite ? <Invitations /> : null}
+        {tab === 'invitations' && org.perms.members.invite && !managed ? <Invitations /> : null}
         {tab === 'permissions' ? <Permissions /> : null}
       </div>
     </div>
@@ -69,6 +69,8 @@ export function Team() {
 
 function Members() {
   const org = useCurrentOrg();
+  // A company's books: people and roles are changed on the company's Members page.
+  const managed = useManagingCompany('finance', org.id);
   const { session } = useSession();
   const toast = useToast();
   const confirm = useConfirm();
@@ -81,7 +83,7 @@ function Members() {
   const myId = session?.user.id;
   if (members.error) return <ErrorBox error={members.error} retry={() => members.refetch()} />;
   if (!members.data) return <Loading />;
-  const canChange = (m: FinMemberDTO) => org.perms.members.manage && m.userId !== myId && m.role !== 'owner' && !(m.role === 'admin' && me !== 'owner');
+  const canChange = (m: FinMemberDTO) => !managed && org.perms.members.manage && m.userId !== myId && m.role !== 'owner' && !(m.role === 'admin' && me !== 'owner');
   const setRole = async (m: FinMemberDTO, role: InvitableRole) => {
     try {
       await patch(fin(org.id, `/members/${m.userId}`), { role });

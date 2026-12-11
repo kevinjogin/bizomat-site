@@ -25,12 +25,12 @@ export function Team() {
       {managed ? <CompanyPeopleNote company={managed} /> : null}
       <div className="tabs" role="tablist">
         <button role="tab" aria-selected={tab === 'members'} className={`tab${tab === 'members' ? ' active' : ''}`} onClick={() => setTab('members')}>Members</button>
-        {org.perms.members.invite ? <button role="tab" aria-selected={tab === 'invitations'} className={`tab${tab === 'invitations' ? ' active' : ''}`} onClick={() => setTab('invitations')}>Invitations</button> : null}
+        {org.perms.members.invite && !managed ? <button role="tab" aria-selected={tab === 'invitations'} className={`tab${tab === 'invitations' ? ' active' : ''}`} onClick={() => setTab('invitations')}>Invitations</button> : null}
         <button role="tab" aria-selected={tab === 'teams'} className={`tab${tab === 'teams' ? ' active' : ''}`} onClick={() => setTab('teams')}>Teams</button>
       </div>
       <div className="crm-pad-top">
         {tab === 'members' ? <Members /> : null}
-        {tab === 'invitations' ? <Invitations /> : null}
+        {tab === 'invitations' && !managed ? <Invitations /> : null}
         {tab === 'teams' ? <Teams /> : null}
       </div>
     </div>
@@ -39,6 +39,8 @@ export function Team() {
 
 function Members() {
   const org = useCurrentOrg();
+  // A company's CRM: people and roles are changed on the company's Members page.
+  const managed = useManagingCompany('crm', org.id);
   const toast = useToast();
   const refresh = useRefreshOrg();
   const navigate = useNavigate();
@@ -58,7 +60,7 @@ function Members() {
       toast(errorMessage(e), 'error');
     }
   };
-  const canChange = (m: CrmMemberDTO) => org.perms.members.manage && m.role !== 'owner' && !(m.role === 'admin' && me !== 'owner');
+  const canChange = (m: CrmMemberDTO) => !managed && org.perms.members.manage && m.role !== 'owner' && !(m.role === 'admin' && me !== 'owner');
   return (
     <div className="stack">
       <div className="card">

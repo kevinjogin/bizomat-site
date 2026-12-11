@@ -5,7 +5,7 @@ import { SELF, env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { addMember, raw, signup, uniqueEmail, type Client } from './helpers';
 import { reauthenticate } from './helpers';
-import { createOrg, joinOrg } from './crm-helpers';
+import { seedCrmGuest, createOrg, joinOrg } from './crm-helpers';
 import { createWs } from './fin-helpers';
 import { abnValid } from '../src/worker/company/verify';
 import { backfillOwnCompanies } from '../src/worker/system/system';
@@ -127,7 +127,7 @@ describe('own companies and tools by company', () => {
 
     // Someone added straight to a tool (not to the company) sees that tool under the company, as a guest, and nothing else.
     const guest = await signup('Gil Guest');
-    await joinOrg(owner, tools.crm!, guest, 'sales');
+    await seedCrmGuest(tools.crm!, guest, 'sales');
     const gme = await guest.json('GET', '/api/system/me');
     const shared = gme.companies.find((c: any) => c.id === company.id);
     expect(shared).toMatchObject({ role: 'guest', toolCount: 1, apps: ['crm'] });
@@ -210,7 +210,7 @@ describe('CAD Automation in the System', () => {
     // A guest (one tool shared, not a company member) sees no CAD computers in that company.
     const guest = await signup('Gwen Guest');
     const tools = (await owner.json('GET', `/api/system/companies/${company.id}`)).tools;
-    await joinOrg(owner, tools.find((t: any) => t.app === 'crm').id, guest, 'sales');
+    await seedCrmGuest(tools.find((t: any) => t.app === 'crm').id, guest, 'sales');
     expect(await guest.json('GET', `/api/system/companies/${company.id}/cad`)).toEqual({ scope: 'none', people: [] });
   });
 
