@@ -350,3 +350,16 @@ editable. Each tool's people page points to the company's Members page. Tools in
   share the one stored file; removing it clears every tool. Linking a tool later gives it the logo. The tools refuse
   their own uploads (409 `COMPANY_MANAGED`) and delete only files with their own prefix, so the shared file is never
   removed by a tool. The switcher shows the logo.
+
+## One app: the merge of Project Management, CRM and Finance (owner, 11 Dec 2026)
+
+The owner asked for the three tools to become one lean app, managed from one settings page and one place. Done in
+stages, each released and tested on its own; existing data is kept and joined up, never rebuilt in one go.
+
+1. **One Settings page** (released 11 Dec 2026): Dashboard, Settings (`/erp/c/<company>/settings`, `SettingsHub` in
+   `system/SystemApp.tsx`) lists every setting of the company or Personal space: company details and logo, people and
+   roles, Projects, Sales and CRM, Finance (accounting, tax codes, periods, bank files), Maintenance, Health and Safety
+   and the modules. A company's tools drop Team from their menus (people are the company's Members) and their settings
+   pages link back to it. Earlier: one switcher, one place for details, people and the logo.
+2. **One customer and supplier list** (next): one record per organisation used by sales, projects and invoices.
+3. **One currency and time zone, one search and one activity feed** (after).
