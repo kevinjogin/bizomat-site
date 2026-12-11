@@ -40,7 +40,7 @@ export function shareCents(total: number, weights: number[]): number[] {
 export async function shareCharges(db: D1Database, companyId: string, settings: ErpSettings, poId: string, total: number, method: 'value' | 'quantity'): Promise<ShareRow[]> {
   const rows = await db
     .prepare(
-      `SELECT rl.product_id, p.number || ' ' || p.name AS product, MIN(rl.location_id) AS location_id, SUM(rl.accepted_qty) AS qty, SUM(rl.accepted_qty * COALESCE(rl.unit_cost_cents, 0)) AS value
+      `SELECT rl.product_id, p.number || ' ' || p.name AS product, MIN(rl.location_id) AS location_id, SUM(COALESCE(rl.stock_qty, rl.accepted_qty)) AS qty, SUM(COALESCE(rl.stock_qty, rl.accepted_qty) * COALESCE(rl.unit_cost_cents, 0)) AS value
          FROM erp_receipt_lines rl JOIN erp_receipts r ON r.company_id = rl.company_id AND r.id = rl.receipt_id
          JOIN erp_products p ON p.company_id = rl.company_id AND p.id = rl.product_id
         WHERE rl.company_id = ? AND r.po_id = ? AND rl.product_id IS NOT NULL AND rl.accepted_qty > 0 AND rl.location_id IS NOT NULL

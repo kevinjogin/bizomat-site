@@ -215,7 +215,7 @@ export async function runMrp(db: D1Database, a: { companyId: string; userId: str
   const pos = (
     await db
       .prepare(
-        `SELECT o.id, o.number, o.order_date, o.required_date AS po_required, o.supplier_id, l.product_id, l.quantity - l.received_qty AS qty, l.required_date FROM erp_po_lines l JOIN erp_purchase_orders o ON o.company_id = l.company_id AND o.id = l.po_id
+        `SELECT o.id, o.number, o.order_date, o.required_date AS po_required, o.supplier_id, l.product_id, (l.quantity - l.received_qty) * l.stock_factor AS qty, l.required_date FROM erp_po_lines l JOIN erp_purchase_orders o ON o.company_id = l.company_id AND o.id = l.po_id
           WHERE l.company_id = ? AND l.product_id IS NOT NULL AND o.status IN ('approved','sent','partially_received') AND l.received_qty < l.quantity - 1e-9`,
       )
       .bind(a.companyId)

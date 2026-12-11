@@ -276,7 +276,7 @@ stockReportRoutes.get('/c/:company/reports/shortages', async (c) => {
       `SELECT p.id, p.number, p.name, p.uom, ps.reorder_point, ps.min_qty, ps.max_qty,
               (SELECT COALESCE(SUM(s.on_hand - s.reserved), 0) FROM erp_stock s JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id WHERE s.company_id = p.company_id AND s.product_id = p.id AND l.kind <> 'quarantine') AS available,
               (SELECT COALESCE(SUM(s.reserved), 0) FROM erp_stock s WHERE s.company_id = p.company_id AND s.product_id = p.id) AS reserved,
-              (SELECT COALESCE(SUM(pl.quantity - pl.received_qty), 0) FROM erp_po_lines pl JOIN erp_purchase_orders o ON o.company_id = pl.company_id AND o.id = pl.po_id WHERE pl.company_id = p.company_id AND pl.product_id = p.id AND o.status IN ('approved','sent','partially_received')) AS on_order,
+              (SELECT COALESCE(SUM((pl.quantity - pl.received_qty) * pl.stock_factor), 0) FROM erp_po_lines pl JOIN erp_purchase_orders o ON o.company_id = pl.company_id AND o.id = pl.po_id WHERE pl.company_id = p.company_id AND pl.product_id = p.id AND o.status IN ('approved','sent','partially_received')) AS on_order,
               (SELECT MIN(o.required_date) FROM erp_po_lines pl JOIN erp_purchase_orders o ON o.company_id = pl.company_id AND o.id = pl.po_id WHERE pl.company_id = p.company_id AND pl.product_id = p.id AND o.status IN ('approved','sent','partially_received') AND pl.received_qty < pl.quantity) AS next_due
          FROM erp_products p JOIN erp_product_stock ps ON ps.company_id = p.company_id AND ps.product_id = p.id
         WHERE p.company_id = ? AND p.archived_at IS NULL AND (ps.reorder_point IS NOT NULL OR ps.min_qty IS NOT NULL) ORDER BY p.number COLLATE NOCASE`,

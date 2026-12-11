@@ -167,6 +167,35 @@ const guide: Guide = {
       ],
     },
     {
+      id: 'units-of-measure',
+      title: 'Buy in boxes and stock in units',
+      outcome: 'A product bought by the box, roll or other unit comes into stock in its own unit at the right cost per unit.',
+      needs: 'Warehouse managers and ERP administrators set a product’s units. Anyone who sees stock sees them.',
+      steps: [
+        {
+          title: 'Open the product’s stock',
+          body: 'In Warehouse, open Stock and choose the product. Units shows the unit it is stocked in and the units it is bought in.',
+          where: 'Units',
+        },
+        {
+          title: 'Add a unit',
+          body: 'Choose Edit units, then Add a unit. Name it (for example box) and say how many stock units it holds (for example 12). Save.',
+          where: 'Edit units',
+        },
+        {
+          title: 'Order in that unit',
+          body: 'On a purchase order line for the product, type the unit (box) and the price of one box. The line keeps the box’s size from that moment, and the product’s On order counts it in stock units.',
+          where: 'Purchase orders',
+        },
+        {
+          title: 'Receive it',
+          body: 'Receive the boxes as usual. Stock goes up by the boxes times their size, each valued at the box price divided by its size.',
+          where: 'Receive goods',
+        },
+      ],
+      after: 'A unit used by an open order cannot change its size until the order is received or closed. A unit with no conversion counts one for one, as before.',
+    },
+    {
       id: 'value-and-trace',
       title: 'Check stock value and trace a lot',
       outcome: 'You know what stock is worth, how it moved, and where a lot or serial number came from and went.',
@@ -194,6 +223,7 @@ const guide: Guide = {
     },
   ],
   buttons: [
+    { label: 'Edit units', does: 'Sets the units a product is bought in and how many stock units each holds.', when: 'Before ordering a product by the box, roll or pack.', after: 'Receipts in that unit come into stock in the product’s own unit.' },
     { label: 'Act…', does: 'Opens the actions for one stock row: Issue, Move, Reserve, Quarantine, Return to supplier, Scrap, or Release from quarantine.', when: 'For any change to stock at a location.', after: 'The movement is written to the ledger at once.' },
     { label: 'Stock settings', does: 'Sets lot, serial and expiry tracking, inspection on receipt, reorder point, minimum, maximum and usual location for a product.', when: 'Before the first receipt of a product.' },
     { label: 'New warehouse', does: 'Adds a warehouse.', when: 'When stock is kept in a new place.' },
@@ -207,6 +237,10 @@ const guide: Guide = {
     { label: 'Export CSV', does: 'Downloads the stock list, movements or valuation with your filters.', when: 'To work with the figures in a spreadsheet.' },
   ],
   faqs: [
+    {
+      q: 'Can I buy by the box and keep stock in single units?',
+      a: 'Yes. On the product’s stock page, Edit units adds a unit such as a box with how many units it holds. Order in boxes; the receipt brings in the units at the box price divided by its size, and On order counts in units.',
+    },
     { q: 'How do I reorder what is running low?', a: 'Open Stock, Replenishment. It lists every product whose available stock and what is on order is at or below its reorder point, and what would bring it up to its maximum level. Choose Draft a requisition: one draft requisition is made for them, approved as any other. A product already on an open requisition is not asked for twice; one without a maximum level is listed and not ordered.' },
     { q: 'Where does a received item go if I do not choose?', a: 'To the product’s default location, else where it is already stored the most, else the warehouse’s receiving area. The receipt shows the suggestion as Suggested.' },
     {
