@@ -124,6 +124,14 @@ repository with its image and entrypoint tests.
   signer `CB6DBE74...`, a self-signed certificate only the owner's PC trusts), put there by the CAD repository's
   `installer-volume.yml` with every check passed; the development-signed 0.13.0 before it is kept beside it. There is
   no `bridge-release.json` and `OPENSKETCH_INSTALLER_URL` is not set.
+- Since 4 Dec 2026 CAD runs in the work Machine of the app `bizomat`, so the file it serves is
+  `/data/cad/downloads/BIZOMAT-CAD-Automation-x64.msi` on the volume `work_data` (the same file the ERP hands out).
+  `.github/workflows/cad-installer.yml` (by hand, `confirm` = `PLACE`) puts an installer there: an `.msi` under
+  `apps/cad/backups/installer/` (brought across with `scripts/sync-cad.mjs`), checked on the runner (SHA-256, product,
+  version, signer), sent over `flyctl ssh sftp`, checked again on the Machine and swapped in with one rename; the file
+  it replaces stays beside it as `previous-<time>-<sha>.msi`; nothing restarts. The CAD repository's
+  `installer-volume.yml` targets the stopped `cados` and is not used any more. 0.14.0 (unsigned, SHA-256
+  `21d62d466c32b8be75a6b9aaae77f89f1027ee5040a58d878ea8889c7ba13cdd`) is the first installer placed this way.
 - The Companion's update manifest is `/v2/bridge/update.json` on the CAD app, signed by the gateway, from
   `/data/bridge-release.json` (absent today, so the Companion offers no update).
 
