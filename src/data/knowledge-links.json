@@ -11315,6 +11315,51 @@
    "note": "Compare the desired angular increment with available plate settings and calculate the resulting work angle.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/measuring-threads-over-wires",
+   "chapter": "choose-the-wires",
+   "tool": "three-wire",
+   "type": "applies",
+   "note": "Calculate the best wire for a symmetric thread and predict a reading with the wire actually selected.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/measuring-threads-over-wires",
+   "chapter": "account-for-lead",
+   "tool": "three-wire-lead-angle",
+   "type": "applies",
+   "note": "Compare the simplified lead-aware result with the axial model at the same calculated wire diameter.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/measuring-threads-over-wires",
+   "chapter": "write-the-disposition",
+   "tool": "thread-wire-inspection",
+   "type": "applies",
+   "note": "Translate pitch diameter limits into over-wire limits and recover the point estimate from a reading.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/inspecting-a-dovetail-slide",
+   "chapter": "sketch-the-contacts",
+   "tool": "dovetail-measurement",
+   "type": "applies",
+   "note": "Calculate the span over or between rods and check the contact height against the flank depth.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/inspecting-a-dovetail-slide",
+   "chapter": "record-the-repair-decision",
+   "tool": "dovetail-inspection",
+   "type": "applies",
+   "note": "Recover male or female reference width from a rod reading and compare it with the specified width limits.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }
