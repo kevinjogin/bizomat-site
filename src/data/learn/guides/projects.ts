@@ -10,6 +10,8 @@ const guide: Guide = {
     "Project Management is BIZOMAT's project management module. Each project is a board of tasks (items) in groups, with columns for owners, status, dates and anything else you track, shown as a table, Kanban, timeline, calendar and other views.",
   purpose: [
     "Plan a project as a board of tasks and subtasks, from a template or from scratch",
+    "Describe each project on its Overview: summary, client, team, goal, scope agreed and not agreed, milestones and documents",
+    "Import task lists written by Claude, ChatGPT or a spreadsheet",
     "Assign work, set dates and dependencies, and follow progress in the view that suits you",
     "Discuss each task with updates and @mentions, attach files and track time",
     "Control the schedule with the critical path, approved baselines and earned value",
@@ -220,8 +222,123 @@ const guide: Guide = {
       ],
       after: "Reports, in the ERP's module rail, lists your dashboards beside the reports of the company's other tools.",
     },
+    {
+      id: "project-overview",
+      title: "Write up the project: summary, client, team, goal and scope",
+      outcome: "The board's Overview tab holds the project's summary, goal, client and the client's coordinator, manager, health, dates, team, any other details, and its scope, each item agreed or not agreed.",
+      needs: "Anyone who can open the board reads the Overview. Changing it needs edit access to the project.",
+      steps: [
+        {
+          title: "Open the Overview tab",
+          body: "Open the board and choose Overview, the first tab before the board's views. At the top are the health, the client, the dates, and the counts of tasks done, overdue tasks, milestones and the next milestone.",
+          where: "Overview",
+        },
+        {
+          title: "Write the summary and the goal",
+          body: "Choose Add (or Edit) on Project summary and on Goal, write them and choose Save. A blank line starts a new paragraph.",
+          where: "Project summary",
+        },
+        {
+          title: "Fill in the project details",
+          body: "Choose Edit on Project details. Enter the Client, the Client coordinator (name, role, email and phone), the Project manager, the Health, the Start and Target finish, a Reference such as a purchase order, and the Location. Add a detail adds anything else, such as Contract type or Budget. Choose Save.",
+          where: "Project details",
+        },
+        {
+          title: "Name the team",
+          body: "On Team, choose Add, pick a person from the workspace or Someone outside the workspace, give their Role and choose Add to team. Add the board's members adds everyone on the board at once.",
+          where: "Team",
+        },
+        {
+          title: "Record the scope",
+          body: "Under Scope, type an item, choose Agreed or Not agreed and choose Add (paste several lines to add one item each). Agree moves an item to Agreed and Not agreed moves it back; each shows who changed it and when. More, then Edit, adds a note such as who agreed it.",
+          where: "Scope",
+        },
+      ],
+      after: "If someone else saved the Overview while you were editing, your save is refused and the page reloads: make your change again.",
+    },
+    {
+      id: "milestones",
+      title: "Add milestones to a project",
+      outcome: "Milestones such as design approval or handover are tasks with a date and no duration, marked with a diamond on the board and the timeline, and listed on the Overview with how far away or overdue they are.",
+      needs: "Creating tasks in the project. Marking an existing task needs edit access to it.",
+      steps: [
+        {
+          title: "Add a milestone",
+          body: "Choose Add milestone on the Overview, or the arrow beside New item in the toolbar, then New milestone. Give its Name, Date and Group and choose Add milestone.",
+          where: "Add milestone",
+        },
+        {
+          title: "Or mark a task you already have",
+          body: "Right-click the task in the table (or choose its menu) and choose Mark as milestone. Not a milestone turns it back into a task.",
+          where: "Mark as milestone",
+        },
+        {
+          title: "Follow them",
+          body: "Milestones on the Overview are listed by date as Done, Overdue, In a few days or Upcoming. Choose one to open the task.",
+          where: "Milestones",
+        },
+      ],
+      after: "The date goes to the board's Timeline column and its due date. A board with neither gets a Timeline column, added when someone who manages the project adds a dated milestone.",
+    },
+    {
+      id: "import-tasks",
+      title: "Import tasks written by Claude, ChatGPT or a spreadsheet",
+      outcome: "A list of tasks pasted or uploaded becomes tasks on the board, in groups by phase, with descriptions, owners, statuses, dates, milestones and subtasks.",
+      needs: "Creating tasks in the project. Owners are set only if your access includes assigning tasks.",
+      steps: [
+        {
+          title: "Get the list",
+          body: "In Import tasks, open Getting the tasks from Claude or ChatGPT and choose Copy the instructions. Paste them into the assistant after your request: it answers with a table that imports cleanly.",
+          where: "Copy the instructions",
+        },
+        {
+          title: "Open Import tasks",
+          body: "Choose Import tasks on the Overview, or the arrow beside New item, then Import tasks (paste or file).",
+          where: "Import tasks",
+        },
+        {
+          title: "Paste or upload",
+          body: "Paste the answer, or choose Upload a file (.md, .txt, .csv, .tsv or .json, up to 2 MB). Markdown tables, bullet lists with headings, CSV, rows copied from a spreadsheet and JSON are read.",
+          where: "Upload a file",
+        },
+        {
+          title: "Check what was read",
+          body: "The tasks appear beside the text, by group, with their owners and dates. Untick any you do not want. Groups the board does not have yet are marked New group; untick Put tasks in groups by their phase to put everything in one group.",
+          where: "Import",
+        },
+        {
+          title: "Import",
+          body: "Choose Import. The summary lists anything worth checking, such as owners who are not in the workspace or statuses the board does not have.",
+          where: "Import",
+        },
+      ],
+      after: "Imported tasks are ordinary tasks: the board's automations run for them and each is in the activity log. Up to 500 tasks at a time.",
+    },
+    {
+      id: "project-documents",
+      title: "Keep a project's documents with its tasks",
+      outcome: "Meeting notes, requirements, a decision log and risks for the project are documents linked to its board, listed on the Overview.",
+      needs: "Member role or above in the workspace to create documents.",
+      steps: [
+        {
+          title: "Start a document",
+          body: "On the Overview, choose New document under Documents and pick Blank document, Meeting notes, Requirements, Decision log, or Risks and issues. The document opens, linked to the board, with headings to fill in.",
+          where: "New document",
+        },
+        {
+          title: "Find it again",
+          body: "Every document linked to the board is listed under Documents on its Overview, newest first. It also stays in Documents, where it shows the board's name.",
+          where: "Documents",
+        },
+      ],
+      after: "Documents linked to a single task are opened from that task.",
+    },
   ],
   buttons: [
+    { label: "Overview", does: "Opens the project's page: summary, goal, details, team, scope, milestones and documents.", when: "To set up a project or see where it stands." },
+    { label: "Add milestone", does: "Adds a task with a date and no duration, marked with a diamond.", when: "For design approval, deliveries, handover and other points in the project." },
+    { label: "Import tasks", does: "Reads a pasted or uploaded list of tasks and adds them to the board after you check them.", when: "When the task list comes from an AI assistant, a spreadsheet or another tool." },
+    { label: "Mark as milestone", does: "Turns a task you already have into a milestone, or back again.", when: "From a task's menu in the table." },
     {
       label: "New board",
       does: "Creates a project board from a template, shared with the workspace or private to its members.",
@@ -285,6 +402,18 @@ const guide: Guide = {
   ],
   faqs: [
     {
+      q: "Can I paste tasks from ChatGPT or Claude?",
+      a: "Yes. Choose Import tasks on the board's Overview, or the arrow beside New item. Paste the assistant's answer or upload it as a file, check the tasks shown beside it and choose Import. For the cleanest result, copy the instructions offered there into the assistant with your request.",
+    },
+    {
+      q: "Where do I record what the client has and has not agreed?",
+      a: "Under Scope on the board's Overview. Each item is Agreed or Not agreed, with an optional note, and shows who last changed it and when.",
+    },
+    {
+      q: "Do I need a separate document for the project brief?",
+      a: "No. The board's Overview holds the summary, goal, client, team, scope and milestones, and its Documents section keeps the project's notes, requirements and decision log beside the tasks.",
+    },
+    {
       q: "Why can't I create a board?",
       a: "Creating shared boards needs the Member role or above in the workspace. Below that, Boards offers only Personal board, a board of your own (Viewers can make one; guests cannot). Ask an owner or admin to change your role. (see /learn/roles-and-permissions/)",
     },
@@ -347,9 +476,22 @@ const guide: Guide = {
     "workload",
     "my work",
     "dashboard",
+    "project overview",
+    "project charter",
+    "scope",
+    "client",
+    "import tasks",
+    "ChatGPT",
+    "Claude",
   ],
   sources: [
     "apps/work/src/client/board/BoardPage.tsx",
+    "apps/work/src/client/board/project/ProjectOverview.tsx",
+    "apps/work/src/client/board/project/ImportTasksDialog.tsx",
+    "apps/work/src/client/board/project/MilestoneDialog.tsx",
+    "apps/work/src/shared/project.ts",
+    "apps/work/src/shared/task-import.ts",
+    "apps/work/src/worker/routes/project.ts",
     "apps/work/src/client/board/BoardSettings.tsx",
     "apps/work/src/client/board/TableView.tsx",
     "apps/work/src/client/board/ItemPanel.tsx",
@@ -376,7 +518,7 @@ const guide: Guide = {
     "apps/work/README.md",
     "src/data/erp-capabilities.ts",
   ],
-  updated: "2026-11-20",
+  updated: "2026-12-12",
 };
 
 export default guide;
