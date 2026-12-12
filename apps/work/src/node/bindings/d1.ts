@@ -304,7 +304,9 @@ export class NodeD1Database implements D1Database {
   #check(sql: string, params: Bound[]): SqlStatement[] {
     if (sql.trim() === '') throw new D1Failure('No SQL statements detected.');
     const a = this.#analysis(sql);
-    if (a.emptyStatement || a.statements.length === 0) throw new D1Failure('SQL code did not contain a statement.');
+    // workerd since 2026-12 (Miniflare 4.2026120x): SQL with only comments reads as no statements at all.
+    if (a.statements.length === 0) throw new D1Failure('No SQL statements detected.');
+    if (a.emptyStatement) throw new D1Failure('SQL code did not contain a statement.');
     for (const s of a.statements) {
       if (TRANSACTION_KEYWORDS.has(s.keyword)) throw new D1Failure(TRANSACTION_MESSAGE);
       if (s.keyword === 'ATTACH' || s.keyword === 'DETACH') throw new D1Failure('not authorized: SQLITE_AUTH');
