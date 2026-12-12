@@ -101,7 +101,7 @@ const blank = (group: string | null): ImportTask => ({ name: '', description: ''
 
 /** Reads pasted or uploaded text into tasks. */
 export function parseTasks(text: string): ImportPlan {
-  const src = (text ?? '').replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+  const src = (text ?? '').replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
   if (!src.trim()) return { format: 'empty', tasks: [], warnings: [] };
   const warnings: string[] = [];
   let plan: ImportPlan;
