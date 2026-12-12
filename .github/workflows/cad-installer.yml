@@ -67,7 +67,7 @@ jobs:
           [[ "$EXPECTED_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || fail "version must look like 0.14.0."
           [[ "$EXPECTED_SIGNER" =~ ^[0-9A-F]{40}$ || "$EXPECTED_SIGNER" = unsigned ]] || fail "signer must be a 40-character upper-case thumbprint, or unsigned."
 
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
