@@ -33,6 +33,17 @@ created from the same page.
   could not be matched is listed after the import. Up to 500 tasks, 50 subtasks each.
 - Documents are the Documents tool's own, linked by `documents.board_id`; the Overview lists those not tied to a task.
 
+## In the project reports
+
+Section C (Project overview) of every project report opens with the Overview (`services/reports/project-brief.ts`,
+`ReportData.project`): summary, goal, project details (client, coordinator, manager, health as the team's assessment,
+dates, reference, location, other details), team, scope agreed and not agreed with who set each and when, then the
+task progress and milestones, then the project's documents (titles of documents everyone in the workspace may open).
+The cover adds the client and the target finish; the report's project manager falls back to the Overview's when the
+project has none set. Excel adds a Project sheet. Milestones in the report include tasks marked as milestones. The
+Overview has no history, so a report shows it as it stood when the report was generated, and says so. Reports saved
+before this have no `project` and render as before.
+
 ## Not built
 
 Scope changes are recorded, not run as a change-request approval; billing from milestones is planned; Overview fields
