@@ -262,7 +262,7 @@ projectRoutes.post('/boards/:id/import', async (c) => {
   const unmatchedOwners = new Set<string>();
   const unmatchedStatus = new Set<string>();
   for (const t of input.tasks) {
-    let groupId = fallback;
+    let groupId: string | undefined = fallback;
     const gname = (t.group ?? '').trim();
     if (gname && input.newGroups) {
       const key = gname.toLowerCase();
