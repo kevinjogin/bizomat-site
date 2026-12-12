@@ -1,0 +1,39 @@
+# A board as a project: Overview, scope, milestones, documents and imported tasks
+
+Owner's request, 12 Dec 2026: each board is treated as one project and needs, inside the tool, a project summary, an
+overview (client, the client's coordinator, team, goal and anything else needed), the scope with agreed and not agreed
+items, milestones among the tasks, and a way to load task lists polished in Claude or ChatGPT straight onto the board.
+The owner added that one tool can serve both the board and the document need, so the project's documents are listed and
+created from the same page.
+
+## Where it is
+
+| Part | Code |
+| --- | --- |
+| Overview tab (first tab of every board, `/w/<ws>/boards/<board>/overview`) | `apps/work/src/client/board/project/ProjectOverview.tsx`, styles `apps/work/src/client/styles/project.css` |
+| Milestone dialog, Import tasks dialog | `apps/work/src/client/board/project/MilestoneDialog.tsx`, `ImportTasksDialog.tsx`; the toolbar's New item arrow (`Toolbar.tsx`) |
+| Overview shape and limits | `apps/work/src/shared/project.ts` (`sanitizeOverview`) |
+| Reading pasted text | `apps/work/src/shared/task-import.ts` (`parseTasks`, `AI_PROMPT`) |
+| Server | `apps/work/src/worker/routes/project.ts`; migration `0063_board_projects.sql` |
+| Tests | `apps/work/test/project-overview.test.ts` |
+| Knowledge Centre | `src/data/learn/guides/projects.ts` (tutorials project-overview, milestones, import-tasks, project-documents) |
+
+## Rules
+
+- One record per board (`board_projects`), saved whole with the version it was read at: a save over someone else's is
+  refused (409) and the page reloads. Reading needs access to the board; changing needs edit access.
+- Who set a scope item's status, and when, is recorded by the server, never taken from the request.
+- The project manager and team people from the workspace must be active members of it; people outside it are names.
+- Milestones are the board's own tasks with `task_schedules.milestone = 1` (the same flag the schedule, the timeline and
+  Project controls use). A milestone's date is the board's timeline (a one-day span) and its due date; a board with
+  neither gets a Timeline column only when someone who manages the project adds a dated milestone.
+- Import makes ordinary tasks through the item service (values validated, activity, automations): groups matched by
+  name in any case, else made; owners matched to workspace members by name or email and set only with the right to
+  assign tasks; statuses by label; dates to the timeline and due date; subtasks as subitems; milestones flagged. What
+  could not be matched is listed after the import. Up to 500 tasks, 50 subtasks each.
+- Documents are the Documents tool's own, linked by `documents.board_id`; the Overview lists those not tied to a task.
+
+## Not built
+
+Scope changes are recorded, not run as a change-request approval; billing from milestones is planned; Overview fields
+are not columns or filters on the board.

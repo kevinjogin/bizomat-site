@@ -18,6 +18,7 @@ import { adminSignupRoutes } from './routes/admin-signup';
 import { scheduleRoutes } from './routes/schedule';
 import { boardRoutes } from './routes/boards';
 import { itemRoutes } from './routes/items';
+import { projectRoutes } from './routes/project';
 import { transferRoutes } from './routes/transfer';
 import { fileRoutes } from './routes/files';
 import { meRoutes } from './routes/me';
@@ -250,6 +251,7 @@ export function createApp() {
   api.route('/', scheduleRoutes);
   api.route('/', boardRoutes);
   api.route('/', itemRoutes);
+  api.route('/', projectRoutes);
   api.route('/', transferRoutes);
   api.route('/', fileRoutes);
   api.route('/', meRoutes);

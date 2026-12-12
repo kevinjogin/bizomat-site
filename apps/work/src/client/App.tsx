@@ -199,6 +199,7 @@ export function App() {
                   <Route path="workspaces" element={page(<Workspaces />)} />
                   <Route path="boards" element={page(<Boards />)} />
                   <Route path="boards/:boardId" element={page(<BoardPage />)} />
+                  <Route path="boards/:boardId/overview" element={page(<BoardPage overview />)} />
                   <Route path="boards/:boardId/views/:viewId" element={page(<BoardPage />)} />
                   <Route path="tasks/:itemId" element={page(<TaskPage />)} />
                   <Route path="favourites" element={page(<Favourites />)} />

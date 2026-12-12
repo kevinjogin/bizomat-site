@@ -607,3 +607,10 @@ tr:hover .name-cell .open-btn { opacity: 1; }
 .company-logo-box img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .company-logo-text { flex: 1; min-width: 220px; gap: 8px; }
 .company-switcher-logo { object-fit: contain; background: var(--surface); }
+
+/* Projects: the milestone mark beside a task's name, the New item split button, the Overview tab (board/project/). */
+.ms-diamond { display: inline-block; width: 9px; height: 9px; margin: 0 7px 1px 1px; background: var(--warning); transform: rotate(45deg); border-radius: 1px; flex: none; vertical-align: middle; }
+.split-btn { display: inline-flex; align-items: stretch; }
+.split-btn > .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.split-btn > .btn.icon { width: 26px; border-top-left-radius: 0; border-bottom-left-radius: 0; border-left: 1px solid rgba(255, 255, 255, .28); }
+.po-tab-sep { align-self: center; width: 1px; height: 18px; margin: 0 6px; background: var(--border); flex: none; }

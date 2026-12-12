@@ -438,6 +438,12 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   every link real, statuses honest, no prices or compliance claims, coverage in step: `node scripts/learn/coverage.ts`).
   Tutorials only explain: nothing there acts on anyone's records. Never write up a flagged-off or planned feature as
   working there.
+  **A board as a project** (owner, 12 Dec 2026; `docs/projects/project-overview.md`; migration 0063, no flag: the owner
+  asked for it in the tool): every board's first tab, Overview, holds the summary, goal, client and the client's
+  coordinator, manager, health, dates, team, other details, scope (agreed or not agreed, who and when set by the
+  server), milestones (the board's tasks flagged in `task_schedules`) and the project's documents (Documents linked by
+  `board_id`); Import tasks reads a pasted or uploaded list from Claude, ChatGPT or a spreadsheet (`shared/task-import.ts`),
+  shows it, then makes ordinary tasks through the item service.
 - **KEVOS is the former name.** KEVOS® is a registered Australian trade mark (No. 2469816); BIZOMAT is **not**
   registered. Never write "®" or "TM" after BIZOMAT and never call it registered. KEVOS appears only as the former
   name (footer, trade mark notice, "Formerly" labels) and in historical docs.
