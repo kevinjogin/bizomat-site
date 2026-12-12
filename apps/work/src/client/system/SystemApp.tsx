@@ -105,6 +105,7 @@ const ERP_REPORT_LINKS: { key: string; label: string; what: string }[] = [
   { key: 'material-consumption', label: 'Material consumption', what: 'Materials issued to, returned from and scrapped against orders.' },
   { key: 'labour-utilisation', label: 'Labour utilisation', what: 'Hours recorded against available hours.' },
   { key: 'production-variance', label: 'Production variance', what: 'Estimated against actual cost of closed orders.' },
+  { key: 'standard-cost-variance', label: 'Standard cost variance', what: 'Actual cost of closed orders against their standard cost.' },
   { key: 'machine-downtime', label: 'Machine downtime', what: 'Downtime by machine and reason.' },
   { key: 'oee', label: 'Overall equipment effectiveness (OEE)', what: 'Availability, performance and quality by work centre and machine.' },
   { key: 'mrp-suggestions', label: 'MRP suggestions', what: 'What to make, buy or expedite.' },

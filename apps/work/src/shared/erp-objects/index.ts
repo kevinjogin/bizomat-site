@@ -9,12 +9,13 @@ import { PEOPLE_MODULES, PEOPLE_OBJECTS } from './defs/people';
 import { INDUSTRY_MODULES, INDUSTRY_OBJECTS } from './defs/industry';
 import { COMMERCE_MODULES, COMMERCE_OBJECTS } from './defs/commerce';
 import { PURCHASING_MODULES, PURCHASING_OBJECTS } from './defs/purchasing';
+import { COSTING_MODULES, COSTING_OBJECTS } from './defs/costing';
 
 export * from './types';
 export * from './roles';
 
-export const OBJECTS: readonly ObjectDef[] = [...CORE_OBJECTS, ...SALES_OBJECTS, ...OPERATIONS_OBJECTS, ...PEOPLE_OBJECTS, ...INDUSTRY_OBJECTS, ...COMMERCE_OBJECTS, ...PURCHASING_OBJECTS];
-export const MODULE_DEFS: readonly ModuleDef[] = [...CORE_MODULES, ...SALES_MODULES, ...OPERATIONS_MODULES, ...PEOPLE_MODULES, ...INDUSTRY_MODULES, ...COMMERCE_MODULES, ...PURCHASING_MODULES];
+export const OBJECTS: readonly ObjectDef[] = [...CORE_OBJECTS, ...SALES_OBJECTS, ...OPERATIONS_OBJECTS, ...PEOPLE_OBJECTS, ...INDUSTRY_OBJECTS, ...COMMERCE_OBJECTS, ...PURCHASING_OBJECTS, ...COSTING_OBJECTS];
+export const MODULE_DEFS: readonly ModuleDef[] = [...CORE_MODULES, ...SALES_MODULES, ...OPERATIONS_MODULES, ...PEOPLE_MODULES, ...INDUSTRY_MODULES, ...COMMERCE_MODULES, ...PURCHASING_MODULES, ...COSTING_MODULES];
 
 export const OBJECT_BY_KEY: Readonly<Record<string, ObjectDef>> = Object.fromEntries(OBJECTS.map((o) => [o.key, o]));
 export const MODULE_BY_KEY: Readonly<Record<string, ModuleDef>> = Object.fromEntries(MODULE_DEFS.map((m) => [m.key, m]));

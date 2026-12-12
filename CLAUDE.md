@@ -389,7 +389,9 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   Finance's ledger, recorded as planned), purchase returns with a debit note PDF (`docs/erp/purchase-returns.md`; Finance has
   no supplier credit notes: never claim the credit is posted), units of measure (`docs/erp/units-of-measure.md`, migration 0061: standard units built
   in, a product's own packs approved by someone else, order lines received into stock in the stock unit at a factor
-  fixed at the first receipt; sales, bills of materials and manufacturing stay in the stock unit).
+  fixed at the first receipt; sales, bills of materials and manufacturing stay in the stock unit), standard cost (`docs/erp/standard-cost.md`, migration 0062: standard cost changes by element,
+  rolled up from released bills of materials and routings, applied by someone other than the maker, each product's
+  history kept; the standard cost variance report; a standard never revalues stock and nothing is posted to Finance).
   **Example company** (owner, 14 Nov 2026; `src/worker/system/example.ts`, migration 0019): every account gets its own
   "Acme Studio (example)" of invented data in every tool on its first ERP visit, made through the app's own API; only
   its owner sees it, nobody can be invited to it, it sends no email, it is counted apart in the console, and it is

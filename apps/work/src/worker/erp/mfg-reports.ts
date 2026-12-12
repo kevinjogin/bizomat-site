@@ -12,6 +12,7 @@ import { csvResponse, dollars, validDate, wantsCsv } from './util';
 import { q6 } from './stock';
 import { ELEMENT_LABELS, COST_ELEMENTS, MO_STATUS, OP_STATUS, REPORT_KINDS, SUGGESTION_KINDS, addDays, label, parseDays, todayIso, weekday, workCentreDTO } from './manufacturing';
 import { capacityLoad, suggestionDTO } from './planning';
+import { standardsAt } from './standard-cost';
 
 export const mfgReportRoutes = new Hono<AppEnv>();
 
@@ -191,6 +192,97 @@ mfgReportRoutes.get('/c/:company/reports/production-variance', async (c) => {
     ]);
   }
   return c.json({ from: r.from, to: r.to, rows: list, totals, note: 'Orders closed in the period. Variance: actual less estimated; above zero costs more than estimated.', profitability: 'Job profitability is in its own report: orders made to order for a sales order line, their revenue against their actual cost.' });
+});
+
+// 5b. Standard cost variance (batch B2): closed manufacturing orders, actual cost against the standard in force when they
+// closed (standard cost history; else the standard a later change replaced; else the standard now) times the quantity
+// completed. By element only where the standard came from an applied change; materials include scrap.
+const STD_ELEMENTS = [
+  { key: 'materials', label: 'Materials and scrap', actual: ['materials', 'scrap'] },
+  { key: 'labour', label: 'Labour', actual: ['labour'] },
+  { key: 'machine', label: 'Machine', actual: ['machine'] },
+  { key: 'outsourcing', label: 'Outsourcing', actual: ['outsourcing'] },
+  { key: 'overheads', label: 'Overheads', actual: ['overheads'] },
+  { key: 'rework', label: 'Rework', actual: ['rework'] },
+] as const;
+const STD_SOURCE: Record<string, string> = { history: 'Standard cost change', before_change: 'Standard before the next change', current: 'Standard now (no history)', none: 'No standard cost' };
+
+mfgReportRoutes.get('/c/:company/reports/standard-cost-variance', async (c) => {
+  const a = await requireErp(c, 'reports.view');
+  const r = range(c);
+  const rows = await c.env.DB.prepare(
+    `SELECT mo.id, mo.number, mo.product_id, mo.quantity, mo.completed_qty, mo.closed_at, mo.currency, p.number AS product_number, p.name AS product_name, p.currency AS product_currency, k.element, k.actual_cents
+       FROM erp_mfg_orders mo JOIN erp_products p ON p.company_id = mo.company_id AND p.id = mo.product_id LEFT JOIN erp_mo_costs k ON k.company_id = mo.company_id AND k.mo_id = mo.id
+      WHERE mo.company_id = ? AND mo.status = 'closed' AND mo.closed_at >= ? AND mo.closed_at < ? ORDER BY mo.closed_at DESC, mo.number LIMIT 20000`,
+  )
+    .bind(a.companyId, r.fromMs, r.toMs)
+    .all<any>();
+  const orders = new Map<string, any>();
+  for (const x of rows.results) {
+    const o = orders.get(x.id) ?? { id: x.id, number: x.number, productId: x.product_id, productNumber: x.product_number, productName: x.product_name, productCurrency: x.product_currency, quantity: q6(x.quantity), completedQty: q6(x.completed_qty), closedAt: x.closed_at, currency: x.currency, actual: {} as Record<string, number> };
+    if (x.element) o.actual[x.element] = (o.actual[x.element] ?? 0) + Number(x.actual_cents);
+    orders.set(x.id, o);
+  }
+  const list = [...orders.values()];
+  const std = await standardsAt(c.env.DB, a.companyId, list.map((o) => ({ productId: o.productId, at: o.closedAt })));
+  const out = list.map((o, i) => {
+    const s = std[i];
+    const actualCents = Object.values(o.actual as Record<string, number>).reduce((n, v) => n + v, 0);
+    const comparable = s.unitCents !== null && o.currency === o.productCurrency;
+    const standardCents = comparable ? Math.round(s.unitCents! * o.completedQty) : null;
+    const elements = comparable && s.elements
+      ? STD_ELEMENTS.map((e) => {
+          const standard = e.key === 'rework' ? 0 : Math.round((s.elements as any)[e.key] * o.completedQty);
+          const actual = (e.actual as readonly string[]).reduce((n, k) => n + (o.actual[k] ?? 0), 0);
+          return { element: e.key, label: e.label, standardCents: standard, actualCents: actual, varianceCents: actual - standard };
+        })
+      : null;
+    return {
+      id: o.id,
+      number: o.number,
+      productId: o.productId,
+      productNumber: o.productNumber,
+      productName: o.productName,
+      quantity: o.quantity,
+      completedQty: o.completedQty,
+      closedAt: o.closedAt,
+      currency: o.currency,
+      standardUnitCents: comparable ? s.unitCents : null,
+      standardCents,
+      actualCents,
+      varianceCents: standardCents === null ? null : actualCents - standardCents,
+      source: o.currency !== o.productCurrency ? 'other_currency' : s.source,
+      sourceLabel: o.currency !== o.productCurrency ? `Order in ${o.currency}, standard in ${o.productCurrency}` : STD_SOURCE[s.source],
+      changeNumber: s.changeNumber,
+      elements,
+    };
+  });
+  const compared = out.filter((o) => o.varianceCents !== null);
+  const withElements = out.filter((o) => o.elements);
+  const totals = {
+    orders: out.length,
+    compared: compared.length,
+    standardCents: compared.reduce((n, o) => n + o.standardCents!, 0),
+    actualCents: compared.reduce((n, o) => n + o.actualCents, 0),
+    varianceCents: compared.reduce((n, o) => n + o.varianceCents!, 0),
+  };
+  const byElement = STD_ELEMENTS.map((e) => ({
+    element: e.key,
+    label: e.label,
+    standardCents: withElements.reduce((n, o) => n + o.elements!.find((x) => x.element === e.key)!.standardCents, 0),
+    actualCents: withElements.reduce((n, o) => n + o.elements!.find((x) => x.element === e.key)!.actualCents, 0),
+    varianceCents: withElements.reduce((n, o) => n + o.elements!.find((x) => x.element === e.key)!.varianceCents, 0),
+  }));
+  if (wantsCsv(c)) {
+    return csvResponse('standard-cost-variance', [
+      ['Order', 'Product', 'Name', 'Completed', 'Closed', 'Standard each', 'Standard', 'Actual', 'Variance', 'Currency', 'Standard from', 'Change', ...STD_ELEMENTS.flatMap((e) => [`${e.label} standard`, `${e.label} actual`])],
+      ...out.map((o) => [o.number, o.productNumber, o.productName, o.completedQty, day(o.closedAt), dollars(o.standardUnitCents), dollars(o.standardCents), dollars(o.actualCents), dollars(o.varianceCents), o.currency, o.sourceLabel, o.changeNumber ?? '', ...STD_ELEMENTS.flatMap((e) => {
+        const x = o.elements?.find((y) => y.element === e.key);
+        return x ? [dollars(x.standardCents), dollars(x.actualCents)] : ['', ''];
+      })]),
+    ]);
+  }
+  return c.json({ from: r.from, to: r.to, rows: out, totals, byElement, withElements: withElements.length, note: 'Orders closed in the period: actual cost against the standard in force when each closed, times the quantity completed. Above zero cost more than standard. By element only for orders whose standard came from an applied standard cost change. Nothing is posted to Finance.' });
 });
 
 // 6. Machine downtime: downtime reported on operations, by work centre and machine, with the reasons.

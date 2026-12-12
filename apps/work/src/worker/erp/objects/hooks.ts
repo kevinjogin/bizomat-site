@@ -15,6 +15,7 @@ import { releasedUnder } from '../contracts-po';
 import { applyCharges, shareCharges } from '../landed-cost';
 import { loadSettings } from '../settings';
 import { clean, normUnit, standardFactor, trimNum } from '../../../shared/erp-uom';
+import { ELEMENTS, ROLLING, applyStmts, checkBeforeApply, productsById } from '../standard-cost';
 
 export interface HookCtx {
   env: Env;
@@ -572,6 +573,42 @@ const COMPUTE: Record<string, Compute> = {
     d.releases = rel.orders;
     d.summary = `${label(ctx, 'supplier')}: ${lines.length} product${lines.length === 1 ? '' : 's'}${d.kind === 'price' ? ' at agreed prices' : ''}`;
   },
+  sc_change: async (ctx) => {
+    const d = ctx.data;
+    const lines = ctx.lines ?? [];
+    const settings = await loadSettings(ctx.db, ctx.a.companyId);
+    const products = await productsById(ctx.db, ctx.a.companyId, lines.map((l) => str(l.product)));
+    const rolling = ROLLING.get(ctx.recordId);
+    const seen = new Set<string>();
+    let currentTotal = 0;
+    let newTotal = 0;
+    for (const l of lines) {
+      const p = products.get(str(l.product));
+      if (!p) throw new HttpError(400, 'Choose the product of each line');
+      if (seen.has(p.id)) throw new HttpError(400, `${p.number} is on this change twice`);
+      seen.add(p.id);
+      if (p.currency !== settings.currency) throw new HttpError(400, `${p.number} is costed in ${p.currency}: standard costs are kept in the company’s stock currency (${settings.currency})`);
+      for (const k of ELEMENTS) {
+        if (l[k] === null || l[k] === undefined) continue;
+        if (num(l[k]) < 0) throw new HttpError(400, `${p.number}: a cost cannot be below zero`);
+        l[k] = Math.round(num(l[k]));
+      }
+      l.currentCost = p.standard_cost_cents;
+      const given = ELEMENTS.some((k) => l[k] !== null && l[k] !== undefined);
+      l.newCost = given ? ELEMENTS.reduce((n, k) => n + num(l[k]), 0) : null;
+      l.change = l.newCost !== null && p.standard_cost_cents !== null ? num(l.newCost) - p.standard_cost_cents : null;
+      // the basis: what a roll-up in progress set; else kept while the figures are those of the last save; else typed
+      const was = (ctx.beforeLines ?? []).find((b) => b.product === p.id);
+      const same = !!was && ELEMENTS.every((k) => (was[k] ?? null) === (l[k] ?? null));
+      l.basis = rolling?.get(p.id) ?? (same ? (was!.basis ?? null) : given ? 'Entered' : null);
+      currentTotal += p.standard_cost_cents ?? 0;
+      newTotal += num(l.newCost);
+    }
+    d.products = lines.length;
+    d.currentTotal = currentTotal;
+    d.newTotal = newTotal;
+    d.summary = `${lines.length} product${lines.length === 1 ? '' : 's'} from ${str(d.effectiveDate)}${str(d.reason) ? `: ${str(d.reason)}` : ''}`;
+  },
   cr_account: async (ctx) => {
     const d = ctx.data;
     if (d.onHold && !str(d.holdReason).trim()) throw new HttpError(400, 'Give the reason for the hold');
@@ -673,6 +710,13 @@ async function postedParts(db: D1Database, companyId: string, object: string, id
 }
 
 const AFTER: Record<string, After> = {
+  sc_change: async (ctx) => {
+    if (ctx.t.key !== 'apply') return [];
+    const lines = ctx.lines ?? [];
+    await checkBeforeApply(ctx.db, ctx.a.companyId, lines, str(ctx.data.effectiveDate), ctx.today);
+    const settings = await loadSettings(ctx.db, ctx.a.companyId);
+    return applyStmts(ctx.db, ctx.a, { id: ctx.row.id, number: ctx.row.number, version: ctx.row.version + 1, effectiveDate: str(ctx.data.effectiveDate) }, lines, settings.currency);
+  },
   lc_voucher: async (ctx) => {
     if (ctx.t.key !== 'apply') return [];
     const d = ctx.data;

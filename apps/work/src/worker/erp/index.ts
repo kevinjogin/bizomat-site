@@ -26,6 +26,7 @@ import { eventDTO, eventStmt } from './util';
 import { productRoutes } from './products';
 import { configuratorRoutes } from './configurator';
 import { atpRoutes } from './atp';
+import { standardCostRoutes } from './standard-cost';
 import { customerPortalStaffRoutes } from './customer-portal';
 import { sdsRoutes } from './sds';
 import { engineeringRoutes } from './engineering';
@@ -243,6 +244,7 @@ erpRoutes.route('/', productRoutes);
 erpRoutes.route('/', configuratorRoutes);
 // available to promise (batch B1, 11 Dec 2026)
 erpRoutes.route('/', atpRoutes);
+erpRoutes.route('/', standardCostRoutes);
 // the customer portal, the company's side (batch B1, 11 Dec 2026; flag customer_portal, off)
 erpRoutes.route('/', customerPortalStaffRoutes);
 erpRoutes.route('/', engineeringRoutes);

@@ -17,6 +17,7 @@ export const MFG_REPORTS: { key: string; label: string; what: string }[] = [
   { key: 'material-consumption', label: 'Material consumption', what: 'Materials issued, returned and scrapped against orders.' },
   { key: 'labour-utilisation', label: 'Labour utilisation', what: 'Hours recorded per work centre and person against available hours.' },
   { key: 'production-variance', label: 'Production variance', what: 'Closed orders: estimated against actual cost by element.' },
+  { key: 'standard-cost-variance', label: 'Standard cost variance', what: 'Closed orders: actual cost against the standard cost in force when they closed.' },
   { key: 'machine-downtime', label: 'Machine downtime', what: 'Downtime reported on the shop floor, by machine and reason.' },
   { key: 'oee', label: 'Overall equipment effectiveness (OEE)', what: 'Availability, performance and quality by work centre and machine, from what the shop floor recorded.' },
   { key: 'mrp-suggestions', label: 'MRP suggestions', what: 'What the latest MRP run suggests to make, buy or expedite.' },
@@ -151,6 +152,77 @@ export function ProductionVariance({ companyId }: { companyId: string }) {
         </>
       ) : null}
       <p className="muted small">{q.data?.profitability}</p>
+    </Shell>
+  );
+}
+
+interface StdVarianceRow {
+  id: string;
+  number: string;
+  productId: string;
+  productNumber: string;
+  productName: string;
+  quantity: number;
+  completedQty: number;
+  closedAt: number;
+  currency: string;
+  standardUnitCents: number | null;
+  standardCents: number | null;
+  actualCents: number;
+  varianceCents: number | null;
+  source: string;
+  sourceLabel: string;
+  changeNumber: string | null;
+}
+interface StdVarianceTotals { element: string; label: string; standardCents: number; actualCents: number; varianceCents: number }
+
+export function StandardCostVariance({ companyId }: { companyId: string }) {
+  const f = useFilters(['from', 'to']);
+  const q = useData<{ rows: StdVarianceRow[]; totals: { orders: number; compared: number; standardCents: number; actualCents: number; varianceCents: number }; byElement: StdVarianceTotals[]; withElements: number; note: string }>(companyId, `/reports/standard-cost-variance?${f.qs}`);
+  const d = q.data;
+  const tone = (v: number | null) => `num${v !== null && v > 0 ? ' erp-neg' : ''}`;
+  return (
+    <Shell title="Standard cost variance" companyId={companyId} csv={`/reports/standard-cost-variance?${f.qs}`} error={q.error} loading={!d} retry={() => q.refetch()} note={d?.note} filters={<DateRange f={f} />}>
+      {d && !d.rows.length ? <Empty>No orders closed in this period.</Empty> : d ? (
+        <>
+          <div className="report-kpis">
+            <div className="report-kpi"><span className="report-kpi-label">Orders compared</span><strong className="report-kpi-value">{d.totals.compared} of {d.totals.orders}</strong></div>
+            <div className="report-kpi"><span className="report-kpi-label">At standard</span><strong className="report-kpi-value">{money(d.totals.standardCents)}</strong></div>
+            <div className="report-kpi"><span className="report-kpi-label">Actual</span><strong className="report-kpi-value">{money(d.totals.actualCents)}</strong></div>
+            <div className="report-kpi"><span className="report-kpi-label">Variance</span><strong className={`report-kpi-value${d.totals.varianceCents > 0 ? ' neg' : ''}`}>{money(d.totals.varianceCents)}</strong></div>
+          </div>
+          {d.withElements ? (
+            <>
+              <h3 className="erp-h3">By element ({d.withElements} {d.withElements === 1 ? 'order' : 'orders'} with a standard from a change)</h3>
+              <div className="crm-table-scroll">
+                <table className="data-table">
+                  <thead><tr><th>Element</th><th className="num">Standard</th><th className="num">Actual</th><th className="num">Variance</th></tr></thead>
+                  <tbody>{d.byElement.map((t) => <tr key={t.element}><td>{t.label}</td><td className="num">{money(t.standardCents)}</td><td className="num">{money(t.actualCents)}</td><td className={tone(t.varianceCents)}>{money(t.varianceCents)}</td></tr>)}</tbody>
+                </table>
+              </div>
+            </>
+          ) : null}
+          <h3 className="erp-h3">Each order</h3>
+          <div className="crm-table-scroll">
+            <table className="data-table responsive">
+              <thead><tr><th>Order</th><th>Standard from</th><th className="num">Completed</th><th className="num">Standard each</th><th className="num">At standard</th><th className="num">Actual</th><th className="num">Variance</th></tr></thead>
+              <tbody>
+                {d.rows.map((r) => (
+                  <tr key={r.id}>
+                    <td data-label="Order">{moLink(companyId, r.id, r.number)} <span className="muted small">{r.productNumber} {r.productName}</span></td>
+                    <td data-label="Standard from" className="small">{r.sourceLabel}{r.changeNumber ? ` ${r.changeNumber}` : ''}</td>
+                    <td data-label="Completed" className="num">{qty(r.completedQty)}</td>
+                    <td data-label="Standard each" className="num">{money(r.standardUnitCents, r.currency)}</td>
+                    <td data-label="At standard" className="num">{money(r.standardCents, r.currency)}</td>
+                    <td data-label="Actual" className="num">{money(r.actualCents, r.currency)}</td>
+                    <td data-label="Variance" className={tone(r.varianceCents)}>{r.varianceCents === null ? <span className="muted small">Not compared</span> : money(r.varianceCents, r.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      ) : null}
     </Shell>
   );
 }
