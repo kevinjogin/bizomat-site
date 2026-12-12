@@ -33,6 +33,16 @@ created from the same page.
   could not be matched is listed after the import. Up to 500 tasks, 50 subtasks each.
 - Documents are the Documents tool's own, linked by `documents.board_id`; the Overview lists those not tied to a task.
 
+## Rich text
+
+The summary, goal, each scope item and its note, and the values of other details are rich text
+(`apps/work/src/shared/rich-text.ts`; editor and viewer in `apps/work/src/client/components/rich/RichText.tsx`): TipTap
+JSON limited to paragraphs, headings, bulleted, numbered and check lists, quotes, rules, line breaks and the marks bold,
+italic, underline, strike, code and links (http, https and mailto only). The server keeps only that (`sanitizeRich`);
+text saved before rich text is read as paragraphs and bullets. The viewer draws React elements, never HTML; the HTML
+report uses `richHtml`, which escapes every text; the PDF keeps headings, paragraphs and lists; Excel holds plain text.
+Names, contacts, dates, the reference and the location stay plain.
+
 ## In the project reports
 
 Section C (Project overview) of every project report opens with the Overview (`services/reports/project-brief.ts`,
