@@ -21,7 +21,7 @@ const fmtDate = (d: string | null | undefined) => (d ? new Date(`${d}T00:00:00Z`
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 86_400_000);
 
 export function useProject(boardId: string) {
-  return useQuery({ queryKey: ['project', boardId], queryFn: () => get<ProjectDTO>(`/boards/${boardId}/project`) });
+  return useQuery({ queryKey: ['project', boardId], queryFn: () => get<ProjectDTO>(`/boards/${boardId}/overview`) });
 }
 
 export default function ProjectOverview({ bundle, onOpenItem }: { bundle: BoardBundle; onOpenItem: (id: string) => void }) {
@@ -44,7 +44,7 @@ export default function ProjectOverview({ bundle, onOpenItem }: { bundle: BoardB
   const save = async (next: Overview, done?: string) => {
     setSaving(true);
     try {
-      const res = await patch<ProjectDTO>(`/boards/${boardId}/project`, { overview: next, version: d.version });
+      const res = await patch<ProjectDTO>(`/boards/${boardId}/overview`, { overview: next, version: d.version });
       qc.setQueryData(['project', boardId], res);
       if (done) toast(done);
       return true;

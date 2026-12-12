@@ -53,10 +53,10 @@ describe('a board as a project', () => {
   it('saves the overview and scope with a version, never over someone else’s save', async () => {
     const c = await signup('Kevin Planner');
     const b = await createBoard(c);
-    const empty = await c.json('GET', `/api/boards/${b.board.id}/project`);
+    const empty = await c.json('GET', `/api/boards/${b.board.id}/overview`);
     expect(empty.version).toBe(0);
     expect(empty.canEdit).toBe(true);
-    const saved = await c.json('PATCH', `/api/boards/${b.board.id}/project`, {
+    const saved = await c.json('PATCH', `/api/boards/${b.board.id}/overview`, {
       version: 0,
       overview: { summary: 'Upgrade the pump station', client: 'Riverside Water', clientCoordinator: { name: 'Alex', email: 'alex@example.com' }, managerId: c.userId, health: 'on_track', team: [{ userId: c.userId, name: 'Kevin Planner', role: 'PM' }, { name: 'Jo Chen', role: 'Client engineer' }], scope: [{ id: 's1', text: 'Two pumps', status: 'agreed' }, { id: 's2', text: 'SCADA link', status: 'not_agreed', changedBy: 'someone-else' }] },
     });
@@ -65,13 +65,13 @@ describe('a board as a project', () => {
     // who set a scope item's status comes from the session, never the request
     expect(saved.overview.scope.map((s: any) => s.changedBy)).toEqual([c.userId, c.userId]);
     // a save made from an older version is refused
-    expect((await c.req('PATCH', `/api/boards/${b.board.id}/project`, { version: 0, overview: { summary: 'Mine' } })).status).toBe(409);
+    expect((await c.req('PATCH', `/api/boards/${b.board.id}/overview`, { version: 0, overview: { summary: 'Mine' } })).status).toBe(409);
     // the manager must be in the workspace
     const other = await signup('Outsider');
-    expect((await c.req('PATCH', `/api/boards/${b.board.id}/project`, { version: 1, overview: { ...saved.overview, managerId: other.userId } })).status).toBe(400);
+    expect((await c.req('PATCH', `/api/boards/${b.board.id}/overview`, { version: 1, overview: { ...saved.overview, managerId: other.userId } })).status).toBe(400);
     // someone outside the workspace cannot read or change it
-    expect((await other.req('GET', `/api/boards/${b.board.id}/project`)).status).toBe(404);
-    expect((await other.req('PATCH', `/api/boards/${b.board.id}/project`, { version: 1, overview: {} })).status).toBe(404);
+    expect((await other.req('GET', `/api/boards/${b.board.id}/overview`)).status).toBe(404);
+    expect((await other.req('PATCH', `/api/boards/${b.board.id}/overview`, { version: 1, overview: {} })).status).toBe(404);
   });
 
   it('adds milestones, marks tasks as milestones and imports tasks', async () => {
@@ -79,12 +79,12 @@ describe('a board as a project', () => {
     const b = await createBoard(c);
     const [person, status, due] = b.columns;
     const ms = await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Design approved', date: '2026-12-20', groupId: b.groups[0].id });
-    let p = await c.json('GET', `/api/boards/${b.board.id}/project`);
+    let p = await c.json('GET', `/api/boards/${b.board.id}/overview`);
     expect(p.milestones).toEqual([expect.objectContaining({ itemId: ms.id, name: 'Design approved', date: '2026-12-20', done: false })]);
     const task = await c.json('POST', `/api/boards/${b.board.id}/items`, { name: 'Handover', values: { [due.id]: '2027-02-15' } });
     await c.json('POST', `/api/items/${task.id}/milestone`, { milestone: true });
     await c.json('POST', `/api/items/${ms.id}/milestone`, { milestone: false });
-    p = await c.json('GET', `/api/boards/${b.board.id}/project`);
+    p = await c.json('GET', `/api/boards/${b.board.id}/overview`);
     expect(p.milestones.map((m: any) => [m.name, m.date])).toEqual([['Handover', '2027-02-15']]);
 
     const res = await c.json('POST', `/api/boards/${b.board.id}/import`, {
@@ -105,7 +105,7 @@ describe('a board as a project', () => {
     expect(bundle.items.filter((i: any) => i.parentItemId === survey.id).map((i: any) => i.name).sort()).toEqual(['Book access', 'Take photos']);
     const design = bundle.groups.find((g: any) => g.name === 'Design work');
     expect(bundle.items.find((i: any) => i.name === 'Install pumps').groupId).toBe(design.id);
-    p = await c.json('GET', `/api/boards/${b.board.id}/project`);
+    p = await c.json('GET', `/api/boards/${b.board.id}/overview`);
     expect(p.milestones.map((m: any) => m.name)).toEqual(['Commissioning', 'Handover']);
     expect(p.stats.done).toBeGreaterThanOrEqual(1);
     // nothing is made from an empty list, or by someone outside the workspace

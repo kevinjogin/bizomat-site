@@ -3,8 +3,8 @@
 // list written by an AI assistant or by hand (parsed on the screen by shared/task-import.ts, made here through the
 // normal item service, so values are validated, activity is recorded and automations run).
 //
-//   GET   /boards/:id/project            overview, milestones and task counts (anyone who can open the board)
-//   PATCH /boards/:id/project            change the overview and scope {overview, version} (edit access)
+//   GET   /boards/:id/overview           overview, milestones and task counts (anyone who can open the board)
+//   PATCH /boards/:id/overview           change the overview and scope {overview, version} (edit access)
 //   POST  /boards/:id/milestones         add a milestone {name, date, groupId?} (create tasks)
 //   POST  /items/:id/milestone           mark or unmark a task as a milestone {milestone, date?} (edit the task)
 //   POST  /boards/:id/import             make tasks {tasks: ImportTask[], groupId?} (create tasks)
@@ -116,12 +116,12 @@ async function projectDTO(db: D1Database, board: { id: string; settings_json: st
   };
 }
 
-projectRoutes.get('/boards/:id/project', async (c) => {
+projectRoutes.get('/boards/:id/overview', async (c) => {
   const p = await requireProject(c.env.DB, c.req.param('id'), c.get('user').id, 'view');
   return c.json(await projectDTO(c.env.DB, p.board, p.caps));
 });
 
-projectRoutes.patch('/boards/:id/project', async (c) => {
+projectRoutes.patch('/boards/:id/overview', async (c) => {
   const user = c.get('user');
   const p = await requireProject(c.env.DB, c.req.param('id'), user.id, 'edit');
   const input = await body(c, z.object({ overview: z.record(z.string(), z.unknown()), version: z.number().int().min(0) }));
