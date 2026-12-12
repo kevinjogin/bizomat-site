@@ -4,7 +4,7 @@ Generated from `apps/work/src/shared/erp-catalogue.ts` by `npx tsx scripts/erp/m
 (`apps/work/test-node/erp-modules-doc.test.ts` fails when this file is out of step). The same catalogue is the ERP's
 All modules page (`/erp/c/<company>/modules`) and its API (`GET /api/erp/c/<company>/catalogue`).
 
-Totals: 97 modules; 34 live, 29 live and extended, 34 new, 0 partly built, 0 planned.
+Totals: 97 modules; 33 live, 30 live and extended, 34 new, 0 partly built, 0 planned.
 
 Statuses: Live (built, tested and live before 20 Nov 2026), Live, extended (extended on 20 Nov 2026), New (built on
 20 Nov 2026 on the modules framework, `apps/work/src/shared/erp-objects`), Partly built (what is missing is named),
@@ -104,7 +104,7 @@ Planned (not built). Implemented 20 Nov 2026 for New and extended modules; produ
 | 62 | Subcontracting and outsourced manufacturing | New | `/erp/c/{co}/m/subcontracting` | Subcontract orders with the manufacturing order, materials sent, what comes back and its cost; outsourced operations on routings. Records: subcontract orders. | Stock moves to and from the subcontractor are made in Inventory. | 60, 35 | test/erp-modules.test.ts |
 | 63 | Product configuration and variant management | Live, extended | `/erp/c/{co}/products` | Product variants by size, model, configuration, material, finish and options; configure-to-order on a base product: options and values with price, cost and SKU changes, rules that require or exclude values, a configuration checked and priced as it is chosen, and one variant made per configuration and found again for the same choice. | Bills of materials and routings are not yet generated from a configuration; no visual configurator. |  | test/erp.test.ts, test/erp-configure.test.ts |
 | 64 | Manufacturing execution system (MES) | Live, extended | `/erp/c/{co}/erp-reports/oee` | The shop floor screen records labour, machine time, output, scrap, rework and downtime; now the OEE report (availability, performance, quality) by work centre and machine, which says when a figure cannot be calculated. | Machines do not send data: time and counts are entered on the shop floor. |  | test/erp-r3.test.ts |
-| 65 | Manufacturing costing and production performance | Live | `/erp/c/{co}/manufacturing` | Estimated against actual cost by element, variances, job profitability, eight reports. |  |  | test/erp-r3.test.ts |
+| 65 | Manufacturing costing and production performance | Live, extended | `/erp/c/{co}/manufacturing` | Estimated against actual cost by element, variances, job profitability, eight reports. Standard cost (12 Dec 2026): standard cost changes set each product’s standard by element (materials, labour, machine, outsourcing, overheads), rolled up for made products from the released bill of materials and routing (a sub-assembly at its new standard when it is on the same change, set-up time shared over a build quantity) and typed for bought ones; someone other than the maker approves and applies a change, only while the standards it replaces are the ones it shows, and each product keeps its standard cost history. The standard cost variance report compares closed manufacturing orders with the standard in force when they closed, by element. | Stock keeps its weighted average or FIFO valuation (no standard costing method), and no variance is posted to Finance’s ledger; no future-dated standards or cost sets. |  | test/erp-r3.test.ts, test/erp-standard-cost.test.ts |
 
 ## G. Quality, engineering and maintenance
 
