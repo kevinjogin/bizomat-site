@@ -158,7 +158,7 @@ describe('D1 binding: errors and constraints', () => {
 
   it('handles empty input and multiple statements like D1', async () => {
     expect((await errorOf(db.prepare('').all())).message).toBe('D1_ERROR: No SQL statements detected.');
-    expect((await errorOf(db.prepare('-- nothing').all())).message).toBe('D1_ERROR: SQL code did not contain a statement.');
+    expect((await errorOf(db.prepare('-- nothing').all())).message).toBe('D1_ERROR: No SQL statements detected.');
     expect((await errorOf(db.prepare('SELECT 1;;').all())).message).toBe('D1_ERROR: SQL code did not contain a statement.');
     expect(await db.prepare('SELECT 1 AS a;').first()).toEqual({ a: 1 });
     const multi = await db.prepare("INSERT INTO p (id) VALUES ('m1'); SELECT count(*) AS n FROM p WHERE id = 'm1'").all();
