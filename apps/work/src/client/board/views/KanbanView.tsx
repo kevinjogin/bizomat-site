@@ -148,7 +148,7 @@ export function KanbanView(props: BoardViewProps) {
                     onContextMenu={(e) => canEdit && ctxMenu.open(e, item.id)}
                   >
                     <div className="row" style={{ alignItems: 'flex-start' }}>
-                      <span className="kname grow">{item.name}</span>
+                      <span className="kname grow">{schedule.get(item.id)?.milestone ? <span className="ms-diamond" title="Milestone" aria-label="Milestone: " /> : null}{item.name}</span>
                       {canEdit ? (
                         <button className="btn ghost icon sm" aria-label={`Actions for ${item.name}`} onClick={(e) => { e.stopPropagation(); ctxMenu.open(e as any, item.id); }}>
                           <Icon name="more" />

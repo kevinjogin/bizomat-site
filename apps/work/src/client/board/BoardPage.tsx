@@ -26,8 +26,12 @@ import { WorkspaceDot } from '../components/workspace/WorkspaceIdentity';
 import { SCHEDULE_FILTERS, ScheduleContext, matchesScheduleFilter, useSchedule, useScheduleIndexValue, type ScheduleFilter } from './controls/schedule';
 
 const ProjectControls = lazy(() => import('./controls/ProjectControls'));
+const ProjectOverview = lazy(() => import('./project/ProjectOverview'));
+const MilestoneDialog = lazy(() => import('./project/MilestoneDialog').then((m) => ({ default: m.MilestoneDialog })));
+const ImportTasksDialog = lazy(() => import('./project/ImportTasksDialog').then((m) => ({ default: m.ImportTasksDialog })));
 
-export default function BoardPage() {
+/** `overview`: the board's Overview tab (the project's summary, details, team, scope and milestones) instead of a view. */
+export default function BoardPage({ overview = false }: { overview?: boolean }) {
   const { boardId, viewId } = useParams();
   const ws = useWorkspace();
   const { session } = useSession();
@@ -49,7 +53,7 @@ export default function BoardPage() {
   })), [boardItems, timezone]);
   const [quick, setQuick] = useState<QuickFilters>({ search: '', personId: null });
   const [localSettings, setLocalSettings] = useState<Record<string, ViewSettings>>({});
-  const [dialog, setDialog] = useState<null | 'settings' | 'members' | 'automations' | 'activity' | 'reports' | 'finance' | 'controls'>(params.get('automations') ? 'automations' : params.get('reports') ? 'reports' : params.get('controls') ? 'controls' : null);
+  const [dialog, setDialog] = useState<null | 'settings' | 'members' | 'automations' | 'activity' | 'reports' | 'finance' | 'controls' | 'milestone' | 'import'>(params.get('automations') ? 'automations' : params.get('reports') ? 'reports' : params.get('controls') ? 'controls' : null);
   const [reparenting, setReparenting] = useState<ItemDTO | null>(null);
   const [moving, setMoving] = useState<{ itemIds: string[]; name?: string } | null>(null);
   // One schedule calculation (on the server) shared by every view, the task panel and Project controls.
@@ -93,7 +97,7 @@ export default function BoardPage() {
     const created = await actions.createItem({ name: 'New item', groupId: bundle.groups[0]?.id, position: 'top' });
     if (created) openItem(created.id);
   };
-  useShortcut('n', newItem, canEdit);
+  useShortcut('n', newItem, canEdit && !overview);
 
   if (q.isLoading) return <Loading label="Loading board…" />;
   if (q.error) {
@@ -139,9 +143,16 @@ export default function BoardPage() {
     <ScheduleContext.Provider value={schedIndex}>
     <div className="page full">
       <BoardHeader bundle={bundle} canEdit={canEdit} live={live} onOpen={setDialog} actions={actions} wsId={ws.id} />
-      <ViewTabs views={views} activeId={baseView.id} wsId={ws.id} boardId={bundle.board.id} canEdit={canEdit} actions={actions} userId={userId} navigate={navigate} />
-      <Toolbar bundle={{ ...bundle, columns: view.type === 'table' ? tableColumns : viewColumns }} view={view} quick={quick} setQuick={setQuick} updateSettings={updateViewSettings} canEdit={canEdit} onNewItem={newItem} members={members} />
-      {showSchedFilter ? (
+      <ViewTabs views={views} activeId={overview ? 'overview' : baseView.id} wsId={ws.id} boardId={bundle.board.id} canEdit={canEdit} actions={actions} userId={userId} navigate={navigate} />
+      {overview ? (
+        <div className="view-body po-body">
+          <Suspense fallback={<Loading />}>
+            <ProjectOverview bundle={bundle} onOpenItem={openItem} />
+          </Suspense>
+        </div>
+      ) : null}
+      {!overview ? <Toolbar bundle={{ ...bundle, columns: view.type === 'table' ? tableColumns : viewColumns }} view={view} quick={quick} setQuick={setQuick} updateSettings={updateViewSettings} canEdit={canEdit} onNewItem={newItem} onNewMilestone={bundle.board.caps?.createTasks === false ? undefined : () => setDialog('milestone')} onImport={bundle.board.caps?.createTasks === false ? undefined : () => setDialog('import')} members={members} /> : null}
+      {!overview && showSchedFilter ? (
         <div className="sched-filter-bar">
           <label className="small muted" htmlFor="sched-filter">Critical path</label>
           <select id="sched-filter" className="select sm" value={schedFilter} onChange={(e) => setSchedFilter(e.target.value as ScheduleFilter)}>
@@ -152,14 +163,14 @@ export default function BoardPage() {
         </div>
       ) : null}
       {bundle.board.archivedAt ? <div className="info-box" style={{ margin: 'var(--ui-s8, 8px) var(--ui-s24, 24px)' }}><Icon name="archive" /> This board is archived and read-only. {bundle.board.access === 'admin' ? 'Restore it from board settings.' : ''}</div> : null}
-      <div className="view-body">
+      {!overview ? <div className="view-body">
         <Suspense fallback={<Loading />}>
           {items.length === 0 && computed.filter((i) => !i.parentItemId).length > 0 && view.type !== 'form' ? (
             <div className="info-box" style={{ margin: 'var(--ui-s12, 12px) var(--ui-s24, 24px)' }}>No items match the current filters. <button className="btn sm" onClick={() => { setQuick({ search: '', personId: null }); updateViewSettings({ filter: { op: 'and', rules: [] } }); }}>Clear filters</button></div>
           ) : null}
           <ViewComp {...viewProps} />
         </Suspense>
-      </div>
+      </div> : null}
       {itemId ? <ItemPanel itemId={itemId} bundle={bundle} computedItems={computed} actions={actions} canEdit={canEdit} onClose={closeItem} onOpen={openItem} members={members} memberName={memberName} onMove={moveItems} onReparent={setReparenting} /> : null}
       {reparenting ? <ReparentDialog task={reparenting} items={computed} onClose={() => setReparenting(null)} onMoved={() => {
         setReparenting(null);
@@ -184,6 +195,11 @@ export default function BoardPage() {
       {dialog === 'activity' ? <BoardActivity boardId={bundle.board.id} onClose={() => setDialog(null)} onOpenItem={(id) => { setDialog(null); openItem(id); }} /> : null}
       {dialog === 'reports' ? <ReportsDialog bundle={bundle} onClose={() => { setDialog(null); setParams((p) => { const n = new URLSearchParams(p); n.delete('reports'); return n; }); }} /> : null}
       {dialog === 'finance' ? <FinancePanel bundle={bundle} onClose={() => setDialog(null)} /> : null}
+      {dialog === 'milestone' || dialog === 'import' ? (
+        <Suspense fallback={null}>
+          {dialog === 'milestone' ? <MilestoneDialog bundle={bundle} onClose={() => setDialog(null)} onDone={(id) => { void actions.refresh(); void qc.invalidateQueries({ queryKey: ['project', bundle.board.id] }); openItem(id); }} /> : <ImportTasksDialog bundle={bundle} onClose={() => setDialog(null)} onDone={() => { void actions.refresh(); void qc.invalidateQueries({ queryKey: ['project', bundle.board.id] }); }} />}
+        </Suspense>
+      ) : null}
       {dialog === 'controls' ? (
         <Suspense fallback={<Loading />}>
           <ProjectControls bundle={bundle} onClose={() => { setDialog(null); setParams((p) => { const n = new URLSearchParams(p); n.delete('controls'); return n; }); }} onOpenItem={(id) => openItem(id)} />
@@ -270,6 +286,10 @@ function ViewTabs({ views, activeId, wsId, boardId, canEdit, actions, userId, na
   return (
     <div className="board-header" style={{ paddingTop: 'var(--ui-s4, 4px)' }}>
       <div className="tabs" role="tablist" ref={tabRef} style={{ borderBottom: 0 }}>
+        <button role="tab" aria-selected={activeId === 'overview'} className={`tab po-tab${activeId === 'overview' ? ' active' : ''}`} onClick={() => navigate(`/w/${wsId}/boards/${boardId}/overview`)}>
+          <Icon name="briefcase" size={14} /> Overview
+        </button>
+        <span className="po-tab-sep" aria-hidden="true" />
         {views.map((v) => (
           <div key={v.id} className="row" style={{ gap: 0 }}>
             {renaming === v.id ? (

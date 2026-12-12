@@ -13,7 +13,9 @@ import { isUnsaved, itemKey } from './useBoard';
 import { ColumnDialog } from './ColumnDialog';
 import { BASE } from '../lib/base';
 import { GroupDescriptionPreview, GroupInfoPanel, groupFigures } from './GroupDescription';
-import { CriticalBadge, TaskKey, useScheduleIndex } from './controls/schedule';
+import { CriticalBadge, TaskKey, invalidateControls, useScheduleIndex } from './controls/schedule';
+import { useQueryClient } from '@tanstack/react-query';
+import { errorMessage, post } from '../lib/api';
 import { MoveDialog, useMoveEnabled } from './MoveDialog';
 
 interface Section {
@@ -461,7 +463,8 @@ function moveGroup(props: BoardViewProps, g: GroupDTO, dir: number) {
 function NameCell({ item, props, subCount, open, toggle, isSub }: { item: ItemDTO; props: BoardViewProps; subCount: number; open: boolean; toggle: () => void; isSub?: boolean }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(item.name);
-  const criticality = useScheduleIndex().byItem.get(item.id)?.criticality;
+  const sched = useScheduleIndex().byItem.get(item.id);
+  const criticality = sched?.criticality;
   const save = () => {
     setEditing(false);
     const n = name.trim();
@@ -492,6 +495,7 @@ function NameCell({ item, props, subCount, open, toggle, isSub }: { item: ItemDT
           }}
           title="Click to open, double-click to rename"
         >
+          {sched?.milestone ? <span className="ms-diamond" title="Milestone" aria-label="Milestone: " /> : null}
           {item.name}
         </span>
       )}
@@ -625,6 +629,8 @@ export function ItemMenu({ item, props, close, onAddSubitem }: { item: ItemDTO; 
   const toast = useToast();
   const { actions, canEdit, bundle } = props;
   const canMove = useMoveEnabled(bundle.board.id, canEdit && !item.parentItemId) && !!bundle.board.caps?.deleteTasks;
+  const isMilestone = !!useScheduleIndex().byItem.get(item.id)?.milestone;
+  const qc = useQueryClient();
   return (
     <>
       <MenuItem icon="chevronRight" onClick={() => { close(); props.openItem(item.id); }}>Open item</MenuItem>
@@ -634,6 +640,19 @@ export function ItemMenu({ item, props, close, onAddSubitem }: { item: ItemDTO; 
           {item.parentItemId && props.reparent ? <MenuItem icon="folder" onClick={() => { close(); props.reparent?.(item); }}>Move to another task</MenuItem> : null}
           {!item.parentItemId ? <MenuItem icon="subitem" onClick={() => { close(); onAddSubitem?.(item.id); actions.createItem({ name: 'New subitem', parentItemId: item.id }); }}>Add subitem</MenuItem> : null}
           <MenuItem icon="copy" onClick={() => { close(); actions.duplicateItem(item.id); }}>Duplicate</MenuItem>
+          {!item.parentItemId ? (
+            <MenuItem icon="diamond" onClick={async () => {
+              close();
+              try {
+                await post(`/items/${item.id}/milestone`, { milestone: !isMilestone });
+                invalidateControls(qc, bundle.board.id);
+                void qc.invalidateQueries({ queryKey: ['project', bundle.board.id] });
+                toast(isMilestone ? 'No longer a milestone' : 'Marked as a milestone');
+              } catch (e) {
+                toast(errorMessage(e), 'error');
+              }
+            }}>{isMilestone ? 'Not a milestone' : 'Mark as milestone'}</MenuItem>
+          ) : null}
           {!item.parentItemId ? (
             <>
               <div className="menu-label">Move to group</div>

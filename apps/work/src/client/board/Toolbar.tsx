@@ -3,7 +3,7 @@ import { getColumnType, labelsOf } from '../../shared/columns';
 import { OPERATOR_LABELS, isGroup, opNeedsValue, operatorsFor, type FilterGroup, type FilterRule } from '../../shared/filters';
 import type { BoardBundle, ColumnDTO, MemberDTO, ViewDTO, ViewSettings } from '../../shared/types';
 import { Icon } from '../components/ui/Icon';
-import { Popover } from '../components/ui/overlays';
+import { Dropdown, MenuItem, Popover } from '../components/ui/overlays';
 import { Avatar } from '../components/ui/ui';
 import type { QuickFilters } from './filtering';
 
@@ -23,6 +23,8 @@ export function Toolbar({
   updateSettings,
   canEdit,
   onNewItem,
+  onNewMilestone,
+  onImport,
   members,
 }: {
   bundle: BoardBundle;
@@ -32,6 +34,9 @@ export function Toolbar({
   updateSettings: (p: Partial<ViewSettings>) => void;
   canEdit: boolean;
   onNewItem: () => void;
+  /** Add a milestone; import tasks from pasted text or a file (both need the right to create tasks). */
+  onNewMilestone?: () => void;
+  onImport?: () => void;
   members: MemberDTO[];
 }) {
   const [open, setOpen] = useState<null | 'filter' | 'sort' | 'group' | 'hide' | 'person'>(null);
@@ -45,9 +50,21 @@ export function Toolbar({
   return (
     <div className="toolbar" role="toolbar" aria-label="Board tools">
       {canEdit ? (
-        <button className="btn primary sm" onClick={onNewItem}>
-          <Icon name="plus" /> New item
-        </button>
+        <div className="split-btn">
+          <button className="btn primary sm" onClick={onNewItem}>
+            <Icon name="plus" /> New item
+          </button>
+          {onNewMilestone || onImport ? (
+            <Dropdown label="More ways to add" width={230} trigger={(open, ref) => <button ref={ref} className="btn primary sm icon" aria-label="More ways to add tasks" onClick={open}><Icon name="chevronDown" size={13} /></button>}>
+              {(close) => (
+                <>
+                  {onNewMilestone ? <MenuItem icon="diamond" onClick={() => { close(); onNewMilestone(); }}>New milestone</MenuItem> : null}
+                  {onImport ? <MenuItem icon="upload" onClick={() => { close(); onImport(); }}>Import tasks (paste or file)</MenuItem> : null}
+                </>
+              )}
+            </Dropdown>
+          ) : null}
+        </div>
       ) : null}
       <div className="row" style={{ position: 'relative' }}>
         <Icon name="search" className="muted" />

@@ -115,6 +115,7 @@ export function useBoardRealtime(boardId: string | undefined, selfId: string) {
           if (debounce) clearTimeout(debounce);
           debounce = setTimeout(() => {
             qc.invalidateQueries({ queryKey: ['board', boardId] });
+            qc.invalidateQueries({ queryKey: ['project', boardId] });
             if (msg.itemId) qc.invalidateQueries({ queryKey: ['item', msg.itemId] });
           }, 150);
         } catch {
