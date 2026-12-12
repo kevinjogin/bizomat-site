@@ -4,7 +4,7 @@ Generated from `apps/work/src/shared/erp-catalogue.ts` by `npx tsx scripts/erp/m
 (`apps/work/test-node/erp-modules-doc.test.ts` fails when this file is out of step). The same catalogue is the ERP's
 All modules page (`/erp/c/<company>/modules`) and its API (`GET /api/erp/c/<company>/catalogue`).
 
-Totals: 97 modules; 33 live, 30 live and extended, 34 new, 0 partly built, 0 planned.
+Totals: 97 modules; 32 live, 31 live and extended, 34 new, 0 partly built, 0 planned.
 
 Statuses: Live (built, tested and live before 20 Nov 2026), Live, extended (extended on 20 Nov 2026), New (built on
 20 Nov 2026 on the modules framework, `apps/work/src/shared/erp-objects`), Partly built (what is missing is named),
@@ -127,7 +127,7 @@ Planned (not built). Implemented 20 Nov 2026 for New and extended modules; produ
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 76 | Transportation management (TMS) | New | `/erp/c/{co}/m/transport` | Delivery runs with vehicle, driver and stops linked to shipments; carriers and shipments in Supply chain. Records: transport runs. | Route optimisation and carrier bookings. | 51, 77 | test/erp-modules.test.ts |
 | 77 | Fleet management | New | `/erp/c/{co}/m/fleet` | Vehicles, fuel with consumption, trip logbook, registration and insurance reminders, maintenance assets. Records: vehicles, fuel, trips (logbook). |  | 72 | test/erp-modules.test.ts |
-| 78 | Project management | Live | `/tasks/` | Workspaces, boards, timelines with dependencies, milestones, goals, dashboards, documents, automations. |  |  | test/boards.test.ts, test/schedule-engine.test.ts |
+| 78 | Project management | Live, extended | `/tasks/` | Workspaces, boards, timelines with dependencies, milestones, goals, dashboards, documents, automations. Each board is a project with an Overview (12 Dec 2026): summary, goal, client and the client’s coordinator, manager, health, dates, team, other details, scope agreed and not agreed, milestones and the project’s documents; tasks imported from a list written by an AI assistant or a spreadsheet, checked before they are added. | Billing from milestones; scope changes are not a formal change-request workflow. |  | test/boards.test.ts, test/schedule-engine.test.ts, test/project-overview.test.ts |
 | 79 | Project accounting and cost control | Live, extended | `/erp/c/{co}/m/timesheets` | Project budgets, cost entries and earned value in Projects; now project hours and costs from approved timesheets, and draft invoices for billable hours. Records: timesheets. |  | 78, 82 | test/project-controls.test.ts, test/erp-modules.test.ts |
 | 80 | Field service management | New | `/erp/c/{co}/m/service` | Field jobs scheduled, dispatched, started and completed on a phone, then invoiced as drafts. Records: service tickets, field service jobs, service agreements. |  | 32, 81 | test/erp-modules.test.ts |
 | 81 | Service management and service contracts | New | `/erp/c/{co}/m/service` | Service agreements with response times, visits, value and end-date reminders. Records: service tickets, field service jobs, service agreements. |  | 29 | test/erp-modules.test.ts |
