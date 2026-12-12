@@ -5,6 +5,7 @@ import { SECTION_LABELS, STATUS_LABELS, type ReportSection } from '../../../shar
 import { parseGroupDescription } from '../../../shared/group-description';
 import type { ReportData, RiskRow, TaskRow } from './build';
 import type { CategorySection } from './categories';
+import { BRIEF_EMPTY, briefDetails, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
 import { CRITICALITY_LABELS, type Criticality } from '../../../shared/schedule';
 import {
   amountText,
@@ -272,6 +273,24 @@ ${e.caution ? `<div class="caution">${esc(e.caution)}</div>` : ''}
 </section>`;
 }
 
+/** Section C's opening: the board's Overview. */
+function briefHtml(b: ProjectBrief, tz: string): string {
+  if (!b.recorded) return `<p class="muted">${esc(BRIEF_EMPTY)}</p>`;
+  const paras = (t: string) => t.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
+  const details = briefDetails(b, fmtIso);
+  const scope = (rows: ProjectBrief['scope']['agreed'], who: string) => grid(['Item', 'Note', who], rows.map((s) => [esc(s.text), esc(s.note), esc(scopeBy(s, tz))]));
+  return [
+    b.summary ? `<h3>Project summary</h3>${paras(b.summary)}` : '',
+    b.goal ? `<h3>Goal</h3>${paras(b.goal)}` : '',
+    details.length ? `<h3>Project details</h3><table class="kv">${details.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>` : '',
+    b.team.length ? `<h3>Team</h3>${grid(['Name', 'Role', 'In the workspace'], b.team.map((t) => [esc(t.name), esc(t.role), t.inWorkspace ? 'Yes' : 'No']))}` : '',
+    b.scope.agreed.length || b.scope.notAgreed.length
+      ? `<h3>Scope agreed (${b.scope.agreed.length})</h3>${b.scope.agreed.length ? scope(b.scope.agreed, 'Agreed by') : '<p class="muted">Nothing is agreed yet.</p>'}<h3>Scope not agreed (${b.scope.notAgreed.length})</h3>${b.scope.notAgreed.length ? scope(b.scope.notAgreed, 'Recorded by') : '<p class="muted">Nothing is waiting for agreement.</p>'}`
+      : '',
+    `<p class="muted small">${esc(briefNote(b, (ms) => fmtTime(ms, tz)))}</p>`,
+  ].join('\n');
+}
+
 export function renderReportHtml(r: ReportData): string {
   const tz = r.meta.period.timezone;
   const has = (s: ReportSection) => r.meta.sections.includes(s);
@@ -288,8 +307,10 @@ export function renderReportHtml(r: ReportData): string {
 <table class="kv">
 <tr><th>Organisation</th><td>${esc(r.meta.organisation)}</td></tr>
 <tr><th>Project</th><td>${esc(r.meta.projectName)}</td></tr>
+${r.project?.client ? `<tr><th>Client</th><td>${esc(r.project.client)}</td></tr>` : ''}
 <tr><th>Project manager</th><td>${esc(r.meta.projectManager ?? 'Not recorded')}</td></tr>
 <tr><th>Project start date</th><td>${esc(r.meta.projectStart)}</td></tr>
+${r.project?.targetDate ? `<tr><th>Target finish</th><td>${esc(fmtIso(r.project.targetDate))}</td></tr>` : ''}
 <tr><th>Reporting period</th><td>${esc(r.meta.period.label)} (${esc(tz)})</td></tr>
 <tr><th>Report generated</th><td>${esc(fmtTime(r.meta.generatedAt, tz))} by ${esc(r.meta.generatedBy)}</td></tr>
 <tr><th>Report version</th><td>${r.meta.reportVersion ? `Version ${r.meta.reportVersion}` : 'Draft preview (not saved)'}</td></tr>
@@ -315,6 +336,7 @@ ${commentaryBlock(c.decisions, c.author)}
   if (has('overview')) {
     const o = r.overview;
     parts.push(`<section><h2>${SECTION_LABELS.overview}</h2>
+${r.project ? briefHtml(r.project, tz) : ''}${r.project?.recorded ? '<h3>Task progress</h3>' : ''}
 <div class="kpis">${kpi('Total tasks', o.total)}${kpi('Completed', o.completed, 'green')}${kpi('In progress', o.inProgress)}${kpi('Not started', o.notStarted)}${kpi('Blocked', o.blocked, o.blocked ? 'red' : '')}${kpi('Overdue', o.overdue, o.overdue ? 'red' : '')}</div>
 ${o.hasStatusColumn ? bars([
       { label: 'Completed', value: o.completed, color: '#15803d' },
@@ -324,7 +346,8 @@ ${o.hasStatusColumn ? bars([
       { label: 'Not started', value: o.notStarted, color: '#94a3b8' },
     ]) : ''}
 <p>Completion: <strong>${o.percent}%</strong> of ${o.total} top-level tasks${o.subitems.total ? `; subitems: ${o.subitems.done} of ${o.subitems.total} done` : ''}.</p>
-<h3>Milestones</h3>${taskTable(o.milestones, 'No milestones are recorded on this board (a task with the same start and end date, or named Milestone).')}
+<h3>Milestones</h3>${taskTable(o.milestones, 'No milestones are recorded on this board (a task marked as a milestone, with the same start and end date, or named Milestone).')}
+${r.project?.documents.length ? `<h3>Project documents</h3>${grid(['Document', 'Author', 'Last changed'], r.project.documents.map((d) => [esc(d.title), esc(d.author), esc(fmtTime(d.updatedAt, tz))]))}` : ''}
 </section>`);
   }
   if (has('previous')) {

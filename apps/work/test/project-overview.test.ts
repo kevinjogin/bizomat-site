@@ -113,4 +113,44 @@ describe('a board as a project', () => {
     const other = await signup('Outsider');
     expect((await other.req('POST', `/api/boards/${b.board.id}/import`, { tasks: [{ name: 'x' }] })).status).toBe(404);
   });
+
+  it('puts the Overview, flagged milestones and the project’s documents into the project report', async () => {
+    const c = await signup('Kevin Planner');
+    const b = await createBoard(c, 'Pump station upgrade');
+    // a fresh project says its Overview is not filled in yet
+    const blank = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'inception', timezone: 'UTC' });
+    expect(blank.report.project.recorded).toBe(false);
+    expect(blank.html).toContain('has not been filled in yet');
+
+    await c.json('PATCH', `/api/boards/${b.board.id}/overview`, {
+      version: 0,
+      overview: {
+        summary: 'Replace the two duty pumps.', goal: 'Cut energy use by a quarter.', client: 'Riverside Water', clientCoordinator: { name: 'Alex Morgan', role: 'Site manager', email: 'alex@example.com' },
+        managerId: c.userId, health: 'at_risk', targetDate: '2027-02-15', reference: 'PO 45821', fields: [{ label: 'Contract type', value: 'Fixed price' }],
+        team: [{ userId: c.userId, name: 'Kevin Planner', role: 'Project manager' }, { name: 'Jo Chen', role: 'Client engineer' }],
+        scope: [{ id: 's1', text: 'Two variable-speed pumps', status: 'agreed', note: 'At kick-off' }, { id: 's2', text: 'SCADA link', status: 'not_agreed' }],
+      },
+    });
+    const ms = await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Design approved', date: '2026-12-20' });
+    await c.json('POST', `/api/workspaces/${c.workspaceId}/documents`, { title: 'Meeting notes', boardId: b.board.id });
+    await c.json('POST', `/api/workspaces/${c.workspaceId}/documents`, { title: 'Private note', boardId: b.board.id, visibility: 'private' });
+
+    const { report, html } = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'inception', timezone: 'UTC' });
+    expect(report.project).toMatchObject({ recorded: true, client: 'Riverside Water', manager: 'Kevin Planner', healthLabel: 'At risk', targetDate: '2027-02-15', reference: 'PO 45821' });
+    expect(report.project.team.map((t: any) => [t.name, t.inWorkspace])).toEqual([['Kevin Planner', true], ['Jo Chen', false]]);
+    expect(report.project.scope.agreed.map((s: any) => [s.text, s.by])).toEqual([['Two variable-speed pumps', 'Kevin Planner']]);
+    expect(report.project.scope.notAgreed.map((s: any) => s.text)).toEqual(['SCADA link']);
+    // only documents everyone in the workspace may open
+    expect(report.project.documents.map((d: any) => d.title)).toEqual(['Meeting notes']);
+    // a task marked as a milestone is a milestone in the report
+    expect(report.overview.milestones.map((m: any) => m.itemId ?? m.id)).toContain(ms.id);
+    for (const text of ['Project summary', 'Replace the two duty pumps.', 'Cut energy use by a quarter.', 'Alex Morgan, Site manager', 'Contract type', 'Fixed price', 'Jo Chen', 'Scope agreed (1)', 'Scope not agreed (1)', 'Meeting notes', 'Riverside Water']) expect(html).toContain(text);
+    expect(html).not.toContain('Private note');
+
+    // the saved report keeps it in every format
+    const saved = await c.json('POST', `/api/boards/${b.board.id}/reports`, { type: 'inception', timezone: 'UTC' });
+    for (const f of ['pdf', 'xlsx', 'html']) expect((await c.req('GET', `/api/reports/${saved.id}/download/${f}`)).status).toBe(200);
+    const page = await (await c.req('GET', `/api/reports/${saved.id}/download/html`)).text();
+    expect(page).toContain('SCADA link');
+  });
 });

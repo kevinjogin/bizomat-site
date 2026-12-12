@@ -254,7 +254,7 @@ const guide: Guide = {
           where: "Scope",
         },
       ],
-      after: "If someone else saved the Overview while you were editing, your save is refused and the page reloads: make your change again.",
+      after: "If someone else saved the Overview while you were editing, your save is refused and the page reloads: make your change again. Everything on the Overview is printed in section C of the project's reports.",
     },
     {
       id: "milestones",
@@ -410,6 +410,10 @@ const guide: Guide = {
       a: "Under Scope on the board's Overview. Each item is Agreed or Not agreed, with an optional note, and shows who last changed it and when.",
     },
     {
+      q: "Does the Overview appear in the project's reports?",
+      a: "Yes. Section C, Project overview, of every project report (PDF, Excel and HTML) opens with the project summary, goal, project details, team, scope agreed and not agreed and the project's documents, then the task progress and milestones. The cover shows the client and the target finish. Excel has a Project sheet of its own. The report takes the Overview as it stands when it is generated.",
+    },
+    {
       q: "Do I need a separate document for the project brief?",
       a: "No. The board's Overview holds the summary, goal, client, team, scope and milestones, and its Documents section keeps the project's notes, requirements and decision log beside the tasks.",
     },
@@ -492,6 +496,7 @@ const guide: Guide = {
     "apps/work/src/shared/project.ts",
     "apps/work/src/shared/task-import.ts",
     "apps/work/src/worker/routes/project.ts",
+    "apps/work/src/worker/services/reports/project-brief.ts",
     "apps/work/src/client/board/BoardSettings.tsx",
     "apps/work/src/client/board/TableView.tsx",
     "apps/work/src/client/board/ItemPanel.tsx",

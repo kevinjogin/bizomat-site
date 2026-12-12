@@ -6,6 +6,7 @@ import type { ReportData, TaskRow } from './build';
 import type { CategorySection } from './categories';
 import type { BaselineSection, EvmSection, ScheduleSection } from './controls';
 import { fmtTime } from './html';
+import { BRIEF_EMPTY, briefDetails, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
 
 type Cell = string | number | null | { n: number; style: 'money0' | 'money2' | 'pct' } | { s: string; bold: true };
 
@@ -276,6 +277,31 @@ function controlsSummary(r: ReportData): Cell[][] {
   return out;
 }
 
+/** The board's Overview on a sheet of its own: summary, goal, details, team, scope and documents. */
+function projectSheet(b: ProjectBrief, tz: string): Sheet {
+  const rows: Cell[][] = [[bold('Project overview')]];
+  if (!b.recorded) rows.push(['Note', BRIEF_EMPTY]);
+  else {
+    if (b.summary) rows.push(['Project summary', b.summary]);
+    if (b.goal) rows.push(['Goal', b.goal]);
+    for (const [k, v] of briefDetails(b, fmtIso)) rows.push([k, v]);
+    if (b.team.length) {
+      rows.push([], [bold('Team'), bold('Role'), bold('In the workspace')]);
+      for (const t of b.team) rows.push([t.name, t.role, t.inWorkspace ? 'Yes' : 'No']);
+    }
+    for (const [title, list, who] of [['Scope agreed', b.scope.agreed, 'Agreed by'], ['Scope not agreed', b.scope.notAgreed, 'Recorded by']] as const) {
+      rows.push([], [bold(`${title} (${list.length})`), bold('Note'), bold(who)]);
+      for (const x of list) rows.push([x.text, x.note, scopeBy(x, tz)]);
+    }
+    rows.push([], ['Note', briefNote(b, (ms) => fmtTime(ms, tz))]);
+  }
+  if (b.documents.length) {
+    rows.push([], [bold('Project documents'), bold('Author'), bold('Last changed')]);
+    for (const d of b.documents) rows.push([d.title, d.author, fmtTime(d.updatedAt, tz)]);
+  }
+  return { name: 'Project', widths: [34, 70, 26], rows, header: -1 };
+}
+
 export function renderReportXlsx(r: ReportData): Uint8Array {
   const tz = r.meta.period.timezone;
   const o = r.overview;
@@ -283,8 +309,11 @@ export function renderReportXlsx(r: ReportData): Uint8Array {
     [{ s: r.meta.title, bold: true }],
     ['Organisation', r.meta.organisation],
     ['Project', r.meta.projectName],
+    ...(r.project?.client ? [['Client', r.project.client] as Cell[]] : []),
     ['Project manager', r.meta.projectManager ?? 'Not recorded'],
     ['Project start date', r.meta.projectStart],
+    ...(r.project?.targetDate ? [['Target finish', r.project.targetDate] as Cell[]] : []),
+    ...(r.project?.recorded ? [['Health (team’s assessment)', r.project.healthLabel] as Cell[]] : []),
     ['Reporting period', `${r.meta.period.start} to ${r.meta.period.end} (${tz})`],
     ['Generated', `${fmtTime(r.meta.generatedAt, tz)} by ${r.meta.generatedBy}`],
     ['Report version', r.meta.reportVersion ?? 'Draft'],
@@ -328,6 +357,7 @@ export function renderReportXlsx(r: ReportData): Uint8Array {
   }
   const sheets: Sheet[] = [
     { name: 'Summary', widths: [30, 90], rows: summary, header: -1 },
+    ...(r.project && r.meta.sections.includes('overview') ? [projectSheet(r.project, tz)] : []),
     { name: 'Tasks', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.tasks.map((t) => taskCells(t, tz))], header: 0 },
     { name: 'Completed', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.previous.completed.map((t) => taskCells(t, tz))], header: 0 },
     { name: 'Outstanding', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.remaining.outstanding.map((t) => taskCells(t, tz))], header: 0 },
