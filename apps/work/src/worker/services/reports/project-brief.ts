@@ -5,10 +5,11 @@
 
 import { HEALTH_LABELS, sanitizeOverview, type Health } from '../../../shared/project';
 import { parseJson } from '../../lib/util';
+import { richOneLine, type RichDoc } from '../../../shared/rich-text';
 
 export interface BriefScopeItem {
-  text: string;
-  note: string;
+  text: RichDoc;
+  note: RichDoc | null;
   /** Who last set its status and when (milliseconds), where recorded. */
   by: string | null;
   at: number | null;
@@ -17,8 +18,8 @@ export interface BriefScopeItem {
 export interface ProjectBrief {
   /** False when nobody has filled in the Overview yet. */
   recorded: boolean;
-  summary: string;
-  goal: string;
+  summary: RichDoc | null;
+  goal: RichDoc | null;
   client: string;
   clientCoordinator: { name: string; role: string; email: string; phone: string };
   manager: string | null;
@@ -28,7 +29,7 @@ export interface ProjectBrief {
   targetDate: string | null;
   reference: string;
   location: string;
-  fields: { label: string; value: string }[];
+  fields: { label: string; value: RichDoc | null }[];
   team: { name: string; role: string; inWorkspace: boolean }[];
   scope: { agreed: BriefScopeItem[]; notAgreed: BriefScopeItem[] };
   documents: { title: string; author: string; updatedAt: number }[];
@@ -91,7 +92,7 @@ export function briefDetails(b: ProjectBrief, fmtDate: (d: string) => string): [
     ['Target finish', b.targetDate ? fmtDate(b.targetDate) : ''],
     ['Reference', b.reference],
     ['Location', b.location],
-    ...b.fields.map((f): [string, string] => [f.label, f.value]),
+    ...b.fields.map((f): [string, string] => [f.label, richOneLine(f.value)]),
   ].filter(([, v]) => v) as [string, string][];
 }
 

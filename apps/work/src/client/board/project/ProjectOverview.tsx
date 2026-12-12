@@ -13,6 +13,8 @@ import { HEALTH, HEALTH_LABELS, SCOPE_LABELS, type CustomField, type MilestoneDT
 import type { BoardBundle } from '../../../shared/types';
 import { MilestoneDialog } from './MilestoneDialog';
 import { ImportTasksDialog } from './ImportTasksDialog';
+import { RichEditor, RichView } from '../../components/rich/RichText';
+import { richOneLine, type RichDoc } from '../../../shared/rich-text';
 import '../../styles/project.css';
 
 const uid = () => Math.random().toString(36).slice(2, 12);
@@ -152,9 +154,9 @@ function Card({ title, icon, actions, children, count }: { title: string; icon: 
   );
 }
 
-function TextCard({ title, icon, value, placeholder, empty, canEdit, rows, onSave }: { title: string; icon: string; value: string; placeholder: string; empty: string; canEdit: boolean; rows: number; onSave: (v: string) => Promise<boolean> }) {
+function TextCard({ title, icon, value, placeholder, empty, canEdit, onSave }: { title: string; icon: string; value: RichDoc | null; placeholder: string; empty: string; canEdit: boolean; rows?: number; onSave: (v: RichDoc | null) => Promise<boolean> }) {
   const [editing, setEditing] = useState(false);
-  const [text, setText] = useState(value);
+  const [text, setText] = useState<RichDoc | null>(value);
   const start = () => {
     setText(value);
     setEditing(true);
@@ -163,15 +165,15 @@ function TextCard({ title, icon, value, placeholder, empty, canEdit, rows, onSav
     <Card title={title} icon={icon} actions={canEdit && !editing ? <button type="button" className="btn ghost sm" onClick={start}><Icon name="edit" size={14} /> {value ? 'Edit' : 'Add'}</button> : null}>
       {editing ? (
         <form onSubmit={async (e) => { e.preventDefault(); if (await onSave(text)) setEditing(false); }}>
-          <label className="sr-only" htmlFor={`po-${title}`}>{title}</label>
-          <textarea id={`po-${title}`} className="textarea po-textarea" rows={rows} value={text} placeholder={placeholder} autoFocus maxLength={8000} onChange={(e) => setText(e.target.value)} />
+          <RichEditor value={value} onChange={setText} placeholder={placeholder} label={title} autoFocus onSubmit={async () => { if (await onSave(text)) setEditing(false); }} />
           <div className="po-form-actions">
+            <span className="po-hint">Ctrl+Enter saves</span>
             <button type="button" className="btn sm" onClick={() => setEditing(false)}>Cancel</button>
             <button type="submit" className="btn primary sm">Save</button>
           </div>
         </form>
       ) : value ? (
-        <div className="po-prose">{value.split(/\n{2,}/).map((p, i) => <p key={i}>{p}</p>)}</div>
+        <RichView doc={value} className="po-prose" />
       ) : (
         <p className="po-empty">{empty}{canEdit ? ' ' : ''}{canEdit ? <button type="button" className="po-link" onClick={start}>{placeholder.split(':')[0]}</button> : null}</p>
       )}
@@ -182,17 +184,29 @@ function TextCard({ title, icon, value, placeholder, empty, canEdit, rows, onSav
 // ------------------------------------------------------------------ scope
 
 function ScopeCard({ overview, canEdit, nameOf, save }: { overview: Overview; canEdit: boolean; nameOf: (id: string | null) => string; save: (o: Overview, done?: string) => Promise<boolean> }) {
-  const [text, setText] = useState('');
+  const [text, setText] = useState<RichDoc | null>(null);
+  const [round, setRound] = useState(0);
   const [status, setStatus] = useState<ScopeStatus>('agreed');
   const [editing, setEditing] = useState<string | null>(null);
-  const [draft, setDraft] = useState({ text: '', note: '' });
+  const [draft, setDraft] = useState<{ text: RichDoc | null; note: RichDoc | null }>({ text: null, note: null });
   const confirm = useConfirm();
   const scope = overview.scope;
   const put = (next: ScopeItem[], done?: string) => save({ ...overview, scope: next }, done);
   const add = async () => {
-    const lines = text.split('\n').map((l) => l.replace(/^\s*(?:[-*•]|\d+[.)])\s+/, '').trim()).filter(Boolean);
-    if (!lines.length) return;
-    if (await put([...scope, ...lines.map((l) => ({ id: uid(), text: l, status, note: '', changedBy: null, changedAt: null }))], lines.length > 1 ? `${lines.length} scope items added` : 'Scope item added')) setText('');
+    if (!text) return;
+    // a list on its own adds one item for each point, and so do several plain lines; anything else is one item
+    const only = text.content.length === 1 ? text.content[0] : null;
+    const docs: RichDoc[] =
+      only && (only.type === 'bulletList' || only.type === 'orderedList')
+        ? (only.content ?? []).map((li) => ({ type: 'doc' as const, content: li.content ?? [] })).filter((d) => richOneLine(d))
+        : text.content.length > 1 && text.content.every((n) => n.type === 'paragraph')
+          ? text.content.map((n) => ({ type: 'doc' as const, content: [n] })).filter((d) => richOneLine(d))
+          : [text];
+    if (!docs.length) return;
+    if (await put([...scope, ...docs.map((d) => ({ id: uid(), text: d, status, note: null, changedBy: null, changedAt: null }))], docs.length > 1 ? `${docs.length} scope items added` : 'Scope item added')) {
+      setText(null);
+      setRound((r) => r + 1);
+    }
   };
   const column = (st: ScopeStatus) => {
     const list = scope.filter((s) => s.status === st);
@@ -204,11 +218,10 @@ function ScopeCard({ overview, canEdit, nameOf, save }: { overview: Overview; ca
             {list.map((s) => (
               <li key={s.id} className="po-scope-item">
                 {editing === s.id ? (
-                  <form className="po-scope-edit" onSubmit={async (e) => { e.preventDefault(); if (draft.text.trim() && (await put(scope.map((x) => (x.id === s.id ? { ...x, text: draft.text.trim(), note: draft.note.trim() } : x))))) setEditing(null); }}>
-                    <label className="sr-only" htmlFor={`sc-t-${s.id}`}>Scope item</label>
-                    <textarea id={`sc-t-${s.id}`} className="textarea" rows={2} value={draft.text} maxLength={2000} autoFocus onChange={(e) => setDraft({ ...draft, text: e.target.value })} />
-                    <label className="sr-only" htmlFor={`sc-n-${s.id}`}>Note</label>
-                    <input id={`sc-n-${s.id}`} className="input sm" value={draft.note} maxLength={1000} placeholder="Note (for example who agreed it, or why it is not agreed)" onChange={(e) => setDraft({ ...draft, note: e.target.value })} />
+                  <form className="po-scope-edit" onSubmit={async (e) => { e.preventDefault(); if (draft.text && (await put(scope.map((x) => (x.id === s.id ? { ...x, text: draft.text!, note: draft.note } : x))))) setEditing(null); }}>
+                    <RichEditor value={s.text} onChange={(d) => setDraft((x) => ({ ...x, text: d }))} label="Scope item" autoFocus compact />
+                    <span className="po-sub-label">Note</span>
+                    <RichEditor value={s.note} onChange={(d) => setDraft((x) => ({ ...x, note: d }))} label="Note" placeholder="For example who agreed it, or why it is not agreed" compact />
                     <div className="po-form-actions">
                       <button type="button" className="btn sm" onClick={() => setEditing(null)}>Cancel</button>
                       <button type="submit" className="btn primary sm">Save</button>
@@ -217,8 +230,8 @@ function ScopeCard({ overview, canEdit, nameOf, save }: { overview: Overview; ca
                 ) : (
                   <>
                     <div className="po-scope-text">
-                      <span>{s.text}</span>
-                      {s.note ? <span className="po-scope-note">{s.note}</span> : null}
+                      <RichView doc={s.text} />
+                      {s.note ? <RichView doc={s.note} className="po-scope-note" /> : null}
                       {s.changedAt ? <span className="po-scope-meta">{SCOPE_LABELS[s.status]}{s.changedBy && nameOf(s.changedBy) ? ` by ${nameOf(s.changedBy)}` : ''}, {new Date(s.changedAt).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })}</span> : null}
                     </div>
                     {canEdit ? (
@@ -226,12 +239,12 @@ function ScopeCard({ overview, canEdit, nameOf, save }: { overview: Overview; ca
                         <button type="button" className={`btn sm po-move to-${st === 'agreed' ? 'not_agreed' : 'agreed'}`} onClick={() => void put(scope.map((x) => (x.id === s.id ? { ...x, status: st === 'agreed' ? 'not_agreed' : 'agreed' } : x)), st === 'agreed' ? 'Moved to Not agreed' : 'Marked as agreed')}>
                           {st === 'agreed' ? 'Not agreed' : <><Icon name="check" size={13} /> Agree</>}
                         </button>
-                        <Dropdown label={`More for ${s.text}`} align="end" trigger={(open, ref) => <button ref={ref} type="button" className="btn ghost icon sm" aria-label={`More for ${s.text}`} onClick={open}><Icon name="more" size={14} /></button>}>
+                        <Dropdown label={`More for ${richOneLine(s.text)}`} align="end" trigger={(open, ref) => <button ref={ref} type="button" className="btn ghost icon sm" aria-label={`More for ${richOneLine(s.text)}`} onClick={open}><Icon name="more" size={14} /></button>}>
                           {(close) => (
                             <>
                               <MenuItem icon="edit" onClick={() => { close(); setDraft({ text: s.text, note: s.note }); setEditing(s.id); }}>Edit</MenuItem>
                               <MenuSep />
-                              <MenuItem icon="trash" danger onClick={async () => { close(); if (await confirm({ title: 'Remove this scope item?', message: s.text, danger: true, confirmLabel: 'Remove' })) void put(scope.filter((x) => x.id !== s.id), 'Scope item removed'); }}>Remove</MenuItem>
+                              <MenuItem icon="trash" danger onClick={async () => { close(); if (await confirm({ title: 'Remove this scope item?', message: richOneLine(s.text), danger: true, confirmLabel: 'Remove' })) void put(scope.filter((x) => x.id !== s.id), 'Scope item removed'); }}>Remove</MenuItem>
                             </>
                           )}
                         </Dropdown>
@@ -252,14 +265,13 @@ function ScopeCard({ overview, canEdit, nameOf, save }: { overview: Overview; ca
     <Card title="Scope" icon="checkSquare" count={scope.length || undefined}>
       {canEdit ? (
         <form className="po-scope-add" onSubmit={(e) => { e.preventDefault(); void add(); }}>
-          <label className="sr-only" htmlFor="po-scope-new">New scope item</label>
-          <textarea id="po-scope-new" className="textarea" rows={1} value={text} maxLength={20000} placeholder="Add a scope item (paste several lines to add one each)" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); void add(); } }} />
+          <RichEditor key={round} value={null} onChange={setText} label="New scope item" placeholder="Add a scope item. A list or several lines adds one item for each. Ctrl+Enter adds." compact onSubmit={() => void add()} />
           <div className="po-seg" role="radiogroup" aria-label="Status of the new item">
             {(['agreed', 'not_agreed'] as const).map((st) => (
               <button key={st} type="button" role="radio" aria-checked={status === st} className={status === st ? 'on' : ''} onClick={() => setStatus(st)}>{SCOPE_LABELS[st]}</button>
             ))}
           </div>
-          <button type="submit" className="btn primary sm" disabled={!text.trim()}>Add</button>
+          <button type="submit" className="btn primary sm" disabled={!text}>Add</button>
         </form>
       ) : null}
       <div className="po-scope">{column('agreed')}{column('not_agreed')}</div>
@@ -324,7 +336,7 @@ function DetailsCard({ overview, canEdit, members, nameOf, save }: { overview: O
     ['Target finish', fmtDate(overview.targetDate)],
     ['Reference', overview.reference],
     ['Location', overview.location],
-    ...overview.fields.map((x): [string, ReactNode] => [x.label, x.value]),
+    ...overview.fields.map((x): [string, ReactNode] => [x.label, x.value ? <RichView key={x.id} doc={x.value} className="po-dd-rich" /> : '']),
   ];
   const setC = (k: keyof Overview['clientCoordinator'], v: string) => setF({ ...f, clientCoordinator: { ...f.clientCoordinator, [k]: v } });
   const setField = (id: string, patchF: Partial<CustomField>) => setF({ ...f, fields: f.fields.map((x) => (x.id === id ? { ...x, ...patchF } : x)) });
@@ -373,12 +385,11 @@ function DetailsCard({ overview, canEdit, members, nameOf, save }: { overview: O
               <div key={x.id} className="po-custom">
                 <label className="sr-only" htmlFor={`cf-l-${x.id}`}>Detail name</label>
                 <input id={`cf-l-${x.id}`} className="input sm" value={x.label} placeholder="Name, for example Budget" maxLength={100} onChange={(e) => setField(x.id, { label: e.target.value })} />
-                <label className="sr-only" htmlFor={`cf-v-${x.id}`}>Value</label>
-                <input id={`cf-v-${x.id}`} className="input sm" value={x.value} placeholder="Value" maxLength={2000} onChange={(e) => setField(x.id, { value: e.target.value })} />
+                <RichEditor value={x.value} onChange={(d) => setField(x.id, { value: d })} label={`${x.label || 'Detail'}: value`} placeholder="Value" compact />
                 <button type="button" className="btn ghost icon sm" aria-label={`Remove ${x.label || 'this detail'}`} onClick={() => setF({ ...f, fields: f.fields.filter((y) => y.id !== x.id) })}><Icon name="x" size={14} /></button>
               </div>
             ))}
-            <button type="button" className="btn ghost sm" onClick={() => setF({ ...f, fields: [...f.fields, { id: uid(), label: '', value: '' }] })}><Icon name="plus" size={14} /> Add a detail</button>
+            <button type="button" className="btn ghost sm" onClick={() => setF({ ...f, fields: [...f.fields, { id: uid(), label: '', value: null }] })}><Icon name="plus" size={14} /> Add a detail</button>
           </fieldset>
           <div className="po-form-actions">
             <button type="button" className="btn sm" onClick={() => setEditing(false)}>Cancel</button>

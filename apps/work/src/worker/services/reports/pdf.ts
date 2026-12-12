@@ -25,6 +25,7 @@ import {
 } from './controls';
 import { fmtDay, fmtTime } from './html';
 import { BRIEF_EMPTY, briefDetails, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
+import { richOneLine, type RichDoc, type RichNode } from '../../../shared/rich-text';
 
 const A4: [number, number] = [595.28, 841.89];
 const M = { left: 46, right: 46, top: 54, bottom: 58 };
@@ -218,20 +219,43 @@ export class Writer {
   }
 }
 
+/** Rich text in the PDF: headings in bold, paragraphs, lists and checklists as bullets, quotes indented. */
+function richPdf(w: Writer, doc: RichDoc | string) {
+  if (typeof doc === 'string') return doc.split(/\n{2,}/).forEach((p) => w.text(p, { size: 9.5, gap: 5 }));
+  const inline = (n: RichNode) => (n.content ?? []).map((c) => (c.type === 'text' ? c.text ?? '' : c.type === 'hardBreak' ? ' ' : '')).join('');
+  const block = (n: RichNode, indent: number) => {
+    if (n.type === 'paragraph') {
+      const t = inline(n);
+      if (t.trim()) w.text(t, { size: 9.5, gap: 4, indent });
+    } else if (n.type === 'heading') w.text(inline(n), { size: 10, bold: true, color: NAVY, gap: 3, indent });
+    else if (n.type === 'bulletList' || n.type === 'orderedList' || n.type === 'taskList') {
+      (n.content ?? []).forEach((item, i) => {
+        const mark = n.type === 'orderedList' ? `${i + 1}.` : n.type === 'taskList' ? (item.attrs?.checked ? '[x]' : '[  ]') : '•';
+        (item.content ?? []).forEach((c, k) => {
+          if (k === 0 && c.type === 'paragraph') w.text(`${mark}  ${inline(c)}`, { size: 9.5, gap: 1, indent: indent + 6 });
+          else block(c, indent + 14);
+        });
+      });
+      w.y -= 3;
+    } else if (n.type === 'blockquote') (n.content ?? []).forEach((c) => block(c, indent + 12));
+    else if (n.type === 'horizontalRule') w.y -= 6;
+  };
+  doc.content.forEach((n) => block(n, 0));
+}
+
 /** Section C's opening: the board's Overview. */
 function projectBrief(w: Writer, b: ProjectBrief, tz: string) {
   if (!b.recorded) {
     w.muted(BRIEF_EMPTY);
     return;
   }
-  const paras = (t: string) => t.split(/\n{2,}/).forEach((p) => w.text(p, { size: 9.5, gap: 5 }));
   if (b.summary) {
     w.h3('Project summary');
-    paras(b.summary);
+    richPdf(w, b.summary);
   }
   if (b.goal) {
     w.h3('Goal');
-    paras(b.goal);
+    richPdf(w, b.goal);
   }
   const details = briefDetails(b, fmtIso);
   if (details.length) {
@@ -244,10 +268,10 @@ function projectBrief(w: Writer, b: ProjectBrief, tz: string) {
   }
   if (b.scope.agreed.length || b.scope.notAgreed.length) {
     w.h3(`Scope agreed (${b.scope.agreed.length})`);
-    if (b.scope.agreed.length) w.table(['Item', 'Note', 'Agreed by'], b.scope.agreed.map((s) => [s.text, s.note, scopeBy(s, tz)]), [50, 30, 20], { continuedTitle: 'Scope agreed' });
+    if (b.scope.agreed.length) w.table(['Item', 'Note', 'Agreed by'], b.scope.agreed.map((s) => [richOneLine(s.text), richOneLine(s.note), scopeBy(s, tz)]), [50, 30, 20], { continuedTitle: 'Scope agreed' });
     else w.muted('Nothing is agreed yet.');
     w.h3(`Scope not agreed (${b.scope.notAgreed.length})`);
-    if (b.scope.notAgreed.length) w.table(['Item', 'Note', 'Recorded by'], b.scope.notAgreed.map((s) => [s.text, s.note, scopeBy(s, tz)]), [50, 30, 20], { continuedTitle: 'Scope not agreed' });
+    if (b.scope.notAgreed.length) w.table(['Item', 'Note', 'Recorded by'], b.scope.notAgreed.map((s) => [richOneLine(s.text), richOneLine(s.note), scopeBy(s, tz)]), [50, 30, 20], { continuedTitle: 'Scope not agreed' });
     else w.muted('Nothing is waiting for agreement.');
   }
   w.muted(briefNote(b, (ms) => fmtTime(ms, tz)));

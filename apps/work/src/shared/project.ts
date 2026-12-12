@@ -1,6 +1,11 @@
 // A board treated as a project: its overview (summary, client, the client's coordinator, team, goal, dates, health and
 // any other details), its scope (each item agreed or not agreed) and its milestones (tasks marked as milestones on the
-// board). Shared by the server, which keeps one record per board (board_projects), and the screens.
+// board). Shared by the server, which keeps one record per board (board_projects), and the screens. The summary, goal,
+// scope items and their notes, and the other details' values are rich text (shared/rich-text.ts); names, contacts and
+// dates are plain.
+import { sanitizeRich, type RichDoc } from './rich-text';
+
+export type { RichDoc } from './rich-text';
 
 export const HEALTH = ['not_started', 'on_track', 'at_risk', 'off_track', 'on_hold', 'completed'] as const;
 export type Health = (typeof HEALTH)[number];
@@ -35,22 +40,22 @@ export interface TeamMember {
 export interface CustomField {
   id: string;
   label: string;
-  value: string;
+  value: RichDoc | null;
 }
 
 export interface ScopeItem {
   id: string;
-  text: string;
+  text: RichDoc;
   status: ScopeStatus;
-  note: string;
+  note: RichDoc | null;
   /** Who last set the status, and when (milliseconds). */
   changedBy: string | null;
   changedAt: number | null;
 }
 
 export interface ProjectOverview {
-  summary: string;
-  goal: string;
+  summary: RichDoc | null;
+  goal: RichDoc | null;
   client: string;
   clientCoordinator: Contact;
   managerId: string | null;
@@ -87,8 +92,8 @@ export interface ProjectDTO {
 export const LIMITS = { text: 300, summary: 8000, goal: 4000, note: 1000, scope: 300, team: 100, fields: 50 } as const;
 
 export const emptyOverview = (): ProjectOverview => ({
-  summary: '',
-  goal: '',
+  summary: null,
+  goal: null,
   client: '',
   clientCoordinator: { name: '', role: '', email: '', phone: '' },
   managerId: null,
@@ -121,8 +126,8 @@ export function sanitizeOverview(input: unknown): ProjectOverview {
     return v;
   };
   return {
-    summary: s(o.summary, LIMITS.summary),
-    goal: s(o.goal, LIMITS.goal),
+    summary: sanitizeRich(o.summary, LIMITS.summary),
+    goal: sanitizeRich(o.goal, LIMITS.goal),
     client: s(o.client),
     clientCoordinator: { name: s(c.name), role: s(c.role), email: s(c.email, 200), phone: s(c.phone, 60) },
     managerId: typeof o.managerId === 'string' && o.managerId ? o.managerId.slice(0, 64) : null,
@@ -139,19 +144,19 @@ export function sanitizeOverview(input: unknown): ProjectOverview {
     fields: arr(o.fields)
       .slice(0, LIMITS.fields)
       .map((f) => obj(f))
-      .map((f) => ({ id: unique(f.id), label: s(f.label, 100), value: s(f.value, 2000) }))
+      .map((f) => ({ id: unique(f.id), label: s(f.label, 100), value: sanitizeRich(f.value, 4000) }))
       .filter((f) => f.label),
     scope: arr(o.scope)
       .slice(0, LIMITS.scope)
       .map((x) => obj(x))
       .map((x) => ({
         id: unique(x.id),
-        text: s(x.text, 2000),
+        text: sanitizeRich(x.text, 4000),
         status: x.status === 'agreed' ? ('agreed' as const) : ('not_agreed' as const),
-        note: s(x.note, LIMITS.note),
+        note: sanitizeRich(x.note, LIMITS.note),
         changedBy: typeof x.changedBy === 'string' ? x.changedBy.slice(0, 64) : null,
         changedAt: typeof x.changedAt === 'number' && Number.isFinite(x.changedAt) ? x.changedAt : null,
       }))
-      .filter((x) => x.text),
+      .filter((x): x is ScopeItem => !!x.text),
   };
 }

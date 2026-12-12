@@ -7,6 +7,7 @@ import type { CategorySection } from './categories';
 import type { BaselineSection, EvmSection, ScheduleSection } from './controls';
 import { fmtTime } from './html';
 import { BRIEF_EMPTY, briefDetails, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
+import { richPlain } from '../../../shared/rich-text';
 
 type Cell = string | number | null | { n: number; style: 'money0' | 'money2' | 'pct' } | { s: string; bold: true };
 
@@ -282,8 +283,8 @@ function projectSheet(b: ProjectBrief, tz: string): Sheet {
   const rows: Cell[][] = [[bold('Project overview')]];
   if (!b.recorded) rows.push(['Note', BRIEF_EMPTY]);
   else {
-    if (b.summary) rows.push(['Project summary', b.summary]);
-    if (b.goal) rows.push(['Goal', b.goal]);
+    if (b.summary) rows.push(['Project summary', richPlain(b.summary)]);
+    if (b.goal) rows.push(['Goal', richPlain(b.goal)]);
     for (const [k, v] of briefDetails(b, fmtIso)) rows.push([k, v]);
     if (b.team.length) {
       rows.push([], [bold('Team'), bold('Role'), bold('In the workspace')]);
@@ -291,7 +292,7 @@ function projectSheet(b: ProjectBrief, tz: string): Sheet {
     }
     for (const [title, list, who] of [['Scope agreed', b.scope.agreed, 'Agreed by'], ['Scope not agreed', b.scope.notAgreed, 'Recorded by']] as const) {
       rows.push([], [bold(`${title} (${list.length})`), bold('Note'), bold(who)]);
-      for (const x of list) rows.push([x.text, x.note, scopeBy(x, tz)]);
+      for (const x of list) rows.push([richPlain(x.text), richPlain(x.note), scopeBy(x, tz)]);
     }
     rows.push([], ['Note', briefNote(b, (ms) => fmtTime(ms, tz))]);
   }

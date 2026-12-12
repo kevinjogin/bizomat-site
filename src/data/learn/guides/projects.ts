@@ -235,7 +235,7 @@ const guide: Guide = {
         },
         {
           title: "Write the summary and the goal",
-          body: "Choose Add (or Edit) on Project summary and on Goal, write them and choose Save. A blank line starts a new paragraph.",
+          body: "Choose Add (or Edit) on Project summary and on Goal, write them and choose Save (or press Ctrl+Enter). The toolbar above the text sets bold, italic, underline and strikethrough, headings, bulleted and numbered lists, checklists, quotes and links. Scope items, their notes and the values of other details take the same formatting.",
           where: "Project summary",
         },
         {
@@ -408,6 +408,10 @@ const guide: Guide = {
     {
       q: "Where do I record what the client has and has not agreed?",
       a: "Under Scope on the board's Overview. Each item is Agreed or Not agreed, with an optional note, and shows who last changed it and when.",
+    },
+    {
+      q: "Can I format the text on the Overview?",
+      a: "Yes. The summary, the goal, each scope item and its note, and the values of other details are rich text: bold, italic, underline, strikethrough, headings, bulleted and numbered lists, checklists, quotes and links. Names, contacts and dates stay plain. The formatting is kept in the HTML and PDF reports; Excel holds the plain text.",
     },
     {
       q: "Does the Overview appear in the project's reports?",

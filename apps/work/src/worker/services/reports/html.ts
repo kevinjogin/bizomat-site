@@ -5,7 +5,8 @@ import { SECTION_LABELS, STATUS_LABELS, type ReportSection } from '../../../shar
 import { parseGroupDescription } from '../../../shared/group-description';
 import type { ReportData, RiskRow, TaskRow } from './build';
 import type { CategorySection } from './categories';
-import { BRIEF_EMPTY, briefDetails, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
+import { BRIEF_EMPTY, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
+import { richHtml } from '../../../shared/rich-text';
 import { CRITICALITY_LABELS, type Criticality } from '../../../shared/schedule';
 import {
   amountText,
@@ -276,13 +277,27 @@ ${e.caution ? `<div class="caution">${esc(e.caution)}</div>` : ''}
 /** Section C's opening: the board's Overview. */
 function briefHtml(b: ProjectBrief, tz: string): string {
   if (!b.recorded) return `<p class="muted">${esc(BRIEF_EMPTY)}</p>`;
-  const paras = (t: string) => t.split(/\n{2,}/).map((p) => `<p>${esc(p).replace(/\n/g, '<br>')}</p>`).join('');
-  const details = briefDetails(b, fmtIso);
-  const scope = (rows: ProjectBrief['scope']['agreed'], who: string) => grid(['Item', 'Note', who], rows.map((s) => [esc(s.text), esc(s.note), esc(scopeBy(s, tz))]));
+  // rich text is escaped by richHtml (every text, links http(s) or mailto only)
+  const rich = (d: Parameters<typeof richHtml>[0]) => `<div class="rich">${richHtml(d)}</div>`;
+  const c = b.clientCoordinator;
+  const details: [string, string][] = (
+    [
+      ['Client', esc(b.client)],
+      ['Client coordinator', [c.name && esc(`${c.name}${c.role ? `, ${c.role}` : ''}`), c.email && esc(c.email), c.phone && esc(c.phone)].filter(Boolean).join(' · ')],
+      ['Project manager', esc(b.manager ?? '')],
+      ['Health (team’s assessment)', esc(b.healthLabel)],
+      ['Start', b.startDate ? esc(fmtIso(b.startDate)) : ''],
+      ['Target finish', b.targetDate ? esc(fmtIso(b.targetDate)) : ''],
+      ['Reference', esc(b.reference)],
+      ['Location', esc(b.location)],
+      ...b.fields.map((f): [string, string] => [f.label, f.value ? rich(f.value) : '']),
+    ] as [string, string][]
+  ).filter(([, v]) => v);
+  const scope = (rows: ProjectBrief['scope']['agreed'], who: string) => grid(['Item', 'Note', who], rows.map((s) => [rich(s.text), s.note ? rich(s.note) : '', esc(scopeBy(s, tz))]));
   return [
-    b.summary ? `<h3>Project summary</h3>${paras(b.summary)}` : '',
-    b.goal ? `<h3>Goal</h3>${paras(b.goal)}` : '',
-    details.length ? `<h3>Project details</h3><table class="kv">${details.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>` : '',
+    b.summary ? `<h3>Project summary</h3>${rich(b.summary)}` : '',
+    b.goal ? `<h3>Goal</h3>${rich(b.goal)}` : '',
+    details.length ? `<h3>Project details</h3><table class="kv">${details.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>` : '',
     b.team.length ? `<h3>Team</h3>${grid(['Name', 'Role', 'In the workspace'], b.team.map((t) => [esc(t.name), esc(t.role), t.inWorkspace ? 'Yes' : 'No']))}` : '',
     b.scope.agreed.length || b.scope.notAgreed.length
       ? `<h3>Scope agreed (${b.scope.agreed.length})</h3>${b.scope.agreed.length ? scope(b.scope.agreed, 'Agreed by') : '<p class="muted">Nothing is agreed yet.</p>'}<h3>Scope not agreed (${b.scope.notAgreed.length})</h3>${b.scope.notAgreed.length ? scope(b.scope.notAgreed, 'Recorded by') : '<p class="muted">Nothing is waiting for agreement.</p>'}`
@@ -449,6 +464,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e2e8f0;vertical-a
 thead th{background:#f1f5f9;color:${NAVY};font-weight:600}
 tr{page-break-inside:avoid}
 .kv th{width:200px;background:none;color:#475569;font-weight:500}
+.rich p{margin:0 0 6px}.rich p:last-child{margin-bottom:0}.rich ul,.rich ol{margin:4px 0 6px;padding-left:20px}.rich ul.checklist{list-style:none;padding-left:2px}.rich blockquote{border-left:3px solid #cbd5e1;margin:4px 0;padding-left:10px;color:#475569}.rich h4{font-size:13px;margin:10px 0 4px;color:#0a1f33}.rich h5{font-size:12px;margin:8px 0 4px;color:#0a1f33}.rich a{color:#0f766e}
 .cover{border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;page-break-after:always}
 .brand{background:${NAVY};color:#fff;padding:18px 24px;font:700 20px/1 Oxanium,Helvetica,Arial,sans-serif;letter-spacing:.06em}
 .brand .dot{display:inline-block;width:8px;height:8px;background:#14b8a6;border-radius:2px;margin-left:6px}
