@@ -21,7 +21,7 @@ const LABELS: Record<string, string> = Object.fromEntries(MODULE_DEFS.map((m) =>
 export function moduleOf(rest: string): ErpModule {
   const r = rest.replace(/^\/+/, '');
   if (/^(products\/(changes|documents|cad)|cad|engineering|manufacturing|quality)(\/|$)/.test(r)) return 'engineering';
-  if (/^products(\/|$)/.test(r)) return 'product';
+  if (/^(products|m\/standard_cost|erp-reports\/standard-cost-variance)(\/|$)/.test(r)) return 'product';
   if (/^(procurement|m\/(purchase_contracts|purchase_returns|landed_cost|matching))(\/|$)/.test(r)) return 'procurement';
   if (/^(inventory|supply-chain|warehouse|m\/units)(\/|$)/.test(r)) return 'warehouse';
   if (/^maintenance(\/|$)/.test(r)) return 'maintenance';
@@ -91,6 +91,13 @@ function menu(module: ErpModule, o: { cad: boolean; admin: boolean; mtReports: b
           items: [
             { to: 'products/analysis', label: 'Sales and margin analysis', icon: 'chart', match: exact('products/analysis') },
             { to: 'products/analysis/stock', label: 'Stock against sales', icon: 'archive', match: exact('products/analysis/stock') },
+          ],
+        },
+        {
+          heading: 'Costing',
+          items: [
+            { to: 'm/standard_cost', label: 'Standard cost', icon: 'dollar' },
+            { to: 'erp-reports/standard-cost-variance', label: 'Standard cost variance', icon: 'chart', match: exact('erp-reports/standard-cost-variance') },
           ],
         },
       ];

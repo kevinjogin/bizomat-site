@@ -26,6 +26,7 @@ import { loadSettings } from '../settings';
 import { StockOps, onceStmt, runStock } from '../stock';
 import { debitNotePdf } from '../print';
 import { convertQty, trimNum } from '../../../shared/erp-uom';
+import { ROLLING, rollUpLines } from '../standard-cost';
 
 export interface ActionResult {
   record?: RecordRow;
@@ -318,6 +319,20 @@ const ACTIONS: Record<string, Action> = {
     const rows = await shareCharges(db, c.a.companyId, await loadSettings(db, c.a.companyId), str(c.data.purchaseOrder), total, c.data.method === 'quantity' ? 'quantity' : 'value');
     if (!rows.length) badState('Nothing has been received on this order yet');
     return { message: `${rows.length} ${rows.length === 1 ? 'product' : 'products'} received on the order`, result: rows.map((r) => ({ product: r.product, share: r.share, toStock: r.toStock, alreadyIssued: r.alreadyIssued })) };
+  },
+
+  'sc_change.roll_up': async (c) => {
+    const db = c.env.DB;
+    const current = await linesOf(db, c.a.companyId, c.row.id);
+    if (!current.length) badState('Add the products first');
+    const r = await rollUpLines(db, c.a.companyId, current, num(c.data.lotSize) || 1, c.input.addStructure === true);
+    if (!r.rolled) badState('None of these products has a released bill of materials or routing: type their costs instead');
+    ROLLING.set(c.row.id, r.bases);
+    const record = await saveRecord(c.env, c.a, c.user, c.def, { id: c.row.id, input: {}, lines: r.lines, system: true }).finally(() => ROLLING.delete(c.row.id));
+    const parts = [`${r.rolled} made ${r.rolled === 1 ? 'product' : 'products'} rolled up`];
+    if (r.added) parts.push(`${r.added} made ${r.added === 1 ? 'part' : 'parts'} added`);
+    if (r.missing.length) parts.push(`no standard cost for ${r.missing.slice(0, 5).join(', ')}${r.missing.length > 5 ? ` and ${r.missing.length - 5} more` : ''}: those are counted at nothing`);
+    return { record, message: parts.join('; '), result: { rolled: r.rolled, added: r.added, missing: r.missing } };
   },
 
   'pc_contract.release': async (c) => {

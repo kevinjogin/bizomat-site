@@ -19,6 +19,7 @@ const guide: Guide = {
     'Keep drawings, models and specifications with every version.',
     'See where a component is used, and compare two revisions.',
     'Record who supplies each product, at what price and lead time.',
+    'Set standard costs by element, rolled up from bills of materials and routings, approved by someone else, and compare closed manufacturing orders with them.',
     'Analyse sales, cost and margin by product, category, family, customer, salesperson, warehouse and month, against last year or the period before, and drill into any row.',
     'See stock against sales: days of cover, what is at its reorder point and what is not moving.',
   ],
@@ -29,12 +30,13 @@ const guide: Guide = {
     'Production and warehouse staff, who read the released bill of materials.',
     'Executives and viewers, who read everything without changing it.',
     'Sales managers, executives and anyone who reads reports, who use the sales and margin analysis.',
+    'Production managers, finance controllers and engineers, who prepare standard cost changes; a production manager or finance controller who did not prepare one applies it.',
   ],
   access: {
     path: ['BIZOMAT ERP', 'Product Management'],
     href: 'https://bizomat.ai/erp/products',
     label: 'Open Product Management',
-    note: 'The module rail opens it in the company you used last; its side menu lists Products and, under Analysis, Sales and margin analysis and Stock against sales. Engineering changes, documents and CAD Automation are in Engineering, under Design and CAD Automation.',
+    note: 'The module rail opens it in the company you used last; its side menu lists Products; under Analysis, Sales and margin analysis and Stock against sales; and under Costing, Standard cost and Standard cost variance. Engineering changes, documents and CAD Automation are in Engineering, under Design and CAD Automation.',
   },
   tutorials: [
     {
@@ -293,6 +295,45 @@ const guide: Guide = {
       ],
       after: 'Stock in quarantine is left out of available. Reorder points are set on each product’s stock settings in Warehouse.',
     },
+    {
+      id: 'standard-cost',
+      title: 'Set standard costs and compare orders with them',
+      outcome: 'Each product has an approved standard cost by element, with its history, and you can see where manufacturing orders cost more or less than standard.',
+      needs: 'Engineers, production managers and finance controllers prepare a standard cost change; a production manager or finance controller who did not prepare it applies it. The Standard cost module answers to the switch for trade compliance, invoice matching and subcontracting.',
+      steps: [
+        {
+          title: 'Start a change',
+          body: 'In Product Management, choose Standard cost under Costing, then New. Give the date it is effective from, a reason, and the build quantity: set-up time of each operation is shared over that many units when a made product is rolled up.',
+          where: 'Standard cost',
+        },
+        {
+          title: 'Add the products',
+          body: 'Add a line for each product. For a bought product, type its new cost in Materials (and any other element). Standard now shows the product’s standard today; New standard and Change are worked out when you save.',
+          where: 'Products',
+        },
+        {
+          title: 'Roll up the made products',
+          body: 'Choose Roll up costs. Each product with a released bill of materials or routing gets its materials from the bill of materials (quantity times one plus scrap, each component at its new standard when it is on the same change, else its standard now) and its labour, machine, outsourcing and overheads from the routing’s work centre rates. Tick Add the made parts under these products first to bring in its sub-assemblies, so their labour reaches the product above.',
+          where: 'Roll up costs',
+        },
+        {
+          title: 'Check the basis',
+          body: 'Basis says Rolled up, Rolled up with the components that have no cost, or Entered when a figure was typed or changed by hand. Components with no standard cost count at nothing until they have one: give them a line or a standard first.',
+          where: 'Basis',
+        },
+        {
+          title: 'Have it applied',
+          body: 'Someone else with approval chooses Approve and apply. Each product’s standard cost is set and the change is kept in its Standard cost history on the product page. If a product’s standard was changed since the change was saved, save it again first, so the approver sees what it replaces.',
+          where: 'Approve and apply',
+        },
+        {
+          title: 'Compare orders with standard',
+          body: 'Choose Standard cost variance under Costing. Each manufacturing order closed in the dates chosen shows the standard in force when it closed times the quantity completed, its actual cost and the variance; above zero cost more than standard. Orders whose standard came from a change are also split by element.',
+          where: 'Standard cost variance',
+        },
+      ],
+      after: 'A standard cost does not revalue stock, which keeps its weighted average or FIFO cost, and no variance is posted to Finance’s ledger. Purchase prices are compared with standard in the purchase price variance report.',
+    },
   ],
   buttons: [
     { label: 'New product', does: 'Opens the form for a new product.', when: 'For every new product, part, material or service.', after: 'The product is numbered and starts with revision A as a draft.' },
@@ -310,8 +351,18 @@ const guide: Guide = {
     { label: 'Compare with', does: 'Sets the period the analysis is compared with: the same dates last year, the period just before, or none.', when: 'To see growth or decline against last year or last period.' },
     { label: 'Save view', does: 'Keeps the analysis as it is (period, comparison, dimension, drill-down, sort) under a name, for you or shared in the company.', when: 'For an analysis you come back to, such as margin by customer this financial year.', after: 'It is listed under Saved view. Only the person who saved it can change it; an ERP administrator can delete a shared one.' },
     { label: 'Show as a table', does: 'Lists the months of the chart with their sales, margin and the comparison period’s sales.', when: 'To read exact figures, or with a screen reader.' },
+    { label: 'Roll up costs', does: 'On a standard cost change: works out made products’ costs by element from their released bill of materials and routing.', when: 'After adding the products, and again after changing a bought product’s cost.' },
+    { label: 'Approve and apply', does: 'Sets the standard cost of every product on the change and keeps it in each product’s history.', when: 'Production managers and finance controllers, never on a change they made.', after: 'The change is locked.' },
   ],
   faqs: [
+    {
+      q: 'Does changing a standard cost revalue my stock?',
+      a: 'No. Stock keeps its weighted average or FIFO cost from what was paid and what was made. The standard is what purchase prices (the purchase price variance report) and manufacturing orders (the standard cost variance report) are compared with. Nothing is posted to Finance’s ledger.',
+    },
+    {
+      q: 'Why does the roll-up count a component at nothing?',
+      a: 'It has no standard cost, or its cost is in another currency. The message after Roll up costs lists them. Give the component a standard, or add it to the change with its new cost, and roll up again.',
+    },
     { q: 'Where do a product\'s safety data sheets go?', a: 'On the product\'s Safety data sheets tab: set Hazardous chemical, then Add a version with the sheet as obtained and what it says. Engineers, engineering approvers and WHS staff add versions; a new one supersedes the old, which is kept. It is not under change orders: a sheet describes the material as supplied. BIZOMAT classifies nothing (see /learn/#whs).' },
     {
       q: 'Why can I not see New product or Add a line?',
@@ -365,7 +416,8 @@ const guide: Guide = {
     { text: 'Reading an assembly open in SOLIDWORKS into a proposed bill of materials for a draft revision (CAD Automation inside the ERP).', status: 'in-development' },
     { text: 'Saving CAD Automation exports as engineering documents on a product revision.', status: 'in-development' },
     { text: 'Drawings generated from an ERP product.', status: 'planned' },
-    { text: 'Labour and machine cost from routings in a product’s cost roll-up (the roll-up is material cost today).', status: 'planned' },
+    { text: 'Labour and machine cost in the bill of materials cost on a product’s page (it is material cost; a standard cost change rolls up labour, machine and overheads from the routing).', status: 'planned' },
+    { text: 'Future-dated standard costs and cost sets, and stock valued at standard cost.', status: 'planned' },
     { text: 'One product catalogue shared by the CRM and the product master (the CRM keeps its own products for deals).', status: 'planned' },
     { text: 'Budgets and forecasts beside actual sales in the analysis.', status: 'planned' },
     { text: 'Saved views sent by email on a schedule, and alerts when a figure crosses a limit.', status: 'planned' },
@@ -376,6 +428,7 @@ const guide: Guide = {
     'variant', 'drawing', 'STEP', 'DXF', 'CAD reference', 'cost roll-up', 'lifecycle',
     'sales analysis', 'margin analysis', 'gross margin', 'drill down', 'business intelligence', 'sales by customer',
     'year on year', 'days of cover', 'slow moving stock', 'saved view',
+    'standard cost', 'standard costing', 'cost rollup', 'cost revision', 'cost variance', 'manufacturing variance',
   ],
   sources: [
     'apps/work/src/client/system/erp/Products.tsx',
@@ -390,13 +443,17 @@ const guide: Guide = {
     'apps/work/src/worker/erp/changes.ts',
     'apps/work/src/worker/erp/engineering.ts',
     'apps/work/src/worker/erp/documents.ts',
+    'apps/work/src/shared/erp-objects/defs/costing.ts',
+    'apps/work/src/worker/erp/standard-cost.ts',
+    'apps/work/src/worker/erp/mfg-reports.ts',
+    'apps/work/src/client/system/erp/StandardCost.tsx',
     'apps/work/src/worker/platform/flags.ts',
     'apps/work/src/worker/platform/module-gate.ts',
     'docs/erp/release-1.md',
     'docs/erp/STATUS.md',
     'src/data/erp-capabilities.ts',
   ],
-  updated: '2026-11-20',
+  updated: '2026-12-12',
 };
 
 export default guide;

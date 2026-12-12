@@ -14,7 +14,7 @@ import '../../styles/erp.css';
 import { ECO_STATUS, LIFECYCLE, PRODUCT_TYPES, SUPPLIER_STATUS, dateText, dayText, erpPath, money, procurementPage, productsPage, reportPage } from './api';
 import { CsvLink, EcoBadge, LifecycleBadge, Section, SupplierBadge, options } from './common';
 import { PriceVariance, PurchaseCommitments, STOCK_REPORTS, Shortages, SlowMoving, StockAgeing, StockMovementsReport, StockOnHand, StockValuationReport, SupplierDelivery, SupplierSpend } from './StockReports';
-import { CapacityLoad, LabourUtilisation, MFG_REPORTS, MachineDowntime, MaterialConsumption, MrpSuggestions, Oee, ProductionOutput, ProductionVariance, WorkOrderProgress } from './MfgReports';
+import { CapacityLoad, LabourUtilisation, MFG_REPORTS, MachineDowntime, MaterialConsumption, MrpSuggestions, Oee, ProductionOutput, ProductionVariance, StandardCostVariance, WorkOrderProgress } from './MfgReports';
 // Release 4 part A: quality
 import { CapaStatus, CostOfPoorQuality, InspectionResults, NcrRegister, QUALITY_REPORTS, RejectionRates, Rework, SupplierDefects } from './QualityReports';
 // Release 5 part A: supply chain
@@ -70,6 +70,7 @@ export function ErpReportsArea({ companyId, companyName }: { companyId: string; 
         <Route path="material-consumption" element={<MaterialConsumption companyId={companyId} />} />
         <Route path="labour-utilisation" element={<LabourUtilisation companyId={companyId} />} />
         <Route path="production-variance" element={<ProductionVariance companyId={companyId} />} />
+        <Route path="standard-cost-variance" element={<StandardCostVariance companyId={companyId} />} />
         <Route path="machine-downtime" element={<MachineDowntime companyId={companyId} />} />
         <Route path="oee" element={<Oee companyId={companyId} />} />
         <Route path="mrp-suggestions" element={<MrpSuggestions companyId={companyId} />} />
