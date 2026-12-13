@@ -35,6 +35,7 @@ import { ensureTaskKeys } from '../schedule/task-keys';
 import { buildCategorySection, type CategorySection } from './categories';
 import { buildControlsSections, controlsIncludeFinance, type BaselineSection, type EvmSection, type ScheduleSection } from './controls';
 import { zonedDayStart } from '../../lib/zone';
+import { loadProjectBrief, type ProjectBrief } from './project-brief';
 
 export const REPORT_SCHEMA_VERSION = 1;
 const LIST_LIMIT = 500;
@@ -115,6 +116,8 @@ export interface ReportData {
     decisions: string[];
     commentary: ReportCommentary & { author: string };
   };
+  /** The board's Overview (summary, client, team, goal, scope, documents), shown in section C; absent in reports saved before it. */
+  project?: ProjectBrief;
   overview: {
     total: number;
     completed: number;
@@ -304,6 +307,12 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
   const depCol = columns.find((c) => c.type === 'dependency');
   const tagCols = columns.filter((c) => c.type === 'tags' || c.type === 'dropdown');
   const colIds = new Set(columns.map((c) => c.id));
+  // Tasks marked as milestones (Add milestone, Mark as milestone, or the task's schedule) and the board's Overview.
+  const [flaggedRows, project] = await Promise.all([
+    db.prepare('SELECT item_id FROM task_schedules WHERE board_id = ? AND milestone = 1').bind(board.id).all<{ item_id: string }>(),
+    loadProjectBrief(db, board),
+  ]);
+  const flaggedMilestones = new Set(flaggedRows.results.map((r) => r.item_id));
 
   // Value changes, newest first, by item and column.
   const changes = new Map<string, Change[]>();
@@ -397,6 +406,7 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
     return labelsOf(statusCol).find((l) => l.id === v)?.label ?? (v == null ? 'Not set' : 'Unknown');
   };
   const isMilestone = (item: ItemDTO): boolean => {
+    if (flaggedMilestones.has(item.id)) return true;
     if (timelineCol) {
       const v = item.values[timelineCol.id] as { start?: string; end?: string } | undefined;
       if (v?.start && v.start === v.end) return true;
@@ -661,7 +671,7 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
   if (!firstActivity?.t && top.length) notes.push('No change has been recorded on this board since its tasks were created: task states are as they were created.');
   if (firstActivity?.t && firstActivity.t > board.created_at + 86_400_000) notes.push(`Recorded history for this board starts on ${dateIn(firstActivity.t, tz)}; the board was created on ${dateIn(board.created_at, tz)}.`);
 
-  const managerName = nameOf(board.manager_id) ?? (managers.results.length ? managers.results.map((m) => nameOf(m.user_id)).join(', ') : null);
+  const managerName = nameOf(board.manager_id) ?? project.manager ?? (managers.results.length ? managers.results.map((m) => nameOf(m.user_id)).join(', ') : null);
   const projectStart = board.start_date ?? dateIn(board.created_at, tz);
   const label = period.start === period.end ? fmtDate(period.start) : `${fmtDate(period.start)} to ${fmtDate(period.end)}`;
   const listedRows = (xs: { item: ItemDTO; r: TaskRow }[]) => xs.filter((x) => listed(x.item)).map((x) => x.r);
@@ -722,6 +732,7 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
       decisions: pendingRows.map((x) => `${x.r.name} (${x.r.status})`).slice(0, 10),
       commentary,
     },
+    project,
     overview: {
       total: atEnd.length,
       completed: done,

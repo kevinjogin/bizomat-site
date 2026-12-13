@@ -24,6 +24,8 @@ import {
   type ScheduleSection,
 } from './controls';
 import { fmtDay, fmtTime } from './html';
+import { BRIEF_EMPTY, briefDetails, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
+import { richOneLine, type RichDoc, type RichNode } from '../../../shared/rich-text';
 
 const A4: [number, number] = [595.28, 841.89];
 const M = { left: 46, right: 46, top: 54, bottom: 58 };
@@ -215,6 +217,64 @@ export class Writer {
     }
     this.y -= 10;
   }
+}
+
+/** Rich text in the PDF: headings in bold, paragraphs, lists and checklists as bullets, quotes indented. */
+function richPdf(w: Writer, doc: RichDoc | string) {
+  if (typeof doc === 'string') return doc.split(/\n{2,}/).forEach((p) => w.text(p, { size: 9.5, gap: 5 }));
+  const inline = (n: RichNode) => (n.content ?? []).map((c) => (c.type === 'text' ? c.text ?? '' : c.type === 'hardBreak' ? ' ' : '')).join('');
+  const block = (n: RichNode, indent: number) => {
+    if (n.type === 'paragraph') {
+      const t = inline(n);
+      if (t.trim()) w.text(t, { size: 9.5, gap: 4, indent });
+    } else if (n.type === 'heading') w.text(inline(n), { size: 10, bold: true, color: NAVY, gap: 3, indent });
+    else if (n.type === 'bulletList' || n.type === 'orderedList' || n.type === 'taskList') {
+      (n.content ?? []).forEach((item, i) => {
+        const mark = n.type === 'orderedList' ? `${i + 1}.` : n.type === 'taskList' ? (item.attrs?.checked ? '[x]' : '[  ]') : '•';
+        (item.content ?? []).forEach((c, k) => {
+          if (k === 0 && c.type === 'paragraph') w.text(`${mark}  ${inline(c)}`, { size: 9.5, gap: 1, indent: indent + 6 });
+          else block(c, indent + 14);
+        });
+      });
+      w.y -= 3;
+    } else if (n.type === 'blockquote') (n.content ?? []).forEach((c) => block(c, indent + 12));
+    else if (n.type === 'horizontalRule') w.y -= 6;
+  };
+  doc.content.forEach((n) => block(n, 0));
+}
+
+/** Section C's opening: the board's Overview. */
+function projectBrief(w: Writer, b: ProjectBrief, tz: string) {
+  if (!b.recorded) {
+    w.muted(BRIEF_EMPTY);
+    return;
+  }
+  if (b.summary) {
+    w.h3('Project summary');
+    richPdf(w, b.summary);
+  }
+  if (b.goal) {
+    w.h3('Goal');
+    richPdf(w, b.goal);
+  }
+  const details = briefDetails(b, fmtIso);
+  if (details.length) {
+    w.h3('Project details');
+    w.table(['Item', 'Detail'], details, [32, 68], { continuedTitle: 'Project details' });
+  }
+  if (b.team.length) {
+    w.h3('Team');
+    w.table(['Name', 'Role', 'In the workspace'], b.team.map((t) => [t.name, t.role, t.inWorkspace ? 'Yes' : 'No']), [38, 44, 18], { continuedTitle: 'Team' });
+  }
+  if (b.scope.agreed.length || b.scope.notAgreed.length) {
+    w.h3(`Scope agreed (${b.scope.agreed.length})`);
+    if (b.scope.agreed.length) w.table(['Item', 'Note', 'Agreed by'], b.scope.agreed.map((s) => [richOneLine(s.text), richOneLine(s.note), scopeBy(s, tz)]), [50, 30, 20], { continuedTitle: 'Scope agreed' });
+    else w.muted('Nothing is agreed yet.');
+    w.h3(`Scope not agreed (${b.scope.notAgreed.length})`);
+    if (b.scope.notAgreed.length) w.table(['Item', 'Note', 'Recorded by'], b.scope.notAgreed.map((s) => [richOneLine(s.text), richOneLine(s.note), scopeBy(s, tz)]), [50, 30, 20], { continuedTitle: 'Scope not agreed' });
+    else w.muted('Nothing is waiting for agreement.');
+  }
+  w.muted(briefNote(b, (ms) => fmtTime(ms, tz)));
 }
 
 function tasks(w: Writer, rows: TaskRow[], empty: string) {
@@ -451,8 +511,10 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
     const kv: [string, string][] = [
       ['Organisation', r.meta.organisation],
       ['Project', r.meta.projectName],
+      ...(r.project?.client ? [['Client', r.project.client] as [string, string]] : []),
       ['Project manager', r.meta.projectManager ?? 'Not recorded'],
       ['Project start date', r.meta.projectStart],
+      ...(r.project?.targetDate ? [['Target finish', fmtIso(r.project.targetDate)] as [string, string]] : []),
       ['Reporting period', `${r.meta.period.label} (${tz})`],
       ['Report generated', `${fmtTime(r.meta.generatedAt, tz)} by ${r.meta.generatedBy}`],
       ['Report version', r.meta.reportVersion ? `Version ${r.meta.reportVersion}` : 'Draft preview (not saved)'],
@@ -493,6 +555,8 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
   if (has('overview')) {
     const o = r.overview;
     w.h2(SECTION_LABELS.overview);
+    if (r.project) projectBrief(w, r.project, tz);
+    if (r.project?.recorded) w.h3('Task progress');
     w.kpis([
       { label: 'Total tasks', value: String(o.total) },
       { label: 'Completed', value: String(o.completed) },
@@ -512,6 +576,10 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
     w.text(`Completion: ${o.percent}% of ${o.total} top-level tasks${o.subitems.total ? `; subitems: ${o.subitems.done} of ${o.subitems.total} done` : ''}.`, { size: 9.5 });
     w.h3('Milestones');
     tasks(w, o.milestones, 'No milestones are recorded on this board.');
+    if (r.project?.documents.length) {
+      w.h3('Project documents');
+      w.table(['Document', 'Author', 'Last changed'], r.project.documents.map((d) => [d.title, d.author, fmtTime(d.updatedAt, tz)]), [55, 25, 20]);
+    }
   }
 
   if (has('previous')) {

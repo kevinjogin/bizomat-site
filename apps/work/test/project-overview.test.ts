@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { createBoard, signup } from './helpers';
 import { parseTasks, toIsoDate } from '../src/shared/task-import';
 import { sanitizeOverview } from '../src/shared/project';
+import { richHtml, richPlain, sanitizeRich } from '../src/shared/rich-text';
 
 describe('reading tasks from pasted text', () => {
   it('reads a Markdown table, an outline, CSV and JSON', () => {
@@ -39,6 +40,32 @@ describe('reading tasks from pasted text', () => {
     expect(parseTasks('| Task | Due |\n|---|---|\n| A | soon |').warnings.length).toBe(1);
   });
 
+  it('keeps rich text to safe formatting', () => {
+    const doc = sanitizeRich({
+      type: 'doc',
+      content: [
+        { type: 'heading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Aims' }] },
+        { type: 'paragraph', content: [{ type: 'text', text: 'Bold <b>', marks: [{ type: 'bold' }, { type: 'textStyle' }] }, { type: 'text', text: ' bad link', marks: [{ type: 'link', attrs: { href: 'javascript:alert(1)' } }] }, { type: 'text', text: ' good', marks: [{ type: 'link', attrs: { href: 'https://example.com' } }] }] },
+        { type: 'image', attrs: { src: 'https://example.com/x.png' } },
+        { type: 'script', content: [{ type: 'text', text: 'x' }] },
+        { type: 'taskList', content: [{ type: 'taskItem', attrs: { checked: true }, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Signed' }] }] }] },
+      ],
+    })!;
+    expect(doc.content.map((n) => n.type)).toEqual(['heading', 'paragraph', 'taskList']);
+    expect(doc.content[0].attrs).toEqual({ level: 2 });
+    expect(doc.content[1].content![0].marks).toEqual([{ type: 'bold' }]);
+    expect(doc.content[1].content![1].marks).toBeUndefined();
+    expect(richPlain(doc)).toBe('Aims\nBold <b> bad link good\n[x] Signed');
+    const html = richHtml(doc);
+    expect(html).toContain('<strong>Bold &lt;b&gt;</strong>');
+    expect(html).toContain('<a href="https://example.com/" rel="noopener noreferrer nofollow"> good</a>');
+    expect(html).not.toContain('javascript');
+    // text written before rich text reads as paragraphs and bullets; empty text is nothing
+    expect(richPlain(sanitizeRich('First line\n\n- one\n- two'))).toBe('First line\n- one\n- two');
+    expect(sanitizeRich('   ')).toBeNull();
+    expect(sanitizeRich({ type: 'doc', content: [{ type: 'paragraph' }] })).toBeNull();
+  });
+
   it('keeps the overview to its shape and limits', () => {
     const o = sanitizeOverview({ health: 'bad', startDate: '2026-13-40', team: [{ name: '' }, { name: 'Jo', role: 'Engineer' }], scope: [{ text: 'x', status: 'agreed' }, { text: '' }], extra: 1 });
     expect(o.health).toBe('not_started');
@@ -58,10 +85,12 @@ describe('a board as a project', () => {
     expect(empty.canEdit).toBe(true);
     const saved = await c.json('PATCH', `/api/boards/${b.board.id}/overview`, {
       version: 0,
-      overview: { summary: 'Upgrade the pump station', client: 'Riverside Water', clientCoordinator: { name: 'Alex', email: 'alex@example.com' }, managerId: c.userId, health: 'on_track', team: [{ userId: c.userId, name: 'Kevin Planner', role: 'PM' }, { name: 'Jo Chen', role: 'Client engineer' }], scope: [{ id: 's1', text: 'Two pumps', status: 'agreed' }, { id: 's2', text: 'SCADA link', status: 'not_agreed', changedBy: 'someone-else' }] },
+      overview: { summary: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Upgrade the pump station', marks: [{ type: 'bold' }] }] }] }, client: 'Riverside Water', clientCoordinator: { name: 'Alex', email: 'alex@example.com' }, managerId: c.userId, health: 'on_track', team: [{ userId: c.userId, name: 'Kevin Planner', role: 'PM' }, { name: 'Jo Chen', role: 'Client engineer' }], scope: [{ id: 's1', text: 'Two pumps', status: 'agreed' }, { id: 's2', text: 'SCADA link', status: 'not_agreed', changedBy: 'someone-else' }] },
     });
     expect(saved.version).toBe(1);
     expect(saved.overview.client).toBe('Riverside Water');
+    expect(saved.overview.summary.content[0].content[0]).toEqual({ type: 'text', text: 'Upgrade the pump station', marks: [{ type: 'bold' }] });
+    expect(richPlain(saved.overview.scope[1].text)).toBe('SCADA link');
     // who set a scope item's status comes from the session, never the request
     expect(saved.overview.scope.map((s: any) => s.changedBy)).toEqual([c.userId, c.userId]);
     // a save made from an older version is refused
@@ -112,5 +141,46 @@ describe('a board as a project', () => {
     expect((await c.req('POST', `/api/boards/${b.board.id}/import`, { tasks: [] })).status).toBe(400);
     const other = await signup('Outsider');
     expect((await other.req('POST', `/api/boards/${b.board.id}/import`, { tasks: [{ name: 'x' }] })).status).toBe(404);
+  });
+
+  it('puts the Overview, flagged milestones and the project’s documents into the project report', async () => {
+    const c = await signup('Kevin Planner');
+    const b = await createBoard(c, 'Pump station upgrade');
+    // a fresh project says its Overview is not filled in yet
+    const blank = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'inception', timezone: 'UTC' });
+    expect(blank.report.project.recorded).toBe(false);
+    expect(blank.html).toContain('has not been filled in yet');
+
+    await c.json('PATCH', `/api/boards/${b.board.id}/overview`, {
+      version: 0,
+      overview: {
+        summary: 'Replace the two duty pumps.', goal: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Cut energy use by a quarter.', marks: [{ type: 'bold' }] }] }] }, client: 'Riverside Water', clientCoordinator: { name: 'Alex Morgan', role: 'Site manager', email: 'alex@example.com' },
+        managerId: c.userId, health: 'at_risk', targetDate: '2027-02-15', reference: 'PO 45821', fields: [{ label: 'Contract type', value: 'Fixed price' }],
+        team: [{ userId: c.userId, name: 'Kevin Planner', role: 'Project manager' }, { name: 'Jo Chen', role: 'Client engineer' }],
+        scope: [{ id: 's1', text: 'Two variable-speed pumps', status: 'agreed', note: 'At kick-off' }, { id: 's2', text: 'SCADA link', status: 'not_agreed' }],
+      },
+    });
+    const ms = await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Design approved', date: '2026-12-20' });
+    await c.json('POST', `/api/workspaces/${c.workspaceId}/documents`, { title: 'Meeting notes', boardId: b.board.id });
+    await c.json('POST', `/api/workspaces/${c.workspaceId}/documents`, { title: 'Private note', boardId: b.board.id, visibility: 'private' });
+
+    const { report, html } = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'inception', timezone: 'UTC' });
+    expect(report.project).toMatchObject({ recorded: true, client: 'Riverside Water', manager: 'Kevin Planner', healthLabel: 'At risk', targetDate: '2027-02-15', reference: 'PO 45821' });
+    expect(report.project.team.map((t: any) => [t.name, t.inWorkspace])).toEqual([['Kevin Planner', true], ['Jo Chen', false]]);
+    expect(report.project.scope.agreed.map((s: any) => [richPlain(s.text), s.by])).toEqual([['Two variable-speed pumps', 'Kevin Planner']]);
+    expect(report.project.scope.notAgreed.map((s: any) => richPlain(s.text))).toEqual(['SCADA link']);
+    // only documents everyone in the workspace may open
+    expect(report.project.documents.map((d: any) => d.title)).toEqual(['Meeting notes']);
+    // a task marked as a milestone is a milestone in the report
+    expect(report.overview.milestones.map((m: any) => m.itemId ?? m.id)).toContain(ms.id);
+    for (const text of ['Project summary', 'Replace the two duty pumps.', 'Cut energy use by a quarter.', 'Alex Morgan, Site manager', 'Contract type', 'Fixed price', 'Jo Chen', 'Scope agreed (1)', 'Scope not agreed (1)', 'Meeting notes', 'Riverside Water']) expect(html).toContain(text);
+    expect(html).not.toContain('Private note');
+    expect(html).toContain('<strong>Cut energy use by a quarter.</strong>');
+
+    // the saved report keeps it in every format
+    const saved = await c.json('POST', `/api/boards/${b.board.id}/reports`, { type: 'inception', timezone: 'UTC' });
+    for (const f of ['pdf', 'xlsx', 'html']) expect((await c.req('GET', `/api/reports/${saved.id}/download/${f}`)).status).toBe(200);
+    const page = await (await c.req('GET', `/api/reports/${saved.id}/download/html`)).text();
+    expect(page).toContain('SCADA link');
   });
 });

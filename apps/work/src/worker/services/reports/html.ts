@@ -5,6 +5,8 @@ import { SECTION_LABELS, STATUS_LABELS, type ReportSection } from '../../../shar
 import { parseGroupDescription } from '../../../shared/group-description';
 import type { ReportData, RiskRow, TaskRow } from './build';
 import type { CategorySection } from './categories';
+import { BRIEF_EMPTY, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
+import { richHtml } from '../../../shared/rich-text';
 import { CRITICALITY_LABELS, type Criticality } from '../../../shared/schedule';
 import {
   amountText,
@@ -272,6 +274,38 @@ ${e.caution ? `<div class="caution">${esc(e.caution)}</div>` : ''}
 </section>`;
 }
 
+/** Section C's opening: the board's Overview. */
+function briefHtml(b: ProjectBrief, tz: string): string {
+  if (!b.recorded) return `<p class="muted">${esc(BRIEF_EMPTY)}</p>`;
+  // rich text is escaped by richHtml (every text, links http(s) or mailto only)
+  const rich = (d: Parameters<typeof richHtml>[0]) => `<div class="rich">${richHtml(d)}</div>`;
+  const c = b.clientCoordinator;
+  const details: [string, string][] = (
+    [
+      ['Client', esc(b.client)],
+      ['Client coordinator', [c.name && esc(`${c.name}${c.role ? `, ${c.role}` : ''}`), c.email && esc(c.email), c.phone && esc(c.phone)].filter(Boolean).join(' · ')],
+      ['Project manager', esc(b.manager ?? '')],
+      ['Health (team’s assessment)', esc(b.healthLabel)],
+      ['Start', b.startDate ? esc(fmtIso(b.startDate)) : ''],
+      ['Target finish', b.targetDate ? esc(fmtIso(b.targetDate)) : ''],
+      ['Reference', esc(b.reference)],
+      ['Location', esc(b.location)],
+      ...b.fields.map((f): [string, string] => [f.label, f.value ? rich(f.value) : '']),
+    ] as [string, string][]
+  ).filter(([, v]) => v);
+  const scope = (rows: ProjectBrief['scope']['agreed'], who: string) => grid(['Item', 'Note', who], rows.map((s) => [rich(s.text), s.note ? rich(s.note) : '', esc(scopeBy(s, tz))]));
+  return [
+    b.summary ? `<h3>Project summary</h3>${rich(b.summary)}` : '',
+    b.goal ? `<h3>Goal</h3>${rich(b.goal)}` : '',
+    details.length ? `<h3>Project details</h3><table class="kv">${details.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${v}</td></tr>`).join('')}</table>` : '',
+    b.team.length ? `<h3>Team</h3>${grid(['Name', 'Role', 'In the workspace'], b.team.map((t) => [esc(t.name), esc(t.role), t.inWorkspace ? 'Yes' : 'No']))}` : '',
+    b.scope.agreed.length || b.scope.notAgreed.length
+      ? `<h3>Scope agreed (${b.scope.agreed.length})</h3>${b.scope.agreed.length ? scope(b.scope.agreed, 'Agreed by') : '<p class="muted">Nothing is agreed yet.</p>'}<h3>Scope not agreed (${b.scope.notAgreed.length})</h3>${b.scope.notAgreed.length ? scope(b.scope.notAgreed, 'Recorded by') : '<p class="muted">Nothing is waiting for agreement.</p>'}`
+      : '',
+    `<p class="muted small">${esc(briefNote(b, (ms) => fmtTime(ms, tz)))}</p>`,
+  ].join('\n');
+}
+
 export function renderReportHtml(r: ReportData): string {
   const tz = r.meta.period.timezone;
   const has = (s: ReportSection) => r.meta.sections.includes(s);
@@ -288,8 +322,10 @@ export function renderReportHtml(r: ReportData): string {
 <table class="kv">
 <tr><th>Organisation</th><td>${esc(r.meta.organisation)}</td></tr>
 <tr><th>Project</th><td>${esc(r.meta.projectName)}</td></tr>
+${r.project?.client ? `<tr><th>Client</th><td>${esc(r.project.client)}</td></tr>` : ''}
 <tr><th>Project manager</th><td>${esc(r.meta.projectManager ?? 'Not recorded')}</td></tr>
 <tr><th>Project start date</th><td>${esc(r.meta.projectStart)}</td></tr>
+${r.project?.targetDate ? `<tr><th>Target finish</th><td>${esc(fmtIso(r.project.targetDate))}</td></tr>` : ''}
 <tr><th>Reporting period</th><td>${esc(r.meta.period.label)} (${esc(tz)})</td></tr>
 <tr><th>Report generated</th><td>${esc(fmtTime(r.meta.generatedAt, tz))} by ${esc(r.meta.generatedBy)}</td></tr>
 <tr><th>Report version</th><td>${r.meta.reportVersion ? `Version ${r.meta.reportVersion}` : 'Draft preview (not saved)'}</td></tr>
@@ -315,6 +351,7 @@ ${commentaryBlock(c.decisions, c.author)}
   if (has('overview')) {
     const o = r.overview;
     parts.push(`<section><h2>${SECTION_LABELS.overview}</h2>
+${r.project ? briefHtml(r.project, tz) : ''}${r.project?.recorded ? '<h3>Task progress</h3>' : ''}
 <div class="kpis">${kpi('Total tasks', o.total)}${kpi('Completed', o.completed, 'green')}${kpi('In progress', o.inProgress)}${kpi('Not started', o.notStarted)}${kpi('Blocked', o.blocked, o.blocked ? 'red' : '')}${kpi('Overdue', o.overdue, o.overdue ? 'red' : '')}</div>
 ${o.hasStatusColumn ? bars([
       { label: 'Completed', value: o.completed, color: '#15803d' },
@@ -324,7 +361,8 @@ ${o.hasStatusColumn ? bars([
       { label: 'Not started', value: o.notStarted, color: '#94a3b8' },
     ]) : ''}
 <p>Completion: <strong>${o.percent}%</strong> of ${o.total} top-level tasks${o.subitems.total ? `; subitems: ${o.subitems.done} of ${o.subitems.total} done` : ''}.</p>
-<h3>Milestones</h3>${taskTable(o.milestones, 'No milestones are recorded on this board (a task with the same start and end date, or named Milestone).')}
+<h3>Milestones</h3>${taskTable(o.milestones, 'No milestones are recorded on this board (a task marked as a milestone, with the same start and end date, or named Milestone).')}
+${r.project?.documents.length ? `<h3>Project documents</h3>${grid(['Document', 'Author', 'Last changed'], r.project.documents.map((d) => [esc(d.title), esc(d.author), esc(fmtTime(d.updatedAt, tz))]))}` : ''}
 </section>`);
   }
   if (has('previous')) {
@@ -426,6 +464,7 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e2e8f0;vertical-a
 thead th{background:#f1f5f9;color:${NAVY};font-weight:600}
 tr{page-break-inside:avoid}
 .kv th{width:200px;background:none;color:#475569;font-weight:500}
+.rich p{margin:0 0 6px}.rich p:last-child{margin-bottom:0}.rich ul,.rich ol{margin:4px 0 6px;padding-left:20px}.rich ul.checklist{list-style:none;padding-left:2px}.rich blockquote{border-left:3px solid #cbd5e1;margin:4px 0;padding-left:10px;color:#475569}.rich h4{font-size:13px;margin:10px 0 4px;color:#0a1f33}.rich h5{font-size:12px;margin:8px 0 4px;color:#0a1f33}.rich a{color:#0f766e}
 .cover{border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;page-break-after:always}
 .brand{background:${NAVY};color:#fff;padding:18px 24px;font:700 20px/1 Oxanium,Helvetica,Arial,sans-serif;letter-spacing:.06em}
 .brand .dot{display:inline-block;width:8px;height:8px;background:#14b8a6;border-radius:2px;margin-left:6px}
