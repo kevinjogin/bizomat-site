@@ -2,7 +2,7 @@
 
 Generated 2026-12-13 by `npm run knowledge:check -- --report` from `src/data/knowledge-links.json` and `src/data/knowledge-link-suggestions.json`. Do not edit by hand.
 
-Published: 1089 relationships (764 from links authors wrote in the books, 325 from editorial review). Rejected: 139. Suggestions awaiting review: 944 (557 flagged as weak or without a clear chapter).
+Published: 1095 relationships (770 from links authors wrote in the books, 325 from editorial review). Rejected: 140. Suggestions awaiting review: 944 (557 flagged as weak or without a clear chapter).
 
 ## 1. Approved by editorial review: please confirm
 
@@ -479,6 +479,7 @@ These were approved by reading the chapter text and the tool definition (the rea
 | Fixtures That Repeat | Choose clamping force that reaches the part | Fourbar Three-Position Motion Synthesis (Analytical Dyad Method) | Rejected: chapter sets clamping force and clamp choice; the tool designs a linkage for three positions and does not size clamps. |
 | Inspecting a Bolt Circle | Find the widest available pair | Bore Ovality Check | Bolt circle station chords describe spacing between separate holes. The ovality screen compares diameters in one bore at one depth. |
 | Database Performance, Concurrency and Safe Change | Transaction isolation and concurrent business decisions | Parallel Setup Time | Transaction isolation concerns database consistency. The calculator compares independent physical work packages during a changeover. |
+| Business Systems, Security and IT Decisions | Proving a new technology is ready to depend on: beyond the best result | Maintenance Backlog Calculator | Technology readiness evidence is unrelated to estimating labour hours on an executable maintenance queue. |
 
 ## 3. Published READOS books with no approved connection
 

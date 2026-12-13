@@ -1,10 +1,10 @@
 {
- "generated": "2026-12-13",
+ "generated": "2026-12-14",
  "base": "local production build",
- "tools": 1067,
- "passed": 1067,
- "figures": 9213,
- "inputs": 9213,
+ "tools": 1073,
+ "passed": 1073,
+ "figures": 9242,
+ "inputs": 9242,
  "sample": [
   {
    "id": "make-buy",
@@ -133,42 +133,42 @@
    "reducedMotionAnimations": 0
   },
   {
-   "id": "rolled-throughput-yield",
+   "id": "maintenance-schedule-compliance",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "smed-changeover-analysis",
+   "id": "backlog-recovery",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "rework-capacity-loss",
+   "id": "emergency-maintenance-ratio",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "parallel-setup-time",
+   "id": "otif-calculator",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "rework-versus-scrap",
+   "id": "maintenance-backlog",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "first-good-part-time",
+   "id": "order-fill-rate",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
@@ -6578,6 +6578,42 @@
    "ok": true,
    "inputs": 5,
    "figures": 5
+  },
+  {
+   "id": "maintenance-backlog",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "maintenance-schedule-compliance",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "emergency-maintenance-ratio",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "otif-calculator",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "order-fill-rate",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "backlog-recovery",
+   "ok": true,
+   "inputs": 4,
+   "figures": 4
   }
  ]
 }
