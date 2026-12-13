@@ -7,6 +7,7 @@ import type { CategorySection } from './categories';
 import type { BaselineSection, EvmSection, ScheduleSection } from './controls';
 import { fmtTime } from './html';
 import { BRIEF_EMPTY, briefDetails, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
+import { ROADMAP_NOTE, type ProjectRoadmap } from './roadmap';
 import { richPlain } from '../../../shared/rich-text';
 
 type Cell = string | number | null | { n: number; style: 'money0' | 'money2' | 'pct' } | { s: string; bold: true };
@@ -303,6 +304,18 @@ function projectSheet(b: ProjectBrief, tz: string): Sheet {
   return { name: 'Project', widths: [34, 70, 26], rows, header: -1 };
 }
 
+/** Section C's roadmap as rows: each group's span and each milestone's date. */
+function roadmapSheet(rm: ProjectRoadmap): Sheet {
+  const rows: Cell[][] = [[bold('Group'), bold('Start'), bold('Finish'), bold('Tasks'), bold('Done')]];
+  for (const b of rm.bars) rows.push([b.group, b.start, b.end, b.tasks, b.done]);
+  for (const g of rm.unscheduledGroups) rows.push([g, 'Not scheduled', '', '', '']);
+  rows.push([], [bold('Milestone'), bold('Date'), bold('Group'), bold('Done'), '']);
+  for (const m of rm.milestones) rows.push([`${m.key ? `${m.key} ` : ''}${m.name}`, m.date, m.group, m.done ? 'Yes' : 'No', '']);
+  if (rm.undatedMilestones) rows.push([`${rm.undatedMilestones} milestone(s) without a date`, '', '', '', '']);
+  rows.push([], ['Note', ROADMAP_NOTE]);
+  return { name: 'Roadmap', widths: [44, 14, 14, 10, 10], rows, header: -1 };
+}
+
 export function renderReportXlsx(r: ReportData): Uint8Array {
   const tz = r.meta.period.timezone;
   const o = r.overview;
@@ -359,6 +372,7 @@ export function renderReportXlsx(r: ReportData): Uint8Array {
   const sheets: Sheet[] = [
     { name: 'Summary', widths: [30, 90], rows: summary, header: -1 },
     ...(r.project && r.meta.sections.includes('overview') ? [projectSheet(r.project, tz)] : []),
+    ...(r.roadmap && r.meta.sections.includes('overview') ? [roadmapSheet(r.roadmap)] : []),
     { name: 'Tasks', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.tasks.map((t) => taskCells(t, tz))], header: 0 },
     { name: 'Completed', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.previous.completed.map((t) => taskCells(t, tz))], header: 0 },
     { name: 'Outstanding', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.remaining.outstanding.map((t) => taskCells(t, tz))], header: 0 },

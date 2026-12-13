@@ -6,6 +6,9 @@ import { createBoard, signup } from './helpers';
 import { parseTasks, toIsoDate } from '../src/shared/task-import';
 import { sanitizeOverview } from '../src/shared/project';
 import { richHtml, richPlain, sanitizeRich } from '../src/shared/rich-text';
+import { buildRoadmap, monthTicks, weekPos } from '../src/worker/services/reports/roadmap';
+import { roadmapSvg } from '../src/worker/services/reports/html';
+import { DEFAULT_SECTIONS, REPORT_TYPE_LABELS } from '../src/shared/reports';
 
 describe('reading tasks from pasted text', () => {
   it('reads a Markdown table, an outline, CSV and JSON', () => {
@@ -182,5 +185,84 @@ describe('a board as a project', () => {
     for (const f of ['pdf', 'xlsx', 'html']) expect((await c.req('GET', `/api/reports/${saved.id}/download/${f}`)).status).toBe(200);
     const page = await (await c.req('GET', `/api/reports/${saved.id}/download/html`)).text();
     expect(page).toContain('SCADA link');
+  });
+});
+
+describe('the project overview dashboard and roadmap in reports', () => {
+  const task = (groupId: string, name: string, start: string | null, due: string | null, milestone = false, done = false) => ({
+    groupId,
+    start,
+    row: { id: name, key: null, name, group: groupId, status: '', statusClass: done ? 'done' : 'not_started', owners: [], due, priority: null, progress: null, createdAt: 0, completedAt: null, description: '', overdue: false, milestone } as any,
+  });
+  const groups = [
+    { id: 'g1', name: 'Design', color: '#1f6fd1', archived_at: null },
+    { id: 'g2', name: 'Build', color: 'not a colour', archived_at: null },
+    { id: 'g3', name: 'Ideas', color: '#64748b', archived_at: null },
+    { id: 'g4', name: 'Old', color: '#64748b', archived_at: 1 },
+  ];
+
+  it('draws one bar per group from its tasks’ dates and the milestones on their dates, estimating nothing', () => {
+    const rm = buildRoadmap({
+      groups,
+      tasks: [
+        task('g1', 'Survey', '2027-01-06', '2027-01-15'),
+        task('g1', 'Design approved', null, '2027-01-29', true, true),
+        task('g2', 'Fabricate', '2027-02-01', '2027-03-12'),
+        task('g2', 'Handover', null, '2027-03-19', true),
+        task('g3', 'Someday', null, null),
+        task('g3', 'Undated milestone', null, null, true),
+        task('g4', 'Archived group task', '2026-01-01', '2026-01-02'),
+      ],
+      statusDate: '2027-02-10',
+      projectStart: null,
+      targetFinish: null,
+    });
+    // weeks start on Monday; the span covers every dated bar and milestone
+    expect([rm.start, rm.weeks]).toEqual(['2027-01-04', 11]);
+    expect(rm.bars.map((b) => [b.group, b.start, b.end, b.tasks, b.done, b.color])).toEqual([
+      ['Design', '2027-01-06', '2027-01-29', 2, 1, '#1f6fd1'],
+      ['Build', '2027-02-01', '2027-03-19', 2, 0, '#0f766e'],
+    ]);
+    expect(rm.milestones.map((m) => [m.name, m.date, m.done])).toEqual([['Design approved', '2027-01-29', true], ['Handover', '2027-03-19', false]]);
+    expect(rm.unscheduledGroups).toEqual(['Ideas']);
+    expect(rm.undatedMilestones).toBe(1);
+    expect(weekPos(rm, '2027-01-11')).toBe(1);
+    expect(monthTicks(rm).map((t) => t.label)).toEqual(['Jan 2027', 'Feb', 'Mar']);
+    const svg = roadmapSvg(rm);
+    for (const text of ['HIGH-LEVEL PROJECT ROADMAP', 'Design', 'Build', 'MILESTONES', 'Handover', 'Status date']) expect(svg).toContain(text);
+    expect(svg).not.toContain('Someday');
+  });
+
+  it('says so when nothing has a date', () => {
+    const rm = buildRoadmap({ groups, tasks: [task('g1', 'Survey', null, null)], statusDate: '2027-02-10', projectStart: null, targetFinish: null });
+    expect([rm.start, rm.bars.length, rm.unscheduledGroups]).toEqual([null, 0, ['Design']]);
+    expect(roadmapSvg(rm)).toContain('No task on this board has a date yet');
+  });
+
+  it('offers the project overview and roadmap report, drawn from the board in every format', async () => {
+    expect(REPORT_TYPE_LABELS.project_overview).toBe('Project overview and roadmap');
+    expect(DEFAULT_SECTIONS.project_overview).toEqual(['cover', 'overview']);
+    const c = await signup('Kevin Planner');
+    const b = await createBoard(c, 'Creo automation');
+    await c.json('PATCH', `/api/boards/${b.board.id}/overview`, {
+      version: 0,
+      overview: {
+        client: 'Example Client',
+        targetDate: '2027-06-04',
+        scope: [
+          { id: 's1', text: 'PDF to Creo models', status: 'agreed' },
+          { id: 's2', text: 'Manufacturing drawings', status: 'agreed' },
+          { id: 's3', text: 'Commercial agreement', status: 'not_agreed' },
+        ],
+      },
+    });
+    await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Proof of concept', date: '2027-01-29' });
+    await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Final handover', date: '2027-06-04' });
+    const { report, html } = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'project_overview', timezone: 'UTC' });
+    expect(report.meta.sections).toEqual(['cover', 'overview']);
+    expect(report.roadmap.milestones.map((m: any) => [m.name, m.date])).toEqual([['Proof of concept', '2027-01-29'], ['Final handover', '2027-06-04']]);
+    for (const text of ['PROJECT OVERVIEW', 'SCOPE ITEMS', 'AGREED IN PRINCIPLE', 'PENDING AGREEMENT', '66.7% agreed in principle', 'HIGH-LEVEL PROJECT ROADMAP', 'Proof of concept', 'Final handover', 'Example Client']) expect(html).toContain(text);
+    const saved = await c.json('POST', `/api/boards/${b.board.id}/reports`, { type: 'project_overview', timezone: 'UTC' });
+    for (const f of ['pdf', 'xlsx', 'html', 'csv']) expect((await c.req('GET', `/api/reports/${saved.id}/download/${f}`)).status).toBe(200);
   });
 });

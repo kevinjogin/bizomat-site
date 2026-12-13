@@ -36,6 +36,7 @@ import { buildCategorySection, type CategorySection } from './categories';
 import { buildControlsSections, controlsIncludeFinance, type BaselineSection, type EvmSection, type ScheduleSection } from './controls';
 import { zonedDayStart } from '../../lib/zone';
 import { loadProjectBrief, type ProjectBrief } from './project-brief';
+import { buildRoadmap, type ProjectRoadmap } from './roadmap';
 
 export const REPORT_SCHEMA_VERSION = 1;
 const LIST_LIMIT = 500;
@@ -118,6 +119,8 @@ export interface ReportData {
   };
   /** The board's Overview (summary, client, team, goal, scope, documents), shown in section C; absent in reports saved before it. */
   project?: ProjectBrief;
+  /** Section C's roadmap (one bar per group, milestones on their dates); absent in reports saved before it. */
+  roadmap?: ProjectRoadmap;
   overview: {
     total: number;
     completed: number;
@@ -791,6 +794,15 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
     tasks: cap(listedRows(endRows), 'Task list'),
     truncated,
   };
+  if (sections.includes('overview')) {
+    data.roadmap = buildRoadmap({
+      groups: groupRows.results,
+      tasks: endRows.map((x) => ({ groupId: x.item.groupId, row: x.r, start: startAt(x.item, E) })),
+      statusDate: period.end,
+      projectStart: project.startDate ?? board.start_date ?? null,
+      targetFinish: project.targetDate,
+    });
+  }
   if (sections.includes('categories')) {
     data.categories = buildCategorySection({
       groups: groupRows.results,

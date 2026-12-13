@@ -15,6 +15,7 @@ export const REPORT_TYPES = [
   'baseline_comparison',
   'earned_value',
   'completion_forecast',
+  'project_overview',
 ] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 
@@ -32,6 +33,7 @@ export const REPORT_TYPE_LABELS: Record<ReportType, string> = {
   baseline_comparison: 'Baseline comparison report',
   earned_value: 'Earned value report',
   completion_forecast: 'Project completion forecast',
+  project_overview: 'Project overview and roadmap',
 };
 
 /**
@@ -50,7 +52,7 @@ export type ReportSection = (typeof REPORT_SECTIONS)[number];
 export const SECTION_LABELS: Record<ReportSection, string> = {
   cover: 'A. Project cover',
   summary: 'B. Executive summary',
-  overview: 'C. Project overview',
+  overview: 'C. Project overview and roadmap',
   previous: 'D. Activities in the reporting period',
   current: 'E. Current activities',
   remaining: 'F. Remaining work',
@@ -82,6 +84,7 @@ export const DEFAULT_SECTIONS: Record<ReportType, ReportSection[]> = {
   baseline_comparison: ['cover', 'baseline'],
   earned_value: ['cover', 'evm'],
   completion_forecast: ['cover', 'summary', 'schedule', 'evm'],
+  project_overview: ['cover', 'overview'],
 };
 
 export type ExportFormat = 'pdf' | 'xlsx' | 'html' | 'csv';
