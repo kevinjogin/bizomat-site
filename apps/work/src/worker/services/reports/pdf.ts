@@ -243,7 +243,6 @@ function dashboardPdf(w: Writer, d: OverviewDashboard, statusDate: string) {
   const L = 46;
   const W = w.width;
   const gap = 7;
-  const tw = (W - gap * 3) / 4;
   const th = 54;
   const H = 30 + 2 * (th + gap) + 4 + (d.scope ? 42 : 30) + 42 + 40;
   w.ensure(H + 8);
