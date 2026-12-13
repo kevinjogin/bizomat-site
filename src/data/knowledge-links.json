@@ -11442,6 +11442,70 @@
    "status": "rejected",
    "evidence": "review",
    "reason": "Bolt circle station chords describe spacing between separate holes. The ovality screen compares diameters in one bore at one depth."
+  },
+  {
+   "reados": "publication/reducing-machine-changeover-time",
+   "chapter": "move-preparation-outside-the-stop",
+   "tool": "smed-changeover-analysis",
+   "type": "applies",
+   "note": "Calculate the stopped time remaining after approved preparation and follow-up move outside the stop.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/reducing-machine-changeover-time",
+   "chapter": "plan-two-independent-paths",
+   "tool": "parallel-setup-time",
+   "type": "applies",
+   "note": "Compare two independent paths with the serial plan, allowing for a delay on the second path.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/reducing-machine-changeover-time",
+   "chapter": "follow-the-first-good-part",
+   "tool": "first-good-part-time",
+   "type": "applies",
+   "note": "Separate the first acceptable unit from approval using observed trial and waiting times.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/the-hidden-factory",
+   "chapter": "follow-a-clean-route",
+   "tool": "rolled-throughput-yield",
+   "type": "applies",
+   "note": "Multiply three conditional first-pass yields and follow expected clean units through each stage.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/the-hidden-factory",
+   "chapter": "put-a-clock-on-rework",
+   "tool": "rework-capacity-loss",
+   "type": "applies",
+   "note": "Convert first returns and additional visits to occupied hours and equivalent normal cycles.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/the-hidden-factory",
+   "chapter": "price-one-more-attempt",
+   "tool": "rework-versus-scrap",
+   "type": "applies",
+   "note": "Compare expected incremental recovery and replacement cost for one authorised attempt.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "collection/database-performance-concurrency-and-change",
+   "chapter": "transaction-isolation-and-concurrent-business-decisions",
+   "tool": "parallel-setup-time",
+   "type": "complements",
+   "note": "Reviewed concurrent database work against the parallel setup tool.",
+   "status": "rejected",
+   "evidence": "review",
+   "reason": "Transaction isolation concerns database consistency. The calculator compares independent physical work packages during a changeover."
   }
  ]
 }
