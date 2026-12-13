@@ -1,10 +1,10 @@
 {
- "generated": "2026-11-03",
- "base": "http://127.0.0.1:8861",
- "tools": 1052,
- "passed": 1052,
- "inputs": 9097,
- "figures": 9097,
+ "generated": "2026-12-13",
+ "base": "local production build",
+ "tools": 1061,
+ "passed": 1061,
+ "figures": 9180,
+ "inputs": 9180,
  "sample": [
   {
    "id": "make-buy",
@@ -127,6 +127,48 @@
   },
   {
    "id": "rim-face-arrangement-shims",
+   "keyboardOpens": true,
+   "keyboardCloses": true,
+   "mobileOverflow": false,
+   "reducedMotionAnimations": 0
+  },
+  {
+   "id": "bore-diameter-measurement",
+   "keyboardOpens": true,
+   "keyboardCloses": true,
+   "mobileOverflow": false,
+   "reducedMotionAnimations": 0
+  },
+  {
+   "id": "dial-indicator-repeatability",
+   "keyboardOpens": true,
+   "keyboardCloses": true,
+   "mobileOverflow": false,
+   "reducedMotionAnimations": 0
+  },
+  {
+   "id": "bore-ovality-check",
+   "keyboardOpens": true,
+   "keyboardCloses": true,
+   "mobileOverflow": false,
+   "reducedMotionAnimations": 0
+  },
+  {
+   "id": "v-block-lobing",
+   "keyboardOpens": true,
+   "keyboardCloses": true,
+   "mobileOverflow": false,
+   "reducedMotionAnimations": 0
+  },
+  {
+   "id": "bore-profile-analysis",
+   "keyboardOpens": true,
+   "keyboardCloses": true,
+   "mobileOverflow": false,
+   "reducedMotionAnimations": 0
+  },
+  {
+   "id": "shaft-runout",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
@@ -6376,6 +6418,42 @@
    "figures": 7
   },
   {
+   "id": "bore-diameter-measurement",
+   "ok": true,
+   "inputs": 6,
+   "figures": 6
+  },
+  {
+   "id": "bore-ovality-check",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "bore-profile-analysis",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "shaft-runout",
+   "ok": true,
+   "inputs": 9,
+   "figures": 9
+  },
+  {
+   "id": "dial-indicator-repeatability",
+   "ok": true,
+   "inputs": 17,
+   "figures": 17
+  },
+  {
+   "id": "v-block-lobing",
+   "ok": true,
+   "inputs": 4,
+   "figures": 4
+  },
+  {
    "id": "linkage-mobility",
    "ok": true,
    "inputs": 7,
@@ -6443,6 +6521,24 @@
   },
   {
    "id": "fourbar-force-balance",
+   "ok": true,
+   "inputs": 10,
+   "figures": 10
+  },
+  {
+   "id": "vee-engine-balance",
+   "ok": true,
+   "inputs": 14,
+   "figures": 14
+  },
+  {
+   "id": "geared-fivebar-kinematics",
+   "ok": true,
+   "inputs": 13,
+   "figures": 13
+  },
+  {
+   "id": "fourbar-three-position-synthesis",
    "ok": true,
    "inputs": 10,
    "figures": 10

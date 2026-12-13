@@ -1,8 +1,8 @@
 # READOS ↔ WORKOS connections: items for review
 
-Generated 2026-11-03 by `npm run knowledge:check -- --report` from `src/data/knowledge-links.json` and `src/data/knowledge-link-suggestions.json`. Do not edit by hand.
+Generated 2026-12-13 by `npm run knowledge:check -- --report` from `src/data/knowledge-links.json` and `src/data/knowledge-link-suggestions.json`. Do not edit by hand.
 
-Published: 952 relationships (627 from links authors wrote in the books, 326 from editorial review). Rejected: 137. Suggestions awaiting review: 944 (557 flagged as weak or without a clear chapter).
+Published: 1083 relationships (758 from links authors wrote in the books, 325 from editorial review). Rejected: 138. Suggestions awaiting review: 944 (557 flagged as weak or without a clear chapter).
 
 ## 1. Approved by editorial review: please confirm
 
@@ -316,7 +316,6 @@ These were approved by reading the chapter text and the tool definition (the rea
 | Machining by the Numbers | Machining economics: choosing a cutting speed | Grinding Economic Wheel Life and Wheel Speed | complements | Chapter finds minimum-cost speed from machine rate and tool change cost; tool applies the handbook economic wheel life TE = 3 TV with TV = TRPL + 60 CE ÷ HR. |
 | Bolted Joints by the Numbers | Tightening by torque: the nut factor and its scatter | Bolt Tightening Torque with Separate Thread and Bearing Friction | complements | Chapter explains torque going to stretch, thread friction and underhead friction; tool applies handbook Equations (21) to (24) with separate thread and bearing friction. |
 | Machine Elements and Mechanical Design | Power screws and linear motion: leadscrews, ball screws, linear guides and cams | Square, Modified Square and 60° Stub Thread Basic Sizes | complements | Chapter compares trapezoidal and Acme power screws with ball screws; tool gives basic dimensions of the square, 10° modified square and 60° stub power threads. |
-| Tolerances That Work | Choosing and calculating fits | ISO Limits of Size and Fit from the Fundamental Deviations | complements | Chapter teaches choosing and calculating ISO fits; tool applies the handbook procedure es/ei, ES/EI ± IT with the delta value and gives the clearance range. |
 | Checking Drawings by the Numbers | Limits and fits, recalculated from the drawings | ISO Limits of Size and Fit from the Fundamental Deviations | complements | Chapter checks limits and fits on drawings; tool calculates the limits of both parts and the fit type from the table deviations. |
 | Practical Mathematics for Engineering and Manufacturing | Areas, volumes and masses for the workshop: estimating material, weight, coatings and lifts | Volume and Surface of a Cylinder Cut by a Plane (Ungula and Truncated Cylinder) | complements | Chapter covers workshop areas, volumes and masses of common solids; tool gives the handbook portion-of-cylinder (ungula and cut-off cylinder) formulas. |
 | Investment Appraisal and Business Cases | NPV, IRR and payback answer different questions: reading investment measures when they disagree | After-Tax Net Present Value of Two Alternatives with Depreciation Recovery | complements | Chapter explains NPV against IRR and payback; tool applies the handbook after-tax present worth with ATDR for straight-line depreciation and gradient expenses. |
@@ -478,6 +477,7 @@ These were approved by reading the chapter text and the tool definition (the rea
 | Metal Fatigue by the Numbers | Springs: high stress, every cycle | Cam Follower Displacement, Velocity, Acceleration and Jerk (Double-Dwell Functions) | Rejected: chapter covers fatigue of springs; the tool gives cam follower motion and does not check spring fatigue. |
 | Louvres and Ventilators by the Numbers | Movable louvres: blades, linkages and actuators | Geared Fivebar Linkage Position, Velocity and Acceleration | Rejected: chapter lays out a parallel-blade crank and link bar; the tool analyses a geared fivebar, which the louvre does not use. |
 | Fixtures That Repeat | Choose clamping force that reaches the part | Fourbar Three-Position Motion Synthesis (Analytical Dyad Method) | Rejected: chapter sets clamping force and clamp choice; the tool designs a linkage for three positions and does not size clamps. |
+| Inspecting a Bolt Circle | Find the widest available pair | Bore Ovality Check | Bolt circle station chords describe spacing between separate holes. The ovality screen compares diameters in one bore at one depth. |
 
 ## 3. Published READOS books with no approved connection
 
@@ -528,6 +528,7 @@ Their pages show a WORKOS topic to browse where the category maps to one, and no
 | Layouts That Plot to Scale | publication | Engineering | Engineering & Design |
 | Leading People and Change | collection | business | Business & Commercial |
 | Marketing, Brands and Customer Experience | collection | business | Business & Commercial |
+| NCLEX-RN Complete Review | publication | Medical | nothing |
 | Performance Solutions by the Numbers | publication | Engineering | Engineering & Design |
 | Pipe Flow by the Numbers | publication | Engineering | Engineering & Design |
 | Product Acoustics by the Numbers | publication | Products | nothing |
