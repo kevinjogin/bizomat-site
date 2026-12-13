@@ -15,7 +15,7 @@ import { auditEventStmt, auditStmt } from '../services/audit';
 import { financePolicy, memberAccessMap, requireProject } from '../services/access';
 import { buildReport, reportIncludesFinance } from '../services/reports/build';
 import { renderReportHtml } from '../services/reports/html';
-import { DEFAULT_SECTIONS, REPORT_SECTIONS, REPORT_TYPES, REPORT_TYPE_LABELS, type ExportFormat, type ReportOptions } from '../../shared/reports';
+import { DEFAULT_SECTIONS, REPORT_AUDIENCE, REPORT_SECTIONS, REPORT_TYPES, REPORT_TYPE_LABELS, type ExportFormat, type ReportOptions } from '../../shared/reports';
 import { notify } from '../services/notify';
 import { svcFromContext } from '../services/context';
 
@@ -72,7 +72,8 @@ async function prepare(c: Context<AppEnv>, boardId: string, options: ReportOptio
     generatedBy: { id: user.id, name: user.name },
     financeAllowed: p.caps.viewFinance,
     workspaceCurrency: policy.defaultCurrency,
-    confidentiality: options.confidentiality ?? wsSettings.reportConfidentiality ?? null,
+    // A standard report's own label (Internal, or prepared for the client) comes before the workspace's default.
+    confidentiality: options.confidentiality ?? (REPORT_AUDIENCE[options.type] ? null : wsSettings.reportConfidentiality) ?? null,
     version,
     draft,
   });

@@ -6,6 +6,10 @@ import { createBoard, signup } from './helpers';
 import { parseTasks, toIsoDate } from '../src/shared/task-import';
 import { sanitizeOverview } from '../src/shared/project';
 import { richHtml, richPlain, sanitizeRich } from '../src/shared/rich-text';
+import { buildRoadmap, monthTicks, weekPos } from '../src/worker/services/reports/roadmap';
+import { roadmapSvg } from '../src/worker/services/reports/html';
+import { DEFAULT_SECTIONS, REPORT_AUDIENCE, REPORT_TYPE_LABELS, STANDARD_REPORT_TYPES } from '../src/shared/reports';
+import { defaultClassification } from '../src/worker/services/reports/build';
 
 describe('reading tasks from pasted text', () => {
   it('reads a Markdown table, an outline, CSV and JSON', () => {
@@ -182,5 +186,140 @@ describe('a board as a project', () => {
     for (const f of ['pdf', 'xlsx', 'html']) expect((await c.req('GET', `/api/reports/${saved.id}/download/${f}`)).status).toBe(200);
     const page = await (await c.req('GET', `/api/reports/${saved.id}/download/html`)).text();
     expect(page).toContain('SCADA link');
+  });
+});
+
+describe('the project overview dashboard and roadmap in reports', () => {
+  const task = (groupId: string, name: string, start: string | null, due: string | null, milestone = false, done = false) => ({
+    groupId,
+    start,
+    row: { id: name, key: null, name, group: groupId, status: '', statusClass: done ? 'done' : 'not_started', owners: [], due, priority: null, progress: null, createdAt: 0, completedAt: null, description: '', overdue: false, milestone } as any,
+  });
+  const groups = [
+    { id: 'g1', name: 'Design', color: '#1f6fd1', archived_at: null },
+    { id: 'g2', name: 'Build', color: 'not a colour', archived_at: null },
+    { id: 'g3', name: 'Ideas', color: '#64748b', archived_at: null },
+    { id: 'g4', name: 'Old', color: '#64748b', archived_at: 1 },
+  ];
+
+  it('draws one bar per group from its tasks’ dates and the milestones on their dates, estimating nothing', () => {
+    const rm = buildRoadmap({
+      groups,
+      tasks: [
+        task('g1', 'Survey', '2027-01-06', '2027-01-15'),
+        task('g1', 'Design approved', null, '2027-01-29', true, true),
+        task('g2', 'Fabricate', '2027-02-01', '2027-03-12'),
+        task('g2', 'Handover', null, '2027-03-19', true),
+        task('g3', 'Someday', null, null),
+        task('g3', 'Undated milestone', null, null, true),
+        task('g4', 'Archived group task', '2026-01-01', '2026-01-02'),
+      ],
+      statusDate: '2027-02-10',
+      projectStart: null,
+      targetFinish: null,
+    });
+    // weeks start on Monday; the span covers every dated bar and milestone
+    expect([rm.start, rm.weeks]).toEqual(['2027-01-04', 11]);
+    expect(rm.bars.map((b) => [b.group, b.start, b.end, b.tasks, b.done, b.color])).toEqual([
+      ['Design', '2027-01-06', '2027-01-29', 2, 1, '#1f6fd1'],
+      ['Build', '2027-02-01', '2027-03-19', 2, 0, '#0f766e'],
+    ]);
+    expect(rm.milestones.map((m) => [m.name, m.date, m.done])).toEqual([['Design approved', '2027-01-29', true], ['Handover', '2027-03-19', false]]);
+    expect(rm.unscheduledGroups).toEqual(['Ideas']);
+    expect(rm.undatedMilestones).toBe(1);
+    expect(weekPos(rm, '2027-01-11')).toBe(1);
+    expect(monthTicks(rm).map((t) => t.label)).toEqual(['Jan 2027', 'Feb', 'Mar']);
+    const svg = roadmapSvg(rm);
+    for (const text of ['HIGH-LEVEL PROJECT ROADMAP', 'Design', 'Build', 'MILESTONES', 'Handover', 'Status date']) expect(svg).toContain(text);
+    expect(svg).not.toContain('Someday');
+  });
+
+  it('says so when nothing has a date', () => {
+    const rm = buildRoadmap({ groups, tasks: [task('g1', 'Survey', null, null)], statusDate: '2027-02-10', projectStart: null, targetFinish: null });
+    expect([rm.start, rm.bars.length, rm.unscheduledGroups]).toEqual([null, 0, ['Design']]);
+    expect(roadmapSvg(rm)).toContain('No task on this board has a date yet');
+  });
+
+  it('offers the project overview and roadmap report, drawn from the board in every format', async () => {
+    expect(REPORT_TYPE_LABELS.project_overview).toBe('Project overview and roadmap');
+    expect(DEFAULT_SECTIONS.project_overview).toEqual(['cover', 'overview']);
+    const c = await signup('Kevin Planner');
+    const b = await createBoard(c, 'Creo automation');
+    await c.json('PATCH', `/api/boards/${b.board.id}/overview`, {
+      version: 0,
+      overview: {
+        client: 'Example Client',
+        targetDate: '2027-06-04',
+        scope: [
+          { id: 's1', text: 'PDF to Creo models', status: 'agreed' },
+          { id: 's2', text: 'Manufacturing drawings', status: 'agreed' },
+          { id: 's3', text: 'Commercial agreement', status: 'not_agreed' },
+        ],
+      },
+    });
+    await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Proof of concept', date: '2027-01-29' });
+    await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Final handover', date: '2027-06-04' });
+    const { report, html } = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'project_overview', timezone: 'UTC' });
+    expect(report.meta.sections).toEqual(['cover', 'overview']);
+    expect(report.roadmap.milestones.map((m: any) => [m.name, m.date])).toEqual([['Proof of concept', '2027-01-29'], ['Final handover', '2027-06-04']]);
+    for (const text of ['PROJECT OVERVIEW', 'SCOPE ITEMS', 'AGREED IN PRINCIPLE', 'PENDING AGREEMENT', '66.7% agreed in principle', 'HIGH-LEVEL PROJECT ROADMAP', 'Proof of concept', 'Final handover', 'Example Client']) expect(html).toContain(text);
+    const saved = await c.json('POST', `/api/boards/${b.board.id}/reports`, { type: 'project_overview', timezone: 'UTC' });
+    for (const f of ['pdf', 'xlsx', 'html', 'csv']) expect((await c.req('GET', `/api/reports/${saved.id}/download/${f}`)).status).toBe(200);
+  });
+});
+
+describe('the three standard reports', () => {
+  it('defines an internal report, a client report and a company profile for the client', () => {
+    expect(STANDARD_REPORT_TYPES.map((t) => REPORT_TYPE_LABELS[t])).toEqual(['Internal report', 'Client report', 'Company profile for the client']);
+    expect(DEFAULT_SECTIONS.internal).toEqual(['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule']);
+    // the client report leaves out finances, the risk register and the activity history unless someone adds them
+    expect(DEFAULT_SECTIONS.client).toEqual(['cover', 'summary', 'overview', 'previous', 'next']);
+    expect(DEFAULT_SECTIONS.company_profile).toEqual(['cover', 'profile']);
+    expect([REPORT_AUDIENCE.internal, REPORT_AUDIENCE.client, REPORT_AUDIENCE.company_profile, REPORT_AUDIENCE.monthly]).toEqual(['internal', 'client', 'client', undefined]);
+    expect(defaultClassification('internal', 'Acme')).toBe('Internal: not for distribution');
+    expect(defaultClassification('client', ' Acme ')).toBe('Confidential: prepared for Acme');
+    expect(defaultClassification('company_profile', '')).toBe('Confidential: prepared for the client');
+    expect(defaultClassification('monthly', 'Acme')).toBeNull();
+  });
+
+  it('builds each standard report from the board, labelled for who it is for, in every format', async () => {
+    const c = await signup('Kevin Planner');
+    const b = await createBoard(c, 'Creo automation');
+    await c.json('PATCH', `/api/boards/${b.board.id}/overview`, {
+      version: 0,
+      overview: {
+        summary: 'Convert legacy drawings into native Creo models.',
+        client: 'Example Client',
+        managerId: c.userId,
+        team: [{ name: 'Jo Chen', role: 'Client engineer' }],
+        scope: [{ id: 's1', text: 'PDF to Creo models', status: 'agreed' }, { id: 's2', text: 'Commercial agreement', status: 'not_agreed' }],
+      },
+    });
+    await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Proof of concept', date: '2027-01-29' });
+
+    const internal = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'internal', timezone: 'UTC' });
+    expect(internal.report.meta.confidentiality).toBe('Internal: not for distribution');
+    expect(internal.html).toContain('Internal report');
+    expect(internal.html).toContain('About this report');
+
+    const client = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'client', timezone: 'UTC' });
+    expect(client.report.meta.confidentiality).toBe('Confidential: prepared for Example Client');
+    expect(client.report.meta.sections).toEqual(['cover', 'summary', 'overview', 'previous', 'next']);
+    for (const text of ['Client report', 'PROJECT OVERVIEW', 'HIGH-LEVEL PROJECT ROADMAP', 'Proof of concept']) expect(client.html).toContain(text);
+    expect(client.html).not.toContain('G. Risks and issues');
+    // a label the person types wins over the standard one
+    const typed = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'client', timezone: 'UTC', confidentiality: 'Commercial in confidence' });
+    expect(typed.report.meta.confidentiality).toBe('Commercial in confidence');
+
+    const profile = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'company_profile', timezone: 'UTC' });
+    expect(profile.report.companyProfile).toBeTruthy();
+    for (const text of ['Company profile', 'Prepared for Example Client', 'Our understanding of your project', 'Convert legacy drawings into native Creo models.', 'Scope we will deliver (1 agreed)', 'PDF to Creo models', 'Still to agree with you (1)', 'Your project team', 'Jo Chen', 'How we will deliver', 'Proof of concept']) expect(profile.html).toContain(text);
+    // a profile on its own carries no board-history note
+    expect(profile.html).not.toContain('About this report');
+
+    for (const type of STANDARD_REPORT_TYPES) {
+      const saved = await c.json('POST', `/api/boards/${b.board.id}/reports`, { type, timezone: 'UTC' });
+      for (const f of ['pdf', 'xlsx', 'html', 'csv']) expect((await c.req('GET', `/api/reports/${saved.id}/download/${f}`)).status).toBe(200);
+    }
   });
 });

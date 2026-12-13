@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { labelsOf } from '../../shared/columns';
-import { CONTROLS_SECTIONS, DEFAULT_SECTIONS, REPORT_SECTIONS, REPORT_TYPES, REPORT_TYPE_LABELS, SECTION_LABELS, isControlsReportType, type ReportOptions, type ReportSection, type ReportType } from '../../shared/reports';
+import { CONTROLS_SECTIONS, DEFAULT_SECTIONS, REPORT_AUDIENCE, REPORT_SECTIONS, REPORT_TYPES, REPORT_TYPE_LABELS, SECTION_LABELS, STANDARD_REPORT_HINTS, STANDARD_REPORT_TYPES, isControlsReportType, type ReportOptions, type ReportSection, type ReportType } from '../../shared/reports';
 import type { BoardBundle, BoardDTO } from '../../shared/types';
 import { errorMessage, get, post } from '../lib/api';
 import { appUrl } from '../lib/base';
@@ -60,11 +60,11 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
   const [boardId, setBoardId] = useState(bundle.board.id);
   const boards = useQuery({ queryKey: ['boards', ws.id], queryFn: () => get<BoardDTO[]>(`/workspaces/${ws.id}/boards`) });
   const reportable = (boards.data ?? []).filter((b) => b.access && b.kind !== 'template');
-  const [type, setType] = useState<ReportType>('monthly');
+  const [type, setType] = useState<ReportType>('internal');
   const [month, setMonth] = useState(lastMonth());
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
-  const [sections, setSections] = useState<ReportSection[]>(DEFAULT_SECTIONS.monthly);
+  const [sections, setSections] = useState<ReportSection[]>(DEFAULT_SECTIONS.internal);
   const [statuses, setStatuses] = useState<string[]>([]);
   const [owners, setOwners] = useState<string[]>([]);
   const [includeFinance, setIncludeFinance] = useState(true);
@@ -179,10 +179,12 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
               </Field>
               <Field label="Report type" htmlFor="rp-type">
                 <select id="rp-type" className="select" value={type} onChange={(e) => setType(e.target.value as ReportType)}>
-                  <optgroup label="Progress reports">{REPORT_TYPES.filter((t) => !isControlsReportType(t)).map((t) => <option key={t} value={t}>{REPORT_TYPE_LABELS[t]}</option>)}</optgroup>
+                  <optgroup label="Standard reports">{STANDARD_REPORT_TYPES.map((t) => <option key={t} value={t}>{REPORT_TYPE_LABELS[t]}</option>)}</optgroup>
+                  <optgroup label="Progress reports">{REPORT_TYPES.filter((t) => !isControlsReportType(t) && !STANDARD_REPORT_TYPES.includes(t)).map((t) => <option key={t} value={t}>{REPORT_TYPE_LABELS[t]}</option>)}</optgroup>
                   <optgroup label="Project controls">{REPORT_TYPES.filter(isControlsReportType).map((t) => <option key={t} value={t}>{REPORT_TYPE_LABELS[t]}</option>)}</optgroup>
                 </select>
               </Field>
+              {STANDARD_REPORT_HINTS[type] ? <p className="muted small">{STANDARD_REPORT_HINTS[type]}</p> : null}
               {type === 'monthly' ? <Field label="Month" htmlFor="rp-month"><input id="rp-month" className="input" type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></Field> : null}
               {type === 'custom' ? (
                 <div className="row">
@@ -255,7 +257,7 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
               <Field label="Decisions required from management"><textarea {...c('decisions')} /></Field>
               <Field label="Next period priorities"><textarea {...c('nextPriorities')} /></Field>
               <Field label="Resource requirements"><textarea {...c('resources')} /></Field>
-              <Field label="Classification label" hint="For example: Confidential. Shown on every page." htmlFor="rp-conf"><input id="rp-conf" className="input" value={confidentiality} maxLength={80} onChange={(e) => setConfidentiality(e.target.value)} /></Field>
+              <Field label="Classification label" hint={REPORT_AUDIENCE[type] === 'internal' ? 'Empty: Internal: not for distribution. Shown on every page.' : REPORT_AUDIENCE[type] === 'client' ? 'Empty: Confidential: prepared for the client named on the Overview. Shown on every page.' : 'For example: Confidential. Shown on every page.'} htmlFor="rp-conf"><input id="rp-conf" className="input" value={confidentiality} maxLength={80} onChange={(e) => setConfidentiality(e.target.value)} /></Field>
             </div>
             <div className="report-preview">
               <div className="report-preview-bar">
