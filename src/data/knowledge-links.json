@@ -11360,6 +11360,24 @@
    "note": "Recover male or female reference width from a rod reading and compare it with the specified width limits.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/measuring-large-radii-without-a-cmm",
+   "chapter": "recover-a-concave-radius",
+   "tool": "arc-radius-rolls",
+   "type": "applies",
+   "note": "Use the outside span, common roll diameter and central height to recover the template radius.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/inspecting-shaft-keyways-and-keyseats",
+   "chapter": "translate-the-side-depth",
+   "tool": "keyseat-depth",
+   "type": "applies",
+   "note": "Predict the floor and key top measurements from shaft diameter, width, side depth and key height.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }

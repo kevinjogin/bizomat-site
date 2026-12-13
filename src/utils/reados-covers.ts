@@ -110,6 +110,8 @@ const SPECIAL_COVERS: Record<string, Look> = {
   'nclex-rn-complete-review': { motif: 'team', tone: 'carbon' },
   'measuring-threads-over-wires': { motif: 'geartrain', tone: 'graphite' },
   'inspecting-a-dovetail-slide': { motif: 'contour', tone: 'carbon' },
+  'measuring-large-radii-without-a-cmm': { motif: 'solid', tone: 'paper' },
+  'inspecting-shaft-keyways-and-keyseats': { motif: 'lathe', tone: 'carbon' },
   'checking-a-machined-taper': { motif: 'triangle', tone: 'ember' },
   'indexing-without-losing-a-division': { motif: 'compass', tone: 'paper' },
   'inspecting-a-bolt-circle': { motif: 'fixture', tone: 'graphite' },
