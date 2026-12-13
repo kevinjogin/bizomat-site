@@ -8,7 +8,8 @@ import { sanitizeOverview } from '../src/shared/project';
 import { richHtml, richPlain, sanitizeRich } from '../src/shared/rich-text';
 import { buildRoadmap, monthTicks, weekPos } from '../src/worker/services/reports/roadmap';
 import { roadmapSvg } from '../src/worker/services/reports/html';
-import { DEFAULT_SECTIONS, REPORT_TYPE_LABELS } from '../src/shared/reports';
+import { DEFAULT_SECTIONS, REPORT_AUDIENCE, REPORT_TYPE_LABELS, STANDARD_REPORT_TYPES } from '../src/shared/reports';
+import { defaultClassification } from '../src/worker/services/reports/build';
 
 describe('reading tasks from pasted text', () => {
   it('reads a Markdown table, an outline, CSV and JSON', () => {
@@ -264,5 +265,61 @@ describe('the project overview dashboard and roadmap in reports', () => {
     for (const text of ['PROJECT OVERVIEW', 'SCOPE ITEMS', 'AGREED IN PRINCIPLE', 'PENDING AGREEMENT', '66.7% agreed in principle', 'HIGH-LEVEL PROJECT ROADMAP', 'Proof of concept', 'Final handover', 'Example Client']) expect(html).toContain(text);
     const saved = await c.json('POST', `/api/boards/${b.board.id}/reports`, { type: 'project_overview', timezone: 'UTC' });
     for (const f of ['pdf', 'xlsx', 'html', 'csv']) expect((await c.req('GET', `/api/reports/${saved.id}/download/${f}`)).status).toBe(200);
+  });
+});
+
+describe('the three standard reports', () => {
+  it('defines an internal report, a client report and a company profile for the client', () => {
+    expect(STANDARD_REPORT_TYPES.map((t) => REPORT_TYPE_LABELS[t])).toEqual(['Internal report', 'Client report', 'Company profile for the client']);
+    expect(DEFAULT_SECTIONS.internal).toEqual(['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule']);
+    // the client report leaves out finances, the risk register and the activity history unless someone adds them
+    expect(DEFAULT_SECTIONS.client).toEqual(['cover', 'summary', 'overview', 'previous', 'next']);
+    expect(DEFAULT_SECTIONS.company_profile).toEqual(['cover', 'profile']);
+    expect([REPORT_AUDIENCE.internal, REPORT_AUDIENCE.client, REPORT_AUDIENCE.company_profile, REPORT_AUDIENCE.monthly]).toEqual(['internal', 'client', 'client', undefined]);
+    expect(defaultClassification('internal', 'Acme')).toBe('Internal: not for distribution');
+    expect(defaultClassification('client', ' Acme ')).toBe('Confidential: prepared for Acme');
+    expect(defaultClassification('company_profile', '')).toBe('Confidential: prepared for the client');
+    expect(defaultClassification('monthly', 'Acme')).toBeNull();
+  });
+
+  it('builds each standard report from the board, labelled for who it is for, in every format', async () => {
+    const c = await signup('Kevin Planner');
+    const b = await createBoard(c, 'Creo automation');
+    await c.json('PATCH', `/api/boards/${b.board.id}/overview`, {
+      version: 0,
+      overview: {
+        summary: 'Convert legacy drawings into native Creo models.',
+        client: 'Example Client',
+        managerId: c.userId,
+        team: [{ name: 'Jo Chen', role: 'Client engineer' }],
+        scope: [{ id: 's1', text: 'PDF to Creo models', status: 'agreed' }, { id: 's2', text: 'Commercial agreement', status: 'not_agreed' }],
+      },
+    });
+    await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Proof of concept', date: '2027-01-29' });
+
+    const internal = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'internal', timezone: 'UTC' });
+    expect(internal.report.meta.confidentiality).toBe('Internal: not for distribution');
+    expect(internal.html).toContain('Internal report');
+    expect(internal.html).toContain('About this report');
+
+    const client = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'client', timezone: 'UTC' });
+    expect(client.report.meta.confidentiality).toBe('Confidential: prepared for Example Client');
+    expect(client.report.meta.sections).toEqual(['cover', 'summary', 'overview', 'previous', 'next']);
+    for (const text of ['Client report', 'PROJECT OVERVIEW', 'HIGH-LEVEL PROJECT ROADMAP', 'Proof of concept']) expect(client.html).toContain(text);
+    expect(client.html).not.toContain('G. Risks and issues');
+    // a label the person types wins over the standard one
+    const typed = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'client', timezone: 'UTC', confidentiality: 'Commercial in confidence' });
+    expect(typed.report.meta.confidentiality).toBe('Commercial in confidence');
+
+    const profile = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'company_profile', timezone: 'UTC' });
+    expect(profile.report.companyProfile).toBeTruthy();
+    for (const text of ['Company profile', 'Prepared for Example Client', 'Our understanding of your project', 'Convert legacy drawings into native Creo models.', 'Scope we will deliver (1 agreed)', 'PDF to Creo models', 'Still to agree with you (1)', 'Your project team', 'Jo Chen', 'How we will deliver', 'Proof of concept']) expect(profile.html).toContain(text);
+    // a profile on its own carries no board-history note
+    expect(profile.html).not.toContain('About this report');
+
+    for (const type of STANDARD_REPORT_TYPES) {
+      const saved = await c.json('POST', `/api/boards/${b.board.id}/reports`, { type, timezone: 'UTC' });
+      for (const f of ['pdf', 'xlsx', 'html', 'csv']) expect((await c.req('GET', `/api/reports/${saved.id}/download/${f}`)).status).toBe(200);
+    }
   });
 });

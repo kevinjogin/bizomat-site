@@ -23,6 +23,7 @@ import {
   REPORT_TYPE_LABELS,
   STATUS_LABELS,
   isControlsReportType,
+  REPORT_AUDIENCE,
   type ReportCommentary,
   type ReportOptions,
   type ReportSection,
@@ -37,6 +38,7 @@ import { buildControlsSections, controlsIncludeFinance, type BaselineSection, ty
 import { zonedDayStart } from '../../lib/zone';
 import { loadProjectBrief, type ProjectBrief } from './project-brief';
 import { buildRoadmap, type ProjectRoadmap } from './roadmap';
+import { loadCompanyProfile, type CompanyProfile } from './company-profile';
 
 export const REPORT_SCHEMA_VERSION = 1;
 const LIST_LIMIT = 500;
@@ -121,6 +123,8 @@ export interface ReportData {
   project?: ProjectBrief;
   /** Section C's roadmap (one bar per group, milestones on their dates); absent in reports saved before it. */
   roadmap?: ProjectRoadmap;
+  /** Section O: the company presented to the project's client; absent unless the report includes it. */
+  companyProfile?: CompanyProfile;
   overview: {
     total: number;
     completed: number;
@@ -166,6 +170,17 @@ export interface ReportData {
 export function reportIncludesFinance(r: ReportData): boolean {
   const has = (s: ReportSection) => r.meta.sections.includes(s);
   return (!!r.finance && has('finance')) || controlsIncludeFinance(r, r.meta.sections);
+}
+
+/**
+ * The classification label a standard report carries when nobody chose one (owner, 13 Dec 2026): internal reports are
+ * marked not for distribution, reports for the client are marked as prepared for it.
+ */
+export function defaultClassification(type: ReportOptions['type'], client: string): string | null {
+  const audience = REPORT_AUDIENCE[type];
+  if (audience === 'internal') return 'Internal: not for distribution';
+  if (audience === 'client') return client.trim() ? `Confidential: prepared for ${client.trim()}` : 'Confidential: prepared for the client';
+  return null;
 }
 
 // ------------------------------------------------------------------ time
@@ -711,7 +726,7 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
       generatedAt: at,
       generatedBy: input.generatedBy.name,
       reportVersion: input.version,
-      confidentiality: input.confidentiality,
+      confidentiality: input.confidentiality ?? defaultClassification(options.type, project.client),
       sections,
       filters: { statuses: Array.from(statusFilter).map((s) => (statusCol ? labelsOf(statusCol).find((l) => l.id === s)?.label ?? s : s)), owners: Array.from(ownerFilter).map((o) => nameOf(o)!) },
       draft: input.draft,
@@ -794,7 +809,8 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
     tasks: cap(listedRows(endRows), 'Task list'),
     truncated,
   };
-  if (sections.includes('overview')) {
+  if (sections.includes('profile')) data.companyProfile = await loadCompanyProfile(db, board);
+  if (sections.includes('overview') || sections.includes('profile')) {
     data.roadmap = buildRoadmap({
       groups: groupRows.results,
       tasks: endRows.map((x) => ({ groupId: x.item.groupId, row: x.r, start: startAt(x.item, E) })),

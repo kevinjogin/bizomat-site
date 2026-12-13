@@ -8,6 +8,7 @@ import type { BaselineSection, EvmSection, ScheduleSection } from './controls';
 import { fmtTime } from './html';
 import { BRIEF_EMPTY, briefDetails, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
 import { ROADMAP_NOTE, type ProjectRoadmap } from './roadmap';
+import { abnText, type CompanyProfile } from './company-profile';
 import { richPlain } from '../../../shared/rich-text';
 
 type Cell = string | number | null | { n: number; style: 'money0' | 'money2' | 'pct' } | { s: string; bold: true };
@@ -304,6 +305,23 @@ function projectSheet(b: ProjectBrief, tz: string): Sheet {
   return { name: 'Project', widths: [34, 70, 26], rows, header: -1 };
 }
 
+/** Section O as rows: the company's details, who it is and what it does. */
+function profileSheet(c: CompanyProfile, b: ReportData['project']): Sheet {
+  const rows: Cell[][] = [[bold('Company profile')], ['Prepared for', b?.client || 'the client']];
+  for (const [k, v] of [['Company', c.name], ['Legal name', c.legalName], ['ABN', abnText(c.abn)], ['Address', c.address], ['Email', c.email], ['Phone', c.phone], ['Website', c.website]] as [string, string][]) if (v) rows.push([k, v]);
+  if (c.about) {
+    if (c.about.summary) rows.push(['Summary', c.about.summary]);
+    if (c.about.description) rows.push(['About us', c.about.description]);
+    if (c.about.yearEstablished) rows.push(['Established', c.about.yearEstablished]);
+    if (c.about.capabilities.length) {
+      rows.push([], [bold('Capability'), bold('Description')]);
+      for (const x of c.about.capabilities) rows.push([x.title, [x.description, x.materials && `Materials: ${x.materials}`, x.standards && `Standards: ${x.standards}`].filter(Boolean).join(' · ')]);
+    }
+  }
+  rows.push([], ['Note', c.note]);
+  return { name: 'Company profile', widths: [30, 100], rows, header: -1 };
+}
+
 /** Section C's roadmap as rows: each group's span and each milestone's date. */
 function roadmapSheet(rm: ProjectRoadmap): Sheet {
   const rows: Cell[][] = [[bold('Group'), bold('Start'), bold('Finish'), bold('Tasks'), bold('Done')]];
@@ -372,7 +390,8 @@ export function renderReportXlsx(r: ReportData): Uint8Array {
   const sheets: Sheet[] = [
     { name: 'Summary', widths: [30, 90], rows: summary, header: -1 },
     ...(r.project && r.meta.sections.includes('overview') ? [projectSheet(r.project, tz)] : []),
-    ...(r.roadmap && r.meta.sections.includes('overview') ? [roadmapSheet(r.roadmap)] : []),
+    ...(r.companyProfile && r.meta.sections.includes('profile') ? [profileSheet(r.companyProfile, r.project)] : []),
+    ...(r.roadmap && (r.meta.sections.includes('overview') || r.meta.sections.includes('profile')) ? [roadmapSheet(r.roadmap)] : []),
     { name: 'Tasks', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.tasks.map((t) => taskCells(t, tz))], header: 0 },
     { name: 'Completed', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.previous.completed.map((t) => taskCells(t, tz))], header: 0 },
     { name: 'Outstanding', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.remaining.outstanding.map((t) => taskCells(t, tz))], header: 0 },

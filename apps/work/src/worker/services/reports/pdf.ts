@@ -26,6 +26,8 @@ import {
 import { fmtDay, fmtTime } from './html';
 import { BRIEF_EMPTY, briefDetails, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
 import { richOneLine, type RichDoc, type RichNode } from '../../../shared/rich-text';
+import { abnText } from './company-profile';
+import { EMPLOYEE_LABELS } from './html';
 import { ROADMAP_NOTE, monthTicks, overviewDashboard, weekPos, type OverviewDashboard, type ProjectRoadmap, type Tone } from './roadmap';
 
 const A4: [number, number] = [595.28, 841.89];
@@ -294,8 +296,8 @@ function dashboardPdf(w: Writer, d: OverviewDashboard, statusDate: string) {
   w.y = top - H - 10;
 }
 
-function roadmapPdf(w: Writer, rm: ProjectRoadmap) {
-  w.h3('Project roadmap');
+function roadmapPdf(w: Writer, rm: ProjectRoadmap, title = 'Project roadmap') {
+  w.h3(title);
   if (!rm.start || !rm.end) {
     w.muted('No task on this board has a date yet, so there is no roadmap to draw. Add a timeline or due date to the tasks.');
     return;
@@ -375,6 +377,76 @@ function roadmapPdf(w: Writer, rm: ProjectRoadmap) {
   if (rm.unscheduledGroups.length) w.muted(`Not scheduled (no dates on their tasks): ${rm.unscheduledGroups.join(', ')}.`);
   if (rm.undatedMilestones) w.muted(`${rm.undatedMilestones} milestone(s) have no date and are not drawn.`);
   if (rm.truncated) w.muted('The roadmap shows the first 40 groups and 40 milestones.');
+}
+
+/** Section O: the company presented to the project's client (company-profile.ts). */
+function profilePdf(w: Writer, r: ReportData) {
+  const c = r.companyProfile!;
+  const b = r.project;
+  const client = b?.client || 'the client';
+  w.h2(SECTION_LABELS.profile);
+  if (!c.registered) w.muted(c.note);
+  w.ensure(70);
+  const top = w.y;
+  w.page.drawRectangle({ x: M.left, y: top - 62, width: w.width, height: 62, color: NAVY });
+  w.page.drawText(pdfSafe(`PREPARED FOR ${client.toUpperCase()}`).slice(0, 90), { x: M.left + 14, y: top - 17, size: 7.5, font: w.bold, color: rgb(0.369, 0.918, 0.831) });
+  w.page.drawText(clip(w, c.name, 17, w.bold, w.width - 28), { x: M.left + 14, y: top - 38, size: 17, font: w.bold, color: rgb(1, 1, 1) });
+  w.page.drawText(clip(w, r.meta.projectName, 9, w.font, w.width - 28), { x: M.left + 14, y: top - 53, size: 9, font: w.font, color: rgb(0.8, 0.84, 0.88) });
+  w.y = top - 74;
+  const details: [string, string][] = (
+    [
+      ['Company', c.name],
+      ['Legal name', c.legalName && c.legalName !== c.name ? c.legalName : ''],
+      ['ABN', abnText(c.abn)],
+      ['Address', c.address],
+      ['Email', c.email],
+      ['Phone', c.phone],
+      ['Website', c.website],
+      ['Established', c.about?.yearEstablished ? String(c.about.yearEstablished) : ''],
+      ['Size', c.about?.employees ? (EMPLOYEE_LABELS[c.about.employees] ?? c.about.employees) : ''],
+    ] as [string, string][]
+  ).filter(([, v]) => v);
+  w.h3('About us');
+  if (details.length) w.table(['Item', 'Detail'], details, [28, 72]);
+  if (c.about?.summary) w.text(c.about.summary, { size: 11, color: NAVY, gap: 6 });
+  if (c.about?.description) for (const p of c.about.description.split(/\n{2,}/)) w.text(p, { size: 9.5, gap: 5 });
+  if (c.about?.capabilities.length) {
+    w.h3('What we do');
+    w.table(['Capability', 'Description', 'Materials', 'Standards'], c.about.capabilities.map((x) => [x.title, x.description, x.materials, x.standards]), [24, 44, 16, 16], { continuedTitle: 'What we do' });
+  }
+  if (b?.summary || b?.goal) {
+    w.h3('Our understanding of your project');
+    if (b.summary) richPdf(w, b.summary);
+    if (b.goal) {
+      w.muted('Goal');
+      richPdf(w, b.goal);
+    }
+  }
+  if (b && (b.scope.agreed.length || b.scope.notAgreed.length)) {
+    w.h3(`Scope we will deliver (${b.scope.agreed.length} agreed)`);
+    if (b.scope.agreed.length) w.bullets(b.scope.agreed.map((s) => richOneLine(s.text)));
+    else w.muted('Nothing is agreed yet.');
+    if (b.scope.notAgreed.length) {
+      w.h3(`Still to agree with you (${b.scope.notAgreed.length})`);
+      w.bullets(b.scope.notAgreed.map((s) => richOneLine(s.text)));
+    }
+  }
+  if (b && (b.manager || b.team.length)) {
+    const team = [...(b.manager && !b.team.some((t) => t.name === b.manager) ? [{ name: b.manager, role: 'Project manager' }] : []), ...b.team.map((t) => ({ name: t.name, role: t.role }))];
+    w.ensure(90);
+    w.h3('Your project team');
+    w.table(['Name', 'Role'], team.map((t) => [t.name, t.role]), [45, 55]);
+  }
+  if (r.roadmap) {
+    roadmapPdf(w, r.roadmap, 'How we will deliver');
+    if (r.roadmap.milestones.length) w.table(['Date', 'Milestone'], r.roadmap.milestones.map((m) => [fmtIso(m.date), `${m.key ? `${m.key} ` : ''}${m.name}`]), [22, 78], { continuedTitle: 'Milestones' });
+  }
+  const contact = [b?.manager ? `${b.manager}, project manager` : '', c.email, c.phone, c.website].filter(Boolean);
+  if (contact.length) {
+    w.h3('How to reach us');
+    w.text(contact.join('  ·  '), { size: 10 });
+  }
+  w.muted(c.note);
 }
 
 /** Rich text in the PDF: headings in bold, paragraphs, lists and checklists as bullets, quotes indented. */
@@ -682,6 +754,7 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
     w.newPage();
   }
 
+  if (has('profile') && r.companyProfile) profilePdf(w, r);
   if (has('summary')) {
     w.h2(SECTION_LABELS.summary);
     w.kpis([
@@ -860,12 +933,14 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
   if (has('baseline') && r.baseline) baselineSection(w, r.baseline);
   if (has('evm') && r.evm) evmSection(w, r.evm);
 
-  w.h2('About this report');
-  w.text(
+  // A company profile on its own is about the company, not the board's history: it carries its own source note.
+  const profileOnly = r.meta.sections.every((x) => x === 'cover' || x === 'profile');
+  if (!profileOnly) w.h2('About this report');
+  if (!profileOnly) w.text(
     `Every figure, task and date comes from the activity recorded in BIZOMAT Project Management. Past statuses are taken from the recorded history of changes, not inferred from today's values. ${r.history.reliableFrom ? `Reliable activity history for this board is available from ${fmtDay(r.history.reliableFrom, tz)}.` : 'No activity has been recorded on this board.'}`,
     { size: 9 },
   );
-  const notes = [...r.history.notes, ...r.truncated];
+  const notes = profileOnly ? [] : [...r.history.notes, ...r.truncated];
   if (notes.length) w.bullets(notes);
 
   // Footer on every page.

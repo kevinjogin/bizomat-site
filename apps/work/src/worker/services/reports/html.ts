@@ -6,7 +6,8 @@ import { parseGroupDescription } from '../../../shared/group-description';
 import type { ReportData, RiskRow, TaskRow } from './build';
 import type { CategorySection } from './categories';
 import { BRIEF_EMPTY, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
-import { richHtml } from '../../../shared/rich-text';
+import { richHtml, richOneLine } from '../../../shared/rich-text';
+import { abnText } from './company-profile';
 import { ROADMAP_NOTE, monthTicks, overviewDashboard, weekPos, type OverviewDashboard, type ProjectRoadmap, type Tone } from './roadmap';
 import { CRITICALITY_LABELS, type Criticality } from '../../../shared/schedule';
 import {
@@ -395,6 +396,58 @@ function roadmapHtml(rm: ProjectRoadmap): string {
   return `<h3>Project roadmap</h3>${roadmapSvg(rm)}<p class="muted small">${esc(ROADMAP_NOTE)}</p>${notes.map((n) => `<p class="muted small">${esc(n)}</p>`).join('')}`;
 }
 
+export const EMPLOYEE_LABELS: Record<string, string> = { '1-4': '1 to 4 people', '5-19': '5 to 19 people', '20-199': '20 to 199 people', '200+': '200 or more people' };
+
+/** Section O: the company presented to the project's client, from what the company and the project have recorded. */
+function profileHtml(r: ReportData): string {
+  const c = r.companyProfile!;
+  const b = r.project;
+  const tz = r.meta.period.timezone;
+  const rich = (d: Parameters<typeof richHtml>[0]) => `<div class="rich">${richHtml(d)}</div>`;
+  const client = b?.client || 'the client';
+  const details: [string, string][] = (
+    [
+      ['Company', c.name],
+      ['Legal name', c.legalName && c.legalName !== c.name ? c.legalName : ''],
+      ['ABN', abnText(c.abn)],
+      ['Address', c.address],
+      ['Email', c.email],
+      ['Phone', c.phone],
+      ['Website', c.website],
+      ['Established', c.about?.yearEstablished ? String(c.about.yearEstablished) : ''],
+      ['Size', c.about?.employees ? (EMPLOYEE_LABELS[c.about.employees] ?? c.about.employees) : ''],
+    ] as [string, string][]
+  ).filter(([, v]) => v);
+  const parts: string[] = [];
+  parts.push(`<div class="profile-band"><div class="profile-for">Prepared for ${esc(client)}</div><div class="profile-name">${esc(c.name)}</div><div class="profile-project">${esc(r.meta.projectName)}</div></div>`);
+  parts.push(`<h3>About us</h3>${details.length ? `<table class="kv">${details.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>` : ''}`);
+  if (c.about?.summary) parts.push(`<p class="lead">${esc(c.about.summary)}</p>`);
+  if (c.about?.description) parts.push(c.about.description.split(/\n{2,}/).map((p) => `<p>${esc(p)}</p>`).join(''));
+  if (c.about?.capabilities.length) {
+    parts.push(`<h3>What we do</h3>${grid(['Capability', 'Description', 'Materials', 'Standards'], c.about.capabilities.map((x) => [`<strong>${esc(x.title)}</strong>`, esc(x.description), esc(x.materials), esc(x.standards)]))}`);
+  }
+  if (b?.summary || b?.goal) {
+    parts.push(`<h3>Our understanding of your project</h3>${b.summary ? rich(b.summary) : ''}${b.goal ? `<p class="small muted">Goal</p>${rich(b.goal)}` : ''}`);
+  }
+  if (b && (b.scope.agreed.length || b.scope.notAgreed.length)) {
+    parts.push(`<h3>Scope we will deliver (${b.scope.agreed.length} agreed)</h3>${b.scope.agreed.length ? `<ul>${b.scope.agreed.map((s) => `<li>${esc(richOneLine(s.text))}</li>`).join('')}</ul>` : '<p class="muted">Nothing is agreed yet.</p>'}`);
+    if (b.scope.notAgreed.length) parts.push(`<h3>Still to agree with you (${b.scope.notAgreed.length})</h3><ul>${b.scope.notAgreed.map((s) => `<li>${esc(richOneLine(s.text))}</li>`).join('')}</ul>`);
+  }
+  if (b && (b.manager || b.team.length)) {
+    const team = [...(b.manager && !b.team.some((t) => t.name === b.manager) ? [{ name: b.manager, role: 'Project manager' }] : []), ...b.team.map((t) => ({ name: t.name, role: t.role }))];
+    parts.push(`<h3>Your project team</h3>${grid(['Name', 'Role'], team.map((t) => [esc(t.name), esc(t.role)]))}`);
+  }
+  if (r.roadmap) {
+    parts.push(`<h3>How we will deliver</h3>${roadmapSvg(r.roadmap)}`);
+    if (r.roadmap.milestones.length) parts.push(grid(['Date', 'Milestone'], r.roadmap.milestones.map((m) => [esc(fmtIso(m.date)), esc(`${m.key ? `${m.key} ` : ''}${m.name}`)])));
+  }
+  const contact = [b?.manager ? `${b.manager}, project manager` : '', c.email, c.phone, c.website].filter(Boolean);
+  if (contact.length) parts.push(`<h3>How to reach us</h3><p>${contact.map(esc).join(' · ')}</p>`);
+  parts.push(`<p class="muted small">${esc(c.note)}${b?.updatedAt ? ` Overview last changed ${esc(fmtTime(b.updatedAt, tz))}.` : ''}</p>`);
+  if (!c.registered) parts.unshift(`<p class="muted">${esc(c.note)}</p>`);
+  return `<section><h2>${SECTION_LABELS.profile}</h2>${parts.join('\n')}</section>`;
+}
+
 /** Section C's opening: the board's Overview. */
 function briefHtml(b: ProjectBrief, tz: string): string {
   if (!b.recorded) return `<p class="muted">${esc(BRIEF_EMPTY)}</p>`;
@@ -454,6 +507,7 @@ ${r.meta.confidentiality ? `<tr><th>Classification</th><td>${esc(r.meta.confiden
 </table>
 </div></section>`);
   }
+  if (has('profile') && r.companyProfile) parts.push(profileHtml(r));
   if (has('summary')) {
     parts.push(`<section><h2>${SECTION_LABELS.summary}</h2>
 <div class="kpis">${kpi('Overall status (calculated)', r.summary.status.label, statusTone)}${kpi('Completion', `${r.summary.completion.percent}%`)}${kpi('Tasks done', `${r.summary.completion.done} of ${r.summary.completion.total}`)}${kpi('Overdue', r.overview.overdue, r.overview.overdue ? 'red' : '')}</div>
@@ -563,7 +617,8 @@ ${commentaryBlock(c.resources, c.author)}
   if (has('baseline') && r.baseline) parts.push(baselineHtml(r.baseline));
   if (has('evm') && r.evm) parts.push(evmHtml(r.evm));
   const notes = [...r.history.notes, ...r.truncated];
-  parts.push(`<section class="notes"><h2>About this report</h2>
+  // A company profile on its own is about the company, not the board's history: it carries its own source note.
+  if (!r.meta.sections.every((x) => x === 'cover' || x === 'profile')) parts.push(`<section class="notes"><h2>About this report</h2>
 <p>Every figure, task and date comes from the activity recorded in BIZOMAT Project Management. Past statuses are taken from the recorded history of changes, not inferred from today's values. ${r.history.reliableFrom ? `Reliable activity history for this board is available from ${esc(fmtDay(r.history.reliableFrom, tz))}.` : 'No activity has been recorded on this board.'}</p>
 ${notes.length ? `<ul>${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
 ${r.meta.filters.statuses.length || r.meta.filters.owners.length ? `<p class="small">Task lists are filtered${r.meta.filters.statuses.length ? ` to statuses: ${esc(r.meta.filters.statuses.join(', '))}` : ''}${r.meta.filters.owners.length ? ` and owners: ${esc(r.meta.filters.owners.join(', '))}` : ''}. Totals count every task.</p>` : ''}
@@ -622,6 +677,10 @@ table.dense th,table.dense td{padding:4px 5px}
 .pill.critical{background:#fee2e2}.pill.near_critical{background:#fef3c7}.pill.invalid{background:#fee2e2}
 .caution{border-left:3px solid #d97706;background:#fffbeb;padding:8px 12px;margin:8px 0 12px;font-size:12px}
 table.defs td:first-child{width:70px}
+.profile-band{background:${NAVY};color:#fff;border-radius:10px;padding:18px 22px;margin:4px 0 14px}
+.profile-for{color:#5eead4;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.profile-name{font:700 24px/1.2 Oxanium,Helvetica,Arial,sans-serif;margin-top:4px}
+.profile-project{color:#cbd5e1;font-size:13px;margin-top:2px}
 @media print{.page{padding:0}h2{page-break-after:avoid}h3{page-break-after:avoid}}
 </style></head><body><main class="page">
 ${parts.join('\n')}

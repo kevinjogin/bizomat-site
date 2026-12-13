@@ -16,10 +16,16 @@ export const REPORT_TYPES = [
   'earned_value',
   'completion_forecast',
   'project_overview',
+  'internal',
+  'client',
+  'company_profile',
 ] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];
 
 export const REPORT_TYPE_LABELS: Record<ReportType, string> = {
+  internal: 'Internal report',
+  client: 'Client report',
+  company_profile: 'Company profile for the client',
   inception: 'Project inception to date',
   previous_month: 'Previous month',
   current_month: 'Current month to date',
@@ -46,7 +52,29 @@ export function isControlsReportType(type: ReportType): boolean {
   return CONTROLS_REPORT_TYPES.includes(type);
 }
 
-export const REPORT_SECTIONS = ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule', 'baseline', 'evm'] as const;
+/**
+ * The three standard reports (owner, 13 Dec 2026): one for the team's own use, one to submit to the client, and a
+ * profile of the company tailored to the client and the project. Each sets who the report is for, which decides its
+ * default classification label (services/reports/build.ts, defaultClassification).
+ */
+export const STANDARD_REPORT_TYPES: readonly ReportType[] = ['internal', 'client', 'company_profile'];
+
+export type ReportAudience = 'internal' | 'client';
+
+export const REPORT_AUDIENCE: Partial<Record<ReportType, ReportAudience>> = {
+  internal: 'internal',
+  client: 'client',
+  company_profile: 'client',
+};
+
+/** One line for the report screen: what each standard report holds and who it is for. */
+export const STANDARD_REPORT_HINTS: Partial<Record<ReportType, string>> = {
+  internal: 'For your own team: everything recorded, including finances, risks, the activity history and the schedule. Labelled Internal: not for distribution.',
+  client: 'To submit to the client: the overview dashboard and roadmap, scope, milestones, the work done and what comes next. No finances, risk register or activity history unless you add them.',
+  company_profile: 'Your company, tailored to this client and project: who you are (Company page and Marketplace profile), your understanding of the project, the agreed scope, the team, the roadmap and how to reach you.',
+};
+
+export const REPORT_SECTIONS = ['cover', 'profile', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule', 'baseline', 'evm'] as const;
 export type ReportSection = (typeof REPORT_SECTIONS)[number];
 
 export const SECTION_LABELS: Record<ReportSection, string> = {
@@ -64,6 +92,7 @@ export const SECTION_LABELS: Record<ReportSection, string> = {
   schedule: 'L. Schedule and critical path',
   baseline: 'M. Baseline comparison',
   evm: 'N. Earned value and forecasts',
+  profile: 'Company profile',
 };
 
 /** Project controls sections: built from the schedule at the report's status date (services/reports/controls.ts). */
@@ -71,6 +100,9 @@ export const CONTROLS_SECTIONS: readonly ReportSection[] = ['schedule', 'baselin
 
 /** Sections each report type starts with (people can switch any of them on or off). */
 export const DEFAULT_SECTIONS: Record<ReportType, ReportSection[]> = {
+  internal: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule'],
+  client: ['cover', 'summary', 'overview', 'previous', 'next'],
+  company_profile: ['cover', 'profile'],
   inception: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories'],
   previous_month: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories'],
   current_month: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'next', 'categories'],
