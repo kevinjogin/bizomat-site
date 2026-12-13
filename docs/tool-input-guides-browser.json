@@ -1,10 +1,10 @@
 {
  "generated": "2026-12-13",
  "base": "local production build",
- "tools": 1061,
- "passed": 1061,
- "figures": 9180,
- "inputs": 9180,
+ "tools": 1067,
+ "passed": 1067,
+ "figures": 9213,
+ "inputs": 9213,
  "sample": [
   {
    "id": "make-buy",
@@ -133,42 +133,42 @@
    "reducedMotionAnimations": 0
   },
   {
-   "id": "bore-diameter-measurement",
+   "id": "rolled-throughput-yield",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "dial-indicator-repeatability",
+   "id": "smed-changeover-analysis",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "bore-ovality-check",
+   "id": "rework-capacity-loss",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "v-block-lobing",
+   "id": "parallel-setup-time",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "bore-profile-analysis",
+   "id": "rework-versus-scrap",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "shaft-runout",
+   "id": "first-good-part-time",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
@@ -6542,6 +6542,42 @@
    "ok": true,
    "inputs": 10,
    "figures": 10
+  },
+  {
+   "id": "smed-changeover-analysis",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "parallel-setup-time",
+   "ok": true,
+   "inputs": 6,
+   "figures": 6
+  },
+  {
+   "id": "first-good-part-time",
+   "ok": true,
+   "inputs": 6,
+   "figures": 6
+  },
+  {
+   "id": "rolled-throughput-yield",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "rework-capacity-loss",
+   "ok": true,
+   "inputs": 6,
+   "figures": 6
+  },
+  {
+   "id": "rework-versus-scrap",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
   }
  ]
 }
