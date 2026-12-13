@@ -11506,6 +11506,70 @@
    "status": "rejected",
    "evidence": "review",
    "reason": "Transaction isolation concerns database consistency. The calculator compares independent physical work packages during a changeover."
+  },
+  {
+   "reados": "publication/managing-the-maintenance-backlog",
+   "chapter": "measure-the-ready-backlog",
+   "tool": "maintenance-backlog",
+   "type": "applies",
+   "note": "Check both ready cover and clearance after allowing for new work.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/managing-the-maintenance-backlog",
+   "chapter": "make-room-for-emergencies",
+   "tool": "emergency-maintenance-ratio",
+   "type": "applies",
+   "note": "Compare combined emergency labour with the local review threshold.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/managing-the-maintenance-backlog",
+   "chapter": "measure-schedule-compliance",
+   "tool": "maintenance-schedule-compliance",
+   "type": "applies",
+   "note": "Compare job count with the original estimates for completed work.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/delivering-on-time-and-in-full",
+   "chapter": "count-each-order-once",
+   "tool": "otif-calculator",
+   "type": "applies",
+   "note": "Reconcile the two failure lists and the gap to a target.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/delivering-on-time-and-in-full",
+   "chapter": "read-a-partial-shipment",
+   "tool": "order-fill-rate",
+   "type": "applies",
+   "note": "Check both units and complete orders at the first shipment.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/delivering-on-time-and-in-full",
+   "chapter": "calculate-the-recovery-commitment",
+   "tool": "backlog-recovery",
+   "type": "applies",
+   "note": "Find the extra weekly units needed by the recovery deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "collection/business-systems-security-and-it-decisions",
+   "chapter": "proving-a-new-technology-is-ready-to-depend-on",
+   "tool": "maintenance-backlog",
+   "type": "complements",
+   "note": "Reviewed the readiness suggestion against the maintenance workload calculation.",
+   "status": "rejected",
+   "evidence": "review",
+   "reason": "Technology readiness evidence is unrelated to estimating labour hours on an executable maintenance queue."
   }
  ]
 }
