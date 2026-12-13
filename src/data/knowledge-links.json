@@ -11378,6 +11378,70 @@
    "note": "Predict the floor and key top measurements from shaft diameter, width, side depth and key height.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/inspecting-precision-bores",
+   "chapter": "transfer-the-setting-ring",
+   "tool": "bore-diameter-measurement",
+   "type": "applies",
+   "note": "Convert the two signed indications and the assigned ring diameter into a local size for comparison with both limits.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/inspecting-precision-bores",
+   "chapter": "compare-four-directions",
+   "tool": "bore-ovality-check",
+   "type": "applies",
+   "note": "Compare the diameters on four marked lines and identify the sampled spread and its extreme directions.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/inspecting-precision-bores",
+   "chapter": "trace-the-axial-profile",
+   "tool": "bore-profile-analysis",
+   "type": "applies",
+   "note": "Use equally spaced diameters to calculate the end slope, middle departure and axial spread.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/shaft-runout-and-roundness-inspection",
+   "chapter": "read-a-signed-sweep",
+   "tool": "shaft-runout",
+   "type": "applies",
+   "note": "Reduce the eight marked indications to sampled travel and locate both extremes.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/shaft-runout-and-roundness-inspection",
+   "chapter": "compare-repeated-sweeps",
+   "tool": "dial-indicator-repeatability",
+   "type": "applies",
+   "note": "Compare the first and repeat sweeps at eight matching angles and find the largest absolute difference.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/shaft-runout-and-roundness-inspection",
+   "chapter": "match-the-v-block",
+   "tool": "v-block-lobing",
+   "type": "applies",
+   "note": "Check the required V angle for a known odd lobe count and convert travel only for a matched support.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/inspecting-a-bolt-circle",
+   "chapter": "find-the-widest-pair",
+   "tool": "bore-ovality-check",
+   "type": "complements",
+   "note": "Reviewed the widest pair of stations for the sampled diameter comparison.",
+   "status": "rejected",
+   "evidence": "review",
+   "reason": "Bolt circle station chords describe spacing between separate holes. The ovality screen compares diameters in one bore at one depth."
   }
  ]
 }

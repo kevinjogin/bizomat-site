@@ -112,6 +112,8 @@ const SPECIAL_COVERS: Record<string, Look> = {
   'inspecting-a-dovetail-slide': { motif: 'contour', tone: 'carbon' },
   'measuring-large-radii-without-a-cmm': { motif: 'solid', tone: 'paper' },
   'inspecting-shaft-keyways-and-keyseats': { motif: 'lathe', tone: 'carbon' },
+  'inspecting-precision-bores': { motif: 'search', tone: 'carbon' },
+  'shaft-runout-and-roundness-inspection': { motif: 'cycle', tone: 'graphite' },
   'checking-a-machined-taper': { motif: 'triangle', tone: 'ember' },
   'indexing-without-losing-a-division': { motif: 'compass', tone: 'paper' },
   'inspecting-a-bolt-circle': { motif: 'fixture', tone: 'graphite' },
