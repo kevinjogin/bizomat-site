@@ -59,6 +59,28 @@ scheduled; 40 groups and 40 milestones at most. Excel adds a Roadmap sheet. The 
 roadmap** (`project_overview`) holds only the cover and section C. Reports saved before 13 Dec 2026 have no
 `roadmap` and render without the graphics.
 
+**The three standard reports** (owner, 13 Dec 2026: reports for internal use, for client submission, and about the
+company tailored to the client and the project; `STANDARD_REPORT_TYPES` in `shared/reports.ts`, first in the report
+type list under Standard reports, the screen's default):
+
+| Type | Sections by default | Classification when none is typed |
+| --- | --- | --- |
+| Internal report (`internal`) | cover, summary, overview, previous, current, remaining, risks, finance, next, timeline, categories, schedule | Internal: not for distribution |
+| Client report (`client`) | cover, summary, overview, previous, next (no finances, risk register or activity history unless added) | Confidential: prepared for the Overview's client |
+| Company profile for the client (`company_profile`) | cover, the Company profile section | Confidential: prepared for the Overview's client |
+
+A label someone types always wins; a standard report's own label comes before the workspace's default label
+(`routes/reports.ts`, `defaultClassification` in `services/reports/build.ts`). The **Company profile** section
+(`services/reports/company-profile.ts`, shown right after the cover) presents the company that runs the project's
+workspace to the client: its details from the Company page (name, legal name, ABN as a number only, address, email,
+phone, website), who it is and what it does from its own Marketplace supplier profile where it has written one
+(summary, description, year established, size, capabilities; any status but withdrawn, never another company's), and,
+from the project's Overview, our understanding of the project (summary, goal), the scope agreed and still to agree,
+the project team, the roadmap with the milestone dates, and how to reach us. Nothing is written for the company: a
+workspace not run by a registered company shows only its name and says so, and a company without a Marketplace
+profile is told where to add who it is. A profile on its own leaves out the "About this report" history note. Excel
+adds a Company profile sheet.
+
 Then section C continues with the Overview (`services/reports/project-brief.ts`,
 `ReportData.project`): summary, goal, project details (client, coordinator, manager, health as the team's assessment,
 dates, reference, location, other details), team, scope agreed and not agreed with who set each and when, then the

@@ -377,7 +377,7 @@ const guide: Guide = {
     },
     {
       label: "Reports",
-      does: "Builds a project report of one of 14 types, with Preview report and Save report (PDF, Excel, HTML, CSV). Project overview and roadmap gives the overview dashboard and the roadmap on their own.",
+      does: "Builds a project report of one of 17 types, with Preview report and Save report (PDF, Excel, HTML, CSV). The three standard reports come first: Internal report (everything recorded, labelled Internal: not for distribution), Client report (overview dashboard, roadmap, scope, milestones, work done and next steps, labelled as prepared for the client) and Company profile for the client (your company from its Company page and Marketplace profile, with your understanding of the project, the agreed scope, the team and the roadmap).",
       when: "For monthly progress, financial, completion and project controls reporting.",
       after: "Saved reports are kept as versions with their files. Shown only to people with the Generate reports right.",
     },
@@ -502,6 +502,7 @@ const guide: Guide = {
     "apps/work/src/worker/routes/project.ts",
     "apps/work/src/worker/services/reports/project-brief.ts",
     "apps/work/src/worker/services/reports/roadmap.ts",
+    "apps/work/src/worker/services/reports/company-profile.ts",
     "apps/work/src/client/board/BoardSettings.tsx",
     "apps/work/src/client/board/TableView.tsx",
     "apps/work/src/client/board/ItemPanel.tsx",
