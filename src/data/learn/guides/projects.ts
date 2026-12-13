@@ -377,7 +377,7 @@ const guide: Guide = {
     },
     {
       label: "Reports",
-      does: "Builds a project report of one of 13 types, with Preview report and Save report (PDF, Excel, HTML, CSV).",
+      does: "Builds a project report of one of 14 types, with Preview report and Save report (PDF, Excel, HTML, CSV). Project overview and roadmap gives the overview dashboard and the roadmap on their own.",
       when: "For monthly progress, financial, completion and project controls reporting.",
       after: "Saved reports are kept as versions with their files. Shown only to people with the Generate reports right.",
     },
@@ -415,7 +415,7 @@ const guide: Guide = {
     },
     {
       q: "Does the Overview appear in the project's reports?",
-      a: "Yes. Section C, Project overview, of every project report (PDF, Excel and HTML) opens with the project summary, goal, project details, team, scope agreed and not agreed and the project's documents, then the task progress and milestones. The cover shows the client and the target finish. Excel has a Project sheet of its own. The report takes the Overview as it stands when it is generated.",
+      a: "Yes. Section C, Project overview and roadmap, of every project report (PDF, Excel and HTML) opens with the project overview dashboard: scope items agreed and pending, milestones, tasks, the estimated duration, the next and final milestones, a scope agreement bar and the implementation progress. Then the project summary, goal, project details, team, scope agreed and not agreed, the task progress, the roadmap (one bar per group from its tasks' dates, milestones on their dates), the milestones and the project's documents. The cover shows the client and the target finish. Excel has a Project sheet and a Roadmap sheet. The report takes the Overview as it stands when it is generated, and a group or milestone without dates is listed as not scheduled, never estimated. The report type Project overview and roadmap gives just the cover and section C.",
     },
     {
       q: "Do I need a separate document for the project brief?",
@@ -501,6 +501,7 @@ const guide: Guide = {
     "apps/work/src/shared/task-import.ts",
     "apps/work/src/worker/routes/project.ts",
     "apps/work/src/worker/services/reports/project-brief.ts",
+    "apps/work/src/worker/services/reports/roadmap.ts",
     "apps/work/src/client/board/BoardSettings.tsx",
     "apps/work/src/client/board/TableView.tsx",
     "apps/work/src/client/board/ItemPanel.tsx",

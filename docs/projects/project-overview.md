@@ -45,7 +45,21 @@ Names, contacts, dates, the reference and the location stay plain.
 
 ## In the project reports
 
-Section C (Project overview) of every project report opens with the Overview (`services/reports/project-brief.ts`,
+Section C (Project overview and roadmap) of every project report opens with the **overview dashboard** (owner,
+13 Dec 2026: the "Project overview" and "High-level project roadmap" style, generated from the board's data;
+`services/reports/roadmap.ts`, drawn as SVG in the HTML and with pdf-lib in the PDF): scope items, agreed in principle
+and pending agreement (from the Overview's scope), milestones and how many are done, tasks and how many are completed,
+the estimated duration (the roadmap's span in weeks), the next and the final milestone, a scope agreement bar, an
+implementation progress bar, and the client, calculated status, health and target finish. After the task progress
+comes the **roadmap** (`ReportData.roadmap`): one bar per group, in the board's order and colour, from the earliest
+start to the latest finish recorded on its tasks (the timeline's start and end, or the due date), with done/total; the
+milestones as diamonds on their dates (filled when done); week numbers from the Monday of the first week, months
+below, and the report's status date. Nothing is estimated: groups and milestones without dates are listed as not
+scheduled; 40 groups and 40 milestones at most. Excel adds a Roadmap sheet. The report type **Project overview and
+roadmap** (`project_overview`) holds only the cover and section C. Reports saved before 13 Dec 2026 have no
+`roadmap` and render without the graphics.
+
+Then section C continues with the Overview (`services/reports/project-brief.ts`,
 `ReportData.project`): summary, goal, project details (client, coordinator, manager, health as the team's assessment,
 dates, reference, location, other details), team, scope agreed and not agreed with who set each and when, then the
 task progress and milestones, then the project's documents (titles of documents everyone in the workspace may open).
