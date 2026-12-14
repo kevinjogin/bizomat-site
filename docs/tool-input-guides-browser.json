@@ -1,10 +1,10 @@
 {
  "generated": "2026-12-14",
  "base": "local production build",
- "tools": 1085,
- "passed": 1085,
- "figures": 9316,
- "inputs": 9316,
+ "tools": 1091,
+ "passed": 1091,
+ "figures": 9342,
+ "inputs": 9342,
  "sample": [
   {
    "id": "make-buy",
@@ -140,35 +140,42 @@
    "reducedMotionAnimations": 0
   },
   {
-   "id": "obsolete-stock-recovery",
+   "id": "warranty-claim-rate",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "production-readiness",
+   "id": "batch-traceability",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "inventory-ageing",
+   "id": "poor-quality-cost",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "production-kit-availability",
+   "id": "recall-reconciliation",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "excess-stock",
+   "id": "supplier-cost-recovery",
+   "keyboardOpens": true,
+   "keyboardCloses": true,
+   "mobileOverflow": false,
+   "reducedMotionAnimations": 0
+  },
+  {
+   "id": "mock-recall-performance",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
@@ -6686,6 +6693,42 @@
    "ok": true,
    "inputs": 7,
    "figures": 7
+  },
+  {
+   "id": "batch-traceability",
+   "ok": true,
+   "inputs": 4,
+   "figures": 4
+  },
+  {
+   "id": "recall-reconciliation",
+   "ok": true,
+   "inputs": 4,
+   "figures": 4
+  },
+  {
+   "id": "mock-recall-performance",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "warranty-claim-rate",
+   "ok": true,
+   "inputs": 3,
+   "figures": 3
+  },
+  {
+   "id": "poor-quality-cost",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
+  },
+  {
+   "id": "supplier-cost-recovery",
+   "ok": true,
+   "inputs": 5,
+   "figures": 5
   }
  ]
 }

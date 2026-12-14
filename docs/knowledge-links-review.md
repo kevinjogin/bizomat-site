@@ -2,7 +2,7 @@
 
 Generated 2026-12-14 by `npm run knowledge:check -- --report` from `src/data/knowledge-links.json` and `src/data/knowledge-link-suggestions.json`. Do not edit by hand.
 
-Published: 1107 relationships (782 from links authors wrote in the books, 325 from editorial review). Rejected: 141. Suggestions awaiting review: 944 (557 flagged as weak or without a clear chapter).
+Published: 1113 relationships (788 from links authors wrote in the books, 325 from editorial review). Rejected: 141. Suggestions awaiting review: 944 (557 flagged as weak or without a clear chapter).
 
 ## 1. Approved by editorial review: please confirm
 
