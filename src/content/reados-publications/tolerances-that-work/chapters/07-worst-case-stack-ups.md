@@ -96,7 +96,7 @@ G tolerance = 0.05 + 0.03 + 0.06 + 0.05 + 0.06 = **±0.25 mm**
 
 So the float ranges from 0.35 − 0.25 = **0.10 mm** to 0.35 + 0.25 = **0.60 mm**.
 
-As a check, calculate the extremes directly. The smallest gap occurs with the shortest housing and the longest of everything else: 41.90 − 1.75 − 12.00 − 16.05 − 12.00 = 0.10 mm. The largest occurs with the longest housing and the shortest of everything else: 42.00 − 1.69 − 11.88 − 15.95 − 11.88 = 0.60 mm. Both methods agree. The [statistical (RSS) tolerance stack tool](/tools/rss-tolerance-stack/) in BIZOMAT Tools gives the same worst-case range, 0.10 to 0.60 mm, when the five means and tolerances are entered. It also names the largest contributors: the two bearings, at about 27.5% each.
+As a check, calculate the extremes directly. The smallest gap occurs with the shortest housing and the longest of everything else: 41.90 − 1.75 − 12.00 − 16.05 − 12.00 = 0.10 mm. The largest occurs with the longest housing and the shortest of everything else: 42.00 − 1.69 − 11.88 − 15.95 − 11.88 = 0.60 mm. Both methods agree. The [statistical (RSS) tolerance stack tool](/tools/rss-tolerance-stack/) in KEVOS® Tools gives the same worst-case range, 0.10 to 0.60 mm, when the five means and tolerances are entered. It also names the largest contributors: the two bearings, at about 27.5% each.
 
 The minimum, 0.10 mm, satisfies the 0.05 mm limit. The maximum, 0.60 mm, exceeds the 0.40 mm limit. The initial design fails.
 

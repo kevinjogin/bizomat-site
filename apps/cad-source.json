@@ -1,7 +1,7 @@
 {
   "repository": "kevinjogin/bizomat-cad",
-  "commit": "8fa75f82708fcd926bf7722cb3a0610e3adbc78b",
-  "tree": "e4c5ef6de563487561d4603610b715d047ac970d",
-  "subject": "Merge pull request #29: installer backup 0.14.0 as released",
+  "commit": "5fbe9114d3fb4ce1a93180e1d4e2fec5bbd37da4",
+  "tree": "7d98f43db0a6dfa3bc49abe3c481260c0b570905",
+  "subject": "Verify KEVOS install and legacy upgrades on Windows PowerShell",
   "note": "apps/cad is this CADOS commit byte for byte (scripts/sync-cad.mjs). Change CAD Automation in CADOS, then sync."
 }

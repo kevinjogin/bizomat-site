@@ -45,7 +45,7 @@ Eighty usable hours each week give three weeks of ready cover. That answers a us
 
 Use cover to judge whether the next roster has enough executable work. Use net clearance to discuss how long a reduction programme might take. With arrivals equal to capacity, give the manager the expected closing balance and explain why a clearance date cannot be promised. Review both rates after any shutdown or change of product mix.
 
-Check both ready cover and clearance after allowing for new work. See the [BIZOMAT guide](/tools/maintenance-backlog/) for the inputs and use the [calculator](/tools/?tool=maintenance-backlog) to check the applicable step.
+Check both ready cover and clearance after allowing for new work. See the [KEVOS® guide](/tools/maintenance-backlog/) for the inputs and use the [calculator](/tools/?tool=maintenance-backlog) to check the applicable step.
 
 ```figure
 type: layers

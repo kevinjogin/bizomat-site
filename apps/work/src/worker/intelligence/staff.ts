@@ -1,4 +1,4 @@
-// BIZOMAT Intelligence in the staff console (Phase 3 and 4; docs/intelligence/README.md), at /api/mkt-admin/research
+// KEVOS® Intelligence in the staff console (Phase 3 and 4; docs/intelligence/README.md), at /api/mkt-admin/research
 // (behind the console's gate and two-factor sign-in, marketplace/staff.ts). Research Editors prepare; Research Approvers
 // review and approve, never their own work; Read-only Auditors read; identified responses are for Research Approvers
 // only, and every opening and export of them is recorded.

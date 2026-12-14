@@ -35,7 +35,7 @@ Suppose one product family skips assembly. Calculate its clean yield along its o
 
 If no clean kits reach a stage, the conditional percentage there cannot be measured from that run. Show the missing denominator explicitly. The route may already have zero clean completions, yet the ability of the final team to pass a clean kit remains unobserved.
 
-Multiply three conditional first-pass yields and follow expected clean units through each stage. See the [BIZOMAT guide](/tools/rolled-throughput-yield/) for the inputs and use the [calculator](/tools/?tool=rolled-throughput-yield) to check the applicable step.
+Multiply three conditional first-pass yields and follow expected clean units through each stage. See the [KEVOS® guide](/tools/rolled-throughput-yield/) for the inputs and use the [calculator](/tools/?tool=rolled-throughput-yield) to check the applicable step.
 
 Review the preceding method in [Count the units once](/reados/publications/the-hidden-factory/count-the-units-once/).
 

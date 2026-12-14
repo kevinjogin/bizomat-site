@@ -107,8 +107,8 @@ export async function sendFinalWarnings(env: Env, at = now()) {
       toName: a.name,
       data: {
         template: 'notification',
-        organisation: 'BIZOMAT',
-        title: 'Your BIZOMAT account will be deleted',
+        organisation: 'KEVOS®',
+        title: 'Your KEVOS® account will be deleted',
         body: `Your account has been suspended since the deadline to register your company passed. It will be deleted on ${new Date(deleteOn).toISOString().slice(0, 10)} (UTC), at the earliest. Before then: export your data from your account settings (Export your data), and to keep the account, register your company, accept an invitation, or reply to support to recover it.`,
         url: null,
       },

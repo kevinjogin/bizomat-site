@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream B: importing the hazardous chemicals register from a CSV file
+// KEVOS® WHS, Release W2, stream B: importing the hazardous chemicals register from a CSV file
 // (docs/whs/design/design-w2.md, sections 3 C 13 and 6.2).
 //
 //   POST /c/:company/chemicals/import   registers

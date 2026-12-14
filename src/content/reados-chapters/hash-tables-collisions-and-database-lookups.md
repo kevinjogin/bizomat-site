@@ -7,7 +7,7 @@ tags:
   - systems
   - design
   - experimentation
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

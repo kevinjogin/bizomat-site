@@ -149,7 +149,7 @@ export function ScanPage({ companyId, me }: { companyId: string; me: MtMe }) {
     <div className="stack mt-phone">
       <Section title="Scan or type a code">
         <CodeField companyId={companyId} onFound={setTyped} />
-        <p className="muted small">Asset labels carry a QR code that opens the asset in BIZOMAT ERP from a phone’s camera (after signing in). You can also type the asset number, the serial number or the registration.</p>
+        <p className="muted small">Asset labels carry a QR code that opens the asset in KEVOS® ERP from a phone’s camera (after signing in). You can also type the asset number, the serial number or the registration.</p>
       </Section>
       {!typed && code && lookup.isLoading ? <Loading /> : null}
       {!typed && lookup.error ? <p className="warn-box small">{errorMessage(lookup.error)}. Type or scan the code again.</p> : null}
@@ -373,7 +373,7 @@ export function LabelsPage({ companyId }: { companyId: string; me: MtMe }) {
         <span className="grow" />
         <button className="btn primary" onClick={() => window.print()}><Icon name="download" /> Print labels</button>
       </div>
-      <p className="muted small mt-no-print">Each label’s QR code holds the asset’s address in BIZOMAT ERP: a phone’s own camera opens it (the person signs in first). The Scan screen reads it too, and older labels holding ASSET: and the number still work there.</p>
+      <p className="muted small mt-no-print">Each label’s QR code holds the asset’s address in KEVOS® ERP: a phone’s own camera opens it (the person signs in first). The Scan screen reads it too, and older labels holding ASSET: and the number still work there.</p>
       {list.error ? <ErrorBox error={list.error} retry={() => list.refetch()} /> : !list.data ? <Loading /> : (
         <div className="mt-labels">
           {assets.map((a) => (

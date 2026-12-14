@@ -7,7 +7,7 @@ tags:
   - design
   - product-development
   - prototyping
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

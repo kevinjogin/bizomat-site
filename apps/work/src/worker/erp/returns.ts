@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 5 part A: customer returns (/api/erp/c/:company/...). Who may do what: access.ts (returns.raise,
+// KEVOS® ERP, Release 5 part A: customer returns (/api/erp/c/:company/...). Who may do what: access.ts (returns.raise,
 // returns.authorise, returns.receive, sales.edit for the credit note). Docs: docs/erp/release-5-supply-chain.md.
 //
 // Return (RMA-00001) of shipped goods of a sales order, with a reason. Statuses: requested, authorised (by a sales
@@ -362,7 +362,7 @@ returnRoutes.post('/c/:company/rmas/:id/credit-note', async (c) => {
         reference,
         reason: `${label(RMA_REASONS, r.reason)}${r.details ? `: ${r.details}` : ''}`.slice(0, 1000),
         taxMode: so.tax_mode,
-        notes: `Made from BIZOMAT ERP return ${r.number} of sales order ${so.number}. Check the amounts, GST and accounts before approving.`,
+        notes: `Made from KEVOS® ERP return ${r.number} of sales order ${so.number}. Check the amounts, GST and accounts before approving.`,
         action: 'draft',
         lines: lines.map((l) => ({ itemCode: l.product_number ?? '', description: `${l.description} - returned on ${r.number}`.slice(0, 1000), unit: l.uom, quantity: Math.round(l.received_qty * 1000) / 1000, unitPrice: l.unit_price_cents, discountBp: l.discount_bp, accountId: sales?.id ?? null, taxCodeId: taxCodeFor(l.tax_code) })),
       });

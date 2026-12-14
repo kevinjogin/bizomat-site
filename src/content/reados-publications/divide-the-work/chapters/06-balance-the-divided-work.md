@@ -25,7 +25,7 @@ After the learning and the fixture described in Chapters 2 and 4, the three stat
 - **Station B**, welding the leg frame with the fixture: **116 minutes**;
 - **Station C**, polishing, fitting the undershelf and feet, assembling, inspecting and packing: **160 minutes**.
 
-The [bottleneck and line balance tool](/tools/bottleneck/) in BIZOMAT Tools compares up to three step cycle times with the required takt. From the available production time, the demand and each step's cycle time, it gives the takt, identifies the constraint, expresses each step's load as a share of takt, and reports the line's capacity and its balance efficiency: the total work divided by the number of steps times the constraint's time. Its guidance is that improving any step other than the constraint will not raise output.
+The [bottleneck and line balance tool](/tools/bottleneck/) in KEVOS® Tools compares up to three step cycle times with the required takt. From the available production time, the demand and each step's cycle time, it gives the takt, identifies the constraint, expresses each step's load as a share of takt, and reports the line's capacity and its balance efficiency: the total work divided by the number of steps times the constraint's time. Its guidance is that improving any step other than the constraint will not raise output.
 
 With these times, the tool reports takt **152 minutes**, Station C as the **constraint** at **105.3%** of takt, and a line balance efficiency of **77.5%**. The line can produce about 456 ÷ 160 = **2.85 benches a day**, short of the three required.
 

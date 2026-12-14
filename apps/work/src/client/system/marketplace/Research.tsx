@@ -1,4 +1,4 @@
-// BIZOMAT Intelligence in the staff console (/erp/mkt-admin/research): the public data source register, surveys (their
+// KEVOS® Intelligence in the staff console (/erp/mkt-admin/research): the public data source register, surveys (their
 // purpose, dates, consent, questions, results and exports), the consent register and research publications with their
 // review steps. Research Editors prepare; Research Approvers review and approve, never their own work. The server checks
 // every step (src/worker/intelligence/staff.ts).
@@ -24,7 +24,7 @@ export function ResearchArea({ can }: { can: Record<string, boolean> }) {
         {tab('/consents', 'Consent register', 'consents.view')}
         {tab('/publications', 'Publications', 'research.view')}
       </nav>
-      <Notice>BIZOMAT Intelligence uses public datasets and voluntary surveys only. ERP data is never used for research or benchmarking.</Notice>
+      <Notice>KEVOS® Intelligence uses public datasets and voluntary surveys only. ERP data is never used for research or benchmarking.</Notice>
       <Routes>
         <Route index element={<Sources can={can} />} />
         <Route path="surveys" element={<Surveys can={can} />} />
@@ -80,7 +80,7 @@ function Surveys({ can }: { can: Record<string, boolean> }) {
       {can['surveys.edit'] ? (
         <section className="card card-pad stack">
           <h2 className="crm-subhead">New survey</h2>
-          <Notice>Collect only what the stated purpose needs. Taking part is voluntary and never a condition of using BIZOMAT. Marketing consent, if asked, is a separate optional question.</Notice>
+          <Notice>Collect only what the stated purpose needs. Taking part is voluntary and never a condition of using KEVOS®. Marketing consent, if asked, is a separate optional question.</Notice>
           <div className="form-grid">
             <div className="field mkt-span-2"><label htmlFor="sv-title">Title</label><input id="sv-title" className="input" value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></div>
             <div className="field mkt-span-2"><label htmlFor="sv-purpose">Purpose of the research</label><textarea id="sv-purpose" className="input" rows={2} value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })} /></div>
@@ -89,7 +89,7 @@ function Surveys({ can }: { can: Record<string, boolean> }) {
             <div className="field mkt-span-2"><label htmlFor="sv-consent">Consent text</label><textarea id="sv-consent" className="input" rows={3} value={f.consentText} onChange={(e) => setF({ ...f, consentText: e.target.value })} /></div>
             <div className="field mkt-span-2"><label htmlFor="sv-use">How answers are used</label><input id="sv-use" className="input" value={f.dataUse} onChange={(e) => setF({ ...f, dataUse: e.target.value })} /></div>
             <div className="field"><label htmlFor="sv-ret">Retention note</label><input id="sv-ret" className="input" value={f.retention} onChange={(e) => setF({ ...f, retention: e.target.value })} /></div>
-            <div className="field"><label htmlFor="sv-days">Answers kept after closing (days)</label><input id="sv-days" className="input" inputMode="numeric" value={f.retentionDays} onChange={(e) => setF({ ...f, retentionDays: e.target.value })} /><span className="small muted">30 to 1825. Then BIZOMAT deletes every response and its answers; the consent register stays.</span></div>
+            <div className="field"><label htmlFor="sv-days">Answers kept after closing (days)</label><input id="sv-days" className="input" inputMode="numeric" value={f.retentionDays} onChange={(e) => setF({ ...f, retentionDays: e.target.value })} /><span className="small muted">30 to 1825. Then KEVOS® deletes every response and its answers; the consent register stays.</span></div>
             <div className="field"><label htmlFor="sv-min">Smallest group shown</label><input id="sv-min" className="input" inputMode="numeric" value={f.minGroup} onChange={(e) => setF({ ...f, minGroup: e.target.value })} /></div>
             <div className="field mkt-span-2"><label htmlFor="sv-mkt">Optional marketing question (leave empty for none)</label><input id="sv-mkt" className="input" value={f.marketingQuestion} onChange={(e) => setF({ ...f, marketingQuestion: e.target.value })} /></div>
           </div>

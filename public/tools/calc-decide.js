@@ -1,4 +1,4 @@
-// BIZOMAT calculations: Decide.
+// KEVOS® calculations: Decide.
 window.GOCORE_CALC_PARTS = window.GOCORE_CALC_PARTS || [];
 window.GOCORE_CALC_PARTS.push(function (id) {
   switch (id) {

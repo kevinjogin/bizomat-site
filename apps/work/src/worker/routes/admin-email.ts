@@ -173,7 +173,7 @@ adminEmailRoutes.post('/email/test', async (c) => {
     userId: user.id,
     to: user.email,
     toName: user.name,
-    data: { template: 'test', organisation: 'BIZOMAT founder console', sentBy: user.name, provider: cfg.provider === 'brevo' ? `Brevo${cfg.sandbox ? ' (sandbox: accepted and dropped)' : ''}` : cfg.provider, at: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC', ...(cfg.baseUrl ? { url: inviteUrl(c.env, 'link-check') } : {}) },
+    data: { template: 'test', organisation: 'KEVOS® founder console', sentBy: user.name, provider: cfg.provider === 'brevo' ? `Brevo${cfg.sandbox ? ' (sandbox: accepted and dropped)' : ''}` : cfg.provider, at: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC', ...(cfg.baseUrl ? { url: inviteUrl(c.env, 'link-check') } : {}) },
     idempotencyKey: `admin-test:${user.id}:${now()}`,
   });
   if (!r.queued) return c.json({ ok: false, status: r.reason, error: r.reason === 'suppressed' ? 'Your address is on the suppression list (it bounced or was blocked before).' : r.reason });

@@ -49,7 +49,7 @@ The range of the measured diameters describes those measurements. It does not id
 
 In the first record the step changes a signed amplitude. In the second every direction has the same offset. The final two records rotate an unchanged mathematical pattern. All four direction columns, the minimum and the spread are in micrometres. Keep these experiments separate from the four actual teaching readings at the start of the chapter.
 
-Compare the diameters on four marked lines and identify the sampled spread and its extreme directions. See the [BIZOMAT guide](/tools/bore-ovality-check/) for the inputs and use the [calculator](/tools/?tool=bore-ovality-check) to check the applicable step.
+Compare the diameters on four marked lines and identify the sampled spread and its extreme directions. See the [KEVOS® guide](/tools/bore-ovality-check/) for the inputs and use the [calculator](/tools/?tool=bore-ovality-check) to check the applicable step.
 
 Review the preceding method in [Challenge the zero](/reados/publications/inspecting-precision-bores/challenge-the-zero/).
 

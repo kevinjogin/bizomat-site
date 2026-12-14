@@ -1,4 +1,4 @@
-// BIZOMAT ERP: Asset Management and Maintenance, Stage 1 (src/worker/maintenance). The owner's acceptance tests:
+// KEVOS® ERP: Asset Management and Maintenance, Stage 1 (src/worker/maintenance). The owner's acceptance tests:
 //   A an asset hierarchy (Company > Factory > Production line > CNC machine > Hydraulic system) and a registered machine;
 //   B a requester raises a request with a photograph, a supervisor approves it and makes one work order from it (never two);
 //   C a work order with instructions, tasks, a labour estimate and parts lines;

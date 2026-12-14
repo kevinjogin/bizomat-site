@@ -54,7 +54,7 @@ Counsel with the foundry and a second supplier produced two options.
 
 ## Compare them with a tool
 
-The BIZOMAT [two-option comparison](/tools/option-compare/) scores two alternatives on annual benefit, cost, delivery time and risk. Its score is the benefit-to-cost ratio multiplied by 50, plus 8 points for each step the risk rating sits below 6 on a 1-to-5 scale, plus a delivery term of 40 less one point for every three days, floored at zero. It calls the result too close to call when the two scores are within 10% of each other, and it reminds the user to exclude any option that fails a mandatory requirement before scoring.
+The KEVOS® [two-option comparison](/tools/option-compare/) scores two alternatives on annual benefit, cost, delivery time and risk. Its score is the benefit-to-cost ratio multiplied by 50, plus 8 points for each step the risk rating sits below 6 on a 1-to-5 scale, plus a delivery term of 40 less one point for every three days, floored at zero. It calls the result too close to call when the two scores are within 10% of each other, and it reminds the user to exclude any option that fails a mandatory requirement before scoring.
 
 The workshop enters the net annual benefit and the one-off cost for each option, with risk ratings of 3 for option A, whose 1.2% is the foundry's expectation rather than a demonstrated result, and 2 for option B, whose supplier has a longer record.
 

@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers): the kinds of photo and document the new registers keep in whs_files, each
+// KEVOS® WHS, Release W2 (the registers): the kinds of photo and document the new registers keep in whs_files, each
 // dispatched to the access function of the stream that owns its record (index.ts fileAccess calls w2FileAccess). Every
 // check is the record's own visibility rule, worked out on the server:
 //   - register files (chemical, asbestos_register, asbestos_item, emergency_plan, drill, fa_kit, kit_check, talk) for

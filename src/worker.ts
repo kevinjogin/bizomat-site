@@ -3,7 +3,7 @@
 //
 // One file handles the whole site, so every deployment method works the same way, including
 // dashboard drag-and-drop (which does not compile a functions/ folder):
-//   /api/chat     → BIZOMAT Assistant (Workers AI)
+//   /api/chat     → KEVOS® Assistant (Workers AI)
 //   /api/discover → homepage discovery: question → search terms (Workers AI); /api/discover/event → anonymous statistics
 //   /api/learn/{intent,plan,lesson,ask} → learning paths built from the Library and Tools (src/server/learn/handler.ts)
 //   /api/contact  → optional contact-form backend
@@ -16,10 +16,10 @@
 //   /cad/...   → CAD Automation: the Worker bizomat-mcp (the CAD service binding); without it, the origin of the
 //                bizomat.ai record (Fly)
 //   /tasks/... → Project Management: the Worker bizomat-tasks (the TASKS service binding); without it, the origin
-//   /crm/...   → BIZOMAT CRM, served by the same app as Project Management: the same binding, or the origin
-//   /finance/... → BIZOMAT Finance, served by the same app too: the same binding, or the origin
-//   /company/... → BIZOMAT company accounts, served by the same app too: the same binding, or the origin
-//   /system/...  → BIZOMAT System, served by the same app too: the same binding, or the origin (/system-preview/, the
+//   /crm/...   → KEVOS® CRM, served by the same app as Project Management: the same binding, or the origin
+//   /finance/... → KEVOS® Finance, served by the same app too: the same binding, or the origin
+//   /company/... → KEVOS® company accounts, served by the same app too: the same binding, or the origin
+//   /system/...  → KEVOS® System, served by the same app too: the same binding, or the origin (/system-preview/, the
 //                  retired design preview, is the website's: it answers 301 to /systems/#erp)
 import { handleChat, type ChatEnv } from './server/chat/handler.ts';
 import { handleDiscover, handleDiscoverEvent, type DiscoverEnv } from './server/discover/handler.ts';
@@ -50,7 +50,7 @@ export interface Env extends ChatEnv, ContactEnv, StripeEnv, DiscoverEnv, LearnE
   FORM_LIMITER?: RateLimiter;
 }
 
-/** Production hosts of the website: bizomat.ai (www.bizomat.ai answers 301 there). kevos.com, BIZOMAT's former domain, is not one: the Fly proxy redirects it. */
+/** Production hosts of the website: bizomat.ai (www.bizomat.ai answers 301 there). kevos.com, KEVOS®'s former domain, is not one: the Fly proxy redirects it. */
 const PRODUCTION_HOSTS = new Set(['bizomat.ai', 'www.bizomat.ai']);
 
 const redirect = (location: string, status: number, cache = 'public, max-age=86400'): Response =>
@@ -68,15 +68,15 @@ async function routeApps(request: Request, url: URL, env: Env): Promise<Response
   if (CAD_PATHS.test(url.pathname)) return env.CAD ? env.CAD.fetch(request) : fetch(request);
   // without the binding, the origin of the bizomat.ai record (Fly, until it is retired), as for CAD_PATHS
   if (/^\/tasks(?:\/|$)/.test(url.pathname)) return env.TASKS ? env.TASKS.fetch(request) : fetch(request);
-  // BIZOMAT CRM is the same app as Project Management (apps/work, mounted at /crm too)
+  // KEVOS® CRM is the same app as Project Management (apps/work, mounted at /crm too)
   if (/^\/crm(?:\/|$)/.test(url.pathname)) return env.TASKS ? env.TASKS.fetch(request) : fetch(request);
-  // BIZOMAT Finance too (apps/work, mounted at /finance)
+  // KEVOS® Finance too (apps/work, mounted at /finance)
   if (/^\/finance(?:\/|$)/.test(url.pathname)) return env.TASKS ? env.TASKS.fetch(request) : fetch(request);
-  // BIZOMAT company accounts too (apps/work, mounted at /company)
+  // KEVOS® company accounts too (apps/work, mounted at /company)
   if (/^\/company(?:\/|$)/.test(url.pathname)) return env.TASKS ? env.TASKS.fetch(request) : fetch(request);
-  // BIZOMAT System too (apps/work, mounted at /system); /system-preview/ (retired, 301) does not match and stays the website's
+  // KEVOS® System too (apps/work, mounted at /system); /system-preview/ (retired, 301) does not match and stays the website's
   if (/^\/system(?:\/|$)/.test(url.pathname)) return env.TASKS ? env.TASKS.fetch(request) : fetch(request);
-  // BIZOMAT ERP, the one workspace (apps/work, mounted at /erp); /erp-design-preview stays the website's redirect
+  // KEVOS® ERP, the one workspace (apps/work, mounted at /erp); /erp-design-preview stays the website's redirect
   if (/^\/erp(?:\/|$)/.test(url.pathname)) return env.TASKS ? env.TASKS.fetch(request) : fetch(request);
   return null;
 }

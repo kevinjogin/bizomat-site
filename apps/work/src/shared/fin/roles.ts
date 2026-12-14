@@ -1,4 +1,4 @@
-// BIZOMAT Finance roles and permissions. The server enforces every permission (src/worker/fin/access.ts); the screens
+// KEVOS® Finance roles and permissions. The server enforces every permission (src/worker/fin/access.ts); the screens
 // only hide what a person cannot use. Owners and administrators always have every permission; the other four roles
 // start from these defaults, which owners and administrators can change per module and action. A stored change can
 // never widen what the code allows (resolvePerms), and editing or deleting never reaches beyond viewing.

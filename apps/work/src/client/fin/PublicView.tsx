@@ -140,7 +140,7 @@ export function FinPublicView() {
                 </>
               ) : null}
             </dl>
-            {d.kind === 'invoice' && d.status !== 'paid' && d.status !== 'void' ? <p className="muted small">Pay as the invoice describes. BIZOMAT does not take payments, and opening this page does not pay the invoice.</p> : null}
+            {d.kind === 'invoice' && d.status !== 'paid' && d.status !== 'void' ? <p className="muted small">Pay as the invoice describes. KEVOS® does not take payments, and opening this page does not pay the invoice.</p> : null}
           </section>
 
           {d.kind === 'quote' && d.accepted ? (

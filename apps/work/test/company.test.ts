@@ -1,5 +1,5 @@
-// BIZOMAT company accounts (src/worker/company): registration checks, the tools a company runs, people with a role
-// in each tool, departments in every tool, who sees what, and BIZOMAT sign-in for other applications.
+// KEVOS® company accounts (src/worker/company): registration checks, the tools a company runs, people with a role
+// in each tool, departments in every tool, who sees what, and KEVOS® sign-in for other applications.
 import { env } from 'cloudflare:test';
 import { afterEach, describe, expect, it } from 'vitest';
 import { PASSWORD, raw, signup, uniqueEmail, type Client } from './helpers';
@@ -348,7 +348,7 @@ describe('company accounts', () => {
   });
 });
 
-describe('BIZOMAT sign-in for other applications', () => {
+describe('KEVOS® sign-in for other applications', () => {
   const redirect = 'https://cad.example.com/auth/bizomat/callback';
   const verifier = 'v'.repeat(20) + 'erifier-for-the-bizomat-sign-in-test-0123';
 
@@ -404,7 +404,7 @@ describe('the /company address', () => {
     const cookie = cookies[0].split(';')[0];
     const csrf = ((await res.json()) as any).csrfToken;
     expect((await raw('GET', '/company/api/company/mine', { cookie, csrf })).status).toBe(200);
-    // One system: the company area's pages open inside BIZOMAT System, at /erp/company.
+    // One system: the company area's pages open inside KEVOS® System, at /erp/company.
     const old = await raw('GET', '/company/c/x', { cookie, headers: { Accept: 'text/html' } });
     expect(old.status).toBe(302);
     expect(old.headers.get('Location')).toBe('/erp/company/c/x');
@@ -412,7 +412,7 @@ describe('the /company address', () => {
     expect(page.status).toBe(200);
     const html = await page.text();
     expect(html).toContain('<base href="/erp/company/">');
-    expect(html).toContain('<title>BIZOMAT ERP</title>');
+    expect(html).toContain('<title>KEVOS® ERP</title>');
     expect((await raw('GET', '/erp/company/api/company/mine', { cookie, csrf })).status).toBe(200);
     // Without a cookie: through /tasks, where a session from before the System existed carries over.
     const anon = await raw('GET', '/erp/company/c/abc/people', { headers: { Accept: 'text/html' } });

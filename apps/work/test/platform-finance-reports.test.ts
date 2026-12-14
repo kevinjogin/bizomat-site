@@ -335,7 +335,7 @@ describe('email', () => {
     expect(inv.emailDelivery).toBe('queued');
     await processOutbox(env);
     const msg = fake.sent.find((m) => m.to.email === email)!;
-    expect(msg.subject).toBe("You've been invited to join an organisation on BIZOMAT");
+    expect(msg.subject).toBe("You've been invited to join an organisation on KEVOS®");
     expect(msg.html).toContain(inv.inviteUrl);
     expect(msg.text).toContain(inv.inviteUrl);
     expect(msg.html).toContain('Olivia');
@@ -410,14 +410,14 @@ describe('email', () => {
       calls.push({ url, init });
       return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
     };
-    const msg: OutgoingEmail = { to: { email: 'r@example.com', name: 'R' }, from: { email: 'notifications@bizomat.ai', name: 'BIZOMAT' }, replyTo: null, subject: 'S', html: '<p>H</p>', text: 'T', tags: ['test'], correlationId: 'abc123' };
+    const msg: OutgoingEmail = { to: { email: 'r@example.com', name: 'R' }, from: { email: 'notifications@bizomat.ai', name: 'KEVOS®' }, replyTo: null, subject: 'S', html: '<p>H</p>', text: 'T', tags: ['test'], correlationId: 'abc123' };
     const ok = await new BrevoProvider('KEY', false, reply(201, { messageId: '<id@brevo>' }) as any).send(msg);
     expect(ok).toEqual({ ok: true, messageId: '<id@brevo>' });
     expect(calls[0].url).toBe('https://api.brevo.com/v3/smtp/email');
     const headers = calls[0].init.headers as Record<string, string>;
     expect(headers['api-key']).toBe('KEY');
     const body = JSON.parse(String(calls[0].init.body));
-    expect(body).toMatchObject({ sender: { email: 'notifications@bizomat.ai', name: 'BIZOMAT' }, to: [{ email: 'r@example.com', name: 'R' }], subject: 'S', htmlContent: '<p>H</p>', textContent: 'T', headers: { 'X-Mailin-custom': 'outbox_id:abc123' } });
+    expect(body).toMatchObject({ sender: { email: 'notifications@bizomat.ai', name: 'KEVOS®' }, to: [{ email: 'r@example.com', name: 'R' }], subject: 'S', htmlContent: '<p>H</p>', textContent: 'T', headers: { 'X-Mailin-custom': 'outbox_id:abc123' } });
     expect((await new BrevoProvider('K', false, reply(400, { code: 'invalid_parameter', message: 'email is not valid' }) as any).send(msg))).toMatchObject({ ok: false, kind: 'permanent' });
     expect((await new BrevoProvider('K', false, reply(401, { code: 'unauthorized' }) as any).send(msg))).toMatchObject({ ok: false, kind: 'config' });
     expect((await new BrevoProvider('K', false, reply(402, { code: 'not_enough_credits' }) as any).send(msg))).toMatchObject({ ok: false, kind: 'quota' });
@@ -461,7 +461,7 @@ describe('email', () => {
     expect(t).toMatchObject({ ok: true, status: 'sent' });
     expect(fake.sent.at(-1)!.to.email).toBe(owner.email);
     const s = await owner.json('GET', `/api/workspaces/${owner.workspaceId}/email`);
-    expect(s).toMatchObject({ configured: true, dailyLimit: 250, sender: { email: 'notifications@bizomat.ai', name: 'BIZOMAT' } });
+    expect(s).toMatchObject({ configured: true, dailyLimit: 250, sender: { email: 'notifications@bizomat.ai', name: 'KEVOS®' } });
     expect(JSON.stringify(s)).not.toMatch(/api-key|BREVO_API_KEY/);
     const member = await signup();
     await addMember(owner, member, 'member');
@@ -489,9 +489,9 @@ describe('email', () => {
       expect(e.html).not.toContain('<script>');
       expect(e.text.length).toBeGreaterThan(20);
       expect(e.html).toContain('Connecting Intelligence. Empowering Progress.');
-      expect(e.html).toContain('BIZOMAT. All rights reserved.');
+      expect(e.html).toContain('KEVOS®. All rights reserved.');
     }
-    expect(all[0].subject).toBe("You've been invited to join an organisation on BIZOMAT");
+    expect(all[0].subject).toBe("You've been invited to join an organisation on KEVOS®");
     expect(all[0].html).toContain('Accept invitation');
     expect(all[3].subject).toBe('New task assigned to you – <script>alert(1)</script>');
   });

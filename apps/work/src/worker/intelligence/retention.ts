@@ -1,4 +1,4 @@
-// BIZOMAT Intelligence: survey retention (owner's brief "Phase 6: Industrial Marketplace Pilot Readiness", 26 Nov 2026;
+// KEVOS® Intelligence: survey retention (owner's brief "Phase 6: Industrial Marketplace Pilot Readiness", 26 Nov 2026;
 // migration 0049; docs/intelligence/README.md, "Retention").
 //
 // Every survey states, in days, how long its answers are kept after it closes (30 to 1825); it cannot open without that.
@@ -91,7 +91,7 @@ export async function runSurveyRetention(db: D1Database, at = now()): Promise<nu
   for (const s of rows) {
     const from = deleteFrom(s);
     if (!from || !hasClosed(s, at) || today(at) < from) continue;
-    await deleteSurveyAnswers(db, s, { userId: null, userName: 'BIZOMAT (retention period ended)', kind: 'system' }, `the retention period of ${s.retention_days} days after ${closedOn(s)} ended`, at);
+    await deleteSurveyAnswers(db, s, { userId: null, userName: 'KEVOS® (retention period ended)', kind: 'system' }, `the retention period of ${s.retention_days} days after ${closedOn(s)} ended`, at);
     done++;
   }
   return done;

@@ -51,7 +51,7 @@ The four clearance holes count as four characteristics, each carrying both its s
 
 Each camera module has four M6 tapped holes on the same 90 mm pitch circle. The fitter puts an M6 × 16 screw and washer through each bracket hole into the module. The workshop machined the brackets in two set-ups: brackets 1 to 30 on the first fixture, and brackets 31 to 60 after the fixture was removed for another job and refitted. The workshop issued a certificate of conformance stating that all 60 brackets conform to drawing CB-12 revision B.
 
-Thirty brackets will not take their screws. Those are the facts on day one. The workshop, customer, drawing and measurements are invented for this book and are not BIZOMAT work.
+Thirty brackets will not take their screws. Those are the facts on day one. The workshop, customer, drawing and measurements are invented for this book and are not KEVOS® work.
 
 ## Analysing "doesn't fit"
 

@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: the hazard register (a list with filters and CSV) and one hazard with its workflow: Reported,
+// KEVOS® WHS, Release 1: the hazard register (a list with filters and CSV) and one hazard with its workflow: Reported,
 // Assessment, Controls assigned, Control implementation, Verification, Closed. Rating on the company's risk matrix,
 // controls as actions tagged with the hierarchy of controls, links to risk assessments, incidents and Maintenance work
 // orders, photos, notes and consultation, and the history.

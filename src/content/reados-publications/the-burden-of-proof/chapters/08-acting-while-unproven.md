@@ -38,7 +38,7 @@ caption: This is an illustration. Each claim gets its own decision. Only the dri
 
 The supplier's payback of fourteen months assumed the full 40% energy saving on both pumps and a seal saving of about A$2,800 a year. The plant engineer recomputes it three ways.
 
-The [equipment investment appraisal](/tools/investment-appraisal/) in BIZOMAT Tools appraises a purchase with uniform yearly savings and running costs: net present value at your interest rate, internal rate of return, simple and discounted payback, the benefit–cost ratio and the equivalent annual cost of ownership, against the longest payback you accept. Its limitations are stated: it works before tax and inflation, and it assumes uniform yearly flows.
+The [equipment investment appraisal](/tools/investment-appraisal/) in KEVOS® Tools appraises a purchase with uniform yearly savings and running costs: net present value at your interest rate, internal rate of return, simple and discounted payback, the benefit–cost ratio and the equivalent annual cost of ownership, against the longest payback you accept. Its limitations are stated: it works before tax and inflation, and it assumes uniform yearly flows.
 
 This is an illustration. All three cases use a ten-year life, no salvage value, an 8% hurdle rate and a two-year payback limit, in Australian dollars excluding GST.
 
@@ -64,7 +64,7 @@ Staging the purchase does better than buying the whole package on the evidence. 
 
 The seal trial may end with the wear-life claim refuted, or with the factory deciding that the new seals are too sensitive to fitting. In either case, the factory still has to look after its seals. The plant engineer checks what its own baseline evidence supports, so that the fallback is decided before it is needed.
 
-The [preventive replacement interval plan](/tools/maintenance-interval-plan/) in BIZOMAT Tools works out a planned replacement policy for a wearing component from its Weibull parameters: reliability and hazard over an interval, the B10 and mean lives, the interval that gives a target reliability, and the interval with the lowest cost per operating hour, weighing a planned replacement against the higher cost of a failure. Its limitations are stated: a planned replacement is assumed to restore the part to as new, and the parameters must come from failures of the same part in the same duty.
+The [preventive replacement interval plan](/tools/maintenance-interval-plan/) in KEVOS® Tools works out a planned replacement policy for a wearing component from its Weibull parameters: reliability and hazard over an interval, the B10 and mean lives, the interval that gives a target reliability, and the interval with the lowest cost per operating hour, weighing a planned replacement against the higher cost of a failure. Its limitations are stated: a planned replacement is assumed to restore the part to as new, and the parameters must come from failures of the same part in the same duty.
 
 This is an illustration. With the present seals' β of 2.2 and η of 9,000 hours, a planned change costing A$1,100, a failure costing A$4,500 including the unplanned stop, a target reliability of 90% and 6,000 operating hours a year, the tool finds that planned replacement pays.
 

@@ -68,7 +68,7 @@ cadAdminRoutes.delete('/limits/:companyId', async (c) => {
   return c.json({ limits: await limitsFor(db, companyId) });
 });
 
-// The review list: an account that could not be mapped or placed is given a BIZOMAT account (by email) and a company.
+// The review list: an account that could not be mapped or placed is given a KEVOS® account (by email) and a company.
 // The decision is kept over later syncs; CAD Automation moves the account's computers, commands and AI connections
 // into that company at its next sync, once the company has CAD Automation in the ERP. Nothing is deleted.
 cadAdminRoutes.post('/accounts/:id/assign', async (c) => {
@@ -77,7 +77,7 @@ cadAdminRoutes.post('/accounts/:id/assign', async (c) => {
   const acc = await db.prepare('SELECT cad_account_id, email FROM cad_accounts WHERE cad_account_id = ?').bind(c.req.param('id')).first<{ cad_account_id: string; email: string }>();
   if (!acc) throw notFound('CAD account');
   const user = await db.prepare('SELECT id FROM users WHERE lower(email) = ? AND disabled_at IS NULL').bind(input.email.toLowerCase()).first<{ id: string }>();
-  if (!user) throw new HttpError(404, 'No active BIZOMAT account has that email.');
+  if (!user) throw new HttpError(404, 'No active KEVOS® account has that email.');
   const member =
     (await db.prepare("SELECT 1 FROM co_members WHERE company_id = ? AND user_id = ? AND COALESCE(status, 'active') = 'active'").bind(input.companyId, user.id).first()) ??
     (await db.prepare('SELECT 1 FROM sys_companies WHERE id = ? AND owner_id = ?').bind(input.companyId, user.id).first());

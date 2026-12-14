@@ -7,7 +7,7 @@ tags:
   - systems
   - validation
   - quality
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

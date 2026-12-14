@@ -25,7 +25,7 @@ Passing these sampled diameters does not independently verify lead, pitch variat
 
 For an outside result, distinguish reporting the measurement from authorising rework. A removal amount inferred from one over-wire excess is not automatically a valid machining correction. The actual thread, datum and functional requirements govern that decision. A precise station and interval give the responsible person evidence to work with while keeping the inspection conclusion within its authority.
 
-Translate pitch diameter limits into over-wire limits and recover the point estimate from a reading. See the [BIZOMAT guide](/tools/thread-wire-inspection/) for the inputs and use the [calculator](/tools/?tool=thread-wire-inspection) to check the applicable step.
+Translate pitch diameter limits into over-wire limits and recover the point estimate from a reading. See the [KEVOS® guide](/tools/thread-wire-inspection/) for the inputs and use the [calculator](/tools/?tool=thread-wire-inspection) to check the applicable step.
 
 Review the preceding method in [Recognise when lead matters](/reados/publications/measuring-threads-over-wires/account-for-lead/).
 

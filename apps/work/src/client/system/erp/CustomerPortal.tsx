@@ -50,7 +50,7 @@ export function CustomerPortalPanel({ companyId, customerKey, canEdit }: { compa
   };
   return (
     <Section title="Customer portal">
-      <p className="muted small">The customer’s own people, signed in with their own BIZOMAT account, see this customer’s confirmed orders and deliveries and its invoices, and send enquiries. They never see anything else of the company.</p>
+      <p className="muted small">The customer’s own people, signed in with their own KEVOS® account, see this customer’s confirmed orders and deliveries and its invoices, and send enquiries. They never see anything else of the company.</p>
       {q.data.people.length ? (
         <ul className="erp-list small">
           {q.data.people.map((p) => (

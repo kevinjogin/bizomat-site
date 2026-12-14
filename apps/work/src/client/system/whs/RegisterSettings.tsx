@@ -1,5 +1,5 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, sections 3 F 3 and 7), stream A: the settings
-// of the registers, on the WHS settings page: the register intervals (whole months, each pre-filled with BIZOMAT's
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, sections 3 F 3 and 7), stream A: the settings
+// of the registers, on the WHS settings page: the register intervals (whole months, each pre-filled with KEVOS®'s
 // suggestion and its Not verified reference: a due date is the company's own setting, never a legal deadline), which
 // site each Inventory warehouse is at (for the chemicals register), and the company's own code lists (none seeded).
 import { useState } from 'react';
@@ -26,7 +26,7 @@ export function RegisterSettings({ companyId, me }: { companyId: string; me: Whs
       <Section title="Register intervals" actions={d.can.manage ? <button type="button" className="btn sm" onClick={() => setDialog('intervals')}><Icon name="edit" size={14} /> Change</button> : undefined}>
         <p className="small muted">The company’s own settings, used for what is due. They are not legal deadlines.</p>
         <table className="data-table responsive">
-          <thead><tr><th scope="col">Interval</th><th scope="col">Months</th><th scope="col">BIZOMAT’s suggestion, and where it comes from</th></tr></thead>
+          <thead><tr><th scope="col">Interval</th><th scope="col">Months</th><th scope="col">KEVOS®’s suggestion, and where it comes from</th></tr></thead>
           <tbody>{Object.entries(d.intervals).map(([k, x]) => <tr key={k}><td data-label="Interval">{x.label}</td><td data-label="Months">{x.months}</td><td data-label="Suggestion">{x.suggested}: {x.source}</td></tr>)}</tbody>
         </table>
       </Section>
@@ -47,7 +47,7 @@ export function RegisterSettings({ companyId, me }: { companyId: string; me: Whs
         ) : <p className="muted small">No Inventory warehouses.</p>}
       </Section>
       <Section title="Code lists for injury coding" actions={d.can.manage ? <button type="button" className="btn sm" onClick={() => setDialog('code')}><Icon name="plus" size={14} /> Add a code</button> : undefined}>
-        <p className="small muted">BIZOMAT seeds no codes: enter the ones your company uses. Codes are archived, never deleted.</p>
+        <p className="small muted">KEVOS® seeds no codes: enter the ones your company uses. Codes are archived, never deleted.</p>
         {codes.data?.codes.length ? (
           <ul className="erp-list">
             {codes.data.codes.map((c) => (

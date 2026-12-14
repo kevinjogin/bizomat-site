@@ -1,4 +1,4 @@
-// The BIZOMAT ERP Knowledge Centre's content model (owner's brief of 20 Nov 2026: one searchable, organised place to
+// The KEVOS® ERP Knowledge Centre's content model (owner's brief of 20 Nov 2026: one searchable, organised place to
 // learn the ERP). Every guide and workflow is typed data in src/data/learn/; the pages under /learn/ render it, the
 // search index is built from it, and tests/learn.test.ts checks it (every guide complete, every link real, every status
 // honest). Content describes only what the code does today: a feature that is not built carries status 'planned' or
@@ -9,12 +9,12 @@ export type { FeatureStatus };
 
 /** The sections of the Knowledge Centre, in the order the hub shows them. */
 export const SECTIONS = [
-  { id: 'getting-started', title: 'Getting started', lead: 'What BIZOMAT is, your account, finding your way around, your company and who can do what.' },
-  { id: 'modules', title: 'ERP modules', lead: 'Every module of BIZOMAT ERP: what it is for, how to use it, its buttons and its common questions.' },
+  { id: 'getting-started', title: 'Getting started', lead: 'What KEVOS® is, your account, finding your way around, your company and who can do what.' },
+  { id: 'modules', title: 'ERP modules', lead: 'Every module of KEVOS® ERP: what it is for, how to use it, its buttons and its common questions.' },
   { id: 'workflows', title: 'Workflows', lead: 'End-to-end processes that run across modules, from the first record to the last.' },
   { id: 'ai', title: 'AI, automation and integrations', lead: 'AI Search and the Assistant, automations, the API, connected AI apps and how the tools link together.' },
   { id: 'cad', title: 'CAD and engineering', lead: 'CAD Automation: an AI assistant working in SOLIDWORKS on your own computer, set up, used and fixed.' },
-  { id: 'admin', title: 'Administrator guide', lead: 'Running a company in BIZOMAT: people, roles, departments, security, data and settings.' },
+  { id: 'admin', title: 'Administrator guide', lead: 'Running a company in KEVOS®: people, roles, departments, security, data and settings.' },
   { id: 'troubleshooting', title: 'Troubleshooting', lead: 'When something does not work: sign-in, permissions, missing modules, data, forms, approvals and connections.' },
 ] as const;
 export type SectionId = (typeof SECTIONS)[number]['id'];

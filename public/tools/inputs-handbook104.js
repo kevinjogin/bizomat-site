@@ -1,4 +1,4 @@
-// BIZOMAT workshop inspection tools
+// KEVOS® workshop inspection tools
 window.WORKOS_INPUTS = Object.assign(window.WORKOS_INPUTS || {}, {
   "bore-diameter-measurement": {
     "master": {

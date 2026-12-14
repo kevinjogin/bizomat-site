@@ -1,6 +1,6 @@
 // Complaints and reports (Phase 2 and 4; docs/marketplace/README.md, "Complaints"): a signed-in person reports a
 // supplier, a listing, a request for quotation they received, a quotation they received, or a problem (access, delivery,
-// other). BIZOMAT's staff handle them in the console. POST /api/marketplace/reports, GET /api/marketplace/reports (mine).
+// other). KEVOS®'s staff handle them in the console. POST /api/marketplace/reports, GET /api/marketplace/reports (mine).
 // A report may name only something the person can see: a listed supplier or listing, an RFQ their company was invited
 // to, a quotation to their company's RFQ.
 

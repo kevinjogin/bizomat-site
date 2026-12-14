@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 3: manufacturing set-up (/api/erp/c/:company/...). Who may do what: access.ts
+// KEVOS® ERP, Release 3: manufacturing set-up (/api/erp/c/:company/...). Who may do what: access.ts
 // (manufacturing.view, manufacturing.setup, routings.release, production.plan, settings.manage).
 //
 //   mfg-settings                        over-completion tolerance, reserving on release, the finished-goods location, the

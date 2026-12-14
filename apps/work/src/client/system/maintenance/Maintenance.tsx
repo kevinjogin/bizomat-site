@@ -1,4 +1,4 @@
-// Asset Management and Maintenance in BIZOMAT ERP (stages M1 to M3): the section inside a company, at
+// Asset Management and Maintenance in KEVOS® ERP (stages M1 to M3): the section inside a company, at
 // /erp/c/<company>/maintenance. Overview, Assets, Requests, Work orders, Preventive (schedules, calendar, templates),
 // Checklists (inspection templates), Rounds (inspection rounds: one work order over many assets), Prestart, Readings and
 // Scan (phone screens), Reports, and Settings (roles, the approval rule, sites, trades and rates, maintenance stores). The server

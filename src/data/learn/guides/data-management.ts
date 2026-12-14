@@ -14,7 +14,7 @@ const guide: Guide = {
   title: 'Data: import, export, archive and delete',
   short: 'Data management',
   status: 'live',
-  what: 'BIZOMAT lets you bring data in from files, take it out as CSV, JSON or ZIP files, and archive, delete or restore records. Each module keeps its own rules, so this guide says what each one does and who may do it.',
+  what: 'KEVOS® lets you bring data in from files, take it out as CSV, JSON or ZIP files, and archive, delete or restore records. Each module keeps its own rules, so this guide says what each one does and who may do it.',
   purpose: [
     'Download everything about you, or everything a company holds, in one ZIP file.',
     'Import contacts, companies and leads into the CRM from a CSV file.',
@@ -22,9 +22,9 @@ const guide: Guide = {
     'Export lists and reports to CSV.',
     'Know whether a delete can be undone in each module.',
   ],
-  who: ['Company owners and administrators', 'People moving to BIZOMAT from spreadsheets or another system', 'Bookkeepers importing bank statements', 'Anyone who wants a copy of their data'],
+  who: ['Company owners and administrators', 'People moving to KEVOS® from spreadsheets or another system', 'Bookkeepers importing bank statements', 'Anyone who wants a copy of their data'],
   access: {
-    path: ['BIZOMAT ERP', 'Administration', 'Company settings'],
+    path: ['KEVOS® ERP', 'Administration', 'Company settings'],
     href: 'https://bizomat.ai/erp/administration',
     label: 'Open Administration',
     note: 'Your own export is under Profile and security, Security, Export your data. Imports are in each module.',
@@ -74,7 +74,7 @@ const guide: Guide = {
       outcome: 'The bank’s lines are in Finance, ready to match to what you recorded.',
       needs: 'A Finance role that may import statements.',
       steps: [
-        { title: 'Download the statement from your bank', body: 'Sign in to your bank yourself and download the account’s statement as CSV, OFX or QIF. BIZOMAT never connects to your bank and never asks for your internet banking password.' },
+        { title: 'Download the statement from your bank', body: 'Sign in to your bank yourself and download the account’s statement as CSV, OFX or QIF. KEVOS® never connects to your bank and never asks for your internet banking password.' },
         { title: 'Open the account', body: 'Choose Finance and Accounting in the rail, then Bank accounts, and choose Import on the account.', where: 'Import' },
         { title: 'Choose the file', body: 'On Import a statement, choose the file and its File type: CSV (spreadsheet), OFX or QFX, or QIF. For a CSV, say how dates are written and which column holds what.', where: 'Import a statement' },
         { title: 'Check the preview', body: 'The preview says how many lines were read, how many are new and how many were already imported. Lines already imported are skipped.' },

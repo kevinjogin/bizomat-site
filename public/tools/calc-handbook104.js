@@ -1,4 +1,4 @@
-// BIZOMAT workshop inspection. All screen limits are user inputs.
+// KEVOS® workshop inspection. All screen limits are user inputs.
 (() => {
   const q = (value, unit, digits = 4) => {
     if (value === 0) value = 0; // no negative zero

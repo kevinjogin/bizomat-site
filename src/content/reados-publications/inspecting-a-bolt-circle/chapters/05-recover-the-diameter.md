@@ -43,7 +43,7 @@ body:
 
 ## Run the calculation in both directions
 
-The [BIZOMAT Bolt Circle Measurement over Pins calculator](/tools/?tool=bolt-circle-pins) accepts the number of holes, common plug diameter, measured outside span and a choice of adjacent or alternate plugs. Its alternate mode covers even counts greater than four. It returns an inferred pitch diameter and the predicted outside span over the most widely separated pair. It assumes equal spacing. It cannot locate the centre relative to the pilot or decide whether any individual hole meets a drawing requirement.
+The [KEVOS® Bolt Circle Measurement over Pins calculator](/tools/?tool=bolt-circle-pins) accepts the number of holes, common plug diameter, measured outside span and a choice of adjacent or alternate plugs. Its alternate mode covers even counts greater than four. It returns an inferred pitch diameter and the predicted outside span over the most widely separated pair. It assumes equal spacing. It cannot locate the centre relative to the pilot or decide whether any individual hole meets a drawing requirement.
 
 The [tool guide](/tools/bolt-circle-pins/) describes the required measurement and its available modes. Read its output backwards as a check. Select the inferred diameter, calculate the chord for the actual pairing and add back the plug diameter. You should recover the starting reading to rounding precision. That proves the arithmetic was inverted consistently. It cannot prove the input used the right pair because a mistaken pair can also round-trip consistently. Independently inspect the station marks.
 

@@ -320,7 +320,7 @@ function OutcomeForm({ activity, onDone }: { activity: ActivityDTO; onDone: () =
 
 /**
  * Write an email to a contact from a template, open it in the person's own mail program (mailto:), and log it on the
- * timeline. BIZOMAT does not send customer email itself until a mailbox is connected, and says so.
+ * timeline. KEVOS® does not send customer email itself until a mailbox is connected, and says so.
  */
 export function EmailDialog({ onClose, to, contact, company, deal, lead }: { onClose: () => void; to?: string; contact?: { id: string; name: string } | null; company?: { id: string; name: string } | null; deal?: { id: string; name: string } | null; lead?: { id: string; name: string } | null }) {
   const org = useCurrentOrg();
@@ -367,7 +367,7 @@ export function EmailDialog({ onClose, to, contact, company, deal, lead }: { onC
     >
       <div className="stack">
         <div className="info-box small">
-          The message opens in your own email program to send; BIZOMAT logs it on the timeline. Mailbox synchronisation (Gmail, Microsoft 365) is not connected yet: received emails are logged by hand.
+          The message opens in your own email program to send; KEVOS® logs it on the timeline. Mailbox synchronisation (Gmail, Microsoft 365) is not connected yet: received emails are logged by hand.
         </div>
         <div className="row wrap">
           <label className="checkbox"><input type="radio" name="dir" checked={direction === 'outbound'} onChange={() => setDirection('outbound')} /> Sent</label>

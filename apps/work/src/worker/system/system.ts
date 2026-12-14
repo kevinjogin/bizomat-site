@@ -1,4 +1,4 @@
-// BIZOMAT System (owner, 14 Nov 2026): every tool a person uses, in one place, organised by company. Served by this app
+// KEVOS® System (owner, 14 Nov 2026): every tool a person uses, in one place, organised by company. Served by this app
 // at bizomat.ai/system with the same accounts and session (migration 0016_system.sql).
 //
 // Companies. A registered company (co_companies) is used as it is, with each person's role in it. Every person also
@@ -12,7 +12,7 @@
 //
 // CAD Automation reports each of its accounts (sys_cad_status). In a company, its owner and administrators see the CAD
 // computers, jobs and assistants of the company's people; every other person sees only their own. A report is matched
-// to a person by their BIZOMAT account id, or by their confirmed email when CAD Automation has proven it too.
+// to a person by their KEVOS® account id, or by their confirmed email when CAD Automation has proven it too.
 import type { AuthUser } from '../env';
 import { newId, now, notFound, parseJson, placeholders } from '../lib/util';
 import { crmNumbers, financeNumbers, tasksNumbers, type CrmNumbers, type FinanceNumbers, type TasksNumbers } from '../company/summary';
@@ -263,7 +263,7 @@ export async function cadFor(db: D1Database, user: AuthUser, company: SysCompany
     .all<{ id: string; name: string; email: string; email_verified_at: number | null }>();
   const out: CadPerson[] = [];
   for (const p of people.results) {
-    // A report counts for a person by their BIZOMAT account id, or by an email both sides have confirmed.
+    // A report counts for a person by their KEVOS® account id, or by an email both sides have confirmed.
     const row = await db
       .prepare(
         `SELECT * FROM sys_cad_status WHERE bizomat_sub = ? OR (email = ? AND email_verified = 1 AND ? = 1) ORDER BY (bizomat_sub = ?) DESC, reported_at DESC LIMIT 1`,

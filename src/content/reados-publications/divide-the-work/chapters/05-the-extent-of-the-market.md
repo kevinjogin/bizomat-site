@@ -19,7 +19,7 @@ If the owner had created a dedicated welder at that volume, the welder would hav
 
 ## Test the role's utilisation
 
-The [capacity check tool](/tools/capacity/) in BIZOMAT Tools converts working time, cycle time and efficiency into realistic output and utilisation. From the available hours in a period, the number of parallel stations, the cycle time per unit, a realistic efficiency and the demand for the period, it gives the practical capacity, the utilisation of that capacity and the buffer or shortfall. Its guidance is to plan at about 85% utilisation, to leave room for breakdowns and variation.
+The [capacity check tool](/tools/capacity/) in KEVOS® Tools converts working time, cycle time and efficiency into realistic output and utilisation. From the available hours in a period, the number of parallel stations, the cycle time per unit, a realistic efficiency and the demand for the period, it gives the practical capacity, the utilisation of that capacity and the buffer or shortfall. Its guidance is to plan at about 85% utilisation, to leave room for breakdowns and variation.
 
 For a single welder working 38 hours a week at 85% efficiency, the owner tests the welding station at the volumes in question:
 

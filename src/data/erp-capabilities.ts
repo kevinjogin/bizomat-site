@@ -1,4 +1,4 @@
-// BIZOMAT ERP capability registry: what the ERP covers, by enterprise domain, and the honest status of each feature.
+// KEVOS® ERP capability registry: what the ERP covers, by enterprise domain, and the honest status of each feature.
 //
 // One public source for the ERP's functional coverage (owner, 14 Nov 2026). The domain structure is inspired by the
 // public module structures of the large ERP suites; no text is copied from them and no parity with them is claimed.
@@ -6,8 +6,8 @@
 // docs/erp/architecture/13-enterprise-capability-matrix.md; the phases are in 15-erp-roadmap-2026.md.
 //
 // Every feature carries exactly one status (the same four as FEATURE_STATUS in src/config/systems.ts):
-//   live            works today in BIZOMAT, in one system.
-//   connected       works today by linking two BIZOMAT systems through shared company or organisation ids and their
+//   live            works today in KEVOS®, in one system.
+//   connected       works today by linking two KEVOS® systems through shared company or organisation ids and their
 //                   own APIs, without copying records.
 //   in-development  being built, not switched on for everyone.
 //   planned         designed, not built.
@@ -22,7 +22,7 @@
 //   CRM: apps/work/src/worker/crm/, apps/work/src/shared/crm/, migration 0010, docs/crm/README.md.
 //   Projects: apps/work/README.md (feature table), apps/work/src/worker/routes/, apps/work/src/worker/services/schedule/,
 //     migrations 0001 and 0008.
-//   CAD Automation: apps/cad/CLAUDE.md, src/data/platform-catalog.ts (CAD). Sign in with BIZOMAT (Continue with BIZOMAT)
+//   CAD Automation: apps/cad/CLAUDE.md, src/data/platform-catalog.ts (CAD). Sign in with KEVOS® (Continue with KEVOS®)
 //     is live; CAD Automation inside the ERP is released behind flags that ship off (docs/cad/README.md).
 //   Checked against the code again for the Knowledge Centre (20 Nov 2026, docs/learn/AUDIT.md): company roles, segregation
 //     of duties, approval limits, scoped API tokens and the access review.
@@ -69,7 +69,7 @@
 //     logistics.ts, returns.ts, supply-reports.ts, migration 0025_erp_supply_chain.sql; Scenario G and the rule tests in
 //     apps/work/test/erp-r5-supply-chain.test.ts and test-node/erp-r5-supply-chain.test.ts). Stock value postings to
 //     Finance's ledger, carrier connections, demand and supply planning, landed costs and backorder automation: planned.
-//   BIZOMAT WHS, Release 1 (owner's WHS brief; built on the branch whs-release-1, live once merged and deployed): the
+//   KEVOS® WHS, Release 1 (owner's WHS brief; built on the branch whs-release-1, live once merged and deployed): the
 //     hazard register, risk assessments with a configurable matrix and the hierarchy of controls, incidents with
 //     investigations, the regulator notification record (decided and submitted by people, never by the system), the
 //     actions register with evidence, confidential health records, the dashboard and versioned jurisdiction packs, all
@@ -97,7 +97,7 @@ export interface ErpDomain {
   readonly id: string;
   readonly name: string;
   readonly summary: string;
-  /** The BIZOMAT system that serves the domain today, or will serve it. */
+  /** The KEVOS® system that serves the domain today, or will serve it. */
   readonly servedBy: string;
   readonly features: readonly ErpCapability[];
 }
@@ -109,20 +109,20 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'enterprise',
     name: 'Enterprise management',
     summary: 'The company structure the other domains work in: companies, people, roles, departments and the shared ERP workspace.',
-    servedBy: 'BIZOMAT ERP (Administration) and Company accounts',
+    servedBy: 'KEVOS® ERP (Administration) and Company accounts',
     features: [
-      cap('BIZOMAT ERP workspace', 'live', 'Every tool opens inside the ERP with one module rail and one sign-in.'),
+      cap('KEVOS® ERP workspace', 'live', 'Every tool opens inside the ERP with one module rail and one sign-in.'),
       cap('Multiple companies', 'live', 'A person can belong to several registered companies and switch between them in the ERP.'),
       cap('Own company for every person', 'live', 'Not registered. It holds the tools a person owns outside a registered company.'),
       cap('Company registration with checks', 'live', 'ABN check digit, and a register lookup only when it is switched on; email confirmation; Australian phone and postcode rules. Phone numbers are never called verified.'),
-      cap('Subsidiaries', 'live', 'Legal entities in BIZOMAT ERP name the entity that owns them and the ownership, and each can name its own Finance workspace, which may be another registered company’s.'),
-      cap('Legal entities', 'live', 'Organisation structure in BIZOMAT ERP: each entity’s country, currency, fiscal year, time zone and language, and its Finance workspace.'),
+      cap('Subsidiaries', 'live', 'Legal entities in KEVOS® ERP name the entity that owns them and the ownership, and each can name its own Finance workspace, which may be another registered company’s.'),
+      cap('Legal entities', 'live', 'Organisation structure in KEVOS® ERP: each entity’s country, currency, fiscal year, time zone and language, and its Finance workspace.'),
       cap('Sites and branches', 'planned'),
       cap('Departments', 'live', 'Nested to any depth, each with a head.'),
       cap('Departments in every tool', 'connected', 'A department is a team in Projects and the CRM and a tracking department in Finance.'),
       cap('Cost centres', 'live', 'A Finance tracking category. Not yet shared with the other systems.'),
       cap('Intercompany transactions', 'connected', 'A sale between two legal entities, approved by someone else, makes a draft invoice in the seller’s Finance workspace and a draft bill in the buyer’s, converted at your exchange rate.'),
-      cap('Multi-currency', 'live', 'Each Finance workspace and CRM organisation uses one currency. Between them, BIZOMAT ERP converts at the exchange rates you enter: intercompany bills, postings from fixed assets, pay runs and revenue schedules, and the consolidated report. Project budgets in Projects support 11 currencies.'),
+      cap('Multi-currency', 'live', 'Each Finance workspace and CRM organisation uses one currency. Between them, KEVOS® ERP converts at the exchange rates you enter: intercompany bills, postings from fixed assets, pay runs and revenue schedules, and the consolidated report. Project budgets in Projects support 11 currencies.'),
       cap('Localisation', 'live', 'Australia only: ABN and ACN checks, GST tax codes with BAS labels, Australian phone and postcode rules. Other countries are planned.'),
       cap('Business policies', 'planned', 'Finance has its own approval settings and period lock. Company-wide policies are planned.'),
       cap('User and role management', 'live', 'Company roles (owner, admin, manager, employee and read only) and a role in each tool. Each tool keeps its own roles and checks them.'),
@@ -135,24 +135,24 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'finance',
     name: 'Finance and controlling',
     summary: 'The ledger, what is owed both ways, cash, budgets, tax and the reports that come from posted entries.',
-    servedBy: 'BIZOMAT Finance',
+    servedBy: 'KEVOS® Finance',
     features: [
       cap('General ledger', 'live', 'Double-entry. The database refuses unbalanced postings, postings into locked periods and changes to posted journals.'),
       cap('Chart of accounts and tax codes', 'live'),
-      cap('Accounts payable', 'live', 'Bills, purchase orders to bills, payments recorded and aged payables. No payment is made from BIZOMAT.'),
-      cap('Accounts receivable', 'live', 'Invoices, credit notes, payments recorded and aged receivables. No payment is collected by BIZOMAT.'),
+      cap('Accounts payable', 'live', 'Bills, purchase orders to bills, payments recorded and aged payables. No payment is made from KEVOS®.'),
+      cap('Accounts receivable', 'live', 'Invoices, credit notes, payments recorded and aged receivables. No payment is collected by KEVOS®.'),
       cap('Expense claims', 'live'),
-      cap('Asset accounting', 'live', 'The fixed asset register in BIZOMAT ERP: straight-line or diminishing-value depreciation and book values. Each month’s depreciation is posted to Finance’s ledger once, into the accounts the company chooses. A disposal of all or part of an asset (sold, scrapped, retired or another reason) is approved by someone who neither started nor changed it, previewed line by line and posted to Finance’s ledger as one journal with its gain or loss; tax on the proceeds is on the buyer’s draft invoice in Finance. Depreciation is by whole months, and the gain or loss is the accounting one, not a tax calculation.'),
+      cap('Asset accounting', 'live', 'The fixed asset register in KEVOS® ERP: straight-line or diminishing-value depreciation and book values. Each month’s depreciation is posted to Finance’s ledger once, into the accounts the company chooses. A disposal of all or part of an asset (sold, scrapped, retired or another reason) is approved by someone who neither started nor changed it, previewed line by line and posted to Finance’s ledger as one journal with its gain or loss; tax on the proceeds is on the buyer’s draft invoice in Finance. Depreciation is by whole months, and the gain or loss is the accounting one, not a tax calculation.'),
       cap('Cash management', 'live', 'Money accounts, statement import (CSV, OFX, QIF), matching, rules and reconciliation. No bank connection.'),
       cap('Bank feeds', 'planned', 'Needs an approved provider. None is chosen, and Finance never connects to a bank today.'),
       cap('Treasury', 'planned', 'No payments, investments, borrowing or hedging.'),
       cap('Financial consolidation', 'live', 'A consolidated profit and loss and balance sheet across the legal entities’ Finance workspaces, with assets and liabilities at the closing rate, profit and loss at the average rate and the foreign currency translation reserve, intercompany balances eliminated, and the profit and equity of non-controlling interests. Goodwill and acquisition adjustments are not worked out.'),
       cap('Management accounting', 'live', 'Reports filtered by department, project and cost centre.'),
-      cap('Cost accounting', 'live', 'Overhead costs spread across departments by percentage and posted to Finance’s ledger (BIZOMAT ERP, Cost allocation). Allocation by headcount, floor area or activity rates is planned.'),
+      cap('Cost accounting', 'live', 'Overhead costs spread across departments by percentage and posted to Finance’s ledger (KEVOS® ERP, Cost allocation). Allocation by headcount, floor area or activity rates is planned.'),
       cap('Profitability analysis', 'live', 'Profit and loss by department, project or cost centre. By product or customer is planned.'),
       cap('Budgets', 'live', 'Monthly budgets by account, department, project or cost centre, with budget against actual.'),
       cap('Forecasts', 'live', 'Cash flow forecast. Financial planning scenarios are planned.'),
-      cap('Tax and regulatory reporting', 'live', 'GST and BAS worksheet only. BIZOMAT does not lodge with the ATO and is not a certified tax product.'),
+      cap('Tax and regulatory reporting', 'live', 'GST and BAS worksheet only. KEVOS® does not lodge with the ATO and is not a certified tax product.'),
       cap('BAS module with lodged-period snapshots', 'planned', 'A later stage of Finance. Lodgement stays with the business or its agent.'),
       cap('Financial statements and reports', 'live', '12 reports from posted journals, with CSV and PDF.'),
       cap('Period lock and audit trail', 'live'),
@@ -162,7 +162,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'sales',
     name: 'Sales and distribution',
     summary: 'From the first lead to the paid invoice: customers, opportunities, quotes, orders, deliveries and billing.',
-    servedBy: 'BIZOMAT CRM and BIZOMAT Finance; sales orders, deliveries and returns in BIZOMAT ERP Supply Chain',
+    servedBy: 'KEVOS® CRM and KEVOS® Finance; sales orders, deliveries and returns in KEVOS® ERP Supply Chain',
     features: [
       cap('Customer relationship management (CRM)', 'live', 'Organisations, companies, contacts, activities, timelines, automations, search and saved views.'),
       cap('Leads', 'live', 'Statuses, an explainable score and conversion to a contact, company and deal in one step.'),
@@ -192,7 +192,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'procurement',
     name: 'Sourcing and procurement',
     summary: 'Choosing suppliers, asking for prices, ordering, receiving and matching what was ordered, received and billed.',
-    servedBy: 'BIZOMAT ERP Procurement; BIZOMAT Finance (bills and payments)',
+    servedBy: 'KEVOS® ERP Procurement; KEVOS® Finance (bills and payments)',
     features: [
       cap('Supplier master', 'live', 'Suppliers with approval, hold and block by a procurement manager who did not create them, contacts, documents, payment terms, lead times and the products each supplies. Linked, not copied, to the Finance supplier they are paid as. An ABN is checked for its form only.'),
       cap('Supplier qualification', 'planned'),
@@ -205,7 +205,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
       cap('Purchase scheduling', 'planned'),
       cap('Goods receipts', 'live', 'All or part of an order: accepted, damaged and rejected quantities with reasons, lot and serial numbers, expiry dates, and products that need inspection flagged. Stock comes in with the receipt, in one step.'),
       cap('Three-way matching', 'planned', 'Receipts and their draft bills are linked; matching against the supplier\'s own invoice is planned.'),
-      cap('Supplier invoices', 'live', 'Finance bills with approval and payments recorded. No payment is made from BIZOMAT.'),
+      cap('Supplier invoices', 'live', 'Finance bills with approval and payments recorded. No payment is made from KEVOS®.'),
       cap('Supplier performance', 'live', 'On time, in full and lead time, measured from goods receipts.'),
     ],
   },
@@ -213,7 +213,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'engineering',
     name: 'Product lifecycle and engineering',
     summary: 'Products from design to release: product records, CAD models and drawings, bills of materials, revisions and changes.',
-    servedBy: 'BIZOMAT ERP Product Management and Engineering; BIZOMAT Engineering Automation (CAD Automation)',
+    servedBy: 'KEVOS® ERP Product Management and Engineering; KEVOS® Engineering Automation (CAD Automation)',
     features: [
       cap('Product master', 'live', 'Numbered products with type, category, unit, costs, price, physical details, lifecycle stage and effective dates, images and attachments. The CRM product catalogue still serves deals on its own.'),
       cap('Product classification', 'planned'),
@@ -241,7 +241,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'manufacturing',
     name: 'Manufacturing',
     summary: 'Planning and making products: production orders, materials, capacity, the shop floor and production cost.',
-    servedBy: 'BIZOMAT ERP Manufacturing',
+    servedBy: 'KEVOS® ERP Manufacturing',
     features: [
       cap('Discrete manufacturing', 'live', 'Manufacturing orders made from a released bill of materials and a released routing.'),
       cap('Process manufacturing', 'planned', 'After discrete manufacturing: needs formulas and batch records.'),
@@ -270,7 +270,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'inventory',
     name: 'Inventory and warehousing',
     summary: 'What is in stock, where it is, how it moves and what it is worth.',
-    servedBy: 'BIZOMAT ERP Inventory and Warehouse',
+    servedBy: 'KEVOS® ERP Inventory and Warehouse',
     features: [
       cap('Multi-warehouse', 'live'),
       cap('Bins and locations', 'live', 'A tree of store, zone, rack, shelf and bin, with quarantine, receiving, dispatch, work-in-progress and finished-goods locations.'),
@@ -283,7 +283,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
       cap('Stock adjustments', 'live', 'Each with a reason; above the company\'s threshold a warehouse manager who did not ask for it approves.'),
       cap('Quarantine and returns', 'live', 'Quarantine and release, customer returns, returns to suppliers and scrap.'),
       cap('Barcodes', 'live', 'Product numbers, SKUs and location codes typed on the warehouse screen, or read by the phone\'s camera where the browser can read codes. Not every browser can.'),
-      cap('QR scanning', 'live', 'QR labels for products and locations, made by BIZOMAT itself, to print and scan.'),
+      cap('QR scanning', 'live', 'QR labels for products and locations, made by KEVOS® itself, to print and scan.'),
       cap('Reservations', 'live'),
       cap('Stock valuation', 'live', 'Weighted average or first in, first out, chosen before the first movement and then locked. Posting stock value to Finance\'s ledger is planned: nothing is posted today.'),
       cap('Cycle counts', 'live', 'Stocktakes and cycle counts with count sheets and variances, approved by a warehouse manager who did not count, then posted as movements.'),
@@ -297,7 +297,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'supply-chain',
     name: 'Supply chain and logistics',
     summary: 'Planning demand and supply, and moving goods between suppliers, sites and customers.',
-    servedBy: 'BIZOMAT ERP Supply Chain',
+    servedBy: 'KEVOS® ERP Supply Chain',
     features: [
       cap('Demand planning', 'planned', 'Confirmed sales orders and the schedule\'s demand drive MRP today; forecasting demand from history is planned.'),
       cap('Supply planning', 'planned'),
@@ -325,7 +325,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'quality',
     name: 'Quality management',
     summary: 'Inspections, nonconformances and corrective actions, from suppliers to finished products.',
-    servedBy: 'BIZOMAT ERP Quality',
+    servedBy: 'KEVOS® ERP Quality',
     features: [
       cap('Supplier quality', 'live', 'Supplier inspections, failed incoming inspections and nonconformances per supplier, goods returned to it, and its quality shown on the supplier page.'),
       cap('Incoming inspection', 'live', 'Goods received for products that need inspection wait for it. Readings per characteristic and sample; a failed lot can go into quarantine in the same step.'),
@@ -346,7 +346,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'assets',
     name: 'Asset management and maintenance',
     summary: 'A maintenance management system (CMMS): assets, requests, work orders, technicians, preventive plans, parts and reliability.',
-    servedBy: 'BIZOMAT ERP Asset Management and Maintenance (stages 1 to 3 working; AI scheduling and offline work planned); depreciation and disposals in BIZOMAT ERP Fixed assets, posted to BIZOMAT Finance',
+    servedBy: 'KEVOS® ERP Asset Management and Maintenance (stages 1 to 3 working; AI scheduling and offline work planned); depreciation and disposals in KEVOS® ERP Fixed assets, posted to KEVOS® Finance',
     features: [
       // CMMS Stage 1: live (owner, 14 Nov 2026), tested by apps/work/test/maintenance.test.ts.
       cap('Asset register', 'live'),
@@ -398,7 +398,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'projects',
     name: 'Project and portfolio management',
     summary: 'Planning, running and costing projects, with tasks, schedules, budgets and the figures from Finance.',
-    servedBy: 'BIZOMAT Projects, with costs from BIZOMAT Finance',
+    servedBy: 'KEVOS® Projects, with costs from KEVOS® Finance',
     features: [
       cap('Portfolios', 'planned', 'Folders, dashboards across boards and goals exist. Portfolio management is planned.'),
       cap('Project planning', 'live', 'Boards, timeline and Gantt, typed dependencies, critical path scheduling and working calendars.'),
@@ -407,7 +407,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
       cap('Baselines and earned value', 'live'),
       cap('Project budgets', 'live', 'Approved, estimated, actual and committed amounts per project.'),
       cap('Resources', 'live', 'People assigned to tasks, the workload view and work units on scheduled tasks. Resource pools, skills and rates are planned.'),
-      cap('Timesheets', 'live', 'Time tracked on tasks in Projects, and weekly timesheets by project in BIZOMAT ERP, approved by the person’s manager and used for pay runs, project costs and draft invoices.'),
+      cap('Timesheets', 'live', 'Time tracked on tasks in Projects, and weekly timesheets by project in KEVOS® ERP, approved by the person’s manager and used for pay runs, project costs and draft invoices.'),
       cap('Project procurement', 'planned'),
       cap('Project costing', 'connected', 'Income and costs posted to the project\'s Finance tracking project, plus cost entries in Projects.'),
       cap('Project billing', 'live', 'Progress invoices from a Finance quote; draft invoices in Finance from approved timesheets and from construction progress claims. Billing from milestones is planned.'),
@@ -422,7 +422,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'service',
     name: 'Service management',
     summary: 'After-sales service: cases, contracts, warranty, service orders, field work and repairs.',
-    servedBy: 'BIZOMAT ERP Service (planned module), with customers in BIZOMAT CRM',
+    servedBy: 'KEVOS® ERP Service (planned module), with customers in KEVOS® CRM',
     features: [
       cap('Customer service cases', 'planned', 'CRM activities and timelines record contact with customers today.'),
       cap('Service contracts', 'planned'),
@@ -440,19 +440,19 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'health-safety',
     name: 'Work health and safety',
     summary: 'Hazards, risk assessments, incidents, investigations and corrective actions, the regulator notification record, and the registers: chemicals, asbestos, emergency plans, first aid and consultation.',
-    servedBy: 'BIZOMAT WHS, the Health and Safety module of BIZOMAT ERP',
+    servedBy: 'KEVOS® WHS, the Health and Safety module of KEVOS® ERP',
     features: [
       cap('Hazard register', 'live', 'Reported from a phone with photos, rated on the company\'s risk matrix, controls assigned as actions, verified and closed.'),
       cap('Risk assessments', 'live', 'JSA, JHA, SWMS and nine more kinds: steps, hazards, initial and residual risk, controls by the hierarchy of controls, approval by someone who did not draft them, reviews and revisions.'),
       cap('Incident management', 'live', 'Injuries, illnesses, near misses, dangerous occurrences and more: immediate response, classification, every later change recorded, never deleted.'),
       cap('Investigations', 'live', 'A team, a timeline, witness statements, evidence, five whys and fishbone, contributing factors and failed controls, approved before corrective action.'),
-      cap('Regulator notification records', 'live', 'A person decides with reasons and records the submission with the regulator\'s reference. BIZOMAT does not submit to regulators, and computes a due time only from a verified rule.'),
+      cap('Regulator notification records', 'live', 'A person decides with reasons and records the submission with the regulator\'s reference. KEVOS® does not submit to regulators, and computes a due time only from a verified rule.'),
       cap('Corrective actions', 'live', 'Evidence required before completion, verification by someone else, and overdue actions escalated in the app.'),
       cap('Jurisdiction packs', 'live', 'Every Australian jurisdiction, with skeleton packs for New Zealand, the United Kingdom, Canada, Singapore and South Africa. Not verified until a competent person verifies them.'),
       cap('Confidential health records', 'live', 'Medical treatment details kept apart and read only by health officers.'),
-      cap('Hazardous chemicals and safety data sheets', 'live', 'A register of hazardous chemicals from the product master or WHS\'s own entries, with places, label checks, control reviews and safety data sheet versions kept as obtained. Not verified references. BIZOMAT does not classify chemicals.'),
-      cap('Asbestos register', 'live', 'Registers by site and building with identified or assumed entries, or a dated statement that none is identified, plans as Controlled documents, removal, handover and copies given. BIZOMAT does not decide whether material is asbestos.'),
-      cap('Emergency plans and drills', 'live', 'One plan in use per site and area, wardens and contacts, drills recorded on a phone with their actions, and a printable evacuation summary. BIZOMAT contacts no emergency service.'),
+      cap('Hazardous chemicals and safety data sheets', 'live', 'A register of hazardous chemicals from the product master or WHS\'s own entries, with places, label checks, control reviews and safety data sheet versions kept as obtained. Not verified references. KEVOS® does not classify chemicals.'),
+      cap('Asbestos register', 'live', 'Registers by site and building with identified or assumed entries, or a dated statement that none is identified, plans as Controlled documents, removal, handover and copies given. KEVOS® does not decide whether material is asbestos.'),
+      cap('Emergency plans and drills', 'live', 'One plan in use per site and area, wardens and contacts, drills recorded on a phone with their actions, and a printable evacuation summary. KEVOS® contacts no emergency service.'),
       cap('First aid', 'live', 'First aiders, kits and kit checks on a phone, treatment records read only by health officers, the person and the first aider, and health information for emergencies shared only with consent.'),
       cap('Consultation and safety talks', 'live', 'Consultation records with their scope, and safety talks with sign-on from a phone, kept as they are once closed.'),
       cap('Inspections and audits', 'planned'),
@@ -467,7 +467,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'people',
     name: 'Human capital management',
     summary: 'Employees and their organisation, skills, time and development.',
-    servedBy: 'BIZOMAT ERP People and HR, with people and departments in Company accounts',
+    servedBy: 'KEVOS® ERP People and HR, with people and departments in Company accounts',
     features: [
       cap('Employees', 'live', 'Employee records with position, department, manager, location, hours and pay basis; pay details seen only by HR managers, payroll officers and the person; self service for the person once their record names their account.'),
       cap('Organisation structures', 'live', 'Nested departments with heads. Positions and reporting lines are planned.'),
@@ -487,7 +487,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'governance',
     name: 'Governance and compliance',
     summary: 'Controls, approvals, audit and the security of the data the other domains keep.',
-    servedBy: 'BIZOMAT ERP Administration, with each system\'s own controls',
+    servedBy: 'KEVOS® ERP Administration, with each system\'s own controls',
     features: [
       cap('Internal controls', 'live', 'In Finance: approvals, the period lock and ledger integrity enforced by the database. Company-wide controls are planned.'),
       cap('Segregation of duties', 'live', 'In the ERP modules the person who drafts a revision, change order, routing or corrective action cannot approve or release it, and Finance roles separate people who submit from people who approve. Company-wide rules are planned.'),
@@ -505,7 +505,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'analytics',
     name: 'Enterprise analytics and AI',
     summary: 'Dashboards, reports and analysis across the domains, and AI that helps without acting on its own.',
-    servedBy: 'BIZOMAT ERP Dashboard and Reports',
+    servedBy: 'KEVOS® ERP Dashboard and Reports',
     features: [
       cap('Executive dashboards', 'connected', 'The ERP dashboard shows each company\'s figures read from Projects, the CRM and Finance. Role dashboards are planned.'),
       cap('Department dashboards', 'connected', 'The company overview shows totals for each department from each tool.'),
@@ -526,7 +526,7 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
     id: 'integration',
     name: 'Enterprise integration platform',
     summary: 'How the systems connect to each other and to the outside: APIs, events, identity, documents and extensions.',
-    servedBy: 'BIZOMAT ERP platform: the shared API and the BIZOMAT sign-in',
+    servedBy: 'KEVOS® ERP platform: the shared API and the KEVOS® sign-in',
     features: [
       cap('APIs', 'live', 'Each system\'s API, used with the session or a personal API token limited to one company (optionally some applications, or reading only) that expires. A published API reference is planned.'),
       cap('Webhooks', 'live', 'Signed outgoing webhooks from Projects, and messages to Slack and Microsoft Teams. Not yet from the CRM, Finance or the ERP.'),
@@ -534,8 +534,8 @@ export const ERP_DOMAINS: readonly ErpDomain[] = [
       cap('Document exchange', 'live', 'Secure online links for quotes, invoices and credit notes; customers accept quotes online. E-invoicing is planned.'),
       cap('Electronic data interchange (EDI)', 'planned'),
       cap('External connections', 'live', 'Email through the platform\'s email provider, Slack and Microsoft Teams, and AI apps through CAD Automation. No bank, payment, carrier or mailbox connections.'),
-      cap('Identity and access management', 'live', 'One BIZOMAT account and session for every system in the ERP, with email confirmation and personal API tokens.'),
-      cap('Sign in with BIZOMAT for CAD Automation', 'live', 'CAD Automation takes the same BIZOMAT account: Continue with BIZOMAT.'),
+      cap('Identity and access management', 'live', 'One KEVOS® account and session for every system in the ERP, with email confirmation and personal API tokens.'),
+      cap('Sign in with KEVOS® for CAD Automation', 'live', 'CAD Automation takes the same KEVOS® account: Continue with KEVOS®.'),
       cap('Extensible workflows', 'planned', 'Automations inside Projects and the CRM are live. Workflows that span systems are planned.'),
       cap('Custom fields', 'live', 'In Projects (25 column types) and the CRM (11 field types). Not yet in Finance or ERP records.'),
       cap('Custom reports', 'live', 'Projects dashboards built from board data, and saved views in Projects and the CRM. A report designer across systems is planned.'),

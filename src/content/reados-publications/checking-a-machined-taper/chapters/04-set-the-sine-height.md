@@ -15,7 +15,7 @@ This is an illustration. The Reed Bank fixture holds the mandrel axis parallel t
 
 The calibrated roller centre distance is the hypotenuse of the setup triangle. The required support-level difference is that distance multiplied by the sine of the intended angle. Using tangent instead treats the roller centre distance as its own horizontal projection. On M80 the 100 mm axis-supported case needs about 2.4992 mm. Raising the wrong end gives almost twice the original surface slope in the comparison instead of removing it.
 
-The [BIZOMAT sine bar calculator](/tools/?tool=sine-bar) accepts the roller spacing and angle and calculates their support height difference. It also estimates local angular sensitivity per micrometre of height error. Its [guide](/tools/sine-bar/) gives the input definitions. It cannot identify the geometry of a fixture from the number typed into the angle field.
+The [KEVOS® sine bar calculator](/tools/?tool=sine-bar) accepts the roller spacing and angle and calculates their support height difference. It also estimates local angular sensitivity per micrometre of height error. Its [guide](/tools/sine-bar/) gives the input definitions. It cannot identify the geometry of a fixture from the number typed into the angle field.
 
 ## Interpret the traverse
 

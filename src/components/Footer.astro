@@ -1,20 +1,18 @@
 ---
-// Global footer: the BIZOMAT identity (logo, the slogan and the corporate short description), then Products, Resources, Company and Applications, then the legal links that
-// every page carries (Privacy, Terms, Disclaimer). The registered trade mark is the former name's (KEVOS®); the
-// footer never calls BIZOMAT a registered trade mark.
+// Global footer: the KEVOS® identity (logo, the slogan and the corporate short description), then Products, Resources, Company and Applications, then the legal links that
 import { FOOTER_NAV, SITE } from '../config/site.ts';
 import Container from './Container.astro';
 import SiteWordmark from './SiteWordmark.astro';
 
 const year = new Date().getFullYear();
-const tm = SITE.formerName;
+const tm = SITE.registeredMark;
 ---
 
 <footer class="site-footer" id="site-footer">
   <Container>
     <div class="site-footer__grid">
       <div class="site-footer__brand">
-        <a href="/" class="site-footer__logo" aria-label="BIZOMAT home"><SiteWordmark height={28} label="" /></a>
+        <a href="/" class="site-footer__logo" aria-label="KEVOS® home"><SiteWordmark height={28} label="" /></a>
         <p class="site-footer__tagline">{SITE.statement}</p>
         <p>{SITE.footer}</p>
         <a class="site-footer__cta" href="/contact/" data-cta="footer-contact">Tell us what you need <span aria-hidden="true">→</span></a>
@@ -42,7 +40,7 @@ const tm = SITE.formerName;
       </nav>
     </div>
     <div class="site-footer__base">
-      <p>© {year} {SITE.name}. All rights reserved. {SITE.name} was formerly {tm.name}; {tm.name}® is a registered Australian trade mark, <a href={tm.record} target="_blank" rel="noopener noreferrer" data-cta="footer-trade-mark">No. {tm.tradeMark}<span class="visually-hidden"> (IP Australia record, opens in a new tab)</span></a>.</p>
+      <p>© {year} {SITE.name}. All rights reserved. {SITE.name} is a registered Australian trade mark, <a href={tm.record} target="_blank" rel="noopener noreferrer" data-cta="footer-trade-mark">No. {tm.tradeMark}<span class="visually-hidden"> (IP Australia record, opens in a new tab)</span></a>.</p>
       <nav aria-label="Legal">
         <ul class="site-footer__legal">{FOOTER_NAV.legal.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
       </nav>

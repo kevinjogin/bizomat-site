@@ -1,4 +1,4 @@
-// BIZOMAT ERP: ERP roles in a company (Administration > ERP roles). An ERP administrator gives each member one
+// KEVOS® ERP: ERP roles in a company (Administration > ERP roles). An ERP administrator gives each member one
 // or more roles; the company's owner and administrators are always ERP administrators. Everyone else sees their own.
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';

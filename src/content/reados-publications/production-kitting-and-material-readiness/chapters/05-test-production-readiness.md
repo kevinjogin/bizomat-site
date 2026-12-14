@@ -29,7 +29,7 @@ In the worksheets, all hours refer to verified suitable labour and all required 
 
 For a quick exercise, ask two colleagues to read the same row. One states the average. The other describes what would prevent the work from starting. If their conclusions differ, keep the underlying evidence in view and resolve the open check before recording the outcome.
 
-Compare four coverage percentages with the individual checks still open. See the [BIZOMAT guide](/tools/production-readiness/) for the inputs and use the [calculator](/tools/?tool=production-readiness) to check the applicable step.
+Compare four coverage percentages with the individual checks still open. See the [KEVOS® guide](/tools/production-readiness/) for the inputs and use the [calculator](/tools/?tool=production-readiness) to check the applicable step.
 
 Review the preceding method in [Resolve material shortages](/reados/publications/production-kitting-and-material-readiness/resolve-material-shortages/).
 

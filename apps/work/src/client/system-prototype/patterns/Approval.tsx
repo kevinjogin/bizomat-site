@@ -79,7 +79,7 @@ export function ApprovalPanel({ entity, r, steps, label }: { entity: string; r: 
         ) : null}
       </div>
       <div className="erp-panel-body">
-        {canDecide ? <p className="muted small">You can decide on this {label.toLowerCase()} for the demonstration. In BIZOMAT only the named approver can.</p> : null}
+        {canDecide ? <p className="muted small">You can decide on this {label.toLowerCase()} for the demonstration. In KEVOS® only the named approver can.</p> : null}
         <ApprovalSteps steps={steps} />
       </div>
       {dialog ? (

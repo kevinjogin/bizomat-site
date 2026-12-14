@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 
-test('the BIZOMAT service pages use a purpose-built responsive motion scene', () => {
+test('the KEVOS® service pages use a purpose-built responsive motion scene', () => {
   const motion = read('src/components/MotionVisual.astro');
   const orbit = read('src/components/ServiceMap.astro');
   assert.match(motion, /<ServiceMap variant=/);
@@ -60,7 +60,7 @@ test('the footer trade mark record opens in a new tab safely', () => {
   assert.match(footer, /opens in a new tab/);
 });
 
-test('services and about share the genuine four-square BIZOMAT orbit (the homepage hero has none since 2 Nov 2026)', () => {
+test('services and about share the genuine four-square KEVOS® orbit (the homepage hero has none since 2 Nov 2026)', () => {
   const home = read('src/pages/index.astro');
   const orbit = read('src/components/ServiceMap.astro');
   const motion = read('src/components/MotionVisual.astro');
@@ -77,7 +77,7 @@ test('services and about share the genuine four-square BIZOMAT orbit (the homepa
   assert.match(orbit, /about: \[/);
 });
 
-test('other BIZOMAT scenes have distinct content for industries, process, tools and contact', () => {
+test('other KEVOS® scenes have distinct content for industries, process, tools and contact', () => {
   const motion = read('src/components/MotionVisual.astro');
   assert.match(motion, /INDUSTRIES\.slice\(0, 6\)/);
   assert.match(motion, /PROCESS\.map/);
@@ -88,7 +88,7 @@ test('other BIZOMAT scenes have distinct content for industries, process, tools 
   assert.match(motion, /<Logo label=""/);
 });
 
-test('all motion panels share BIZOMAT teal branding, neutral grids and both accessible themes', () => {
+test('all motion panels share KEVOS® teal branding, neutral grids and both accessible themes', () => {
   const motion = read('src/components/MotionVisual.astro');
   const orbit = read('src/components/ServiceMap.astro');
   assert.match(motion, /--m-panel:#ffffff/);
@@ -99,6 +99,6 @@ test('all motion panels share BIZOMAT teal branding, neutral grids and both acce
   assert.match(motion, /border-radius:20px/);
   assert.match(motion, /border-radius:14px/);
   assert.match(orbit, /--grid: rgb\(20 184 166 \/ 0\.07\)/);
-  assert.doesNotMatch(motion, /#1456e8|#4f95ff|#2d8aff|<text[^>]*>BIZOMAT<\/text>/i);
+  assert.doesNotMatch(motion, /#1456e8|#4f95ff|#2d8aff|<text[^>]*>KEVOS®<\/text>/i);
   assert.doesNotMatch(motion, /KEVOS \/ 01|SYSTEM ACTIVE/);
 });

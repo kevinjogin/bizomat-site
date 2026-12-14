@@ -1,7 +1,7 @@
 // SAML single sign-on (src/worker/auth/saml.ts, xml.ts; flag sso_saml, off): tested with a stand-in identity provider
 // made here (an RSA key and a certificate holding it). The signed content and SignedInfo are written in canonical form
-// by hand, so the digest and signature are made without BIZOMAT's own canonicalization; the answer itself declares its
-// namespaces on the response, so BIZOMAT's canonicalization must add them back to match.
+// by hand, so the digest and signature are made without KEVOS®'s own canonicalization; the answer itself declares its
+// namespaces on the response, so KEVOS®'s canonicalization must add them back to match.
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { raw, signup, uniqueEmail, type Client } from './helpers';
@@ -91,7 +91,7 @@ async function startSso(company: string) {
 async function post(company: string, samlResponse: string) {
   const form = new FormData();
   form.set('SAMLResponse', samlResponse);
-  // the identity provider's page posts the form: its own origin, never BIZOMAT's
+  // the identity provider's page posts the form: its own origin, never KEVOS®'s
   return raw('POST', `/api/auth/sso/${company}/acs`, { body: form, headers: { Origin: 'https://idp.example.test' } });
 }
 

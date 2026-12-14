@@ -61,7 +61,7 @@ async function enter(c: Context<AppEnv>, def?: ObjectDef): Promise<ErpAccess> {
   const a = await requireErp(c, 'products.view');
   if (def) {
     const m = MODULE_BY_KEY[def.module];
-    if (m && !(await moduleEnabled(c.env.DB, m.switch as ModuleKey, a.companyId).catch(() => true))) throw new HttpError(403, `${FRAMEWORK_SWITCHES[m.switch as keyof typeof FRAMEWORK_SWITCHES]} is switched off for this company. Ask BIZOMAT support if you need it.`, { code: 'MODULE_DISABLED', module: m.switch });
+    if (m && !(await moduleEnabled(c.env.DB, m.switch as ModuleKey, a.companyId).catch(() => true))) throw new HttpError(403, `${FRAMEWORK_SWITCHES[m.switch as keyof typeof FRAMEWORK_SWITCHES]} is switched off for this company. Ask KEVOS® support if you need it.`, { code: 'MODULE_DISABLED', module: m.switch });
   }
   return a;
 }
@@ -709,7 +709,7 @@ objectRoutes.get('/c/:company/x/payslips', async (c) => {
       const line = parseJson<Data>(r.line, {});
       return { run: r.number, status: r.status, periodStart: run.periodStart, periodEnd: run.periodEnd, payDate: run.payDate, currency: run.currency ?? 'AUD', hours: line.hours ?? null, gross: line.gross ?? 0, withheld: line.withheld ?? 0, deductions: line.deductions ?? 0, contribution: line.contribution ?? 0, net: line.net ?? 0 };
     }),
-    note: 'Worked out by BIZOMAT from your pay details; not a certified payslip.',
+    note: 'Worked out by KEVOS® from your pay details; not a certified payslip.',
   });
 });
 

@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers): a small form builder for the registers' dialogs and pages. Every field is
+// KEVOS® WHS, Release W2 (the registers): a small form builder for the registers' dialogs and pages. Every field is
 // named by its visible label (htmlFor), required fields say so, and the dialog is the shared Modal (it takes and returns
 // focus, keeps Tab inside and closes on Escape). No inline styles (the CSP forbids them).
 import { useState, type FormEvent, type ReactNode } from 'react';

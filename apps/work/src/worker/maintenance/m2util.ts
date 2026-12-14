@@ -49,7 +49,7 @@ export function todayNear(q: string | undefined, t = now()): string {
  * Reserving, issuing and returning parts and the stocktakes need the Warehouse: stock module, requisitions Procurement.
  */
 export async function assertModule(db: D1Database, companyId: string, m: 'inventory' | 'procurement') {
-  if (!(await moduleEnabled(db, m, companyId))) throw new HttpError(403, `${MODULES[m].label} is switched off for this company. Ask BIZOMAT support if you need it.`, { code: 'MODULE_DISABLED', module: m });
+  if (!(await moduleEnabled(db, m, companyId))) throw new HttpError(403, `${MODULES[m].label} is switched off for this company. Ask KEVOS® support if you need it.`, { code: 'MODULE_DISABLED', module: m });
 }
 
 /** A once-only key: a second transaction writing the same key fails whole. */

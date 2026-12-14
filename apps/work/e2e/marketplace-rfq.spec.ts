@@ -61,7 +61,7 @@ test('a buyer and a supplier work a request for quotation through to a completed
   for (const k of ['marketplace_enabled', 'marketplace_rfq']) sql(`INSERT OR REPLACE INTO feature_flags (key, scope, scope_id, value, reason, updated_by, updated_at) VALUES ('${k}', 'global', '', 'on', 'e2e', 'e2e', ${t})`);
   const mk = (co: string, p = '') => `/api/marketplace/c/${co}${p}`;
 
-  // a supplier, approved by BIZOMAT staff with two-factor sign-in
+  // a supplier, approved by KEVOS® staff with two-factor sign-in
   const s = await person(browser, 'Rfq Supplier Owner');
   const sco = await company(s.api, 'E2e Precision Works');
   await expect.poll(async () => (await s.page.request.get(mk(sco))).status(), { timeout: 30_000 }).toBe(200);

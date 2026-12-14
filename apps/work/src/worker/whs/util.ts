@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: the fixed lists with their plain-language labels, numbering, the WHS history (whs_events),
+// KEVOS® WHS, Release 1: the fixed lists with their plain-language labels, numbering, the WHS history (whs_events),
 // the risk matrix, links, alerts and small helpers shared by the WHS routes (src/worker/whs). Kinds and categories are
 // checked here, not in the database, so later releases can add to them (migrations/0026_whs_core.sql).
 
@@ -718,7 +718,7 @@ export const REF_COLUMNS = 'ws.name AS site_name, wd.name AS department_name, wa
 
 // ------------------------------------------------------------------ Release W2: shared by the registers' routes
 
-/** The company's register intervals in months (whs_settings.registers_json, else BIZOMAT's suggestions). */
+/** The company's register intervals in months (whs_settings.registers_json, else KEVOS®'s suggestions). */
 export async function registerIntervals(db: D1Database, companyId: string): Promise<RegisterIntervals> {
   const r = await db.prepare('SELECT registers_json FROM whs_settings WHERE company_id = ?').bind(companyId).first<{ registers_json: string }>();
   return intervalsOf(r?.registers_json);

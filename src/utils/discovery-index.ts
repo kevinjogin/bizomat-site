@@ -1,4 +1,4 @@
-// The discovery catalogue: every BIZOMAT tool, every published Library book and chapter, and the reviewed links
+// The discovery catalogue: every KEVOS® tool, every published Library book and chapter, and the reviewed links
 // between them, read from the same sources as the site at build time. Served as /discovery-index.json and
 // searched in the browser by src/lib/discovery/search.ts. New tools and books are included by the next build.
 import { loadWorkosTools, hasStandaloneGuide } from './workos-tools.ts';

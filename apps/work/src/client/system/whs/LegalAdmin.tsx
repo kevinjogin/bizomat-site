@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: the jurisdiction packs for BIZOMAT platform administrators (the ERP console, WHS legal
+// KEVOS® WHS, Release 1: the jurisdiction packs for KEVOS® platform administrators (the ERP console, WHS legal
 // packs). The controlled legal update workflow: a rule version is drafted, submitted, reviewed by another administrator
 // (a lone administrator's own review is the recorded exception), activated, and verified against the official source
 // with the source checked and notes. Active versions are never edited: a new version is drafted instead, and old
@@ -37,7 +37,7 @@ function PackOverview() {
   return (
     <div className="stack">
       <LegalNotice text={q.data.notice} />
-      <p className="muted small">The jurisdiction packs every company’s BIZOMAT WHS uses. Verify each instrument and rule against its official source before it is relied on; until then companies see it as Not verified and no deadline is computed from it.</p>
+      <p className="muted small">The jurisdiction packs every company’s KEVOS® WHS uses. Verify each instrument and rule against its official source before it is relied on; until then companies see it as Not verified and no deadline is computed from it.</p>
       <table className="data-table responsive">
         <thead><tr><th>Pack</th><th>Regulator</th><th>Instruments verified</th><th>Rules verified</th><th>Versions in progress</th></tr></thead>
         <tbody>

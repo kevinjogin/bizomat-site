@@ -29,7 +29,7 @@ The workshop examines absolute differences above two pieces for this fitting. It
 
 The worksheets isolate a quantity threshold. A row marked No means only that its absolute difference is within that particular limit. The result does not approve an adjustment. Rosa attaches the count evidence and the cost basis to the open investigation for the authorised reviewer.
 
-Calculate a signed stock difference and its value at the selected unit cost. See the [BIZOMAT guide](/tools/stock-variance/) for the inputs and use the [calculator](/tools/?tool=stock-variance) to check the applicable step.
+Calculate a signed stock difference and its value at the selected unit cost. See the [KEVOS® guide](/tools/stock-variance/) for the inputs and use the [calculator](/tools/?tool=stock-variance) to check the applicable step.
 
 Review the preceding method in [Reconstruct the shelf balance](/reados/publications/inventory-accuracy-and-cycle-counting/reconstruct-the-shelf-balance/).
 

@@ -1,6 +1,6 @@
 // The page header of every System page: breadcrumb, title, identifier and status for records, the state badges
 // (Working, Connected, Planned), the favourite star, primary actions and a secondary actions menu. Under it, a note
-// says what the page is: an existing BIZOMAT screen, a connected System screen or a planned module.
+// says what the page is: an existing KEVOS® screen, a connected System screen or a planned module.
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { PIcon } from '../icons';
@@ -32,7 +32,7 @@ export function Breadcrumbs({ items }: { items: Crumb[] }) {
 export function useVisit(path: string, label: string) {
   const { pushRecent } = useErp();
   useEffect(() => {
-    document.title = `${label} · BIZOMAT ERP preview`;
+    document.title = `${label} · KEVOS® ERP preview`;
     pushRecent({ path, label });
   }, [path, label, pushRecent]);
 }

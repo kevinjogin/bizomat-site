@@ -61,7 +61,7 @@ export interface Env {
    */
   PLATFORM_ADMIN_BOOTSTRAP?: string;
   /**
-   * Secret, optional: the BIZOMAT applications that may use BIZOMAT sign-in (src/worker/company/id-provider.ts), as
+   * Secret, optional: the KEVOS® applications that may use KEVOS® sign-in (src/worker/company/id-provider.ts), as
    * JSON: [{"id":"cad","name":"CAD Automation","secretSha256":"<hex>","redirectUris":["https://bizomat.ai/cad/..."]}].
    */
   BIZOMAT_ID_CLIENTS?: string;
@@ -83,7 +83,7 @@ export interface Env {
   STRIPE_PRICE_SEAT_ANNUAL?: string;
   /** How seat changes are charged: create_prorations (default), always_invoice or none. */
   STRIPE_PRORATION?: string;
-  /** "on" turns on Stripe Tax: only once BIZOMAT's GST registration is recorded in Stripe. */
+  /** "on" turns on Stripe Tax: only once KEVOS®'s GST registration is recorded in Stripe. */
   STRIPE_AUTOMATIC_TAX?: string;
   /** Days of full access after a failed payment while enforcement is on (default 14). */
   STRIPE_GRACE_DAYS?: string;

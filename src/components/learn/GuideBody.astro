@@ -19,8 +19,8 @@ interface Props { g: Guide }
 const { g } = Astro.props;
 const p = g.id;
 const DIAGRAM: Partial<Record<string, { name: DiagramName; caption: string }>> = {
-  'what-is-bizomat': { name: 'erp-map', caption: 'BIZOMAT ERP around your company. Each group is a set of modules in the module rail.' },
-  'account-and-sign-in': { name: 'one-account', caption: 'One account and one sign-in for BIZOMAT ERP, CAD Automation and the AI apps you connect.' },
+  'what-is-bizomat': { name: 'erp-map', caption: 'KEVOS® ERP around your company. Each group is a set of modules in the module rail.' },
+  'account-and-sign-in': { name: 'one-account', caption: 'One account and one sign-in for KEVOS® ERP, CAD Automation and the AI apps you connect.' },
   companies: { name: 'company-structure', caption: 'A company, its people, its tools and its departments.' },
   'roles-and-permissions': { name: 'company-structure', caption: 'Company roles set each person\'s role in each tool; departments appear in every tool.' },
   'company-administration': { name: 'company-structure', caption: 'What a company administrator looks after: people, tools and departments.' },
@@ -131,6 +131,6 @@ const updated = new Date(`${g.updated}T00:00:00Z`).toLocaleDateString('en-AU', {
 
   <div class="lv-foot">
     {g.access && <p><a class="bz-btn bz-btn--accent" href={g.access.href} rel="noopener">{g.access.label} <span aria-hidden="true">↗</span></a></p>}
-    <p class="lv-muted">Checked against BIZOMAT ERP on {updated}. Something wrong or missing? <a href="/contact/">Contact us</a>.</p>
+    <p class="lv-muted">Checked against KEVOS® ERP on {updated}. Something wrong or missing? <a href="/contact/">Contact us</a>.</p>
   </div>
 </div>

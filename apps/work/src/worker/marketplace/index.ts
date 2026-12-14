@@ -1,10 +1,10 @@
-// BIZOMAT Marketplace and Intelligence (docs/marketplace/README.md, docs/intelligence/README.md): the routers that
+// KEVOS® Marketplace and Intelligence (docs/marketplace/README.md, docs/intelligence/README.md): the routers that
 // src/worker/app.ts mounts. Free for every business: nothing here is billed, and no payment, commission or settlement is
 // taken; buyers and suppliers contract, invoice and pay each other directly.
 //
 //   /api/marketplace            signed in: a company's supplier record and RFQs, reports, document links
 //   /api/marketplace-public     no session: the public supplier search and profiles
-//   /api/mkt-admin              BIZOMAT staff console (staff roles, two-factor sign-in)
+//   /api/mkt-admin              KEVOS® staff console (staff roles, two-factor sign-in)
 //   /api/intelligence           signed in: voluntary surveys
 //   /api/intelligence-public    no session: approved research publications
 import { Hono } from 'hono';

@@ -50,7 +50,7 @@ const guide: Guide = {
           body: 'A message that starts "Only" or "You do not have permission" is about your role, not the record (see /learn/trouble-access/).',
         },
       ],
-      after: 'If the message is still unclear, note it word for word and contact BIZOMAT support through the contact page. (Report a fault in the module rail is for equipment faults: it raises a maintenance request.)',
+      after: 'If the message is still unclear, note it word for word and contact KEVOS® support through the contact page. (Report a fault in the module rail is for equipment faults: it raises a maintenance request.)',
     },
     {
       id: 'restore',

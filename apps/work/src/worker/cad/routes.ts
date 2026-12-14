@@ -1,4 +1,4 @@
-// CAD Automation inside BIZOMAT ERP: the ERP's API for its CAD module (docs/cad/README.md). Every address is
+// CAD Automation inside KEVOS® ERP: the ERP's API for its CAD module (docs/cad/README.md). Every address is
 // /api/erp/c/<company>/cad/..., so the company context, the module switch and the members gate (module 'cad') apply as
 // for every other module; requireCad then checks the flag cad_in_erp and the brief's permissions (access.ts). What CAD
 // Automation holds (computers, AI connections, commands, exports) is read and changed in its engine, server to server
@@ -591,7 +591,7 @@ cadRoutes.post('/c/:company/cad/documents/:id/review', async (c) => {
   const link = `/erp/c/${a.erp.companyId}/products/${d.productId}`;
   const item = await createItem(svcFromContext(c), auth.board, {
     name: `Review ${d.number}: ${d.title}`.slice(0, 250),
-    description: [`Please review engineering document ${d.number} (${d.kindLabel}) of ${d.productNumber ?? 'the product'}${d.revisionLabel ? `, revision ${d.revisionLabel}` : ''}.`, reviewer ? `Reviewer: ${reviewer.name || reviewer.email}.` : '', input.note ?? '', `Open it in BIZOMAT ERP: ${link}`].filter(Boolean).join('\n\n'),
+    description: [`Please review engineering document ${d.number} (${d.kindLabel}) of ${d.productNumber ?? 'the product'}${d.revisionLabel ? `, revision ${d.revisionLabel}` : ''}.`, reviewer ? `Reviewer: ${reviewer.name || reviewer.email}.` : '', input.note ?? '', `Open it in KEVOS® ERP: ${link}`].filter(Boolean).join('\n\n'),
     values: reviewer && assignTo ? { [assignTo.id]: assignTo.type === 'people' ? [reviewer.id] : reviewer.id } : undefined,
   }, cols);
   const t = now();

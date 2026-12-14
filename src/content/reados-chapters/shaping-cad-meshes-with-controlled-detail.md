@@ -7,7 +7,7 @@ tags:
   - design
   - prototyping
   - validation
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

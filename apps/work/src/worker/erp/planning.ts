@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 3: planning (/api/erp/c/:company/...). Who may do what: access.ts (manufacturing.view,
+// KEVOS® ERP, Release 3: planning (/api/erp/c/:company/...). Who may do what: access.ts (manufacturing.view,
 // production.plan, mrp.run, mrp.buy).
 //
 //   mps                  the master production schedule: forecast or confirmed demand for a product, a quantity, a due

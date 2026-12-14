@@ -1,4 +1,4 @@
-// Helpers for the BIZOMAT CRM suites: organisations, invitations and waiting for automations (they run after the
+// Helpers for the KEVOS® CRM suites: organisations, invitations and waiting for automations (they run after the
 // response, in waitUntil).
 import { env } from 'cloudflare:test';
 import { expect } from 'vitest';

@@ -5,7 +5,7 @@ const guide: Guide = {
   section: 'ai',
   title: 'Automations',
   status: 'live',
-  what: 'Automations are rules that BIZOMAT runs by itself on the server: when something happens (the trigger) and the conditions hold, it carries out the actions. Project Management has automations on each board, and Sales and CRM has automations for leads, contacts, deals and activities.',
+  what: 'Automations are rules that KEVOS® runs by itself on the server: when something happens (the trigger) and the conditions hold, it carries out the actions. Project Management has automations on each board, and Sales and CRM has automations for leads, contacts, deals and activities.',
   purpose: [
     'Set a date, assign someone or move a task when its status changes.',
     'Remind people before or after a due date.',
@@ -20,7 +20,7 @@ const guide: Guide = {
     'Workspace administrators who set up integrations for webhooks.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Project Management', 'Automations'],
+    path: ['KEVOS® ERP', 'Project Management', 'Automations'],
     href: 'https://bizomat.ai/erp/tasks/',
     label: 'Open Project Management',
     note: 'Each board also has Automate in its header. CRM automations are under Sales and CRM, Automations (https://bizomat.ai/erp/crm/).',
@@ -89,7 +89,7 @@ const guide: Guide = {
       outcome: 'The CRM notifies people, creates follow-ups or flags deals by itself when something changes.',
       needs: 'The Owner, Administrator or Manager role in the CRM. A Sales Executive can see automations but not change them; Members and Viewers do not see them.',
       steps: [
-        { title: 'Open Automations', body: 'In BIZOMAT ERP, open Sales and CRM and choose Automations in its menu.', where: 'Automations' },
+        { title: 'Open Automations', body: 'In KEVOS® ERP, open Sales and CRM and choose Automations in its menu.', where: 'Automations' },
         {
           title: 'Start from a template or from scratch',
           body: 'Under Templates, choose one, such as Remind about overdue follow-ups or Flag deals close to their expected close date. Or choose New automation.',

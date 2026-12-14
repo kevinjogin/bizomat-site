@@ -1,5 +1,5 @@
 // Bank statements and reconciliation. A person downloads a statement from their internet banking and uploads it (CSV,
-// OFX or QIF): BIZOMAT never connects to a bank and never asks for banking passwords. Each line is then matched to a
+// OFX or QIF): KEVOS® never connects to a bank and never asks for banking passwords. Each line is then matched to a
 // transaction or payment already recorded, or becomes a new transaction; matched entries are marked reconciled, and a
 // reconciliation compares the statement balance with the ledger.
 

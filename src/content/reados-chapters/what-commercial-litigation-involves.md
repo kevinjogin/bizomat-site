@@ -7,7 +7,7 @@ tags:
   - finance
   - strategy
   - operations
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -200,4 +200,4 @@ That does not make litigation wrong. It makes it a significant investment decisi
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations. This article provides general information and does not constitute legal advice.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations. This article provides general information and does not constitute legal advice.*

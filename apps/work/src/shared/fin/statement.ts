@@ -1,4 +1,4 @@
-// Bank statement files for BIZOMAT Finance: CSV (with column mapping), OFX and QIF, read into one shape. Nothing here
+// Bank statement files for KEVOS® Finance: CSV (with column mapping), OFX and QIF, read into one shape. Nothing here
 // talks to a bank: statements are files a person downloads from their own internet banking and uploads.
 
 import { parseCsv } from '../crm/csv';

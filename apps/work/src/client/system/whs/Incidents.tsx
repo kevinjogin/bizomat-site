@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: incidents (a register with filters and CSV) and one incident with its workflow: Reported,
+// KEVOS® WHS, Release 1: incidents (a register with filters and CSV) and one incident with its workflow: Reported,
 // Immediate response, Classified, Under investigation, Corrective action, Verification, Closed. Its sections: the
 // details (with the changes tracked after classification), the investigation (team, timeline, witness statements,
 // evidence, five whys, fishbone, contributing factors, failed controls, approval), the regulatory notification record
@@ -517,7 +517,7 @@ function NotificationTab({ companyId, me, incidentId }: { companyId: string; me:
         const notice = n.notices.find((x) => x.packId === p.id);
         return (
           <Section key={p.id} title={`Notification to ${p.regulator}`} actions={n.can.decide && notice?.status !== 'submitted' ? <button className="btn sm primary" onClick={() => setDecide(p.id)}>{notice ? 'Change the decision' : 'Record the decision'}</button> : null}>
-            {!notice ? <p className="muted small">No decision yet. {n.can.decide ? 'Only you, as an authorised person, decide whether it is notifiable: BIZOMAT never decides it.' : 'A WHS manager decides whether it is notifiable.'}</p> : (
+            {!notice ? <p className="muted small">No decision yet. {n.can.decide ? 'Only you, as an authorised person, decide whether it is notifiable: KEVOS® never decides it.' : 'A WHS manager decides whether it is notifiable.'}</p> : (
               <div className="stack">
                 {notice.example ? <p className="whs-example small"><Icon name="info" size={14} /> Example data: this record shows how a notification is kept. No regulator was contacted.</p> : null}
                 <Props items={[
@@ -574,7 +574,7 @@ function DecisionDialog({ companyId, me, incidentId, packId, regulator, existing
   return (
     <Modal title={`Decision: notify ${regulator}?`} onClose={onClose} footer={<><button className="btn" onClick={onClose}>Back</button><button className="btn primary" disabled={reasons.trim().length < 3} onClick={() => void save()}>Record the decision</button></>}>
       <div className="stack">
-        <p className="muted small">You decide, as an authorised person, from the law in force and the regulator’s guidance. BIZOMAT records your decision and reasons; it never decides.</p>
+        <p className="muted small">You decide, as an authorised person, from the law in force and the regulator’s guidance. KEVOS® records your decision and reasons; it never decides.</p>
         <div className="field"><label htmlFor="dc-d">Decision</label><select id="dc-d" className="select" value={decision} onChange={(e) => setDecision(e.target.value)}><option value="notifiable">Notifiable: the regulator must be told</option><option value="not_notifiable">Not notifiable</option><option value="assessing">Still being assessed</option></select></div>
         <div className="field"><label htmlFor="dc-r">Reasons</label><textarea id="dc-r" className="textarea" rows={3} value={reasons} onChange={(e) => setReasons(e.target.value)} /></div>
         {decision === 'notifiable' ? <PersonSelect me={me} id="dc-resp" value={responsible} onChange={setResponsible} label="Who notifies the regulator" /> : null}

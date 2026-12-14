@@ -4,8 +4,8 @@ subtitle: "Finding contradictory, physically impossible and improbable requireme
 description: "How to test a specification for requirements that contradict each other, break a physical law together or are achievable only by luck, and how to rewrite it so a design can meet it."
 category: Engineering
 tags: [design, validation, quality, systems, communication]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -33,7 +33,7 @@ references:
     creator: "NIST/SEMATECH"
     year: "online handbook"
     url: "https://www.itl.nist.gov/div898/handbook/pmc/section1/pmc16.htm"
-    note: "Source of the confidence bound on Cpk used by the BIZOMAT capability tool in Chapter 7. The case's study results are invented."
+    note: "Source of the confidence bound on Cpk used by the KEVOS® capability tool in Chapter 7. The case's study results are invented."
   - title: "ISO 3408 series (ball screws); ISO 230-2 (accuracy and repeatability of positioning of numerically controlled axes); ISO 1 (standard reference temperature for geometrical product specification)"
     creator: "International Organization for Standardization"
     year: "current editions"
@@ -76,7 +76,7 @@ The book is for design and applications engineers, project engineers, estimators
 
 Read the chapters in order. Chapter 1 sets out three kinds of conflict. Chapter 2 deals with words that promise everything. Chapters 3 to 6 work through physical conflicts, one law at a time: critical speed, rated life, error budget and beam stiffness. Chapter 7 covers requirements that can be met but are unlikely to be shown to be met. Chapter 8 examines the ways an impossible specification gets defended, and Chapter 9 rewrites it and records the decision. Each chapter ends with an exercise and a worked answer.
 
-BIZOMAT Tools carry the calculations: ball screw critical speed and duty-cycle life, the machine axis error budget, beam sizing, the capability confidence check, tolerance stack design, the two-option comparison and the change impact assessment. Each chapter states what the tool calculates and the limits of its model, including one case where the requirement lies outside the range a tool accepts.
+KEVOS® Tools carry the calculations: ball screw critical speed and duty-cycle life, the machine axis error budget, beam sizing, the capability confidence check, tolerance stack design, the two-option comparison and the change impact assessment. Each chapter states what the tool calculates and the limits of its model, including one case where the requirement lies outside the range a tool accepts.
 
 ## The running case
 
@@ -84,7 +84,7 @@ This is an illustration. A small machine builder is asked to quote for an automa
 
 The applications engineer who receives the request suspects that not all of these can be true of one machine. The book follows her as she proves which ones conflict, why, and what the customer actually needs.
 
-All companies, people, prices, ratings, measurements and test results in the case are invented for teaching. They are not BIZOMAT work. The calculations are screening checks of the kind done before a quote, not a design for any real machine.
+All companies, people, prices, ratings, measurements and test results in the case are invented for teaching. They are not KEVOS® work. The calculations are screening checks of the kind done before a quote, not a design for any real machine.
 
 ## Source limits and professional responsibility
 

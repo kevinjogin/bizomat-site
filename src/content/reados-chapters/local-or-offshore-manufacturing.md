@@ -8,7 +8,7 @@ tags:
   - strategy
   - operations
   - finance
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -277,4 +277,4 @@ Where and how you manufacture is a design decision for the whole business, not a
 
 ---
 
-*Source: BIZOMAT notes. Figures in this article are illustrations, not data. This article is general information, not financial or legal advice.*
+*Source: KEVOS® notes. Figures in this article are illustrations, not data. This article is general information, not financial or legal advice.*

@@ -1,7 +1,7 @@
 // Seats: who a company pays for, and keeping Stripe's subscription quantity equal to it (docs/billing/README.md).
 //
 // The company's membership records are the only source: a billable user is a member of the registered company
-// (co_members: the owner, administrators and members) whose BIZOMAT account is not disabled. Pending invitations are
+// (co_members: the owner, administrators and members) whose KEVOS® account is not disabled. Pending invitations are
 // not members yet; people removed from the company have no co_members row; disabled accounts are left out. One row per
 // person and company (co_members' primary key), counted once. A browser never sends a seat count.
 

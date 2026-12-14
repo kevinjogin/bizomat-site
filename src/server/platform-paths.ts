@@ -2,7 +2,7 @@
 // for an entrypoint (a handler or a class), and refuses to start a Worker that exports a plain value there
 // ("Incorrect type for map entry 'PLATFORM_HOST'"). src/worker.ts exports only its handler and types.
 
-/** The BIZOMAT platform's address: the website at the root, each application under a path of its own. */
+/** The KEVOS® platform's address: the website at the root, each application under a path of its own. */
 export const PLATFORM_HOST = 'bizomat.ai';
 
 /**

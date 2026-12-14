@@ -1,7 +1,7 @@
-// BIZOMAT WHS Release W2, stream B: safety data sheets (docs/whs/design/design-w2.md, sections 3 C 9 and 11, 5.3 and 6.2).
+// KEVOS® WHS Release W2, stream B: safety data sheets (docs/whs/design/design-w2.md, sections 3 C 9 and 11, 5.3 and 6.2).
 // The one place that writes erp_sds: a product's versions (product_id) or a WHS-only register entry's (chemical_id),
 // each file kept exactly as obtained, one current version per product or entry, superseded versions frozen (database
-// triggers). The classification shown is the one written on the current sheet; BIZOMAT classifies nothing, writes no
+// triggers). The classification shown is the one written on the current sheet; KEVOS® classifies nothing, writes no
 // sheet and changes none.
 //
 // ERP routes (Products; WHS's chemicals routes call the same functions):

@@ -1,4 +1,4 @@
-// Entry of the BIZOMAT ERP preview (apps/work/system-preview/index.html). Demonstration data only: no server calls,
+// Entry of the KEVOS® ERP preview (apps/work/system-preview/index.html). Demonstration data only: no server calls,
 // no sign-in. Built by vite.system-preview.config.ts, never by the app's own build.
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -10,7 +10,7 @@ import { router } from './App';
 import '../styles/app.css';
 import './erp.css';
 
-// The computer's system theme until a choice is made, the same rule and the same key as every BIZOMAT app.
+// The computer's system theme until a choice is made, the same rule and the same key as every KEVOS® app.
 applyTheme(storedTheme(), false);
 window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => applyTheme(storedTheme(), false));
 window.addEventListener('storage', (e) => {

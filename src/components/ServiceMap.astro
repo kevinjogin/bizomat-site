@@ -1,6 +1,6 @@
 ---
-// The four-square BIZOMAT orbit: four nodes around the BIZOMAT core. Services and About show services and capability;
-// the homepage's platform variant shows design → build → operate → improve, each linking to its BIZOMAT topic.
+// The four-square KEVOS® orbit: four nodes around the KEVOS® core. Services and About show services and capability;
+// the homepage's platform variant shows design → build → operate → improve, each linking to its KEVOS® topic.
 // A work packet travels clockwise round the orbit; each node lights up as the packet passes beneath it. Pure CSS
 // animation (no script), CSP-safe (no inline styles), and fully static when the visitor prefers reduced motion.
 import Logo from './Logo.astro';
@@ -38,9 +38,9 @@ const nodes = variant === 'services' ? serviceNodes
 const serviceIcons = variant === 'services' || variant === 'platform';
 const subtitle = { services: 'Engineering core', about: 'Capability core', platform: 'Knowledge core' }[variant];
 const description = {
-  services: 'BIZOMAT engineering services connected through design, make, improve and deliver.',
-  about: 'BIZOMAT capability: toolmaking, engineering design, operations and project delivery.',
-  platform: 'BIZOMAT tools and Library books for people who design, build, operate and improve things.',
+  services: 'KEVOS® engineering services connected through design, make, improve and deliver.',
+  about: 'KEVOS® capability: toolmaking, engineering design, operations and project delivery.',
+  platform: 'KEVOS® tools and Library books for people who design, build, operate and improve things.',
 }[variant];
 ---
 
@@ -278,7 +278,7 @@ const description = {
   .i-trend { fill: none; stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .i-bar { fill: var(--orange); transform-box: fill-box; transform-origin: left center; opacity: 0.9; }
 
-  /* The core: the BIZOMAT wordmark inside a turning dial. */
+  /* The core: the KEVOS® wordmark inside a turning dial. */
   .smap__core {
     position: absolute; z-index: 2; left: 50%; top: 50%;
     width: clamp(96px, 33%, 176px); aspect-ratio: 1;

@@ -4,8 +4,8 @@ subtitle: Trace a tight spot from the first rod reading to a repair decision
 description: Investigate a replacement slide that binds halfway along its guide. Use rod readings, contact heights and matched sections to locate the controlling clearance.
 category: Manufacturing
 tags: [manufacturing, quality, design, validation]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-13

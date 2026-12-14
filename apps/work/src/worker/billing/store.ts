@@ -1,4 +1,4 @@
-// BIZOMAT's own billing records (migrations/0027_billing.sql): settings, the company's Stripe customer, its
+// KEVOS®'s own billing records (migrations/0027_billing.sql): settings, the company's Stripe customer, its
 // subscription as Stripe last reported it, invoices and the append-only history. Stripe is the source of truth for
 // money; these rows are kept in step by src/worker/billing/sync.ts.
 

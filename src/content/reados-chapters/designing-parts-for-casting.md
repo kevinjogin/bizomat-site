@@ -7,7 +7,7 @@ tags:
   - manufacturing
   - design
   - product-development
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -207,4 +207,4 @@ Casting produces complex parts economically when the design respects how metal s
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

@@ -7,7 +7,7 @@ tags:
   - systems
   - automation
   - validation
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

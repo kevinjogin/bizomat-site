@@ -356,7 +356,7 @@ function excerpt(body: string, q: string): string {
 
 /**
  * Log an email to or from a customer on their timeline. Sending happens in the person's own mail program (the client
- * opens it with the message filled in); BIZOMAT does not send or receive customer mail until a mailbox is connected
+ * opens it with the message filled in); KEVOS® does not send or receive customer mail until a mailbox is connected
  * (src/worker/crm/mailbox.ts).
  */
 workRoutes.post('/orgs/:org/emails', async (c) => {
@@ -419,7 +419,7 @@ function calendar(name: string, events: string[][]): string {
     out.push(s);
     return out.join('\r\n');
   };
-  return [['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//BIZOMAT//CRM//EN', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${icsText(name)}`], ...events, ['END:VCALENDAR']].flat().map(fold).join('\r\n') + '\r\n';
+  return [['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//KEVOS®//CRM//EN', 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${icsText(name)}`], ...events, ['END:VCALENDAR']].flat().map(fold).join('\r\n') + '\r\n';
 }
 
 /** One activity as an .ics file (add it to Google Calendar, Outlook or Apple Calendar). */
@@ -542,7 +542,7 @@ workRoutes.post('/orgs/:org/activities/:id/project-task', async (c) => {
   const context = [act.deal_title && `Deal: ${act.deal_title}`, act.company_name && `Company: ${act.company_name}`, act.contact_name && `Contact: ${act.contact_name}`].filter(Boolean).join('\n');
   const item = await createItem(svcFromContext(c), p.board, {
     name: act.title,
-    description: [act.description, context, link && `From BIZOMAT CRM (${a.org.name}): ${link}`].filter(Boolean).join('\n\n').slice(0, 10_000),
+    description: [act.description, context, link && `From KEVOS® CRM (${a.org.name}): ${link}`].filter(Boolean).join('\n\n').slice(0, 10_000),
   });
   await db.batch([
     db.prepare('UPDATE crm_activities SET pm_workspace_id = ?, pm_item_id = ?, updated_at = ? WHERE org_id = ? AND id = ?').bind(p.board.workspace_id, item.id, now(), a.orgId, act.id),

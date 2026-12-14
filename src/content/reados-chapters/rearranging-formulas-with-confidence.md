@@ -7,7 +7,7 @@ tags:
   - design
   - quality
   - process-improvement
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -191,4 +191,4 @@ Rearranging a formula means applying inverse operations to both sides, in revers
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

@@ -114,7 +114,7 @@ function CompanyHome() {
         ) : (
           <section className="card card-pad stack co-empty">
             <h2 className="crm-subhead">Set up your company account</h2>
-            <p>BIZOMAT works as a company. Register your business with its ABN, or yourself if you work in your own name. Your Project Management workspace, CRM and Finance then work together, and the people you invite sign in once for all of them.</p>
+            <p>KEVOS® works as a company. Register your business with its ABN, or yourself if you work in your own name. Your Project Management workspace, CRM and Finance then work together, and the people you invite sign in once for all of them.</p>
           </section>
         )}
         <div className="row">
@@ -347,7 +347,7 @@ export function Join() {
           <Loading />
         ) : (
           <section className="card card-pad stack crm-start-form">
-            <h1 className="crm-subhead">Join {q.data.company} on BIZOMAT</h1>
+            <h1 className="crm-subhead">Join {q.data.company} on KEVOS®</h1>
             <p>
               {q.data.inviter ? `${q.data.inviter} invited ` : 'You were invited '}
               {q.data.emailHint} as {q.data.roleLabel}. Tools: {q.data.tools}.
@@ -402,9 +402,9 @@ export function ConfirmEmail() {
   );
 }
 
-/** /authorize: another BIZOMAT application (CAD Automation) asks to sign you in with your BIZOMAT account. */
+/** /authorize: another KEVOS® application (CAD Automation) asks to sign you in with your KEVOS® account. */
 function Authorize() {
-  usePageTitle('Sign in with BIZOMAT');
+  usePageTitle('Sign in with KEVOS®');
   const [params] = useSearchParams();
   const { session } = useSession();
   const [busy, setBusy] = useState(false);
@@ -430,7 +430,7 @@ function Authorize() {
       setBusy(false);
     }
   };
-  // BIZOMAT's own CAD Automation, once its pages open in the ERP (flag cad_redirect): one sign-in, no second click.
+  // KEVOS®'s own CAD Automation, once its pages open in the ERP (flag cad_redirect): one sign-in, no second click.
   const auto = !!q.data?.auto;
   useEffect(() => {
     if (auto && !busy) void go(false);
@@ -450,7 +450,7 @@ function Authorize() {
             <Loading />
           ) : (
             <>
-              <h1 className="crm-subhead">Sign in to {q.data.name} with BIZOMAT</h1>
+              <h1 className="crm-subhead">Sign in to {q.data.name} with KEVOS®</h1>
               <p>
                 {q.data.name} will receive your name, your email address ({session?.user.email}) and the companies you belong to. It does not receive your password.
               </p>

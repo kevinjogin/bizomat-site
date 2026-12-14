@@ -390,7 +390,7 @@ function JobCardView({ card, companyId }: { card: JobCard; companyId: string }) 
             <ul className="mt-print-list">
               {card.files.documents.map((f) => <li key={f.id}>{f.name} ({formatBytes(f.size)})</li>)}
             </ul>
-            <p className="small">Kept in BIZOMAT ERP with the work order; not printed here.</p>
+            <p className="small">Kept in KEVOS® ERP with the work order; not printed here.</p>
           </section>
         ) : null}
 
@@ -416,7 +416,7 @@ function JobCardView({ card, companyId }: { card: JobCard; companyId: string }) 
           )}
         </section>
 
-        <footer className="mt-print-foot">Printed from BIZOMAT ERP. The work order in the ERP is the record: enter what was written on this card there.</footer>
+        <footer className="mt-print-foot">Printed from KEVOS® ERP. The work order in the ERP is the record: enter what was written on this card there.</footer>
       </article>
     </main>
   );

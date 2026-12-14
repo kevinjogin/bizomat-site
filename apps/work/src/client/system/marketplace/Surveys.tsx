@@ -1,4 +1,4 @@
-// BIZOMAT research surveys for signed-in people (/erp/surveys): voluntary, never a condition of using BIZOMAT. A person
+// KEVOS® research surveys for signed-in people (/erp/surveys): voluntary, never a condition of using KEVOS®. A person
 // reads the purpose, what is collected and why, and the consent text; answers with consent; gives or withdraws the
 // separate marketing consent; and withdraws their answers at any time (src/worker/intelligence/participant.ts).
 import { useState } from 'react';
@@ -18,7 +18,7 @@ export function SurveysArea() {
   usePageTitle('Research surveys');
   return (
     <div className="page crm-page">
-      <PageHeader title="BIZOMAT research surveys" subtitle="Voluntary. Taking part is never a condition of using BIZOMAT, and you can withdraw your answers at any time." />
+      <PageHeader title="KEVOS® research surveys" subtitle="Voluntary. Taking part is never a condition of using KEVOS®, and you can withdraw your answers at any time." />
       <Routes>
         <Route index element={<SurveyList />} />
         <Route path=":id" element={<SurveyPage />} />
@@ -29,7 +29,7 @@ export function SurveysArea() {
 
 function SurveyList() {
   const q = useQuery({ queryKey: ['intel', 'surveys'], queryFn: () => get<any>('/intelligence/surveys'), retry: false });
-  if (q.error) return <EmptyState icon="chart" title="No surveys are open">BIZOMAT research surveys open here when there are any.</EmptyState>;
+  if (q.error) return <EmptyState icon="chart" title="No surveys are open">KEVOS® research surveys open here when there are any.</EmptyState>;
   if (!q.data) return <Loading />;
   if (!q.data.surveys.length) return <EmptyState icon="chart" title="No surveys are open">{q.data.note}</EmptyState>;
   return (

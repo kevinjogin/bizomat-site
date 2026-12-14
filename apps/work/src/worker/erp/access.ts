@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Releases 1 to 3: who may do what in a company's ERP modules (products and engineering, procurement,
+// KEVOS® ERP, Releases 1 to 3: who may do what in a company's ERP modules (products and engineering, procurement,
 // inventory, manufacturing).
 //
 // Companies are the ERP's (src/worker/system/system.ts), resolved exactly as Maintenance resolves them
@@ -29,7 +29,7 @@
 //   sales_manager         sales orders (Release 5): drafts, confirms and amends them, allocates stock, plans shipments,
 //                         authorises returns, asks Finance for the draft invoice and credit note, sets up carriers
 //   whs_manager, whs_officer, whs_investigator, whs_hsr, health_officer
-//                         BIZOMAT WHS (Release 1 of WHS): their capabilities are in src/worker/whs/access.ts; here they
+//                         KEVOS® WHS (Release 1 of WHS): their capabilities are in src/worker/whs/access.ts; here they
 //                         read the ERP as a viewer does
 //   viewer                reads products, engineering records, suppliers, purchasing, stock and manufacturing
 // The company's owner and administrators are ERP administrators; other members are viewers until an ERP administrator
@@ -65,7 +65,7 @@ export const ERP_ROLES = [
   'quality_inspector',
   // Release 5: supply chain
   'sales_manager',
-  // BIZOMAT WHS, Release 1 (src/worker/whs/access.ts)
+  // KEVOS® WHS, Release 1 (src/worker/whs/access.ts)
   'whs_manager',
   'whs_officer',
   'whs_investigator',
@@ -312,7 +312,7 @@ export async function loadErpAccess(db: D1Database, companyId: string, user: { i
     .bind(user.id, companyId)
     .first<{ id: string; name: string; suspended_at: number | null; role: CompanyRole; erp_roles: string | null; people: number; active: number; status: string | null }>();
   if (reg) {
-    if (reg.suspended_at) throw new HttpError(423, 'This company account is suspended. Contact BIZOMAT support.');
+    if (reg.suspended_at) throw new HttpError(423, 'This company account is suspended. Contact KEVOS® support.');
     return {
       companyId: reg.id,
       kind: 'registered',

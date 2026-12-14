@@ -25,7 +25,7 @@ This is an illustration. The workshop uses the five-level descriptors below. The
 | 4 | Likely: will probably occur | Major: in-service leak, outage or significant repair cost |
 | 5 | Almost certain: expected to occur | Severe: injury, environmental release or extended outage |
 
-The BIZOMAT [risk rating tool](/tools/risk-score/) multiplies a likelihood rating from 1 to 5 by a consequence rating from 1 to 5 to give a score out of 25. It bands scores of 1 to 6 as low, 7 to 14 as medium and 15 to 25 as high, and it suggests a typical response for each band: accept and monitor, mitigate with an owner, or treat before proceeding. It also flags any consequence rated 5 as needing controls even when the likelihood is low. It does not supply the descriptors. That part of the work stays with the team.
+The KEVOS® [risk rating tool](/tools/risk-score/) multiplies a likelihood rating from 1 to 5 by a consequence rating from 1 to 5 to give a score out of 25. It bands scores of 1 to 6 as low, 7 to 14 as medium and 15 to 25 as high, and it suggests a typical response for each band: accept and monitor, mitigate with an owner, or treat before proceeding. It also flags any consequence rated 5 as needing controls even when the likelihood is low. It does not supply the descriptors. That part of the work stays with the team.
 
 ```figure
 type: formula
@@ -72,7 +72,7 @@ At this point the production manager makes an argument that sounds reasonable. R
 
 The argument fails, and it is worth seeing exactly why. The six flanges do not meet the specification. Whether they may be used is not a question of risk tolerance for the workshop to settle; it is a question for the customer, and in this case the customer's engineer has already said that concessions require supporting evidence. No evidence could support a concession for a linear indication under the gasket. A risk score is a way of ranking risks among options that are permitted. It is not a permission.
 
-The error is detected by asking, before any score is used, whether the option behind it meets every mandatory requirement: legal, contractual, safety and technical. If it does not, the option is removed from the comparison, whatever it scores. The BIZOMAT two-option comparison tool makes the same point in one of its checks, asking the user to exclude any option that fails a safety, legal or technical requirement before scoring. The correction here is to strike "ship the six in-band flanges" from consideration, leaving R1 as a description of what the replacements prevent rather than a risk to be accepted.
+The error is detected by asking, before any score is used, whether the option behind it meets every mandatory requirement: legal, contractual, safety and technical. If it does not, the option is removed from the comparison, whatever it scores. The KEVOS® two-option comparison tool makes the same point in one of its checks, asking the user to exclude any option that fails a safety, legal or technical requirement before scoring. The correction here is to strike "ship the six in-band flanges" from consideration, leaving R1 as a description of what the replacements prevent rather than a risk to be accepted.
 
 There is a second, quieter lesson. Medium scores invite compromise because they sit in the middle of the scale. A team that wants a particular answer can often produce a medium rating for it. Writing the descriptors down in advance, and rating in one session, makes that harder.
 

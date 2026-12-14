@@ -1,4 +1,4 @@
-/* BIZOMAT Marketplace and Intelligence screens in the ERP (src/client/system/marketplace). Tokens from bizomat-ui-tokens. */
+/* KEVOS® Marketplace and Intelligence screens in the ERP (src/client/system/marketplace). Tokens from bizomat-ui-tokens. */
 .mkt-notice { display: flex; gap: 6px; align-items: flex-start; margin: 0; }
 .mkt-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .mkt-list > li { padding: 8px 0; border-bottom: 1px solid var(--bz-line, #e5e2db); }

@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2: inventory and warehouses (/api/erp/c/:company/...). Who may do what: access.ts
+// KEVOS® ERP, Release 2: inventory and warehouses (/api/erp/c/:company/...). Who may do what: access.ts
 // (inventory.view, inventory.operate, inventory.approve, inventory.setup). Every stock change goes through stock.ts in
 // one transaction with its movement in the ledger.
 //

@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 5 part A: carriers, shipments and their pick lists, packages, dispatch, delivery confirmation,
+// KEVOS® ERP, Release 5 part A: carriers, shipments and their pick lists, packages, dispatch, delivery confirmation,
 // the customer's dispatch email, the delivery schedule and the draft invoice in Finance (/api/erp/c/:company/...). Who
 // may do what: access.ts (carriers.setup, shipping.plan, shipping.pick, shipping.pack, shipping.dispatch,
 // shipping.deliver, sales.edit for the invoice). Docs: docs/erp/release-5-supply-chain.md.
@@ -891,7 +891,7 @@ logisticsRoutes.post('/c/:company/shipments/:id/invoice', async (c) => {
         reference,
         taxMode: so.tax_mode,
         deliveryAddress: s.ship_to,
-        notes: `Made from BIZOMAT ERP shipment ${s.number} of sales order ${so.number}${so.customer_po ? ` (your order ${so.customer_po})` : ''}. Check the amounts, GST and accounts before approving.`,
+        notes: `Made from KEVOS® ERP shipment ${s.number} of sales order ${so.number}${so.customer_po ? ` (your order ${so.customer_po})` : ''}. Check the amounts, GST and accounts before approving.`,
         action: 'draft',
         lines: invLines,
       });

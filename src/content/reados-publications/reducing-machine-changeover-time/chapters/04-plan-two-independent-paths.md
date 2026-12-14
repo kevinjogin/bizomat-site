@@ -52,7 +52,7 @@ The worksheets hold the original serial plan fixed. A person arriving too late f
 
 For the next trial Joel records the latest arrival consistent with the target and names the person who checks availability. He also retains the authorised serial schedule. If the second team cannot attend, the planner can give production a credible revised time instead of leaving two open jobs dependent on the same crew.
 
-Compare two independent paths with the serial plan, allowing for a delay on the second path. See the [BIZOMAT guide](/tools/parallel-setup-time/) for the inputs and use the [calculator](/tools/?tool=parallel-setup-time) to check the applicable step.
+Compare two independent paths with the serial plan, allowing for a delay on the second path. See the [KEVOS® guide](/tools/parallel-setup-time/) for the inputs and use the [calculator](/tools/?tool=parallel-setup-time) to check the applicable step.
 
 Review the preceding method in [Move preparation outside the stop](/reados/publications/reducing-machine-changeover-time/move-preparation-outside-the-stop/).
 

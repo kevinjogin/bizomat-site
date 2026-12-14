@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1 (owner's brief "BIZOMAT ERP — full enterprise functionality", 14 Nov 2026): Products and
+// KEVOS® ERP, Release 1 (owner's brief "KEVOS® ERP — full enterprise functionality", 14 Nov 2026): Products and
 // Engineering (product master, variants, revisions, change requests and change orders, multi-level bills of materials,
 // engineering documents) and the supplier master. The API under /api/erp (signed in), mounted by src/worker/app.ts: the
 // same Worker, database, file store, accounts and session as the rest of the ERP. Tables:

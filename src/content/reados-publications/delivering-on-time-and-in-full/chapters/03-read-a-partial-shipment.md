@@ -29,7 +29,7 @@ Ask which lines account for the twenty missing units. A single unavailable fitti
 
 The worksheets keep each requested quantity in the same unit. Where products are sold in boxes and received as individual pieces, record the agreed conversion and check one line manually before combining quantities. A changed pack size can otherwise create a shortage that exists only in the report.
 
-Check both units and complete orders at the first shipment. See the [BIZOMAT guide](/tools/order-fill-rate/) for the inputs and use the [calculator](/tools/?tool=order-fill-rate) to check the applicable step.
+Check both units and complete orders at the first shipment. See the [KEVOS® guide](/tools/order-fill-rate/) for the inputs and use the [calculator](/tools/?tool=order-fill-rate) to check the applicable step.
 
 Review the preceding method in [Count each order once](/reados/publications/delivering-on-time-and-in-full/count-each-order-once/).
 

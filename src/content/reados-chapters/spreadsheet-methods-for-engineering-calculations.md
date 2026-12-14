@@ -7,7 +7,7 @@ tags:
   - systems
   - quality
   - process-improvement
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -180,4 +180,4 @@ Spreadsheets are powerful engineering tools when they are built like engineering
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

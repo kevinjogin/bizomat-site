@@ -51,7 +51,7 @@ caption: Invented figures used throughout the book; each later chapter adds to t
 - A$221.50 | to replace one flange | casting, machining and inspection
 ```
 
-None of these numbers is a recommendation, and none describes BIZOMAT work. They are chosen to make the reasoning concrete enough to check.
+None of these numbers is a recommendation, and none describes KEVOS® work. They are chosen to make the reasoning concrete enough to check.
 
 ## Confirm the art before deciding about it
 

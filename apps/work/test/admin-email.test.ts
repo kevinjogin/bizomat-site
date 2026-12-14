@@ -47,9 +47,9 @@ describe('founder console email settings', () => {
     const f = await platformAdmin('founder');
     const before = await f.json('GET', '/api/admin/email');
     expect(before.status).toMatchObject({ provider: 'none', configured: false, canSaveSecrets: true, canChange: true });
-    expect(before.settings).toMatchObject({ hasApiKey: false, apiKeySource: 'default', fromAddress: 'notifications@bizomat.ai', fromName: 'BIZOMAT' });
+    expect(before.settings).toMatchObject({ hasApiKey: false, apiKeySource: 'default', fromAddress: 'notifications@bizomat.ai', fromName: 'KEVOS®' });
 
-    expect((await f.req('PUT', '/api/admin/email', { apiKey: KEY, fromName: 'BIZOMAT', replyTo: 'Help@Example.com' })).status).toBe(200);
+    expect((await f.req('PUT', '/api/admin/email', { apiKey: KEY, fromName: 'KEVOS®', replyTo: 'Help@Example.com' })).status).toBe(200);
 
     const res = await f.req('GET', '/api/admin/email');
     const text = await res.text();
@@ -117,7 +117,7 @@ describe('founder console email settings', () => {
     const r = await f.json('POST', '/api/admin/email/test', {});
     expect(r).toMatchObject({ ok: true, status: 'sent', to: f.email });
     // (The founder's own sign-up confirmation went out too, with email switched on.)
-    const tests = fake.sent.filter((m) => m.subject === 'BIZOMAT test email');
+    const tests = fake.sent.filter((m) => m.subject === 'KEVOS® test email');
     expect(tests).toHaveLength(1);
     expect(tests[0].to.email).toBe(f.email);
     expect(fake.sent.every((m) => m.to.email === f.email)).toBe(true);
@@ -166,7 +166,7 @@ describe('checkBrevo', () => {
       KEY,
       fakeFetch({
         '/account': { status: 200, body: { email: 'owner@example.com', companyName: 'Example', plan: [{ type: 'free', credits: 300, creditsType: 'sendLimit' }] } },
-        '/senders': { status: 200, body: { senders: [{ email: 'notifications@bizomat.ai', name: 'BIZOMAT', active: true }] } },
+        '/senders': { status: 200, body: { senders: [{ email: 'notifications@bizomat.ai', name: 'KEVOS®', active: true }] } },
         '/senders/domains': { status: 200, body: { domains: [{ domain_name: 'bizomat.ai', authenticated: true, verified: true }] } },
       }),
     );

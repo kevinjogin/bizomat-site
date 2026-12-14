@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2: the company's purchasing and inventory settings (erp_settings), set by an ERP administrator.
+// KEVOS® ERP, Release 2: the company's purchasing and inventory settings (erp_settings), set by an ERP administrator.
 //
 //   purchase order approval limit   a buyer's order at or below it is approved when submitted; above it a procurement
 //                                   manager approves. Not set: every order needs a procurement manager.

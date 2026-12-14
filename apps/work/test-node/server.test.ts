@@ -298,7 +298,7 @@ describe('Node server: under /tasks, as the platform proxy sends bizomat.ai/task
   });
 
   it('starts each page with <base href> for its path, and serves the files under it', async () => {
-    // One system: Project Management's pages open inside BIZOMAT System (/tasks/... answers 302 to /erp/tasks/...).
+    // One system: Project Management's pages open inside KEVOS® System (/tasks/... answers 302 to /erp/tasks/...).
     // Signed out, /erp/tasks/ ends on the System's sign-in page (through the session carry).
     for (const [path, base] of [['/erp/tasks/login', '/erp/tasks/'], ['/erp/tasks/', '/erp/'], ['/erp/login', '/erp/'], ['/login', '/']]) {
       const res = await fetch(`${app.url}${path}`, { headers: { Accept: 'text/html', 'Accept-Encoding': 'br, gzip' } });
@@ -306,7 +306,7 @@ describe('Node server: under /tasks, as the platform proxy sends bizomat.ai/task
       expect(res.headers.get('content-encoding'), path).toBeNull();
       const html = page.replace('<head>', `<head><base href="${base}">`);
       // Inside the System the page carries its title.
-      expect(await res.text(), path).toBe(base.startsWith('/erp/') ? html.replace('<title>Work</title>', '<title>BIZOMAT ERP</title>') : html);
+      expect(await res.text(), path).toBe(base.startsWith('/erp/') ? html.replace('<title>Work</title>', '<title>KEVOS® ERP</title>') : html);
     }
     const js = await fetch(`${app.url}/tasks/assets/app-abc.js`, { headers: { 'Accept-Encoding': 'br' } });
     expect(js.status).toBe(200);

@@ -5,7 +5,7 @@
 // revisions), shortlists, rejects, awards, closes and records the order completed; and every failure the brief names:
 // malware, scanner unavailable, email provider down, invalid registration, expired certificate, rejected and suspended
 // suppliers, cancellation, duplicate notification, another business's records, staff without the right, an expired
-// link and a status change out of order. BIZOMAT takes no payment and is not a party to the order at any step.
+// link and a status change out of order. KEVOS® takes no payment and is not a party to the order at any step.
 import { SELF, env } from 'cloudflare:test';
 import { afterEach, describe, expect, it } from 'vitest';
 import { signup } from './helpers';

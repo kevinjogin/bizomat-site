@@ -1,4 +1,4 @@
-// The one place BIZOMAT talks to Stripe (docs/billing/README.md). The official SDK with its fetch client, so it runs
+// The one place KEVOS® talks to Stripe (docs/billing/README.md). The official SDK with its fetch client, so it runs
 // on Node and in workerd; the API version is the one the SDK pins. Every object read back is checked against the
 // configured environment (test or live): a live object in test, or the reverse, is refused, which also catches a key
 // for the wrong environment swapped in somewhere between this server and Stripe.
@@ -25,7 +25,7 @@ export function stripeFor(cfg: BillingOn): Stripe {
     maxNetworkRetries: 2,
     timeout: 20_000,
     telemetry: false,
-    appInfo: { name: 'BIZOMAT ERP billing', url: 'https://bizomat.ai' },
+    appInfo: { name: 'KEVOS ERP billing', url: 'https://bizomat.ai' },
   };
   if (cfg.apiBase) {
     const protocol = cfg.apiBase.protocol.replace(':', '') as 'http' | 'https';

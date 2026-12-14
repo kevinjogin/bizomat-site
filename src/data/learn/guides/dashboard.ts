@@ -10,7 +10,7 @@ const guide: Guide = {
   title: 'Dashboard and My Work',
   short: 'Dashboard',
   status: 'live',
-  what: 'The Dashboard is the home page of a company in BIZOMAT ERP: one card per module, in the order of the module rail, with the progress figures your roles may see. My Work, in Project Management, lists everything assigned to you by due date, with your health and safety actions.',
+  what: 'The Dashboard is the home page of a company in KEVOS® ERP: one card per module, in the order of the module rail, with the progress figures your roles may see. My Work, in Project Management, lists everything assigned to you by due date, with your health and safety actions.',
   purpose: [
     'See a company’s open tasks, deals, money and operations at a glance.',
     'Open any module of the company from its card.',
@@ -20,7 +20,7 @@ const guide: Guide = {
   ],
   who: ['Owners and managers checking how the business is going', 'Everyone starting their working day', 'People who work in several companies'],
   access: {
-    path: ['BIZOMAT ERP', 'Dashboard'],
+    path: ['KEVOS® ERP', 'Dashboard'],
     href: 'https://bizomat.ai/erp/',
     label: 'Open the Dashboard',
     note: 'My Work is in Project Management’s side menu; bizomat.ai/erp/my-work opens it too.',

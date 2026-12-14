@@ -1,4 +1,4 @@
-// BIZOMAT ERP: the example company (owner's request, 14 Nov 2026: "add example site (Acme) to all users so they can learn
+// KEVOS® ERP: the example company (owner's request, 14 Nov 2026: "add example site (Acme) to all users so they can learn
 // and ensure its demo site only for accounts"). Table: migrations/0019_example_company.sql.
 //
 // Every person gets a company of invented example data of their own, "Acme Studio (example)": a Projects workspace, a
@@ -6,7 +6,7 @@
 // (ERP Release 1) and purchasing and inventory records (ERP Release 2), all named for it and owned by that person alone.
 // From ERP Release 4 part A, quality records too (an inspection plan, a failed inspection, an NCR and a corrective action),
 // and from Release 5 part A supply chain records (a carrier, a sales order shipped and invoiced, a line made to order, a
-// return). From BIZOMAT WHS Release 1, health and safety records (a site in New South Wales, a hazard being controlled,
+// return). From KEVOS® WHS Release 1, health and safety records (a site in New South Wales, a hazard being controlled,
 // an approved JSA, a near miss and an injury with its investigation, actions, and a regulator notification record marked
 // as example data).
 // It is made the first time they open the ERP (the client asks for it), and again only when they ask after removing it.
@@ -173,7 +173,7 @@ async function clearSpaces(c: Context<AppEnv>, userId: string, companyId: string
     );
   }
   const files = await db.prepare('SELECT r2_key FROM mt_files WHERE company_id = ?').bind(companyId).all<{ r2_key: string }>();
-  // BIZOMAT WHS (migrations/0026_whs_core.sql) first: its site jurisdictions point at Maintenance's sites. Incidents,
+  // KEVOS® WHS (migrations/0026_whs_core.sql) first: its site jurisdictions point at Maintenance's sites. Incidents,
   // health records, rule checks, notices and the history refuse deletion except for a whole-company removal written to
   // whs_purges in the same transaction (taken out at the end). Release W2's registers (0044) go first of all: they point
   // at the incidents, at Maintenance's sites, assets and work orders, and at the ERP's products, suppliers, locations,
@@ -331,7 +331,7 @@ async function clearSpaces(c: Context<AppEnv>, userId: string, companyId: string
 }
 
 /**
- * The order BIZOMAT WHS's tables are emptied in when an example company is removed (children before parents; whs_purges
+ * The order KEVOS® WHS's tables are emptied in when an example company is removed (children before parents; whs_purges
  * last, which lets the protected tables' rows go in this one transaction). Release W2's registers first.
  */
 export const WHS_PURGE_ORDER: readonly string[] = [
@@ -459,7 +459,7 @@ async function makeExample(c: Context<AppEnv>, user: AuthUser, companyId: string
 
   await withApi(c, user, async (api) => {
     // ---------------------------------------------------------------- Project Management
-    const ws = await api('Projects', 'POST', '/api/workspaces', { name: EXAMPLE_NAME, description: 'Invented example data to learn BIZOMAT. Only you can see it, and changes here affect nothing else.' });
+    const ws = await api('Projects', 'POST', '/api/workspaces', { name: EXAMPLE_NAME, description: 'Invented example data to learn KEVOS®. Only you can see it, and changes here affect nothing else.' });
     await record('tasks', ws.id);
     const boardIds: string[] = [];
     for (const def of BOARDS(span)) {
@@ -998,7 +998,7 @@ async function makeExample(c: Context<AppEnv>, user: AuthUser, companyId: string
     await api('Modules', 'POST', x('py_run', `/${pay}/action/calculate`), { input: {} });
     await make('cal_instrument', { name: 'Digital caliper (example)', instrumentType: 'Caliper', serialNumber: 'EX-0001', range: '0 to 150 mm', tolerance: '0.02 mm', location: workshop, intervalDays: 365 });
 
-    // ---------------------------------------------------------------- Health and Safety (BIZOMAT WHS, Release 1)
+    // ---------------------------------------------------------------- Health and Safety (KEVOS® WHS, Release 1)
     // The workshop site in New South Wales (its legal pack is not verified, so no deadline is ever computed from it), a
     // hazard at the press brake rated high with an engineering control assigned, an approved JSA for the lens change of
     // the laser cutter, a near miss with an overdue preventive action, an injury with its investigation by five whys and

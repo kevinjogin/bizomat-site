@@ -7,7 +7,7 @@ import { expect, test, type Page } from '@playwright/test';
 const password = 'e2e-Password-123!';
 const unique = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
-/** A new account in BIZOMAT ERP, with its own company and its example company. Returns their ids. */
+/** A new account in KEVOS® ERP, with its own company and its example company. Returns their ids. */
 async function erpAccount(page: Page): Promise<{ own: string; example: string }> {
   await page.goto('/signup');
   await page.getByLabel('Full name').fill('UI Test');

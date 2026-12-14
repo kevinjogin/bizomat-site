@@ -37,7 +37,7 @@ passwordResetRoutes.post('/password-reset', async (c) => {
     userId: u.id,
     to: u.email,
     toName: u.name,
-    data: { template: 'notification', organisation: 'BIZOMAT', title: 'Choose a new password', body: `Someone asked to reset the password of your BIZOMAT account. If it was you, open the link within an hour to choose a new one. If it was not, ignore this email: your password stays as it is.`, url },
+    data: { template: 'notification', organisation: 'KEVOS®', title: 'Choose a new password', body: `Someone asked to reset the password of your KEVOS® account. If it was you, open the link within an hour to choose a new one. If it was not, ignore this email: your password stays as it is.`, url },
     idempotencyKey: `pw-reset:${u.id}:${t}`,
     sensitive: true,
   }).catch(() => null);

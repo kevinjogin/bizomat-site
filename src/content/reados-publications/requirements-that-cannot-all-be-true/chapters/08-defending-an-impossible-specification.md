@@ -72,7 +72,7 @@ With the ranking agreed, the engineer has three candidates.
 
 Both options meet every requirement in layers 1 to 3. Both deliver the same value to the customer, which the customer's operations lead puts at A$60,000 a year in inspection labour and scrap avoided; the 2.21 s difference in cycle time from Chapter 3, about 3.7 hours of station time a year, does not change that figure.
 
-The [two-option comparison](/tools/option-compare/) in BIZOMAT Tools compares two alternatives on annual benefit, cost, delivery time and risk rated from 1 to 5. It combines them into a score using fixed weights, flags results within 10% of each other as too close to call, and shows each option's benefit-to-cost ratio. It also carries a check that matters here: exclude any option that fails a safety, legal or technical requirement before scoring. The score is meant to structure the discussion, not to replace it.
+The [two-option comparison](/tools/option-compare/) in KEVOS® Tools compares two alternatives on annual benefit, cost, delivery time and risk rated from 1 to 5. It combines them into a score using fixed weights, flags results within 10% of each other as too close to call, and shows each option's benefit-to-cost ratio. It also carries a check that matters here: exclude any option that fails a safety, legal or technical requirement before scoring. The score is meant to structure the discussion, not to replace it.
 
 ```figure
 type: compare

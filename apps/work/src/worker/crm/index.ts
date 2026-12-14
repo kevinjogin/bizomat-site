@@ -1,4 +1,4 @@
-// BIZOMAT CRM: the API under /api/crm (signed-in) and /api/crm-public (invitation previews and calendar feeds, whose
+// KEVOS® CRM: the API under /api/crm (signed-in) and /api/crm-public (invitation previews and calendar feeds, whose
 // token is the secret). Mounted by src/worker/app.ts; runs in the same Worker, database and file store as Project
 // Management, on the same accounts and sessions.
 

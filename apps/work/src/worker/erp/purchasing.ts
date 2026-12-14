@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2: purchase orders, goods receipts, the draft bill in Finance and supplier performance
+// KEVOS® ERP, Release 2: purchase orders, goods receipts, the draft bill in Finance and supplier performance
 // (/api/erp/c/:company/...).
 //
 // Purchase order (PO-00001), to an approved supplier only, made from an approved quotation choice, a requisition or
@@ -1088,7 +1088,7 @@ purchasingRoutes.post('/c/:company/receipts/:id/bill', async (c) => {
         issueDate: r.received_date,
         reference,
         taxMode: o.tax_mode,
-        notes: `Made from BIZOMAT ERP goods receipt ${r.number} against purchase order ${o.number}. Check the supplier's invoice before approving.`,
+        notes: `Made from KEVOS® ERP goods receipt ${r.number} against purchase order ${o.number}. Check the supplier's invoice before approving.`,
         action: 'draft',
         lines: billLines,
       });

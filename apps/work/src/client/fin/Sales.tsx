@@ -1685,7 +1685,7 @@ function CreditView({ org, note: d, onEdit, reload }: { org: FinOrgDTO; note: Cr
             ) : (
               <p className="muted small">No refunds recorded.</p>
             )}
-            <p className="muted small">A refund records money already paid back to the customer. BIZOMAT does not move money.</p>
+            <p className="muted small">A refund records money already paid back to the customer. KEVOS® does not move money.</p>
           </section>
         </div>
       </div>
@@ -1827,7 +1827,7 @@ function RefundDialog({ org, note, onClose, onDone }: { org: FinOrgDTO; note: Cr
       }
     >
       <div className="stack">
-        <Hint>Record money you have already paid back to the customer, for example by bank transfer. BIZOMAT does not move money.</Hint>
+        <Hint>Record money you have already paid back to the customer, for example by bank transfer. KEVOS® does not move money.</Hint>
         <div className="field">
           <label htmlFor="rf-account">Paid from</label>
           <AccountSelect id="rf-account" kind="money" value={accountId} onChange={setAccountId} emptyLabel="Choose a bank account, card or cash" required />

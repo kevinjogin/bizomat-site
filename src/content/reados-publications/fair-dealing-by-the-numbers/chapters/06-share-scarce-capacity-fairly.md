@@ -77,7 +77,7 @@ The owner and the production manager agree the weights before requesting quotes:
 | Quality rating | 4 | 3 |
 | Reliability rating | 4 | 3 |
 
-The BIZOMAT [supplier comparison](/tools/supplier-compare/) scores each criterion from 0 to 100: the lowest price scores 100 and a dearer price scores in proportion, the shortest lead time scores 100 and a longer one in proportion, and each rating out of 5 is converted to a percentage. It combines the four with the stated weights, normalising them if they do not add to 100, and reports a weighted total for each supplier. It excludes any supplier rated 1 or 2 on quality or reliability, whatever its price, and it calls the result too close to call if the totals differ by less than 3 points.
+The KEVOS® [supplier comparison](/tools/supplier-compare/) scores each criterion from 0 to 100: the lowest price scores 100 and a dearer price scores in proportion, the shortest lead time scores 100 and a longer one in proportion, and each rating out of 5 is converted to a percentage. It combines the four with the stated weights, normalising them if they do not add to 100, and reports a weighted total for each supplier. It excludes any supplier rated 1 or 2 on quality or reliability, whatever its price, and it calls the result too close to call if the totals differ by less than 3 points.
 
 On the agreed weights, firm A scores 79.2 for price, 100 for lead time, 80 for quality and 80 for reliability, a weighted total of 83.75. Firm B scores 100 for price, 55.6 for lead time, 60 for quality and 60 for reliability, a weighted total of 71.11. Firm A wins by more than 12 points.
 

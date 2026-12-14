@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// BIZOMAT website design audit: loads every page template (scripts/design-audit/pages.mjs) at each width and in both
+// KEVOS® website design audit: loads every page template (scripts/design-audit/pages.mjs) at each width and in both
 // themes in Chromium, with the site's real headers (the CSP included), and reports layout flaws: a page wider than the
 // screen, content outside its card or box, text cut off or on top of other text, button labels that overflow or wrap
 // to three lines, stretched images and images without a size, text below WCAG AA contrast, controls without a

@@ -23,7 +23,7 @@ The second moment of area depends on how much material the section has and how f
 
 ## A tool whose range stops short of the requirement
 
-The [beam sizing tool](/tools/beam-sizing/) in BIZOMAT Tools calculates the section a beam needs for a uniform load and a point load together: the maximum bending moment, the section modulus for an allowable stress, the second moment of area for a deflection limit expressed as the span divided by a number, and the utilisation of a section you choose. Its limitations are stated: it assumes an elastic, laterally restrained beam, and it does not check shear or local bearing at supports and loads.
+The [beam sizing tool](/tools/beam-sizing/) in KEVOS® Tools calculates the section a beam needs for a uniform load and a point load together: the maximum bending moment, the section modulus for an allowable stress, the second moment of area for a deflection limit expressed as the span divided by a number, and the utilisation of a section you choose. Its limitations are stated: it assumes an elastic, laterally restrained beam, and it does not check shear or local bearing at supports and loads.
 
 The deflection limit field accepts values from span ÷ 50 to span ÷ 5,000, the range that covers floors, frames and most machine structures. The inspection station's requirement is 1,600 mm ÷ 0.010 mm, or span ÷ 160,000, thirty-two times stiffer than the tool's tightest setting. That is not a fault in the tool. It is a sign that the requirement lies well outside ordinary structural practice, which is itself worth noticing.
 

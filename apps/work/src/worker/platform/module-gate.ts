@@ -14,7 +14,7 @@ export function moduleGate(m: ModuleKey): MiddlewareHandler<AppEnv> {
     if (companyId && !(await moduleEnabled(c.env.DB, m, companyId))) {
       // Not a member: the usual 404 (loadErpAccess throws it), never a hint that the company exists.
       await loadErpAccess(c.env.DB, companyId, c.get('user'));
-      throw new HttpError(403, `${MODULES[m].label} is switched off for this company. Ask BIZOMAT support if you need it.`, { code: 'MODULE_DISABLED', module: m });
+      throw new HttpError(403, `${MODULES[m].label} is switched off for this company. Ask KEVOS® support if you need it.`, { code: 'MODULE_DISABLED', module: m });
     }
     await next();
   };

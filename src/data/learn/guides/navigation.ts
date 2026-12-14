@@ -1,6 +1,6 @@
 import type { Guide } from '../types.ts';
 
-// Finding your way around BIZOMAT ERP. Facts: the module rail and "Report a fault"
+// Finding your way around KEVOS® ERP. Facts: the module rail and "Report a fault"
 // (apps/work/src/client/components/layout/SuiteRail.tsx, apps/work/src/client/system/maintenance/ReportFault.tsx and
 // Requests.tsx), the top bar, company switcher and side menu (apps/work/src/client/system/SystemApp.tsx: Shell,
 // CompanySwitcher, ThemeButton, Profile), the phone layout (apps/work/src/client/styles/app.css) and the company being
@@ -11,19 +11,19 @@ const guide: Guide = {
   title: 'Finding your way around',
   short: 'Navigation',
   status: 'live',
-  what: 'Every screen of BIZOMAT ERP has the same frame: the module rail on the left, a top bar with the company switcher and your profile, and the menu of the page you are in. This guide shows where each control is, on a computer and on a phone.',
+  what: 'Every screen of KEVOS® ERP has the same frame: the module rail on the left, a top bar with the company switcher and your profile, and the menu of the page you are in. This guide shows where each control is, on a computer and on a phone.',
   purpose: [
     'Move between modules with the module rail.',
     'Change the company you are working in.',
     'Use each module’s own side menu: Engineering, Procurement, Warehouse, Maintenance and Health and Safety list only their own sections.',
     'Report a fault from any screen.',
-    'Use BIZOMAT ERP on a phone.',
+    'Use KEVOS® ERP on a phone.',
   ],
-  who: ['Everyone who uses BIZOMAT ERP', 'New staff in their first week', 'People who work on a phone in the warehouse, on the shop floor or on site'],
+  who: ['Everyone who uses KEVOS® ERP', 'New staff in their first week', 'People who work on a phone in the warehouse, on the shop floor or on site'],
   access: {
-    path: ['BIZOMAT ERP', 'Dashboard'],
+    path: ['KEVOS® ERP', 'Dashboard'],
     href: 'https://bizomat.ai/erp/',
-    label: 'Open BIZOMAT ERP',
+    label: 'Open KEVOS® ERP',
   },
   tutorials: [
     {
@@ -31,7 +31,7 @@ const guide: Guide = {
       title: 'Move between modules with the rail',
       outcome: 'You can open any module and come back to the Dashboard.',
       steps: [
-        { title: 'Find the rail', body: 'The dark bar on the left of every screen is the module rail. The BIZOMAT mark at its top opens the Dashboard.', where: 'Dashboard' },
+        { title: 'Find the rail', body: 'The dark bar on the left of every screen is the module rail. The KEVOS® mark at its top opens the Dashboard.', where: 'Dashboard' },
         { title: 'Open a module', body: 'Choose an entry: Dashboard, Project Management, Sales and CRM, Finance and Accounting, Product Management, Engineering, Procurement, Warehouse, Maintenance, Health and Safety, Reports or Administration. The entry you are in is highlighted.', where: 'Project Management' },
         { title: 'Read a module’s description', body: 'Rest the pointer on an entry to see what it holds, for example "Reports: every report of your tools in one place".' },
         { title: 'Use the module’s own menu', body: 'Each tool keeps its own menu next to the rail. In Sales and CRM it lists Overview, Leads, Contacts, Companies, Deals and more; in Project Management, Home, My Work, Inbox, Boards and more.' },
@@ -66,7 +66,7 @@ const guide: Guide = {
     {
       id: 'on-a-phone',
       title: 'Work on a phone',
-      outcome: 'You can use BIZOMAT ERP in a phone’s browser.',
+      outcome: 'You can use KEVOS® ERP in a phone’s browser.',
       steps: [
         { title: 'Open the ERP in the browser', body: 'Go to bizomat.ai/erp in the phone’s browser and sign in. There is no app to install.' },
         { title: 'Use the bar at the bottom', body: 'On a phone the module rail becomes a bar along the bottom of the screen. Swipe it sideways to reach Reports, Administration and Report a fault.', where: 'Report a fault' },
@@ -101,14 +101,14 @@ const guide: Guide = {
     { q: 'Where are Inventory, Supply Chain, Manufacturing and Quality now?', a: 'Inventory is Stock and Supply Chain is Orders and dispatch, both in Warehouse; Manufacturing and Quality are in Engineering, with Design and CAD Automation. Procurement has its own entry in the rail. The old Operations page now opens the Dashboard, which shows every module’s progress.' },
     { q: 'Why does the menu look different inside Sales and CRM or Project Management?', a: 'Each tool keeps its own menu and top bar. The module rail stays on the left, so you can always get back to the Dashboard or another module.' },
     { q: 'I do not see Company Admin or CAD Automation in the menus. Why?', a: 'Company Admin shows only for the owner and administrators of a registered company where the Company Admin console is switched on, which it is not yet. CAD Automation is in Engineering’s side menu, under CAD Automation (/learn/cad-automation/).' },
-    { q: 'A module says it is off for this company. What does that mean?', a: 'A BIZOMAT platform administrator can switch a module off for a company. Its pages then say the module is off for that company. Ask BIZOMAT support through bizomat.ai/contact/ (/learn/trouble-access/).' },
-    { q: 'My old bookmarks go to bizomat.ai/tasks, /crm or /finance. Do they still work?', a: 'Yes. Those addresses forward to the same page inside BIZOMAT ERP, at bizomat.ai/erp/tasks, /erp/crm and /erp/finance.' },
+    { q: 'A module says it is off for this company. What does that mean?', a: 'A KEVOS® platform administrator can switch a module off for a company. Its pages then say the module is off for that company. Ask KEVOS® support through bizomat.ai/contact/ (/learn/trouble-access/).' },
+    { q: 'My old bookmarks go to bizomat.ai/tasks, /crm or /finance. Do they still work?', a: 'Yes. Those addresses forward to the same page inside KEVOS® ERP, at bizomat.ai/erp/tasks, /erp/crm and /erp/finance.' },
     { q: 'Who can use Report a fault?', a: 'Anyone who works in a company, whatever their role. People who were only added to one of a company’s tools do not see its maintenance, and the window says "You are not in a company with maintenance yet." when there is no company to report to.' },
   ],
   related: ['what-is-bizomat', 'account-and-sign-in', 'companies', 'dashboard', 'maintenance'],
   workflows: ['maintenance-request-to-work-order'],
   notYet: [
-    { text: 'A new look for the website and BIZOMAT ERP, with a Comfortable or Compact density saved on your account.', status: 'in-development' },
+    { text: 'A new look for the website and KEVOS® ERP, with a Comfortable or Compact density saved on your account.', status: 'in-development' },
   ],
   keywords: ['menu', 'sidebar', 'side menu', 'rail', 'module rail', 'navigation bar', 'top bar', 'switch company', 'mobile', 'phone', 'tablet', 'report a fault', 'breakdown', 'where is'],
   sources: [

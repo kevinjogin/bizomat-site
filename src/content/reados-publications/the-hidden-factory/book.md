@@ -4,8 +4,8 @@ subtitle: Where good output conceals a second production queue
 description: Follow a thousand panel kits through inspection, repair and return. Reconcile first-pass yield, repeat visits, station hours and the cost of an approved recovery.
 category: Manufacturing
 tags: [manufacturing, quality, operations, finance]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-13

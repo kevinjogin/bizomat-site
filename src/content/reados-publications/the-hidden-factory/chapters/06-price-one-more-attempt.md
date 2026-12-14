@@ -35,7 +35,7 @@ The cheaper expected route may require time the station cannot supply before dis
 
 A decision on one kit can still cost A$60 if the attempt fails. Expected cost describes the average across comparable decisions. Keep an allowance for the actual consequence of failure and retain the authorised quality decision independently. Nina records the price assumptions, the source of the probability and the date on which the comparison should be reviewed.
 
-Compare expected incremental recovery and replacement cost for one authorised attempt. See the [BIZOMAT guide](/tools/rework-versus-scrap/) for the inputs and use the [calculator](/tools/?tool=rework-versus-scrap) to check the applicable step.
+Compare expected incremental recovery and replacement cost for one authorised attempt. See the [KEVOS® guide](/tools/rework-versus-scrap/) for the inputs and use the [calculator](/tools/?tool=rework-versus-scrap) to check the applicable step.
 
 Review the preceding method in [Expose the displaced order](/reados/publications/the-hidden-factory/expose-the-displaced-order/).
 

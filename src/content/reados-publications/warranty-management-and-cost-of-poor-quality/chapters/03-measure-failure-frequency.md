@@ -29,7 +29,7 @@ The last column in the worksheets counts shipped units without a confirmed failu
 
 Read the three sheets as tests of the shipment denominator, repeat events and product identification respectively. Check that no row gives more distinct failed units than accepted cases or shipped products. A valid file should pass both tests before any percentage reaches the management pack.
 
-Compare case frequency and distinct failed units on the same shipments. See the [BIZOMAT guide](/tools/warranty-claim-rate/) for the inputs and use the [calculator](/tools/?tool=warranty-claim-rate) to check the applicable step.
+Compare case frequency and distinct failed units on the same shipments. See the [KEVOS® guide](/tools/warranty-claim-rate/) for the inputs and use the [calculator](/tools/?tool=warranty-claim-rate) to check the applicable step.
 
 Review the preceding method in [Classify customer complaints](/reados/publications/warranty-management-and-cost-of-poor-quality/classify-customer-complaints/).
 

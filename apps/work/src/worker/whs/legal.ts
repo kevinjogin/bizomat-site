@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: the jurisdiction engine (brief sections 3, 8 and 21 to 23).
+// KEVOS® WHS, Release 1: the jurisdiction engine (brief sections 3, 8 and 21 to 23).
 //
 // Packs (whs_packs) are platform data: a country, a state or province, the regulator, and its instruments (legislation,
 // regulations, approved codes of practice, standards, government guidance, model laws) and versioned rules (notifiable
@@ -330,7 +330,7 @@ legalRoutes.get('/packs/:pack', async (c) => {
 });
 
 export const VERIFY_NOTICE =
-  'Legal content in BIZOMAT WHS is a starting point, not legal advice. Each instrument and rule shows whether it is verified. A competent person must verify it against the official source before it is relied on. Until a rule is verified, BIZOMAT never computes a deadline from it or flags an incident with it. BIZOMAT does not submit notifications to regulators.';
+  'Legal content in KEVOS® WHS is a starting point, not legal advice. Each instrument and rule shows whether it is verified. A competent person must verify it against the official source before it is relied on. Until a rule is verified, KEVOS® never computes a deadline from it or flags an incident with it. KEVOS® does not submit notifications to regulators.';
 
 // ------------------------------------------------------------------ platform administration (/api/admin/whs)
 
@@ -377,7 +377,7 @@ legalAdminRoutes.get('/packs/:pack', async (c) => {
     pack: packDTO(p),
     instruments: (ins.results as any[]).map((i) => instrumentDTO(i, true)),
     rules: (rules.results as any[]).map((r) => ruleDTO(r, true)),
-    events: (events.results as any[]).map((e) => ({ id: e.id, action: e.action, entityType: e.entity_type, entityId: e.entity_id, summary: e.summary, actorName: e.actor_name ?? (e.actor_id ? null : 'BIZOMAT (seed)'), before: parseJson(e.before_json, null), after: parseJson(e.after_json, null), at: e.created_at })),
+    events: (events.results as any[]).map((e) => ({ id: e.id, action: e.action, entityType: e.entity_type, entityId: e.entity_id, summary: e.summary, actorName: e.actor_name ?? (e.actor_id ? null : 'KEVOS® (seed)'), before: parseJson(e.before_json, null), after: parseJson(e.after_json, null), at: e.created_at })),
     // how many sites use it, across all companies (a count only, never which companies)
     sites: Number((sites.results[0] as any)?.n ?? 0),
     notice: VERIFY_NOTICE,

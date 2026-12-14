@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: incidents, investigations and regulatory notification (brief sections 7 and 8).
+// KEVOS® WHS, Release 1: incidents, investigations and regulatory notification (brief sections 7 and 8).
 //
 // Incidents: every person in the company may report one (a short form first, made for a phone, with photos) and
 // follows their own report. The workflow: Reported, Immediate response, Classified (kind, severity, outcome, body part,
@@ -17,7 +17,7 @@
 // verified rule in effect on the incident's date flags it as potentially notifiable and gives a due time. A WHS
 // manager records the decision with reasons (the system never decides), the person responsible, the checklist, and
 // the submission as it was made: method, date and time, who submitted it, the regulator's reference and a confirmation
-// file. An incident is never shown as notified without that record; BIZOMAT does not submit to regulators.
+// file. An incident is never shown as notified without that record; KEVOS® does not submit to regulators.
 
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -179,7 +179,7 @@ async function escalateSerious(c: any, a: WhsAccess, i: any) {
       userIds: to,
       kind: 'serious_incident',
       title: i.confidential ? `Serious confidential incident reported: ${i.number}` : `Serious incident reported: ${i.number}, ${i.title}`,
-      body: `${WHS_KIND_LABEL(INCIDENT_KINDS, i.kind)}${site}, ${i.occurred_date}. Open it in BIZOMAT WHS to respond and decide whether it is notifiable.`,
+      body: `${WHS_KIND_LABEL(INCIDENT_KINDS, i.kind)}${site}, ${i.occurred_date}. Open it in KEVOS® WHS to respond and decide whether it is notifiable.`,
       link: `/c/${a.companyId}/whs/incidents/${i.id}`,
       entityType: 'incident',
       entityId: i.id,
@@ -203,7 +203,7 @@ async function alertNotifiable(c: any, a: WhsAccess, i: any, checks: { verified:
       userIds: (await escalationList(c.env.DB, a, !!i.confidential)).filter((u) => u !== a.userId),
       kind: 'potentially_notifiable',
       title: `${i.number} may be notifiable: a WHS manager must decide`,
-      body: `A verified rule of the site's jurisdiction covers this incident.${due ? ` Its deadline: ${new Date(due).toISOString().replace('T', ' ').slice(0, 16)} UTC.` : ''} BIZOMAT does not decide or submit: record the decision and the submission in the incident.`,
+      body: `A verified rule of the site's jurisdiction covers this incident.${due ? ` Its deadline: ${new Date(due).toISOString().replace('T', ' ').slice(0, 16)} UTC.` : ''} KEVOS® does not decide or submit: record the decision and the submission in the incident.`,
       link: `/c/${a.companyId}/whs/incidents/${i.id}/notification`,
       entityType: 'incident',
       entityId: i.id,
@@ -862,7 +862,7 @@ async function notification(db: D1Database, a: WhsAccess, i: any) {
     evaluations: Number(evaluations?.n ?? 0),
     notices: notices.results.map((n) => ({ ...noticeDTO(n), files: files[n.id] })),
     notice: VERIFY_NOTICE,
-    noSubmission: 'BIZOMAT does not submit notifications to regulators. Notify the regulator yourself, then record here how and when it was done and the regulator’s reference.',
+    noSubmission: 'KEVOS® does not submit notifications to regulators. Notify the regulator yourself, then record here how and when it was done and the regulator’s reference.',
     can: { decide: a.can.notify, evaluate: a.can.assess },
   };
 }

@@ -1,7 +1,7 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream B: the hazardous chemicals
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream B: the hazardous chemicals
 // register: the list with its views and filters, a new entry (from a product or WHS's own), an entry with its places,
 // safety data sheets, label checks and control reviews, and the CSV import with its dry run. Every member reads the
-// register and the current sheets; WHS staff keep it. BIZOMAT classifies nothing: the classification shown is the one
+// register and the current sheets; WHS staff keep it. KEVOS® classifies nothing: the classification shown is the one
 // written on the current sheet.
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -23,7 +23,7 @@ export interface SdsVersion { id: string; status: string; statusLabel: string; n
 interface Place { id: string; siteName: string | null; locationCode: string | null; warehouseName: string | null; area: string; maxQuantity: number | null; unit: string; removed: boolean }
 interface EntryView { chemical: Entry; sds: { current: SdsVersion | null; versions: SdsVersion[] }; places: Place[]; onHand: { locationCode: string; warehouseName: string; siteName: string | null; quantity: number }[] | null; labelChecks: any[]; reviews: any[]; reviewDue: string; reviewOverdue: boolean; reviewSuggested: boolean; retention: Retention; files: any[]; history: any[]; can: { edit: boolean; view: boolean; quantities: boolean } }
 
-/** The classification as written on the sheet (BIZOMAT classifies nothing); pictogram codes are written, not only drawn. */
+/** The classification as written on the sheet (KEVOS® classifies nothing); pictogram codes are written, not only drawn. */
 export function Classification({ sds }: { sds: Pick<SdsSummary, 'signalWord' | 'hazardClasses' | 'pictograms' | 'notClassified'> | null }) {
   if (!sds) return <span className="badge warning">No current safety data sheet</span>;
   if (sds.notClassified) return <span className="small">Not classified as hazardous on its sheet</span>;
@@ -45,7 +45,7 @@ export function ChemicalsPage({ companyId, me }: { companyId: string; me: WhsMe 
   return (
     <div className="stack">
       <div className="row wrap">
-        <p className="muted small grow">BIZOMAT classifies nothing: each entry shows the classification written on its current safety data sheet.</p>
+        <p className="muted small grow">KEVOS® classifies nothing: each entry shows the classification written on its current safety data sheet.</p>
         {me.can.registers ? <Link className="btn primary" to={whsPage(companyId, '/chemicals/new')}><Icon name="plus" /> New entry</Link> : null}
         {me.can.registers ? <Link className="btn" to={whsPage(companyId, '/chemicals/import')}><Icon name="upload" /> Import</Link> : null}
         <a className="btn" href={csvHref(companyId, `/chemicals?${query}`)} download><Icon name="download" /> Export CSV</a>
@@ -152,7 +152,7 @@ export function SdsUploadDialog({ title, path, current, onClose, onSaved }: { ti
   return (
     <Modal wide title={title} onClose={onClose} footer={<><button type="button" className="btn" onClick={onClose}>Back</button><button type="button" className="btn primary" disabled={!file || !String(v.nameOnSds ?? '').trim() || busy} onClick={() => void save()}>{busy ? 'Saving…' : 'Add this version'}</button></>}>
       <div className="stack">
-        <p className="small muted">The sheet is kept exactly as obtained. Copy what it says: BIZOMAT does not classify or change it. {current ? 'The current version becomes superseded and is kept.' : ''}</p>
+        <p className="small muted">The sheet is kept exactly as obtained. Copy what it says: KEVOS® does not classify or change it. {current ? 'The current version becomes superseded and is kept.' : ''}</p>
         {err ? <p className="whs-warning small" role="alert">{err}</p> : null}
         <div className="form-grid">
           <div className="field span-2"><label htmlFor="sds-file">The sheet (PDF or picture, required)</label><input id="sds-file" type="file" accept=".pdf,image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></div>

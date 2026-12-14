@@ -1,4 +1,4 @@
-// BIZOMAT billing (src/worker/billing, docs/billing/README.md): per-user Stripe subscriptions for registered companies.
+// KEVOS® billing (src/worker/billing, docs/billing/README.md): per-user Stripe subscriptions for registered companies.
 //
 // No call leaves the test: api.stripe.com is answered by an in-memory stand-in (below) that keeps customers, Checkout
 // sessions, subscriptions and invoices, honours idempotency keys like Stripe and records every request. The official
@@ -70,7 +70,7 @@ function price(id: string, interval: 'month' | 'year', amount: number, over: Obj
     unit_amount: amount,
     tax_behavior: 'exclusive',
     recurring: { interval, interval_count: 1, usage_type: 'licensed' },
-    product: { id: 'prod_vitestSeats', object: 'product', active: true, name: 'BIZOMAT ERP (per user)' },
+    product: { id: 'prod_vitestSeats', object: 'product', active: true, name: 'KEVOS® ERP (per user)' },
     ...over,
   };
 }
@@ -133,7 +133,7 @@ function invoiceObj(sub: Obj, over: Obj = {}): Obj {
     hosted_invoice_url: 'https://invoice.stripe.com/i/vitest',
     invoice_pdf: 'https://pay.stripe.com/invoice/vitest/pdf',
     parent: { type: 'subscription_details', subscription_details: { subscription: sub.id, metadata: {} } },
-    lines: { object: 'list', data: [{ id: sid('il'), description: `${item.quantity} × BIZOMAT ERP (per user)`, amount: subtotal, quantity: item.quantity, parent: { subscription_item_details: { proration: false } } }] },
+    lines: { object: 'list', data: [{ id: sid('il'), description: `${item.quantity} × KEVOS® ERP (per user)`, amount: subtotal, quantity: item.quantity, parent: { subscription_item_details: { proration: false } } }] },
     ...over,
   };
   fake.invoices.set(id, inv);
@@ -208,7 +208,7 @@ function stripeApi(method: string, path: string, q: URLSearchParams): Response {
     const qty = Number(q.get('subscription_details[items][0][quantity]') ?? s.items.data[0].quantity);
     const p = fake.prices.get(q.get('subscription_details[items][0][price]') ?? s.items.data[0].price.id)!;
     const subtotal = qty * p.unit_amount;
-    return json(200, { object: 'invoice', livemode: fake.live, currency: 'aud', subtotal, total: subtotal, total_taxes: [], amount_due: subtotal, period_start: nowS(), period_end: nowS() + 86400 * 30, next_payment_attempt: nowS() + 86400 * 30, lines: { data: [{ description: `${qty} × BIZOMAT ERP (per user)`, amount: subtotal, quantity: qty, parent: { subscription_item_details: { proration: false } } }] } });
+    return json(200, { object: 'invoice', livemode: fake.live, currency: 'aud', subtotal, total: subtotal, total_taxes: [], amount_due: subtotal, period_start: nowS(), period_end: nowS() + 86400 * 30, next_payment_attempt: nowS() + 86400 * 30, lines: { data: [{ description: `${qty} × KEVOS® ERP (per user)`, amount: subtotal, quantity: qty, parent: { subscription_item_details: { proration: false } } }] } });
   }
   if (res === 'invoices' && method === 'GET') return fake.invoices.has(id) ? json(200, fake.invoices.get(id)) : missing('invoice');
   if (res === 'invoices' && method === 'POST' && sub2 === 'pay') return fake.invoices.has(id) ? json(200, { ...fake.invoices.get(id), status: 'paid' }) : missing('invoice');
@@ -792,7 +792,7 @@ describe('free mode (BIZOMAT_BILLING_LOCK)', () => {
     await setSetting('audience', 'everyone');
     const page = await okJson(await call(owner, 'GET', `/api/billing/c/${co.id}`, undefined, LOCK));
     expect(page.billing).toMatchObject({ enabled: false, free: true, canSubscribe: false });
-    expect(page.billing.whyNot).toMatch(/BIZOMAT is free for every company/);
+    expect(page.billing.whyNot).toMatch(/KEVOS® is free for every company/);
     expect(page.prices).toEqual({ month: null, year: null });
     expect(page.entitled).toEqual({ allowed: true, why: 'free' });
     const cfg = await okJson(await call(owner, 'GET', '/api/billing/config', undefined, LOCK));

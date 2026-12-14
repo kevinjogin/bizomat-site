@@ -7,7 +7,7 @@ tags:
   - systems
   - quality
   - process-improvement
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -225,4 +225,4 @@ Version control records every change to software, with its author, date and reas
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples in this article are illustrations.*

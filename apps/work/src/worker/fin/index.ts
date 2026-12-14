@@ -1,4 +1,4 @@
-// BIZOMAT Finance: the API under /api/fin (signed-in) and /api/fin-public (invitation previews, whose token is the
+// KEVOS® Finance: the API under /api/fin (signed-in) and /api/fin-public (invitation previews, whose token is the
 // secret). Mounted by src/worker/app.ts; runs in the same Worker, database and file store as Project Management and
 // the CRM, on the same accounts and sessions. The app shows it at /finance.
 

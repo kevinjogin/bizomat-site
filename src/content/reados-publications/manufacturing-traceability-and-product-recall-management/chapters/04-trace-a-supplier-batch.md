@@ -45,7 +45,7 @@ For each uncertain interval record the earliest and latest serial, the relevant 
 
 Give the responsible team the original lists, the intersection report, the additional serial list and the open stores discrepancy. A quantity exercise does not determine the real boundaries of a recall. Actual decisions require the authorised team to assess all relevant evidence and obligations.
 
-Combine overlapping serial lists and additional mixed stock for review. See the [BIZOMAT guide](/tools/batch-traceability/) for the inputs and use the [calculator](/tools/?tool=batch-traceability) to check the applicable step.
+Combine overlapping serial lists and additional mixed stock for review. See the [KEVOS® guide](/tools/batch-traceability/) for the inputs and use the [calculator](/tools/?tool=batch-traceability) to check the applicable step.
 
 Review the preceding method in [Rebuild production genealogy](/reados/publications/manufacturing-traceability-and-product-recall-management/rebuild-production-genealogy/).
 

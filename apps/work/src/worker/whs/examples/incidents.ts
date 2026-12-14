@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream A: the example's incident record (design-w2.md, section 9). On the existing hand-cut
+// KEVOS® WHS, Release W2, stream A: the example's incident record (design-w2.md, section 9). On the existing hand-cut
 // injury: the person (an invented name, from an invented labour hire business), a follow-up "the regulator said no
 // written notice is needed (example)" on its notification record, and its site preservation record. The example's
 // submission was made online before the registers existed, so it holds no telephone details. All invented; no email.

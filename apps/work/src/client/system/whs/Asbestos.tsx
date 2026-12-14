@@ -1,6 +1,6 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream C: asbestos registers. Every
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream C: asbestos registers. Every
 // member reads them and their plans; WHS staff keep them. A register holds entries or a dated statement that no asbestos
-// is identified, never both. BIZOMAT never decides whether material is asbestos: it records what a competent person
+// is identified, never both. KEVOS® never decides whether material is asbestos: it records what a competent person
 // identified or what the company assumes.
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
@@ -61,7 +61,7 @@ export function AsbestosPage({ companyId, me }: { companyId: string; me: WhsMe }
         {me.can.registers ? <button type="button" className="btn primary" onClick={() => setAdding(true)}><Icon name="plus" /> New register</button> : null}
         {me.can.view ? <a className="btn" href={csvHref(companyId, '/asbestos')} download><Icon name="download" /> Export CSV</a> : null}
       </div>
-      <p className="small muted">BIZOMAT records what a competent person identified or what the company assumes; it never decides whether material is asbestos.</p>
+      <p className="small muted">KEVOS® records what a competent person identified or what the company assumes; it never decides whether material is asbestos.</p>
       {q.error ? <ErrorBox error={q.error} retry={() => q.refetch()} /> : !q.data ? <Loading /> : !q.data.registers.length ? <EmptyState icon="building" title="No asbestos registers" /> : (
         <div className="crm-table-scroll">
           <table className="data-table responsive mt-table">
@@ -148,7 +148,7 @@ export function AsbestosRegisterDetail({ companyId, me }: { companyId: string; m
       {dialog === 'statement' ? <W2FormDialog title="No asbestos is identified" me={me} submitLabel="Record the statement" intro="Only while the register has no entry that is not removed. Say what the statement relies on." initial={{ on: localToday() }} fields={[{ key: 'on', label: 'Date', type: 'date', required: true }, { key: 'basis', label: 'What it relies on', type: 'textarea', required: true, max: 2000 }]} onSubmit={async (v) => !!(await act(() => post(whsPath(companyId, `/asbestos/${r.id}/statement`), { none: true, on: v.on, basis: v.basis }), 'Statement recorded'))} onClose={() => setDialog('')} /> : null}
       {dialog === 'withdraw' ? <W2FormDialog title="Withdraw the statement" me={me} submitLabel="Withdraw" fields={[{ key: 'reason', label: 'Why', type: 'textarea', required: true, max: 1000 }]} onSubmit={async (v) => !!(await act(() => post(whsPath(companyId, `/asbestos/${r.id}/statement`), { none: false, reason: v.reason }), 'Statement withdrawn'))} onClose={() => setDialog('')} /> : null}
       {dialog === 'plan' ? <PlanDialog companyId={companyId} me={me} registerId={r.id} onClose={() => setDialog('')} /> : null}
-      {dialog === 'handover' ? <W2FormDialog title={`Hand over ${r.number}`} me={me} submitLabel="Hand over" intro="The register is then kept as it was, and the copy given is recorded. BIZOMAT sends nothing." initial={{ on: localToday() }} fields={[{ key: 'on', label: 'Date', type: 'date', required: true }, { key: 'to', label: 'Handed over to', type: 'text', required: true }, { key: 'method', label: 'How', type: 'select', options: me.lists.registers.copyMethods }, { key: 'note', label: 'Note', type: 'textarea', max: 1000 }]} onSubmit={async (v) => !!(await act(() => post(whsPath(companyId, `/asbestos/${r.id}/handover`), apiValues([{ key: 'on', label: '', type: 'date' }, { key: 'to', label: '', type: 'text' }, { key: 'method', label: '', type: 'text' }, { key: 'note', label: '', type: 'text' }], v)), 'Handed over'))} onClose={() => setDialog('')} /> : null}
+      {dialog === 'handover' ? <W2FormDialog title={`Hand over ${r.number}`} me={me} submitLabel="Hand over" intro="The register is then kept as it was, and the copy given is recorded. KEVOS® sends nothing." initial={{ on: localToday() }} fields={[{ key: 'on', label: 'Date', type: 'date', required: true }, { key: 'to', label: 'Handed over to', type: 'text', required: true }, { key: 'method', label: 'How', type: 'select', options: me.lists.registers.copyMethods }, { key: 'note', label: 'Note', type: 'textarea', max: 1000 }]} onSubmit={async (v) => !!(await act(() => post(whsPath(companyId, `/asbestos/${r.id}/handover`), apiValues([{ key: 'on', label: '', type: 'date' }, { key: 'to', label: '', type: 'text' }, { key: 'method', label: '', type: 'text' }, { key: 'note', label: '', type: 'text' }], v)), 'Handed over'))} onClose={() => setDialog('')} /> : null}
     </div>
   );
 }

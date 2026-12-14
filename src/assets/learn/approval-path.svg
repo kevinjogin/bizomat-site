@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 230" role="img" aria-labelledby="ap-title ap-desc" class="lv">
-  <title id="ap-title">How approvals work in BIZOMAT ERP</title>
+  <title id="ap-title">How approvals work in KEVOS® ERP</title>
   <desc id="ap-desc">A record starts as a draft. The person who drafted it submits it. A different person with the approving role approves or rejects it: nobody approves what they drafted. A rejected record goes back to draft to be changed. An approved record moves on, for example a purchase order is sent, a revision is released or a routing is used in production, and it can no longer be changed in place.</desc>
   <defs><marker id="ap-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="lv-arrowhead"/></marker></defs>
   <rect x="20" y="70" width="150" height="70" rx="12" class="lv-box"/><text x="95" y="102" class="lv-head" text-anchor="middle">Draft</text><text x="95" y="124" class="lv-small" text-anchor="middle">you create and edit</text>

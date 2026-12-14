@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream D: a safety talk. Members sign
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream D: a safety talk. Members sign
 // themselves on from a phone with one button (or by scanning the QR code the presenter shows); the presenter adds the
 // names of people without an account and closes the talk; a closed talk is kept as it is. The sign-on result is
 // announced from a live region that exists before its text.
@@ -108,7 +108,7 @@ export function TalkDetail({ companyId, me }: { companyId: string; me: WhsMe }) 
         />
       ) : null}
       {dialog === 'name' ? (
-        <W2FormDialog title="Add a name" me={me} submitLabel="Add" intro="For someone without a BIZOMAT account, type their name. Or choose a member who could not sign on themself." fields={[{ key: 'userId', label: 'A member', type: 'person' }, { key: 'name', label: 'Or a name', type: 'text' }]} ready={(v) => !!v.userId || !!String(v.name ?? '').trim()} onSubmit={async (v) => !!(await act(() => post(whsPath(companyId, `/talks/${t.id}/attendees`), v.userId ? { userId: v.userId } : { name: v.name }), 'Name added'))} onClose={() => setDialog('')} />
+        <W2FormDialog title="Add a name" me={me} submitLabel="Add" intro="For someone without a KEVOS® account, type their name. Or choose a member who could not sign on themself." fields={[{ key: 'userId', label: 'A member', type: 'person' }, { key: 'name', label: 'Or a name', type: 'text' }]} ready={(v) => !!v.userId || !!String(v.name ?? '').trim()} onSubmit={async (v) => !!(await act(() => post(whsPath(companyId, `/talks/${t.id}/attendees`), v.userId ? { userId: v.userId } : { name: v.name }), 'Name added'))} onClose={() => setDialog('')} />
       ) : null}
       {dialog === 'close' ? (
         <W2FormDialog title={`Close ${t.number}`} me={me} submitLabel="Close the talk" intro="Once closed, nobody can sign on and the talk is kept as it is." fields={[]} onSubmit={async () => !!(await act(() => post(whsPath(companyId, `/talks/${t.id}/close`), {}), 'Talk closed'))} onClose={() => setDialog('')} />

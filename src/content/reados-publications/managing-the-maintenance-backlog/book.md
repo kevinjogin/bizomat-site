@@ -4,8 +4,8 @@ subtitle: From reactive maintenance to a controlled weekly workload
 description: Take a workshop from a list of open work orders to a weekly plan. Separate ready hours, protect urgent work and show where overdue jobs are accumulating.
 category: Manufacturing
 tags: [manufacturing, operations, process-improvement, quality]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-14

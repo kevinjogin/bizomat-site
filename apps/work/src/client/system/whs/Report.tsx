@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: reporting a hazard or an incident, made for a phone (brief Test 14). The short form comes
+// KEVOS® WHS, Release 1: reporting a hazard or an incident, made for a phone (brief Test 14). The short form comes
 // first, with large targets and the camera for photos; "More details" holds the rest. Anyone in the company may report.
 // Medical treatment details, when given, go to the confidential health record that only health officers read.
 import { useRef, useState, type FormEvent } from 'react';

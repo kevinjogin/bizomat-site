@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream D: health information for emergencies, shared only with consent
+// KEVOS® WHS, Release W2, stream D: health information for emergencies, shared only with consent
 // (docs/whs/design/design-w2.md, sections 3 H 21 and 4.3).
 //
 //   GET  /c/:company/health-needs/mine, POST /health-needs/mine    the person themself (every member)

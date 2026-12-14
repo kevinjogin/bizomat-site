@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream A: the registers' foundation (docs/whs/design/design-w2.md, section 10). The overview
+// KEVOS® WHS, Release W2, stream A: the registers' foundation (docs/whs/design/design-w2.md, section 10). The overview
 // (counts, due, missing, Planned, never a score or a compliance word); Safety information for every member with no
 // quantities or health information, 404 outside the company; reviews, copies given and label checks append-only and in
 // the company; register intervals; code lists; the warehouse mapping; the QR label holding the ERP address; reminders
@@ -11,7 +11,7 @@ import { day, team, w } from './whs-w2-helpers';
 
 const FORBIDDEN = /\b(statutory|the law requires|as required by|required by law|compliant|compliance score|certified)\b/i;
 
-describe('BIZOMAT WHS W2: the registers overview and Safety information', () => {
+describe('KEVOS® WHS W2: the registers overview and Safety information', () => {
   it('counts what is in, due and missing, lists later registers as Planned, and never scores', async () => {
     const t = await team('Overview');
     expect((await t.worker.req('GET', w(t.co, '/registers'))).status).toBe(403);
@@ -51,7 +51,7 @@ describe('BIZOMAT WHS W2: the registers overview and Safety information', () => 
   });
 });
 
-describe('BIZOMAT WHS W2: reviews, copies given, label checks and settings', () => {
+describe('KEVOS® WHS W2: reviews, copies given, label checks and settings', () => {
   it('records reviews, copies and label checks append-only, for the company’s own records only', async () => {
     const t = await team('Logs');
     const chem = await t.officer.json('POST', w(t.co, '/chemicals'), { name: 'Acetone' });
@@ -119,7 +119,7 @@ describe('BIZOMAT WHS W2: reviews, copies given, label checks and settings', () 
   });
 });
 
-describe('BIZOMAT WHS W2: reminders', () => {
+describe('KEVOS® WHS W2: reminders', () => {
   it('makes each reminder once per due date and person, with no health information and no email while the flag is off', async () => {
     const t = await team('Reminders');
     const kit = await t.officer.json('POST', w(t.co, '/first-aid/kits'), { siteId: t.siteA, location: 'Store', responsibleId: t.worker.userId });
@@ -147,7 +147,7 @@ describe('BIZOMAT WHS W2: reminders', () => {
   });
 });
 
-describe('BIZOMAT WHS W2: the example company', () => {
+describe('KEVOS® WHS W2: the example company', () => {
   it('makes the registers’ example records through the app’s own API, with no shared health information and no email', async () => {
     const { signup } = await import('./helpers');
     const a = await signup('W2 example owner');

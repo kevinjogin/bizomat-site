@@ -1,4 +1,4 @@
-// The company billing API (signed in, /api/billing), used by the billing page in BIZOMAT ERP Administration
+// The company billing API (signed in, /api/billing), used by the billing page in KEVOS® ERP Administration
 // (/erp/c/<company>/billing). Only the owner and administrators of a registered company see or change its billing;
 // actions that spend or change money need a signed-in browser session (an API token gets 403).
 
@@ -18,7 +18,7 @@ import { applySubscription, statusWords, syncCheckoutSession } from './sync';
 
 export const billingRoutes = new Hono<AppEnv>();
 
-// Tags BIZOMAT's Checkout sessions in Stripe's Dashboard (Stripe asks for a label with eight random letters at the end).
+// Tags KEVOS®'s Checkout sessions in Stripe's Dashboard (Stripe asks for a label with eight random letters at the end).
 const INTEGRATION_ID = 'bizomat-erp-seats-qvkzrtwm';
 
 const intervalSchema = z.object({ interval: z.enum(['month', 'year']) });
@@ -100,7 +100,7 @@ async function mayStart(c: Context<AppEnv>, cfg: BillingOn): Promise<{ ok: boole
   if (who === 'everyone') return { ok: true, why: null };
   if (who === 'admins') {
     const role = c.get('authKind') === 'session' ? await getPlatformRole(c.env.DB, c.get('user').id) : null;
-    return role ? { ok: true, why: null } : { ok: false, why: 'Subscriptions are being tested by BIZOMAT and are not open to companies yet.' };
+    return role ? { ok: true, why: null } : { ok: false, why: 'Subscriptions are being tested by KEVOS® and are not open to companies yet.' };
   }
   void cfg;
   return { ok: false, why: 'Subscriptions are not open yet.' };
@@ -192,8 +192,8 @@ billingRoutes.get('/c/:company', async (c) => {
       seatsAdded: prorationWords(cfg.proration, true),
       seatsRemoved: prorationWords(cfg.proration, false),
       gstCalculated: cfg.automaticTax
-        ? 'Stripe calculates GST on each invoice from BIZOMAT’s GST registration recorded in Stripe.'
-        : 'Stripe does not calculate GST on these invoices yet: tax calculation stays off until BIZOMAT’s GST registration is confirmed and recorded in Stripe. Invoices show the GST Stripe charged, which is none until then.',
+        ? 'Stripe calculates GST on each invoice from KEVOS®’s GST registration recorded in Stripe.'
+        : 'Stripe does not calculate GST on these invoices yet: tax calculation stays off until KEVOS®’s GST registration is confirmed and recorded in Stripe. Invoices show the GST Stripe charged, which is none until then.',
     },
     entitled: await companyEntitled(c.env, a.companyId),
   });

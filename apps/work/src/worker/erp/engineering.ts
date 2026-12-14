@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1: engineering revisions and multi-level bills of materials (/api/erp/c/:company/...).
+// KEVOS® ERP, Release 1: engineering revisions and multi-level bills of materials (/api/erp/c/:company/...).
 //
 // A product's bill of materials belongs to one of its revisions. A product has at most one open revision (draft or
 // in_change) at a time, and at most one released revision. Only an open revision whose change order (if any) is still a

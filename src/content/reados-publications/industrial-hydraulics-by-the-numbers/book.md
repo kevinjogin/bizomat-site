@@ -4,8 +4,8 @@ subtitle: "Cylinders, pumps, lines, heat, stored energy and clean oil for a smal
 description: "Design, check and look after an industrial hydraulic system with numbers: force and flow, cylinder and frame, pumps and speed, lines, heat, stored energy, oil cleanliness and commissioning."
 category: Engineering
 tags: [design, systems, operations, manufacturing]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -30,7 +30,7 @@ references:
     creator: "International Organization for Standardization"
     year: "2021"
     url: "https://www.iso.org/standard/79716.html"
-    note: "Named by number and scope in Chapter 8 for the three-part cleanliness code at 4, 6 and 14 µm. Code ranges are taken from the BIZOMAT calculator, which implements the code; no table is reproduced."
+    note: "Named by number and scope in Chapter 8 for the three-part cleanliness code at 4, 6 and 14 µm. Code ranges are taken from the KEVOS® calculator, which implements the code; no table is reproduced."
   - title: "Code of Practice: Managing the risks of plant in the workplace"
     creator: "SafeWork NSW, based on the Safe Work Australia model code"
     year: "2022"
@@ -97,11 +97,11 @@ This book follows one fictional machine through design, build and service. A sma
 
 The book is for maintenance technicians, machine builders, mechanical engineers and owners who specify, build, modify or look after hydraulic equipment. You need workshop arithmetic, the idea of stress as force over area, and a calculator. No fluid mechanics course is assumed; each relation is introduced where it is first used.
 
-Read the chapters in order the first time, because the press grows as you go. Afterwards each chapter stands as a reference for its own step. Where a chapter uses a BIZOMAT tool, it says what the tool calculates, which inputs matter and where its model stops.
+Read the chapters in order the first time, because the press grows as you go. Afterwards each chapter stands as a reference for its own step. Where a chapter uses a KEVOS® tool, it says what the tool calculates, which inputs matter and where its model stops.
 
 ## The running case
 
-This is an illustration. The workshop, its press, its jobs, its measurements and every money figure are invented for teaching. They are not BIZOMAT projects, clients or results. Money is in Australian dollars excluding GST.
+This is an illustration. The workshop, its press, its jobs, its measurements and every money figure are invented for teaching. They are not KEVOS® projects, clients or results. Money is in Australian dollars excluding GST.
 
 The press has to deliver 200 kN at the end of a 300 mm stroke, approach the work at about 54 mm/s, press at about 11 mm/s and return at about 79 mm/s. Its power unit has two fixed pumps, a 4 kW motor and a 120 L reservoir. Chapters 1 to 6 design it, Chapter 7 deals with its stored energy and the weight of its platen, Chapter 8 with its oil, and Chapter 9 commissions it and diagnoses its first faults.
 

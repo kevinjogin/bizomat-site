@@ -1,4 +1,4 @@
-// BIZOMAT edge proxy: one backend (web, work or cad) reached over plain HTTP.
+// KEVOS® edge proxy: one backend (web, work or cad) reached over plain HTTP.
 //
 // On Fly the backends are other Machines of the same app, reached over the private network (6PN) by the name
 // `<process group>.process.<app>.internal`. That name only has AAAA records (6PN is IPv6 only) holding the

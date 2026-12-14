@@ -1,4 +1,4 @@
-// BIZOMAT AutoSEO command runner, used by the scheduled GitHub Actions workflows.
+// KEVOS® AutoSEO command runner, used by the scheduled GitHub Actions workflows.
 //   node scripts/seo/run.mjs collect                 fetch Search Console, Bing and Cloudflare data (each optional)
 //   node scripts/seo/run.mjs live-check              check production robots.txt, sitemaps and key pages
 //   node scripts/seo/run.mjs report --period weekly  write a report (daily | weekly | monthly)
@@ -106,7 +106,7 @@ function report() {
   const statusRow = (name, s) => `| ${name} | ${s?.status ?? 'NOT RUN'} | ${s?.status === 'OK' ? s.fetchedAt : (s?.reason ?? 'no snapshot yet')} |`;
   const cfDays = cf?.status === 'OK' ? cf.daily : [];
   const md = [
-    `# BIZOMAT SEO ${period} report, ${today} (Australia/Sydney)`,
+    `# KEVOS® SEO ${period} report, ${today} (Australia/Sydney)`,
     '',
     'Figures come only from the sources marked OK. Anything unavailable is shown as UNKNOWN, never as zero. Average position is Search Console\'s impression-weighted average, not a fixed rank.',
     '',

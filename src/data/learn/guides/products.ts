@@ -33,7 +33,7 @@ const guide: Guide = {
     'Production managers, finance controllers and engineers, who prepare standard cost changes; a production manager or finance controller who did not prepare one applies it.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Product Management'],
+    path: ['KEVOS® ERP', 'Product Management'],
     href: 'https://bizomat.ai/erp/products',
     label: 'Open Product Management',
     note: 'The module rail opens it in the company you used last; its side menu lists Products; under Analysis, Sales and margin analysis and Stock against sales; and under Costing, Standard cost and Standard cost variance. Engineering changes, documents and CAD Automation are in Engineering, under Design and CAD Automation.',
@@ -190,7 +190,7 @@ const guide: Guide = {
         },
         {
           title: 'Upload a file or reference a CAD file',
-          body: 'Choose Upload a file, or Reference a CAD file on my computer and give the Path on your computer, the Configuration and the File name. A reference records where the SOLIDWORKS file is; the file itself stays on your computer and is not stored by BIZOMAT.',
+          body: 'Choose Upload a file, or Reference a CAD file on my computer and give the Path on your computer, the Configuration and the File name. A reference records where the SOLIDWORKS file is; the file itself stays on your computer and is not stored by KEVOS®.',
           where: 'Reference a CAD file on my computer',
         },
         {
@@ -363,7 +363,7 @@ const guide: Guide = {
       q: 'Why does the roll-up count a component at nothing?',
       a: 'It has no standard cost, or its cost is in another currency. The message after Roll up costs lists them. Give the component a standard, or add it to the change with its new cost, and roll up again.',
     },
-    { q: 'Where do a product\'s safety data sheets go?', a: 'On the product\'s Safety data sheets tab: set Hazardous chemical, then Add a version with the sheet as obtained and what it says. Engineers, engineering approvers and WHS staff add versions; a new one supersedes the old, which is kept. It is not under change orders: a sheet describes the material as supplied. BIZOMAT classifies nothing (see /learn/#whs).' },
+    { q: 'Where do a product\'s safety data sheets go?', a: 'On the product\'s Safety data sheets tab: set Hazardous chemical, then Add a version with the sheet as obtained and what it says. Engineers, engineering approvers and WHS staff add versions; a new one supersedes the old, which is kept. It is not under change orders: a sheet describes the material as supplied. KEVOS® classifies nothing (see /learn/#whs).' },
     {
       q: 'Why can I not see New product or Add a line?',
       a: 'Changing products needs the Engineer or Engineering approver ERP role (or ERP administrator). Other members of a registered company are viewers until an ERP administrator gives them roles in Administration, ERP roles (see /learn/roles-and-permissions/).',
@@ -381,7 +381,7 @@ const guide: Guide = {
       a: 'It counts each line at its component’s rolled-up cost, else its standard cost. Components with no cost recorded, and costs in another currency, are listed and left out: nothing is guessed or converted. Optional lines, and alternatives after the first of their group, are not counted.',
     },
     {
-      q: 'Is my SOLIDWORKS file stored on BIZOMAT?',
+      q: 'Is my SOLIDWORKS file stored on KEVOS®?',
       a: 'No. A CAD reference records the path, configuration and file name of a file on your own computer. Uploaded files (drawings, PDFs, DXF, STEP and others) are stored; referenced CAD files are not. CAD Automation works with the file on your computer (see /learn/cad-automation/).',
     },
     {
@@ -390,7 +390,7 @@ const guide: Guide = {
     },
     {
       q: 'It says I do not have access to products and engineering. Why?',
-      a: 'People who only share a tool with a company do not see its ERP modules; only its members do. If the message says products and design are switched off for this company, a platform administrator has turned the module off, and BIZOMAT support can help (see /learn/trouble-access/).',
+      a: 'People who only share a tool with a company do not see its ERP modules; only its members do. If the message says products and design are switched off for this company, a platform administrator has turned the module off, and KEVOS® support can help (see /learn/trouble-access/).',
     },
     {
       q: 'How do I export products or a bill of materials?',
@@ -406,7 +406,7 @@ const guide: Guide = {
     },
     {
       q: 'Why can I not see Sales and margin analysis?',
-      a: 'It needs a role that can see reports (every ERP role, viewers included) in a company you are a member of. If it says the analysis or Products is switched off for this company, a platform administrator has turned it off, and BIZOMAT support can help (see /learn/trouble-access/).',
+      a: 'It needs a role that can see reports (every ERP role, viewers included) in a company you are a member of. If it says the analysis or Products is switched off for this company, a platform administrator has turned it off, and KEVOS® support can help (see /learn/trouble-access/).',
     },
   ],
   related: ['manufacturing', 'procurement', 'inventory', 'quality', 'cad-automation', 'reports', 'roles-and-permissions'],

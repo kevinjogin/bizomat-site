@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream D: the example's first aid and consultation (design-w2.md, section 9): the site's
+// KEVOS® WHS, Release W2, stream D: the example's first aid and consultation (design-w2.md, section 9): the site's
 // arrangements, the owner as first aider, KIT-0001 with one check, one treatment record for an invented person; a
 // consultation linked to the press brake hazard; and a closed toolbox talk with the owner signed on and one added
 // invented name. No shared health information: it would attribute a health need to the real account holder.

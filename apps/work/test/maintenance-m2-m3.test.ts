@@ -1,4 +1,4 @@
-// BIZOMAT ERP Release 4, part B: Maintenance stages M2 and M3 (src/worker/maintenance). The owner's Scenario F (create an
+// KEVOS® ERP Release 4, part B: Maintenance stages M2 and M3 (src/worker/maintenance). The owner's Scenario F (create an
 // asset, schedule preventive maintenance, generate the work order, record labour and parts, complete it; the next due
 // date moves on) runs end to end with exact costs. Then each rule the brief sets: meter- and condition-based triggers,
 // idempotent generation (the cron twice, and runs at the same moment), a failed inspection's follow-up made once, a

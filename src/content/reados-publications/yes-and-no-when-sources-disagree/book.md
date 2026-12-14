@@ -4,8 +4,8 @@ subtitle: "Reconciling conflicting data sheets, drawings, standards, spreadsheet
 description: "A method for resolving conflicting engineering sources: test meanings, copies, origins, conditions and measurements, then decide, record the reasons and correct the sources."
 category: Engineering
 tags: [design, quality, validation, communication, systems]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -53,7 +53,7 @@ references:
   - title: "ASME Boiler and Pressure Vessel Code, Section VIII, Division 1, Mandatory Appendix 2; ASME PCC-1, Guidelines for Pressure Boundary Bolted Flange Joint Assembly"
     creator: "ASME"
     year: "current editions"
-    note: "Named by number and scope only. The flange bolt-load method used by the BIZOMAT tool in Chapters 5 and 7 follows the Appendix 2 approach; PCC-1 is the usual guide to assembly practice. No clause, table or value from either document is reproduced, and the gasket factors in the case are invented."
+    note: "Named by number and scope only. The flange bolt-load method used by the KEVOS® tool in Chapters 5 and 7 follows the Appendix 2 approach; PCC-1 is the usual guide to assembly practice. No clause, table or value from either document is reproduced, and the gasket factors in the case are invented."
 related:
   - title: "Bolted Joints by the Numbers"
     href: "/reados/publications/bolted-joints-by-the-numbers/"
@@ -77,7 +77,7 @@ The book is for engineers, technical officers, supervisors and quality staff who
 
 Read the chapters in order the first time. Chapter 1 sets up a conflict register. Chapters 2 to 6 each test one explanation for a disagreement: meaning, copying, origin, conditions and measurement. Chapter 7 covers the conflicts that survive those tests, and Chapter 8 closes the question and corrects the sources. Each chapter ends with an exercise and a worked answer.
 
-The calculations use several BIZOMAT tools, including the bolt torque and preload, gasketed flange bolt load, bolted joint temperature, bolt preload verification, two-sample comparison and risk rating tools. Each chapter states exactly what the tool calculates and where its model stops.
+The calculations use several KEVOS® tools, including the bolt torque and preload, gasketed flange bolt load, bolted joint temperature, bolt preload verification, two-sample comparison and risk rating tools. Each chapter states exactly what the tool calculates and where its model stops.
 
 ## The running case
 
@@ -85,7 +85,7 @@ This is an illustration. A process plant is replacing the discharge spool on a c
 
 The maintenance planner asks one plain question: what should the flange bolts be tightened to? Five sources answer it, and they give five different numbers. The book follows that question from the first conflicting answer to a decision, a verified assembly and a corrected set of documents.
 
-All companies, documents, values, test results and costs in the case are invented for teaching. They are not BIZOMAT work, and they are not recommended tightening values for any real joint.
+All companies, documents, values, test results and costs in the case are invented for teaching. They are not KEVOS® work, and they are not recommended tightening values for any real joint.
 
 ## Source limits and professional responsibility
 

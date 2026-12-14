@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream C: asbestos registers and their plans (docs/whs/design/design-w2.md, sections 3 A and
+// KEVOS® WHS, Release W2, stream C: asbestos registers and their plans (docs/whs/design/design-w2.md, sections 3 A and
 // 6.3). A register per building or area of a site, kept by this company or by another person with management or
 // control; its entries (identified or assumed), or a dated statement that no asbestos is identified, never both; status,
 // labels, removal with its references, copies given, handover and the plans as Controlled documents (read only).
@@ -13,7 +13,7 @@
 //
 // No entry is added while the register states that no asbestos is identified: that rule is a guard in the same
 // transaction as the insert (W2_INSERT_GUARDS.asbestosItemWhileNone), because migration 0044 has no INSERT trigger; the
-// statement itself is refused by a trigger while an entry is not removed. BIZOMAT never decides whether material is
+// statement itself is refused by a trigger while an entry is not removed. KEVOS® never decides whether material is
 // asbestos: it records what a competent person identified or what the company assumes.
 import { Hono } from 'hono';
 import { z } from 'zod';

@@ -719,10 +719,10 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
   const has = (s: ReportSection) => r.meta.sections.includes(s);
   const c = r.summary.commentary;
   w.doc.setTitle(pdfSafe(r.meta.title));
-  w.doc.setAuthor('BIZOMAT Project Management');
+  w.doc.setAuthor('KEVOS® Project Management');
   w.doc.setSubject(pdfSafe(`${r.meta.typeLabel} - ${r.meta.period.label}`));
-  w.doc.setCreator('BIZOMAT Project Management');
-  w.doc.setProducer('BIZOMAT Project Management');
+  w.doc.setCreator('KEVOS® Project Management');
+  w.doc.setProducer('KEVOS® Project Management');
   w.doc.setCreationDate(new Date(r.meta.generatedAt));
   w.doc.setModificationDate(new Date(r.meta.generatedAt));
 
@@ -731,8 +731,8 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
   if (has('cover')) {
     const p = w.page;
     p.drawRectangle({ x: 0, y: A4[1] - 150, width: A4[0], height: 150, color: NAVY });
-    p.drawText('BIZOMAT', { x: M.left, y: A4[1] - 80, size: 30, font: w.bold, color: rgb(1, 1, 1) });
-    p.drawRectangle({ x: M.left + w.bold.widthOfTextAtSize('BIZOMAT', 30) + 6, y: A4[1] - 80, width: 9, height: 9, color: rgb(0.078, 0.722, 0.651) });
+    p.drawText('KEVOS®', { x: M.left, y: A4[1] - 80, size: 30, font: w.bold, color: rgb(1, 1, 1) });
+    p.drawRectangle({ x: M.left + w.bold.widthOfTextAtSize('KEVOS®', 30) + 6, y: A4[1] - 80, width: 9, height: 9, color: rgb(0.078, 0.722, 0.651) });
     p.drawText('Project Management', { x: M.left, y: A4[1] - 104, size: 12, font: w.font, color: rgb(0.8, 0.84, 0.88) });
     w.y = A4[1] - 210;
     w.text(r.meta.typeLabel.toUpperCase(), { size: 10, bold: true, color: TEAL, gap: 6 });
@@ -937,7 +937,7 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
   const profileOnly = r.meta.sections.every((x) => x === 'cover' || x === 'profile');
   if (!profileOnly) w.h2('About this report');
   if (!profileOnly) w.text(
-    `Every figure, task and date comes from the activity recorded in BIZOMAT Project Management. Past statuses are taken from the recorded history of changes, not inferred from today's values. ${r.history.reliableFrom ? `Reliable activity history for this board is available from ${fmtDay(r.history.reliableFrom, tz)}.` : 'No activity has been recorded on this board.'}`,
+    `Every figure, task and date comes from the activity recorded in KEVOS® Project Management. Past statuses are taken from the recorded history of changes, not inferred from today's values. ${r.history.reliableFrom ? `Reliable activity history for this board is available from ${fmtDay(r.history.reliableFrom, tz)}.` : 'No activity has been recorded on this board.'}`,
     { size: 9 },
   );
   const notes = profileOnly ? [] : [...r.history.notes, ...r.truncated];

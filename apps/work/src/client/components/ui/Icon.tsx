@@ -92,7 +92,7 @@ const PATHS: Record<string, string> = {
   refresh: 'M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4',
   folder: 'M3 6h6l2 2h10v11H3z',
   hash: 'M5 9h14M5 15h14M10 3 8 21M16 3l-2 18',
-  // BIZOMAT CRM
+  // KEVOS® CRM
   phone: 'M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2Z',
   mail: 'M3 5h18v14H3zM3 6l9 7 9-7',
   building: 'M4 21V4h11v17M15 9h5v12M2 21h20M8 8h3M8 12h3M8 16h3',
@@ -127,13 +127,13 @@ export function Icon({ name, size = 16, className, title }: { name: IconName | s
   );
 }
 
-// ------------------------------------------------------------------ BIZOMAT brand
+// ------------------------------------------------------------------ KEVOS® brand
 // Geometry comes from the generated bizomat-brand.ts (shared/brand/build.mjs); nothing here is hand-drawn.
 
 const box = (viewBox: string) => viewBox.split(' ').map(Number) as [number, number, number, number];
 const [, , WORD_W, WORD_H] = box(WORDMARK_VIEWBOX);
 
-/** The BIZOMAT mark: the B on a navy rounded tile with the teal forward arrow (the app icon and favicon). */
+/** The KEVOS® mark: the B on a navy rounded tile with the teal forward arrow (the app icon and favicon). */
 export function BrandMark({ size = 26, title }: { size?: number; title?: string }) {
   return (
     <svg width={size} height={size} viewBox={`0 0 ${MARK_SIZE} ${MARK_SIZE}`} className="brand-mark" role={title ? 'img' : undefined} aria-label={title} aria-hidden={title ? undefined : true} focusable="false">
@@ -147,7 +147,7 @@ export function BrandMark({ size = 26, title }: { size?: number; title?: string 
 }
 
 /**
- * The BIZOMAT wordmark. The word follows CSS (`--brand-ink`: navy on light, white on dark); the forward arrow in the B
+ * The KEVOS® wordmark. The word follows CSS (`--brand-ink`: navy on light, white on dark); the forward arrow in the B
  * is teal (`--brand-bar`). `height` is the drawing's height in pixels.
  */
 export function Wordmark({ height = 16, className }: { height?: number; className?: string }) {
@@ -167,7 +167,7 @@ export function Wordmark({ height = 16, className }: { height?: number; classNam
   );
 }
 
-/** Product lockup: the BIZOMAT wordmark with the product name beneath it ("Project Management", "Customer Relationship
+/** Product lockup: the KEVOS® wordmark with the product name beneath it ("Project Management", "Customer Relationship
  * Management"). */
 export function ProductLockup({ height = 15, className }: { height?: number; className?: string }) {
   return (

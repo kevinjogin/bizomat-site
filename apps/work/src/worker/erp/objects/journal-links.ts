@@ -1,4 +1,4 @@
-// The way back from a Finance journal to the BIZOMAT ERP record that posted it (a fixed asset's depreciation, a
+// The way back from a Finance journal to the KEVOS® ERP record that posted it (a fixed asset's depreciation, a
 // disposal, a pay run, a revenue schedule, a cost allocation: postings.ts and disposals.ts). Finance's journal list
 // names the record and links its page in the ERP; the ERP checks, when the page opens, that the person may see it.
 //

@@ -1,8 +1,8 @@
-// Homepage picks. Every id must exist: tool ids in the BIZOMAT register (public/tools/data-*.js) and book ids as the
+// Homepage picks. Every id must exist: tool ids in the KEVOS® register (public/tools/data-*.js) and book ids as the
 // Library names them (publication-<book>, collection-<book> or guide-<slug>). The build stops if one is missing.
 // Counts on the homepage are never written here; they are read from the catalogues at build time.
 
-/** BIZOMAT tools shown under "Featured tools", one from each of several topics. */
+/** KEVOS® tools shown under "Featured tools", one from each of several topics. */
 export const HOME_FEATURED_TOOLS = [
   'bolt-torque-preload',
   'bearing-l10-life',
@@ -24,7 +24,7 @@ export const HOME_FEATURED_BOOKS = [
 
 /**
  * Example searches under the homepage AI Search box. The short label is what the visitor sees; the question is what it
- * puts in the box (they can edit it before asking). Each one leads to real BIZOMAT pages, tools or Library chapters:
+ * puts in the box (they can edit it before asking). Each one leads to real KEVOS® pages, tools or Library chapters:
  * the search recommends what exists; it does not open files or carry out the task.
  */
 export const HOME_DISCOVERY_EXAMPLES = [
@@ -49,7 +49,7 @@ export const PLANNER_EXAMPLES = {
 } as const;
 
 /**
- * The BIZOMAT ERP ecosystem on the homepage (owner's brief of 20 Nov 2026): the module rail's groups as BIZOMAT ERP shows
+ * The KEVOS® ERP ecosystem on the homepage (owner's brief of 20 Nov 2026): the module rail's groups as KEVOS® ERP shows
  * them (apps/work/src/client/components/layout/SuiteRail.tsx: each label and its line are the rail's own), each with the
  * Knowledge Centre guides of its modules (ids in src/data/learn/; the build stops if one is missing). Every status comes
  * from the guide, so nothing planned is shown as working.
@@ -66,14 +66,14 @@ export const HOME_ERP_GROUPS = [
   { rail: 'Maintenance', line: 'Requests, work orders, assets, preventive maintenance and inspections.', guides: ['maintenance'] },
   { rail: 'Health and Safety', line: 'Hazards, risk assessments, incidents, investigations and actions.', guides: ['whs'] },
   { rail: 'People and HR', line: 'Employees, leave, recruitment, onboarding, training, reviews and pay runs.', guides: ['people-hr'] },
-  { rail: 'All modules', line: 'The 97 modules of BIZOMAT ERP, one search across them, and what is waiting for you.', guides: ['all-modules'] },
+  { rail: 'All modules', line: 'The 97 modules of KEVOS® ERP, one search across them, and what is waiting for you.', guides: ['all-modules'] },
   { rail: 'Reports', line: 'Every report of your tools in one place.', guides: ['reports'] },
   { rail: 'Administration', line: 'Company, people, departments, tools, ERP roles and permissions.', guides: ['company-administration', 'companies', 'roles-and-permissions'] },
 ] as const;
 
 /** Where to start learning, by who you are (each opens a Knowledge Centre guide or a free resource). */
 export const HOME_LEARN_STARTS = [
-  { who: 'New to BIZOMAT', what: 'What BIZOMAT ERP is, and your first steps.', href: '/learn/#what-is-bizomat' },
+  { who: 'New to KEVOS®', what: 'What KEVOS® ERP is, and your first steps.', href: '/learn/#what-is-bizomat' },
   { who: 'Business owners', what: 'Set up your company, its people and departments.', href: '/learn/#companies' },
   { who: 'Administrators', what: 'Members, roles, security and settings.', href: '/learn/#company-administration' },
   { who: 'Engineers', what: 'An AI assistant working in SOLIDWORKS on your computer.', href: '/learn/#cad-automation' },

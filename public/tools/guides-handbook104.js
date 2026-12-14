@@ -1,4 +1,4 @@
-// BIZOMAT workshop inspection tools
+// KEVOS® workshop inspection tools
 window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
   "bore-diameter-measurement": {
     "purpose": "Recover local bore diameter from a setting ring and two signed indications. Compare the result with lower and upper size limits.",
@@ -40,7 +40,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     ],
     "refs": [
       "Machinery’s Handbook, 29th edition (Industrial Press, 2012), pp. 688–692, checking shaft conditions and lobing. Topic reference; no source tables or recommended settings are reproduced.",
-      "BIZOMAT workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
+      "KEVOS® workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
     ]
   },
   "bore-ovality-check": {
@@ -81,7 +81,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     ],
     "refs": [
       "Machinery’s Handbook, 29th edition (Industrial Press, 2012), pp. 688–692, checking shaft conditions and lobing. Topic reference; no source tables or recommended settings are reproduced.",
-      "BIZOMAT workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
+      "KEVOS® workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
     ]
   },
   "bore-profile-analysis": {
@@ -124,7 +124,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     ],
     "refs": [
       "Machinery’s Handbook, 29th edition (Industrial Press, 2012), pp. 688–692, checking shaft conditions and lobing. Topic reference; no source tables or recommended settings are reproduced.",
-      "BIZOMAT workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
+      "KEVOS® workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
     ]
   },
   "shaft-runout": {
@@ -169,7 +169,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     ],
     "refs": [
       "Machinery’s Handbook, 29th edition (Industrial Press, 2012), pp. 688–692, checking shaft conditions and lobing. Topic reference; no source tables or recommended settings are reproduced.",
-      "BIZOMAT workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
+      "KEVOS® workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
     ]
   },
   "dial-indicator-repeatability": {
@@ -224,7 +224,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     ],
     "refs": [
       "Machinery’s Handbook, 29th edition (Industrial Press, 2012), pp. 688–692, checking shaft conditions and lobing. Topic reference; no source tables or recommended settings are reproduced.",
-      "BIZOMAT workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
+      "KEVOS® workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
     ]
   },
   "v-block-lobing": {
@@ -265,7 +265,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     ],
     "refs": [
       "Machinery’s Handbook, 29th edition (Industrial Press, 2012), pp. 688–692, checking shaft conditions and lobing. Topic reference; no source tables or recommended settings are reproduced.",
-      "BIZOMAT workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
+      "KEVOS® workshop exercises. Signed differences, sampled ranges and decision limits are defined in the method above."
     ]
   }
 });

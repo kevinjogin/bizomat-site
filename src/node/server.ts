@@ -1,6 +1,6 @@
-// The BIZOMAT website on Node.js: the built static site (dist/) plus the site's API routes, served by the SAME Worker
+// The KEVOS® website on Node.js: the built static site (dist/) plus the site's API routes, served by the SAME Worker
 // code as on Cloudflare (src/worker.ts), with Node versions of its bindings (src/node/assets.ts, src/node/bindings.ts).
-// This is the "web" process of the single BIZOMAT Fly.io app (infrastructure/fly/), behind the platform proxy.
+// This is the "web" process of the single KEVOS® Fly.io app (infrastructure/fly/), behind the platform proxy.
 //
 //   npm run build && npm run build:server      dist/ and dist-server/server.mjs
 //   node dist-server/server.mjs                 PORT (8003), HOST (::), WEB_DIST_DIR (dist), WEB_TRUST_PROXY ("1")

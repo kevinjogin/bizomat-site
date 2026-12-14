@@ -4,8 +4,8 @@ subtitle: "Bertrand Russell's analytical method applied to one machined bracket,
 description: "Use Russell's analysis, theory of descriptions, logical constructions, types, vagueness, structure and atomic facts to write engineering requirements and records that can be checked."
 category: Ideas
 tags: [quality, communication, validation, design]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-13
@@ -79,7 +79,7 @@ references:
   - title: "ISO 14253-1:2017, Geometrical product specifications (GPS): Inspection by measurement of workpieces and measuring equipment, Part 1: Decision rules for verifying conformity or nonconformity with specifications"
     creator: "International Organization for Standardization"
     year: "2017"
-    note: "Named by number and scope only, as the standard that governs decision rules when a reading falls near a limit (Chapter 6). The book's one-uncertainty guard band is the BIZOMAT tool's simple rule, not a statement of the standard's requirements."
+    note: "Named by number and scope only, as the standard that governs decision rules when a reading falls near a limit (Chapter 6). The book's one-uncertainty guard band is the KEVOS® tool's simple rule, not a statement of the standard's requirements."
 related:
   - title: "Arguments That Hold"
     href: "/reados/publications/arguments-that-hold/"
@@ -108,7 +108,7 @@ Each chapter takes one idea of Russell's, states it in plain terms, and applies 
 
 ## How to use the book
 
-Read the chapters in order the first time, because each one carries the case forward. Every chapter ends with an exercise and a worked answer. Where a BIZOMAT tool performs a calculation the chapter uses, the text links to it and says what it does and does not calculate. The tools check numbers; none of them decides what a sentence means.
+Read the chapters in order the first time, because each one carries the case forward. Every chapter ends with an exercise and a worked answer. Where a KEVOS® tool performs a calculation the chapter uses, the text links to it and says what it does and does not calculate. The tools check numbers; none of them decides what a sentence means.
 
 The book is a companion to [Arguments That Hold](/reados/publications/arguments-that-hold/), which deals with conditions, inference and evidence. This book deals with an earlier step: making sure each statement says one definite thing before anyone argues from it.
 
@@ -116,7 +116,7 @@ The book is a companion to [Arguments That Hold](/reados/publications/arguments-
 
 This is an illustration. A small contract machining workshop in regional Australia makes 60 aluminium camera brackets, part CB-12, for a builder of packaging-line inspection stations. The price is A$85 per bracket excluding GST, so the order is worth A$5,100 excluding GST, or A$5,610 including 10% GST. Each bracket is a 6061-T6 plate, 120 × 80 × 12 mm, with a central bore, a dowel hole and four clearance holes for M6 screws on a 90 mm pitch circle. The customer mounts one bracket on each of six camera modules per line, across ten lines.
 
-Thirty brackets reach the customer's fitter and will not take their screws. The workshop's certificate of conformance says all 60 conform. The book follows the investigation from the complaint to a corrected certificate. The workshop, the customer, the drawing, the prices and every measurement are invented for teaching. They are not a real organisation, and they are not BIZOMAT work, clients or claims.
+Thirty brackets reach the customer's fitter and will not take their screws. The workshop's certificate of conformance says all 60 conform. The book follows the investigation from the complaint to a corrected certificate. The workshop, the customer, the drawing, the prices and every measurement are invented for teaching. They are not a real organisation, and they are not KEVOS® work, clients or claims.
 
 ## An independent treatment
 

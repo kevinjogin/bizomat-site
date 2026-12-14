@@ -7,7 +7,7 @@ tags:
   - systems
   - projects
   - validation
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

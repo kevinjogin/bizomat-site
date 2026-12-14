@@ -1,7 +1,7 @@
 ---
 // Moved from src/components/systems/full/Erp.astro into the one-page Systems (owner, 20 Nov 2026: every module on one
 // page under Systems). /systems/#erp answers 301 to /systems/#erp; every id here starts with "erp-".
-// /systems/#erp: BIZOMAT ERP, the Business Management System (src/config/systems.ts). The workspace itself runs at
+// /systems/#erp: KEVOS® ERP, the Business Management System (src/config/systems.ts). The workspace itself runs at
 // bizomat.ai/erp (apps/work, docs/system/README.md): one sign-in, a company switcher and the module rail
 // (apps/work/src/client/components/layout/SuiteRail.tsx). Every feature carries one of the four labels of
 // FEATURE_STATUS: Live, Connected, In development or Planned. ERP Release 1 (products, bills of materials, revisions,
@@ -31,7 +31,7 @@ import { ERP_MODULES } from '../../../data/erp-modules.ts';
 const erp = systemById('erp');
 const GUIDE = erp.guide ?? '/learn/';
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Systems', href: SYSTEMS_HOME }, { label: erp.name, href: erp.url }];
-const description = 'BIZOMAT ERP is cloud ERP software for small and medium businesses: CRM, quoting and invoicing, projects, maintenance (CMMS), engineering and administration in one workspace.';
+const description = 'KEVOS® ERP is cloud ERP software for small and medium businesses: CRM, quoting and invoicing, projects, maintenance (CMMS), engineering and administration in one workspace.';
 const erpShots = screenshots('erp');
 const shot = (name: string) => erpShots.find((s) => s.src.endsWith(`/${name}.webp`));
 const dashboardShot = shot('erp-dashboard');
@@ -51,7 +51,7 @@ const MAINT_LIVE = ['Asset register and hierarchy, in several sites', 'Asset det
 const MAINT_PLANNED = ['Workload planning', 'An AI scheduling assistant that only proposes schedules for a person to approve', 'Offline field work', 'Maintenance costs posted to Finance'];
 
 const does = [
-  { t: 'One sign-in', st: 'live', x: 'Your BIZOMAT account opens the ERP and every module in it. Signing in once is enough.' },
+  { t: 'One sign-in', st: 'live', x: 'Your KEVOS® account opens the ERP and every module in it. Signing in once is enough.' },
   { t: 'Work by company', st: 'live', x: 'The company switcher holds your registered companies, your own company and the companies that shared a tool with you.' },
   { t: 'A dashboard for the company', st: 'connected', x: "Each of the company's tools on one screen, with the figures your role in that tool may see." },
   { t: 'Every tool in one place', st: 'live', x: 'Sales and CRM, Finance and Accounting and Project Management open inside the ERP, with the module rail beside them.' },
@@ -68,7 +68,7 @@ const who = [
 ];
 
 const problems: { p: string; a: string; st: FeatureStatus }[] = [
-  { st: 'live', p: 'Separate logins and addresses for every tool.', a: 'One BIZOMAT account and one address, bizomat.ai/erp. The old tool addresses forward there.' },
+  { st: 'live', p: 'Separate logins and addresses for every tool.', a: 'One KEVOS® account and one address, bizomat.ai/erp. The old tool addresses forward there.' },
   { st: 'live', p: 'Records of two businesses mixed together.', a: 'Every tool belongs to a company, and the company switcher keeps them apart. People outside a company cannot see it.' },
   { st: 'live', p: 'Access set tool by tool, and forgotten when people leave.', a: "Invite a person once, with a role in each tool and their departments. Taking a role away takes them out of that tool." },
   { st: 'connected', p: 'Typing the same customer into sales and accounts.', a: 'Link a CRM company to its Finance customer, and turn a won deal into a draft invoice, without copying records.' },
@@ -102,15 +102,15 @@ const departments = [
 
 // The complete business lifecycle, in order, with what serves each stage today.
 const lifecycle: { name: string; serves: string; items: { t: string; st: FeatureStatus }[] }[] = [
-  { name: 'Product development', serves: 'BIZOMAT ERP Product Management and Engineering; BIZOMAT Engineering Automation', items: [{ t: 'CAD Automation in SOLIDWORKS', st: 'live' }, { t: 'Product records, revisions, changes and bills of materials', st: 'live' }] },
-  { name: 'Sales', serves: 'BIZOMAT CRM', items: [{ t: 'Leads, deals and follow-ups', st: 'live' }, { t: 'Quotes in Finance from a deal', st: 'connected' }] },
-  { name: 'Procurement', serves: 'BIZOMAT ERP Procurement; Finance', items: [{ t: 'Suppliers with approval, linked to Finance', st: 'live' }, { t: 'Requisitions, quotations, purchase orders and receiving', st: 'live' }, { t: 'A draft bill in Finance from each receipt', st: 'connected' }] },
-  { name: 'Inventory', serves: 'BIZOMAT ERP Inventory', items: [{ t: 'Stock on hand, movements, counts and valuation', st: 'live' }, { t: 'Stock value posted to Finance', st: 'planned' }] },
-  { name: 'Production', serves: 'BIZOMAT ERP Manufacturing', items: [{ t: 'Manufacturing orders, the shop floor and job costing', st: 'live' }, { t: 'MRP and rough-cut capacity', st: 'live' }, { t: 'Production value posted to Finance', st: 'planned' }] },
-  { name: 'Quality', serves: 'BIZOMAT ERP Quality', items: [{ t: 'Inspections, nonconformances and corrective actions', st: 'live' }, { t: 'Statistical process control and calibration', st: 'planned' }] },
-  { name: 'Delivery', serves: 'BIZOMAT ERP Supply Chain', items: [{ t: 'Sales orders, allocation and make to order', st: 'live' }, { t: 'Pick, pack, dispatch and proof of delivery', st: 'live' }, { t: 'Bookings in a carrier\'s own system', st: 'planned' }] },
-  { name: 'Finance', serves: 'BIZOMAT Finance', items: [{ t: 'Invoices, bills, ledger and reports', st: 'live' }, { t: 'Draft invoices from won deals and from shipments', st: 'connected' }] },
-  { name: 'Customer service', serves: 'BIZOMAT ERP Supply Chain; the CRM', items: [{ t: 'Customer returns, with a draft credit note', st: 'live' }, { t: "The CRM's activities and customer history", st: 'live' }] },
+  { name: 'Product development', serves: 'KEVOS® ERP Product Management and Engineering; KEVOS® Engineering Automation', items: [{ t: 'CAD Automation in SOLIDWORKS', st: 'live' }, { t: 'Product records, revisions, changes and bills of materials', st: 'live' }] },
+  { name: 'Sales', serves: 'KEVOS® CRM', items: [{ t: 'Leads, deals and follow-ups', st: 'live' }, { t: 'Quotes in Finance from a deal', st: 'connected' }] },
+  { name: 'Procurement', serves: 'KEVOS® ERP Procurement; Finance', items: [{ t: 'Suppliers with approval, linked to Finance', st: 'live' }, { t: 'Requisitions, quotations, purchase orders and receiving', st: 'live' }, { t: 'A draft bill in Finance from each receipt', st: 'connected' }] },
+  { name: 'Inventory', serves: 'KEVOS® ERP Inventory', items: [{ t: 'Stock on hand, movements, counts and valuation', st: 'live' }, { t: 'Stock value posted to Finance', st: 'planned' }] },
+  { name: 'Production', serves: 'KEVOS® ERP Manufacturing', items: [{ t: 'Manufacturing orders, the shop floor and job costing', st: 'live' }, { t: 'MRP and rough-cut capacity', st: 'live' }, { t: 'Production value posted to Finance', st: 'planned' }] },
+  { name: 'Quality', serves: 'KEVOS® ERP Quality', items: [{ t: 'Inspections, nonconformances and corrective actions', st: 'live' }, { t: 'Statistical process control and calibration', st: 'planned' }] },
+  { name: 'Delivery', serves: 'KEVOS® ERP Supply Chain', items: [{ t: 'Sales orders, allocation and make to order', st: 'live' }, { t: 'Pick, pack, dispatch and proof of delivery', st: 'live' }, { t: 'Bookings in a carrier\'s own system', st: 'planned' }] },
+  { name: 'Finance', serves: 'KEVOS® Finance', items: [{ t: 'Invoices, bills, ledger and reports', st: 'live' }, { t: 'Draft invoices from won deals and from shipments', st: 'connected' }] },
+  { name: 'Customer service', serves: 'KEVOS® ERP Supply Chain; the CRM', items: [{ t: 'Customer returns, with a draft credit note', st: 'live' }, { t: "The CRM's activities and customer history", st: 'live' }] },
 ];
 
 // Every feature of the ERP, explained, with its status.
@@ -128,7 +128,7 @@ const features: { t: string; st: FeatureStatus; x: string; today?: string; items
   {
     t: 'Products and engineering', st: 'live',
     x: 'The product master with variants; multi-level bills of materials with where-used, revision comparison and cost roll-up; revisions released through change requests and change orders, approved by someone other than the person who drafted them; and engineering documents with versions, as files or as references to CAD files on the engineer\'s own computer. CAD Automation builds SOLIDWORKS parts, assemblies and drawings there, from your AI assistant.',
-    items: [{ t: 'Products, variants and lifecycle', st: 'live' }, { t: 'Multi-level bills of materials, where-used and cost roll-up', st: 'live' }, { t: 'Revisions, change requests and change orders', st: 'live' }, { t: 'Engineering documents with versions and CAD references', st: 'live' }, { t: 'CAD Automation set-up steps', st: 'live' }, { t: "The company's computers, reported by CAD Automation", st: 'in-development' }, { t: 'Sign in to CAD Automation with your BIZOMAT account', st: 'in-development' }, { t: 'Stock availability and shortages in bills of materials', st: 'live' }, { t: 'Routings with revisions', st: 'live' }],
+    items: [{ t: 'Products, variants and lifecycle', st: 'live' }, { t: 'Multi-level bills of materials, where-used and cost roll-up', st: 'live' }, { t: 'Revisions, change requests and change orders', st: 'live' }, { t: 'Engineering documents with versions and CAD references', st: 'live' }, { t: 'CAD Automation set-up steps', st: 'live' }, { t: "The company's computers, reported by CAD Automation", st: 'in-development' }, { t: 'Sign in to CAD Automation with your KEVOS® account', st: 'in-development' }, { t: 'Stock availability and shortages in bills of materials', st: 'live' }, { t: 'Routings with revisions', st: 'live' }],
   },
   {
     t: 'Procurement', st: 'live',
@@ -193,8 +193,8 @@ const walk: { t: string; st: FeatureStatus; x: string }[] = [
 ];
 
 const steps = [
-  { t: 'Open BIZOMAT ERP', x: 'Go to bizomat.ai/erp, or choose Sign in, then BIZOMAT ERP, at the top of any BIZOMAT page.' },
-  { t: 'Sign in or create an account', x: 'Use your BIZOMAT email and password. New to BIZOMAT? Choose Create an account: your full name, work email and a password of at least 10 characters.' },
+  { t: 'Open KEVOS® ERP', x: 'Go to bizomat.ai/erp, or choose Sign in, then KEVOS® ERP, at the top of any KEVOS® page.' },
+  { t: 'Sign in or create an account', x: 'Use your KEVOS® email and password. New to KEVOS®? Choose Create an account: your full name, work email and a password of at least 10 characters.' },
   { t: 'Choose or register a company', x: 'Your own company is ready. To work as a business, choose Register a company in the switcher: a business with its ABN, or yourself in your own name.' },
   { t: 'Set up departments', x: 'In Administration, open Departments, choose New department and pick its head. It appears in every tool.' },
   { t: 'Invite your people', x: 'In People, invite each person with a company role, a role in each tool and their departments.' },
@@ -220,16 +220,16 @@ const flows: { t: string; path: string[]; x: string; st: FeatureStatus }[] = [
 ];
 
 const integrations: { name: string; url: string; items: { t: string; st: FeatureStatus }[] }[] = [
-  { name: 'BIZOMAT CRM', url: '/systems/#crm', items: [{ t: 'Opens inside the ERP as Sales and CRM', st: 'live' }, { t: 'Deals start quotes, draft invoices and projects', st: 'connected' }, { t: 'A CRM company as a Finance customer', st: 'connected' }] },
-  { name: 'BIZOMAT Finance', url: '/systems/#finance', items: [{ t: 'Opens inside the ERP as Finance and Accounting', st: 'live' }, { t: 'Project costs and budgets', st: 'connected' }, { t: 'Departments in tracking', st: 'connected' }] },
-  { name: 'BIZOMAT Projects', url: '/systems/#projects', items: [{ t: 'Opens inside the ERP as Project Management', st: 'live' }, { t: 'My Work in Project Management', st: 'live' }, { t: 'Projects from CRM deals, tasks from CRM activities', st: 'connected' }] },
-  { name: 'BIZOMAT Engineering Automation', url: '/systems/#engineering', items: [{ t: 'Set-up steps in Engineering', st: 'live' }, { t: "The company's computers, reported by CAD Automation", st: 'in-development' }, { t: 'Sign in with your BIZOMAT account', st: 'in-development' }] },
-  { name: 'BIZOMAT Manufacturing and Operations', url: '/systems/#manufacturing', items: [{ t: 'Maintenance: assets, work orders, preventive maintenance and reliability', st: 'live' }, { t: 'Procurement: suppliers, purchasing and receiving', st: 'live' }, { t: 'Inventory: stock, counts and valuation', st: 'live' }, { t: 'Manufacturing: production orders, MRP and job costing', st: 'live' }, { t: 'Quality: inspections, nonconformances and corrective actions', st: 'live' }, { t: 'Supply chain: sales orders, shipments, deliveries and returns', st: 'live' }] },
-  { name: 'BIZOMAT WHS', url: '/systems/#whs', items: [{ t: 'Opens inside the ERP as Health and Safety', st: 'live' }, { t: 'Hazards, risk assessments, incidents, investigations and actions', st: 'live' }, { t: 'Sites and assets from Maintenance', st: 'connected' }, { t: 'Inspections, permits, contractors and training', st: 'planned' }] },
+  { name: 'KEVOS® CRM', url: '/systems/#crm', items: [{ t: 'Opens inside the ERP as Sales and CRM', st: 'live' }, { t: 'Deals start quotes, draft invoices and projects', st: 'connected' }, { t: 'A CRM company as a Finance customer', st: 'connected' }] },
+  { name: 'KEVOS® Finance', url: '/systems/#finance', items: [{ t: 'Opens inside the ERP as Finance and Accounting', st: 'live' }, { t: 'Project costs and budgets', st: 'connected' }, { t: 'Departments in tracking', st: 'connected' }] },
+  { name: 'KEVOS® Projects', url: '/systems/#projects', items: [{ t: 'Opens inside the ERP as Project Management', st: 'live' }, { t: 'My Work in Project Management', st: 'live' }, { t: 'Projects from CRM deals, tasks from CRM activities', st: 'connected' }] },
+  { name: 'KEVOS® Engineering Automation', url: '/systems/#engineering', items: [{ t: 'Set-up steps in Engineering', st: 'live' }, { t: "The company's computers, reported by CAD Automation", st: 'in-development' }, { t: 'Sign in with your KEVOS® account', st: 'in-development' }] },
+  { name: 'KEVOS® Manufacturing and Operations', url: '/systems/#manufacturing', items: [{ t: 'Maintenance: assets, work orders, preventive maintenance and reliability', st: 'live' }, { t: 'Procurement: suppliers, purchasing and receiving', st: 'live' }, { t: 'Inventory: stock, counts and valuation', st: 'live' }, { t: 'Manufacturing: production orders, MRP and job costing', st: 'live' }, { t: 'Quality: inspections, nonconformances and corrective actions', st: 'live' }, { t: 'Supply chain: sales orders, shipments, deliveries and returns', st: 'live' }] },
+  { name: 'KEVOS® WHS', url: '/systems/#whs', items: [{ t: 'Opens inside the ERP as Health and Safety', st: 'live' }, { t: 'Hazards, risk assessments, incidents, investigations and actions', st: 'live' }, { t: 'Sites and assets from Maintenance', st: 'connected' }, { t: 'Inspections, permits, contractors and training', st: 'planned' }] },
 ];
 
 const faqs = [
-  { q: 'What does BIZOMAT ERP manage?', a: 'Your company and its tools: the dashboard, your assigned work, sales and customers (the CRM), finance and accounting, projects and tasks, products with their bills of materials, revisions, engineering changes and documents, suppliers, the set-up of CAD Automation, reports, and the company\'s people, departments and roles. Procurement covers requisitions, quotations, purchase orders and goods receipts; Inventory covers warehouses, stock, counts and valuation; Manufacturing covers production orders, routings, the shop floor, MRP and job costing; Quality covers inspections, nonconformances and corrective actions; Maintenance covers assets, requests, work orders, preventive maintenance, inspections, prestart checks, spare parts and reliability; Supply Chain covers sales orders, shipments, deliveries and returns.' },
+  { q: 'What does KEVOS® ERP manage?', a: 'Your company and its tools: the dashboard, your assigned work, sales and customers (the CRM), finance and accounting, projects and tasks, products with their bills of materials, revisions, engineering changes and documents, suppliers, the set-up of CAD Automation, reports, and the company\'s people, departments and roles. Procurement covers requisitions, quotations, purchase orders and goods receipts; Inventory covers warehouses, stock, counts and valuation; Manufacturing covers production orders, routings, the shop floor, MRP and job costing; Quality covers inspections, nonconformances and corrective actions; Maintenance covers assets, requests, work orders, preventive maintenance, inspections, prestart checks, spare parts and reliability; Supply Chain covers sales orders, shipments, deliveries and returns.' },
   { q: 'Can it manage multiple companies?', a: 'Yes. You can belong to several companies and switch between them with the company switcher. It lists your registered companies, your own company in your own name, and companies whose tools were shared with you. Each company keeps its own tools and records.' },
   { q: 'Can different departments have separate permissions?', a: "Departments appear in every tool, but permissions are set for each person, not each department: every person has a role in each tool, set in the company area under People. A department's head can change who is in the department, and sees that department's figures in every tool." },
   { q: 'Does it connect with Finance and CRM?', a: 'Yes. Both open inside the ERP. When the company runs both, a CRM deal can start a draft quote in Finance and become a draft invoice once won, and a CRM company can be linked to its Finance customer. Each link checks your role in both tools.' },
@@ -263,7 +263,7 @@ const schema = [
         </div>
         <p class="pp-hero__note">{access.note}</p>
         <p class="pp-hero__note">{erp.statusNote}</p>
-        <p class="pp-hero__note">BIZOMAT ERP is free for every company: nothing is charged.</p>
+        <p class="pp-hero__note">KEVOS® ERP is free for every company: nothing is charged.</p>
       </div>
       <SystemsMap id="erp-erp-hero-map" />
     </Container>
@@ -274,7 +274,7 @@ const schema = [
       <div class="pp-head">
         <p class="bz-eyebrow">What it does</p>
         <h2 id="erp-what-title">Your company, its people and its tools, on one screen</h2>
-        <p>ERP (enterprise resource planning) is software that runs a business's main work in one system. BIZOMAT ERP brings BIZOMAT's tools together by company: each tool keeps its own records and permissions, and the ERP shows them side by side.</p>
+        <p>ERP (enterprise resource planning) is software that runs a business's main work in one system. KEVOS® ERP brings KEVOS®'s tools together by company: each tool keeps its own records and permissions, and the ERP shows them side by side.</p>
       </div>
       <ul class="pp-cards" role="list">
         {does.map((d) => <li class="pp-card"><StatusLabel status={d.st} /><h3 class="sys-card-title">{d.t}</h3><p>{d.x}</p></li>)}
@@ -292,7 +292,7 @@ const schema = [
       <div>
         <p class="bz-eyebrow">Who should use it</p>
         <h2 id="erp-who-title">For everyone who runs, or works in, the business</h2>
-        <p class="sys-lead">Anyone with a BIZOMAT account can use it. What each person sees depends on their role in each tool.</p>
+        <p class="sys-lead">Anyone with a KEVOS® account can use it. What each person sees depends on their role in each tool.</p>
       </div>
       <ul class="pp-list">{who.map((w) => <li>{w}</li>)}</ul>
     </Container>
@@ -319,7 +319,7 @@ const schema = [
       </div>
       <div class="sys-table-wrap">
         <table class="sys-table">
-          <caption>Who works where in BIZOMAT ERP</caption>
+          <caption>Who works where in KEVOS® ERP</caption>
           <thead><tr><th scope="col">Team</th><th scope="col">Where it works</th><th scope="col">Status</th></tr></thead>
           <tbody>
             {teams.map((t) => <tr class:list={[{ 'is-planned': t.st === 'planned' }]}><th scope="row">{t.team}</th><td>{t.where}</td><td><StatusLabel status={t.st} /></td></tr>)}
@@ -371,7 +371,7 @@ const schema = [
       <div class="pp-head">
         <p class="bz-eyebrow">Working and planned</p>
         <h2 id="erp-status-title">Every module and its status</h2>
-        <p>All {ERP_MODULES.length} modules of BIZOMAT ERP are listed on this page, by business area, from the ERP's own catalogue: where each stands, what it does today and what it does not do yet.</p>
+        <p>All {ERP_MODULES.length} modules of KEVOS® ERP are listed on this page, by business area, from the ERP's own catalogue: where each stands, what it does today and what it does not do yet.</p>
       </div>
       <p><Button href="#modules" variant="secondary" data-cta="systems-erp-all-modules">See all {ERP_MODULES.length} modules</Button></p>
     </Container>
@@ -382,7 +382,7 @@ const schema = [
       <div class="pp-head">
         <p class="bz-eyebrow">By business area</p>
         <h2 id="erp-capabilities-title">Enterprise capability matrix</h2>
-        <p>Every business area an ERP covers, each feature with its status, and the BIZOMAT system that serves it. An area with no BIZOMAT system yet shows every feature as Planned.</p>
+        <p>Every business area an ERP covers, each feature with its status, and the KEVOS® system that serves it. An area with no KEVOS® system yet shows every feature as Planned.</p>
       </div>
       {domains.length > 0 ? (
         <>
@@ -415,7 +415,7 @@ const schema = [
           </div>
         </>
       ) : (
-        <p class="sys-body">The full matrix of capabilities by business area is being prepared. Until it is published here, <a href="#modules">all modules</a> are listed with their status in the BIZOMAT ERP section of this page.</p>
+        <p class="sys-body">The full matrix of capabilities by business area is being prepared. Until it is published here, <a href="#modules">all modules</a> are listed with their status in the KEVOS® ERP section of this page.</p>
       )}
     </Container>
   </section>
@@ -529,12 +529,12 @@ const schema = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">Questions</p>
-        <h2 id="erp-faq-title">About BIZOMAT ERP</h2>
+        <h2 id="erp-faq-title">About KEVOS® ERP</h2>
       </div>
       <dl class="sys-faq sys-faq--wide">
         {faqs.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
       </dl>
-      <p class="pp-table-note">Something not covered here? <a href="/contact/">Contact BIZOMAT</a>.</p>
+      <p class="pp-table-note">Something not covered here? <a href="/contact/">Contact KEVOS®</a>.</p>
     </Container>
   </section>
 
@@ -555,7 +555,7 @@ const schema = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">Related systems</p>
-        <h2 id="erp-related-title">The other BIZOMAT systems</h2>
+        <h2 id="erp-related-title">The other KEVOS® systems</h2>
       </div>
       <ul class="sys-related" role="list">
         {related.map((s) => (
@@ -572,7 +572,7 @@ const schema = [
           <a href={SYSTEMS_HOME}>
             <span class="sys-related__kind">Catalogue</span>
             <strong>All systems</strong>
-            <span class="sys-related__line">Every BIZOMAT system side by side, and the free Resources.</span>
+            <span class="sys-related__line">Every KEVOS® system side by side, and the free Resources.</span>
           </a>
         </li>
       </ul>

@@ -198,7 +198,7 @@ export default function Email() {
     <div className="ac-stack">
       <PageIntro>
         <p className="muted">
-          Connect Brevo so BIZOMAT can send invitations, task assignments, due-date reminders and report notices. The API key is stored encrypted on the server and is
+          Connect Brevo so KEVOS® can send invitations, task assignments, due-date reminders and report notices. The API key is stored encrypted on the server and is
           never shown again after you save it.
         </p>
       </PageIntro>
@@ -258,7 +258,7 @@ export default function Email() {
                 {test ? (
                   <p className={`small ${test.ok ? 'ac-ok' : 'ac-bad'}`} role="status">
                     {test.ok
-                      ? `Brevo accepted the test email to ${test.to}. Check that inbox (and its spam folder). Brevo, not BIZOMAT, reports the final delivery.`
+                      ? `Brevo accepted the test email to ${test.to}. Check that inbox (and its spam folder). Brevo, not KEVOS®, reports the final delivery.`
                       : `Not sent (${test.status}): ${test.error ?? 'no reason given'}`}
                   </p>
                 ) : null}
@@ -394,7 +394,7 @@ export default function Email() {
                 ) : null}
               </Card>
 
-              <Card title="Delivery events (optional)" subtitle="Lets Brevo tell BIZOMAT about bounces, blocks and spam complaints, so those addresses are not emailed again.">
+              <Card title="Delivery events (optional)" subtitle="Lets Brevo tell KEVOS® about bounces, blocks and spam complaints, so those addresses are not emailed again.">
                 <dl className="ac-dl">
                   <dt>Webhook address</dt>
                   <dd>

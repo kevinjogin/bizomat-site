@@ -1,4 +1,4 @@
-// BIZOMAT ERP modules framework (owner's brief "97-module enterprise expansion", 20 Nov 2026; src/shared/erp-objects,
+// KEVOS® ERP modules framework (owner's brief "97-module enterprise expansion", 20 Nov 2026; src/shared/erp-objects,
 // src/worker/erp/objects). The definitions and the 97-module catalogue are checked whole; then the owner's workflow 7
 // runs end to end (Employee, Recruitment, Onboarding, Training, Performance, Payroll) with leave, timesheets and
 // self service; then each rule: sensitive pay fields, segregation of duties, isolation between companies, roles,

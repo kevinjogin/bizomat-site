@@ -1,7 +1,7 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, sections 3 I and 7), stream A: the incident's
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, sections 3 I and 7), stream A: the incident's
 // Record tab: the notice's telephone details and what followed it (how notice was given worked out from the method),
 // the site preservation record, and the people of the incident with their jurisdiction fields (only where the site's
-// pack adds them) and, for health officers, their health details. BIZOMAT decides nothing about notifiability and sends
+// pack adds them) and, for health officers, their health details. KEVOS® decides nothing about notifiability and sends
 // nothing to a regulator: these are records of what people did.
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -59,7 +59,7 @@ export function IncidentRecordTab({ companyId, me, incidentId }: { companyId: st
   };
   return (
     <div className="stack">
-      <p className="small muted">A record of what people did. BIZOMAT does not decide whether an incident is notifiable and sends nothing to a regulator.</p>
+      <p className="small muted">A record of what people did. KEVOS® does not decide whether an incident is notifiable and sends nothing to a regulator.</p>
       {d.notices.length ? d.notices.map((n) => (
         <Section key={n.id} title={`Notice to ${n.regulator}`} actions={d.can.followups && n.decision === 'notifiable' ? <button type="button" className="btn sm" onClick={() => setDialog({ followup: n.id })}><Icon name="plus" size={14} /> Record what followed</button> : undefined}>
           <Props items={[['Status', n.status === 'submitted' ? `Submission recorded${n.submittedAt ? ` ${new Date(n.submittedAt).toLocaleString()}` : ''}` : n.status], ['How notice was given', n.givenLabel ?? 'Not yet'], ['Reference', n.reference || '—'], ...(n.phoneDetails ? [['Details given by telephone', n.phoneDetails] as [string, string]] : []), ['Written notice awaited', n.writtenAwaited ? 'Yes' : 'No']]} />

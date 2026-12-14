@@ -4,8 +4,8 @@ subtitle: "Who must prove a technical claim, how much evidence it needs, and how
 description: "How to weigh a supplier's technical claims: who carries the burden, what counts as proof, how extraordinary and untestable claims differ, and how to trial and decide on incomplete evidence."
 category: Engineering
 tags: [validation, quality, experimentation, strategy, customers]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -46,12 +46,12 @@ references:
     creator: "NIST/SEMATECH"
     year: "online handbook"
     url: "https://www.itl.nist.gov/div898/handbook/apr/section4/apr451.htm"
-    note: "Source of the MTBF confidence bounds used by the BIZOMAT tool in Chapter 2. The supplier's field data are invented."
+    note: "Source of the MTBF confidence bounds used by the KEVOS® tool in Chapter 2. The supplier's field data are invented."
   - title: "Exponential life distribution (or HPP model) tests, NIST/SEMATECH e-Handbook of Statistical Methods, section 8.3.1.1"
     creator: "NIST/SEMATECH"
     year: "online handbook"
     url: "https://www.itl.nist.gov/div898/handbook/apr/section3/apr311.htm"
-    note: "Source of the test-length factor used by the BIZOMAT reliability demonstration tool in Chapter 6, and of its constant failure rate assumption, which the chapter shows does not suit wearing seals."
+    note: "Source of the test-length factor used by the KEVOS® reliability demonstration tool in Chapter 6, and of its constant failure rate assumption, which the chapter shows does not suit wearing seals."
   - title: "What is misleading or deceptive conduct, ACCC small business toolkit"
     creator: "Australian Competition and Consumer Commission"
     year: "current guidance"
@@ -92,7 +92,7 @@ The book is for plant, maintenance, reliability and project engineers, and for t
 
 Read the chapters in order. Chapter 1 allocates the burden of proof. Chapter 2 sets out three verdicts: accepted, rejected and not proven. Chapter 3 deals with extraordinary claims and Chapter 4 with claims that cannot fail. Chapter 5 scales the evidence demanded to the consequence of being wrong. Chapter 6 designs a test that could prove a claim wrong, Chapter 7 judges the explanations offered when it does, and Chapter 8 shows how to act while a claim remains unproven. Each chapter ends with an exercise and a worked answer.
 
-BIZOMAT Tools carry the calculations: MTBF confidence bounds, the Carnot limit claim check, the pump speed control plan, the risk rating matrix, Weibull reliability, the reliability demonstration test plan, the preventive replacement interval plan and equipment investment appraisal. Each chapter states what the tool calculates and the limits of its model, including one case where a tool's model does not fit the claim being tested.
+KEVOS® Tools carry the calculations: MTBF confidence bounds, the Carnot limit claim check, the pump speed control plan, the risk rating matrix, Weibull reliability, the reliability demonstration test plan, the preventive replacement interval plan and equipment investment appraisal. Each chapter states what the tool calculates and the limits of its model, including one case where a tool's model does not fit the claim being tested.
 
 ## The running case
 
@@ -102,7 +102,7 @@ A supplier proposes a retrofit package for P1 and P2: two variable speed drives,
 
 The factory's plant engineer must recommend whether to buy. The book follows her through each claim.
 
-All companies, people, prices, measurements, failure records and test results in the case are invented for teaching. They are not BIZOMAT work, and the supplier and its products are fictional. Nothing in the case describes any real product.
+All companies, people, prices, measurements, failure records and test results in the case are invented for teaching. They are not KEVOS® work, and the supplier and its products are fictional. Nothing in the case describes any real product.
 
 ## Source limits and professional responsibility
 

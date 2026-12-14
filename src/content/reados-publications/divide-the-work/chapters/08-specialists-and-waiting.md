@@ -19,7 +19,7 @@ That is more than the owner can handle alone, so he hires an estimator. The obvi
 
 ## Calculate the queues
 
-The [queue wait tool](/tools/queue-wait-check/) in BIZOMAT Tools models a queue with random arrivals and random service times served by one or more servers, the queue known as M/M/c. From the arrival rate, the average service time and the number of servers, it gives the utilisation, the chance that an arriving job has to wait, the average wait in the queue, the average time in the system and the average number waiting, along with the fewest servers that would keep the average wait within a target. It assumes arrivals are roughly random; scheduled or batched arrivals change the waits.
+The [queue wait tool](/tools/queue-wait-check/) in KEVOS® Tools models a queue with random arrivals and random service times served by one or more servers, the queue known as M/M/c. From the arrival rate, the average service time and the number of servers, it gives the utilisation, the chance that an arriving job has to wait, the average wait in the queue, the average time in the system and the average number waiting, along with the fewest servers that would keep the average wait within a target. It assumes arrivals are roughly random; scheduled or batched arrivals change the waits.
 
 **Divided by customer.** Each person is a single server with half a request an hour and 90 minutes per request. The tool gives, for each:
 

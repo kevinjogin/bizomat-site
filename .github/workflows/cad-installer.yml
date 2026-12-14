@@ -80,7 +80,7 @@ jobs:
           sudo apt-get install -y -qq msitools osslsigncode > /dev/null
           product="$(msiinfo export "$f" Property | awk -F'\t' '$1=="ProductName"{print $2}' | tr -d '\r')"
           version="$(msiinfo export "$f" Property | awk -F'\t' '$1=="ProductVersion"{print $2}' | tr -d '\r')"
-          [ "$product" = "BIZOMAT CAD Automation for SOLIDWORKS" ] || { echo "::error::product is '$product'"; exit 1; }
+          [ "$product" = "KEVOS® CAD Automation for SOLIDWORKS" ] || [ "$product" = "BIZOMAT CAD Automation for SOLIDWORKS" ] || { echo "::error::product is '$product'"; exit 1; }
           [ "$version" = "$EXPECTED_VERSION" ] || { echo "::error::version is $version, not $EXPECTED_VERSION"; exit 1; }
           if [ "$EXPECTED_SIGNER" = unsigned ]; then
             if bash apps/cad/.github/scripts/msi-signer.sh "$f" > /dev/null 2>&1; then echo "::error::the installer is signed, but signer says unsigned"; exit 1; fi

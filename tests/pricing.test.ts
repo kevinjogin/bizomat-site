@@ -1,4 +1,4 @@
-// BIZOMAT is free (Stage 1, owner 19 Nov 2026): no page shows a price, billing is locked in production, and Stripe is
+// KEVOS® is free (Stage 1, owner 19 Nov 2026): no page shows a price, billing is locked in production, and Stripe is
 // preserved.
 //
 // src/config/pricing.ts stays the record of the owner's live Stripe price, and production still names that price
@@ -63,10 +63,10 @@ test('no page or screen shows the subscription price, and the Systems pages say 
     assert.doesNotMatch(src, /A\$\s?\d/, `${file} writes an amount`);
     assert.doesNotMatch(src, /per active user per month/, `${file} describes a per-user price`);
   }
-  assert.match(read('src/components/systems/full/Erp.astro'), /BIZOMAT ERP is free for every company: nothing is charged\./);
+  assert.match(read('src/components/systems/full/Erp.astro'), /KEVOS® ERP is free for every company: nothing is charged\./);
   assert.match(read('src/pages/systems/index.astro'), /Every system is free to use: nothing is charged\./);
   // The billing screen's free view.
-  assert.match(read('apps/work/src/client/system/billing/Billing.tsx'), /BIZOMAT is free for every company/);
+  assert.match(read('apps/work/src/client/system/billing/Billing.tsx'), /KEVOS® is free for every company/);
 });
 
 // Every price is withdrawn for now (owner, 19 Nov 2026: "remove all pricings for now"), engineering services included.

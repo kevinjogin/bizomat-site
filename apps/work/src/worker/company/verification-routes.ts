@@ -345,7 +345,7 @@ companyVerificationRoutes.post('/companies/international', async (c) => {
     const taken = await db.prepare('SELECT 1 FROM companies WHERE country = ? AND registration_type = ? AND registration_number = ? AND deleted_at IS NULL').bind(country, reg.type, reg.value).first();
     if (taken) {
       const join = await flagOn(db, 'join_requests', { country });
-      throw new HttpError(409, join ? 'A BIZOMAT company account already uses this registration number. You can ask its owner to let you join.' : 'A BIZOMAT company account already uses this registration number. Ask its owner to invite you.', { code: 'COMPANY_EXISTS', requestToJoin: join });
+      throw new HttpError(409, join ? 'A KEVOS® company account already uses this registration number. You can ask its owner to let you join.' : 'A KEVOS® company account already uses this registration number. Ask its owner to invite you.', { code: 'COMPANY_EXISTS', requestToJoin: join });
     }
   }
   const t = now();

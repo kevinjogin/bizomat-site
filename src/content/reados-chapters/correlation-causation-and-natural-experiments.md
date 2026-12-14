@@ -7,7 +7,7 @@ tags:
   - validation
   - strategy
   - experimentation
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -193,4 +193,4 @@ Correlation measures how measures move together, but confounding, reverse causat
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

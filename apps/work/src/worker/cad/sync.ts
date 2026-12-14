@@ -2,11 +2,11 @@
 // minute, with the client "cad"'s credentials (HTTP Basic, as /cad-status). CAD Automation sends its accounts (and how
 // many computers, commands and AI connections each has, and how many have no company yet), its usage by company, the
 // automation runs it finished, its worker's health and checksums of what it holds. The ERP answers, per account, which
-// BIZOMAT account it is, the companies where it may use CAD Automation in the ERP, the company its existing computers,
+// KEVOS® account it is, the companies where it may use CAD Automation in the ERP, the company its existing computers,
 // commands and AI connections belong to (only once that company has CAD Automation in the ERP), each company's limits
 // and whether the old pages open in the ERP.
 //
-// Mapping (Part 3 of the brief, decision 2 of the audit): by BIZOMAT id, else by an email both sides have confirmed;
+// Mapping (Part 3 of the brief, decision 2 of the audit): by KEVOS® id, else by an email both sides have confirmed;
 // placement: the one registered company the person is an active member of, else their own company when they are in
 // none; anything else waits for a platform admin (status 'review'). An admin's decision is kept. Nothing is deleted.
 //
@@ -14,7 +14,7 @@
 // also told the companies where the person's role is read only (operate false: refused there, never by person) and
 // whether each role may download (export); it sends the downloads made through AI assistants' links, which go into the
 // company's history once each (cad_downloads); and it is told when password sign-in is retired (flag
-// cad_password_retired, acting only while every account it reports is linked to a BIZOMAT account). An engine from
+// cad_password_retired, acting only while every account it reports is linked to a KEVOS® account). An engine from
 // before is told only the companies where the person may work, as before, so the order of the two deploys never
 // widens anyone's access.
 
@@ -112,7 +112,7 @@ export async function syncState(db: D1Database): Promise<{ at: number; minutes: 
   return { at: h.updated_at, minutes, late: minutes >= SYNC_LATE_MINUTES, stale: minutes >= SYNC_STALE_MINUTES };
 }
 
-/** The BIZOMAT account of a CAD account: by BIZOMAT id, else by an email both sides confirmed. */
+/** The KEVOS® account of a CAD account: by KEVOS® id, else by an email both sides confirmed. */
 async function mapUser(db: D1Database, a: SyncInput['accounts'][number]): Promise<{ id: string; name: string; email: string; method: 'sub' | 'email' } | null> {
   if (a.sub) {
     const u = await db.prepare('SELECT id, name, email FROM users WHERE id = ? AND disabled_at IS NULL').bind(a.sub).first<{ id: string; name: string; email: string }>();
@@ -172,7 +172,7 @@ export async function runSync(env: Env, input: SyncInput): Promise<SyncAnswer> {
         const placed = await placeUser(db, u.id);
         companyId = placed.companyId;
         reason = placed.reason;
-      } else reason = a.sub ? 'No active BIZOMAT account with this BIZOMAT id' : a.emailVerified ? 'No BIZOMAT account with this confirmed email' : 'The email is not confirmed on CAD Automation';
+      } else reason = a.sub ? 'No active KEVOS® account with this KEVOS® id' : a.emailVerified ? 'No KEVOS® account with this confirmed email' : 'The email is not confirmed on CAD Automation';
     }
     const status = userId && companyId ? 'mapped' : 'review';
     if (userId) linked++;
@@ -257,7 +257,7 @@ export async function runSync(env: Env, input: SyncInput): Promise<SyncAnswer> {
   }
 
   // Password sign-in on CAD Automation (decision 4 of the audit of 20 Nov 2026): retired only while the flag is on and
-  // every account it reports is linked to a BIZOMAT account.
+  // every account it reports is linked to a KEVOS® account.
   const allLinked = input.accounts.length > 0 && linked === input.accounts.length;
   answer.passwordRetired = allLinked && (await flagOn(db, 'cad_password_retired').catch(() => false));
 

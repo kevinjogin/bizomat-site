@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 5 part A (src/worker/erp/sales.ts, logistics.ts, returns.ts, supply-reports.ts): supply chain and
+// KEVOS® ERP, Release 5 part A (src/worker/erp/sales.ts, logistics.ts, returns.ts, supply-reports.ts): supply chain and
 // logistics. The owner's Scenario G (complete a customer order, manufacture or allocate stock, dispatch, make the Finance
 // invoice) runs end to end: a sales order for the company's one customer record, stock allocated (soonest expiry first),
 // a line made to order through a linked manufacturing order with its job profitability, a pick list, packages, a double

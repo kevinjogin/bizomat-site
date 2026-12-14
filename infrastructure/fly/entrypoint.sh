@@ -70,7 +70,7 @@ usage() {
 usage: bizomat-entrypoint <role>
   proxy   the edge proxy (port 8080): routes every BIZOMAT host to its backend
   web     the website (port 8003)
-  work    BIZOMAT Project Management (port 8002, volume /data/work)
+  work    KEVOS® Project Management (port 8002, volume /data/work)
   cad     CAD Automation (port 8001, volume /data/cad; port 8081 inside a work Machine, BIZOMAT_WORK_CAD=1)
   gate    staging only: the password gate in front of the proxy (port 8080; infrastructure/preview/gate.mjs)
 EOF
@@ -274,7 +274,7 @@ case "$ROLE" in
     PREFIXES=(WORK_)
     pass_prefix "${PREFIXES[@]}"
     map WORK_APP_URL APP_URL "https://bizomat.ai/tasks"
-    map WORK_APP_NAME APP_NAME "BIZOMAT Project Management"
+    map WORK_APP_NAME APP_NAME "KEVOS® Project Management"
     map WORK_ENVIRONMENT ENVIRONMENT "production"
     map WORK_ALLOW_SIGNUP ALLOW_SIGNUP "false"
     map WORK_SESSION_TTL_HOURS SESSION_TTL_HOURS "72"

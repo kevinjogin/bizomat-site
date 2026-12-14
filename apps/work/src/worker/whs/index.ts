@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1 (the core): a Work Health & Safety Management System inside BIZOMAT ERP (owner's WHS brief,
+// KEVOS® WHS, Release 1 (the core): a Work Health & Safety Management System inside KEVOS® ERP (owner's WHS brief,
 // sections 1 to 9, 13 in part, 20's privacy rules and 27). The API under /api/whs (signed in), mounted by
 // src/worker/app.ts: the same Worker, database, file store, accounts and session as the rest of the ERP. Platform
 // administration of the jurisdiction packs is under /api/admin/whs (platform administrators only). Tables:

@@ -7,7 +7,7 @@ const guide: Guide = {
   short: "CRM",
   status: "live",
   what:
-    "Sales and CRM is BIZOMAT's Customer Relationship Management module: one place for leads, contacts, companies, deals, activities and follow-ups, shared with your team. Each CRM organisation keeps its own customers, pipelines, people and settings.",
+    "Sales and CRM is KEVOS®'s Customer Relationship Management module: one place for leads, contacts, companies, deals, activities and follow-ups, shared with your team. Each CRM organisation keeps its own customers, pipelines, people and settings.",
   purpose: [
     "Capture and score leads, then convert them into a contact, a company and a deal in one step",
     "Move deals through your own pipelines and stages on a drag-and-drop board, to Won or Lost",
@@ -24,7 +24,7 @@ const guide: Guide = {
     "People who only need to read customer history (the Viewer role)",
   ],
   access: {
-    path: ["BIZOMAT ERP", "Sales and CRM"],
+    path: ["KEVOS® ERP", "Sales and CRM"],
     href: "https://bizomat.ai/erp/crm/",
     label: "Open Sales and CRM",
     note:
@@ -219,7 +219,7 @@ const guide: Guide = {
         },
         {
           title: "Invite people",
-          body: "Open Team, then Invitations. Enter the Email address, choose the Role, add a Message (optional) and choose Send invitation. If BIZOMAT's email is not connected, copy the link it shows and send it yourself. The link works for 14 days, once, and only for that address.",
+          body: "Open Team, then Invitations. Enter the Email address, choose the Role, add a Message (optional) and choose Send invitation. If KEVOS®'s email is not connected, copy the link it shows and send it yourself. The link works for 14 days, once, and only for that address.",
           where: "Send invitation",
         },
         {
@@ -300,7 +300,7 @@ const guide: Guide = {
     {
       label: "Export CSV (reports)",
       does: "Downloads the report you are reading, with its figures, as a CSV file.",
-      when: "To share or analyse a report outside BIZOMAT.",
+      when: "To share or analyse a report outside KEVOS®.",
       after: "Only roles with report export see it (Owner, Administrator and Manager by default).",
     },
   ],
@@ -327,7 +327,7 @@ const guide: Guide = {
     },
     {
       q: "Does the CRM send emails to my customers?",
-      a: "No. Open in my email and log opens your own mail program to send the email, and the CRM logs it on the timeline. Gmail and Microsoft 365 synchronisation is not connected, so received emails are logged by hand. BIZOMAT only emails its own invitations and notifications.",
+      a: "No. Open in my email and log opens your own mail program to send the email, and the CRM logs it on the timeline. Gmail and Microsoft 365 synchronisation is not connected, so received emails are logged by hand. KEVOS® only emails its own invitations and notifications.",
     },
     {
       q: "The lead will not convert. Why?",
@@ -343,15 +343,15 @@ const guide: Guide = {
     },
     {
       q: "Can I move a contact, lead or company to another company?",
-      a: "Not yet for customers. Moving CRM records to another company's CRM is in development and stays switched off until BIZOMAT turns it on. Until then, create the record in the right company and delete the wrong one.",
+      a: "Not yet for customers. Moving CRM records to another company's CRM is in development and stays switched off until KEVOS® turns it on. Until then, create the record in the right company and delete the wrong one.",
     },
   ],
   related: ["finance", "projects", "supply-chain", "reports", "automations", "companies", "roles-and-permissions", "dashboard"],
   chain: ["crm", "finance"],
   workflows: ["lead-to-customer", "deal-to-invoice", "deal-to-project", "sales-order-to-delivery"],
   notYet: [
-    { text: "Moving contacts, leads and companies to another company's CRM (built, switched off until BIZOMAT turns it on).", status: "in-development" },
-    { text: "Gmail and Microsoft 365 mailbox synchronisation, and sending customer email from BIZOMAT.", status: "planned" },
+    { text: "Moving contacts, leads and companies to another company's CRM (built, switched off until KEVOS® turns it on).", status: "in-development" },
+    { text: "Gmail and Microsoft 365 mailbox synchronisation, and sending customer email from KEVOS®.", status: "planned" },
     { text: "Merging two duplicate records (duplicates are detected and warned about; merging is by hand).", status: "planned" },
     { text: "More than one currency within one CRM organisation.", status: "planned" },
     { text: "Customer service cases and service levels (activities and timelines record contact with customers today).", status: "planned" },

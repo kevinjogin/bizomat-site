@@ -4,8 +4,8 @@ subtitle: What did 350 warranty cases really cost?
 description: Follow a handle manufacturer from first complaint to supplier credit. Separate repeat events, compare shipment groups and reconcile failure costs.
 category: Manufacturing
 tags: [manufacturing, quality, operations, process-improvement]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-14

@@ -7,7 +7,7 @@ tags:
   - systems
   - design
   - operations
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -201,4 +201,4 @@ CAD workloads use hardware in specific ways. Interactive modelling depends mainl
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations. Always check your CAD vendor's hardware requirements and certification lists.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations. Always check your CAD vendor's hardware requirements and certification lists.*

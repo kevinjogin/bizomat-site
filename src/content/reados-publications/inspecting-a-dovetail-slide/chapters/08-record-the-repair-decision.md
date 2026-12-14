@@ -25,7 +25,7 @@ A short disposition names the slide and guide identities, their registered posit
 
 For a revised inspection after authorised work, retain the initial station map. Compare the same components and the same registration when possible. Record any changed datum or contact arrangement that limits a direct before-and-after comparison. The decision then follows from evidence another person can reconstruct rather than from a statement that the assembly now feels better by hand.
 
-Recover male or female reference width from a rod reading and compare it with the specified width limits. See the [BIZOMAT guide](/tools/dovetail-inspection/) for the inputs and use the [calculator](/tools/?tool=dovetail-inspection) to check the applicable step.
+Recover male or female reference width from a rod reading and compare it with the specified width limits. See the [KEVOS® guide](/tools/dovetail-inspection/) for the inputs and use the [calculator](/tools/?tool=dovetail-inspection) to check the applicable step.
 
 Review the preceding method in [Investigate the tight spot](/reados/publications/inspecting-a-dovetail-slide/investigate-the-tight-spot/).
 

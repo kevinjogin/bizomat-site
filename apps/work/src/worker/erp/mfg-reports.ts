@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 3 reports (/api/erp/c/:company/reports/...): production output, work order progress, material
+// KEVOS® ERP, Release 3 reports (/api/erp/c/:company/reports/...): production output, work order progress, material
 // consumption, labour utilisation, production variance, machine downtime, overall equipment effectiveness (OEE), MRP
 // suggestions and capacity load. Each takes
 // the filters that fit it (dates, work centre, product, status), lists the records behind its numbers (the screen links
@@ -384,7 +384,7 @@ mfgReportRoutes.get('/c/:company/reports/oee', async (c) => {
     };
   }).sort((x, y) => x.workCentre.localeCompare(y.workCentre) || x.machine.localeCompare(y.machine));
   if (wantsCsv(c)) return csvResponse('oee', [['Work centre', 'Machine', 'Machine hours', 'Downtime hours', 'Good', 'Scrap', 'Availability %', 'Performance %', 'Quality %', 'OEE %', 'Note'], ...rows.map((x) => [x.workCentre, x.machine, x.machineHours, x.downtimeHours, x.good, x.scrap, x.availabilityPct ?? '', x.performancePct ?? '', x.qualityPct ?? '', x.oeePct ?? '', x.note])]);
-  return c.json({ from: r.from, to: r.to, rows, note: 'From the machine time, downtime, good output and scrap recorded on the shop floor in the period, and each operation’s run minutes per unit in its routing. No machine sends data to BIZOMAT: figures are only as complete as what was recorded.' });
+  return c.json({ from: r.from, to: r.to, rows, note: 'From the machine time, downtime, good output and scrap recorded on the shop floor in the period, and each operation’s run minutes per unit in its routing. No machine sends data to KEVOS®: figures are only as complete as what was recorded.' });
 });
 
 // 7. MRP suggestions: the latest run's (or a chosen run's) suggestions, by kind and status.

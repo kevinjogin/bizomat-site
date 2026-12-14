@@ -1,4 +1,4 @@
-// Shared types of the BIZOMAT System design prototype. Demonstration data only: nothing here talks to a server.
+// Shared types of the KEVOS® System design prototype. Demonstration data only: nothing here talks to a server.
 import type { ReactNode } from 'react';
 
 export type Tone = 'success' | 'warning' | 'danger' | 'accent' | 'info' | 'neutral';

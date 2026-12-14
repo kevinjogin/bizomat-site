@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2: regression tests for the fixes of the two independent reviews (25 Nov 2026). Self-appointment
+// KEVOS® WHS, Release W2: regression tests for the fixes of the two independent reviews (25 Nov 2026). Self-appointment
 // that would open health information, a consultation's actions following its confidential flag, a closed talk's files,
 // confirming health information for emergencies, an outcome more serious than the incident's classification, the
 // register reminders added (a site's chemicals register, an asbestos management plan, old safety data sheets), and the

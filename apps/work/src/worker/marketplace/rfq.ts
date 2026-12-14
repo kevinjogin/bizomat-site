@@ -1,4 +1,4 @@
-// BIZOMAT Marketplace, Phase 2: requests for quotation and quotations (docs/marketplace/README.md, "Requests for
+// KEVOS® Marketplace, Phase 2: requests for quotation and quotations (docs/marketplace/README.md, "Requests for
 // quotation"). Under /api/marketplace/c/:company (signed in, browser sessions only; the company in the address is the
 // party acting: the buyer for /rfqs, the supplier for /invitations). Flags: marketplace_enabled and marketplace_rfq.
 //
@@ -7,10 +7,10 @@
 // Supplier: GET /invitations, GET /invitations/:rfq, POST /invitations/:rfq/respond | questions | quotes | quotes/withdraw,
 //           POST /invitations/:rfq/files, POST /invitations/:rfq/files/:fid/link | remove
 //
-// Lifecycle: draft -> submitted (held for BIZOMAT's review when something looks wrong) -> sent -> responses and
+// Lifecycle: draft -> submitted (held for KEVOS®'s review when something looks wrong) -> sent -> responses and
 // quotations -> comparison -> outcome recorded (optional) -> closed; or cancelled; or expired (open past expires_on).
 // Each supplier sees only its own invitation, thread, documents and quotations, and the buyer's documents meant for it.
-// BIZOMAT takes no payment, holds no funds, charges no commission and is not a party to any contract.
+// KEVOS® takes no payment, holds no funds, charges no commission and is not a party to any contract.
 
 import { Hono, type Context } from 'hono';
 import { z } from 'zod';
@@ -25,7 +25,7 @@ import { notify } from './notify';
 export const rfqRoutes = new Hono<AppEnv>();
 
 export const RFQ_DISCLAIMER =
-  'BIZOMAT passes requests and quotations between businesses. It takes no payment, holds no funds, charges no commission and is not a party to any contract: the buyer and the supplier agree, contract, invoice and pay each other directly.';
+  'KEVOS® passes requests and quotations between businesses. It takes no payment, holds no funds, charges no commission and is not a party to any contract: the buyer and the supplier agree, contract, invoice and pay each other directly.';
 
 const MAX_SUPPLIERS = 20;
 const MAX_LINES = 50;
@@ -89,13 +89,13 @@ export interface RfqRow {
 
 /**
  * Where a request stands for people, worked out from its record (the status changes only through its own routes):
- * draft; published and held for BIZOMAT's review; open; closing soon (replies due within two days); under evaluation
+ * draft; published and held for KEVOS®'s review; open; closing soon (replies due within two days); under evaluation
  * (the reply date has passed); awarded; completed (the buyer recorded the order done); closed; cancelled; expired.
  */
 export function lifecycleStage(r: Pick<RfqRow, 'status' | 'reply_by' | 'outcome'> & { completed_at?: number | null }, at = Date.now()): { key: string; label: string } {
   const d = (n: number) => new Date(at + n * 86_400_000).toISOString().slice(0, 10);
   if (r.status === 'draft') return { key: 'draft', label: 'Draft' };
-  if (r.status === 'submitted') return { key: 'held', label: 'Published: waiting for BIZOMAT’s review' };
+  if (r.status === 'submitted') return { key: 'held', label: 'Published: waiting for KEVOS®’s review' };
   if (r.status === 'sent') {
     if (r.reply_by && r.reply_by < d(0)) return { key: 'under_evaluation', label: 'Under evaluation' };
     if (r.reply_by && r.reply_by <= d(2)) return { key: 'closing_soon', label: 'Open: closing soon' };
@@ -118,7 +118,7 @@ export async function expireRfqs(db: D1Database, at = Date.now(), env?: Env): Pr
   const stmts: D1PreparedStatement[] = [];
   for (const r of due.results) {
     stmts.push(db.prepare("UPDATE mkt_rfqs SET status = 'expired', expired_at = ?, updated_at = ? WHERE company_id = ? AND id = ? AND status IN ('sent', 'submitted')").bind(at, at, r.company_id, r.id));
-    stmts.push(mktEventStmt(db, { companyId: r.company_id, area: 'rfq', actorId: null, actorName: 'BIZOMAT', actorKind: 'system', action: 'rfq.expired', entityType: 'rfq', entityId: r.id, summary: `${r.reference} expired without being closed`, at }));
+    stmts.push(mktEventStmt(db, { companyId: r.company_id, area: 'rfq', actorId: null, actorName: 'KEVOS®', actorKind: 'system', action: 'rfq.expired', entityType: 'rfq', entityId: r.id, summary: `${r.reference} expired without being closed`, at }));
   }
   await db.batch(stmts);
   if (env) for (const r of due.results) await notify(env, { companyId: r.company_id, area: 'rfq', kind: 'rfq_expired', entityId: r.id, title: `Request ${r.reference} expired without being closed`, link: `/c/${r.company_id}/marketplace/rfqs/${r.id}`, dedupe: `expired:${r.id}`, roles: ['owner', 'admin'], userIds: [r.created_by] }).catch(() => undefined);
@@ -363,7 +363,7 @@ rfqRoutes.put('/c/:company/rfqs/:id/suppliers', async (c) => {
   return c.json({ suppliers: chosen.map((s) => ({ companyId: s.company_id, slug: s.slug, name: s.display_name, status: 'selected' })) });
 });
 
-/** Why a request is held for BIZOMAT's review before it reaches the suppliers (none: it is sent at once). */
+/** Why a request is held for KEVOS®'s review before it reaches the suppliers (none: it is sent at once). */
 async function reviewReasons(db: D1Database, companyId: string, r: RfqRow, lines: { item: string; notes: string; material: string; process: string }[], suppliers: number, at: number): Promise<string[]> {
   const reasons: string[] = [];
   const co = await db.prepare('SELECT created_at FROM co_companies WHERE id = ?').bind(companyId).first<{ created_at: number }>();
@@ -373,7 +373,7 @@ async function reviewReasons(db: D1Database, companyId: string, r: RfqRow, lines
   if (suppliers > 10) reasons.push('It is sent to more than ten suppliers.');
   const text = [r.title, r.description, r.technical_requirements, r.quality_requirements, ...lines.map((l) => `${l.item} ${l.notes} ${l.material} ${l.process}`)].join(' ');
   if (/https?:\/\/|www\./i.test(text)) reasons.push('The request contains web links.');
-  if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(text) || /(\+?\d[\d ()-]{8,}\d)/.test(text)) reasons.push('The request contains contact details (suppliers answer through BIZOMAT first).');
+  if (/[\w.+-]+@[\w-]+\.[\w.]+/.test(text) || /(\+?\d[\d ()-]{8,}\d)/.test(text)) reasons.push('The request contains contact details (suppliers answer through KEVOS® first).');
   return reasons;
 }
 
@@ -427,7 +427,7 @@ rfqRoutes.post('/c/:company/rfqs/:id/submit', async (c) => {
   const reasons = await reviewReasons(db, a.companyId, r, lines.results, Number(inv?.n ?? 0), t);
   await db.batch([
     db.prepare("UPDATE mkt_rfqs SET status = 'submitted', submitted_at = ?, submitted_by = ?, expires_on = ?, review_reasons_json = ?, updated_at = ?, updated_by = ? WHERE company_id = ? AND id = ? AND status = 'draft'").bind(t, a.userId, expires, JSON.stringify(reasons), t, a.userId, a.companyId, r.id),
-    mktEventStmt(db, { ...by(a), companyId: a.companyId, action: 'rfq.submitted', entityType: 'rfq', entityId: r.id, summary: reasons.length ? `${r.reference} submitted and held for BIZOMAT's review` : `${r.reference} submitted`, after: { reviewReasons: reasons }, at: t }),
+    mktEventStmt(db, { ...by(a), companyId: a.companyId, action: 'rfq.submitted', entityType: 'rfq', entityId: r.id, summary: reasons.length ? `${r.reference} submitted and held for KEVOS®'s review` : `${r.reference} submitted`, after: { reviewReasons: reasons }, at: t }),
   ]);
   const cur = await rfqOf(db, a.companyId, r.id);
   if (!reasons.length) await sendRfq(c.env, cur, { id: a.userId, name: a.userName, kind: 'business' }, t);
@@ -504,7 +504,7 @@ rfqRoutes.get('/c/:company/rfqs/:id/comparison', async (c) => {
     lines: lines.results.map(lineDTO),
     rows: rows.map((x) => ({ ...x, lowestInCurrency: !!x.quote && !x.quote.expired && lowest[x.quote.currency] === x.quote.totalCents })),
     summary: { invited: rows.length, quoted: rows.filter((x) => x.response === 'quoted').length, declined: rows.filter((x) => x.response === 'declined').length, outstanding: rows.filter((x) => x.response === 'outstanding').length },
-    note: 'Totals are as each supplier quoted them, in their own currency: BIZOMAT converts nothing and ranks no one. A quotation past its validity date is marked expired. The decision is yours.',
+    note: 'Totals are as each supplier quoted them, in their own currency: KEVOS® converts nothing and ranks no one. A quotation past its validity date is marked expired. The decision is yours.',
     disclaimer: RFQ_DISCLAIMER,
   });
 });
@@ -556,7 +556,7 @@ rfqRoutes.post('/c/:company/rfqs/:id/outcome', async (c) => {
     mktEventStmt(db, { ...by(a), companyId: a.companyId, action: 'rfq.outcome', entityType: 'rfq', entityId: r.id, summary: `${r.reference}: outcome recorded (${input.outcome.replace('_', ' ')})`, before: r.outcome ? { outcome: r.outcome, supplierCompanyId: r.outcome_supplier_company_id } : null, after: { outcome: input.outcome, supplierCompanyId: input.supplierCompanyId }, at: t }),
   ]);
   if (input.outcome === 'awarded' && input.supplierCompanyId) {
-    await notify(c.env, { companyId: input.supplierCompanyId, area: 'rfq', kind: 'rfq_awarded', entityId: r.id, title: `The buyer chose your quotation for ${r.reference}`, body: 'The buyer will contact you to agree the order. BIZOMAT is not a party to it: you contract, invoice and are paid directly.', link: `/c/${input.supplierCompanyId}/marketplace/invitations/${r.id}`, dedupe: `award:${r.id}:${input.supplierCompanyId}`, roles: ['owner', 'admin', 'manager'] });
+    await notify(c.env, { companyId: input.supplierCompanyId, area: 'rfq', kind: 'rfq_awarded', entityId: r.id, title: `The buyer chose your quotation for ${r.reference}`, body: 'The buyer will contact you to agree the order. KEVOS® is not a party to it: you contract, invoice and are paid directly.', link: `/c/${input.supplierCompanyId}/marketplace/invitations/${r.id}`, dedupe: `award:${r.id}:${input.supplierCompanyId}`, roles: ['owner', 'admin', 'manager'] });
   }
   return c.json({ rfq: rfqDTO(await rfqOf(db, a.companyId, r.id)) });
 });

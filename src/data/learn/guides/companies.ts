@@ -11,7 +11,7 @@ const guide: Guide = {
   title: 'Companies',
   short: 'Companies',
   status: 'live',
-  what: 'Everything in BIZOMAT ERP belongs to a company. You always have a Personal space for your own work, kept apart from your company; you register your business as your company (one each), can be invited into other companies, and learn in an example company of invented data. One switcher, the same in every tool, moves between them.',
+  what: 'Everything in KEVOS® ERP belongs to a company. You always have a Personal space for your own work, kept apart from your company; you register your business as your company (one each), can be invited into other companies, and learn in an example company of invented data. One switcher, the same in every tool, moves between them.',
   purpose: [
     'Register your business, or yourself as a sole trader, as a company.',
     'Switch between the companies you work in.',
@@ -21,7 +21,7 @@ const guide: Guide = {
   ],
   who: ['Business owners registering their company', 'Sole traders working in their own name', 'People who work for more than one company', 'Administrators setting up departments'],
   access: {
-    path: ['BIZOMAT ERP', 'Administration', 'Company overview'],
+    path: ['KEVOS® ERP', 'Administration', 'Company overview'],
     href: 'https://bizomat.ai/erp/company/',
     label: 'Open your companies',
     note: 'The company switcher at the top of every ERP page also lists your companies and has Register a company.',
@@ -67,10 +67,10 @@ const guide: Guide = {
     {
       id: 'example-company',
       title: 'Learn with the example company',
-      outcome: 'You have tried BIZOMAT on invented data and removed it when you were done.',
+      outcome: 'You have tried KEVOS® on invented data and removed it when you were done.',
       steps: [
-        { title: 'Open Acme Studio (example)', body: 'It is made the first time you open BIZOMAT ERP. In the company switcher, choose it under Example company.', where: 'Example company' },
-        { title: 'Read the banner', body: 'A banner says it is invented data to learn BIZOMAT: only you can see it, nothing you change affects your Personal space or your companies, and it sends no email.' },
+        { title: 'Open Acme Studio (example)', body: 'It is made the first time you open KEVOS® ERP. In the company switcher, choose it under Example company.', where: 'Example company' },
+        { title: 'Read the banner', body: 'A banner says it is invented data to learn KEVOS®: only you can see it, nothing you change affects your Personal space or your companies, and it sends no email.' },
         { title: 'Try anything', body: 'Open any module from the rail and add, change or delete records. Nobody can be invited into the example company.' },
         { title: 'Remove it', body: 'Choose Administration in the rail. Under Example company, choose Remove the example company and confirm with Remove.', where: 'Remove the example company' },
         { title: 'Add it again later', body: 'Administration then offers Add the example company again, which makes a fresh one.', where: 'Add the example company again' },
@@ -101,7 +101,7 @@ const guide: Guide = {
     { label: 'Remove the example company', does: 'Deletes Acme Studio (example) and its records.', when: 'You no longer need it.', after: 'Add the example company again makes a new one.' },
   ],
   faqs: [
-    { q: 'Do I need to register a company to use BIZOMAT ERP?', a: 'No. Everyone has a Personal space, ready the first time they sign in. Register your business as your company when you want to add people, departments and roles.' },
+    { q: 'Do I need to register a company to use KEVOS® ERP?', a: 'No. Everyone has a Personal space, ready the first time they sign in. Register your business as your company when you want to add people, departments and roles.' },
     { q: 'What is the difference between my Personal space and my company?', a: 'Your Personal space holds the tools you own outside a company (your own projects, personal books), for you alone. Your company holds the business: one Project Management workspace, one CRM and one set of Finance books, with one logo, its people, departments and roles. The switcher at the top of every tool moves between them, and each tool opens on the one you chose.' },
     { q: 'Where do I change the company’s name, address or ABN?', a: 'In one place: the company’s Company page (Company settings). The name, legal name, ABN, address, email, phone and website saved there are used by Project Management, Sales and CRM, and Finance, including on invoices. In each tool these show read-only with a link back; the tools keep their own settings, such as currency, GST and CRM lists.' },
     { q: 'Where do I add people to the company’s tools?', a: 'Only on the company’s Members page: invite them once and give them a role in each tool there. A company’s tools do not invite, change or remove people themselves; their Team pages show who is in them and point back to Members.' },
@@ -111,14 +111,14 @@ const guide: Guide = {
     { q: 'Can I register more than one company?', a: 'Each person registers one company of their own. Other companies can invite you into theirs, and they then show under Companies in the switcher. Accounts that already owned several keep them.' },
     { q: 'How do I see one report for the whole company?', a: 'In the Dashboard, choose Company report. It shows Finance for the period you choose (profit and loss, net assets, money owed) with the figures of every tool and module of the company, and can be printed, saved as PDF or downloaded as CSV. It shows only what your roles let you see.' },
     { q: 'How do I move a company’s tools into my Personal space?', a: 'Close the company account (Company, Close the company account; owner only). Its tools and their records stay as they are and come back to your Personal space, which you can rename. Then register your business as your company if you need one.' },
-    { q: 'What do the ABN checks prove?', a: 'Always that the ABN’s check digits are valid: the badge then says Format checked. Only where the Australian Business Register lookup is set up is the ABN also looked up there, and then the company shows what the register says. The phone number is checked against the Australian numbering plan but never called or texted, and the postcode against the state. The Verification card in Company settings shows the status only the register or a BIZOMAT review can set.' },
+    { q: 'What do the ABN checks prove?', a: 'Always that the ABN’s check digits are valid: the badge then says Format checked. Only where the Australian Business Register lookup is set up is the ABN also looked up there, and then the company shows what the register says. The phone number is checked against the Australian numbering plan but never called or texted, and the postcode against the state. The Verification card in Company settings shows the status only the register or a KEVOS® review can set.' },
     { q: 'Can I register a company outside Australia?', a: 'Not yet. Company registration is for Australian businesses today. Registration in other countries is built and switched off.' },
     { q: 'My business is already registered by someone else. How do I join it?', a: 'Ask its owner or an administrator to invite you (/learn/company-administration/). Asking to join from the registration form is built and not switched on yet.' },
     { q: 'What does "Shared with you" mean?', a: 'Someone in that company added you to one of its tools directly, not to the company. You see only those tools, and the company’s settings and modules are not shown to you.' },
     { q: 'Is the example company shared with anyone?', a: 'No. Only you see it, nobody can be invited into it, it sends no email, and its tools cannot join a registered company.' },
     { q: 'Can I belong to several companies?', a: 'Yes. Register more than one, accept invitations from others, and switch between them with the company switcher.' },
     { q: 'How do I close a company?', a: 'The owner opens Company settings and chooses Close company account, typing the company’s name to confirm. The tools keep their people and records; only the company account goes.' },
-    { q: 'Why is my company marked suspended?', a: 'A suspended company’s ERP modules answer "This company account is suspended. Contact BIZOMAT support." Its tools stay as they are. Contact BIZOMAT through bizomat.ai/contact/.' },
+    { q: 'Why is my company marked suspended?', a: 'A suspended company’s ERP modules answer "This company account is suspended. Contact KEVOS® support." Its tools stay as they are. Contact KEVOS® through bizomat.ai/contact/.' },
   ],
   related: ['what-is-bizomat', 'navigation', 'roles-and-permissions', 'company-administration', 'dashboard'],
   notYet: [

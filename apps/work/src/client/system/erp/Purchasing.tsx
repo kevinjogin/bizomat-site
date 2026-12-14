@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2: purchasing screens inside Procurement (/erp/c/<company>/procurement/...): requisitions,
+// KEVOS® ERP, Release 2: purchasing screens inside Procurement (/erp/c/<company>/procurement/...): requisitions,
 // requests for quotation with the quotation comparison, purchase orders with their live PDF preview, amendments and
 // receiving, and goods receipts with the draft bill in Finance. The server decides what each person may do; these
 // screens show only what it allows.

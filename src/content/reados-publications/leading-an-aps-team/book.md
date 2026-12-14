@@ -4,8 +4,8 @@ subtitle: "People management in the Australian Public Service: recruitment, perf
 description: "A practical guide for new APS team leaders: the employment rules, workload, merit recruitment, probation, performance, misconduct, psychosocial safety and flexible work."
 category: Business
 tags: [leadership, people, communication, operations]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-13
@@ -80,10 +80,10 @@ Leading a team in the Australian Public Service is a different job from doing th
 
 This book follows one new manager through the first year of leading a client services team. It starts with the rules behind every people decision, then moves through planning the work, recruiting on merit, onboarding and probation, setting expectations, managing underperformance, suspected misconduct, psychosocial safety and workload, flexible work, leave and attendance, and finally developing people and planning succession. Each chapter ends with an exercise and a worked answer.
 
-The chapters use **the Client Services Section of the Northfield Regional Infrastructure Office**, a fictional agency, as a continuous example. Its manager, staff, workload, service standard, incidents and procedures are invented for teaching. They are not a real agency, team or person, a BIZOMAT project or a claim about how any agency works. Pay, leave, working arrangements and probation periods are set by each agency's enterprise agreement and procedures, so the book gives no figures for them.
+The chapters use **the Client Services Section of the Northfield Regional Infrastructure Office**, a fictional agency, as a continuous example. Its manager, staff, workload, service standard, incidents and procedures are invented for teaching. They are not a real agency, team or person, a KEVOS® project or a claim about how any agency works. Pay, leave, working arrangements and probation periods are set by each agency's enterprise agreement and procedures, so the book gives no figures for them.
 
 ## An independent treatment
 
 This is general education, not legal, employment or work health and safety advice, and not an official publication of any agency. Law and policy change, and every agency has its own enterprise agreement, delegations and procedures. Before you act, check the version of each rule in force and your agency's own documents, and ask your People, HR, legal or WHS area when the consequences matter.
 
-The legal statements are drawn from the sources listed below, read on the date shown. The explanations, chapter structure, case, figures and exercises are independently written for BIZOMAT.
+The legal statements are drawn from the sources listed below, read on the date shown. The explanations, chapter structure, case, figures and exercises are independently written for KEVOS®.

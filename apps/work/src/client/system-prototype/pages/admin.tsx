@@ -17,7 +17,7 @@ import { ModulePage } from './common';
 export function CompanyPage({ page }: { page: NavPage }) {
   const co = COMPANIES[0];
   return (
-    <ModulePage page={page} subtitle="The BIZOMAT company account that the System belongs to.">
+    <ModulePage page={page} subtitle="The KEVOS® company account that the System belongs to.">
       <div className="erp-two">
         <Panel title="Company">
           <Facts
@@ -384,7 +384,7 @@ export function ModulesPage({ page }: { page: NavPage }) {
 
 export function WorkflowsPage({ page }: { page: NavPage }) {
   const flows: { name: string; when: string; module: ModuleId; steps: { label: string; who: string }[] }[] = [
-    { name: 'Purchase orders over $10,000', when: 'Total including GST is more than $10,000', module: 'System', steps: [{ label: 'Budget check', who: 'BIZOMAT (automatic)' }, { label: 'Approval', who: 'Finance manager' }, { label: 'Send to supplier', who: 'Buyer' }] },
+    { name: 'Purchase orders over $10,000', when: 'Total including GST is more than $10,000', module: 'System', steps: [{ label: 'Budget check', who: 'KEVOS® (automatic)' }, { label: 'Approval', who: 'Finance manager' }, { label: 'Send to supplier', who: 'Buyer' }] },
     { name: 'Purchase requisitions', when: 'Every requisition', module: 'System', steps: [{ label: 'Approval', who: 'Procurement manager' }, { label: 'Convert to purchase order', who: 'Buyer' }] },
     { name: 'Engineering changes', when: 'Every change to a released product', module: 'System', steps: [{ label: 'Engineering check', who: 'Another engineer' }, { label: 'Quality and production review', who: 'Quality manager' }, { label: 'Release', who: 'Engineer' }] },
     { name: 'Nonconformance dispositions', when: 'Rework, scrap, use as is or return', module: 'System', steps: [{ label: 'Disposition', who: 'Quality manager' }, { label: 'Verify and close', who: 'Quality manager' }] },

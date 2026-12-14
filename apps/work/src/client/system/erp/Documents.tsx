@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1: engineering documents. Each belongs to a product (and, optionally, one of its revisions) and
+// KEVOS® ERP, Release 1: engineering documents. Each belongs to a product (and, optionally, one of its revisions) and
 // keeps every version: an uploaded file, or a CAD reference (where the SOLIDWORKS file is on the engineer's own
 // computer; the server never has that file). Engineering approvers approve them. CAD Automation, where an AI assistant
 // builds parts and drawings in SOLIDWORKS on the engineer's computer, is a link away; nothing here makes drawings.

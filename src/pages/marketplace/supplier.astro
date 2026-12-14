@@ -1,7 +1,7 @@
 ---
-// BIZOMAT Marketplace: one approved supplier's public profile (/marketplace/supplier/?s=<slug>). Only the fields a
-// BIZOMAT staff member approved, the supplier's published products and services, and BIZOMAT's passed checks, kept apart:
-// business identity checks, documents sighted, and the statement that BIZOMAT does not assess quality. Never documents,
+// KEVOS® Marketplace: one approved supplier's public profile (/marketplace/supplier/?s=<slug>). Only the fields a
+// KEVOS® staff member approved, the supplier's published products and services, and KEVOS®'s passed checks, kept apart:
+// business identity checks, documents sighted, and the statement that KEVOS® does not assess quality. Never documents,
 // notes, street addresses or anything of the supplier's ERP. Built with DOM methods, never as HTML from the data.
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Hero from '../../components/Hero.astro';
@@ -11,8 +11,8 @@ import Button from '../../components/Button.astro';
 
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }, { label: 'Find suppliers', href: '/marketplace/suppliers/' }, { label: 'Supplier', href: '/marketplace/supplier/' }];
 ---
-<BaseLayout title="Supplier profile: BIZOMAT Marketplace" description="An approved supplier in the BIZOMAT Marketplace: what it does, where it works, its products and services, and what BIZOMAT has checked." breadcrumbs={crumbs}>
-  <Hero eyebrow="BIZOMAT Marketplace" title="Supplier profile" lead="The details BIZOMAT approved for this business.">
+<BaseLayout title="Supplier profile: KEVOS® Marketplace" description="An approved supplier in the KEVOS® Marketplace: what it does, where it works, its products and services, and what KEVOS® has checked." breadcrumbs={crumbs}>
+  <Hero eyebrow="KEVOS® Marketplace" title="Supplier profile" lead="The details KEVOS® approved for this business.">
     <Breadcrumb items={crumbs} slot="before" />
   </Hero>
   <section class="sp-section" aria-labelledby="sp-name">
@@ -26,7 +26,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
         <dl class="sp-facts" data-sp-facts></dl>
         <div class="sp-cta">
           <Button href="https://bizomat.ai/erp/marketplace/rfqs/new" data-sp-rfq>Ask for a quotation</Button>
-          <span class="sp-muted">Sign in to BIZOMAT ERP: this supplier is added to your request. Requests are free.</span>
+          <span class="sp-muted">Sign in to KEVOS® ERP: this supplier is added to your request. Requests are free.</span>
         </div>
         <h3>Locations</h3>
         <ul class="sp-list" data-sp-locations></ul>
@@ -37,12 +37,12 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
         <ul class="sp-list" data-sp-listings></ul>
         <div class="sp-checks">
           <div>
-            <h3>Business identity checks by BIZOMAT</h3>
+            <h3>Business identity checks by KEVOS®</h3>
             <ul class="sp-list" data-sp-identity></ul>
           </div>
           <div>
-            <h3>Documents sighted by BIZOMAT</h3>
-            <p class="sp-muted">Documents issued by others that BIZOMAT has seen, with their expiry. Not a certification by BIZOMAT.</p>
+            <h3>Documents sighted by KEVOS®</h3>
+            <p class="sp-muted">Documents issued by others that KEVOS® has seen, with their expiry. Not a certification by KEVOS®.</p>
             <ul class="sp-list" data-sp-documents></ul>
           </div>
         </div>
@@ -74,7 +74,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
       if (!r.ok) { status.textContent = r.status === 404 ? 'This supplier is not listed in the Marketplace.' : 'The profile could not be loaded. Try again in a moment.'; }
       else {
         const { profile: p, listings, checks, disclaimer, approvedAt } = await r.json();
-        document.title = `${p.displayName}: BIZOMAT Marketplace`;
+        document.title = `${p.displayName}: KEVOS® Marketplace`;
         $('[data-sp-name]').textContent = p.displayName;
         $('[data-sp-legal]').textContent = [p.legalName && p.legalName !== p.displayName ? p.legalName : '', p.abn ? `ABN ${p.abn.replace(/(\d{2})(\d{3})(\d{3})(\d{3})/, '$1 $2 $3 $4')}` : ''].filter(Boolean).join(', ');
         $('[data-sp-summary]').textContent = p.summary;
@@ -94,7 +94,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
         fill('[data-sp-documents]', checks.documents.map((c) => el('li', { text: `${c.label}: ${c.subject}${c.issuer ? `, issued by ${c.issuer}` : ''}${c.expiresOn ? `, valid until ${day(c.expiresOn)}` : ''}` })), 'None recorded.');
         $('[data-sp-rfq]').setAttribute('href', `https://bizomat.ai/erp/marketplace/rfqs/new?supplier=${encodeURIComponent(slug)}`);
         $('[data-sp-disclaimer]').textContent = disclaimer;
-        $('[data-sp-approved]').textContent = `Profile approved by BIZOMAT on ${day(approvedAt)}.`;
+        $('[data-sp-approved]').textContent = `Profile approved by KEVOS® on ${day(approvedAt)}.`;
         status.hidden = true;
         $('[data-sp-profile]').hidden = false;
       }

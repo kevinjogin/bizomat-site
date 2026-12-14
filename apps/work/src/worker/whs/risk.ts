@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: risk assessments and the risk register (brief section 6). JSA, JHA, SWMS, task, workplace,
+// KEVOS® WHS, Release 1: risk assessments and the risk register (brief section 6). JSA, JHA, SWMS, task, workplace,
 // plant, chemical, manual handling, construction, environmental, psychosocial and contractor assessments: the task in
 // steps, each hazard with the harm, the people affected, likelihood x consequence on the company's risk matrix (the
 // matrix version is kept, so a later change of the matrix never changes an assessment), controls tagged with the

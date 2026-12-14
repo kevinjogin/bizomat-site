@@ -1,6 +1,6 @@
 // Sales invoices, supplier bills, purchase orders and expense claims (business workspaces). A document is a draft until
 // it is approved; approving an invoice, bill or claim posts it to the ledger (purchase orders never post). Payments are
-// recorded against it, in part or in full: BIZOMAT records payments, it does not move money.
+// recorded against it, in part or in full: KEVOS® records payments, it does not move money.
 
 import { HttpError, newId, notFound, now, placeholders } from '../lib/util';
 import { addDays, isIsoDate } from '../../shared/fin/dates';

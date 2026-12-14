@@ -7,7 +7,7 @@ tags:
   - validation
   - strategy
   - communication
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -200,4 +200,4 @@ Reading research critically means asking consistent questions about the question
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

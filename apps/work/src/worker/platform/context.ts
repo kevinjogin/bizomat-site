@@ -170,7 +170,7 @@ export const moduleSwitchGate: MiddlewareHandler<AppEnv> = async (c, next) => {
   } else {
     await loadErpAccess(c.env.DB, ctx.companyId, user); // 404 for people outside the company
   }
-  throw new HttpError(403, `${MODULES[ctx.module].label} is switched off for this company. Ask BIZOMAT support if you need it.`, { code: 'MODULE_DISABLED', module: ctx.module });
+  throw new HttpError(403, `${MODULES[ctx.module].label} is switched off for this company. Ask KEVOS® support if you need it.`, { code: 'MODULE_DISABLED', module: ctx.module });
 };
 
 export interface TokenScope {

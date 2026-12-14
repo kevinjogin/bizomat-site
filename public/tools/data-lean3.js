@@ -1,4 +1,4 @@
-// BIZOMAT operational excellence tools
+// KEVOS® operational excellence tools
 window.GOCORE_TOOLS = (window.GOCORE_TOOLS || []).concat([
   {
     "id": "inventory-accuracy",

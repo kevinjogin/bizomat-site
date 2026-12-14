@@ -1,4 +1,4 @@
-/* BIZOMAT CRM: layouts of its own on the app's design system (app.css variables from the BIZOMAT tokens). Only the
+/* KEVOS® CRM: layouts of its own on the app's design system (app.css variables from the KEVOS® tokens). Only the
    CRM imports this file (src/client/crm/CrmApp.tsx), so Project Management's screens are unchanged. */
 
 .crm-page { max-width: 1360px; }

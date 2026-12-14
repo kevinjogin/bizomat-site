@@ -407,7 +407,7 @@ async function makeInvoice(c: DisposalCtx, t: FinTarget, d: Data, row: RecordRow
     customer: str(d.buyer),
     lines: [{ description: `${str(d.summary) || 'Disposal of a fixed asset'} (${row.number})`, quantity: 1, unitPrice: amount, accountId, taxCodeId }],
     reference: `${row.number} disposal`,
-    notes: `Made from BIZOMAT ERP disposal ${row.number}. The proceeds go to the disposal proceeds account, which the disposal’s journal clears: keep the amount before tax as it is. Check the tax code before approving.`,
+    notes: `Made from KEVOS® ERP disposal ${row.number}. The proceeds go to the disposal proceeds account, which the disposal’s journal clears: keep the amount before tax as it is. Check the tax code before approving.`,
     key: keyOf(c.a.companyId, 'fa_disposal', row.id, 'invoice'),
     sourceType: 'fa_disposal',
     sourceId: row.id,
@@ -541,7 +541,7 @@ async function planOf(c: DisposalCtx, t: FinTarget, b: Basis, d: Data, row: Reco
   const when = openDate(t.fa, b.date);
   const buyer = d.buyer ? await db.prepare("SELECT label FROM erp_object_refs WHERE company_id = ? AND record_id = ? AND field = 'buyer'").bind(co, row.id).first<{ label: string }>() : null;
   const rates = cur === ws ? '' : ` (${cur}: the cost at ${Number(r0.rate.toPrecision(8))}, exchange rate ${r0.source}${rawProceeds || rawCosts ? `; proceeds and costs at ${Number(r1.rate.toPrecision(8))}, exchange rate ${r1.source}` : ''})`;
-  const memo = `BIZOMAT ERP: disposal ${dn} of Fixed asset ${an}${b.bp < 10000 ? ` (${pctText(b.bp)} of it)` : ''}, ${DONE[str(d.disposalType)] ?? 'disposed of'}${buyer?.label ? ` to ${buyer.label}` : ''} on ${b.date}: cost ${money(cost)}, accumulated depreciation ${money(accumulated)}, book value ${money(cost - accumulated)}, proceeds ${money(proceeds)}, costs ${money(costs)}, ${gainLoss >= 0 ? 'gain' : 'loss'} ${money(Math.abs(gainLoss))} ${ws}${when.moved ? ` (the books are locked up to ${t.fa.org.lock_date}, so it is posted on the first open day)` : ''}${rates}`.slice(0, 500);
+  const memo = `KEVOS® ERP: disposal ${dn} of Fixed asset ${an}${b.bp < 10000 ? ` (${pctText(b.bp)} of it)` : ''}, ${DONE[str(d.disposalType)] ?? 'disposed of'}${buyer?.label ? ` to ${buyer.label}` : ''} on ${b.date}: cost ${money(cost)}, accumulated depreciation ${money(accumulated)}, book value ${money(cost - accumulated)}, proceeds ${money(proceeds)}, costs ${money(costs)}, ${gainLoss >= 0 ? 'gain' : 'loss'} ${money(Math.abs(gainLoss))} ${ws}${when.moved ? ` (the books are locked up to ${t.fa.org.lock_date}, so it is posted on the first open day)` : ''}${rates}`.slice(0, 500);
   return { date: when.date, moved: when.moved, memo, lines, cost, accumulated, proceeds, costs, gainLoss, currency: ws, costAccount, chart, depreciationKeys: Number(keys?.n ?? 0) };
 }
 
@@ -647,7 +647,7 @@ export async function postDisposal(c: DisposalCtx): Promise<DisposalResult> {
     db
       .prepare('UPDATE erp_objects SET status = ?, status_at = CASE WHEN status <> ? THEN ? ELSE status_at END, data_json = ?, version = version + 1, updated_at = ? WHERE company_id = ? AND id = ? AND version = ?')
       .bind(status, status, at, JSON.stringify(next), at, co, asset.row.id, asset.row.version),
-    eventStmt(db, { companyId: co, actorId: c.user.id, action: 'record.posted', entityType: 'record', entityId: row.id, summary: `Posted to Finance (${t.org.name}): ${p.memo.replace(/^BIZOMAT ERP: /, '')}`, at }),
+    eventStmt(db, { companyId: co, actorId: c.user.id, action: 'record.posted', entityType: 'record', entityId: row.id, summary: `Posted to Finance (${t.org.name}): ${p.memo.replace(/^KEVOS® ERP: /, '')}`, at }),
     eventStmt(db, { companyId: co, actorId: c.user.id, action: 'record.disposed', entityType: 'record', entityId: asset.row.id, summary: `${whole ? (b.legacy ? 'Disposal' : `${status === 'written_off' ? 'Written off' : 'Disposed of'}`) : `${pctText(b.bp)} of it disposed of`}: ${row.number} posted to Finance (${t.org.name})${figures}`, at }),
   ];
   if (whole) stmts.push(db.prepare("INSERT OR IGNORE INTO erp_object_refs (company_id, record_id, field, kind, target_id, label) VALUES (?, ?, 'disposal', 'obj:fa_disposal', ?, ?)").bind(co, asset.row.id, row.id, `${row.number} ${str(dd.summary)}`.slice(0, 300)));

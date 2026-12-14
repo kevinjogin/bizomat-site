@@ -102,7 +102,7 @@ export async function runMaintenance(env: Env, at: number, waitUntil?: (p: Promi
   await step('compliance', () => runCompliance(env, at));
   await step('exports', () => runExports(env, at));
   await step('deletion', () => runDeletion(env, at));
-  // BIZOMAT System: a company of their own for every account that has none yet (system/system.ts), a batch a run.
+  // KEVOS® System: a company of their own for every account that has none yet (system/system.ts), a batch a run.
   try {
     // Every account has its own company in the System (migration 0017 made them for the accounts that existed then).
     let made = 0;
@@ -168,7 +168,7 @@ export default {
       const moved = crmCanonicalRedirect(request, env, base);
       if (moved) return withSecurityHeaders(moved, request);
     }
-    // One system: a tool's page at its own address opens inside BIZOMAT System (/system/<tool>/...).
+    // One system: a tool's page at its own address opens inside KEVOS® System (/system/<tool>/...).
     const inSystem = suiteRedirect(request, base);
     if (inSystem) return withSecurityHeaders(inSystem, request);
     const inner = base ? unmount(request, base) : request;

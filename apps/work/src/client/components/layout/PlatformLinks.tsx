@@ -17,7 +17,7 @@ function LinkList({ links, label }: { links: readonly Link[]; label: string }) {
   );
 }
 
-/** Sidebar footer: "Part of the BIZOMAT platform", the slogan, the platform's products, company and legal pages (same
+/** Sidebar footer: "Part of the KEVOS® platform", the slogan, the platform's products, company and legal pages (same
  *  tab), and the copyright line. */
 export function PlatformFooter() {
   return (

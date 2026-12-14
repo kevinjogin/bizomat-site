@@ -6,14 +6,14 @@ const guide: Guide = {
   title: 'Integrations and the API',
   short: 'Integrations',
   status: 'live',
-  what: "BIZOMAT's tools use one account and, inside a company, link to each other without copying records. A few outside connections are built too: personal API tokens, outgoing webhooks to Slack, Microsoft Teams or your own system, a calendar feed of your CRM activities, email from BIZOMAT's email service, Sign in with BIZOMAT for CAD Automation, and AI apps connected to CAD Automation.",
+  what: "KEVOS®'s tools use one account and, inside a company, link to each other without copying records. A few outside connections are built too: personal API tokens, outgoing webhooks to Slack, Microsoft Teams or your own system, a calendar feed of your CRM activities, email from KEVOS®'s email service, Sign in with KEVOS® for CAD Automation, and AI apps connected to CAD Automation.",
   purpose: [
     'Keep one customer record: a CRM company and the Finance customer it is billed as.',
     'Turn a deal into a draft quote, a draft invoice or a project without typing it again.',
-    'Call the BIZOMAT API from a script with a token limited to one company.',
+    'Call the KEVOS® API from a script with a token limited to one company.',
     'Post board events to Slack, Microsoft Teams or your own HTTPS address.',
     'See your CRM activities in Google Calendar, Outlook or Apple Calendar.',
-    'Use your BIZOMAT account in CAD Automation and connect AI apps to SOLIDWORKS.',
+    'Use your KEVOS® account in CAD Automation and connect AI apps to SOLIDWORKS.',
   ],
   who: [
     'Company owners and administrators.',
@@ -23,7 +23,7 @@ const guide: Guide = {
     'Engineers using CAD Automation.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Project Management', 'Settings', 'Security'],
+    path: ['KEVOS® ERP', 'Project Management', 'Settings', 'Security'],
     href: 'https://bizomat.ai/erp/tasks/',
     label: 'Open Project Management',
     note: 'Personal API tokens are under Settings, Security. Webhooks are under Integrations in Project Management. The calendar feed is under Settings, Calendar feed in Sales and CRM. Links between tools are on the CRM company and deal pages.',
@@ -35,7 +35,7 @@ const guide: Guide = {
       outcome: 'The CRM company and its Finance customer are one linked record, and what the customer owes shows on the CRM company.',
       needs: 'A registered company that runs both Sales and CRM and Finance, and a Finance role that may add customers.',
       steps: [
-        { title: 'Open the company in the CRM', body: 'In BIZOMAT ERP, open Sales and CRM, choose Companies and open the company.' },
+        { title: 'Open the company in the CRM', body: 'In KEVOS® ERP, open Sales and CRM, choose Companies and open the company.' },
         { title: 'Find In Finance', body: 'The company page has an In Finance section. If the company is a Finance customer already, it shows Customer and its name, with how many invoices are open and the amount owed.', where: 'In Finance' },
         {
           title: 'Add it as a customer',
@@ -67,10 +67,10 @@ const guide: Guide = {
     {
       id: 'api-token',
       title: 'Make a personal API token',
-      outcome: 'You have a token that a script can use to call the BIZOMAT API as you, in one company only.',
-      needs: 'Signed in to BIZOMAT ERP in a browser. Tokens can only be made from an interactive session.',
+      outcome: 'You have a token that a script can use to call the KEVOS® API as you, in one company only.',
+      needs: 'Signed in to KEVOS® ERP in a browser. Tokens can only be made from an interactive session.',
       steps: [
-        { title: 'Open Security', body: 'In BIZOMAT ERP, open Project Management, then Settings and Security. Your user menu in Project Management also has Security.', where: 'Security' },
+        { title: 'Open Security', body: 'In KEVOS® ERP, open Project Management, then Settings and Security. Your user menu in Project Management also has Security.', where: 'Security' },
         { title: 'Choose New token', body: 'Under Personal API tokens, choose New token.', where: 'New token' },
         {
           title: 'Fill in the token',
@@ -103,7 +103,7 @@ const guide: Guide = {
         },
         {
           title: 'Copy the signing secret',
-          body: 'For an outgoing webhook, copy the signing secret shown after saving: it is shown only once. Your system uses it to check that each request came from BIZOMAT.',
+          body: 'For an outgoing webhook, copy the signing secret shown after saving: it is shown only once. Your system uses it to check that each request came from KEVOS®.',
         },
         {
           title: 'Send a test',
@@ -138,7 +138,7 @@ const guide: Guide = {
     { label: 'Start a quote', does: "Makes a draft quote in Finance for the deal's company with the deal's value.", after: "The quote's progress shows on the deal and its timeline." },
     { label: 'Make a draft invoice', does: "Makes a draft Finance invoice from a won deal: one line with the deal's title and value.", after: 'Someone checks the amount, GST and account in Finance and approves it there.' },
     { label: 'Start a project', does: "Makes a project board named after the deal in the company's Project Management.", after: 'The deal links to the project.' },
-    { label: 'New token', does: 'Opens the form for a personal API token.', when: 'A script or another system needs to call the BIZOMAT API.' },
+    { label: 'New token', does: 'Opens the form for a personal API token.', when: 'A script or another system needs to call the KEVOS® API.' },
     { label: 'Create token', does: 'Makes the token and shows it once.', after: 'Copy it at once: it is never shown again.' },
     { label: 'Revoke', does: 'Ends a token after you confirm.', after: 'Applications using it stop working immediately.' },
     { label: 'Connect', does: 'Adds an outgoing webhook, Slack or Teams connection to the workspace.', when: 'You are a workspace administrator.' },
@@ -169,7 +169,7 @@ const guide: Guide = {
       a: 'Not yet: it is planned. Each system has its own API, used by the application itself with your session or with a personal API token.',
     },
     {
-      q: 'Which emails does BIZOMAT send?',
+      q: 'Which emails does KEVOS® send?',
       a: "Invitations, email address confirmations, notifications (by each person's own settings), quotes, invoices and credit notes you choose to email from Finance, an optional dispatch email to a customer from Supply chain, and Health and Safety alerts. They are sent only where the service's email provider is set up; otherwise invitations show a link to share and notifications stay in the app. The example company sends no email.",
     },
     {
@@ -177,16 +177,16 @@ const guide: Guide = {
       a: 'No. You write an email from a template, send it from your own mail program, and the email is logged on the customer\'s timeline. Synchronising Gmail, Google Workspace, Outlook or Microsoft 365 mailboxes is not available.',
     },
     {
-      q: 'Does BIZOMAT connect to my bank, payment provider or carrier?',
+      q: 'Does KEVOS® connect to my bank, payment provider or carrier?',
       a: 'No. Finance does not connect to banks or process payments: you import bank statements yourself. Supply chain records carriers and tracking numbers but does not book with carrier systems.',
     },
     {
       q: 'What are Google Drive, Google Calendar, Gmail and GitHub on the Integrations page?',
-      a: 'They are listed with Requires setup and "Not available on this deployment": they need accounts and credentials BIZOMAT has not set up, so they cannot be switched on. Only the outgoing webhook, Slack and Microsoft Teams work today.',
+      a: 'They are listed with Requires setup and "Not available on this deployment": they need accounts and credentials KEVOS® has not set up, so they cannot be switched on. Only the outgoing webhook, Slack and Microsoft Teams work today.',
     },
     {
-      q: 'How do CAD Automation and AI apps use my BIZOMAT account?',
-      a: 'In CAD Automation, choose Continue with BIZOMAT and confirm on bizomat.ai: CAD Automation receives your BIZOMAT account ID, name, email address, whether it is confirmed, and your companies. AI apps such as Claude or ChatGPT connect to CAD Automation through its connector and work only in SOLIDWORKS, as you (see /learn/cad-ai-connection/).',
+      q: 'How do CAD Automation and AI apps use my KEVOS® account?',
+      a: 'In CAD Automation, choose Continue with KEVOS® and confirm on bizomat.ai: CAD Automation receives your KEVOS® account ID, name, email address, whether it is confirmed, and your companies. AI apps such as Claude or ChatGPT connect to CAD Automation through its connector and work only in SOLIDWORKS, as you (see /learn/cad-ai-connection/).',
     },
   ],
   related: ['crm', 'finance', 'projects', 'automations', 'cad-ai-connection', 'security', 'companies'],
@@ -198,7 +198,7 @@ const guide: Guide = {
     { text: 'Mailbox synchronisation in the CRM (Gmail and Google Workspace, Outlook and Microsoft 365).', status: 'planned' },
     { text: 'Google Drive, Google Calendar, Gmail and GitHub connections in Project Management.', status: 'planned' },
   ],
-  keywords: ['API', 'API key', 'token', 'webhook', 'Slack', 'Microsoft Teams', 'iCal', 'ics', 'calendar subscription', 'Google Calendar', 'Outlook', 'email', 'SSO', 'single sign-on', 'Sign in with BIZOMAT', 'MCP', 'connector', 'link records'],
+  keywords: ['API', 'API key', 'token', 'webhook', 'Slack', 'Microsoft Teams', 'iCal', 'ics', 'calendar subscription', 'Google Calendar', 'Outlook', 'email', 'SSO', 'single sign-on', 'Sign in with KEVOS®', 'MCP', 'connector', 'link records'],
   sources: [
     'apps/work/src/worker/company/links.ts',
     'apps/work/src/client/crm/CompanyLinks.tsx',

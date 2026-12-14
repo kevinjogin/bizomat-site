@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2 reports, inside a company at /erp/c/<company>/erp-reports/<report>: purchase commitments,
+// KEVOS® ERP, Release 2 reports, inside a company at /erp/c/<company>/erp-reports/<report>: purchase commitments,
 // supplier spend, purchase price variance, supplier delivery performance, stock on hand, stock valuation, stock
 // movements, stock ageing, slow-moving stock and shortages. Each filters by date, status, supplier or warehouse as fits
 // it, links every row to its record and exports CSV (src/worker/erp/stock-reports.ts, inventory.ts).

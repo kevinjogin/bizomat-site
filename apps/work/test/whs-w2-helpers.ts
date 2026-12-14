@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2: a registered company with the WHS roles and two sites, for the registers' tests (as
+// KEVOS® WHS, Release W2: a registered company with the WHS roles and two sites, for the registers' tests (as
 // whs-hours.test.ts builds its own).
 import { signup, uniqueEmail, type Client } from './helpers';
 import { abnValid } from '../src/worker/company/verify';

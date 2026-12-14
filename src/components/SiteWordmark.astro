@@ -1,5 +1,5 @@
 ---
-// The BIZOMAT logo for the header and footer: the mark (the B with its teal forward arrow on a navy tile) and the
+// The KEVOS® logo for the header and footer: the mark (the B with its teal forward arrow on a navy tile) and the
 // wordmark (shared/brand: navy on light, white on a lifted tile on dark). Drawn from SVG paths, never typeset, so it is
 // sharp at every size.
 import { LOCKUP_VIEWBOX } from '../data/bizomat-brand.ts';
@@ -9,7 +9,7 @@ interface Props {
   height?: number;
   label?: string;
 }
-const { class: className, height = 22, label = 'BIZOMAT' } = Astro.props;
+const { class: className, height = 22, label = 'KEVOS®' } = Astro.props;
 const sizeClass = height >= 28 ? 'site-wordmark--footer' : height <= 18 ? 'site-wordmark--compact' : 'site-wordmark--header';
 ---
 <span

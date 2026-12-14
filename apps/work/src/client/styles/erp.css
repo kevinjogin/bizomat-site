@@ -1,4 +1,4 @@
-/* BIZOMAT ERP, Release 1 (src/client/system/erp): Products and Engineering, Procurement, ERP roles and reports. On top
+/* KEVOS® ERP, Release 1 (src/client/system/erp): Products and Engineering, Procurement, ERP roles and reports. On top
    of crm.css, fin.css, company.css, system.css and maintenance.css. Phones: tables become cards, one cell a line. */
 .erp-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
 .erp-stats .crm-stat-value { font-size: 22px; }

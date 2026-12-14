@@ -31,7 +31,7 @@ const guide: Guide = {
     'Maintenance administrators, who also manage roles, the approval rule, the asset import and the maintenance stores.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Maintenance'],
+    path: ['KEVOS® ERP', 'Maintenance'],
     href: 'https://bizomat.ai/erp/maintenance',
     label: 'Open Maintenance',
     note: 'Maintenance in the module rail opens the company you used last, else your first registered company. Report a fault, at the foot of the rail, opens the request form over any screen. Inside a company, Maintenance has its own side menu: Overview, Requests, Work orders, Assets, Preventive maintenance, Checklists, Inspection rounds, Prestart checks, Readings, Scan an asset, Stocktakes, Reports and Settings (some only for the roles that use them).',
@@ -48,7 +48,7 @@ const guide: Guide = {
         { title: 'Fill in the details', body: 'Add the make and identity (Manufacturer, Model, Serial number, Registration number), purchase and warranty dates, place and people, Criticality, Operating status, Maintenance strategy and technical specifications. Choose Add the asset.', where: 'Add the asset' },
         { title: 'Place it in a site', body: 'On the asset\'s page, under Site and label, choose its site. Tick With the assets under it to place them too. Sites are added in Settings.', where: 'Site and label' },
         { title: 'Add meters and gauges', body: 'Under Meters and gauges, choose Add. A meter rises (hours, kilometres, cycles); a gauge takes any value (temperature, pressure). Give the unit and, if you like, the expected range.', where: 'Meters and gauges' },
-        { title: 'Print the label', body: "Choose Print this label. The QR code holds the asset's address in BIZOMAT ERP, so a phone's own camera opens the asset after sign-in. Older labels that hold ASSET: and the number still work with Scan an asset. On the label page choose Print labels.", where: 'Print this label' },
+        { title: 'Print the label', body: "Choose Print this label. The QR code holds the asset's address in KEVOS® ERP, so a phone's own camera opens the asset after sign-in. Older labels that hold ASSET: and the number still work with Scan an asset. On the label page choose Print labels.", where: 'Print this label' },
         { title: 'Import many at once', body: 'An administrator can choose Import CSV, paste the file, choose Preview to see each row as ready, a duplicate or an error, then import the rows that are ready.', where: 'Import CSV' },
       ],
       after: 'The asset can now be chosen on requests, work orders, preventive schedules and prestart checks.',

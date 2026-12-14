@@ -310,7 +310,7 @@ function ActivityTab({ def, r }: { def: EntityDef; r: Row }) {
   const events = useMemo(() => {
     const e: { at: string; who: string; text: string; icon: string }[] = [{ at: `${created}T09:00`, who: r.owner ?? r.buyer ?? r.requester ?? r.inspector ?? r.manager ?? 'Alex Morgan', text: `Created ${def.label.toLowerCase()} ${r.id}`, icon: 'plus' }];
     (r.payments ?? []).forEach((p: any) => e.push({ at: `${p.date}T10:12`, who: p.by, text: `Payment of ${money(p.amount, true)} received (${p.method}, ${p.reference})`, icon: 'dollar' }));
-    if (r.delayReason) e.push({ at: `${TODAY}T08:02`, who: 'BIZOMAT (automatic)', text: `Marked ${String(r.status).toLowerCase()}: ${r.delayReason}`, icon: 'alert' });
+    if (r.delayReason) e.push({ at: `${TODAY}T08:02`, who: 'KEVOS® (automatic)', text: `Marked ${String(r.status).toLowerCase()}: ${r.delayReason}`, icon: 'alert' });
     if (r.approvedAt) e.push({ at: r.approvedAt, who: r.approvedBy, text: `Approved${r.approvalComment ? `: “${r.approvalComment}”` : ''}`, icon: 'check' });
     if (r.returnedAt) e.push({ at: r.returnedAt, who: 'Alex Morgan (you)', text: `Returned: “${r.returnComment}”`, icon: 'undo' });
     (comments[`${def.key}:${r.id}`] ?? []).forEach((c) => e.push({ ...c, text: `Commented: “${c.text}”`, icon: 'message' }));

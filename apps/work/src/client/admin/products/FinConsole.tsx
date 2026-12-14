@@ -1,4 +1,4 @@
-// The Finance super admin console at /finance/admin: workspaces, people, usage and ledger integrity of BIZOMAT
+// The Finance super admin console at /finance/admin: workspaces, people, usage and ledger integrity of KEVOS®
 // Finance, for platform admins (src/worker/routes/admin-products.ts). Counts only: no amounts, balances, account
 // names, payees or descriptions; personal and household workspaces appear by their kind, not their name.
 import { useState } from 'react';

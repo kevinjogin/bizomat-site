@@ -61,7 +61,7 @@ export function SupplierPortalPanel({ companyId, supplierId, canEdit }: { compan
   };
   return (
     <Section title="Supplier portal">
-      <p className="muted small">The supplier’s own people, signed in with their own BIZOMAT account, see this supplier’s sent purchase orders and requests for quotation, answer orders, send quotations and add documents. They never see anything else of the company.</p>
+      <p className="muted small">The supplier’s own people, signed in with their own KEVOS® account, see this supplier’s sent purchase orders and requests for quotation, answer orders, send quotations and add documents. They never see anything else of the company.</p>
       {q.data.people.length ? (
         <ul className="erp-list small">
           {q.data.people.map((p) => (
@@ -573,7 +573,7 @@ function PortalDetails() {
         {!pending ? <button className="btn ghost sm" onClick={() => setContacts([...contacts, { name: '', role: '', email: '', phone: '' }])}><Icon name="plus" /> Add or update a contact</button> : null}
       </Section>
       <Section title="Certificates">
-        <p className="muted small">Quality, insurance and licences, as you state them. The company records them as given; BIZOMAT does not check certificates.</p>
+        <p className="muted small">Quality, insurance and licences, as you state them. The company records them as given; KEVOS® does not check certificates.</p>
         {q.data.certificates.length ? <ul className="erp-list small">{q.data.certificates.map((x: any, i: number) => <li key={i}>{x.name}{x.number ? ` ${x.number}` : ''}{x.issuer ? `, ${x.issuer}` : ''}{x.expiresOn ? `, expires ${x.expiresOn}` : ''}</li>)}</ul> : <p className="muted small">None recorded.</p>}
         {certs.map((x, i) => (
           <div className="row wrap" key={i}>

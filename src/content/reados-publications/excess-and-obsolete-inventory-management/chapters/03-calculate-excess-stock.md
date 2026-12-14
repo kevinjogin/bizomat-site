@@ -47,7 +47,7 @@ In a real review record the forecast version, who confirmed that it includes fir
 
 The sheets show positive surplus only. A zero can mean exactly balanced or a shortage. Recover the signed closing position by adding inbound to on hand and subtracting need. Use that calculation whenever the final column reads zero, then identify the earliest date that needs attention.
 
-Check current and projected surplus under an inclusive forecast. See the [BIZOMAT guide](/tools/excess-stock/) for the inputs and use the [calculator](/tools/?tool=excess-stock) to check the applicable step.
+Check current and projected surplus under an inclusive forecast. See the [KEVOS® guide](/tools/excess-stock/) for the inputs and use the [calculator](/tools/?tool=excess-stock) to check the applicable step.
 
 Review the preceding method in [Identify slow moving stock](/reados/publications/excess-and-obsolete-inventory-management/identify-slow-moving-stock/).
 

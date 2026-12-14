@@ -1,6 +1,6 @@
 // Supplier payment runs with an ABA bank file (batch B2; src/worker/fin/routes-payment-runs.ts). The list, a run (pick
 // the bills, approve by someone else, make the bank file, record the payments once the bank has paid), the bank file
-// settings for each bank account, and suppliers' bank details on a contact's page. BIZOMAT never connects to a bank.
+// settings for each bank account, and suppliers' bank details on a contact's page. KEVOS® never connects to a bank.
 import { useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -64,7 +64,7 @@ export function PaymentRuns() {
           </>
         }
       />
-      <Hint>Choose the approved bills to pay, have someone else approve the run, then download the ABA file and upload it to your bank’s internet banking. Once the bank has paid, record the payments here. BIZOMAT never connects to your bank and never sends money.</Hint>
+      <Hint>Choose the approved bills to pay, have someone else approve the run, then download the ABA file and upload it to your bank’s internet banking. Once the bank has paid, record the payments here. KEVOS® never connects to your bank and never sends money.</Hint>
       {pending.data?.pending.length ? (
         <div className="info-box">
           {pending.data.pending.length} supplier{pending.data.pending.length === 1 ? ' has' : 's have'} new bank details waiting for approval:{' '}

@@ -1,4 +1,4 @@
-// BIZOMAT ERP Maintenance, the field release, stream B (src/worker/maintenance/routes-parts.ts and routes-stock.ts):
+// KEVOS® ERP Maintenance, the field release, stream B (src/worker/maintenance/routes-parts.ts and routes-stock.ts):
 // required parts linked to ERP products with what is issued, reserved, free in the stores, short and on a requisition;
 // reservations made through ERP Inventory's own records, issued from first and released on the work order, when it is
 // completed or cancelled (once, even when two people complete it at the same moment), and never by Inventory; purchase

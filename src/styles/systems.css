@@ -1,4 +1,4 @@
-/* BIZOMAT Systems pages (/systems/, /systems/erp/ and its guide, /systems/manufacturing/): the catalogue's own classes,
+/* KEVOS® Systems pages (/systems/, /systems/erp/ and its guide, /systems/manufacturing/): the catalogue's own classes,
    on top of product.css and the shared tokens. Nothing inline (the Content-Security-Policy forbids style attributes). */
 
 .sys-crumbs { margin-bottom: 1.4rem; }
@@ -34,7 +34,7 @@
 /* Learn, under the systems: the Knowledge Centre's parts are in the Learn section of this page. */
 .sys-glance a.sys-glance__learn { grid-template-columns: minmax(0, 1fr); margin-top: .1rem; padding-bottom: .2rem; border-top: 1px solid var(--line); border-bottom: 0; }
 .sys-glance__learn span { color: var(--muted); font-size: .84rem; }
-/* All modules of BIZOMAT ERP (src/components/systems/ModuleCatalogue.astro): one toggle per business area. */
+/* All modules of KEVOS® ERP (src/components/systems/ModuleCatalogue.astro): one toggle per business area. */
 .sys-modules { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--line); }
 .sys-modules__head h3 { margin: 0 0 .5rem; }
 .sys-modules__counts { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0 .5rem; padding: 0; list-style: none; color: var(--ink-2); font-size: .92rem; }

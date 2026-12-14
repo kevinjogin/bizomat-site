@@ -11,7 +11,7 @@ export const appUrl = (path: string): string => BASE + path;
 export const appPath = (): string => (BASE && location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length) : location.pathname) || '/';
 
 /**
- * BIZOMAT ERP, the one workspace: every tool opens inside it, at /erp/<tool> (src/worker/mount.ts). The workspace's
+ * KEVOS® ERP, the one workspace: every tool opens inside it, at /erp/<tool> (src/worker/mount.ts). The workspace's
  * earlier address /system answers 302 there, so a page only runs under /system in a tab opened before. '' elsewhere.
  */
 export const SUITE = BASE === '/erp' || BASE.startsWith('/erp/') ? '/erp' : BASE === '/system' || BASE.startsWith('/system/') ? '/system' : '';
@@ -19,5 +19,5 @@ export const SUITE = BASE === '/erp' || BASE.startsWith('/erp/') ? '/erp' : BASE
 /** The tool this page is: '/crm' at /crm and at /erp/crm; '/erp' for the ERP's own pages. */
 export const APP_BASE = SUITE && BASE !== SUITE ? BASE.slice(SUITE.length) : BASE;
 
-/** An address of a BIZOMAT tool ('/crm/o/x'): inside the ERP when this page is ('/erp/crm/o/x'). */
+/** An address of a KEVOS® tool ('/crm/o/x'): inside the ERP when this page is ('/erp/crm/o/x'). */
 export const toolUrl = (path: string): string => (SUITE && /^\/(tasks|crm|finance|company)(\/|\?|$)/.test(path) ? SUITE + path : path);

@@ -1,4 +1,4 @@
-/* BIZOMAT visual system: the shared vocabulary of the animated product illustrations (src/components/visuals/).
+/* KEVOS® visual system: the shared vocabulary of the animated product illustrations (src/components/visuals/).
    Every scene is inline SVG and HTML animated with CSS only: no JavaScript, no external library, nothing inline
    (the site's Content-Security-Policy forbids inline styles). Colours come from the design tokens, so scenes follow
    the light and dark themes.

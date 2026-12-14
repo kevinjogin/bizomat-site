@@ -7,7 +7,7 @@ tags:
   - systems
   - automation
   - operations
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -204,4 +204,4 @@ Containers package applications with their environments so they behave consisten
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

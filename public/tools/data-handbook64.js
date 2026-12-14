@@ -1,4 +1,4 @@
-// BIZOMAT MAKEOS: Machinery’s Handbook topic tools (batch handbook64) within the Tools directory.
+// KEVOS® MAKEOS: Machinery’s Handbook topic tools (batch handbook64) within the Tools directory.
 window.GOCORE_TOOLS = (window.GOCORE_TOOLS || []).concat([
   {
     "id": "hinged-flap-cylinder-check",

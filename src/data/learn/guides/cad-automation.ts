@@ -16,14 +16,14 @@ const guide: Guide = {
   who: [
     'Mechanical design engineers and drafters who use SOLIDWORKS.',
     'Engineering managers who set CAD Automation up for a team.',
-    'Company owners and administrators who see the company\'s CAD computers in BIZOMAT ERP.',
+    'Company owners and administrators who see the company\'s CAD computers in KEVOS® ERP.',
     'IT staff who install it on Windows computers.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Engineering', 'CAD Automation'],
+    path: ['KEVOS® ERP', 'Engineering', 'CAD Automation'],
     href: 'https://bizomat.ai/erp/cad',
-    label: 'Open CAD Automation in BIZOMAT ERP',
-    note: "The ERP's CAD Automation tab shows the set-up steps and your company's computers. CAD Automation's own pages (Home, CAD Assistant, SOLIDWORKS, Tools, History and Settings) are at https://bizomat.ai/cad/, where you sign in with Continue with BIZOMAT.",
+    label: 'Open CAD Automation in KEVOS® ERP',
+    note: "The ERP's CAD Automation tab shows the set-up steps and your company's computers. CAD Automation's own pages (Home, CAD Assistant, SOLIDWORKS, Tools, History and Settings) are at https://bizomat.ai/cad/, where you sign in with Continue with KEVOS®.",
   },
   tutorials: [
     {
@@ -34,13 +34,13 @@ const guide: Guide = {
       steps: [
         {
           title: 'Open the set-up steps',
-          body: 'In BIZOMAT ERP, open Engineering and choose CAD Automation in its side menu. It lists the steps under "Set it up in four steps", with links into CAD Automation.',
+          body: 'In KEVOS® ERP, open Engineering and choose CAD Automation in its side menu. It lists the steps under "Set it up in four steps", with links into CAD Automation.',
           where: 'Set it up in four steps',
         },
         {
           title: 'Sign in to CAD Automation',
-          body: 'Open bizomat.ai/cad and choose Continue with BIZOMAT. It uses the same BIZOMAT account as the ERP: there is no second account to make.',
-          where: 'Continue with BIZOMAT',
+          body: 'Open bizomat.ai/cad and choose Continue with KEVOS®. It uses the same KEVOS® account as the ERP: there is no second account to make.',
+          where: 'Continue with KEVOS®',
         },
         {
           title: 'Download and install',
@@ -49,12 +49,12 @@ const guide: Guide = {
         },
         {
           title: 'Pair the computer',
-          body: 'After the install, the Companion opens its pairing window. Check the CAD Automation address and the name for this computer. Then either enter the email and password you sign in to CAD Automation with and choose Pair, or leave them empty and choose Pair: your browser opens CAD Automation, you check it shows the same code, and choose Add this computer. If you sign in with Continue with BIZOMAT, use the browser.',
+          body: 'After the install, the Companion opens its pairing window. Check the CAD Automation address and the name for this computer. Then either enter the email and password you sign in to CAD Automation with and choose Pair, or leave them empty and choose Pair: your browser opens CAD Automation, you check it shows the same code, and choose Add this computer. If you sign in with Continue with KEVOS®, use the browser.',
           where: 'Pair',
         },
         {
           title: 'Open SOLIDWORKS',
-          body: 'Open SOLIDWORKS normally (not as administrator). The add-in loads by itself and adds a BIZOMAT tab, a BIZOMAT menu and the BIZOMAT CAD Automation task pane.',
+          body: 'Open SOLIDWORKS normally (not as administrator). The add-in loads by itself and adds a KEVOS® tab, a KEVOS® menu and the KEVOS® CAD Automation task pane.',
         },
         {
           title: 'Connect your AI assistant',
@@ -86,7 +86,7 @@ const guide: Guide = {
         },
         {
           title: 'Let it build in checked steps',
-          body: 'The assistant checks the connection, reads the working guide, then builds in small stages. Each sketch is solved and each feature rebuilt on BIZOMAT\'s geometry kernel before it reaches SOLIDWORKS. If one step of a stage fails, the whole stage is taken back.',
+          body: 'The assistant checks the connection, reads the working guide, then builds in small stages. Each sketch is solved and each feature rebuilt on KEVOS®\'s geometry kernel before it reaches SOLIDWORKS. If one step of a stage fails, the whole stage is taken back.',
         },
         {
           title: 'Watch it in SOLIDWORKS',
@@ -95,7 +95,7 @@ const guide: Guide = {
         },
         {
           title: 'Confirm destructive changes',
-          body: 'Deleting features, undoing, saving over a file, replacing a drawing or removing a variable opens a BIZOMAT: confirm window in SOLIDWORKS. Choose Allow once or Deny. No answer within two minutes means no.',
+          body: 'Deleting features, undoing, saving over a file, replacing a drawing or removing a variable opens a KEVOS®: confirm window in SOLIDWORKS. Choose Allow once or Deny. No answer within two minutes means no.',
           where: 'Allow once',
         },
         {
@@ -126,7 +126,7 @@ const guide: Guide = {
           body: 'Ask: "Export the drawing as PDF" (every sheet), or as DWG or DXF (the active sheet). The assistant gives you a download link that works for one hour.',
         },
       ],
-      after: 'To keep the file in BIZOMAT ERP, upload it as an engineering document on the product (see /learn/products/).',
+      after: 'To keep the file in KEVOS® ERP, upload it as an engineering document on the product (see /learn/products/).',
     },
     {
       id: 'computers-history',
@@ -147,7 +147,7 @@ const guide: Guide = {
         },
         {
           title: "See the company's computers in the ERP",
-          body: "In BIZOMAT ERP, Engineering, CAD Automation shows Computers in your company, with each person's computers, AI apps and recent jobs once CAD Automation reports them. Choose Refresh for the latest. If it says CAD Automation is not reporting to the ERP yet, choose See my computers.",
+          body: "In KEVOS® ERP, Engineering, CAD Automation shows Computers in your company, with each person's computers, AI apps and recent jobs once CAD Automation reports them. Choose Refresh for the latest. If it says CAD Automation is not reporting to the ERP yet, choose See my computers.",
           where: 'See my computers',
         },
       ],
@@ -155,13 +155,13 @@ const guide: Guide = {
     },
   ],
   buttons: [
-    { label: 'Open CAD Automation', does: "From BIZOMAT ERP's Engineering, opens CAD Automation at bizomat.ai/cad.", when: 'You need its own pages: Home, CAD Assistant, SOLIDWORKS, Tools, History, Settings.' },
-    { label: 'Continue with BIZOMAT', does: 'Signs you in to CAD Automation with your BIZOMAT account.', after: 'You confirm on bizomat.ai and return to CAD Automation signed in.' },
+    { label: 'Open CAD Automation', does: "From KEVOS® ERP's Engineering, opens CAD Automation at bizomat.ai/cad.", when: 'You need its own pages: Home, CAD Assistant, SOLIDWORKS, Tools, History, Settings.' },
+    { label: 'Continue with KEVOS®', does: 'Signs you in to CAD Automation with your KEVOS® account.', after: 'You confirm on bizomat.ai and return to CAD Automation signed in.' },
     { label: 'Download for SOLIDWORKS', does: 'Downloads the Windows installer (add-in and Companion).', when: 'You set up a new computer or update one.', after: 'Run it with SOLIDWORKS closed.' },
     { label: 'Pair this computer...', does: "From the Companion's tray icon, opens the pairing window.", when: 'The Companion says Not registered, or the computer was removed.' },
     { label: 'Pause CAD Automation', does: "From the Companion's tray icon, stops commands reaching this computer until you choose Resume CAD Automation.", when: 'You want to work in SOLIDWORKS without the assistant.' },
     { label: 'Copy task', does: 'Copies the task you typed on Home, ready to paste into your assistant.', after: 'Open Claude and Open ChatGPT copy it first, then open the app.' },
-    { label: 'Allow once', does: 'In the BIZOMAT: confirm window in SOLIDWORKS, lets one destructive change go ahead. Deny refuses it.', after: 'No answer within two minutes counts as no.' },
+    { label: 'Allow once', does: 'In the KEVOS®: confirm window in SOLIDWORKS, lets one destructive change go ahead. Deny refuses it.', after: 'No answer within two minutes counts as no.' },
     { label: 'Make default', does: 'Makes a computer the one used when more than one is online and you do not name one.' },
     { label: 'Remove', does: 'Takes a computer off your account.', after: 'Its key stops working at once; pair it again to use it.' },
     { label: 'Copy diagnostics', does: "From the Companion's Status window, copies details for support. They hold no passwords or keys.", when: 'You need help with a connection problem.' },
@@ -193,11 +193,11 @@ const guide: Guide = {
     },
     {
       q: 'Do I need a separate CAD Automation account?',
-      a: 'No. Choose Continue with BIZOMAT on its sign-in page. A CAD Automation account made before is linked to your BIZOMAT account when both have the same confirmed email address.',
+      a: 'No. Choose Continue with KEVOS® on its sign-in page. A CAD Automation account made before is linked to your KEVOS® account when both have the same confirmed email address.',
     },
     {
-      q: 'Why does BIZOMAT ERP not list my computers?',
-      a: 'The ERP lists computers only after CAD Automation reports them, which can take a few minutes after pairing, and only for accounts with a confirmed email address: sign in with BIZOMAT once to confirm yours. If the page says CAD Automation is not reporting to the ERP yet, use See my computers. The example company has no CAD computers.',
+      q: 'Why does KEVOS® ERP not list my computers?',
+      a: 'The ERP lists computers only after CAD Automation reports them, which can take a few minutes after pairing, and only for accounts with a confirmed email address: sign in with KEVOS® once to confirm yours. If the page says CAD Automation is not reporting to the ERP yet, use See my computers. The example company has no CAD computers.',
     },
     {
       q: 'What are the known limits?',
@@ -211,7 +211,7 @@ const guide: Guide = {
   related: ['cad-ai-connection', 'products', 'trouble-connections', 'integrations'],
   workflows: ['cad-to-product', 'engineering-change'],
   notYet: [
-    { text: 'CAD Automation as its own module inside BIZOMAT ERP, with computers, AI assistants, history, exports and set-up done in place, by company. Built, but switched off for customers.', status: 'in-development' },
+    { text: 'CAD Automation as its own module inside KEVOS® ERP, with computers, AI assistants, history, exports and set-up done in place, by company. Built, but switched off for customers.', status: 'in-development' },
     { text: 'Saving an export straight to a product revision, a bill of materials proposal from an open assembly, drawings on manufacturing orders, NCRs and inspection plans, and review tasks in Projects.', status: 'in-development' },
     { text: 'Making a drawing from an ERP product.', status: 'planned' },
   ],

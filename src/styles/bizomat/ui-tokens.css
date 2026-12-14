@@ -1,4 +1,4 @@
-/* BIZOMAT UI design tokens (owner's UI brief of 19 Nov 2026; docs/ui/README.md). The single source of truth for
+/* KEVOS® UI design tokens (owner's UI brief of 19 Nov 2026; docs/ui/README.md). The single source of truth for
    spacing, radius, elevation, focus, motion, type and control sizes. Copied by shared/brand/build.mjs to the website
    (src/styles/bizomat/ui-tokens.css) and the ERP (apps/work/src/client/styles/bizomat-ui-tokens.css); never edit the
    copies. Colours stay in tokens.css (--bz-*).

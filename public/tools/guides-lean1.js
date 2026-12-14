@@ -1,4 +1,4 @@
-// BIZOMAT operational excellence tools
+// KEVOS® operational excellence tools
 window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
   "smed-changeover-analysis": {
     "purpose": "Separate preparation and follow-up from work that must stay on the stopped path. Account for preparation that finishes late.",
@@ -41,7 +41,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Lean Enterprise Institute, Single Minute Exchange of Die, https://www.lean.org/lexicon-terms/single-minute-exchange-of-die/",
       "Vorne, SMED, https://www.leanproduction.com/smed/",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "parallel-setup-time": {
@@ -86,7 +86,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Lean Enterprise Institute, Single Minute Exchange of Die, https://www.lean.org/lexicon-terms/single-minute-exchange-of-die/",
       "Vorne, SMED, https://www.leanproduction.com/smed/",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "first-good-part-time": {
@@ -130,7 +130,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Lean Enterprise Institute, Single Minute Exchange of Die, https://www.lean.org/lexicon-terms/single-minute-exchange-of-die/",
       "Vorne, SMED, https://www.leanproduction.com/smed/",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "rolled-throughput-yield": {
@@ -172,7 +172,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Minitab, What are throughput yield and rolled throughput yield, https://support.minitab.com/en-us/minitab/help-and-how-to/quality-and-process-improvement/six-sigma/supporting-topics/what-are-throughput-yield-ytp-and-rolled-throughput-yield-yrt/",
       "ASQ, Cost of Quality, https://asq.org/quality-resources/cost-of-quality",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "rework-capacity-loss": {
@@ -217,7 +217,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Minitab, What are throughput yield and rolled throughput yield, https://support.minitab.com/en-us/minitab/help-and-how-to/quality-and-process-improvement/six-sigma/supporting-topics/what-are-throughput-yield-ytp-and-rolled-throughput-yield-yrt/",
       "ASQ, Cost of Quality, https://asq.org/quality-resources/cost-of-quality",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "rework-versus-scrap": {
@@ -260,7 +260,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Minitab, What are throughput yield and rolled throughput yield, https://support.minitab.com/en-us/minitab/help-and-how-to/quality-and-process-improvement/six-sigma/supporting-topics/what-are-throughput-yield-ytp-and-rolled-throughput-yield-yrt/",
       "ASQ, Cost of Quality, https://asq.org/quality-resources/cost-of-quality",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   }
 });

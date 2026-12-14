@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, sections 3 F 1 and 7), stream A: All registers.
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, sections 3 F 1 and 7), stream A: All registers.
 // For WHS readers: each register of this release with its counts, what is due by the company's own intervals and what is
 // missing, its references (Not verified), and the registers of later releases labelled Planned. Never a score, a
 // percentage or a compliance word.

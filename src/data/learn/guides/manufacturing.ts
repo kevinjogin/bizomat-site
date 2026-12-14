@@ -27,7 +27,7 @@ const guide: Guide = {
     'Executives and viewers, who read orders, plans and costs.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Engineering', 'Manufacturing'],
+    path: ['KEVOS® ERP', 'Engineering', 'Manufacturing'],
     href: 'https://bizomat.ai/erp/manufacturing',
     label: 'Open Manufacturing',
     note: 'Choose Engineering in the module rail. Under Manufacturing its side menu lists Orders, Shop floor, Planning, Work centres and Routings.',

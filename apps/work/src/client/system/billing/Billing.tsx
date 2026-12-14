@@ -1,7 +1,7 @@
-// BIZOMAT ERP, Administration > Billing (/erp/c/<company>/billing): the company's subscription, priced per active user.
+// KEVOS® ERP, Administration > Billing (/erp/c/<company>/billing): the company's subscription, priced per active user.
 // Owners and administrators of a registered company see who is billed and why, the price per user and how GST is
 // treated, the estimated next invoice, payments and the billing history, and start, change or cancel the subscription.
-// Payments use Stripe's embedded Checkout on this page; card details go to Stripe, never to BIZOMAT. Every number here
+// Payments use Stripe's embedded Checkout on this page; card details go to Stripe, never to KEVOS®. Every number here
 // comes from the server, which reads Stripe; the seat count is the company's own membership list.
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -152,15 +152,15 @@ export function BillingPage({ companyId }: { companyId: string; companyName: str
   if (d.billing.free) {
     return (
       <div className="page crm-page billing-page">
-        <PageHeader title="Billing" subtitle={`${d.company.name}: BIZOMAT is free.`} />
+        <PageHeader title="Billing" subtitle={`${d.company.name}: KEVOS® is free.`} />
         <section className="card card-pad stack">
-          <h2 className="crm-subhead">BIZOMAT is free for every company</h2>
-          <p>Your company uses BIZOMAT ERP and every tool in it without charge. There is no subscription to start and nothing to pay.</p>
+          <h2 className="crm-subhead">KEVOS® is free for every company</h2>
+          <p>Your company uses KEVOS® ERP and every tool in it without charge. There is no subscription to start and nothing to pay.</p>
           {d.billing.reason ? <p className="small muted">For platform administrators: {d.billing.reason}</p> : null}
         </section>
         {open && sub ? (
           <section className="card card-pad stack">
-            <p className="billing-banner warning">A subscription from before BIZOMAT became free is still open in Stripe ({statusLabel(sub.status)}). Cancel it so nothing more is charged; the company keeps full use either way.</p>
+            <p className="billing-banner warning">A subscription from before KEVOS® became free is still open in Stripe ({statusLabel(sub.status)}). Cancel it so nothing more is charged; the company keeps full use either way.</p>
             {sub.cancelAtPeriodEnd ? (
               <p className="small muted">Cancellation is scheduled for the end of the paid period.</p>
             ) : (
@@ -178,7 +178,7 @@ export function BillingPage({ companyId }: { companyId: string; companyName: str
     <div className="page crm-page billing-page">
       <PageHeader
         title="Billing"
-        subtitle={`${d.company.name}: one subscription for the company, charged per active user. Payments are made through Stripe; card details never reach BIZOMAT.`}
+        subtitle={`${d.company.name}: one subscription for the company, charged per active user. Payments are made through Stripe; card details never reach KEVOS®.`}
         actions={<a className="btn" href={toolUrl(`/company/c/${encodeURIComponent(companyId)}/people`)}>People and invitations</a>}
       />
       {d.billing.environment === 'test' ? <p className="billing-banner info">Test mode: payments use Stripe’s test cards and nothing is charged.</p> : null}
@@ -186,7 +186,7 @@ export function BillingPage({ companyId }: { companyId: string; companyName: str
       {!d.billing.enabled ? (
         <section className="card card-pad stack">
           <h2 className="crm-subhead">Subscriptions are not open yet</h2>
-          <p>Nothing is charged today: your company keeps using BIZOMAT ERP as it does now. The price per user, and how GST applies, would be shown here before anyone could subscribe.</p>
+          <p>Nothing is charged today: your company keeps using KEVOS® ERP as it does now. The price per user, and how GST applies, would be shown here before anyone could subscribe.</p>
           <ul className="billing-notes">
             <li>One subscription per registered company, priced per active user, billed monthly in Australian dollars.</li>
             <li>Every active member counts once, the owner and administrators included. Pending invitations and disabled or removed accounts are not counted.</li>
@@ -197,7 +197,7 @@ export function BillingPage({ companyId }: { companyId: string; companyName: str
           {d.billing.reason ? <p className="small muted">For platform administrators: {d.billing.reason}</p> : null}
         </section>
       ) : null}
-      {d.billing.duplicateSubscriptions ? <p className="billing-banner warning">Stripe reports more than one open subscription for this company. BIZOMAT has been told and will sort it out; nothing more is charged for it.</p> : null}
+      {d.billing.duplicateSubscriptions ? <p className="billing-banner warning">Stripe reports more than one open subscription for this company. KEVOS® has been told and will sort it out; nothing more is charged for it.</p> : null}
       {sub?.status === 'past_due' || sub?.status === 'unpaid' ? (
         <p className="billing-banner warning">A payment failed{sub.pastDueSince ? ` on ${day(sub.pastDueSince)}` : ''}. Stripe is retrying it. Update the payment method below if the card has changed.</p>
       ) : null}
@@ -312,7 +312,7 @@ export function BillingPage({ companyId }: { companyId: string; companyName: str
       {d.billing.enabled ? (
         <section className="card card-pad stack">
           <h2 className="crm-subhead">Payments and invoices</h2>
-          <p className="small muted">Invoices are issued by Stripe for BIZOMAT. {d.explanations?.gstCalculated}</p>
+          <p className="small muted">Invoices are issued by Stripe for KEVOS®. {d.explanations?.gstCalculated}</p>
           {d.invoices.length ? (
             <div className="crm-table-scroll">
               <table className="data-table responsive">

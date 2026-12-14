@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The new UI audit (docs/ui/AUDIT.md): counts the hard-coded style values the website and BIZOMAT ERP use today, with
+// The new UI audit (docs/ui/AUDIT.md): counts the hard-coded style values the website and KEVOS® ERP use today, with
 // the flag new_ui_enabled off. Read only: it changes no file.
 //
 //   node scripts/ui/audit.mjs

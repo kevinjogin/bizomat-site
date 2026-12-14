@@ -326,7 +326,7 @@ setupRoutes.get('/c/:company/stores/stock', async (c) => {
 
 // ------------------------------------------------------------------ QR labels and the scan lookup
 //
-// A label's QR code holds the asset's address in BIZOMAT ERP (<public origin>/erp/c/<company>/maintenance/scan?code=
+// A label's QR code holds the asset's address in KEVOS® ERP (<public origin>/erp/c/<company>/maintenance/scan?code=
 // <number>), so a phone's own camera opens it; the person signs in first, and the server still decides access. Labels
 // printed before hold ASSET:<number>, and the Scan screen reads both. Without a public address (APP_URL), or when the
 // address would not fit in a QR code, the label holds ASSET:<number> again.

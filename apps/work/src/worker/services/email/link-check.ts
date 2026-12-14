@@ -1,7 +1,7 @@
 // "Check an email link" (founder console > Email): follows a link from a received email the way a recipient's
 // browser would, from the server: DNS for its host, HTTPS to it, then each redirect, and says where it ends. Brevo
 // rewrites every link for click tracking (https://r.<tracking domain>/tr/cl/...); this shows whether that tracking
-// host exists, has a valid certificate, and redirects to the original BIZOMAT address.
+// host exists, has a valid certificate, and redirects to the original KEVOS® address.
 //
 // Only links on this app's own domain (and its subdomains) or on Brevo's tracking domains are checked, and only
 // redirects to those hosts are followed, so the check cannot be used to make the server fetch arbitrary addresses.
@@ -94,12 +94,12 @@ export async function checkEmailLink(link: string, opts: { appHost: string; expe
     const hop: LinkHop = { url: maskUrl(current.toString()), host: current.hostname, status: null, error: null };
     hops.push(hop);
     if (!linkHostAllowed(current.hostname, opts.appHost)) {
-      hop.error = 'Not followed: this host is outside BIZOMAT and Brevo';
+      hop.error = 'Not followed: this host is outside KEVOS® and Brevo';
       break;
     }
     let res: Response;
     try {
-      res = await fetchImpl(current.toString(), { method: 'GET', redirect: 'manual', headers: { accept: 'text/html', 'user-agent': 'BIZOMAT email link check' }, signal: AbortSignal.timeout(10_000) });
+      res = await fetchImpl(current.toString(), { method: 'GET', redirect: 'manual', headers: { accept: 'text/html', 'user-agent': 'KEVOS email link check' }, signal: AbortSignal.timeout(10_000) });
     } catch (e) {
       hop.error = e instanceof Error ? (e.cause instanceof Error ? `${e.message}: ${e.cause.message}` : e.message) : 'request failed';
       break;

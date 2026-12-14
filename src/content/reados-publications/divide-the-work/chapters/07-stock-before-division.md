@@ -17,7 +17,7 @@ This is an illustration. In the third month of the contract, the owner counts th
 
 Little's law, published by the operations researcher John Little in 1961, links these quantities for any stable process: the average work in progress equals the throughput multiplied by the average time each item spends in the process. Rearranged, the average lead time is the work in progress divided by the throughput.
 
-The [WIP and lead time tool](/tools/wip-lead-time-check/) in BIZOMAT Tools applies Little's law. From the work in progress, the throughput per day, the value-added time per unit and the working hours per day, it gives the average lead time in days and working hours, the flow efficiency (value-added time as a share of lead time), and the work-in-progress limit that would give a target lead time at the same throughput. It notes that the law holds for a stable system, with work in progress and throughput measured over the same period and no growing backlog.
+The [WIP and lead time tool](/tools/wip-lead-time-check/) in KEVOS® Tools applies Little's law. From the work in progress, the throughput per day, the value-added time per unit and the working hours per day, it gives the average lead time in days and working hours, the flow efficiency (value-added time as a share of lead time), and the work-in-progress limit that would give a target lead time at the same throughput. It notes that the law holds for a stable system, with work in progress and throughput measured over the same period and no growing backlog.
 
 With 14 benches in progress, three finished a day, 372 minutes of work per bench, 7.6 working hours a day and a target lead time of three days, the tool gives:
 

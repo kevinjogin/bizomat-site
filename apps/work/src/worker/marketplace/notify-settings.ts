@@ -32,12 +32,12 @@ export function categoryOf(kind: string): NotifyCategory {
 
 /** The one line an email adds under its title: it describes the event's kind, never the record's content. */
 export const EMAIL_LINE: Record<NotifyCategory, string> = {
-  rfq_invitations: 'Sign in to BIZOMAT ERP to read the request and its documents. Requests and quotations are free.',
-  rfq_responses: 'Sign in to BIZOMAT ERP to see the supplier’s answer on your request.',
-  rfq_messages: 'Sign in to BIZOMAT ERP to read the message on the request.',
-  rfq_status: 'Sign in to BIZOMAT ERP to see the request.',
-  supplier_account: 'Sign in to BIZOMAT ERP to see your supplier profile and BIZOMAT’s note.',
-  evidence_expiry: 'Sign in to BIZOMAT ERP to add a current copy of the document.',
+  rfq_invitations: 'Sign in to KEVOS® ERP to read the request and its documents. Requests and quotations are free.',
+  rfq_responses: 'Sign in to KEVOS® ERP to see the supplier’s answer on your request.',
+  rfq_messages: 'Sign in to KEVOS® ERP to read the message on the request.',
+  rfq_status: 'Sign in to KEVOS® ERP to see the request.',
+  supplier_account: 'Sign in to KEVOS® ERP to see your supplier profile and KEVOS®’s note.',
+  evidence_expiry: 'Sign in to KEVOS® ERP to add a current copy of the document.',
 };
 
 export interface NotifySettings {

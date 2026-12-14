@@ -1,7 +1,7 @@
 // Supplier payment runs with an ABA bank file (batch B2; docs/finance/payment-runs.md). Suppliers' bank details are
 // proposed by one person and approved by another; a run of approved bills is drafted by one person and approved by
 // another; the bank file (src/shared/fin/aba.ts) is made from the approved run for the business to upload to its own
-// bank; once the bank has paid, the payments are recorded through Finance's own addPayment, one per bill. BIZOMAT never
+// bank; once the bank has paid, the payments are recorded through Finance's own addPayment, one per bill. KEVOS® never
 // connects to a bank and never sends money. Business workspaces only.
 
 import { Hono } from 'hono';

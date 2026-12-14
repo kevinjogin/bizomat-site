@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Releases 1 to 5 (Products and Engineering, Procurement, Inventory, Manufacturing, Quality, Supply Chain): the shapes the API returns (src/worker/erp), the fixed
+// KEVOS® ERP, Releases 1 to 5 (Products and Engineering, Procurement, Inventory, Manufacturing, Quality, Supply Chain): the shapes the API returns (src/worker/erp), the fixed
 // lists with their plain-language labels, and the data hooks. The server decides what each person may see and do; the
 // screens only show it.
 import { useQuery } from '@tanstack/react-query';
@@ -110,7 +110,7 @@ export const ROLE_LABELS: Record<ErpRole, string> = {
   quality_manager: 'Quality manager',
   quality_inspector: 'Quality inspector',
   sales_manager: 'Sales manager',
-  // BIZOMAT WHS, Release 1 (src/worker/whs/access.ts)
+  // KEVOS® WHS, Release 1 (src/worker/whs/access.ts)
   whs_manager: 'WHS manager',
   whs_officer: 'WHS officer or supervisor',
   whs_investigator: 'Incident investigator',

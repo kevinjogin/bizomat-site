@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1: engineering documents (/api/erp/c/:company/documents...).
+// KEVOS® ERP, Release 1: engineering documents (/api/erp/c/:company/documents...).
 //
 // A document (DOC-0001) belongs to a product and, optionally, one of its revisions. Each version is either a file in the
 // app's file store (checked as every upload is; DXF and STEP files only when their content starts the way those formats

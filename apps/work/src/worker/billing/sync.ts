@@ -1,4 +1,4 @@
-// Keeps BIZOMAT's billing records in step with Stripe. Every event or request is treated as "read this object from
+// Keeps KEVOS®'s billing records in step with Stripe. Every event or request is treated as "read this object from
 // Stripe now and record it", so events may arrive late, twice or out of order (Stripe does not promise an order): the
 // record always ends at Stripe's current state. Objects are matched to a company through Stripe's own links (the
 // subscription's or invoice's customer), never through metadata.
@@ -29,7 +29,7 @@ function seatItem(cfg: BillingOn, sub: Stripe.Subscription): Stripe.Subscription
   return items.find((i) => ours.has(i.price?.id)) ?? items[0] ?? null;
 }
 
-/** Records a subscription Stripe returned. Returns the stored row, or null when its customer is not a BIZOMAT company. */
+/** Records a subscription Stripe returned. Returns the stored row, or null when its customer is not a KEVOS® company. */
 export async function applySubscription(env: Env, cfg: BillingOn, sub: Stripe.Subscription): Promise<SubscriptionRow | null> {
   checkMode(cfg, sub);
   const db = env.DB;
@@ -234,9 +234,9 @@ export async function recordRiskEvent(env: Env, cfg: BillingOn, type: string, ob
   if (!account || account.environment !== cfg.environment) return false;
   const words: Record<string, string> = {
     'charge.refunded': `A payment was refunded${typeof obj.amount_refunded === 'number' ? ` (${money(obj.amount_refunded, obj.currency)})` : ''}.`,
-    'charge.dispute.created': 'The card holder disputed a payment. BIZOMAT will respond through Stripe.',
+    'charge.dispute.created': 'The card holder disputed a payment. KEVOS® will respond through Stripe.',
     'charge.dispute.closed': 'A disputed payment was closed in Stripe.',
-    'radar.early_fraud_warning.created': 'The card issuer warned of possible fraud on a payment. BIZOMAT is reviewing it in Stripe.',
+    'radar.early_fraud_warning.created': 'The card issuer warned of possible fraud on a payment. KEVOS® is reviewing it in Stripe.',
   };
   await historyStmt(env.DB, { companyId: account.company_id, environment: account.environment, kind: type.slice(0, 40), summary: words[type] ?? type, ref: obj.id }).run();
   return true;

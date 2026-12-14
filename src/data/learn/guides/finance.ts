@@ -7,7 +7,7 @@ const guide: Guide = {
   short: "Finance",
   status: "live",
   what:
-    "Finance and Accounting is BIZOMAT's bookkeeping module: personal, household and business workspaces, each with its own double-entry ledger, money accounts, transactions, quotes, invoices, bills, budgets and reports. It records money; it never connects to a bank, takes a payment or lodges anything with the ATO.",
+    "Finance and Accounting is KEVOS®'s bookkeeping module: personal, household and business workspaces, each with its own double-entry ledger, money accounts, transactions, quotes, invoices, bills, budgets and reports. It records money; it never connects to a bank, takes a payment or lodges anything with the ATO.",
   purpose: [
     "Record money in, money out and transfers, split across categories, with GST where it applies",
     "Import bank statements you download yourself, match each line and reconcile the account",
@@ -24,7 +24,7 @@ const guide: Guide = {
     "Individuals and households keeping track of their own money",
   ],
   access: {
-    path: ["BIZOMAT ERP", "Finance and Accounting"],
+    path: ["KEVOS® ERP", "Finance and Accounting"],
     href: "https://bizomat.ai/erp/finance/",
     label: "Open Finance and Accounting",
     note:
@@ -35,7 +35,7 @@ const guide: Guide = {
       id: "create-workspace",
       title: "Create a workspace and set up your accounts",
       outcome: "You have a workspace with its chart of accounts, your bank accounts and their opening balances.",
-      needs: "Anyone with a BIZOMAT account can create a workspace and becomes its owner. Changing the chart of accounts needs the Owner, Administrator or Accountant role.",
+      needs: "Anyone with a KEVOS® account can create a workspace and becomes its owner. Changing the chart of accounts needs the Owner, Administrator or Accountant role.",
       steps: [
         {
           title: "Open Finance and Accounting",
@@ -137,7 +137,7 @@ const guide: Guide = {
         },
         {
           title: "Send it",
-          body: "Get a link gives a secure online link for the customer; Email sends it when BIZOMAT's email is set up; Mark as sent records that you sent it yourself. Each sent version is kept exactly as sent.",
+          body: "Get a link gives a secure online link for the customer; Email sends it when KEVOS®'s email is set up; Mark as sent records that you sent it yourself. Each sent version is kept exactly as sent.",
           where: "Get a link",
         },
         {
@@ -234,7 +234,7 @@ const guide: Guide = {
         },
         {
           title: "Read the GST and BAS worksheet",
-          body: "In Reports, open GST and BAS worksheet for the period. It adds up GST by tax code and the BAS labels in whole dollars. Check it against your records; you or your registered tax or BAS agent lodge the BAS with the ATO. BIZOMAT does not lodge it.",
+          body: "In Reports, open GST and BAS worksheet for the period. It adds up GST by tax code and the BAS labels in whole dollars. Check it against your records; you or your registered tax or BAS agent lodge the BAS with the ATO. KEVOS® does not lodge it.",
           where: "GST and BAS worksheet",
         },
         {
@@ -312,7 +312,7 @@ const guide: Guide = {
         },
         {
           title: "Download the file and upload it to your bank",
-          body: "Choose Download the ABA file and upload it in your bank's internet banking. Each download is recorded. BIZOMAT never connects to your bank and never sends money.",
+          body: "Choose Download the ABA file and upload it in your bank's internet banking. Each download is recorded. KEVOS® never connects to your bank and never sends money.",
           where: "Download the ABA file",
         },
         {
@@ -419,7 +419,7 @@ const guide: Guide = {
         },
         {
           title: "Read the return worksheet",
-          body: "In Reports, the GST report shows the GST return worksheet (New Zealand, boxes 5 to 15) or the VAT Return worksheet (United Kingdom, boxes 1 to 9) for the period. Adjustments, and the Northern Ireland boxes 2, 8 and 9, are entered by hand on the return. BIZOMAT files nothing with Inland Revenue or HMRC.",
+          body: "In Reports, the GST report shows the GST return worksheet (New Zealand, boxes 5 to 15) or the VAT Return worksheet (United Kingdom, boxes 1 to 9) for the period. Adjustments, and the Northern Ireland boxes 2, 8 and 9, are entered by hand on the return. KEVOS® files nothing with Inland Revenue or HMRC.",
           where: "Reports",
         },
         {
@@ -513,11 +513,11 @@ const guide: Guide = {
     },
     {
       q: "Can Finance revalue a foreign currency bank account or loan?",
-      a: "Yes. In Accounting, Currency revaluation, mark the account with its currency, then at month end enter what it holds or owes in that currency and the rate. The difference from the book balance is posted as an unrealised exchange gain or loss to the income or expense account you choose, optionally reversed the next day. Rates are yours or your company's own exchange rates; BIZOMAT fetches no market rates. Invoices and bills are kept in the workspace's currency, so receivables and payables are not revalued.",
+      a: "Yes. In Accounting, Currency revaluation, mark the account with its currency, then at month end enter what it holds or owes in that currency and the rate. The difference from the book balance is posted as an unrealised exchange gain or loss to the income or expense account you choose, optionally reversed the next day. Rates are yours or your company's own exchange rates; KEVOS® fetches no market rates. Invoices and bills are kept in the workspace's currency, so receivables and payables are not revalued.",
     },
     {
-      q: "Can BIZOMAT pay my suppliers?",
-      a: "It prepares the payment: a payment run of approved bills, approved by a second person, makes an ABA file that you upload to your own bank's internet banking. BIZOMAT never connects to your bank and never sends money. Once the bank has paid, Record the payments marks each bill paid.",
+      q: "Can KEVOS® pay my suppliers?",
+      a: "It prepares the payment: a payment run of approved bills, approved by a second person, makes an ABA file that you upload to your own bank's internet banking. KEVOS® never connects to your bank and never sends money. Once the bank has paid, Record the payments marks each bill paid.",
     },
     {
       q: "Why must someone else approve a supplier's new bank details?",
@@ -529,19 +529,19 @@ const guide: Guide = {
     },
     {
       q: "How do I chase overdue invoices?",
-      a: "Open Sales, Collections. It lists customers with invoices past their due date, those due for a follow-up first. Choose Record to note a call, email, letter, promise to pay or dispute, with the promised date and the next follow-up date. Nothing is sent to the customer from BIZOMAT; a customer's Statement can be downloaded or printed to send yourself.",
+      a: "Open Sales, Collections. It lists customers with invoices past their due date, those due for a follow-up first. Choose Record to note a call, email, letter, promise to pay or dispute, with the promised date and the next follow-up date. Nothing is sent to the customer from KEVOS®; a customer's Statement can be downloaded or printed to send yourself.",
     },
     {
       q: "Does Finance work for New Zealand and the United Kingdom?",
-      a: "Yes for tax codes and the return worksheet: set the workspace's Country to New Zealand or United Kingdom and it uses New Zealand GST (the GST return worksheet) or UK VAT (the VAT Return worksheet). BIZOMAT does not file returns with Inland Revenue or HMRC and is not Making Tax Digital software; check the figures with your adviser and file through the authority or compatible software.",
+      a: "Yes for tax codes and the return worksheet: set the workspace's Country to New Zealand or United Kingdom and it uses New Zealand GST (the GST return worksheet) or UK VAT (the VAT Return worksheet). KEVOS® does not file returns with Inland Revenue or HMRC and is not Making Tax Digital software; check the figures with your adviser and file through the authority or compatible software.",
     },
     {
       q: "Can I record tax withheld from a supplier who quotes no ABN?",
-      a: "Yes. Accounting, Withholding records the gross payment, the rate and the amount withheld, and totals them by kind. It is a register: it does not post to the ledger by itself, and BIZOMAT reports nothing to the ATO.",
+      a: "Yes. Accounting, Withholding records the gross payment, the rate and the amount withheld, and totals them by kind. It is a register: it does not post to the ledger by itself, and KEVOS® reports nothing to the ATO.",
     },
     {
       q: "Can overheads be spread across departments?",
-      a: "Yes, in BIZOMAT ERP: Cost allocation spreads what an account (for example Rent) holds in a period without a department across departments by percentage. Someone else approves it, and Post to Finance makes one journal here, with each department's share. Each department must be in Finance.",
+      a: "Yes, in KEVOS® ERP: Cost allocation spreads what an account (for example Rent) holds in a period without a department across departments by percentage. Someone else approves it, and Post to Finance makes one journal here, with each department's share. Each department must be in Finance.",
     },
     {
       q: "Does Finance connect to my bank?",
@@ -553,7 +553,7 @@ const guide: Guide = {
     },
     {
       q: "Can I lodge my BAS or run payroll from Finance?",
-      a: "No. The GST and BAS worksheet helps you prepare a BAS; you or your registered tax or BAS agent check it and lodge it with the ATO. Finance does not run payroll. BIZOMAT ERP's Payroll module works out pay runs with the withholding and contribution rates you set, but it is not certified payroll: it has no PAYG withholding tables, makes no payment and reports nothing to the ATO (no Single Touch Payroll).",
+      a: "No. The GST and BAS worksheet helps you prepare a BAS; you or your registered tax or BAS agent check it and lodge it with the ATO. Finance does not run payroll. KEVOS® ERP's Payroll module works out pay runs with the withholding and contribution rates you set, but it is not certified payroll: it has no PAYG withholding tables, makes no payment and reports nothing to the ATO (no Single Touch Payroll).",
     },
     {
       q: "Why can't I see Quotes, Invoices or Bills?",
@@ -580,12 +580,12 @@ const guide: Guide = {
       a: "No. Inventory, Manufacturing, Supply Chain and Maintenance record their values in the ERP, and posting them to Finance's ledger is planned. Goods receipts, shipments and returns do create draft bills, invoices and credit notes in Finance for you to approve.",
     },
     {
-      q: "Which journals come from BIZOMAT ERP?",
-      a: "Depreciation of fixed assets (month by month), disposals of fixed assets (one journal each, with the gain or loss), approved pay runs (one journal each), earned revenue from revenue schedules and cost allocations, when someone whose Finance role may post journals posts them in the ERP. They are manual journals whose memo starts with BIZOMAT ERP, in the accounts chosen on the module's Finance postings tab; they respect the lock date and are corrected by reversing them. In the journal list each one names its ERP record under the memo (for example BIZOMAT ERP: Disposal FAD-00001), with a link back to it. (see /learn/fixed-assets/)",
+      q: "Which journals come from KEVOS® ERP?",
+      a: "Depreciation of fixed assets (month by month), disposals of fixed assets (one journal each, with the gain or loss), approved pay runs (one journal each), earned revenue from revenue schedules and cost allocations, when someone whose Finance role may post journals posts them in the ERP. They are manual journals whose memo starts with KEVOS® ERP, in the accounts chosen on the module's Finance postings tab; they respect the lock date and are corrected by reversing them. In the journal list each one names its ERP record under the memo (for example KEVOS® ERP: Disposal FAD-00001), with a link back to it. (see /learn/fixed-assets/)",
     },
     {
       q: "Can a workspace use more than one currency?",
-      a: "No. Each workspace has one currency, chosen when you create it, so totals are never mixed. A group with entities in several currencies keeps a workspace for each, and BIZOMAT ERP's Consolidation and intercompany module translates them into one consolidated report at the exchange rates you enter.",
+      a: "No. Each workspace has one currency, chosen when you create it, so totals are never mixed. A group with entities in several currencies keeps a workspace for each, and KEVOS® ERP's Consolidation and intercompany module translates them into one consolidated report at the exchange rates you enter.",
     },
   ],
   related: ["crm", "projects", "procurement", "supply-chain", "fixed-assets", "reports", "companies", "roles-and-permissions", "data-management"],
@@ -594,8 +594,8 @@ const guide: Guide = {
   notYet: [
     { text: "Bank feeds through an approved provider (none is chosen; Finance never connects to a bank today).", status: "planned" },
     { text: "A BAS module with lodged-period snapshots (lodgement stays with the business or its agent).", status: "planned" },
-    { text: "PAYG withholding tables, superannuation payments and Single Touch Payroll (BIZOMAT ERP's Payroll module works out pay runs with the rates you set; it is not certified payroll).", status: "planned" },
-    { text: "More than one currency within one workspace (BIZOMAT ERP's Consolidation and intercompany module consolidates several workspaces and converts between them at your exchange rates).", status: "planned" },
+    { text: "PAYG withholding tables, superannuation payments and Single Touch Payroll (KEVOS® ERP's Payroll module works out pay runs with the rates you set; it is not certified payroll).", status: "planned" },
+    { text: "More than one currency within one workspace (KEVOS® ERP's Consolidation and intercompany module consolidates several workspaces and converts between them at your exchange rates).", status: "planned" },
     { text: "Posting stock, production and maintenance values from the ERP to the ledger.", status: "planned" },
   ],
   keywords: [

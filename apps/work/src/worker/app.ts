@@ -187,7 +187,7 @@ export function createApp() {
   app.route('/api/fin-public', finPublicRoutes);
   // Company confirmation links and invitation previews: no session, the token in the address is the secret.
   app.route('/api/company-public', companyPublicRoutes);
-  // BIZOMAT sign-in for other BIZOMAT applications: their servers swap codes and read the account
+  // KEVOS® sign-in for other KEVOS® applications: their servers swap codes and read the account
   // (src/worker/company/id-provider.ts).
   // CAD Automation's malware scanner fetches verification documents and returns verdicts (company/scan.ts).
   app.route('/api/id/scan', scanRoutes);
@@ -222,7 +222,7 @@ export function createApp() {
   app.route('/api/email-webhooks', emailWebhookRoutes);
   // Stripe's webhook: no session, Stripe's signature (src/worker/billing/webhook.ts).
   app.route('/api/billing/stripe-webhook', billingWebhookRoutes);
-  // BIZOMAT Marketplace and Intelligence for everyone: no session, GET only, published records only (src/worker/marketplace).
+  // KEVOS® Marketplace and Intelligence for everyone: no session, GET only, published records only (src/worker/marketplace).
   app.route('/api/marketplace-public', marketplacePublicRoutes);
   app.route('/api/intelligence-public', intelligencePublicRoutes);
 
@@ -264,11 +264,11 @@ export function createApp() {
   api.route('/', integrationRoutes);
   api.route('/', templateRoutes);
   api.route('/', folderRoutes);
-  // BIZOMAT CRM (src/worker/crm): its own organisations, members and records, the same accounts and sessions.
+  // KEVOS® CRM (src/worker/crm): its own organisations, members and records, the same accounts and sessions.
   api.route('/crm', crmRoutes);
-  // BIZOMAT Finance (src/worker/fin): personal, household and business workspaces, the same accounts and sessions.
+  // KEVOS® Finance (src/worker/fin): personal, household and business workspaces, the same accounts and sessions.
   api.route('/fin', finRoutes);
-  // BIZOMAT company accounts, the control centre at /company (src/worker/company).
+  // KEVOS® company accounts, the control centre at /company (src/worker/company).
   api.route('/company', companyRoutes);
   // Verification and requests to join (Stage 1, R6; every part behind a flag that ships off).
   api.route('/company', companyVerificationRoutes);
@@ -276,13 +276,13 @@ export function createApp() {
   api.route('/company', membersRoutes);
   // The Company Admin console (flag company_admin_console; docs/platform/company-admin.md).
   api.route('/company', companyAdminRoutes);
-  // BIZOMAT System, every tool in one place by company, at /system (src/worker/system).
+  // KEVOS® System, every tool in one place by company, at /system (src/worker/system).
   api.route('/system', systemRoutes);
-  // BIZOMAT ERP's Asset Management and Maintenance, Stage 1 (src/worker/maintenance): assets, requests, work orders.
+  // KEVOS® ERP's Asset Management and Maintenance, Stage 1 (src/worker/maintenance): assets, requests, work orders.
   // Module switches (Admin Control Centre, src/worker/platform): on unless a platform admin switched one off.
   api.use('/maintenance/c/:company/*', moduleGate('maintenance'));
   api.route('/maintenance', maintenanceRoutes);
-  // BIZOMAT ERP, Release 1 (src/worker/erp): products, variants, revisions and change control, bills of materials,
+  // KEVOS® ERP, Release 1 (src/worker/erp): products, variants, revisions and change control, bills of materials,
   // engineering documents and the supplier master.
   api.route('/erp', erpRoutes);
   // The supplier portal (flag supplier_portal, off): a supplier's own people, signed in, see only that supplier's orders
@@ -294,15 +294,15 @@ export function createApp() {
   // CAD Automation inside the ERP (flag cad_in_erp, off): src/worker/cad, docs/cad/README.md.
   api.route('/erp', cadRoutes);
   api.route('/erp', drawingRoutes);
-  // BIZOMAT WHS, Release 1 (src/worker/whs): hazards, risk assessments, incidents, investigations, regulatory
+  // KEVOS® WHS, Release 1 (src/worker/whs): hazards, risk assessments, incidents, investigations, regulatory
   // notification records and actions, with the jurisdiction packs.
   api.use('/whs/c/:company/*', moduleGate('whs'));
   api.route('/whs', whsRoutes);
   api.route('/billing', billingRoutes);
-  // BIZOMAT Marketplace (flags marketplace_enabled, marketplace_rfq; off): a company's supplier record, its requests for
+  // KEVOS® Marketplace (flags marketplace_enabled, marketplace_rfq; off): a company's supplier record, its requests for
   // quotation and the ones it receives. Free: the billing gate never applies here (billing/entitlements.ts).
   api.route('/marketplace', marketplaceRoutes);
-  // BIZOMAT Intelligence (flag intelligence_enabled; off): voluntary surveys.
+  // KEVOS® Intelligence (flag intelligence_enabled; off): voluntary surveys.
   api.route('/intelligence', intelligenceRoutes);
   // The Marketplace and Intelligence staff console: staff roles, two-factor sign-in (src/worker/marketplace/staff.ts).
   api.route('/mkt-admin', staffRoutes);
@@ -319,7 +319,7 @@ export function createApp() {
   admin.route('/fin', adminFinRoutes);
   // The System console: every account and company, activity across the tools (src/worker/system/admin.ts).
   admin.route('/system', adminSystemRoutes);
-  // BIZOMAT WHS jurisdiction packs: drafts, review, activation and verification of legal rules (src/worker/whs/legal.ts).
+  // KEVOS® WHS jurisdiction packs: drafts, review, activation and verification of legal rules (src/worker/whs/legal.ts).
   admin.route('/whs', whsAdminRoutes);
   admin.route('/billing', adminBillingRoutes);
   // The Admin Control Centre: feature flags, the kill switch, rollout stages and two-factor sign-in (Stage 1, R2).

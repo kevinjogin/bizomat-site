@@ -41,7 +41,7 @@ const workflow: Workflow = {
     { q: 'Can the same occurrence make two work orders?', a: 'No. Each due date, meter value or reading has a key, and the work order is written with it in one step, so two runs at the same moment make one work order.' },
     { q: 'What happens if I cancel a preventive work order?', a: 'That occurrence is skipped and counts as skipped in the reports. A schedule counted from the last completion moves on from its due date. Reopening the work order takes its place back.' },
     { q: 'Can I move the next due date?', a: 'Yes, for a time-based schedule with no open work order: on the schedule, a supervisor enters a new date and chooses Move the next due date.' },
-    { q: 'Will BIZOMAT plan the schedules for me?', a: 'Not yet. An AI scheduling assistant that only proposes, for a person to approve, and technician workload planning are planned (see /learn/maintenance/).' },
+    { q: 'Will KEVOS® plan the schedules for me?', a: 'Not yet. An AI scheduling assistant that only proposes, for a person to approve, and technician workload planning are planned (see /learn/maintenance/).' },
   ],
   keywords: ['PM', 'preventive maintenance', 'planned maintenance', 'scheduled maintenance', 'service interval', 'meter based', 'usage based', 'condition based', 'condition monitoring', 'inspection checklist', 'maintenance calendar', 'recurring work order'],
   sources: [

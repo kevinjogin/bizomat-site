@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// BIZOMAT typography (5 Nov 2026): H1 to H6 use Oxanium, the display face that matches the chamfered BIZOMAT wordmark;
+// KEVOS® typography (5 Nov 2026): H1 to H6 use Oxanium, the display face that matches the chamfered KEVOS® wordmark;
 // body text, labels and buttons use Inter Tight; long-form Library prose keeps Source Serif 4. Fonts are self-hosted.
 const css = () => readFileSync('src/styles/global.css', 'utf8');
 const tokens = () => readFileSync('src/styles/bizomat/tokens.css', 'utf8');
 
-test('all H1–H6 headings use the BIZOMAT display face (Oxanium), body text uses Inter Tight', () => {
+test('all H1–H6 headings use the KEVOS® display face (Oxanium), body text uses Inter Tight', () => {
   const styles = css();
   assert.match(styles, /--font-sans:\s*'Inter Tight Variable'/);
   assert.match(styles, /--font-display:\s*var\(--bz-font-display\)/);

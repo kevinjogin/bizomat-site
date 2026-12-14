@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers; migrations/0044_whs_registers.sql, design records in docs/whs/design/): every
+// KEVOS® WHS, Release W2 (the registers; migrations/0044_whs_registers.sql, design records in docs/whs/design/): every
 // fixed list of the release with its plain-language labels, the register intervals with their sources, and the
 // retention wording each record shows. Kinds are checked here, not in the database (a length check there), so later
 // releases add to them without a migration. The lists reach the screens through GET /c/:company/me as `lists.registers`.
@@ -7,7 +7,7 @@
 // compilation 16, WHS Regulations compilation 28) and the ACT-approved model codes, as the research read them on 21 and
 // 22 Nov 2026; a jurisdiction's own provision may differ. Nothing here decides whether a chemical is hazardous, whether
 // material is asbestos or whether a plan, kit or consultation is adequate, and no retention rule deletes anything:
-// BIZOMAT keeps every record.
+// KEVOS® keeps every record.
 
 // ------------------------------------------------------------------ reviews, copies given and label checks
 
@@ -79,7 +79,7 @@ export const REVIEW_TRIGGERS_BY_KIND: Record<ReviewKind, Record<string, string>>
   },
 };
 
-/** What a copy was given for (whs_copies_given.purpose). BIZOMAT records that a person gave the copy; it sends nothing. */
+/** What a copy was given for (whs_copies_given.purpose). KEVOS® records that a person gave the copy; it sends nothing. */
 export const COPY_PURPOSES = {
   before_work: 'Before work at the workplace',
   demolition: 'Before demolition or refurbishment',
@@ -99,7 +99,7 @@ export const LABEL_KINDS = { chemical: 'Hazardous chemical containers', asbestos
 
 // ------------------------------------------------------------------ the notifiable incident record
 
-/** What followed a notice (whs_notice_followups.kind). BIZOMAT records what a person did; it sends nothing. */
+/** What followed a notice (whs_notice_followups.kind). KEVOS® records what a person did; it sends nothing. */
 export const NOTICE_FOLLOWUPS = {
   written_requested: 'The regulator asked for written notice',
   written_not_needed: 'The regulator said no written notice is needed',
@@ -135,7 +135,7 @@ export const EMPLOYER_KINDS = {
 } as const;
 
 /**
- * The company's own code lists for the optional national coding of injuries (whs_code_lists.list). BIZOMAT seeds no
+ * The company's own code lists for the optional national coding of injuries (whs_code_lists.list). KEVOS® seeds no
  * codes: the national lists were not read and may be licensed, so a company enters the ones it uses.
  */
 export const CODE_LISTS = {
@@ -294,22 +294,22 @@ export const SIGN_ON_HOW = { self: 'Signed on themself', added: 'Added by the pr
 
 /**
  * The review and check intervals of the registers, in whole months (1 to 120). Each is a company setting
- * (whs_settings.registers_json), pre-filled with BIZOMAT's suggestion and the Not verified reference it comes from. A
+ * (whs_settings.registers_json), pre-filled with KEVOS®'s suggestion and the Not verified reference it comes from. A
  * due date is the company's own setting, never a legal deadline.
  */
 export const REGISTER_INTERVALS = {
   drillMonths: { label: 'Emergency drills', months: 12, source: 'Work environment and facilities code, Appendix B (Not verified)' },
-  emergencyPlanReviewMonths: { label: 'Emergency plan review', months: 12, source: 'BIZOMAT’s suggestion; WHS Regulations r 43(2) (the plan is maintained; Not verified)' },
+  emergencyPlanReviewMonths: { label: 'Emergency plan review', months: 12, source: 'KEVOS®’s suggestion; WHS Regulations r 43(2) (the plan is maintained; Not verified)' },
   chemicalReviewMonths: { label: 'Hazardous chemical control review', months: 60, source: 'WHS Regulations r 352(d) (Not verified)' },
-  chemicalRegisterReviewMonths: { label: 'Hazardous chemicals register review', months: 12, source: 'BIZOMAT’s suggestion; WHS Regulations r 346(1)(b) (Not verified)' },
+  chemicalRegisterReviewMonths: { label: 'Hazardous chemicals register review', months: 12, source: 'KEVOS®’s suggestion; WHS Regulations r 346(1)(b) (Not verified)' },
   sdsAgeMonths: { label: 'Age of a safety data sheet to look at again', months: 60, source: 'Noted by the SafeWork SA register template; not a legal rule' },
   asbestosRegisterReviewMonths: { label: 'Asbestos register review', months: 60, source: 'Asbestos code of practice (Not verified)' },
   asbestosPlanReviewMonths: { label: 'Asbestos management plan review', months: 60, source: 'WHS Regulations r 430 (Not verified)' },
   kitCheckMonths: { label: 'First aid kit check', months: 12, source: 'First aid code s 3.1 (Not verified)' },
   cprMonths: { label: 'First aider CPR refresher', months: 12, source: 'First aid code s 3.5 (Not verified)' },
   firstAidRenewalMonths: { label: 'First aid qualification renewal', months: 36, source: 'First aid code s 3.5 (Not verified)' },
-  arrangementReviewMonths: { label: 'First aid arrangements review', months: 12, source: 'BIZOMAT’s suggestion' },
-  healthNeedReviewMonths: { label: 'Health information for emergencies: ask the person again', months: 12, source: 'BIZOMAT’s suggestion' },
+  arrangementReviewMonths: { label: 'First aid arrangements review', months: 12, source: 'KEVOS®’s suggestion' },
+  healthNeedReviewMonths: { label: 'Health information for emergencies: ask the person again', months: 12, source: 'KEVOS®’s suggestion' },
 } as const;
 export type RegisterInterval = keyof typeof REGISTER_INTERVALS;
 export type RegisterIntervals = Record<RegisterInterval, number>;
@@ -408,11 +408,11 @@ export interface Retention {
   held: boolean;
   /** The reference as shown (always Not verified), or null where none is shown (Victoria, other countries). */
   reference: string | null;
-  /** BIZOMAT's own rule, said beside it. */
+  /** KEVOS®'s own rule, said beside it. */
   keeps: string;
 }
 
-export const KEEPS_EVERYTHING = 'BIZOMAT keeps every record: nothing is deleted automatically.';
+export const KEEPS_EVERYTHING = 'KEVOS® keeps every record: nothing is deleted automatically.';
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** 22 Nov 2031, from 2031-11-22. */

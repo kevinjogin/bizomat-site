@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1: Products and Engineering, inside a company at /erp/c/<company>/products. Tabs: Products (the
+// KEVOS® ERP, Release 1: Products and Engineering, inside a company at /erp/c/<company>/products. Tabs: Products (the
 // product master), Changes (change requests and change orders), Documents (engineering documents) and CAD Automation
 // (its setup and the company's computers). The server (src/worker/erp) decides who may see and do what.
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react';

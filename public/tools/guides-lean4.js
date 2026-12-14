@@ -1,4 +1,4 @@
-// BIZOMAT operational excellence tools
+// KEVOS® operational excellence tools
 window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
   "production-kit-availability": {
     "purpose": "Check a three component bill against usable stock and find the component limiting complete production kits.",
@@ -43,7 +43,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Microsoft Learn, About production orders, https://learn.microsoft.com/en-us/dynamics365/business-central/production-about-production-orders",
       "Oracle, Oracle Manufacturing Execution System for Discrete Manufacturing User’s Guide, https://docs.oracle.com/cd/E79783_05/current/acrobat/122mesug.pdf#page=182",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "material-shortage": {
@@ -90,7 +90,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Microsoft Learn, About production orders, https://learn.microsoft.com/en-us/dynamics365/business-central/production-about-production-orders",
       "Oracle, Oracle Manufacturing Execution System for Discrete Manufacturing User’s Guide, https://docs.oracle.com/cd/E79783_05/current/acrobat/122mesug.pdf#page=182",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "production-readiness": {
@@ -135,7 +135,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Microsoft Learn, About production orders, https://learn.microsoft.com/en-us/dynamics365/business-central/production-about-production-orders",
       "Oracle, Oracle Manufacturing Execution System for Discrete Manufacturing User’s Guide, https://docs.oracle.com/cd/E79783_05/current/acrobat/122mesug.pdf#page=182",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "inventory-ageing": {
@@ -182,7 +182,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Microsoft Learn, Inventory aging report examples and logic, https://learn.microsoft.com/en-us/dynamics365/supply-chain/cost-management/inventory-aging-report",
       "Oracle, Using Supply Chain Planning Common Features, https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/24d/faspf/using-supply-chain-planning-common-features.pdf#page=92",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "excess-stock": {
@@ -227,7 +227,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Microsoft Learn, Inventory aging report examples and logic, https://learn.microsoft.com/en-us/dynamics365/supply-chain/cost-management/inventory-aging-report",
       "Oracle, Using Supply Chain Planning Common Features, https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/24d/faspf/using-supply-chain-planning-common-features.pdf#page=92",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "obsolete-stock-recovery": {
@@ -272,7 +272,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Microsoft Learn, Inventory aging report examples and logic, https://learn.microsoft.com/en-us/dynamics365/supply-chain/cost-management/inventory-aging-report",
       "Oracle, Using Supply Chain Planning Common Features, https://docs.oracle.com/en/cloud/saas/supply-chain-and-manufacturing/24d/faspf/using-supply-chain-planning-common-features.pdf#page=92",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   }
 });

@@ -27,7 +27,7 @@ Record diameter forty, width twelve, side depth four and key height eight in tha
 
 The following comparison cuts each vary the side depth around four. Read across a single line first. Then compare the same side depth between sheets to see which terms in the chain move together.
 
-Predict the floor and key top measurements from shaft diameter, width, side depth and key height. See the [BIZOMAT guide](/tools/keyseat-depth/) for the inputs and use the [calculator](/tools/?tool=keyseat-depth) to check the applicable step.
+Predict the floor and key top measurements from shaft diameter, width, side depth and key height. See the [KEVOS® guide](/tools/keyseat-depth/) for the inputs and use the [calculator](/tools/?tool=keyseat-depth) to check the applicable step.
 
 Review the preceding method in [Rebuild the missing crown](/reados/publications/inspecting-shaft-keyways-and-keyseats/rebuild-the-missing-crown/).
 

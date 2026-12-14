@@ -13,11 +13,11 @@ export const VERIFICATION: readonly Verification[] = [
   { product: 'CAD Automation', suite: 'SOLIDWORKS add-in and Companion: build and unit tests', how: 'bash solidworks/build.sh test (.NET 8 SDK)', result: '32 of 32 passed, 0 build warnings', date: '5 Nov 2026' },
   { product: 'CAD Automation', suite: 'Sketch solver', how: 'npm test (apps/cad)', result: '9 of 9 passed', date: '5 Nov 2026' },
   { product: 'Project Management', suite: 'API and service tests in the Workers runtime', how: 'npm test (apps/work)', result: '198 of 198 passed', date: '5 Nov 2026' },
-  { product: 'Project Management', suite: 'The same suite and the runtime tests on Node 22 (the BIZOMAT platform)', how: 'npm run test:node (apps/work)', result: '293 of 293 passed', date: '5 Nov 2026' },
+  { product: 'Project Management', suite: 'The same suite and the runtime tests on Node 22 (the KEVOS® platform)', how: 'npm run test:node (apps/work)', result: '293 of 293 passed', date: '5 Nov 2026' },
   { product: 'Project Management', suite: 'Browser tests, desktop and phone, on both runtimes', how: 'npm run test:e2e and test:e2e:node (apps/work)', result: '9 of 9 passed on each', date: '5 Nov 2026' },
   { product: 'Project Management', suite: 'Data migration dry run: Cloudflare D1 and R2 to Node, and back', how: 'node scripts/migrate/dry-run.mjs (apps/work)', result: '45 of 45 checks passed', date: '5 Nov 2026' },
   { product: 'Website and Resources', suite: 'Site, search, tools and content tests', how: 'npm test (repository root)', result: '1,490 of 1,490 passed', date: '5 Nov 2026' },
   { product: 'Website and Resources', suite: 'Build quality gate: metadata, one H1, links, images, JSON-LD', how: 'npm run build', result: '4,441 pages verified', date: '5 Nov 2026' },
   { product: 'Platform', suite: 'Edge proxy: routing, headers, streaming, WebSockets, long polls', how: 'node --test infrastructure/proxy', result: '60 of 60 passed', date: '5 Nov 2026' },
-  { product: 'Platform', suite: 'The production image with all four services, smoke-tested through the proxy (GitHub Actions)', how: 'BIZOMAT CI: image and local stack', result: '39 of 39 checks passed', date: '5 Nov 2026' },
+  { product: 'Platform', suite: 'The production image with all four services, smoke-tested through the proxy (GitHub Actions)', how: 'KEVOS® CI: image and local stack', result: '39 of 39 checks passed', date: '5 Nov 2026' },
 ];

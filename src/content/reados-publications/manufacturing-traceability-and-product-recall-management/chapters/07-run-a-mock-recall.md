@@ -29,7 +29,7 @@ Use the same evidence rule and the same start event. If the second lot is smalle
 
 The worksheets hold coverage constant to isolate timing. To explore the other boundary, enter 11,879 verified records and ninety minutes in the calculator. One missing verification below the threshold prevents a pass even when time is exactly on target.
 
-Check the evidence target and elapsed time at the same checkpoint. See the [BIZOMAT guide](/tools/mock-recall-performance/) for the inputs and use the [calculator](/tools/?tool=mock-recall-performance) to check the applicable step.
+Check the evidence target and elapsed time at the same checkpoint. See the [KEVOS® guide](/tools/mock-recall-performance/) for the inputs and use the [calculator](/tools/?tool=mock-recall-performance) to check the applicable step.
 
 Review the preceding method in [Reconcile contained stock](/reados/publications/manufacturing-traceability-and-product-recall-management/reconcile-contained-stock/).
 

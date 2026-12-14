@@ -335,7 +335,7 @@ function Invitations() {
     <div className="stack">
       <form className="card card-pad stack" onSubmit={invite}>
         <h2 className="crm-subhead">Invite someone</h2>
-        <p className="muted small">They join with their BIZOMAT account, or create one with this address. The link works for 14 days, once, and only for this address.</p>
+        <p className="muted small">They join with their KEVOS® account, or create one with this address. The link works for 14 days, once, and only for this address.</p>
         <div className="crm-form-grid">
           <div className="field">
             <label htmlFor="inv-email">Email address</label>
@@ -365,7 +365,7 @@ function Invitations() {
                 ? 'The invitation email is on its way. You can also share this link with them yourself.'
                 : org.emailConnected
                   ? 'The email could not be queued, so share this link with them yourself.'
-                  : 'Email is not connected for BIZOMAT, so no email was sent: share this link with them yourself.'}
+                  : 'Email is not connected for KEVOS®, so no email was sent: share this link with them yourself.'}
             </span>
             <div className="row">
               <input className="input" readOnly value={link.url} aria-label="Invitation link" onFocus={(e) => e.target.select()} />

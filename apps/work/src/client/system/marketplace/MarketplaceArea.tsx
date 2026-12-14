@@ -1,5 +1,5 @@
-// BIZOMAT Marketplace inside the ERP, for a company's own people (/erp/c/<company>/marketplace): the supplier profile
-// (registration, profile, locations, capabilities, listings, documents and BIZOMAT's checks, submission), requests for
+// KEVOS® Marketplace inside the ERP, for a company's own people (/erp/c/<company>/marketplace): the supplier profile
+// (registration, profile, locations, capabilities, listings, documents and KEVOS®'s checks, submission), requests for
 // quotation the company sends, and those it receives. Everything is checked again on the server
 // (src/worker/marketplace); these screens only show what the person may do. Free: nothing here is billed.
 import { useState, type FormEvent, type ReactNode } from 'react';
@@ -34,7 +34,7 @@ export function MarketplaceArea({ companyId, companyName }: { companyId: string;
       <div className="page crm-page">
         <PageHeader title="Marketplace" subtitle={companyName} />
         <EmptyState icon="globe" title="The Marketplace is not open for this company yet">
-          BIZOMAT is opening the Marketplace to businesses in stages. It is free for every business. When it opens for {companyName}, its owner and administrators can register it as a supplier here, and its people can send requests for quotation.
+          KEVOS® is opening the Marketplace to businesses in stages. It is free for every business. When it opens for {companyName}, its owner and administrators can register it as a supplier here, and its people can send requests for quotation.
         </EmptyState>
       </div>
     );
@@ -109,7 +109,7 @@ function Overview({ companyId, view }: { companyId: string; view: SupplierView }
         view.can?.manage ? (
           <form className="card card-pad stack" onSubmit={register}>
             <h2 className="crm-subhead">Register {view.company?.name} as a supplier</h2>
-            <p className="muted">Registration, a basic profile and product and service listings are free. Buyers find you, ask for quotations, and agree, contract, invoice and pay you directly: BIZOMAT takes no payment and no commission.</p>
+            <p className="muted">Registration, a basic profile and product and service listings are free. Buyers find you, ask for quotations, and agree, contract, invoice and pay you directly: KEVOS® takes no payment and no commission.</p>
             <div className="field">
               <label htmlFor="mk-name">The name buyers know the business by</label>
               <input id="mk-name" className="input" value={name} maxLength={120} onChange={(e) => setName(e.target.value)} required />
@@ -126,11 +126,11 @@ function Overview({ companyId, view }: { companyId: string; view: SupplierView }
             <h2 className="crm-subhead grow">{s.displayName}</h2>
             <span className={`badge ${STATUS_BADGE[s.status] ?? ''}`}>{s.statusLabel}</span>
           </div>
-          {s.decisionNote && (s.status === 'rejected' || s.status === 'suspended' || s.decision === 'changes_rejected') ? <p><strong>BIZOMAT’s note:</strong> {s.decisionNote}</p> : null}
+          {s.decisionNote && (s.status === 'rejected' || s.status === 'suspended' || s.decision === 'changes_rejected') ? <p><strong>KEVOS®’s note:</strong> {s.decisionNote}</p> : null}
           {view.published ? (
             <p>Listed since {dateText(view.published.approvedAt)} (version {view.published.version}). <a href={`https://bizomat.ai${view.published.url}`} rel="noopener">See the public profile</a>.</p>
           ) : null}
-          {s.changesPending ? <p className="muted">You have changes that are not public yet. {s.changesSubmitted ? 'They are waiting for BIZOMAT’s review.' : 'Submit them for review to publish them.'}</p> : null}
+          {s.changesPending ? <p className="muted">You have changes that are not public yet. {s.changesSubmitted ? 'They are waiting for KEVOS®’s review.' : 'Submit them for review to publish them.'}</p> : null}
           {view.problems?.length && s.status !== 'approved' ? (
             <div>
               <strong>Before you submit</strong>
@@ -152,11 +152,11 @@ function Overview({ companyId, view }: { companyId: string; view: SupplierView }
       {s ? <Checklist companyId={companyId} view={view} /> : null}
       <EmailChoices />
       <section className="card card-pad stack">
-        <h2 className="crm-subhead">What BIZOMAT checks, and what it does not</h2>
+        <h2 className="crm-subhead">What KEVOS® checks, and what it does not</h2>
         <ul>
           <li><strong>Business identity checks</strong>: who the business is (its registration, name, address, contact). Each check shows on the profile with its date.</li>
-          <li><strong>Documents sighted</strong>: a certificate, licence or insurance document issued by someone else that BIZOMAT has seen, with its issuer and expiry date. BIZOMAT does not certify anyone.</li>
-          <li><strong>Quality</strong>: BIZOMAT does not assess the quality of any supplier’s products, services or work.</li>
+          <li><strong>Documents sighted</strong>: a certificate, licence or insurance document issued by someone else that KEVOS® has seen, with its issuer and expiry date. KEVOS® does not certify anyone.</li>
+          <li><strong>Quality</strong>: KEVOS® does not assess the quality of any supplier’s products, services or work.</li>
         </ul>
         <Notice>{DISCLAIMER}</Notice>
       </section>
@@ -164,20 +164,20 @@ function Overview({ companyId, view }: { companyId: string; view: SupplierView }
   );
 }
 
-/** Where the application stands, what BIZOMAT asked for, what was checked and the latest alerts (Phase 6, onboarding). */
+/** Where the application stands, what KEVOS® asked for, what was checked and the latest alerts (Phase 6, onboarding). */
 function ApplicationCard({ view }: { view: SupplierView }) {
   const app = view.application;
   if (!app) return null;
-  const outcome = { verified: 'Confirmed on the register', unsuccessful: 'Not confirmed: a BIZOMAT reviewer checks it', unavailable: 'Not available: a BIZOMAT reviewer checks it by hand' } as const;
+  const outcome = { verified: 'Confirmed on the register', unsuccessful: 'Not confirmed: a KEVOS® reviewer checks it', unavailable: 'Not available: a KEVOS® reviewer checks it by hand' } as const;
   const identity = (view.checks ?? []).filter((k: any) => k.area === 'identity' && !k.revokedAt);
   return (
     <section className="card card-pad stack" aria-labelledby="mkt-application">
       <div className="row"><h2 id="mkt-application" className="crm-subhead grow">Your application</h2><span className="badge">{app.label}</span></div>
-      {app.infoRequest ? <div className="notice"><strong>BIZOMAT asks:</strong> {app.infoRequest} Make the changes, then choose Submit for review again.</div> : null}
+      {app.infoRequest ? <div className="notice"><strong>KEVOS® asks:</strong> {app.infoRequest} Make the changes, then choose Submit for review again.</div> : null}
       <div className="mkt-grid-2">
         <div>
           <h3 className="small">Business identity</h3>
-          {identity.length ? <ul className="mkt-list">{identity.map((k: any) => <li key={k.id}>{k.label}: {k.result === 'passed' ? 'passed' : 'not passed'} <span className="muted small">({k.automated ? 'automated check' : 'checked by BIZOMAT'}, {dateText(k.checkedAt)})</span></li>)}</ul> : <p className="muted small">No identity check yet.</p>}
+          {identity.length ? <ul className="mkt-list">{identity.map((k: any) => <li key={k.id}>{k.label}: {k.result === 'passed' ? 'passed' : 'not passed'} <span className="muted small">({k.automated ? 'automated check' : 'checked by KEVOS®'}, {dateText(k.checkedAt)})</span></li>)}</ul> : <p className="muted small">No identity check yet.</p>}
           {view.identityLookups?.length ? <p className="small muted">Last register look-up: {outcome[view.identityLookups[0].outcome]} ({dateText(view.identityLookups[0].checkedAt)}). {view.identityLookups[0].detail}</p> : null}
         </div>
         <div>
@@ -199,7 +199,7 @@ function EmailChoices() {
     try {
       await put('/marketplace/notification-preferences', { categories: [{ key, email }] });
       await q.refetch();
-      toast(email ? 'You will get these emails' : 'No more emails of this kind; the alerts stay in BIZOMAT ERP');
+      toast(email ? 'You will get these emails' : 'No more emails of this kind; the alerts stay in KEVOS® ERP');
     } catch (err) {
       toast(errorMessage(err), 'error');
     }
@@ -208,7 +208,7 @@ function EmailChoices() {
   return (
     <section className="card card-pad stack" aria-labelledby="mkt-email-choices">
       <h2 id="mkt-email-choices" className="crm-subhead">Your Marketplace emails</h2>
-      <p className="small muted">Alerts always appear in BIZOMAT ERP. Choose which ones you also get by email (when BIZOMAT sends Marketplace email). Emails never hold drawings, quotations or messages: they link here.</p>
+      <p className="small muted">Alerts always appear in KEVOS® ERP. Choose which ones you also get by email (when KEVOS® sends Marketplace email). Emails never hold drawings, quotations or messages: they link here.</p>
       <ul className="mkt-list">{q.data.categories.map((c) => <li key={c.key}><label className="row"><input type="checkbox" checked={c.email} onChange={(e) => void save(c.key, e.target.checked)} /> {c.label}</label></li>)}</ul>
     </section>
   );
@@ -224,9 +224,9 @@ function Checklist({ companyId, view }: { companyId: string; view: SupplierView 
     { done: !!view.locations?.length, label: 'Add at least one location (suburb and state; street addresses are never published)', to: '/profile' },
     { done: !!view.capabilities?.length, label: 'Add at least one capability: what the business makes or does', to: '/profile' },
     { done: !!view.listings?.some((l) => l.status === 'published'), label: 'List a product or service (free)', to: '/listings', optional: true },
-    { done: !!view.evidence?.length, label: 'Add documents for BIZOMAT to sight, such as insurance or certificates (they stay private)', to: '/documents', optional: true },
-    { done: submitted, label: 'Submit the profile for BIZOMAT’s review' },
-    { done: s.status === 'approved' && !!view.published, label: 'BIZOMAT approves it: buyers can find the business and ask it to quote' },
+    { done: !!view.evidence?.length, label: 'Add documents for KEVOS® to sight, such as insurance or certificates (they stay private)', to: '/documents', optional: true },
+    { done: submitted, label: 'Submit the profile for KEVOS®’s review' },
+    { done: s.status === 'approved' && !!view.published, label: 'KEVOS® approves it: buyers can find the business and ask it to quote' },
   ];
   const left = steps.filter((x) => !x.done && !x.optional).length;
   return (
@@ -279,7 +279,7 @@ function ProfilePage({ companyId, view }: { companyId: string; view: SupplierVie
     <div className="stack">
       <form className="card card-pad stack" onSubmit={save}>
         <h2 className="crm-subhead">Business profile</h2>
-        <Notice>Everything on this card is public once BIZOMAT approves it. The legal name and ABN come from your company’s registration.</Notice>
+        <Notice>Everything on this card is public once KEVOS® approves it. The legal name and ABN come from your company’s registration.</Notice>
         <div className="form-grid">
           {field('displayName', 'Name', { max: 120 })}
           <div className="field">
@@ -301,8 +301,8 @@ function ProfilePage({ companyId, view }: { companyId: string; view: SupplierVie
             </select>
           </div>
         </div>
-        <h3 className="small">Your contact for BIZOMAT (private)</h3>
-        <Notice>Never published: BIZOMAT uses it about your application and your profile.</Notice>
+        <h3 className="small">Your contact for KEVOS® (private)</h3>
+        <Notice>Never published: KEVOS® uses it about your application and your profile.</Notice>
         <div className="form-grid">
           {field('contactName', 'Contact name', { max: 120 })}
           {field('contactEmail', 'Business email', { type: 'email', max: 254 })}
@@ -390,7 +390,7 @@ function Capabilities({ companyId, items, categories, edit }: { companyId: strin
   return (
     <section className="card card-pad stack">
       <div className="row"><h2 className="crm-subhead grow">Capabilities</h2>{edit ? <button className="btn" onClick={() => { setF(blank); setOpen(true); }}><Icon name="plus" /> Add capability</button> : null}</div>
-      <Notice>What the business can do, as the business declares it. Standards listed here are declared by you, not checked by BIZOMAT.</Notice>
+      <Notice>What the business can do, as the business declares it. Standards listed here are declared by you, not checked by KEVOS®.</Notice>
       {!items.length ? <p className="muted">No capabilities yet.</p> : (
         <ul className="mkt-list">
           {items.map((x) => (
@@ -462,7 +462,7 @@ function ListingsPage({ companyId, view }: { companyId: string; view: SupplierVi
                   <td data-label="Listing"><strong>{l.title}</strong>{l.summary ? <div className="muted small">{l.summary}</div> : null}</td>
                   <td data-label="Kind">{l.kind === 'product' ? 'Product' : 'Service'}</td>
                   <td data-label="Category">{categoryName(cats, l.categoryId)}</td>
-                  <td data-label="Status">{l.status === 'published' ? <span className="badge success">Published</span> : l.removedByAdmin ? <span className="badge danger" title={l.removedReason}>Removed by BIZOMAT</span> : <span className="badge">Draft</span>}</td>
+                  <td data-label="Status">{l.status === 'published' ? <span className="badge success">Published</span> : l.removedByAdmin ? <span className="badge danger" title={l.removedReason}>Removed by KEVOS®</span> : <span className="badge">Draft</span>}</td>
                   <td data-label="">
                     {edit && l.status !== 'removed' ? (
                       <div className="row wrap">
@@ -530,11 +530,11 @@ function DocumentsPage({ companyId, view }: { companyId: string; view: SupplierV
   return (
     <div className="stack">
       <section className="card card-pad stack">
-        <h2 className="crm-subhead">Checks recorded by BIZOMAT</h2>
+        <h2 className="crm-subhead">Checks recorded by KEVOS®</h2>
         <div className="mkt-two">
           {(['identity', 'document'] as const).map((a) => (
             <div key={a}>
-              <h3 className="small">{a === 'identity' ? 'Business identity checks' : 'Documents sighted (not a certification by BIZOMAT)'}</h3>
+              <h3 className="small">{a === 'identity' ? 'Business identity checks' : 'Documents sighted (not a certification by KEVOS®)'}</h3>
               {!area(a).length ? <p className="muted small">None yet.</p> : (
                 <ul className="mkt-list">
                   {area(a).map((k) => (
@@ -547,11 +547,11 @@ function DocumentsPage({ companyId, view }: { companyId: string; view: SupplierV
             </div>
           ))}
         </div>
-        <Notice>BIZOMAT does not assess the quality of products, services or work.</Notice>
+        <Notice>KEVOS® does not assess the quality of products, services or work.</Notice>
       </section>
       <form className="card card-pad stack" onSubmit={submit}>
         <h2 className="crm-subhead">Add a document for review</h2>
-        <Notice>Documents are private: only your company’s owner and administrators, and the BIZOMAT staff who review suppliers, can open them, never the public. PDF, PNG or JPEG, up to 2 MB each; you can keep up to 10 documents at a time.</Notice>
+        <Notice>Documents are private: only your company’s owner and administrators, and the KEVOS® staff who review suppliers, can open them, never the public. PDF, PNG or JPEG, up to 2 MB each; you can keep up to 10 documents at a time.</Notice>
         <div className="form-grid">
           <div className="field"><label htmlFor="me-kind">Kind</label><select id="me-kind" className="select" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{[['business_registration', 'Business registration document'], ['certificate', 'Certificate'], ['licence', 'Licence or accreditation'], ['insurance', 'Insurance certificate of currency'], ['other', 'Other']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
           <div className="field"><label htmlFor="me-title">Title</label><input id="me-title" className="input" maxLength={160} value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="For example: ISO 9001 certificate" /></div>
@@ -592,7 +592,7 @@ function HistoryPage({ companyId }: { companyId: string }) {
       <h2 className="crm-subhead">Marketplace history</h2>
       {!q.data.events.length ? <p className="muted">Nothing yet.</p> : (
         <ul className="mkt-list">
-          {q.data.events.map((e) => <li key={e.id}><span className="muted small">{timeText(e.at)}</span> {e.summary} <span className="muted small">({e.actorKind === 'admin' ? `BIZOMAT: ${e.actorName}` : e.actorName || 'BIZOMAT'})</span></li>)}
+          {q.data.events.map((e) => <li key={e.id}><span className="muted small">{timeText(e.at)}</span> {e.summary} <span className="muted small">({e.actorKind === 'admin' ? `KEVOS®: ${e.actorName}` : e.actorName || 'KEVOS®'})</span></li>)}
         </ul>
       )}
     </section>

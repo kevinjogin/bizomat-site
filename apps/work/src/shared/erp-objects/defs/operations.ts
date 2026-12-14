@@ -15,7 +15,7 @@ export const OPERATIONS_OBJECTS: ObjectDef[] = [
     prefix: 'TD-',
     title: 'summary',
     what: 'Imports and exports: the order, parties, origin and destination, incoterm, tariff codes, customs value, duty and licences, and their clearance.',
-    notice: 'BIZOMAT records declarations made by you or your customs broker. It does not lodge anything with a customs authority and does not decide tariff classification or duty.',
+    notice: 'KEVOS® records declarations made by you or your customs broker. It does not lodge anything with a customs authority and does not decide tariff classification or duty.',
     fields: [
       F.select('direction', 'Direction', { import: 'Import', export: 'Export' }, { required: true, default: 'import', list: true }),
       F.ref('purchaseOrder', 'Purchase order', 'purchase_order'),

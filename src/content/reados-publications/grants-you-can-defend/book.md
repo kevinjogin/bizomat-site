@@ -4,8 +4,8 @@ subtitle: "Designing, assessing and managing Commonwealth grants under the Commo
 description: "A practical guide to Commonwealth grants: program design, guidelines, selection, fair assessment, advice to ministers, agreements, monitoring, publishing and evaluation."
 category: Business
 tags: [finance, projects, validation, operations, communication]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-13
@@ -70,7 +70,7 @@ A grant is public money given to someone else to achieve something the governmen
 
 This book follows one grant round from start to finish. It begins with what counts as a grant and the rules that govern it, then moves through program design, grant opportunity guidelines, the choice of selection process, assessment, advice to the decision-maker, agreements and payments, monitoring and acquittal, publication and records, and finally evaluation. Each chapter ends with an exercise and a worked answer.
 
-The chapters use **the Regional Community Facilities Program of the Northfield Regional Infrastructure Office**, a fictional agency, as a continuous example. Its grants team, applicants, grantees, amounts, scores and results are invented for teaching. They are not a real program, agency or applicant, a BIZOMAT project or a claim about how any agency works. The program's own settings, such as its delegation limits, weightings and payment schedule, are the fictional agency's choices and not Commonwealth rules.
+The chapters use **the Regional Community Facilities Program of the Northfield Regional Infrastructure Office**, a fictional agency, as a continuous example. Its grants team, applicants, grantees, amounts, scores and results are invented for teaching. They are not a real program, agency or applicant, a KEVOS® project or a claim about how any agency works. The program's own settings, such as its delegation limits, weightings and payment schedule, are the fictional agency's choices and not Commonwealth rules.
 
 Amounts are in Australian dollars. Grant amounts in the case exclude GST unless a figure says otherwise.
 
@@ -78,4 +78,4 @@ Amounts are in Australian dollars. Grant amounts in the case exclude GST unless 
 
 This is general education, not legal, financial or probity advice, and not an official publication of any agency. Rules change, and every agency adds its own Accountable Authority Instructions, delegations, templates and procedures. Before you act, check the version of each rule in force and your agency's own instructions, and ask your grants, finance, legal or probity area when the consequences matter.
 
-The legal and policy statements are drawn from the sources listed below, read on the date shown. The explanations, chapter structure, case, figures and exercises are independently written for BIZOMAT.
+The legal and policy statements are drawn from the sources listed below, read on the date shown. The explanations, chapter structure, case, figures and exercises are independently written for KEVOS®.

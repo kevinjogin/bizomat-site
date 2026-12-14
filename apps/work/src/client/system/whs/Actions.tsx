@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: the actions register (corrective, preventive and improvement actions from any source) and one
+// KEVOS® WHS, Release 1: the actions register (corrective, preventive and improvement actions from any source) and one
 // action: start, add evidence, complete (refused without evidence when it needs it), verify, close. Overdue actions are
 // marked, and escalated in the app by the server.
 import { useState } from 'react';

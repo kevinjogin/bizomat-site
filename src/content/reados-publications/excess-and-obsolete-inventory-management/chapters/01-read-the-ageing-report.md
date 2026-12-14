@@ -47,7 +47,7 @@ The following records use thousands of dollars to keep the figures short. The ol
 
 Read the first and last row of each sheet before examining the intermediate values. Predict which direction the percentage will move and whether any physical stock would have to leave for that movement to happen. Take the list of specific lots forward even if a large receipt lowers the ratio before the meeting.
 
-Compare four receipt lots against the review age and value threshold. See the [BIZOMAT guide](/tools/inventory-ageing/) for the inputs and use the [calculator](/tools/?tool=inventory-ageing) to check the applicable step.
+Compare four receipt lots against the review age and value threshold. See the [KEVOS® guide](/tools/inventory-ageing/) for the inputs and use the [calculator](/tools/?tool=inventory-ageing) to check the applicable step.
 
 ```figure
 type: layers

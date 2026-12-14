@@ -1,7 +1,7 @@
 // The supplier portal (batch 2, item 5; flag supplier_portal, off until the owner switches it on; docs/erp/supplier-portal.md).
 //
 // A buyer invites one of a supplier's people by email (erp_supplier_portal_users). That person signs in with their own
-// BIZOMAT account (one is made from the invitation if they have none), and accepts with the account of the invited
+// KEVOS® account (one is made from the invitation if they have none), and accepts with the account of the invited
 // address. They are never members of the company and have no ERP role: the portal reads only that supplier's records
 // in that company, every statement scoped by company and supplier.
 //
@@ -119,7 +119,7 @@ supplierPortalStaffRoutes.post('/c/:company/suppliers/:id/portal/invitations', a
   if (emailConfig(await emailEnv(c.env)).provider !== 'none' && a.kind === 'registered') {
     const r = await enqueueEmail(c.env, {
       to: input.email,
-      data: { template: 'notification', organisation: a.companyName, title: `${a.companyName} invites you to its supplier portal`, body: `${a.userName} invited you to see ${s.trading_name || s.legal_name}'s purchase orders and requests for quotation from ${a.companyName}, and to answer them. Sign in or create a BIZOMAT account with this address (${input.email}). The link works for ${INVITE_DAYS} days.`, url },
+      data: { template: 'notification', organisation: a.companyName, title: `${a.companyName} invites you to its supplier portal`, body: `${a.userName} invited you to see ${s.trading_name || s.legal_name}'s purchase orders and requests for quotation from ${a.companyName}, and to answer them. Sign in or create a KEVOS® account with this address (${input.email}). The link works for ${INVITE_DAYS} days.`, url },
       idempotencyKey: `portal-invite:${id}`,
       sensitive: true,
     });

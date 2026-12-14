@@ -17,7 +17,7 @@ A promise about the future is not a lie merely because it later turns out wrong.
 
 So the question is whether "two weeks" had grounds. The owner had not checked. The workshop's capacity had just been allocated in Chapter 6, with the second welder committed to the quarry's guard and the dealer's frames.
 
-The BIZOMAT [schedule risk check](/tools/schedule-risk/) compares remaining work with productive capacity before a deadline. It multiplies the people available by their productive hours a day and a planning efficiency, then by the working days remaining, and reports capacity as a percentage of the work, with the working days the work needs. It rates coverage of 115% or more as low delivery risk, 100% to 115% as tight and under 100% as high delivery risk.
+The KEVOS® [schedule risk check](/tools/schedule-risk/) compares remaining work with productive capacity before a deadline. It multiplies the people available by their productive hours a day and a planning efficiency, then by the working days remaining, and reports capacity as a percentage of the work, with the working days the work needs. It rates coverage of 115% or more as low delivery risk, 100% to 115% as tight and under 100% as high delivery risk.
 
 This is an illustration. The tank needs 62 hours of work. One fabricator is assigned to it, with 6.5 productive hours a day available for the tank including the overtime agreed in Chapter 6, and the planner uses an efficiency of 80%, so 5.2 productive hours a day go to the tank.
 

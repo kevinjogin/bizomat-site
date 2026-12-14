@@ -1,5 +1,5 @@
 // The navigation map of docs/erp/ux/02-information-architecture.md, section 3, with the role table of section 5.
-// Every page carries its state: W (working: an existing BIZOMAT screen), C (connected: a System screen over existing
+// Every page carries its state: W (working: an existing KEVOS® screen), C (connected: a System screen over existing
 // data), P (planned: a new System module, shown here with demonstration data).
 import type { ModuleId, NavPage, NavSection, PageState, RoleId, SectionId } from './types';
 

@@ -1,9 +1,9 @@
 ---
-// Diagram: how BIZOMAT's systems connect (src/config/systems.ts). BIZOMAT ERP is the one workspace: one sign-in, a
+// Diagram: how KEVOS®'s systems connect (src/config/systems.ts). KEVOS® ERP is the one workspace: one sign-in, a
 // company switcher and the module rail. The CRM, Finance and Projects open inside it, joined by the links that work
 // today (a CRM deal starts a draft quote in Finance, becomes a draft invoice once won and starts a project; a project's
 // costs and budget are tracked in Finance: apps/work/src/worker/company/links.ts). Engineering shows CAD
-// Automation's set-up and computers; CAD Automation itself is its own application, with the same BIZOMAT account, reaching
+// Automation's set-up and computers; CAD Automation itself is its own application, with the same KEVOS® account, reaching
 // SOLIDWORKS through the Companion on the person's Windows computer. Procurement, Warehouse (stock and dispatch) and
 // Maintenance work today (ERP Release 5 part A), so their box is drawn as live.
 // A conceptual illustration, labelled as one. Static apart from the pulses along the links, which reduced motion
@@ -20,9 +20,9 @@ const rail: { t: string; planned?: boolean }[] = [
   { t: 'Engineering' }, { t: 'Procurement' }, { t: 'Warehouse' }, { t: 'Maintenance' }, { t: 'Health and Safety' }, { t: 'Reports' }, { t: 'Administration' },
 ];
 const cards = [
-  { x: 162, y: 50, t: 'BIZOMAT CRM', s: 'Sales and CRM' },
-  { x: 422, y: 50, t: 'BIZOMAT Finance', s: 'Finance and Accounting' },
-  { x: 162, y: 176, t: 'BIZOMAT Projects', s: 'Project Management' },
+  { x: 162, y: 50, t: 'KEVOS® CRM', s: 'Sales and CRM' },
+  { x: 422, y: 50, t: 'KEVOS® Finance', s: 'Finance and Accounting' },
+  { x: 162, y: 176, t: 'KEVOS® Projects', s: 'Project Management' },
   { x: 422, y: 176, t: 'Engineering', s: 'Set-up and computers' },
 ];
 // The links between tools that work today, each labelled on the line.
@@ -39,8 +39,8 @@ const cad = [
 ---
 <figure class:list={['viz', 'smap']} aria-labelledby={`${id}-cap`}>
   <svg viewBox="0 0 788 452" role="img" aria-labelledby={`${id}-title`}>
-    <title id={`${id}-title`}>BIZOMAT ERP is one workspace with one sign-in, a company switcher and a module rail: Dashboard, Project Management, Sales and CRM, Finance and Accounting, Product Management, Engineering, Procurement, Warehouse, Maintenance, Health and Safety, Reports and Administration. Inside it, a CRM deal can start a quote in Finance, become a draft invoice once it is won, and start a project; a project's costs and budget are tracked in Finance. Administration holds the company, its people, departments and tool roles. Engineering (with Manufacturing and Quality), Procurement, Warehouse and Maintenance work today. CAD Automation opens in Engineering with the same BIZOMAT account; it reaches SOLIDWORKS through the Companion on your Windows computer.</title>
-    <text class="v-sub" x="16" y="24">BIZOMAT ERP · one sign-in · company switcher</text>
+    <title id={`${id}-title`}>KEVOS® ERP is one workspace with one sign-in, a company switcher and a module rail: Dashboard, Project Management, Sales and CRM, Finance and Accounting, Product Management, Engineering, Procurement, Warehouse, Maintenance, Health and Safety, Reports and Administration. Inside it, a CRM deal can start a quote in Finance, become a draft invoice once it is won, and start a project; a project's costs and budget are tracked in Finance. Administration holds the company, its people, departments and tool roles. Engineering (with Manufacturing and Quality), Procurement, Warehouse and Maintenance work today. CAD Automation opens in Engineering with the same KEVOS® account; it reaches SOLIDWORKS through the Companion on your Windows computer.</title>
+    <text class="v-sub" x="16" y="24">KEVOS® ERP · one sign-in · company switcher</text>
     <text class="v-sub" x="628" y="24">Own application</text>
 
     <rect class="v-panel" x="12" y="36" width="598" height="404" rx="14" />

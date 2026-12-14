@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: the jurisdiction packs seeded for platform administrators to verify (brief sections 3, 8 and
+// KEVOS® WHS, Release 1: the jurisdiction packs seeded for platform administrators to verify (brief sections 3, 8 and
 // 21 to 23). Platform data: written by legal.ts ensureSeed with INSERT OR IGNORE on fixed ids, so a platform
 // administrator's later edits, verifications and new versions are never overwritten.
 //
@@ -98,7 +98,7 @@ const DRAFT_REQUIRED_INFO = [
 ];
 
 const NOTIFY_DRAFT = (law: string) =>
-  `Draft, not verified. ${law} A competent person must read the enacted law in force on the incident's date and set which incidents are covered, how soon the regulator must be told, what information it needs and how long the site must be left undisturbed, before this rule is verified. Until then BIZOMAT computes no deadline: check with the regulator.`;
+  `Draft, not verified. ${law} A competent person must read the enacted law in force on the incident's date and set which incidents are covered, how soon the regulator must be told, what information it needs and how long the site must be left undisturbed, before this rule is verified. Until then KEVOS® computes no deadline: check with the regulator.`;
 
 const DEADLINE_DRAFT = 'Not verified: check the enacted law and the regulator for how soon notice must be given, and whether written notice must follow.';
 const PRESERVE_DRAFT = 'Not verified: check what may and may not be disturbed at the incident site, and until when.';
@@ -165,7 +165,7 @@ function harmonisedPack(h: Harmonised): SeedPack {
         requiredInfo: DRAFT_REQUIRED_INFO,
         sitePreservation: PRESERVE_DRAFT,
         responsibleParty: 'Not verified: the person conducting the business or undertaking (PCBU), under the model law. Confirm.',
-        procedure: `Not verified: notify ${h.regulator} by the means it offers (its website or phone line). BIZOMAT does not submit to regulators: record the submission here once it is made.`,
+        procedure: `Not verified: notify ${h.regulator} by the means it offers (its website or phone line). KEVOS® does not submit to regulators: record the submission here once it is made.`,
         retention: RETENTION_DRAFT,
         regulator: h.regulator,
         notifyUrl: h.regulatorUrl,
@@ -235,7 +235,7 @@ function harmonisedPack(h: Harmonised): SeedPack {
 const S38_7 = '“A person conducting a business or undertaking must keep a record of each notifiable incident for at least 5 years from the day that notice of the incident is given to the regulator under this section.”';
 const CTH_S38_READ = `Read on 22 Nov 2026 in the Federal Register of Legislation: the Work Health and Safety Act 2011 (Cth), compilation 16 (C2024C00243, in force from 1 July 2024), section 38(7) reads ${S38_7} This is not a verification.`;
 const ACT_S38_READ = `Read on 21 Nov 2026 in the ACT Legislation Register: the Work Health and Safety Act 2011 (ACT), republication 30 (effective 26 November 2025), section 38(7), in the same words as the Commonwealth Act's: ${S38_7} This is not a verification.`;
-const RETENTION_V2_TEXT = 'Draft, not verified: at least 5 years from the day notice of the incident is given to the regulator (s 38(7)). BIZOMAT keeps every record and deletes nothing.';
+const RETENTION_V2_TEXT = 'Draft, not verified: at least 5 years from the day notice of the incident is given to the regulator (s 38(7)). KEVOS® keeps every record and deletes nothing.';
 
 /**
  * Version 2 of a harmonised pack's retention rule: a draft on the Act with pinpoint s 38(7), for a verifier to confirm
@@ -251,7 +251,7 @@ function retentionV2(pack: string, name: string, act: string, url: string, read:
     instrument: act,
     provision: read ? 'Work Health and Safety Act 2011, s 38(7)' : 's 38(7) in the model numbering: this jurisdiction’s provision not checked',
     url,
-    body: `Draft for review, not verified. The duty to keep a record of each notifiable incident is in the Act (s 38(7) in the Commonwealth and model numbering), not in the regulations that version 1 names. ${read ? `The text was read for ${name}.` : `${name}'s own Act was not read: confirm its provision.`} A competent person confirms it against the Act in force before it is activated and verified; until then version 1 stays the record shown. BIZOMAT keeps every record: no retention rule deletes anything.`,
+    body: `Draft for review, not verified. The duty to keep a record of each notifiable incident is in the Act (s 38(7) in the Commonwealth and model numbering), not in the regulations that version 1 names. ${read ? `The text was read for ${name}.` : `${name}'s own Act was not read: confirm its provision.`} A competent person confirms it against the Act in force before it is activated and verified; until then version 1 stays the record shown. KEVOS® keeps every record: no retention rule deletes anything.`,
     retention: RETENTION_V2_TEXT,
     status: 'draft',
     changeNote: 'Release W2: the retention duty cited on the Act, s 38(7), instead of the regulations.',
@@ -281,7 +281,7 @@ const NSW_W2: { instruments: SeedInstrument[]; rules: SeedRule[] } = {
       instrument: 'au-nsw.wim',
       provision: 'Section 63, as stated by SafeWork NSW (not read)',
       url: 'https://legislation.nsw.gov.au/view/html/inforce/current/act-1998-086',
-      body: 'Not verified. SafeWork NSW says an employer keeps a register of injuries, with each injured worker’s address, age at the time of the injury, occupation and industry, and the date the injury was reported to the insurer. For sites in New South Wales, BIZOMAT shows these fields beside a person of an incident so they can be recorded (WHS staff only). Showing them decides nothing: confirm what the register must hold with SafeWork NSW or icare.',
+      body: 'Not verified. SafeWork NSW says an employer keeps a register of injuries, with each injured worker’s address, age at the time of the injury, occupation and industry, and the date the injury was reported to the insurer. For sites in New South Wales, KEVOS® shows these fields beside a person of an incident so they can be recorded (WHS staff only). Showing them decides nothing: confirm what the register must hold with SafeWork NSW or icare.',
       criteria: { fields: ['address', 'age_at_injury', 'occupation', 'industry', 'insurer_reported_on'] },
       regulator: 'SafeWork NSW',
       notifyUrl: 'https://www.safework.nsw.gov.au/',
@@ -425,7 +425,7 @@ export const SEED_PACKS: SeedPack[] = ([
         requiredInfo: DRAFT_REQUIRED_INFO,
         sitePreservation: 'Not verified: the Act has a duty to preserve incident sites (section 39’s heading). Check what may be disturbed, and until when.',
         responsibleParty: 'Not verified: the person conducting the business or undertaking (PCBU). Confirm from section 38.',
-        procedure: 'Not verified: notify Comcare by the means it offers. BIZOMAT does not submit to regulators: record the submission here once it is made.',
+        procedure: 'Not verified: notify Comcare by the means it offers. KEVOS® does not submit to regulators: record the submission here once it is made.',
         retention: RETENTION_DRAFT,
         regulator: 'Comcare',
         notifyUrl: 'https://www.comcare.gov.au/',
@@ -498,7 +498,7 @@ export const SEED_PACKS: SeedPack[] = ([
         deadlineText: DEADLINE_DRAFT,
         requiredInfo: DRAFT_REQUIRED_INFO,
         sitePreservation: PRESERVE_DRAFT,
-        procedure: 'Not verified: notify WorkSafe Victoria by the means it offers. BIZOMAT does not submit to regulators: record the submission here once it is made.',
+        procedure: 'Not verified: notify WorkSafe Victoria by the means it offers. KEVOS® does not submit to regulators: record the submission here once it is made.',
         retention: RETENTION_DRAFT,
         regulator: 'WorkSafe Victoria',
         notifyUrl: 'https://www.worksafe.vic.gov.au/',

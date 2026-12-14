@@ -1,5 +1,5 @@
 ---
-// BIZOMAT Intelligence: one approved publication (/intelligence/publication/?p=<slug>), with its source references,
+// KEVOS® Intelligence: one approved publication (/intelligence/publication/?p=<slug>), with its source references,
 // data period, definitions, methodology, sample size, limitations and results exactly as approved (small groups already
 // suppressed by the server). Built with DOM methods, never as HTML from the data.
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -9,8 +9,8 @@ import Container from '../../components/Container.astro';
 
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }, { label: 'Research and insights', href: '/intelligence/' }, { label: 'Publication', href: '/intelligence/publication/' }];
 ---
-<BaseLayout title="Research publication: BIZOMAT Intelligence" description="A BIZOMAT Intelligence publication with its source references, data period, definitions, methodology, sample size and limitations." breadcrumbs={crumbs}>
-  <Hero eyebrow="BIZOMAT Intelligence" title="Research publication" lead="Every finding with its sources and its method.">
+<BaseLayout title="Research publication: KEVOS® Intelligence" description="A KEVOS® Intelligence publication with its source references, data period, definitions, methodology, sample size and limitations." breadcrumbs={crumbs}>
+  <Hero eyebrow="KEVOS® Intelligence" title="Research publication" lead="Every finding with its sources and its method.">
     <Breadcrumb items={crumbs} slot="before" />
   </Hero>
   <section class="ip-section" aria-labelledby="ip-title">
@@ -46,7 +46,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
       if (!r.ok) status.textContent = 'This publication is not available.';
       else {
         const { publication: p, sources } = await r.json();
-        document.title = `${p.title}: BIZOMAT Intelligence`;
+        document.title = `${p.title}: KEVOS® Intelligence`;
         $('[data-ip-title]').textContent = p.title;
         $('[data-ip-meta]').textContent = [p.dataPeriod ? `Data period: ${p.dataPeriod}` : '', p.sampleSize !== null ? `Sample size: ${p.sampleSize}` : '', p.publishedOn ? `Published ${p.publishedOn}` : ''].filter(Boolean).join(' · ');
         if (p.superseded) {

@@ -124,7 +124,7 @@ export async function loadAccess(db: D1Database, companyId: string, user: { id: 
   const member = company ? await db.prepare('SELECT * FROM co_members WHERE company_id = ? AND user_id = ?').bind(companyId, user.id).first<MemberRow>() : null;
   // Someone outside the company cannot tell whether it exists.
   if (!company || !member) throw notFound('Company');
-  if (company.suspended_at) throw new HttpError(423, 'This company account is suspended. Contact BIZOMAT support.');
+  if (company.suspended_at) throw new HttpError(423, 'This company account is suspended. Contact KEVOS® support.');
   const role = normRole(member.role);
   return { company, companyId, userId: user.id, userName: user.name, member: { ...member, role }, role, tools: await companyTools(db, companyId) };
 }

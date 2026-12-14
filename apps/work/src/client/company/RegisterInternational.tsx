@@ -138,7 +138,7 @@ export function InternationalForm({ country, options, email }: { country: string
       </div>
       {exists ? (
         <div className="info-box" role="status">
-          {asked ?? (exists.canJoin ? 'This company is already registered on BIZOMAT. You can ask its owner to let you join.' : 'This company is already registered on BIZOMAT. Ask its owner to invite you.')}
+          {asked ?? (exists.canJoin ? 'This company is already registered on KEVOS®. You can ask its owner to let you join.' : 'This company is already registered on KEVOS®. Ask its owner to invite you.')}
           {exists.canJoin && !asked ? <div><button className="btn sm" type="button" onClick={askToJoin}>Request to join</button></div> : null}
         </div>
       ) : null}

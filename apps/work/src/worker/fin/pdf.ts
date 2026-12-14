@@ -1,4 +1,4 @@
-// Report PDFs for BIZOMAT Finance: any report table. pdf-lib with the standard Helvetica fonts (no external files); text
+// Report PDFs for KEVOS® Finance: any report table. pdf-lib with the standard Helvetica fonts (no external files); text
 // the fonts cannot draw is replaced (pdfSafe). Documents (quotes, invoices, credit notes and the rest) are drawn by
 // document.ts.
 
@@ -27,8 +27,8 @@ class Pdf {
     const p = new Pdf();
     p.doc = await PDFDocument.create();
     p.doc.setTitle(pdfSafe(title));
-    p.doc.setProducer('BIZOMAT Finance');
-    p.doc.setCreator('BIZOMAT Finance');
+    p.doc.setProducer('KEVOS® Finance');
+    p.doc.setCreator('KEVOS® Finance');
     p.font = await p.doc.embedFont(StandardFonts.Helvetica);
     p.bold = await p.doc.embedFont(StandardFonts.HelveticaBold);
     p.newPage();

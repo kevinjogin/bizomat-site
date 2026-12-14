@@ -1,4 +1,4 @@
-// Maintenance alerts: people are told in BIZOMAT ERP (erp_alerts, the ERP's alerts bell) when something needs them.
+// Maintenance alerts: people are told in KEVOS® ERP (erp_alerts, the ERP's alerts bell) when something needs them.
 //
 //   a request raised (waiting for approval, or new when approval is off)  every supervisor and administrator
 //   information given on a request that asked for it                      the supervisor who asked, else every

@@ -1,4 +1,4 @@
-// BIZOMAT calculations: Money.
+// KEVOS® calculations: Money.
 window.GOCORE_CALC_PARTS = window.GOCORE_CALC_PARTS || [];
 window.GOCORE_CALC_PARTS.push(function (id) {
   switch (id) {

@@ -175,7 +175,7 @@ describe('who is told, and when email is sent', () => {
     await s.o.json('POST', mk(s.co, `/invitations/${r.id}/respond`), { action: 'accept' });
     const accepted = (await rows(b.co, r.id, 'email')).filter((e) => e.kind === 'rfq_accepted');
     expect(accepted.length).toBeGreaterThanOrEqual(1);
-    for (const e of accepted) expect(e).toMatchObject({ status: 'skipped', detail: 'Email for this category (rfq_responses) is switched off by BIZOMAT' });
+    for (const e of accepted) expect(e).toMatchObject({ status: 'skipped', detail: 'Email for this category (rfq_responses) is switched off by KEVOS®' });
     expect((await kinds(b.co, r.id)).has('rfq_accepted')).toBe(true);
     expect(await env.DB.prepare("SELECT 1 FROM mkt_events WHERE action = 'notifications.settings_changed'").first()).toBeTruthy();
   });

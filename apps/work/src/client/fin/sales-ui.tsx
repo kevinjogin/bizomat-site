@@ -527,7 +527,7 @@ function EmailDialog({ org, kind, base, to: initialTo, onClose, onSent }: { org:
         <label htmlFor="share-msg">Message (optional)</label>
         <textarea id="share-msg" className="input" rows={4} maxLength={2000} value={message} onChange={(e) => setMessage(e.target.value)} />
       </div>
-      <p className="muted small">The email carries the secure online link, where the customer reads and downloads the {SHARE_LABEL[kind]}. It comes from BIZOMAT and names {org.legalName || org.name}.</p>
+      <p className="muted small">The email carries the secure online link, where the customer reads and downloads the {SHARE_LABEL[kind]}. It comes from KEVOS® and names {org.legalName || org.name}.</p>
     </Modal>
   );
 }

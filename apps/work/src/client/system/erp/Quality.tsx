@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 4 part A: Quality at /erp/c/<company>/quality: the hub (what waits for inspection, open
+// KEVOS® ERP, Release 4 part A: Quality at /erp/c/<company>/quality: the hub (what waits for inspection, open
 // nonconformances, corrective actions due and overdue), inspections (a list with search, filters, paging and CSV; each
 // inspection a screen made for a phone to record readings and photos per characteristic and sample, with the result
 // worked out on the server), nonconformance reports with containment, root cause, disposition and the actions that carry

@@ -1,6 +1,6 @@
-# Deploy the BIZOMAT website platform to its Fly.io app `bizomat` (Sydney): the router (proxy), the website (web) and
+# Deploy the KEVOS® website platform to its Fly.io app `bizomat` (Sydney): the router (proxy), the website (web) and
 # Project Management (work). Run by hand only:
-#   Actions > BIZOMAT deploy (bizomat) > Run workflow on main, confirm = DEPLOY.
+#   Actions > KEVOS® deploy (bizomat) > Run workflow on main, confirm = DEPLOY.
 # No push, merge, tag or schedule starts it, so nothing reaches production by accident.
 #
 # It deploys fly.website.toml, the configuration production runs today, and only ever targets the app `bizomat`
@@ -27,7 +27,7 @@
 # Rollback: `flyctl releases -a bizomat --image`, then
 #   `flyctl deploy --config fly.website.toml -a bizomat --image <the previous image> --ha=false`
 # or one group only with `--process-groups web` (README.md, "Recovery and maintenance").
-name: BIZOMAT deploy (bizomat)
+name: KEVOS® deploy (bizomat)
 
 on:
   workflow_dispatch:
@@ -54,7 +54,7 @@ concurrency:
 
 jobs:
   deploy:
-    # As before the move, the deploy does not run BIZOMAT CI itself: run it first (Actions > BIZOMAT CI > Run workflow).
+    # As before the move, the deploy does not run KEVOS® CI itself: run it first (Actions > KEVOS® CI > Run workflow).
     if: inputs.confirm == 'DEPLOY' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -144,7 +144,7 @@ jobs:
             echo "::warning::Could not snapshot $vol (the deploy token may not allow it). The daily snapshots and the server's pre-migration copy remain."
           fi
 
-      # The image is built here, on the runner, as BIZOMAT CI builds it ("image and local stack"), then pushed to Fly's
+      # The image is built here, on the runner, as KEVOS® CI builds it ("image and local stack"), then pushed to Fly's
       # registry. Fly's remote builder stopped answering during the website build on both attempts of the first
       # deploy from this workflow (10 Nov 2026), so it is not used. The image is the Dockerfile target runtime
       # (fly.website.toml [build]): proxy, web and work, with CAD Automation, which runs in the work Machine beside the
@@ -227,7 +227,7 @@ jobs:
               [ "$got" = "$want" ] || ok=0
             fi
             if [ "$ok" = 1 ]; then
-              echo "BIZOMAT $want ($IMAGE_LABEL) is running on $groups of the Fly app $APP" >> "$GITHUB_STEP_SUMMARY"
+              echo "KEVOS® $want ($IMAGE_LABEL) is running on $groups of the Fly app $APP" >> "$GITHUB_STEP_SUMMARY"
               # Exactly one Machine per group, and no other (CAD Automation runs inside work, never a Machine of its own)
               shape="$(jq -r '[.[] | (.config.metadata.fly_process_group // "none")] | group_by(.) | map("\(.[0])=\(length)") | join(" ")' <<<"$list")"
               echo "- Machines: $shape" >> "$GITHUB_STEP_SUMMARY"
@@ -255,19 +255,19 @@ jobs:
           }
           wait_for() { for _ in $(seq 1 18); do if eval "$2"; then echo "ok   $1"; echo "- ok: $1" >> "$GITHUB_STEP_SUMMARY"; return 0; fi; sleep 5; done; echo "FAIL $1"; echo "- FAILED: $1" >> "$GITHUB_STEP_SUMMARY"; return 1; }
           fail=0
-          wait_for "the website answers (https://bizomat.ai/)" 'curl -fsS --max-time 15 https://bizomat.ai/ | grep -q BIZOMAT' || fail=1
+          wait_for "the website answers (https://bizomat.ai/)" 'curl -fsS --max-time 15 https://bizomat.ai/ | grep KEVOS® >/dev/null' || fail=1
           wait_for "its APIs answer (/api/chat with an empty body: 422, no AI call made)" '[ "$(code https://bizomat.ai/api/chat "{}")" = 422 ]' || fail=1
           wait_for "CAD Automation is reached over the private network (/cad/: 200)" '[ "$(code https://bizomat.ai/cad/)" = 200 ]' || fail=1
           wait_for "CAD Automation's server answers (/cad/healthz: ok true, not its holding page)" 'curl -fsS --max-time 15 https://bizomat.ai/cad/healthz | jq -e ".ok == true" >/dev/null' || fail=1
           wait_for "CAD Automation's MCP endpoint asks for sign-in (/cad/mcp without a token: 401)" '[ "$(code https://bizomat.ai/cad/mcp)" = 401 ]' || fail=1
           wait_for "CAD Automation's OAuth metadata answers (/.well-known/oauth-protected-resource/cad/mcp: 200)" '[ "$(code https://bizomat.ai/.well-known/oauth-protected-resource/cad/mcp)" = 200 ]' || fail=1
           wait_for "Project Management answers (/tasks/: 200 or 302)" 'c=$(code https://bizomat.ai/tasks/); [ "$c" = 200 ] || [ "$c" = 302 ]' || fail=1
-          wait_for "BIZOMAT ERP answers (/erp/login: 200)" '[ "$(code https://bizomat.ai/erp/login)" = 200 ]' || fail=1
-          # One workspace: every tool opens inside BIZOMAT ERP (/erp/<tool>); its own address answers 302 there.
+          wait_for "KEVOS® ERP answers (/erp/login: 200)" '[ "$(code https://bizomat.ai/erp/login)" = 200 ]' || fail=1
+          # One workspace: every tool opens inside KEVOS® ERP (/erp/<tool>); its own address answers 302 there.
           wait_for "Projects inside the ERP (/erp/tasks/login: 200)" '[ "$(code https://bizomat.ai/erp/tasks/login)" = 200 ]' || fail=1
-          wait_for "BIZOMAT CRM inside the ERP (/erp/crm/login: 200)" '[ "$(code https://bizomat.ai/erp/crm/login)" = 200 ]' || fail=1
-          wait_for "BIZOMAT Finance inside the ERP (/erp/finance/login: 200)" '[ "$(code https://bizomat.ai/erp/finance/login)" = 200 ]' || fail=1
-          wait_for "BIZOMAT company accounts inside the ERP (/erp/company/login: 200)" '[ "$(code https://bizomat.ai/erp/company/login)" = 200 ]' || fail=1
+          wait_for "KEVOS® CRM inside the ERP (/erp/crm/login: 200)" '[ "$(code https://bizomat.ai/erp/crm/login)" = 200 ]' || fail=1
+          wait_for "KEVOS® Finance inside the ERP (/erp/finance/login: 200)" '[ "$(code https://bizomat.ai/erp/finance/login)" = 200 ]' || fail=1
+          wait_for "KEVOS® company accounts inside the ERP (/erp/company/login: 200)" '[ "$(code https://bizomat.ai/erp/company/login)" = 200 ]' || fail=1
           wait_for "Maintenance is running in the ERP (its API without a session: 401)" '[ "$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 -H "Accept: application/json" https://bizomat.ai/erp/api/maintenance/companies)" = 401 ]' || fail=1
           wait_for "the CRM's own address leads into the ERP (a page at /crm/login: 302)" '[ "$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 -H "Accept: text/html" https://bizomat.ai/crm/login)" = 302 ]' || fail=1
           wait_for "the retired design preview answers 301 to the ERP section (/system-preview/)" '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 https://bizomat.ai/system-preview/)" = "301 https://bizomat.ai/systems/#erp" ]' || fail=1

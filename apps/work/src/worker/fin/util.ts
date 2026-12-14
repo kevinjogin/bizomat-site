@@ -1,4 +1,4 @@
-// Helpers shared by the BIZOMAT Finance routes: links, the audit trail, notifications and small parsers.
+// Helpers shared by the KEVOS® Finance routes: links, the audit trail, notifications and small parsers.
 
 import type { Env } from '../env';
 import { appBase } from '../services/app-url';

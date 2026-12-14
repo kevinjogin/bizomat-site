@@ -1,4 +1,4 @@
-// BIZOMAT Stage 1 feature flags (owner, 19 Nov 2026; Admin Control Centre, R2). Every new capability ships switched
+// KEVOS® Stage 1 feature flags (owner, 19 Nov 2026; Admin Control Centre, R2). Every new capability ships switched
 // off and is switched on only by a platform admin, on the server. The registry below is the one list: each flag's
 // values (the first is its default), the scopes it may be set for, its risk, whether the kill switch turns it off, and
 // the release in which it starts to act. Values live in feature_flags (migration 0029); history in
@@ -117,7 +117,7 @@ const BASE: Record<string, FlagDef> = {
   },
   supplier_portal: {
     label: 'Supplier portal',
-    description: 'Buyers invite a supplier’s people by email; they sign in with their own BIZOMAT account and see only that supplier’s purchase orders and requests for quotation in the company: they acknowledge orders, send quotations and add documents. Off: invitations and the portal answer as not found.',
+    description: 'Buyers invite a supplier’s people by email; they sign in with their own KEVOS® account and see only that supplier’s purchase orders and requests for quotation in the company: they acknowledge orders, send quotations and add documents. Off: invitations and the portal answer as not found.',
     values: ONOFF,
     scopes: ['global', 'stage', 'company'],
     risk: 'medium',
@@ -126,7 +126,7 @@ const BASE: Record<string, FlagDef> = {
   },
   customer_portal: {
     label: 'Customer portal',
-    description: 'Sales managers invite a customer’s people by email; they sign in with their own BIZOMAT account and see only that customer’s orders, deliveries and invoices in the company, and send enquiries. Off: invitations and the portal answer as not found.',
+    description: 'Sales managers invite a customer’s people by email; they sign in with their own KEVOS® account and see only that customer’s orders, deliveries and invoices in the company, and send enquiries. Off: invitations and the portal answer as not found.',
     values: ONOFF,
     scopes: ['global', 'stage', 'company'],
     risk: 'medium',
@@ -171,7 +171,7 @@ const BASE: Record<string, FlagDef> = {
   },
   new_ui_enabled: {
     label: 'New UI (design system)',
-    description: 'The new look of the website and BIZOMAT ERP: one spacing and type scale, buttons and links with depth and motion, skeleton loading, the density choice. Off: everything looks as before.',
+    description: 'The new look of the website and KEVOS® ERP: one spacing and type scale, buttons and links with depth and motion, skeleton loading, the density choice. Off: everything looks as before.',
     values: ONOFF,
     scopes: ['global', 'stage', 'company'],
     risk: 'low',
@@ -274,7 +274,7 @@ const BASE: Record<string, FlagDef> = {
   // acts only for a company where cad_in_erp is also on.
   cad_in_erp: {
     label: 'CAD Automation in the ERP',
-    description: 'CAD Automation as a module of BIZOMAT ERP: its computers, AI assistants, history and exports by company, one sign-in, the central permissions, and AI connections bound to one company. Off: CAD Automation works as before at /cad.',
+    description: 'CAD Automation as a module of KEVOS® ERP: its computers, AI assistants, history and exports by company, one sign-in, the central permissions, and AI connections bound to one company. Off: CAD Automation works as before at /cad.',
     values: ONOFF,
     scopes: ['global', 'stage', 'company'],
     risk: 'high',
@@ -283,7 +283,7 @@ const BASE: Record<string, FlagDef> = {
   },
   cad_redirect: {
     label: 'CAD Automation pages open in the ERP',
-    description: 'For people whose company has CAD Automation in the ERP, the old /cad pages send them to the same screen in the ERP, and CAD Automation signs them in with their BIZOMAT account. The AI connector and the computers keep their addresses. Off: the old pages again (rollback).',
+    description: 'For people whose company has CAD Automation in the ERP, the old /cad pages send them to the same screen in the ERP, and CAD Automation signs them in with their KEVOS® account. The AI connector and the computers keep their addresses. Off: the old pages again (rollback).',
     values: ONOFF,
     scopes: ['global'],
     risk: 'medium',
@@ -337,7 +337,7 @@ const BASE: Record<string, FlagDef> = {
   },
   cad_password_retired: {
     label: 'CAD Automation: password sign-in retired',
-    description: 'CAD Automation’s own email-and-password sign-in, sign-up, invitations, early access codes and the Companion’s password pairing stop: everyone signs in with their BIZOMAT account, and computers are paired with their code. Acts only while every CAD Automation account is linked to a BIZOMAT account (the console’s CAD Automation panel says so). Off: password sign-in again (rollback).',
+    description: 'CAD Automation’s own email-and-password sign-in, sign-up, invitations, early access codes and the Companion’s password pairing stop: everyone signs in with their KEVOS® account, and computers are paired with their code. Acts only while every CAD Automation account is linked to a KEVOS® account (the console’s CAD Automation panel says so). Off: password sign-in again (rollback).',
     values: ONOFF,
     scopes: ['global'],
     risk: 'high',
@@ -374,11 +374,11 @@ const BASE: Record<string, FlagDef> = {
     enforcement: false,
     release: 'WHS registers',
   },
-  // BIZOMAT Marketplace, Phase 1 (docs/marketplace/README.md): free for every business; never billed.
+  // KEVOS® Marketplace, Phase 1 (docs/marketplace/README.md): free for every business; never billed.
   marketplace_enabled: {
     label: 'Marketplace: supplier registration and profiles',
     description:
-      'A registered company’s owner or administrators register it as a supplier, build its profile, locations, capabilities, listings and documents, and submit it for BIZOMAT’s review. Off: the supplier pages and their API answer that the Marketplace is not open for this company. Platform admins can always review.',
+      'A registered company’s owner or administrators register it as a supplier, build its profile, locations, capabilities, listings and documents, and submit it for KEVOS®’s review. Off: the supplier pages and their API answer that the Marketplace is not open for this company. Platform admins can always review.',
     values: ONOFF,
     scopes: ['global', 'stage', 'country', 'company'],
     risk: 'medium',
@@ -398,7 +398,7 @@ const BASE: Record<string, FlagDef> = {
   marketplace_rfq: {
     label: 'Marketplace: requests for quotation',
     description:
-      'Buyers in a registered company send requests for quotation, with requirements and drawings, to suppliers they choose; suppliers ask questions and quote. BIZOMAT takes no payment and is not a party to any contract. Needs marketplace_enabled for the company. Off: the RFQ pages and their API answer that requests are not open.',
+      'Buyers in a registered company send requests for quotation, with requirements and drawings, to suppliers they choose; suppliers ask questions and quote. KEVOS® takes no payment and is not a party to any contract. Needs marketplace_enabled for the company. Off: the RFQ pages and their API answer that requests are not open.',
     values: ONOFF,
     scopes: ['global', 'stage', 'country', 'company'],
     risk: 'medium',
@@ -418,7 +418,7 @@ const BASE: Record<string, FlagDef> = {
   intelligence_enabled: {
     label: 'Intelligence: voluntary surveys',
     description:
-      'Signed-in people see open BIZOMAT research surveys and may answer them, with consent, and withdraw at any time. Taking part is never a condition of using BIZOMAT. Off: surveys answer as not found to participants (staff can still prepare them).',
+      'Signed-in people see open KEVOS® research surveys and may answer them, with consent, and withdraw at any time. Taking part is never a condition of using KEVOS®. Off: surveys answer as not found to participants (staff can still prepare them).',
     values: ONOFF,
     scopes: ['global'],
     risk: 'medium',
@@ -436,7 +436,7 @@ const BASE: Record<string, FlagDef> = {
   },
   billing_mode: {
     label: 'Billing mode',
-    description: 'free: BIZOMAT is free for everyone. paid is refused while the server’s billing lock (BIZOMAT_BILLING_LOCK) is set.',
+    description: 'free: KEVOS® is free for everyone. paid is refused while the server’s billing lock (BIZOMAT_BILLING_LOCK) is set.',
     values: ['free', 'paid'],
     scopes: ['global'],
     risk: 'highest',

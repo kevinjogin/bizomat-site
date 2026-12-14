@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2: what the printable pages share: the company's name (from /me) for the page's header.
+// KEVOS® WHS, Release W2: what the printable pages share: the company's name (from /me) for the page's header.
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../../lib/api';
 import { whsPath, type WhsMe } from './api';

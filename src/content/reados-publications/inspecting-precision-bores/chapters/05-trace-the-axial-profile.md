@@ -29,7 +29,7 @@ The end offsets there are eighteen and fourteen. The predicted middle is sixteen
 
 In the sheets below positions are millimetres and the changes from each end use the local reading less that end reading. The absolute size column retains millimetres. A small end slope alone would miss the feature that matters to the sleeve.
 
-Use equally spaced diameters to calculate the end slope, middle departure and axial spread. See the [BIZOMAT guide](/tools/bore-profile-analysis/) for the inputs and use the [calculator](/tools/?tool=bore-profile-analysis) to check the applicable step.
+Use equally spaced diameters to calculate the end slope, middle departure and axial spread. See the [KEVOS® guide](/tools/bore-profile-analysis/) for the inputs and use the [calculator](/tools/?tool=bore-profile-analysis) to check the applicable step.
 
 Review the preceding method in [Compare four directions](/reados/publications/inspecting-precision-bores/compare-four-directions/).
 

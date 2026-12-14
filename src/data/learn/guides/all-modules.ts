@@ -14,7 +14,7 @@ const guide: Guide = {
   title: 'All modules',
   short: 'All modules',
   status: 'live',
-  what: 'All modules lists the 97 modules of BIZOMAT ERP with where each stands (Live, Live extended, New, Partly built or Planned), what it does today and what it does not do yet, and opens the ones your roles include. It also searches records across the modules and shows what is waiting for you.',
+  what: 'All modules lists the 97 modules of KEVOS® ERP with where each stands (Live, Live extended, New, Partly built or Planned), what it does today and what it does not do yet, and opens the ones your roles include. It also searches records across the modules and shows what is waiting for you.',
   purpose: [
     'See every module of the ERP, by area, and open the one you need.',
     'Search employees, contracts, tickets, vehicles, assets and other records, and the ERP’s products, suppliers and orders, in one place.',
@@ -24,7 +24,7 @@ const guide: Guide = {
   ],
   who: ['Everyone in a company', 'Managers who approve requests', 'ERP administrators setting up the modules and workflow rules'],
   access: {
-    path: ['BIZOMAT ERP', 'All modules'],
+    path: ['KEVOS® ERP', 'All modules'],
     href: 'https://bizomat.ai/erp/modules',
     label: 'Open All modules',
     note: 'What is waiting for you is at bizomat.ai/erp/inbox; each module opens at bizomat.ai/erp/m/ followed by its name.',

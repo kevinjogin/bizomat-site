@@ -1,6 +1,6 @@
 // People and HR (catalogue 85 to 90): employees, leave, attendance, recruitment, onboarding and offboarding, training,
 // performance and payroll. Employee records are personal information: only HR roles read them all; each person sees their
-// own (self service) once their record names their BIZOMAT account. Pay details are seen only by the HR manager, payroll
+// own (self service) once their record names their KEVOS® account. Pay details are seen only by the HR manager, payroll
 // officers and the person themselves. Payroll works out gross pay, the withholding rate you set and the employer
 // contribution rate you set: it is not a certified payroll product, works out no statutory tax, and lodges nothing with
 // any tax authority.
@@ -24,7 +24,7 @@ export const PEOPLE_OBJECTS: ObjectDef[] = [
       F.text('preferredName', 'Preferred name', { max: 100, section: 'Person' }),
       F.email('email', 'Work email', { section: 'Person', list: true }),
       F.phone('phone', 'Phone', { section: 'Person' }),
-      F.ref('user', 'BIZOMAT account', 'user', { section: 'Person', filter: false, help: 'Their account in this company: they then see their own leave, timesheets, training, reviews and payslips.' }),
+      F.ref('user', 'KEVOS® account', 'user', { section: 'Person', filter: false, help: 'Their account in this company: they then see their own leave, timesheets, training, reviews and payslips.' }),
       F.text('position', 'Position', { max: 120, list: true, section: 'Job' }),
       F.ref('department', 'Department', 'department', { list: true, section: 'Job' }),
       F.ref('manager', 'Manager', 'user', { section: 'Job', help: 'Approves their leave and timesheets.' }),
@@ -36,7 +36,7 @@ export const PEOPLE_OBJECTS: ObjectDef[] = [
       F.select('payBasis', 'Pay basis', { salary: 'Salary', hourly: 'Hourly' }, { default: 'salary', filter: false, section: 'Pay', sensitive: R.PAY }),
       F.money('annualSalary', 'Annual salary', { section: 'Pay', sensitive: R.PAY, showIf: { field: 'payBasis', is: ['salary'] } }),
       F.money('hourlyRate', 'Hourly rate', { section: 'Pay', sensitive: R.PAY, showIf: { field: 'payBasis', is: ['hourly'] } }),
-      F.pct('withholdingPct', 'Tax withheld (%)', { section: 'Pay', sensitive: R.PAY, help: 'A rate you set from the tax authority’s tables. BIZOMAT does not work out statutory tax.' }),
+      F.pct('withholdingPct', 'Tax withheld (%)', { section: 'Pay', sensitive: R.PAY, help: 'A rate you set from the tax authority’s tables. KEVOS® does not work out statutory tax.' }),
       F.money('costRate', 'Cost of an hour', { section: 'Pay', sensitive: R.COST, help: 'What an hour of their time costs the business, for project costs.' }),
     ],
     statuses: [S('onboarding', 'Onboarding', 'info'), S('active', 'Active', 'success'), S('on_leave', 'On leave', 'warning'), S('terminated', 'Left', 'neutral')],
@@ -391,7 +391,7 @@ export const PEOPLE_OBJECTS: ObjectDef[] = [
     prefix: 'PAY-',
     title: 'summary',
     what: 'A pay period worked out for every active employee: salary for the period, or approved timesheet hours at their rate; then approved by someone else and recorded as paid.',
-    notice: 'Not a certified payroll product. BIZOMAT works out gross pay, the withholding rate you set for each person and the employer contribution rate you set here. It works out no statutory tax, makes no payment and reports nothing to any tax authority. Check every amount before you pay. An approved pay run can be posted to Finance’s ledger as one journal.',
+    notice: 'Not a certified payroll product. KEVOS® works out gross pay, the withholding rate you set for each person and the employer contribution rate you set here. It works out no statutory tax, makes no payment and reports nothing to any tax authority. Check every amount before you pay. An approved pay run can be posted to Finance’s ledger as one journal.',
     fields: [
       F.date('periodStart', 'Period from', { required: true, list: true }),
       F.date('periodEnd', 'Period to', { required: true, list: true }),
@@ -424,7 +424,7 @@ export const PEOPLE_OBJECTS: ObjectDef[] = [
     closed: ['paid', 'cancelled'],
     transitions: [
       T('approve', 'Approve', ['calculated'], 'approved', 'approve', { segregation: true }),
-      T('paid', 'Record as paid', ['approved'], 'paid', 'edit', { confirm: 'Record that this pay run was paid from your bank? BIZOMAT makes no payment.' }),
+      T('paid', 'Record as paid', ['approved'], 'paid', 'edit', { confirm: 'Record that this pay run was paid from your bank? KEVOS® makes no payment.' }),
       T('reopen', 'Back to worked out', ['approved'], 'calculated', 'approve'),
       T('cancel', 'Cancel', ['draft', 'calculated'], 'cancelled', 'edit', { confirm: 'Cancel this pay run?' }),
     ],

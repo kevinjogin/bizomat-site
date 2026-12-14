@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: Health and Safety inside BIZOMAT ERP, at /erp/c/<company>/whs. The dashboard (real counts with
+// KEVOS® WHS, Release 1: Health and Safety inside KEVOS® ERP, at /erp/c/<company>/whs. The dashboard (real counts with
 // filters, monthly trends, site and department comparison, injury frequency rates only where hours worked are entered),
 // reporting a hazard or an incident from a phone, the hazard register, risk assessments and the risk register,
 // incidents with investigations and regulatory notification records, the actions register, the jurisdictions and the
@@ -55,7 +55,7 @@ export function WhsArea({ companyId, companyName }: { companyId: string; company
   );
   return (
     <div className="page crm-page whs-page">
-      <PageHeader title="Health and Safety" subtitle={`BIZOMAT WHS for ${m.company.name}: hazards, risk assessments, incidents, regulatory notification records and actions. ${m.whsRoleLabels.length ? `Your WHS roles: ${m.whsRoleLabels.join(', ')}.` : m.can.view ? '' : 'You can report hazards and incidents and follow your own reports.'}`} />
+      <PageHeader title="Health and Safety" subtitle={`KEVOS® WHS for ${m.company.name}: hazards, risk assessments, incidents, regulatory notification records and actions. ${m.whsRoleLabels.length ? `Your WHS roles: ${m.whsRoleLabels.join(', ')}.` : m.can.view ? '' : 'You can report hazards and incidents and follow your own reports.'}`} />
       <nav className="tabs mt-tabs erp-area-tabs" aria-label="Health and Safety sections">
         {tab('', 'home', 'Overview', true)}
         {tab('/hazards', 'alert', 'Hazards')}

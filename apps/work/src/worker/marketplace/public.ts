@@ -32,7 +32,7 @@ const LISTED = `JOIN mkt_suppliers s ON s.company_id = p.company_id AND s.status
 
 async function open(c: Context<AppEnv>) {
   await rateLimit(c.env.DB, `mkt-public:${clientIp(c)}`, 120, 60_000);
-  if (!(await publicOn(c.env.DB))) throw new HttpError(404, 'The BIZOMAT Marketplace is not open to the public yet.', { code: 'MARKETPLACE_CLOSED' });
+  if (!(await publicOn(c.env.DB))) throw new HttpError(404, 'The KEVOS® Marketplace is not open to the public yet.', { code: 'MARKETPLACE_CLOSED' });
 }
 
 const cache = (c: Context<AppEnv>) => c.header('Cache-Control', 'public, max-age=60');

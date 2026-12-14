@@ -80,7 +80,7 @@ caption: This is an illustration. Invented figures used throughout the book; eac
 - 26 weeks | contract period | liquidated damages A$1,500 per working day
 ```
 
-The society appoints a clerk of works: a semi-retired structural engineer who lives near the showground and will spend two days a week on the project. The rest of this book follows that person's work. The society, the builder and every figure are invented for teaching and are not BIZOMAT work.
+The society appoints a clerk of works: a semi-retired structural engineer who lives near the showground and will spend two days a week on the project. The rest of this book follows that person's work. The society, the builder and every figure are invented for teaching and are not KEVOS® work.
 
 ## The first week: an indenture for the old stand
 

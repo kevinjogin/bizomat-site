@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 4 part A on the Node runtime (node:sqlite and the data folder's file store), over real HTTP:
+// KEVOS® ERP, Release 4 part A on the Node runtime (node:sqlite and the data folder's file store), over real HTTP:
 // migration 0023 is additive (it only creates erp_ tables and indexes, lists no extensible kinds in a CHECK, and every
 // earlier table is unchanged after it); Scenario E from an incoming inspection to a closed NCR with exact quantities and
 // values; the same disposition action sent twice at once is done once; one of two simultaneous dispositions of an NCR

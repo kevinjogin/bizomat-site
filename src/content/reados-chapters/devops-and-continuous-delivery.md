@@ -7,7 +7,7 @@ tags:
   - systems
   - process-improvement
   - quality
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -207,4 +207,4 @@ DevOps brings development and operations together around shared responsibility, 
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

@@ -1,6 +1,6 @@
-// BIZOMAT WHS (Release 1): what the public pages, the system catalogue, the AI search catalogue and the application's
+// KEVOS® WHS (Release 1): what the public pages, the system catalogue, the AI search catalogue and the application's
 // own screens say about the law. The legal packs are Not verified until a platform administrator verifies them in the
-// application, BIZOMAT does not submit notifications to regulators, and no independent body has assessed the product.
+// application, KEVOS® does not submit notifications to regulators, and no independent body has assessed the product.
 // So no WHS text may call the product, its rules or a business using it compliant, certified or legally verified, or
 // say it ensures or guarantees compliance (owner's WHS brief). This test fails on any such claim.
 import test from 'node:test';
@@ -42,10 +42,10 @@ const detailsBlock = () => {
 };
 
 test('the claim check catches the claims it is meant to catch', () => {
-  for (const bad of ['BIZOMAT WHS is fully compliant.', 'Certified to ISO 45001.', 'Every rule is legally verified.', 'It ensures compliance with the WHS Act.', 'Compliance guaranteed.', 'Approved by SafeWork NSW.', 'It meets all legal requirements.', 'Achieve full compliance today.']) {
+  for (const bad of ['KEVOS® WHS is fully compliant.', 'Certified to ISO 45001.', 'Every rule is legally verified.', 'It ensures compliance with the WHS Act.', 'Compliance guaranteed.', 'Approved by SafeWork NSW.', 'It meets all legal requirements.', 'Achieve full compliance today.']) {
     assert.ok(claimsIn(bad).length > 0, `caught: ${bad}`);
   }
-  for (const fine of ['Every instrument and rule is Not verified until a competent person verifies it.', 'The compliance register is planned.', 'Manage workplace safety and regulatory compliance from one connected platform.', 'BIZOMAT does not submit notifications to regulators.']) {
+  for (const fine of ['Every instrument and rule is Not verified until a competent person verifies it.', 'The compliance register is planned.', 'Manage workplace safety and regulatory compliance from one connected platform.', 'KEVOS® does not submit notifications to regulators.']) {
     assert.deepEqual(claimsIn(fine), [], `allowed: ${fine}`);
   }
 });
@@ -92,16 +92,16 @@ test('the WHS pages say what the product does not do, and label what is planned'
     assert.match(planned, new RegExp(part, 'i'), `${part} is listed`);
   }
   assert.doesNotMatch(planned, /st: '(live|connected|in-development)'/, 'every later part is labelled Planned');
-  // Release W2: the registers are live, each saying what BIZOMAT does not do
+  // Release W2: the registers are live, each saying what KEVOS® does not do
   const registers = page.slice(page.indexOf("id: 'registers'"), page.indexOf("id: 'jurisdictions'"));
   assert.match(registers, /Not verified/);
   assert.match(registers, /does not classify chemicals/);
   assert.match(registers, /sends nothing to anyone/);
   // Every product screen is a real screen of the example company, labelled as one.
   assert.match(read('src/components/systems/full/Whs.astro'), /viz__tag viz__tag--real">Product screen/);
-  // The Knowledge Centre's guide says the same: BIZOMAT never works out a deadline from an unverified rule, and sending a
+  // The Knowledge Centre's guide says the same: KEVOS® never works out a deadline from an unverified rule, and sending a
   // notification to a regulator is not built (labelled Planned).
   const guide = read('src/data/learn/guides/whs.ts');
   assert.match(guide, /Deadline not verified: check with the regulator/);
-  assert.match(guide, /text: 'Sending a notification to a regulator from BIZOMAT[^']*', status: 'planned'/);
+  assert.match(guide, /text: 'Sending a notification to a regulator from KEVOS®[^']*', status: 'planned'/);
 });

@@ -1,4 +1,4 @@
-// "Across your company" on a CRM deal or company, when the CRM organisation belongs to a BIZOMAT company that also runs
+// "Across your company" on a CRM deal or company, when the CRM organisation belongs to a KEVOS® company that also runs
 // Finance or Project Management (src/worker/company/links.ts): the deal's invoice and project, the company's customer
 // record in Finance. Shown only when there is something to show; each action follows the other tool's permissions.
 import { useState } from 'react';

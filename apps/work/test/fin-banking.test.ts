@@ -1,4 +1,4 @@
-// BIZOMAT Finance: bank statement import (CSV, OFX, QIF) with duplicate detection, matching, categorising and
+// KEVOS® Finance: bank statement import (CSV, OFX, QIF) with duplicate detection, matching, categorising and
 // reconciliation; recurring transactions and the scheduled alerts, summaries and reports; budgets, goals, documents
 // and the dashboard.
 import { describe, expect, it } from 'vitest';

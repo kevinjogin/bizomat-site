@@ -35,7 +35,7 @@ Walk forward to the next job. The clerk who took the outgoing paperwork may now 
 
 Keep the original labour total beside the revised elapsed time. Capture any additional copying, communication or verification as new work. The evidence for improvement is a shorter observed stop with the required work accounted for and a feasible owner for every activity outside it.
 
-Calculate the stopped time remaining after approved preparation and follow-up move outside the stop. See the [BIZOMAT guide](/tools/smed-changeover-analysis/) for the inputs and use the [calculator](/tools/?tool=smed-changeover-analysis) to check the applicable step.
+Calculate the stopped time remaining after approved preparation and follow-up move outside the stop. See the [KEVOS® guide](/tools/smed-changeover-analysis/) for the inputs and use the [calculator](/tools/?tool=smed-changeover-analysis) to check the applicable step.
 
 Review the preceding method in [Rebuild the observed stop](/reados/publications/reducing-machine-changeover-time/rebuild-the-observed-stop/).
 

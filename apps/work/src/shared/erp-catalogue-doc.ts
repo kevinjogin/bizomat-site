@@ -7,7 +7,7 @@ const cell = (s: string | undefined) => (s ?? '').replace(/\|/g, '/').replace(/\
 export function modulesMarkdown(): string {
   const out: string[] = [];
   const count = (s: string) => CATALOGUE.filter((e) => e.status === s).length;
-  out.push('# BIZOMAT ERP: the 97-module catalogue');
+  out.push('# KEVOS® ERP: the 97-module catalogue');
   out.push('');
   out.push('Generated from `apps/work/src/shared/erp-catalogue.ts` by `npx tsx scripts/erp/modules-doc.ts`; do not edit by hand');
   out.push('(`apps/work/test-node/erp-modules-doc.test.ts` fails when this file is out of step). The same catalogue is the ERP\'s');

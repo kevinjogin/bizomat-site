@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// BIZOMAT CRM under /crm (the same build and server as Project Management): sign-up, an organisation, records, the
+// KEVOS® CRM under /crm (the same build and server as Project Management): sign-up, an organisation, records, the
 // pipeline board, activities and the dashboard, staying under /crm and /tasks (the shared sign-in) only.
 const password = 'e2e-Password-123!';
 

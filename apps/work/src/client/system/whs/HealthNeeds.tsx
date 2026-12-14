@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, sections 3 H 21 and 4.3), stream D: "Your
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, sections 3 H 21 and 4.3), stream D: "Your
 // information for emergencies". A person shares help needed to evacuate, or a first aid need, only with their consent:
 // the form names who will read it before they save. Withdrawing consent clears the shared text at once, for good.
 import { useState } from 'react';

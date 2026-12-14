@@ -29,7 +29,7 @@ If only part of the lot qualifies, split it into identifiable quantities and obt
 
 The three sheets show gross offers and avoided purchases in Australian dollars. Deduct the displayed sale and reuse costs. Recycling costs AUD 300 and disposal costs AUD 500 in every trial. Reconstruct both of those outcomes when checking the best value, especially where two routes tie.
 
-Compare four alternative outcomes for the same batch. See the [BIZOMAT guide](/tools/obsolete-stock-recovery/) for the inputs and use the [calculator](/tools/?tool=obsolete-stock-recovery) to check the applicable step.
+Compare four alternative outcomes for the same batch. See the [KEVOS® guide](/tools/obsolete-stock-recovery/) for the inputs and use the [calculator](/tools/?tool=obsolete-stock-recovery) to check the applicable step.
 
 Review the preceding method in [Redistribute stock between sites](/reados/publications/excess-and-obsolete-inventory-management/redistribute-stock-between-sites/).
 

@@ -1,7 +1,7 @@
 // Project Management under a path of another site's address: https://bizomat.ai/tasks.
 //
-// The BIZOMAT website owns the rest of bizomat.ai and hands /tasks/... to this app with the address unchanged: on
-// Cloudflare its Worker through a service binding, on the BIZOMAT platform (Fly.io) the edge proxy by path
+// The KEVOS® website owns the rest of bizomat.ai and hands /tasks/... to this app with the address unchanged: on
+// Cloudflare its Worker through a service binding, on the KEVOS® platform (Fly.io) the edge proxy by path
 // (infrastructure/proxy/routes.mjs). A request under MOUNT is served with the path taken off, so routes, the session
 // check and the static files are the same as on a host of its own; the root paths the app writes get it back:
 // Location headers and cookie paths here, and every page carries <base href> so the client builds its addresses
@@ -12,13 +12,13 @@
 // ("https://bizomat.ai/tasks"), a page asked for on another host answers 301 to the same path there; /api/ keeps
 // working on every host, for open tabs and anything that calls it.
 //
-// The same app also answers under /crm (BIZOMAT CRM, src/worker/crm and src/client/crm), /finance (BIZOMAT Finance,
+// The same app also answers under /crm (KEVOS® CRM, src/worker/crm and src/client/crm), /finance (KEVOS® Finance,
 // src/worker/fin and src/client/fin) and /company (company accounts and their control centre, src/worker/company and
 // src/client/company): one Worker, one database and one session for all four. The session cookie is written for each
 // path (Path=/tasks, /crm, /finance and /company), so signing in to one signs in to all, while the website and CAD
 // Automation, at other paths of bizomat.ai, still never receive it.
 //
-// One workspace (owner, 14 Nov 2026): every tool also opens inside BIZOMAT ERP, under /erp/tasks, /erp/crm, /erp/finance
+// One workspace (owner, 14 Nov 2026): every tool also opens inside KEVOS® ERP, under /erp/tasks, /erp/crm, /erp/finance
 // and /erp/company, with the ERP's module rail around it (src/client/components/layout/SuiteRail.tsx). Those are the same
 // app with a longer path taken off; their cookies are written for /erp (and the other paths). A page asked for at a
 // tool's own address, or at the workspace's earlier address /system, answers 302 to the same page inside the ERP
@@ -26,18 +26,18 @@
 import type { Env } from './env';
 
 export const MOUNT = '/tasks';
-/** BIZOMAT CRM, served by this app at https://bizomat.ai/crm. */
+/** KEVOS® CRM, served by this app at https://bizomat.ai/crm. */
 export const CRM_MOUNT = '/crm';
-/** BIZOMAT Finance, served by this app at https://bizomat.ai/finance. */
+/** KEVOS® Finance, served by this app at https://bizomat.ai/finance. */
 export const FIN_MOUNT = '/finance';
-/** BIZOMAT company accounts and their control centre, served by this app at https://bizomat.ai/company. */
+/** KEVOS® company accounts and their control centre, served by this app at https://bizomat.ai/company. */
 export const COMPANY_MOUNT = '/company';
 /**
- * BIZOMAT ERP, the one workspace for signed-in people (owner, 14 Nov 2026), served by this app at https://bizomat.ai/erp:
+ * KEVOS® ERP, the one workspace for signed-in people (owner, 14 Nov 2026), served by this app at https://bizomat.ai/erp:
  * every tool by company, with every tool inside it at /erp/<tool>.
  */
 export const ERP_MOUNT = '/erp';
-/** BIZOMAT System, the ERP workspace's earlier address (14 Nov 2026): its pages answer 302 to /erp; its API still answers. */
+/** KEVOS® System, the ERP workspace's earlier address (14 Nov 2026): its pages answer 302 to /erp; its API still answers. */
 export const SYSTEM_MOUNT = '/system';
 /** Every path this app is served under on another site's address; the session cookie is written for each. */
 export const MOUNTS = [MOUNT, CRM_MOUNT, FIN_MOUNT, COMPANY_MOUNT, SYSTEM_MOUNT, ERP_MOUNT] as const;
@@ -125,7 +125,7 @@ export async function withBaseHref(res: Response, base: string): Promise<Respons
   const tag = `<base href="${base}/">`;
   // Under /crm, /finance, /company and /system the page is that product: its title before the script sets the page's own.
   const app = appOf(base);
-  const title = inSuite(base) ? 'BIZOMAT ERP' : app === CRM_MOUNT ? 'BIZOMAT Customer Relationship Management' : app === FIN_MOUNT ? 'BIZOMAT Finance' : app === COMPANY_MOUNT ? 'BIZOMAT Company' : null;
+  const title = inSuite(base) ? 'KEVOS® ERP' : app === CRM_MOUNT ? 'KEVOS® Customer Relationship Management' : app === FIN_MOUNT ? 'KEVOS® Finance' : app === COMPANY_MOUNT ? 'KEVOS® Company' : null;
   if (typeof HTMLRewriter === 'function') {
     let rw = new HTMLRewriter().on('head', { element: (e) => void e.prepend(tag, { html: true }) });
     if (title) rw = rw.on('title', { element: (e) => void e.setInnerContent(title) });
@@ -159,7 +159,7 @@ export function crmCanonicalRedirect(request: Request, env: Pick<Env, 'CANONICAL
 
 /**
  * One workspace: a page asked for at a tool's own address (bizomat.ai/crm/o/x) answers 302 to the same page inside
- * BIZOMAT ERP (/erp/crm/o/x), so every signed-in person works in one place; so does a page at the System's earlier
+ * KEVOS® ERP (/erp/crm/o/x), so every signed-in person works in one place; so does a page at the System's earlier
  * address (/system/... to /erp/...). The API, files and a customer's online document (/finance/view/...) stay where
  * they are. Project Management's sign-in and sign-up pages without a `next` (the website's Sign in) open the ERP's own,
  * so people land on its dashboard.

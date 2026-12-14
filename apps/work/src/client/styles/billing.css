@@ -1,4 +1,4 @@
-/* BIZOMAT ERP, Administration > Billing (src/client/system/billing/Billing.tsx). Tokens from the app's design system. */
+/* KEVOS® ERP, Administration > Billing (src/client/system/billing/Billing.tsx). Tokens from the app's design system. */
 .billing-page .billing-banner { margin: 0 0 12px; padding: 10px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface-2); color: var(--text); }
 .billing-page .billing-banner.info { background: var(--accent-soft); border-color: var(--accent-soft); }
 .billing-page .billing-banner.warning { background: var(--warning-soft); border-color: var(--warning-soft); color: var(--warning-text); }

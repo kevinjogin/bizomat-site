@@ -4,8 +4,8 @@ subtitle: Reconcile two different micrometer readings on the same screw
 description: Follow two inspectors measuring a training screw with different wires. Compute pitch diameter, test the geometry and decide which observations support release.
 category: Manufacturing
 tags: [manufacturing, quality, design, validation]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-13

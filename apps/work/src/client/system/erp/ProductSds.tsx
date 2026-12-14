@@ -1,7 +1,7 @@
-// BIZOMAT WHS Release W2 (docs/whs/design/design-w2.md, section 3 C 9), stream B: a product's hazardous chemical flag and
+// KEVOS® WHS Release W2 (docs/whs/design/design-w2.md, section 3 C 9), stream B: a product's hazardous chemical flag and
 // its safety data sheets, on the product page. Product editors and WHS staff add versions (each file kept as obtained,
 // the superseded ones frozen); everyone who reads products reads them. Not under engineering change orders: a sheet
-// describes the material as supplied, and its versions are its history. BIZOMAT classifies nothing and writes no sheet.
+// describes the material as supplied, and its versions are its history. KEVOS® classifies nothing and writes no sheet.
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,7 +44,7 @@ export function ProductSds({ companyId, productId, productNumber }: { companyId:
         </select>
         {d.entry ? <Link className="btn sm" to={`/c/${encodeURIComponent(companyId)}/whs/chemicals/${d.entry.id}`}>In the WHS register as {d.entry.number}</Link> : null}
       </div>
-      <p className="small muted">Each sheet is kept as obtained; the classification shown is the one written on it. BIZOMAT classifies nothing.</p>
+      <p className="small muted">Each sheet is kept as obtained; the classification shown is the one written on it. KEVOS® classifies nothing.</p>
       <SdsVersions versions={d.sds.versions} />
       {adding ? <SdsUploadDialog title={`A safety data sheet for ${productNumber}`} path={erpPath(companyId, `/products/${productId}/sds`)} current={d.sds.current?.id ?? null} onClose={() => setAdding(false)} onSaved={() => void q.refetch()} /> : null}
     </Section>

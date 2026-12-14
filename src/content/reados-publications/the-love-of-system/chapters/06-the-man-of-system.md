@@ -21,7 +21,7 @@ The plan has everything the man of system loves: completeness, consistency and a
 
 ## Rate the change before making it
 
-Before the rollout, the office manager suggests running the plan through the [change impact assessment tool](/tools/change-impact/) in BIZOMAT Tools. The tool turns five judgements into an impact rating out of 100: the additional cost of the change as a share of the value of the process it changes, the schedule disruption as a share of the time available, and ratings from 1 to 5 for the increase in risk and the effect on quality. It also compares the expected benefit with the added cost, and its checks prompt the user to confirm who can approve the change and to record it in a change register.
+Before the rollout, the office manager suggests running the plan through the [change impact assessment tool](/tools/change-impact/) in KEVOS® Tools. The tool turns five judgements into an impact rating out of 100: the additional cost of the change as a share of the value of the process it changes, the schedule disruption as a share of the time available, and ratings from 1 to 5 for the increase in risk and the effect on quality. It also compares the expected benefit with the added cost, and its checks prompt the user to confirm who can approve the change and to record it in a change register.
 
 For the complete rollout, the office manager estimates:
 

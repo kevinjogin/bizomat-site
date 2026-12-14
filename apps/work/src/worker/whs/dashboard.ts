@@ -1,6 +1,6 @@
-// BIZOMAT WHS, Release 1: the WHS dashboard (brief section 4). Real counts only, from the company's own records, with
+// KEVOS® WHS, Release 1: the WHS dashboard (brief section 4). Real counts only, from the company's own records, with
 // filters for site, department, dates, incident type and risk level, monthly trends and site and department comparison.
-// Every figure is an actual: BIZOMAT WHS makes no forecasts. Injury frequency rates need hours worked, which BIZOMAT does
+// Every figure is an actual: KEVOS® WHS makes no forecasts. Injury frequency rates need hours worked, which KEVOS® does
 // not track: a WHS manager enters hours worked per site and month (WHS settings), and a rate is shown only over whole
 // months whose every site has hours entered; otherwise the counts are shown and the screen says which months and sites
 // lack hours (hours.ts).
@@ -160,7 +160,7 @@ export async function dashboard(db: D1Database, a: WhsAccess, f: DashboardFilter
 
   return {
     filters: f,
-    actual: 'Actual figures from your records. BIZOMAT WHS makes no forecasts.',
+    actual: 'Actual figures from your records. KEVOS® WHS makes no forecasts.',
     hazards: { active: n(H, 'active'), high: n(H, 'high'), toAssess: n(H, 'to_assess'), reported: n(H, 'reported'), highLabel: matrix.levels.filter((l) => l.rank >= matrix.highFrom).map((l) => l.label).join(' and ') },
     incidents: { open: n(I, 'open'), inPeriod: n(I, 'in_period'), nearMisses: n(I, 'near_misses'), serious: n(I, 'serious'), toInvestigate: n(I, 'to_investigate'), toDecide: n(I, 'to_decide'), toSubmit: n(I, 'to_submit'), lti: n(I, 'lti'), fatalities: n(I, 'fatalities'), recordable: n(I, 'recordable'), submissions: n(notices.results[0], 'n') },
     actions: { open: n(X, 'open'), overdue: n(X, 'overdue'), toVerify: n(X, 'to_verify'), raised: n(X, 'raised'), completed: n(X, 'completed'), onTime: n(X, 'on_time'), withDue: n(X, 'with_due'), onTimePct: n(X, 'with_due') ? Math.round((n(X, 'on_time') / n(X, 'with_due')) * 100) : null },

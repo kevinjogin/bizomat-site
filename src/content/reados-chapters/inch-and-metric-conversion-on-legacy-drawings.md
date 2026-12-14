@@ -7,7 +7,7 @@ tags:
   - design
   - quality
   - manufacturing
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -176,4 +176,4 @@ Converting inches to millimetres is exact, but converting drawings safely requir
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

@@ -73,7 +73,7 @@ test('invalid enquiries get field errors', () => {
 
 test('composed email escapes HTML and carries the NEW status', () => {
   const { subject, html, text } = composeAssessment(normaliseAssessment({ ...valid, description: 'Bracket <script>alert(1)</script> does not locate on the plate at all.' }));
-  assert.match(subject, /^BIZOMAT assessment enquiry: Assembly Problem — Example Fabrication Pty Ltd$/);
+  assert.match(subject, /^KEVOS® assessment enquiry: Assembly Problem — Example Fabrication Pty Ltd$/);
   assert.ok(!html.includes('<script>'));
   assert.match(text, /Status: NEW/);
 });

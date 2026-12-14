@@ -1,4 +1,4 @@
-// BIZOMAT Intelligence, Phase 3 (docs/intelligence/README.md): what the participant, staff and public routes share
+// KEVOS® Intelligence, Phase 3 (docs/intelligence/README.md): what the participant, staff and public routes share
 // about surveys. Answer validation by question type, and the results as they may be published: aggregates only, small
 // groups suppressed, free text never published.
 //

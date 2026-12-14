@@ -137,7 +137,7 @@ describe('the Brevo request', () => {
       sent = { url: u, body: JSON.parse(String(init.body)) };
       return new Response(JSON.stringify({ messageId: '<m@test>' }), { status: 201 });
     }) as unknown as typeof fetch;
-    await new BrevoProvider('test-key', false, fakeFetch).send({ to: { email: 'person@example.com' }, from: { email: 'notifications@bizomat.ai', name: 'BIZOMAT' }, subject: r.subject, html: r.html, text: r.text, tags: ['invitation'], correlationId: 'o1' });
+    await new BrevoProvider('test-key', false, fakeFetch).send({ to: { email: 'person@example.com' }, from: { email: 'notifications@bizomat.ai', name: 'KEVOS®' }, subject: r.subject, html: r.html, text: r.text, tags: ['invitation'], correlationId: 'o1' });
     expect(sent!.url).toBe('https://api.brevo.com/v3/smtp/email');
     // Only documented fields of POST /v3/smtp/email (no invented tracking switches).
     const documented = ['sender', 'to', 'replyTo', 'subject', 'htmlContent', 'textContent', 'tags', 'headers'];
@@ -177,7 +177,7 @@ describe('the email confirmation message', () => {
       body = JSON.parse(String(init.body));
       return new Response(JSON.stringify({ messageId: '<v@test>' }), { status: 201 });
     }) as unknown as typeof fetch;
-    await new BrevoProvider('test-key', false, fakeFetch).send({ to: { email: 'alex@example.com' }, from: { email: 'notifications@bizomat.ai', name: 'BIZOMAT' }, subject: r.subject, html: r.html, text: r.text, tags: ['verify_email'], correlationId: 'v1' });
+    await new BrevoProvider('test-key', false, fakeFetch).send({ to: { email: 'alex@example.com' }, from: { email: 'notifications@bizomat.ai', name: 'KEVOS®' }, subject: r.subject, html: r.html, text: r.text, tags: ['verify_email'], correlationId: 'v1' });
     expect(body.htmlContent).toBe(r.html);
     expect(body.textContent).toBe(r.text);
     expect(JSON.stringify(body)).not.toMatch(/r\.www|trackClicks|contactPixelTrackingConsent/);
@@ -198,7 +198,7 @@ describe('other email links', () => {
     await processOutbox(env);
     const toMember = fake.sent.filter((m) => m.to.email === member.email);
     expect(toMember.length).toBeGreaterThan(0);
-    const test = fake.sent.find((m) => m.to.email === owner.email && m.subject === 'BIZOMAT test email')!;
+    const test = fake.sent.find((m) => m.to.email === owner.email && m.subject === 'KEVOS® test email')!;
     expect(hrefs(test.html)).toContain('http://example.com/invite/link-check');
     for (const m of [...toMember, test]) {
       for (const h of hrefs(m.html)) {

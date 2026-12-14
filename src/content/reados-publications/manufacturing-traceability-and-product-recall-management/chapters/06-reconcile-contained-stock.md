@@ -45,7 +45,7 @@ Take the union of all three lists and compare it with the original population. C
 
 Keep the evidence reference, custodian and timestamp for each current state. If a confirmation is withdrawn, reopen the identity and show the resulting change in the next report. A zero balance in the worksheet means only that the entered quantities add up. It cannot establish that all required actions are finished or authorise release of any product.
 
-Balance three mutually exclusive control states against the exercise scope. See the [BIZOMAT guide](/tools/recall-reconciliation/) for the inputs and use the [calculator](/tools/?tool=recall-reconciliation) to check the applicable step.
+Balance three mutually exclusive control states against the exercise scope. See the [KEVOS® guide](/tools/recall-reconciliation/) for the inputs and use the [calculator](/tools/?tool=recall-reconciliation) to check the applicable step.
 
 Review the preceding method in [Locate the affected shipments](/reados/publications/manufacturing-traceability-and-product-recall-management/locate-the-affected-shipments/).
 

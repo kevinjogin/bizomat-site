@@ -50,7 +50,7 @@ For a population smaller than one hundred, multiply orders due by the target fra
 
 The worksheets below hold the population at a hundred to expose the overlap directly. Read the final column as the additional passes needed within that fixed population. Once the month has closed, it describes the size of the gap. A later recovery can satisfy the customer without changing the historic promise.
 
-Reconcile the two failure lists and the gap to a target. See the [BIZOMAT guide](/tools/otif-calculator/) for the inputs and use the [calculator](/tools/?tool=otif-calculator) to check the applicable step.
+Reconcile the two failure lists and the gap to a target. See the [KEVOS® guide](/tools/otif-calculator/) for the inputs and use the [calculator](/tools/?tool=otif-calculator) to check the applicable step.
 
 Review the preceding method in [Set the delivery promise](/reados/publications/delivering-on-time-and-in-full/set-the-delivery-promise/).
 

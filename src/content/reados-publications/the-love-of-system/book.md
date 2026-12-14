@@ -4,8 +4,8 @@ subtitle: "Judging machines, software, data and plans by the ends they serve, no
 description: "Why engineers and owners admire well-made systems more than the ends they serve, and how to judge robots, software, precision and procedures by what they actually deliver."
 category: Business
 tags: [automation, strategy, systems, operations, people]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -38,7 +38,7 @@ references:
   - title: "Evaluation of Measurement Data: Guide to the Expression of Uncertainty in Measurement (GUM), JCGM 100:2008"
     creator: "Joint Committee for Guides in Metrology"
     year: "2008"
-    note: "Named by number and scope only, as the basis of the uncertainty budget method used by the BIZOMAT tool in Chapter 4. No text or values are taken from it."
+    note: "Named by number and scope only, as the basis of the uncertainty budget method used by the KEVOS® tool in Chapter 4. No text or values are taken from it."
 related:
   - title: "Welding Automation by the Numbers"
     href: "/reados/publications/welding-automation-by-the-numbers/"
@@ -62,7 +62,7 @@ The book is for owners, engineers and managers who propose, approve or implement
 
 Read the chapters in order. Chapter 1 sets out Smith's observation and the case. Chapter 2 shows how to name and price the end. Chapters 3 to 5 test three kinds of contrivance: an automation cell, a precision upgrade and a software system. Chapter 6 covers the man of system and how to introduce change. Chapter 7 covers rules and judgement, and Chapter 8 how to keep the love of system working for the business. Each chapter ends with an exercise and a worked answer.
 
-The calculations use several BIZOMAT tools: machine hour rate, improvement value, automation business case, equipment investment appraisal, measurement uncertainty budget, process or software readiness, build or buy software, change impact assessment, before and after comparison, and business case with NPV. Each chapter states what the tool calculates and the limits of its model.
+The calculations use several KEVOS® tools: machine hour rate, improvement value, automation business case, equipment investment appraisal, measurement uncertainty budget, process or software readiness, build or buy software, change impact assessment, before and after comparison, and business case with NPV. Each chapter states what the tool calculates and the limits of its model.
 
 ## The running case
 
@@ -70,7 +70,7 @@ This is an illustration. A precision machining job shop with twelve people makes
 
 Each proposal is attractive as a contrivance. The book follows how each is judged against the end it is meant to serve, and what the shop actually does.
 
-All businesses, people, prices, times and results in the case are invented for teaching. They are not BIZOMAT work. Money values are in Australian dollars and exclude GST unless stated.
+All businesses, people, prices, times and results in the case are invented for teaching. They are not KEVOS® work. Money values are in Australian dollars and exclude GST unless stated.
 
 ## Source limits and professional responsibility
 

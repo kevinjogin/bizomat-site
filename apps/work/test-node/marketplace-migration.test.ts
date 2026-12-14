@@ -1,4 +1,4 @@
-// BIZOMAT Marketplace and Intelligence on the Node runtime (node:sqlite), migrations 0045 to 0049: additive (new mkt_
+// KEVOS® Marketplace and Intelligence on the Node runtime (node:sqlite), migrations 0045 to 0049: additive (new mkt_
 // and intel_ objects, and one column on company_evidence), no reference to the ERP's, Finance's, the CRM's,
 // Maintenance's or WHS's tables, the category seed equal to the code's taxonomy, the append-only guards holding, the
 // reverse scripts giving back the 0044 schema with every earlier row kept, the public routes reading only the published

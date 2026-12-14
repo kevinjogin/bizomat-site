@@ -1,4 +1,4 @@
-// BIZOMAT Intelligence, Phase 3 (src/worker/intelligence; docs/intelligence/README.md): the source register and its
+// KEVOS® Intelligence, Phase 3 (src/worker/intelligence; docs/intelligence/README.md): the source register and its
 // review, surveys with consent and its versions, answers validated by type, withdrawal, marketing consent apart from
 // taking part, exports by role, identified responses for Research Approvers only, results with small groups suppressed,
 // and the publication workflow that releases nothing without sources and methodology, approved by someone else.
@@ -44,12 +44,12 @@ async function openSurvey(editor: Staff, minGroup = 5, retentionDays: number | n
       purpose: 'To publish typical lead times for machined parts, so buyers and suppliers can plan.',
       opensOn: day(0),
       closesOn: day(30),
-      consentText: 'I agree that BIZOMAT may use my answers for this research and publish them only as totals of at least the minimum group size.',
+      consentText: 'I agree that KEVOS® may use my answers for this research and publish them only as totals of at least the minimum group size.',
       dataUse: 'Answers are combined; no business is named.',
       retention: 'Answers are deleted 12 months after publication.',
       retentionDays,
       minGroup,
-      marketingQuestion: 'Tell me about other BIZOMAT research (optional).',
+      marketingQuestion: 'Tell me about other KEVOS® research (optional).',
     })
   ).survey;
   await editor.json('PUT', `${R}/surveys/${s.id}/questions`, {
@@ -134,7 +134,7 @@ describe('surveys and consent', () => {
     expect(reg.results.map((r) => `${r.kind}:${r.action}`)).toEqual(['participation:given', 'marketing:given', 'marketing:withdrawn', 'participation:withdrawn']);
     await expect(env.DB.prepare("UPDATE intel_consents SET action = 'given' WHERE survey_id = ?").bind(id).run()).rejects.toThrow(/append-only/);
     // a changed consent text makes a new version; answering again uses it
-    await editor.json('PUT', `${R}/surveys/${id}`, { title: 'Manufacturing lead times 2026', purpose: 'To publish typical lead times for machined parts, so buyers and suppliers can plan.', opensOn: day(0), closesOn: day(30), consentText: 'Version two of the consent text, with the same purpose and limits.', dataUse: 'Answers are combined; no business is named.', retention: 'Answers are deleted 12 months after publication.', retentionDays: 365, minGroup: 5, marketingQuestion: 'Tell me about other BIZOMAT research (optional).' });
+    await editor.json('PUT', `${R}/surveys/${id}`, { title: 'Manufacturing lead times 2026', purpose: 'To publish typical lead times for machined parts, so buyers and suppliers can plan.', opensOn: day(0), closesOn: day(30), consentText: 'Version two of the consent text, with the same purpose and limits.', dataUse: 'Answers are combined; no business is named.', retention: 'Answers are deleted 12 months after publication.', retentionDays: 365, minGroup: 5, marketingQuestion: 'Tell me about other KEVOS® research (optional).' });
     expect((await p.req('POST', `/api/intelligence/surveys/${id}/responses`, { consent: true, consentVersion: 1, answers: answers(q, 'Machining', 12) })).status).toBe(409);
     await p.json('POST', `/api/intelligence/surveys/${id}/responses`, { consent: true, consentVersion: 2, answers: answers(q, 'Machining', 12) });
     // closing stops answers

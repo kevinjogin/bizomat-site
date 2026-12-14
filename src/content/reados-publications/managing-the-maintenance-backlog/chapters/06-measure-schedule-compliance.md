@@ -49,7 +49,7 @@ At the next meeting Priya gives the original requesters new dates and checks the
 
 Use the example target of 85 percent for job count only. Seventeen matching completions would meet it. An extra unscheduled completion would leave the result unchanged.
 
-Compare job count with the original estimates for completed work. See the [BIZOMAT guide](/tools/maintenance-schedule-compliance/) for the inputs and use the [calculator](/tools/?tool=maintenance-schedule-compliance) to check the applicable step.
+Compare job count with the original estimates for completed work. See the [KEVOS® guide](/tools/maintenance-schedule-compliance/) for the inputs and use the [calculator](/tools/?tool=maintenance-schedule-compliance) to check the applicable step.
 
 Review the preceding method in [Freeze the weekly plan](/reados/publications/managing-the-maintenance-backlog/freeze-the-weekly-plan/).
 

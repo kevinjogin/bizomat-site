@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2 (src/worker/erp): purchasing and inventory. The owner's Scenario B (procure to stock to a draft
+// KEVOS® ERP, Release 2 (src/worker/erp): purchasing and inventory. The owner's Scenario B (procure to stock to a draft
 // bill) and Scenario C (warehouse operations, counts and valuation) run end to end; the rest checks each rule the brief
 // sets: approval limits and segregation of duties, purchase order amendments with their revision history, receipt
 // idempotency and concurrent receipts, the draft bill made once, stock never below zero and a concurrent issue of the

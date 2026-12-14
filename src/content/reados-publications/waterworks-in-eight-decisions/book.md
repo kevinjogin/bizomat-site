@@ -4,8 +4,8 @@ subtitle: Read engineering history through the daily work of supplying a town
 description: Follow water from a hillside spring to a town outlet. Use historical evidence, field records and simple balances to explain where a waterworks succeeds or fails.
 category: Engineering
 tags: [design, validation, process-improvement]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-09

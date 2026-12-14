@@ -95,7 +95,7 @@ Writing this plan during design, not after the first parts arrive, often exposes
 
 This is an illustration. Northgate's receiving inspection rejected a batch of housings because three bores read 42.026 to 42.027 mm on a hand-held bore gauge, just above the 42.025 mm limit. The supplier's coordinate measuring machine, in a temperature-controlled room, had measured the same three bores at 42.022 to 42.024 mm. Each side was sure of its result, and the batch sat in quarantine for a week while they argued.
 
-Two things decided it. First, under the default rule of ISO 14253-1 the customer must prove nonconformance. Northgate's readings were above the limit by 1 to 2 µm, well within any realistic uncertainty of a hand-held bore gauge, so they could not prove it. Second, Northgate checked its own gauge. It ran a type 1 study: 25 readings of a 42.010 mm setting master by one inspector, with a mean of 42.0128 mm and a standard deviation of 0.0011 mm. The [gauge repeatability and bias check tool](/tools/gauge-repeatability-bias-check/) in BIZOMAT Tools gives a bias of **+0.0028 mm**, which its t-test shows is real, and capability indices of Cg = **0.76** and Cgk = **−0.09**, against a usual minimum of 1.33. The gauge read about 3 µm large and was too variable for a 0.025 mm tolerance. Its readings of 42.026 to 42.027 mm correspond to about 42.023 to 42.024 mm, in agreement with the supplier.
+Two things decided it. First, under the default rule of ISO 14253-1 the customer must prove nonconformance. Northgate's readings were above the limit by 1 to 2 µm, well within any realistic uncertainty of a hand-held bore gauge, so they could not prove it. Second, Northgate checked its own gauge. It ran a type 1 study: 25 readings of a 42.010 mm setting master by one inspector, with a mean of 42.0128 mm and a standard deviation of 0.0011 mm. The [gauge repeatability and bias check tool](/tools/gauge-repeatability-bias-check/) in KEVOS® Tools gives a bias of **+0.0028 mm**, which its t-test shows is real, and capability indices of Cg = **0.76** and Cgk = **−0.09**, against a usual minimum of 1.33. The gauge read about 3 µm large and was too variable for a 0.025 mm tolerance. Its readings of 42.026 to 42.027 mm correspond to about 42.023 to 42.024 mm, in agreement with the supplier.
 
 ### How it is detected
 
@@ -164,7 +164,7 @@ The habits matter more than any single technique: start from function, choose da
 
 The air gauge for the Ø42 H7 bore, 42.000 to 42.025 mm, has these standard uncertainties: calibration of the gauge 1.0 µm (an expanded 2 µm at k = 2), resolution 1 µm, repeatability 1.6 µm, and a temperature difference known to ±0.5 K on an aluminium part. Using the ISO 14253-1 default with k = 2, decide the four readings 42.003, 42.012, 42.022 and 42.029 mm.
 
-**Worked answer.** The [guard-banded acceptance decision tool](/tools/guard-band-acceptance/) in BIZOMAT Tools combines the contributors. Resolution contributes 1 ÷ √12 ≈ 0.29 µm and temperature 42 × 23 × 10⁻⁶ × 0.5 ≈ 0.48 µm divided by √3, about 0.28 µm. The combined standard uncertainty is about 1.93 µm and the expanded uncertainty **U ≈ 3.9 µm**, close to the 0.004 mm used in this chapter. The conformance zone is therefore **42.0039 to 42.0211 mm**.
+**Worked answer.** The [guard-banded acceptance decision tool](/tools/guard-band-acceptance/) in KEVOS® Tools combines the contributors. Resolution contributes 1 ÷ √12 ≈ 0.29 µm and temperature 42 × 23 × 10⁻⁶ × 0.5 ≈ 0.48 µm divided by √3, about 0.28 µm. The combined standard uncertainty is about 1.93 µm and the expanded uncertainty **U ≈ 3.9 µm**, close to the 0.004 mm used in this chapter. The conformance zone is therefore **42.0039 to 42.0211 mm**.
 
 | Reading (mm) | Decision | Why |
 |---|---|---|
@@ -179,4 +179,4 @@ Two of the four readings need the action the inspection plan sets for the uncert
 
 ---
 
-*Source: BIZOMAT notes drawing on ISO 286, ISO 1101, ISO 5459, ISO 8015, ISO 2692 and ISO 14253-1, ASME Y14.5, standard mechanical design texts and Machinery's Handbook as listed in the book references. The guide roller case is fictional. This book is general engineering information.*
+*Source: KEVOS® notes drawing on ISO 286, ISO 1101, ISO 5459, ISO 8015, ISO 2692 and ISO 14253-1, ASME Y14.5, standard mechanical design texts and Machinery's Handbook as listed in the book references. The guide roller case is fictional. This book is general engineering information.*

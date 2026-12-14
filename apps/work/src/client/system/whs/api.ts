@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: the shapes the API returns (src/worker/whs), the paths and the data hooks. The fixed lists
+// KEVOS® WHS, Release 1: the shapes the API returns (src/worker/whs), the paths and the data hooks. The fixed lists
 // and their labels come from the server (GET /c/:company/me, `lists`), so the screens keep no copies. The server decides
 // what each person may see and do; the screens only show it.
 import { useQuery } from '@tanstack/react-query';
@@ -97,7 +97,7 @@ export interface WhsMe {
   notice: string;
 }
 
-/** One register interval: BIZOMAT's suggestion in months and the Not verified reference it comes from. */
+/** One register interval: KEVOS®'s suggestion in months and the Not verified reference it comes from. */
 export interface RegisterIntervalDef {
   label: string;
   months: number;
@@ -160,7 +160,7 @@ export interface RegisterLists {
 
 /**
  * How long the law read would have a record kept (lists-w2.ts retentionOf), as every register record shows it: "Kept at
- * least until <date> (Not verified: <pinpoint>)", "Held: ...", "No period found in the law read (...)". BIZOMAT keeps
+ * least until <date> (Not verified: <pinpoint>)", "Held: ...", "No period found in the law read (...)". KEVOS® keeps
  * every record (keeps); nothing is deleted automatically.
  */
 export interface Retention {

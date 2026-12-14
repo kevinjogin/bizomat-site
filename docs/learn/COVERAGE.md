@@ -12,7 +12,7 @@ I workflows, J link into the ERP. "Not yet" counts the parts listed as planned o
 
 | Guide | Status | D access | E tutorials (steps) | F buttons | G questions | H related | I workflows | Not yet | Checked |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [What is BIZOMAT ERP?](/learn/#what-is-bizomat) | Live | yes | 3 (15) | 6 | 9 | 6 | 6 | 5 | 2026-11-20 |
+| [What is KEVOS® ERP?](/learn/#what-is-bizomat) | Live | yes | 3 (15) | 6 | 9 | 6 | 6 | 5 | 2026-11-20 |
 | [Your account and signing in](/learn/#account-and-sign-in) | Live | yes | 5 (23) | 9 | 8 | 5 | 0 | 1 | 2026-11-20 |
 | [Finding your way around](/learn/#navigation) | Live | yes | 5 (22) | 7 | 7 | 5 | 1 | 1 | 2026-11-20 |
 | [Companies](/learn/#companies) | Live | yes | 5 (25) | 8 | 18 | 5 | 0 | 4 | 2026-11-20 |
@@ -45,7 +45,7 @@ I workflows, J link into the ERP. "Not yet" counts the parts listed as planned o
 
 | Guide | Status | D access | E tutorials (steps) | F buttons | G questions | H related | I workflows | Not yet | Checked |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| [AI Search and the BIZOMAT Assistant](/learn/#ai-search) | Live | no | 2 (11) | 9 | 9 | 4 | 0 | 2 | 2026-11-20 |
+| [AI Search and the KEVOS® Assistant](/learn/#ai-search) | Live | no | 2 (11) | 9 | 9 | 4 | 0 | 2 | 2026-11-20 |
 | [Automations](/learn/#automations) | Live | yes | 3 (18) | 10 | 9 | 5 | 2 | 1 | 2026-11-20 |
 | [Integrations and the API](/learn/#integrations) | Live | yes | 5 (23) | 12 | 10 | 7 | 3 | 5 | 2026-11-20 |
 

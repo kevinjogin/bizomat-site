@@ -1,4 +1,4 @@
-// BIZOMAT products and solution areas: one source for the homepage, /systems/ and /solutions/.
+// KEVOS® products and solution areas: one source for the homepage, /systems/ and /solutions/.
 //
 // Rules:
 //  - Describe only what the products do today (src/data/platform-catalog.ts records where each fact comes from).
@@ -13,7 +13,7 @@ export interface Product {
   /** Short product name as used in navigation ("CAD Automation"); `fullName` is the parent-brand form. */
   name: string;
   fullName: string;
-  /** The name the product had before BIZOMAT, for visitors who know it by that name. */
+  /** The name the product had before KEVOS®, for visitors who know it by that name. */
   formerly?: string;
   /** One line, used in menus and cards. */
   tagline: string;
@@ -28,25 +28,25 @@ export interface Product {
   action?: string;
 }
 
-// The Systems (owner, 14 Nov 2026): the products are presented as BIZOMAT's systems, each with its page under /systems/
-// (src/config/systems.ts), and the applications open inside BIZOMAT ERP. Resources stay free and public.
+// The Systems (owner, 14 Nov 2026): the products are presented as KEVOS®'s systems, each with its page under /systems/
+// (src/config/systems.ts), and the applications open inside KEVOS® ERP. Resources stay free and public.
 export const PRODUCTS: readonly Product[] = [
   {
     id: 'erp',
     name: 'ERP',
-    fullName: 'BIZOMAT ERP',
-    formerly: 'BIZOMAT System',
+    fullName: 'KEVOS® ERP',
+    formerly: 'KEVOS® System',
     tagline: 'One workspace for your company, with every system inside it.',
     summary: 'Sales and CRM, Finance and Accounting, Project Management, Product Management, Engineering (CAD Automation, manufacturing and quality), Procurement, Warehouse (stock and dispatch), Maintenance, Health and Safety, Reports and Administration in one workspace, by company, with one sign-in.',
     status: 'available',
     url: '/systems/#erp',
     signIn: true,
-    action: 'Explore BIZOMAT ERP',
+    action: 'Explore KEVOS® ERP',
   },
   {
     id: 'cad',
     name: 'Engineering Automation',
-    fullName: 'BIZOMAT Engineering Automation',
+    fullName: 'KEVOS® Engineering Automation',
     formerly: `CAD Automation (${CAD.formerly})`,
     tagline: CAD.headline,
     summary: CAD.summary,
@@ -58,7 +58,7 @@ export const PRODUCTS: readonly Product[] = [
   {
     id: 'work',
     name: 'Projects',
-    fullName: 'BIZOMAT Projects',
+    fullName: 'KEVOS® Projects',
     formerly: `Project Management (${WORK.formerly})`,
     tagline: WORK.headline,
     summary: WORK.summary,
@@ -70,7 +70,7 @@ export const PRODUCTS: readonly Product[] = [
   {
     id: 'crm',
     name: CRM.name,
-    fullName: 'BIZOMAT CRM',
+    fullName: 'KEVOS® CRM',
     tagline: CRM.headline,
     summary: CRM.summary,
     status: 'available',
@@ -81,7 +81,7 @@ export const PRODUCTS: readonly Product[] = [
   {
     id: 'finance',
     name: FINANCE.name,
-    fullName: `BIZOMAT ${FINANCE.name}`,
+    fullName: `KEVOS® ${FINANCE.name}`,
     tagline: FINANCE.headline,
     summary: FINANCE.summary,
     status: 'available',
@@ -92,7 +92,7 @@ export const PRODUCTS: readonly Product[] = [
   {
     id: 'resources',
     name: 'Resources',
-    fullName: 'BIZOMAT Resources',
+    fullName: 'KEVOS® Resources',
     tagline: RESOURCES.headline,
     summary: RESOURCES.summary,
     status: 'available',
@@ -107,7 +107,7 @@ export const PLANNED: readonly Product[] = [
   {
     id: 'desk',
     name: 'Desk',
-    fullName: 'BIZOMAT Desk',
+    fullName: 'KEVOS® Desk',
     tagline: 'Your desktop, working smarter.',
     summary: 'A planned desktop productivity and automation product. It is not available yet.',
     status: 'soon',
@@ -122,7 +122,7 @@ export interface Solution {
   short: string;
   /** The everyday problems this area addresses, in the customer's words. */
   problems: readonly string[];
-  /** Where to go on BIZOMAT: real pages and products only. */
+  /** Where to go on KEVOS®: real pages and products only. */
   paths: readonly { label: string; href: string; note: string }[];
 }
 
@@ -137,9 +137,9 @@ export const SOLUTIONS: readonly Solution[] = [
       'Teams need a clear method for a business case or a project plan, not another blank page.',
     ],
     paths: [
-      { label: 'BIZOMAT Projects', href: '/systems/#projects', note: 'Projects, tasks and teams in one workspace.' },
-      { label: 'BIZOMAT CRM', href: '/systems/#crm', note: 'Customers, leads, deals and follow-ups with your team.' },
-      { label: 'BIZOMAT Finance', href: '/systems/#finance', note: 'Accounts, invoices, bills, budgets and reports on a double-entry ledger.' },
+      { label: 'KEVOS® Projects', href: '/systems/#projects', note: 'Projects, tasks and teams in one workspace.' },
+      { label: 'KEVOS® CRM', href: '/systems/#crm', note: 'Customers, leads, deals and follow-ups with your team.' },
+      { label: 'KEVOS® Finance', href: '/systems/#finance', note: 'Accounts, invoices, bills, budgets and reports on a double-entry ledger.' },
       { label: 'Business tools', href: '/tools/?topic=business-commercial', note: 'Costing, quoting and investment calculators.' },
       { label: 'Business books', href: '/reados/?topic=business', note: 'Finance, strategy and governance, chapter by chapter.' },
     ],
@@ -173,7 +173,7 @@ export const SOLUTIONS: readonly Solution[] = [
       { label: 'Technology books', href: '/reados/?topic=technology', note: 'AI, software and digital systems in practice.' },
       { label: 'Projects automations', href: '/systems/#projects-automations', note: 'Let status changes and dates move routine work forward.' },
       { label: 'CRM automations', href: '/systems/#crm-automations', note: 'Follow-ups, reminders and alerts when leads and deals change.' },
-      { label: 'Talk to BIZOMAT', href: '/contact/', note: 'Turn a repeated spreadsheet or manual process into a focused tool.' },
+      { label: 'Talk to KEVOS®', href: '/contact/', note: 'Turn a repeated spreadsheet or manual process into a focused tool.' },
     ],
   },
 ] as const;

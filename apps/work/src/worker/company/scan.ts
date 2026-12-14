@@ -1,7 +1,7 @@
 // Malware scanning of verification documents (owner, 19 Nov 2026; docs/platform/verification.md, "Malware scan").
 //
 // ClamAV needs about 1 GB of memory and this app's Machines have 512 MB, so the scanner runs on CAD Automation's
-// Machine (kevinjogin/bizomat-cad, opensketch/evidencescan.py). It asks for work here with CAD's BIZOMAT client
+// Machine (kevinjogin/bizomat-cad, opensketch/evidencescan.py). It asks for work here with CAD's KEVOS® client
 // credentials (HTTP Basic, client "cad", the same as the CAD status report), so nothing calls out of this app and no
 // new secret exists:
 //

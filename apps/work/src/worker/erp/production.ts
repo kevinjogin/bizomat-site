@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 3: manufacturing orders and their execution (/api/erp/c/:company/...). Who may do what:
+// KEVOS® ERP, Release 3: manufacturing orders and their execution (/api/erp/c/:company/...). Who may do what:
 // access.ts (manufacturing.view, production.plan, production.execute, production.issue, production.receive).
 //
 // Manufacturing order (MO-00001): a product, a released bill of materials revision and a released routing revision,

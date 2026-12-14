@@ -1,4 +1,4 @@
-// BIZOMAT operational excellence tools
+// KEVOS® operational excellence tools
 window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
   "maintenance-backlog": {
     "purpose": "Separate blocked work from executable maintenance and compare the ready queue with weekly labour capacity and incoming work.",
@@ -40,7 +40,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Reliabilityweb, Backlog, https://reliabilityweb.com/tips/article/backlog",
       "EPRI, Best Practice Guideline for Maintenance Planning and Scheduling, https://restservice.epri.com/publicdownload/000000000001000320/0/Product",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "maintenance-schedule-compliance": {
@@ -83,7 +83,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Reliabilityweb, Backlog, https://reliabilityweb.com/tips/article/backlog",
       "EPRI, Best Practice Guideline for Maintenance Planning and Scheduling, https://restservice.epri.com/publicdownload/000000000001000320/0/Product",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "emergency-maintenance-ratio": {
@@ -126,7 +126,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Reliabilityweb, Backlog, https://reliabilityweb.com/tips/article/backlog",
       "EPRI, Best Practice Guideline for Maintenance Planning and Scheduling, https://restservice.epri.com/publicdownload/000000000001000320/0/Product",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "otif-calculator": {
@@ -171,7 +171,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "McKinsey, Defining on-time in-full in the consumer sector, https://www.mckinsey.com/capabilities/operations/our-insights/defining-on-time-in-full-in-the-consumer-sector",
       "Mindpera, Fill rate calculation, https://www.mindpera.com/en/guides/fill-rate-and-service-level",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "order-fill-rate": {
@@ -214,7 +214,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "McKinsey, Defining on-time in-full in the consumer sector, https://www.mckinsey.com/capabilities/operations/our-insights/defining-on-time-in-full-in-the-consumer-sector",
       "Mindpera, Fill rate calculation, https://www.mindpera.com/en/guides/fill-rate-and-service-level",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "backlog-recovery": {
@@ -256,7 +256,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "McKinsey, Defining on-time in-full in the consumer sector, https://www.mckinsey.com/capabilities/operations/our-insights/defining-on-time-in-full-in-the-consumer-sector",
       "Mindpera, Fill rate calculation, https://www.mindpera.com/en/guides/fill-rate-and-service-level",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   }
 });

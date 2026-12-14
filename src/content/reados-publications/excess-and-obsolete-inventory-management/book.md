@@ -4,8 +4,8 @@ subtitle: Which parts can leave the shelf?
 description: Trace ageing stock through demand checks, engineering changes and transfers. Compare recovery options and report what actually left the store.
 category: Manufacturing
 tags: [manufacturing, quality, operations, process-improvement]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-14

@@ -25,7 +25,7 @@ A high lead angle is one warning sign that a simple axial model may be inadequat
 
 One useful limit check is to imagine the lead angle tending to zero. The normal and axial angles approach one another. The calculated wire tends towards the earlier best-size construction. The two predicted spans approach each other. This independent limiting argument tests the direction of a correction without assuming that every finite-helix example has the same numerical error.
 
-Compare the simplified lead-aware result with the axial model at the same calculated wire diameter. See the [BIZOMAT guide](/tools/three-wire-lead-angle/) for the inputs and use the [calculator](/tools/?tool=three-wire-lead-angle) to check the applicable step.
+Compare the simplified lead-aware result with the axial model at the same calculated wire diameter. See the [KEVOS® guide](/tools/three-wire-lead-angle/) for the inputs and use the [calculator](/tools/?tool=three-wire-lead-angle) to check the applicable step.
 
 Review the preceding method in [Reconcile the inspectors](/reados/publications/measuring-threads-over-wires/reconcile-the-inspectors/).
 

@@ -112,7 +112,7 @@ describe('new accounts confirm their address before signing in (when email is co
     expect(await res.json()).toEqual({ verificationRequired: true, email });
     expect(res.headers.get('Set-Cookie') ?? '').not.toContain('workos_sid=');
     const msg = fake.sent.find((m) => m.to.email === email)!;
-    expect(msg.subject).toBe('Confirm your email address for BIZOMAT');
+    expect(msg.subject).toBe('Confirm your email address for KEVOS®');
     const token = linkFrom(msg);
     // The link's body is not kept in the outbox after sending.
     const row = await env.DB.prepare("SELECT html, text FROM email_outbox WHERE to_email = ? AND template = 'verify_email'").bind(email).first<{ html: string; text: string }>();

@@ -159,7 +159,7 @@ describe('postings to Finance’s ledger', () => {
     expect(await balance(fin, '416')).toBe(1_000_000);
     const js = await journalsOf(fin, id);
     expect(js).toHaveLength(9);
-    expect(js.every((j: any) => j.source_type === 'manual' && j.memo.startsWith('BIZOMAT ERP: depreciation of Fixed asset'))).toBe(true);
+    expect(js.every((j: any) => j.source_type === 'manual' && j.memo.startsWith('KEVOS® ERP: depreciation of Fixed asset'))).toBe(true);
     expect(js.find((j: any) => j.memo.includes('locked'))).toBeTruthy();
 
     // the record shows its journals; changes that would contradict the ledger are refused

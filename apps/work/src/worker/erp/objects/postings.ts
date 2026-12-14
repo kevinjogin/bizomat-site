@@ -319,7 +319,7 @@ async function plansFor(c: PostCtx, t: FinTarget, set: Map<string, AccountRow>, 
       .filter((m) => m.depreciation > 0 && monthEnd(m.month) <= upTo && (!stop || m.month < stop) && !done.has(m.month))
       .map((m) => ({ month: m.month, amount: m.depreciation }));
     return monthlyPlans(t.fa, months, (amount, label) => ({
-      memo: `BIZOMAT ERP: depreciation of ${what} ${row.title}, ${label}`,
+      memo: `KEVOS® ERP: depreciation of ${what} ${row.title}, ${label}`,
       lines: [line(acc.dep_expense, amount, `Depreciation ${row.number} ${row.title}`), line(acc.dep_accumulated, -amount, `Accumulated depreciation ${row.number}`)],
     }));
   }
@@ -331,7 +331,7 @@ async function plansFor(c: PostCtx, t: FinTarget, set: Map<string, AccountRow>, 
       const total = Math.round(num(data.total));
       if (total <= 0) badState('The schedule has no amount');
       const d = openDate(t.fa, str(data.startDate) || today);
-      return [{ parts: ['deferral'], date: d.date, amount: total, memo: `BIZOMAT ERP: ${what} ${row.title}, the invoiced amount moved from revenue to deferred revenue${d.moved ? ` (the books are locked up to ${t.fa.org.lock_date})` : ''}`, lines: [line(acc.rev_earned, total, `Deferred: ${row.number} ${row.title}`), line(acc.rev_deferred, -total, `Deferred revenue ${row.number}`)] }];
+      return [{ parts: ['deferral'], date: d.date, amount: total, memo: `KEVOS® ERP: ${what} ${row.title}, the invoiced amount moved from revenue to deferred revenue${d.moved ? ` (the books are locked up to ${t.fa.org.lock_date})` : ''}`, lines: [line(acc.rev_earned, total, `Deferred: ${row.number} ${row.title}`), line(acc.rev_deferred, -total, `Deferred revenue ${row.number}`)] }];
     }
     const start = str(data.startDate);
     const end = str(data.endDate);
@@ -343,7 +343,7 @@ async function plansFor(c: PostCtx, t: FinTarget, set: Map<string, AccountRow>, 
       .map((m, i) => ({ month: m, amount: i === all.length - 1 ? total - each * (all.length - 1) : each }))
       .filter((m) => m.amount > 0 && monthEnd(m.month) <= upTo && !done.has(m.month));
     return monthlyPlans(t.fa, months, (amount, label) => ({
-      memo: `BIZOMAT ERP: revenue earned on ${what} ${row.title}, ${label}`,
+      memo: `KEVOS® ERP: revenue earned on ${what} ${row.title}, ${label}`,
       lines: [line(acc.rev_deferred, amount, `Earned: ${row.number} ${row.title}`), line(acc.rev_earned, -amount, `Revenue ${row.number} ${row.title}`)],
     }));
   }
@@ -377,7 +377,7 @@ async function plansFor(c: PostCtx, t: FinTarget, set: Map<string, AccountRow>, 
   if (sum.deductions) jl.push(line(acc.deductions_payable, -sum.deductions, `Other deductions ${row.number}`));
   if (sum.net) jl.push(line(acc.net_pay, -sum.net, `Net pay ${row.number}`));
   const d = openDate(t.fa, str(data.payDate) || today);
-  return [{ parts: ['whole'], date: d.date, amount: sum.gross + sum.contribution, memo: `BIZOMAT ERP: ${what}, pay period ${label}${d.moved ? ` (the books are locked up to ${t.fa.org.lock_date}, so it is posted on the first open day)` : ''}`, lines: jl }];
+  return [{ parts: ['whole'], date: d.date, amount: sum.gross + sum.contribution, memo: `KEVOS® ERP: ${what}, pay period ${label}${d.moved ? ` (the books are locked up to ${t.fa.org.lock_date}, so it is posted on the first open day)` : ''}`, lines: jl }];
 }
 
 /**
@@ -421,7 +421,7 @@ async function allocationPlan(c: PostCtx, t: FinTarget, chart: Chart, done: Set<
     if (share) lines.push({ ...line(target.id, share, `${row.number}: ${num(l.percent)}%`), departmentId: tracking[i] });
   });
   const d = openDate(t.fa, to);
-  return [{ parts: ['whole'], date: d.date, amount, memo: `BIZOMAT ERP: ${def.label} ${row.number} ${row.title}, ${source.code} ${source.name} from ${from} to ${to}${d.moved ? ` (the books are locked up to ${t.fa.org.lock_date}, so it is posted on the first open day)` : ''}`, lines }];
+  return [{ parts: ['whole'], date: d.date, amount, memo: `KEVOS® ERP: ${def.label} ${row.number} ${row.title}, ${source.code} ${source.name} from ${from} to ${to}${d.moved ? ` (the books are locked up to ${t.fa.org.lock_date}, so it is posted on the first open day)` : ''}`, lines }];
 }
 
 export interface PostResult {
@@ -453,7 +453,7 @@ export async function postRecord(c: PostCtx, opts: { upTo?: string; part?: 'defe
           .bind(newId(), c.a.companyId, c.def.key, c.row.id, keyOf(c.a.companyId, c.def.key, c.row.id, part), id, t.org.id, p.parts.length === 1 ? p.amount : null, c.user.id, at, at),
       ),
       auditStmt(db, { orgId: t.org.id, actorId: c.user.id, action: 'journal.posted', targetType: 'journal', targetId: id, after: { date: p.date, memo: p.memo }, metadata: { source: 'erp', object: c.def.key, record: c.row.number, parts: p.parts.length } }),
-      eventStmt(db, { companyId: c.a.companyId, actorId: c.user.id, action: 'record.posted', entityType: 'record', entityId: c.row.id, summary: `Posted to Finance (${t.org.name}): ${p.memo.replace(/^BIZOMAT ERP: /, '')}`.slice(0, 500), at }),
+      eventStmt(db, { companyId: c.a.companyId, actorId: c.user.id, action: 'record.posted', entityType: 'record', entityId: c.row.id, summary: `Posted to Finance (${t.org.name}): ${p.memo.replace(/^KEVOS® ERP: /, '')}`.slice(0, 500), at }),
     ];
     if (p.parts.length > 1) stmts.push(db.prepare('UPDATE erp_integration_events SET amount_cents = ? WHERE company_id = ? AND idempotency_key = ?').bind(p.amount, c.a.companyId, keyOf(c.a.companyId, c.def.key, c.row.id, p.parts[0])));
     // depreciation follows the asset as it was read: a disposal posted or reversed meanwhile changes its version
@@ -510,7 +510,7 @@ export async function reverseRecord(c: PostCtx, reason: string, opts: ReverseOpt
     if (!j) badState('A journal of this record is in another Finance workspace: reverse it there');
     const at = now();
     const date = lock && j.date <= lock ? openDay : null;
-    const r = await reversalStmts(db, t.fa, jid, { date, memo: `BIZOMAT ERP: reversal for ${c.def.label} ${c.row.number}${reason ? `: ${reason}` : ''}`.slice(0, 500) });
+    const r = await reversalStmts(db, t.fa, jid, { date, memo: `KEVOS® ERP: reversal for ${c.def.label} ${c.row.number}${reason ? `: ${reason}` : ''}`.slice(0, 500) });
     const batch = [
       // once per journal: a second reversal asked at the same moment fails here, and posts nothing
       db.prepare('INSERT INTO erp_done (company_id, key, created_at) VALUES (?, ?, ?)').bind(c.a.companyId, `fin-reverse:${jid}`, at),

@@ -1,5 +1,5 @@
-// BIZOMAT WHS, Release W2, stream D: consultation records and safety talks (docs/whs/design/design-w2.md, sections 3 K
-// and 6.4). Consultation is good practice the code of practice describes; BIZOMAT records it and decides nothing.
+// KEVOS® WHS, Release W2, stream D: consultation records and safety talks (docs/whs/design/design-w2.md, sections 3 K
+// and 6.4). Consultation is good practice the code of practice describes; KEVOS® records it and decides nothing.
 //
 //   GET  /c/:company/consultations?siteId=&q=&format=csv, GET /consultations/:id      (consultationScope)
 //   POST /c/:company/consultations, PATCH /consultations/:id                          (registers; confidential ones

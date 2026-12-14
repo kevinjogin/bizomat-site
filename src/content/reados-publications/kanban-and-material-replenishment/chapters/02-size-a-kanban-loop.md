@@ -47,7 +47,7 @@ Repeat the clock measurement across shifts. Include the time between the withdra
 
 The sheets change one input at a time. Extra cards are measured against the five currently authorised. A zero shortfall means the calculated requirement fits the current count. Verify the actual availability of full containers before concluding that the bench is protected.
 
-Size the circulating cards for a signal issued when the container opens. See the [BIZOMAT guide](/tools/kanban-cards/) for the inputs and use the [calculator](/tools/?tool=kanban-cards) to check the applicable step.
+Size the circulating cards for a signal issued when the container opens. See the [KEVOS® guide](/tools/kanban-cards/) for the inputs and use the [calculator](/tools/?tool=kanban-cards) to check the applicable step.
 
 Review the preceding method in [Trace a withdrawal signal](/reados/publications/kanban-and-material-replenishment/trace-a-withdrawal-signal/).
 

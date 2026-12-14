@@ -1,6 +1,6 @@
 // Bank accounts: the money accounts (bank, cash, credit cards, loans) with their balances, and for each one the
 // statement import (CSV, OFX or QIF files the person downloads from their own bank), matching the statement's lines to
-// what is recorded, and reconciliation. BIZOMAT never connects to a bank and never asks for banking passwords.
+// what is recorded, and reconciliation. KEVOS® never connects to a bank and never asks for banking passwords.
 import { useRef, useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
@@ -89,7 +89,7 @@ export function BankAccounts() {
         subtitle="Bank, cash, credit card and loan accounts: where money comes in and goes out."
         actions={canManage ? <button className="btn primary" onClick={() => setAdding(true)}><Icon name="plus" size={14} /> Add an account</button> : null}
       />
-      <Hint>BIZOMAT never connects to your bank and never asks for your internet banking password. To bring in what the bank recorded, download a statement from your bank (CSV, OFX or QIF) and import it on the account.</Hint>
+      <Hint>KEVOS® never connects to your bank and never asks for your internet banking password. To bring in what the bank recorded, download a statement from your bank (CSV, OFX or QIF) and import it on the account.</Hint>
       {q.error ? <ErrorBox error={q.error} retry={() => q.refetch()} /> : null}
       {!q.data ? (
         q.error ? null : <Loading />
@@ -444,7 +444,7 @@ function ImportStatement({ account }: { account: AccountDTO }) {
     <div className="stack">
       <section className="card card-pad stack">
         <p>
-          <strong>BIZOMAT never connects to your bank and never asks for your internet banking password.</strong> Sign in to your bank yourself, download a statement for {accountLabel(account)} as CSV, OFX or QIF, and upload the file here. Lines already imported are recognised and skipped.
+          <strong>KEVOS® never connects to your bank and never asks for your internet banking password.</strong> Sign in to your bank yourself, download a statement for {accountLabel(account)} as CSV, OFX or QIF, and upload the file here. Lines already imported are recognised and skipped.
         </p>
         <div className="row wrap">
           <input ref={input} type="file" accept=".csv,.txt,.ofx,.qfx,.qif" aria-label="Statement file" onChange={(e) => choose(e.target.files)} />

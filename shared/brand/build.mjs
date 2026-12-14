@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds every BIZOMAT brand asset from shared/brand/glyphs.mjs and copies them into the three apps.
+// Builds every KEVOS® brand asset from shared/brand/glyphs.mjs and copies them into the three apps.
 //
 //   node shared/brand/build.mjs           write shared/brand/dist/ and copy into the website, apps/cad and apps/work
 //   node shared/brand/build.mjs --check   fail (exit 1) when any copy differs from what this script would write
@@ -23,7 +23,7 @@ const H = CAP.height;
 const B = BGLYPH.d;
 const BW = BGLYPH.width;
 const TILE = MARK.size;
-const svgOpen = (w, h, label = 'BIZOMAT') =>
+const svgOpen = (w, h, label = 'KEVOS®') =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}>`;
 
 // The mark's inside: the white B with its teal arrow, placed on a tile of MARK.size.
@@ -50,7 +50,7 @@ const svg = {
 // may crop it to a circle).
 function markSvg({ size = TILE, inset = 0, radius = MARK.radius, label = true } = {}) {
   const k = (size - inset * 2) / TILE;
-  return `${svgOpen(size, size, label ? 'BIZOMAT' : '')}<rect width="${size}" height="${size}" rx="${radius}" fill="${COLORS.navy}"/><g transform="translate(${inset} ${inset}) scale(${k.toFixed(5)})">${markInner()}</g></svg>\n`;
+  return `${svgOpen(size, size, label ? 'KEVOS®' : '')}<rect width="${size}" height="${size}" rx="${radius}" fill="${COLORS.navy}"/><g transform="translate(${inset} ${inset}) scale(${k.toFixed(5)})">${markInner()}</g></svg>\n`;
 }
 svg['bizomat-mark.svg'] = markSvg();
 svg['bizomat-mark-maskable.svg'] = markSvg({ inset: 0, radius: 0, label: false });
@@ -70,8 +70,8 @@ async function ico(source, sizes = [16, 32, 48]) {
   let offset = header.length;
   images.forEach((img, i) => {
     const pos = 6 + 16 * i;
-    header.writeUInt8(sizes[i], pos);
-    header.writeUInt8(sizes[i], pos + 1);
+    header.writeUInt8(sizes[i] % 256, pos);
+    header.writeUInt8(sizes[i] % 256, pos + 1);
     header.writeUInt16LE(1, pos + 4);
     header.writeUInt16LE(32, pos + 6);
     header.writeUInt32LE(img.length, pos + 8);
@@ -102,7 +102,7 @@ files.set('bizomat_brand.py', Buffer.from(`"${'""'}${header}"${'""'}\n\n${pyCons
 const tsConsts = Object.entries(consts).map(([k, v]) => `export const ${k} = ${typeof v === 'number' ? v : `'${v}'`};`).join('\n');
 const tsColors = JSON.stringify({ navy: COLORS.navy, teal: COLORS.teal, tealBright: COLORS.tealBright, tealMark: COLORS.tealMark, tileDark: COLORS.tileDark });
 files.set('bizomat-brand.ts', Buffer.from(`// ${header}\n${tsConsts}\nexport const BRAND_COLORS = ${tsColors} as const;\n`));
-files.set('brand.json', Buffer.from(JSON.stringify({ name: 'BIZOMAT', tagline: 'Business Intelligence & Automation', statement: 'Connecting Intelligence. Empowering Progress.', wordmark: { viewBox: `0 0 ${W} ${H}`, path: WORD }, b: { viewBox: `0 0 ${BW} ${H}`, path: B, arrow: ARROW }, mark: MARK, lockup: LOCKUP, colors: COLORS }, null, 2) + '\n'));
+files.set('brand.json', Buffer.from(JSON.stringify({ name: 'KEVOS®', tagline: 'Business Intelligence & Automation', statement: 'Connecting Intelligence. Empowering Progress.', wordmark: { viewBox: `0 0 ${W} ${H}`, path: WORD }, b: { viewBox: `0 0 ${BW} ${H}`, path: B, arrow: ARROW }, mark: MARK, lockup: LOCKUP, colors: COLORS }, null, 2) + '\n'));
 
 // Copies kept beside the sources: tokens, components and the heading font.
 const copyFrom = (rel) => fs.readFileSync(path.join(here, rel));
@@ -185,4 +185,4 @@ for (const { from, to } of targets) {
   }
 }
 if (check && problems) process.exit(1);
-console.log(check ? `BIZOMAT brand assets in step (${targets.length} copies).` : `BIZOMAT brand assets written: ${files.size} files, ${targets.length} copies.`);
+console.log(check ? `KEVOS® brand assets in step (${targets.length} copies).` : `KEVOS® brand assets written: ${files.size} files, ${targets.length} copies.`);

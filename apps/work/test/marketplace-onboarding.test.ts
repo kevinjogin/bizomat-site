@@ -73,14 +73,14 @@ describe('registration and the application', () => {
     await admin.json('POST', `${A}/suppliers/${co}/checks`, { checkType: 'abn_registry', result: 'passed', subject: 'ABN', note: 'Looked up by hand on abr.business.gov.au' });
     expect(await stageOf(o, co)).toBe('evidence_review_pending');
     const ev = (await o.json('GET', mk(co))).evidence[0];
-    expect(ev.reviewLabel).toBe('Waiting for BIZOMAT’s review');
+    expect(ev.reviewLabel).toBe('Waiting for KEVOS®’s review');
     // a document is reviewed only after its scan
     expect((await admin.req('POST', `${A}/suppliers/${co}/checks`, { checkType: 'insurance_sighted', result: 'passed', evidenceId: ev.id, subject: 'Public liability' })).status).toBe(409);
     await scanClean(co);
     await admin.json('POST', `${A}/suppliers/${co}/checks`, { checkType: 'insurance_sighted', result: 'passed', evidenceId: ev.id, subject: 'Public liability' });
     expect(await stageOf(o, co)).toBe('submitted');
     const reviewed = (await o.json('GET', mk(co))).evidence[0];
-    expect(reviewed).toMatchObject({ reviewLabel: 'Sighted by BIZOMAT', review: { status: 'verified', reviewer: 'Ob Admin' } });
+    expect(reviewed).toMatchObject({ reviewLabel: 'Sighted by KEVOS®', review: { status: 'verified', reviewer: 'Ob Admin' } });
     expect(await alerts(co)).toEqual(expect.arrayContaining(['supplier_submitted', 'supplier_evidence_reviewed', 'supplier_identity_checked']));
     // the staff detail and the dashboard
     const d = await admin.json('GET', `${A}/suppliers/${co}`);
@@ -122,7 +122,7 @@ describe('the automated identity look-up', () => {
     let r = await runIdentityLookup(withAbr, co, null);
     expect(r).toMatchObject({ outcome: 'verified', source: 'abn_lookup' });
     const auto = await env.DB.prepare("SELECT checked_by, checked_by_name, check_type FROM mkt_checks WHERE company_id = ? AND area = 'identity'").bind(co).first<any>();
-    expect(auto).toMatchObject({ checked_by: null, checked_by_name: 'BIZOMAT automated check (ABN Lookup)', check_type: 'abn_registry' });
+    expect(auto).toMatchObject({ checked_by: null, checked_by_name: 'KEVOS® automated check (ABN Lookup)', check_type: 'abn_registry' });
     expect((await o.json('GET', mk(co))).checks.find((k: any) => k.type === 'abn_registry').automated).toBe(true);
     const checksBefore = Number((await env.DB.prepare('SELECT COUNT(*) AS n FROM mkt_checks WHERE company_id = ?').bind(co).first<any>()).n);
     // a different name, cancelled, not found, unreachable: recorded, no check, still submitted
@@ -230,7 +230,7 @@ describe('reviewers, isolation and no way round approval', () => {
     await admin.json('POST', `${A}/suppliers/${co}/checks`, { checkType: 'licence_sighted', result: 'failed', evidenceId: lic.id, subject: 'Pressure licence' });
     await env.DB.prepare('UPDATE mkt_evidence SET issued_on = ?, expires_on = ? WHERE id = ?').bind(day(-400), day(-1), iso.id).run();
     const ev = (await o.json('GET', mk(co))).evidence;
-    expect(ev.find((e: any) => e.id === lic.id).reviewLabel).toBe('Not accepted by BIZOMAT');
+    expect(ev.find((e: any) => e.id === lic.id).reviewLabel).toBe('Not accepted by KEVOS®');
     expect(ev.find((e: any) => e.id === iso.id).reviewLabel).toBe('Expired');
     expect((await admin.req('POST', `${A}/suppliers/${co}/checks`, { checkType: 'certificate_sighted', result: 'passed', evidenceId: iso.id, subject: 'ISO 9001' })).status).toBe(409);
   });

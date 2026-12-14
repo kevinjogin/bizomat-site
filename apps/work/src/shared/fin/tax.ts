@@ -1,10 +1,10 @@
-// Australian GST for BIZOMAT Finance: the tax codes a business workspace starts with, the BAS labels each counts
+// Australian GST for KEVOS® Finance: the tax codes a business workspace starts with, the BAS labels each counts
 // toward, and the arithmetic. Checked against the ATO's guidance on 13 Nov 2026:
 //   * GST is 10%; a GST-inclusive price contains one-eleventh GST;
 //   * Simpler BAS (the default for GST turnover under $10 million) reports G1, 1A and 1B; full reporting adds G2, G3,
 //     G10 and G11 (ato.gov.au, "GST reporting methods");
 //   * G1 total sales and G10/G11 purchases include GST; 1A is GST on sales, 1B GST on purchases.
-// The figures help a person prepare a BAS. BIZOMAT does not lodge it, and this is not certified tax software.
+// The figures help a person prepare a BAS. KEVOS® does not lodge it, and this is not certified tax software.
 //
 // New Zealand GST and United Kingdom VAT (catalogue module 19, 10 Dec 2026) work the same way: a workspace's country picks
 // its tax regime, which gives the codes it starts with and the return worksheet. Checked on 10 Dec 2026:
@@ -15,7 +15,7 @@
 //   * United Kingdom: VAT is 20% standard and 5% reduced; the VAT Return has nine boxes: VAT on sales (1), VAT reclaimed
 //     on purchases (4), net VAT (5), sales and purchases excluding VAT (6 and 7); boxes 2, 8 and 9 are for trade in goods
 //     between Northern Ireland and the EU only (HMRC VAT Notice 700/12).
-// BIZOMAT files no return with Inland Revenue or HMRC (it is not Making Tax Digital software) and claims no compliance.
+// KEVOS® files no return with Inland Revenue or HMRC (it is not Making Tax Digital software) and claims no compliance.
 
 export const BAS_LABELS = {
   G1: 'Total sales (including any GST)',
@@ -209,7 +209,7 @@ export interface ReturnBox {
   box: string;
   label: string;
   cents: number;
-  /** Entered by hand on the return (BIZOMAT shows 0). */
+  /** Entered by hand on the return (KEVOS® shows 0). */
   manual?: boolean;
   total?: boolean;
 }

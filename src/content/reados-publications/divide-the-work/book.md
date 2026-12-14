@@ -4,8 +4,8 @@ subtitle: "Specialisation, learning, changeovers, balance and the extent of the 
 description: "When to split work into specialised roles in a small engineering business, what specialisation gains and costs, and how market size, stock and balance decide whether it pays."
 category: Business
 tags: [operations, process-improvement, strategy, people, startups]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -38,7 +38,7 @@ references:
   - title: "Factors Affecting the Cost of Airplanes, Journal of the Aeronautical Sciences, vol. 3, no. 4, pp. 122–128"
     creator: "T. P. Wright"
     year: "1936"
-    note: "Origin of the learning-curve relation used by the BIZOMAT tool in Chapter 2."
+    note: "Origin of the learning-curve relation used by the KEVOS® tool in Chapter 2."
   - title: "Model Code of Practice: Hazardous manual tasks"
     creator: "Safe Work Australia"
     year: "current model code"
@@ -71,7 +71,7 @@ The book is for owners, managers and engineers in small manufacturing and engine
 
 Read the chapters in order. Chapter 1 sets out the case and the overall gain. Chapters 2 to 4 take Smith's three gains one at a time. Chapter 5 asks whether the market is large enough to justify dividing the work. Chapters 6 and 7 deal with balancing the divided work and the stock it needs. Chapter 8 covers the waiting that specialised roles can create, and Chapter 9 the costs of narrow work and the option of buying specialist work from another business. Each chapter ends with an exercise and a worked answer.
 
-The calculations use several BIZOMAT tools: staffing need, learning curve, set-up reduction value, jig and fixture return, capacity check, bottleneck and line balance, WIP and lead time, queue wait, and hire or outsource. Each chapter states what the tool calculates and where its model stops.
+The calculations use several KEVOS® tools: staffing need, learning curve, set-up reduction value, jig and fixture return, capacity check, bottleneck and line balance, WIP and lead time, queue wait, and hire or outsource. Each chapter states what the tool calculates and where its model stops.
 
 ## The running case
 
@@ -79,7 +79,7 @@ This is an illustration. A regional stainless steel fabrication business makes h
 
 A distributor offers a contract for a new bench design at fifteen a week, delivered to two capital cities several hundred kilometres away. The owner must decide whether to hire more generalists or reorganise the work into stations. The book follows that decision from the first estimate to a working station team, including the parts that go wrong.
 
-All businesses, people, prices, times and results in the case are invented for teaching. They are not BIZOMAT work. Money values are in Australian dollars and exclude GST unless stated.
+All businesses, people, prices, times and results in the case are invented for teaching. They are not KEVOS® work. Money values are in Australian dollars and exclude GST unless stated.
 
 ## Source limits and professional responsibility
 

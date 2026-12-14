@@ -7,7 +7,7 @@ tags:
   - systems
   - operations
   - validation
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

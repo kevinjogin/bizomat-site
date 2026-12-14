@@ -1,4 +1,4 @@
-// BIZOMAT edge proxy: request and response header hygiene, the client IP trust model, cookies and log redaction.
+// KEVOS® edge proxy: request and response header hygiene, the client IP trust model, cookies and log redaction.
 // Pure functions (tested in test/headers.test.mjs).
 //
 // Trust model (who may tell the proxy the client's IP address and scheme)
@@ -210,7 +210,7 @@ export function upstreamRequestHeaders(rawHeaders, ctx) {
  * Response headers for the client, as a flat raw list: hop-by-hop headers removed; HSTS added on production
  * hosts and X-Robots-Tag: noindex on the preview host when the backend did not send them.
  *
- * `app`: the answer comes from a signed-in application (work: BIZOMAT ERP and its tools; cad: CAD Automation). Those
+ * `app`: the answer comes from a signed-in application (work: KEVOS® ERP and its tools; cad: CAD Automation). Those
  * pages are not for search engines (the public pages about them are /systems/...), so they get X-Robots-Tag: noindex,
  * nofollow unless the app sent its own. A header, not a robots.txt Disallow: Google only sees noindex on pages it may
  * crawl, and a disallowed address can still be listed (without its content) when something links to it. robots.txt

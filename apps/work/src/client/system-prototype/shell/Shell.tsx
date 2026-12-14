@@ -97,7 +97,7 @@ export function Shell() {
       </button>
       <div className="erp-banner" role="note" ref={banner}>
         <PIcon name="info" size={14} />
-        <span>Design prototype: demonstration data, not connected to BIZOMAT.</span>
+        <span>Design prototype: demonstration data, not connected to KEVOS®.</span>
       </div>
       <Header />
       <div className="erp-body">
@@ -132,7 +132,7 @@ function Header() {
           <PIcon name="menu" />
         </button>
       ) : null}
-      <Link to="/" className="erp-brand" aria-label="BIZOMAT ERP preview home">
+      <Link to="/" className="erp-brand" aria-label="KEVOS® ERP preview home">
         <BrandMark size={28} />
         {!phone ? <Wordmark height={15} /> : null}
         <span className="erp-product">ERP</span>
@@ -304,8 +304,8 @@ function Header() {
             </dl>
           ) : (
             <div className="erp-about">
-              <p>This is a clickable design prototype of BIZOMAT ERP. Every figure, name and record is invented demonstration data. Nothing is saved on a server and nothing is sent.</p>
-              <p>Pages carry their state: Working (an existing BIZOMAT screen, shown here as a mock), Connected (a System screen over existing records) or Planned (a new module).</p>
+              <p>This is a clickable design prototype of KEVOS® ERP. Every figure, name and record is invented demonstration data. Nothing is saved on a server and nothing is sent.</p>
+              <p>Pages carry their state: Working (an existing KEVOS® screen, shown here as a mock), Connected (a System screen over existing records) or Planned (a new module).</p>
               <p>Layouts, favourites, saved views and saved reports are kept on this computer only.</p>
             </div>
           )}

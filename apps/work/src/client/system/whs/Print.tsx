@@ -1,7 +1,7 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7): the printable register pages, outside
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7): the printable register pages, outside
 // the ERP's frame (no rail or side menu on paper), at /erp/c/<company>/whs/print/... (SystemApp.tsx). Each stream's
 // print component reads its own record; registers-common.tsx PrintLayout is the frame (Print, Back, the date printed,
-// "the copy in BIZOMAT ERP is the current one", the references Not verified). Browser print only: no PDF is made on
+// "the copy in KEVOS® ERP is the current one", the references Not verified). Browser print only: no PDF is made on
 // the server, and nothing here is public (the server answers 404 to anyone outside the company).
 //
 //   chemicals/:siteId            hazardous chemicals register of a site            ChemicalsPrint.tsx (stream B)

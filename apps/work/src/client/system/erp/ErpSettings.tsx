@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Releases 2 and 3: the company's purchasing, inventory and manufacturing settings (Administration): the
+// KEVOS® ERP, Releases 2 and 3: the company's purchasing, inventory and manufacturing settings (Administration): the
 // purchase order approval limit, the adjustment approval threshold, negative stock, and the costing method, chosen
 // before the first stock movement and then locked; the over-completion tolerance of manufacturing orders, reserving
 // materials on release, the finished-goods location and the MRP horizon. ERP administrators change them; everyone

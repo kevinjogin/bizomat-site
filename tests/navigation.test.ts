@@ -9,13 +9,13 @@ import { ERP_MODULES } from '../src/data/erp-modules.ts';
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((f) => { const p = join(dir, f); return statSync(p).isDirectory() ? walk(p) : /\.(astro|ts|md|mdx)$/.test(f) ? [p] : []; });
 
-// BIZOMAT navigation, the agreed design (owner, 14 Nov 2026; 20 Nov 2026: "SYSTEMS as a single menu item, with LEARN as
+// KEVOS® navigation, the agreed design (owner, 14 Nov 2026; 20 Nov 2026: "SYSTEMS as a single menu item, with LEARN as
 // a submenu under SYSTEMS"; 25 and 26 Nov 2026: Marketplace as a separate item, after Resources):
 //   Home | Systems (one item; Learn is its submenu) | Resources (free and public) | Marketplace | About | Contact
-// with AI Search and Sign in on the right (one sign-in, BIZOMAT ERP, owner 20 Nov 2026). Systems is BIZOMAT's business
+// with AI Search and Sign in on the right (one sign-in, KEVOS® ERP, owner 20 Nov 2026). Systems is KEVOS®'s business
 // software on one page (src/config/systems.ts); its menu holds two groups, the systems and Learn (the ERP Knowledge
-// Centre, one page at /learn/, src/data/learn/), with Open BIZOMAT ERP across its foot. The applications open inside
-// BIZOMAT ERP. (Before: Learn was a top-level menu of its own, 20 Nov 2026; one menu per product, 13 Nov 2026.)
+// Centre, one page at /learn/, src/data/learn/), with Open KEVOS® ERP across its foot. The applications open inside
+// KEVOS® ERP. (Before: Learn was a top-level menu of its own, 20 Nov 2026; one menu per product, 13 Nov 2026.)
 // These checks state the design itself, so a change to the menus has to change the design here, on purpose.
 const AGREED = [['Home', '/'], ['Systems', '/systems/'], ['Resources', '/resources/'], ['Marketplace', '/marketplace/'], ['About', '/engine-room/'], ['Contact', '/contact/']];
 const linksOf = (n: (typeof NAV)[number]) => menuLinks(n).map((c) => c.href!);
@@ -51,8 +51,8 @@ test('inside the menus: Systems holds the systems and Learn, Resources the free 
   const pairs = (label: string) => group(label).map((c) => [c.label, c.href]);
   assert.deepEqual(systems.groups!.map((g) => g.label), ['Systems', 'Learn']);
   assert.equal(systems.children, undefined, 'the Systems menu is its two groups');
-  assert.deepEqual(pairs('Systems'), [['All systems', '/systems/'], [`All ${ERP_MODULES.length} modules`, '/systems/#modules'], ['BIZOMAT ERP', '/systems/#erp'], ['BIZOMAT CRM', '/systems/#crm'], ['BIZOMAT Finance', '/systems/#finance'], ['BIZOMAT Projects', '/systems/#projects'], ['BIZOMAT Engineering Automation', '/systems/#engineering'], ['BIZOMAT Manufacturing and Operations', '/systems/#manufacturing'], ['BIZOMAT WHS', '/systems/#whs']]);
-  assert.deepEqual([systems.action!.label, systems.action!.href, systems.action!.external], ['Open BIZOMAT ERP', 'https://bizomat.ai/erp/', true]);
+  assert.deepEqual(pairs('Systems'), [['All systems', '/systems/'], [`All ${ERP_MODULES.length} modules`, '/systems/#modules'], ['KEVOS® ERP', '/systems/#erp'], ['KEVOS® CRM', '/systems/#crm'], ['KEVOS® Finance', '/systems/#finance'], ['KEVOS® Projects', '/systems/#projects'], ['KEVOS® Engineering Automation', '/systems/#engineering'], ['KEVOS® Manufacturing and Operations', '/systems/#manufacturing'], ['KEVOS® WHS', '/systems/#whs']]);
+  assert.deepEqual([systems.action!.label, systems.action!.href, systems.action!.external], ['Open KEVOS® ERP', 'https://bizomat.ai/erp/', true]);
   // A planned system says so in its menu entry. Manufacturing and Operations became Available with ERP Release 5 part A
   // (supply chain), the last of its modules: no system is labelled Planned now.
   assert.equal(group('Systems').find((c) => c.href === '/systems/#manufacturing')!.status, undefined);
@@ -68,7 +68,7 @@ test('inside the menus: Systems holds the systems and Learn, Resources the free 
   assert.deepEqual(menu('Resources'), [['Tools', '/tools/'], ['Library', '/reados/'], ['Learning paths', '/resources/#pathways'], ['All resources', '/resources/']]);
   assert.deepEqual(menu('About'), [['The Engine Room', '/engine-room/'], ['From the founder', '/engine-room/#founder'], ['Test record', '/engine-room/#tests']]);
   assert.deepEqual(AI_SEARCH, { href: '/#ai-search', label: 'AI Search' });
-  // One account, one sign-in (owner, 20 Nov 2026): BIZOMAT ERP, where every system opens; CAD Automation takes the same
+  // One account, one sign-in (owner, 20 Nov 2026): KEVOS® ERP, where every system opens; CAD Automation takes the same
   // account. No sign-in menu, no second sign-in anywhere on the website.
   assert.deepEqual(SIGN_IN, { label: 'Sign in', href: 'https://bizomat.ai/erp/login' });
   assert.doesNotMatch(read('src/components/Header.astro'), /signin-menu|SIGN_IN\.map/);
@@ -119,7 +119,7 @@ test('inside the menus: Systems holds the systems and Learn, Resources the free 
 
 test('the footer covers products, resources, company and the applications, with the legal pages on every page', () => {
   const pairs = [...FOOTER_NAV.products, ...FOOTER_NAV.resources, ...FOOTER_NAV.company, ...FOOTER_NAV.apps, ...FOOTER_NAV.legal].map((n) => [n.label, n.href]);
-  for (const pair of [['All systems', '/systems/'], ['Knowledge Centre', '/learn/'], ['BIZOMAT ERP', '/systems/#erp'], ['BIZOMAT CRM', '/systems/#crm'], ['BIZOMAT Finance', '/systems/#finance'], ['BIZOMAT Projects', '/systems/#projects'], ['BIZOMAT Engineering Automation', '/systems/#engineering'], ['Sign in to BIZOMAT ERP', 'https://bizomat.ai/erp/login'], ['Resources (free)', '/resources/'], ['Tools', '/tools/'], ['Library', '/reados/'], ['Home', '/'], ['About', '/engine-room/'], ['Contact', '/contact/'], ['Solutions', '/solutions/'], ['Privacy Policy', '/privacy/'], ['Terms of Use', '/terms/'], ['Disclaimer', '/disclaimer/']]) {
+  for (const pair of [['All systems', '/systems/'], ['Knowledge Centre', '/learn/'], ['KEVOS® ERP', '/systems/#erp'], ['KEVOS® CRM', '/systems/#crm'], ['KEVOS® Finance', '/systems/#finance'], ['KEVOS® Projects', '/systems/#projects'], ['KEVOS® Engineering Automation', '/systems/#engineering'], ['Sign in to KEVOS® ERP', 'https://bizomat.ai/erp/login'], ['Resources (free)', '/resources/'], ['Tools', '/tools/'], ['Library', '/reados/'], ['Home', '/'], ['About', '/engine-room/'], ['Contact', '/contact/'], ['Solutions', '/solutions/'], ['Privacy Policy', '/privacy/'], ['Terms of Use', '/terms/'], ['Disclaimer', '/disclaimer/']]) {
     assert.ok(pairs.some(([l, h]) => l === pair[0] && h === pair[1]), `footer has ${pair[0]}`);
   }
   const labels = [...NAV, ...NAV.flatMap((n) => menuLinks(n)), ...pairs.map(([label]) => ({ label }))].map((n) => n.label);
@@ -142,8 +142,8 @@ test('breadcrumbs say Tools and Library, never WORKOS or READOS', () => {
 
 test('the Library page has its SEO title, and the names WORKOS and READOS are retired from visible text', () => {
   const page = read('src/pages/reados/index.astro');
-  assert.match(page, /exactTitle="Engineering, Manufacturing & Business Knowledge Library \| BIZOMAT"/);
-  assert.match(page, /The BIZOMAT Library brings together/);
+  assert.match(page, /exactTitle="Engineering, Manufacturing & Business Knowledge Library \| KEVOS®"/);
+  assert.match(page, /The KEVOS® Library brings together/);
   assert.match(page, /title="Library"/);
   assert.match(read('src/pages/tools/index.astro'), /title="Tools"/);
 });

@@ -1,4 +1,4 @@
-// Asset Management and Maintenance in BIZOMAT ERP: the shapes the API returns (src/worker/maintenance), the fixed lists
+// Asset Management and Maintenance in KEVOS® ERP: the shapes the API returns (src/worker/maintenance), the fixed lists
 // with their plain-language labels, and the data hooks. The server decides what each person may see and do; the
 // screens only show it.
 import { useQuery } from '@tanstack/react-query';

@@ -1,4 +1,4 @@
-// The BIZOMAT platform catalogue: public facts about the applications and the website's own sections.
+// The KEVOS® platform catalogue: public facts about the applications and the website's own sections.
 //
 // One source for the product pages (/systems/#engineering, /work/, /systems/#crm, /systems/#finance and their guides), the homepage cards, the Engine Room (/engine-room/) and the AI search index
 // (/discovery-index.json "pages"). Every entry is PUBLIC: product descriptions, documentation and page addresses.
@@ -13,7 +13,7 @@
 //                        apps/work/src/worker/fin/ (reports.ts REPORTS, ledger.ts), migrations/0011_finance.sql, docs/finance/README.md
 // Keep it that way: when a capability changes in an app, change it here in the same commit.
 
-export type PlatformArea = 'CAD Automation' | 'Project Management' | 'Customer Relationship Management' | 'Finance' | 'Resources' | 'BIZOMAT';
+export type PlatformArea = 'CAD Automation' | 'Project Management' | 'Customer Relationship Management' | 'Finance' | 'Resources' | 'KEVOS®';
 export type PlatformKind = 'Product' | 'Capability' | 'Documentation' | 'Integration' | 'Page';
 
 export interface PlatformEntry {
@@ -33,7 +33,7 @@ export const CAD = {
   formerly: 'CADOS',
   headline: 'Your AI assistant, working in SOLIDWORKS on your own computer.',
   summary:
-    'BIZOMAT CAD Automation connects Claude, ChatGPT or another assistant that supports MCP connectors to SOLIDWORKS on your PC. You describe the part, the change or the check; it builds native, editable features in your own files.',
+    'KEVOS® CAD Automation connects Claude, ChatGPT or another assistant that supports MCP connectors to SOLIDWORKS on your PC. You describe the part, the change or the check; it builds native, editable features in your own files.',
   /** 30 SOLIDWORKS tools plus request_upload (apps/cad/opensketch/mcp_server.py; tests/test_app_pages.py keeps it equal). */
   toolCount: 34,
   capabilities: [
@@ -45,7 +45,7 @@ export const CAD = {
     { title: 'Checks before changes', text: 'Every feature is rebuilt on an OpenCascade kernel first, so the expected volume and size are known before SOLIDWORKS is touched. Deletions ask you to confirm on your computer.' },
   ],
   steps: [
-    { title: 'Install on Windows', text: 'One installer adds the SOLIDWORKS add-in and the BIZOMAT Companion, a small tray app that starts with Windows.' },
+    { title: 'Install on Windows', text: 'One installer adds the SOLIDWORKS add-in and the KEVOS® Companion, a small tray app that starts with Windows.' },
     { title: 'Pair the computer', text: 'Sign in once from the Companion. The computer gets its own key, kept in Windows and never exported.' },
     { title: 'Connect your assistant', text: 'Add the connector address in Claude, ChatGPT or another MCP app and sign in. The assistant now has the SOLIDWORKS tools.' },
     { title: 'Ask in plain language', text: 'Describe the work. Each command goes over an outgoing HTTPS link to your computer and runs in your SOLIDWORKS session.' },
@@ -60,7 +60,7 @@ export const WORK = {
   formerly: 'KEVOS Work',
   headline: 'Projects, tasks and teams in one shared workspace.',
   summary:
-    'BIZOMAT Project Management brings your projects, tasks, documents and dashboards into one place. Plan the work, assign it, track progress and automate the routine steps.',
+    'KEVOS® Project Management brings your projects, tasks, documents and dashboards into one place. Plan the work, assign it, track progress and automate the routine steps.',
   views: ['Table', 'Kanban', 'Calendar', 'Timeline and Gantt', 'Chart', 'Workload', 'Form', 'Map', 'Files'],
   columnTypes: 25,
   widgetTypes: 11,
@@ -83,7 +83,7 @@ export const CRM = {
   short: 'CRM',
   headline: 'Customers, leads and deals, managed with your team.',
   summary:
-    'BIZOMAT Customer Relationship Management (CRM) keeps your contacts, companies, leads, deals and follow-ups in one shared place. Work your pipeline on a board, plan every activity and see what is closing from live reports.',
+    'KEVOS® Customer Relationship Management (CRM) keeps your contacts, companies, leads, deals and follow-ups in one shared place. Work your pipeline on a board, plan every activity and see what is closing from live reports.',
   capabilities: [
     { title: 'Contacts and companies', text: 'Everyone you deal with and the businesses they work for: several emails and phone numbers, tags, custom fields, pictures and logos, and a warning before you add a duplicate.' },
     { title: 'Leads you can qualify', text: 'Statuses from New to Converted, a lead score that explains itself, and conversion into a contact, a company and a deal in one step.' },
@@ -134,7 +134,7 @@ export const FINANCE = {
   name: 'Finance',
   headline: 'Personal, household and business money, on a proper ledger.',
   summary:
-    'BIZOMAT Finance keeps your accounts, transactions, quotes, invoices, credit notes, bills, budgets and reports in one place, for personal, household and business money. Every entry is double-entry and balanced, with GST for Australian businesses.',
+    'KEVOS® Finance keeps your accounts, transactions, quotes, invoices, credit notes, bills, budgets and reports in one place, for personal, household and business money. Every entry is double-entry and balanced, with GST for Australian businesses.',
   capabilities: [
     { title: 'Workspaces for every part of your money', text: 'Personal, household and business workspaces, as many businesses as you need. A personal workspace stays private until you invite someone; a household shares its accounts with the people you invite.' },
     { title: 'Double-entry underneath', text: 'Every transaction, invoice, bill and payment writes a balanced journal. Posted entries are never edited or deleted: a change reverses and reposts, and a locked period refuses anything dated inside it.' },
@@ -171,7 +171,7 @@ export const FINANCE = {
   /** How often recurring records repeat (apps/work/src/shared/fin/dates.ts, FREQUENCIES). */
   frequencies: ['Weekly', 'Fortnightly', 'Monthly', 'Quarterly', 'Yearly'],
   limits:
-    'BIZOMAT Finance does not connect to banks and never asks for internet banking passwords: you import statements you download. It records payments; it does not make them. The GST report is a worksheet to check against your records before you lodge a BAS with the ATO; BIZOMAT does not lodge, and is not a certified tax, payroll or statutory accounting product.',
+    'KEVOS® Finance does not connect to banks and never asks for internet banking passwords: you import statements you download. It records payments; it does not make them. The GST report is a worksheet to check against your records before you lodge a BAS with the ATO; KEVOS® does not lodge, and is not a certified tax, payroll or statutory accounting product.',
 } as const;
 
 // ---------- Resources (formerly kevos.com Tools and Library) ----------
@@ -187,13 +187,13 @@ const W = 'Project Management';
 const M = 'Customer Relationship Management';
 const F = 'Finance';
 const R = 'Resources';
-const P = 'BIZOMAT';
+const P = 'KEVOS®';
 
 export const PLATFORM_CATALOG: readonly PlatformEntry[] = [
   // CAD Automation
-  { id: 'page:cad', title: 'BIZOMAT CAD Automation', summary: CAD.summary, url: '/systems/#engineering', area: C, kind: 'Product',
+  { id: 'page:cad', title: 'KEVOS® CAD Automation', summary: CAD.summary, url: '/systems/#engineering', area: C, kind: 'Product',
     keywords: 'solidworks automation automate cad design engineering automation ai assistant claude chatgpt mcp connector parts assemblies drawings model modelling 3d cados' },
-  { id: 'page:cad-how', title: 'How CAD Automation connects your AI assistant to SOLIDWORKS', summary: 'Your assistant calls the MCP tools; BIZOMAT checks each step and sends it over an outgoing HTTPS link to the Companion and add-in on your computer, where SOLIDWORKS does the work.', url: '/systems/#engineering-how', area: C, kind: 'Capability',
+  { id: 'page:cad-how', title: 'How CAD Automation connects your AI assistant to SOLIDWORKS', summary: 'Your assistant calls the MCP tools; KEVOS® checks each step and sends it over an outgoing HTTPS link to the Companion and add-in on your computer, where SOLIDWORKS does the work.', url: '/systems/#engineering-how', area: C, kind: 'Capability',
     keywords: 'mcp model context protocol connector add-in addin companion windows local execution outbound https pairing architecture how it works connect' },
   { id: 'page:cad-capabilities', title: 'CAD Automation capabilities: parts, assemblies and drawings', summary: 'Sketches, extrudes, revolves, holes, fillets, patterns, mates, interference checks, native drawings with section and detail views, a bill of materials, STEP, IGES and Parasolid import, and STEP, STL, PDF, DWG and DXF export.', url: '/systems/#engineering-capabilities', area: C, kind: 'Capability',
     keywords: 'sketch extrude revolve sweep loft fillet chamfer hole pattern mirror shell draft mate interference drawing slddrw section view detail view bill of materials bom pdf dwg dxf step stl iges parasolid import export equations parameters dimensions fasteners screws bearings' },
@@ -203,7 +203,7 @@ export const PLATFORM_CATALOG: readonly PlatformEntry[] = [
     keywords: 'tools commands operations sw_status sw_batch sw_add_features sw_create_drawing sw_export sw_import sw_selftest api list supported commands' },
   { id: 'page:cad-security', title: 'CAD Automation security', summary: 'Signed commands, a key per computer, sign-in for every AI app, confirmation before deletions, and your model files stay on your computer.', url: '/systems/#engineering-security', area: C, kind: 'Capability',
     keywords: 'security signed commands device key oauth sign-in privacy local files confirmation permissions' },
-  { id: 'doc:cad', title: 'How to use BIZOMAT CAD Automation: guide and tutorials', summary: 'Set-up in BIZOMAT ERP, connecting your AI assistant, the self test, troubleshooting and security, step by step.', url: '/learn/#cad-automation', area: C, kind: 'Documentation',
+  { id: 'doc:cad', title: 'How to use KEVOS® CAD Automation: guide and tutorials', summary: 'Set-up in KEVOS® ERP, connecting your AI assistant, the self test, troubleshooting and security, step by step.', url: '/learn/#cad-automation', area: C, kind: 'Documentation',
     keywords: 'documentation docs guide help troubleshooting connector address oauth self test faq manual' },
   { id: 'int:mcp', title: 'Integrations: Claude, ChatGPT and other MCP apps', summary: 'CAD Automation works with any assistant that supports remote MCP servers over Streamable HTTP: add the connector address and sign in.', url: '/systems/#engineering-how', area: C, kind: 'Integration',
     keywords: 'integration integrations claude chatgpt mcp clients streamable http connector oauth ai apps assistant cursor' },
@@ -211,7 +211,7 @@ export const PLATFORM_CATALOG: readonly PlatformEntry[] = [
     keywords: 'solidworks integration add-in addin api 2022 dassault native features task pane' },
 
   // Project Management
-  { id: 'page:work', title: 'BIZOMAT Project Management', summary: WORK.summary, url: '/systems/#projects', area: W, kind: 'Product',
+  { id: 'page:work', title: 'KEVOS® Project Management', summary: WORK.summary, url: '/systems/#projects', area: W, kind: 'Product',
     keywords: 'project management projects task management tasks teams collaboration work management boards planning tracking progress monday asana trello workflow' },
   { id: 'page:work-views', title: 'Project Management views: Table, Kanban, Calendar, Gantt and more', summary: 'Nine views on one shared data model: Table, Kanban, Calendar, Timeline and Gantt with dependencies and milestones, Chart, Workload, Form, Map and Files.', url: '/systems/#projects-views', area: W, kind: 'Capability',
     keywords: 'table kanban board boards calendar timeline gantt chart workload form map files view views schedule dependencies milestones' },
@@ -227,7 +227,7 @@ export const PLATFORM_CATALOG: readonly PlatformEntry[] = [
     keywords: 'integration integrations slack microsoft teams webhook webhooks api token google sign-in connect systems' },
 
   // Customer Relationship Management (CRM)
-  { id: 'page:crm', title: 'BIZOMAT Customer Relationship Management (CRM)', summary: CRM.summary, url: '/systems/#crm', area: M, kind: 'Product',
+  { id: 'page:crm', title: 'KEVOS® Customer Relationship Management (CRM)', summary: CRM.summary, url: '/systems/#crm', area: M, kind: 'Product',
     keywords: 'crm customer relationship management customers clients contacts companies accounts leads prospects deals opportunities sales pipeline sales team selling follow ups hubspot pipedrive salesforce' },
   { id: 'page:crm-pipeline', title: 'CRM pipelines and deals: a board you drag deals across', summary: 'Several pipelines with your own stages and probabilities, a drag-and-drop board with Won and Lost, products and services on each deal, weighted value and stage history.', url: '/systems/#crm-pipeline', area: M, kind: 'Capability',
     keywords: 'pipeline pipelines deals deal board kanban stages probability weighted forecast won lost opportunity sales process products quote' },
@@ -241,13 +241,13 @@ export const PLATFORM_CATALOG: readonly PlatformEntry[] = [
     keywords: 'crm automation automations workflow triggers reminders notify follow up assign owner sales automation' },
   { id: 'page:crm-roles', title: 'CRM organisations, roles and permissions', summary: 'Several organisations per account, six roles from Owner to Viewer, permissions per module and action, invitations, teams and an audit trail.', url: '/systems/#crm-roles', area: M, kind: 'Capability',
     keywords: 'organisations roles permissions team members invite invitations owner administrator manager sales executive viewer access audit trail multi company' },
-  { id: 'doc:crm-guide', title: 'How to use BIZOMAT Customer Relationship Management: guide and tutorials', summary: 'Step by step: create an organisation, invite your team, add customers, work leads and deals, plan follow-ups, read reports and set up automations.', url: '/learn/#crm', area: M, kind: 'Documentation',
+  { id: 'doc:crm-guide', title: 'How to use KEVOS® Customer Relationship Management: guide and tutorials', summary: 'Step by step: create an organisation, invite your team, add customers, work leads and deals, plan follow-ups, read reports and set up automations.', url: '/learn/#crm', area: M, kind: 'Documentation',
     keywords: 'crm guide user guide how to help getting started tutorial manual instructions set up import contacts csv invite team' },
   { id: 'int:crm', title: 'CRM integrations: email logging, calendar, CSV and Project Management', summary: CRM.integrations, url: '/systems/#crm-integrations', area: M, kind: 'Integration',
     keywords: 'crm integrations email gmail outlook microsoft 365 calendar ics csv import export project management tasks' },
 
   // Finance
-  { id: 'page:finance', title: 'BIZOMAT Finance: accounts, invoices, budgets and reports', summary: FINANCE.summary, url: '/systems/#finance', area: F, kind: 'Product',
+  { id: 'page:finance', title: 'KEVOS® Finance: accounts, invoices, budgets and reports', summary: FINANCE.summary, url: '/systems/#finance', area: F, kind: 'Product',
     keywords: 'finance accounting bookkeeping money budget budgeting personal finance household business accounts ledger double entry xero myob quickbooks invoices bills expenses income gst bas small business accounting software' },
   { id: 'page:finance-workspaces', title: 'Finance workspaces: personal, household and business', summary: FINANCE.capabilities[0].text, url: '/systems/#finance-workspaces', area: F, kind: 'Capability',
     keywords: 'personal household family business multiple businesses workspaces private shared partner invite members switch' },
@@ -261,11 +261,11 @@ export const PLATFORM_CATALOG: readonly PlatformEntry[] = [
     keywords: 'reports profit and loss p&l income statement balance sheet cash flow statement trial balance general ledger aged receivables payables gst bas worksheet budget forecast csv pdf export' },
   { id: 'page:finance-gst', title: 'Finance: GST and BAS for Australian businesses', summary: 'Configurable GST codes (inclusive, exclusive, GST-free, input-taxed), cash or accrual basis, and a BAS worksheet with labels G1, 1A and 1B (and G2, G3, G10, G11 for full reporting). A worksheet to check, not a lodgement.', url: '/systems/#finance-gst', area: F, kind: 'Capability',
     keywords: 'gst bas australia ato business activity statement tax codes gst free input taxed g1 1a 1b cash accrual financial year abn tax invoice' },
-  { id: 'doc:finance-guide', title: 'How to use BIZOMAT Finance: guide and tutorials', summary: 'Step by step: create a workspace, set up accounts and categories, record and import transactions, reconcile, invoice, pay bills, budget, read reports and invite people.', url: '/learn/#finance', area: F, kind: 'Documentation',
+  { id: 'doc:finance-guide', title: 'How to use KEVOS® Finance: guide and tutorials', summary: 'Step by step: create a workspace, set up accounts and categories, record and import transactions, reconcile, invoice, pay bills, budget, read reports and invite people.', url: '/learn/#finance', area: F, kind: 'Documentation',
     keywords: 'finance guide user guide how to help getting started tutorial manual instructions set up import statement reconcile invoice budget gst' },
 
   // Resources
-  { id: 'page:resources', title: 'BIZOMAT Resources', summary: RESOURCES.summary, url: '/resources/', area: R, kind: 'Page',
+  { id: 'page:resources', title: 'KEVOS® Resources', summary: RESOURCES.summary, url: '/resources/', area: R, kind: 'Page',
     keywords: 'resources calculators tools books guides library learning free reference' },
   { id: 'page:tools', title: 'Tools: engineering, manufacturing and business calculators', summary: 'Calculators that show their method and run in your browser, grouped by topic, with an input guide for every field.', url: '/tools/', area: R, kind: 'Page',
     keywords: 'tools calculators calculator calculate compute engineering dimensions units conversion design checks manufacturing business costing' },
@@ -275,21 +275,21 @@ export const PLATFORM_CATALOG: readonly PlatformEntry[] = [
     keywords: 'learning paths course courses learn study training education curriculum' },
 
   // Platform
-  { id: 'page:engine-room', title: 'The Engine Room: proof that BIZOMAT works', summary: 'What BIZOMAT has built and how it works: architecture, real screens, test results, the engineering record and how the applications connect.', url: '/engine-room/', area: P, kind: 'Page',
+  { id: 'page:engine-room', title: 'The Engine Room: proof that KEVOS® works', summary: 'What KEVOS® has built and how it works: architecture, real screens, test results, the engineering record and how the applications connect.', url: '/engine-room/', area: P, kind: 'Page',
     keywords: 'engine room proof of work evidence demonstration screenshots architecture technical proof how it works tests results test record system diagram engineering record' },
-  { id: 'page:founder', title: 'The Engine Room: from the founder', summary: 'Why BIZOMAT exists, from its founder, and the principles it runs on.', url: '/engine-room/#founder', area: P, kind: 'Page',
+  { id: 'page:founder', title: 'The Engine Room: from the founder', summary: 'Why KEVOS® exists, from its founder, and the principles it runs on.', url: '/engine-room/#founder', area: P, kind: 'Page',
     keywords: 'about company founder mission team story who principles background' },
-  { id: 'doc:learn', title: 'BIZOMAT ERP Knowledge Centre', summary: 'Learn BIZOMAT ERP: a guide to every module, step-by-step tutorials, end-to-end workflows, answered questions and troubleshooting, all searchable.', url: '/learn/', area: P, kind: 'Documentation',
+  { id: 'doc:learn', title: 'KEVOS® ERP Knowledge Centre', summary: 'Learn KEVOS® ERP: a guide to every module, step-by-step tutorials, end-to-end workflows, answered questions and troubleshooting, all searchable.', url: '/learn/', area: P, kind: 'Documentation',
     keywords: 'knowledge centre knowledge center help centre help center learn tutorial tutorials how to guide guides user guide manual faq questions getting started training onboarding erp modules workflows troubleshooting support documentation' },
-  { id: 'doc:learn-workflows', title: 'BIZOMAT ERP workflows, step by step', summary: 'End-to-end processes across modules: lead to customer, deal to invoice, procure to pay, bill of materials to production, sales order to delivery, maintenance and safety.', url: '/learn/#workflows', area: P, kind: 'Documentation',
+  { id: 'doc:learn-workflows', title: 'KEVOS® ERP workflows, step by step', summary: 'End-to-end processes across modules: lead to customer, deal to invoice, procure to pay, bill of materials to production, sales order to delivery, maintenance and safety.', url: '/learn/#workflows', area: P, kind: 'Documentation',
     keywords: 'workflow workflows process processes end to end lead to cash procure to pay order to delivery make to order engineering change maintenance request incident tutorial how to' },
-  { id: 'doc:manufacturing-guide', title: 'How to use BIZOMAT Manufacturing and Operations: guide and tutorials', summary: 'Step by step in BIZOMAT ERP: buy in Procurement, keep stock in Inventory, make products and plan with MRP, check quality, look after assets, and sell and ship in Supply Chain.', url: '/learn/#manufacturing', area: P, kind: 'Documentation',
+  { id: 'doc:manufacturing-guide', title: 'How to use KEVOS® Manufacturing and Operations: guide and tutorials', summary: 'Step by step in KEVOS® ERP: buy in Procurement, keep stock in Inventory, make products and plan with MRP, check quality, look after assets, and sell and ship in Supply Chain.', url: '/learn/#manufacturing', area: P, kind: 'Documentation',
     keywords: 'erp manufacturing operations guide user guide how to procurement purchase orders inventory stock warehouse mrp production shop floor quality inspections maintenance work orders supply chain sales orders shipments dispatch delivery returns' },
-  { id: 'doc:whs-guide', title: 'How to use BIZOMAT WHS (Health and Safety): guide and tutorials', summary: 'Step by step in BIZOMAT ERP, Health and Safety: report hazards and incidents, assess risk, investigate, record regulator notifications, close actions, and keep the registers of chemicals, asbestos, emergency plans, first aid and consultation.', url: '/learn/#whs', area: P, kind: 'Documentation',
+  { id: 'doc:whs-guide', title: 'How to use KEVOS® WHS (Health and Safety): guide and tutorials', summary: 'Step by step in KEVOS® ERP, Health and Safety: report hazards and incidents, assess risk, investigate, record regulator notifications, close actions, and keep the registers of chemicals, asbestos, emergency plans, first aid and consultation.', url: '/learn/#whs', area: P, kind: 'Documentation',
     keywords: 'whs ohs work health and safety safety management hazard hazards incident incidents near miss injury risk assessment jsa swms investigation root cause corrective actions regulator notification notifiable sds msds safety data sheet hazardous chemicals register asbestos register emergency plan evacuation drill first aid kit first aider toolbox talk consultation' },
-  { id: 'page:privacy', title: 'Privacy policy', summary: 'What BIZOMAT collects, why, where it is kept and your rights.', url: '/privacy/', area: P, kind: 'Page',
+  { id: 'page:privacy', title: 'Privacy policy', summary: 'What KEVOS® collects, why, where it is kept and your rights.', url: '/privacy/', area: P, kind: 'Page',
     keywords: 'privacy policy personal data data protection retention deletion cookies' },
-  { id: 'page:terms', title: 'Terms of use', summary: 'The terms for using the BIZOMAT website and applications.', url: '/terms/', area: P, kind: 'Page',
+  { id: 'page:terms', title: 'Terms of use', summary: 'The terms for using the KEVOS® website and applications.', url: '/terms/', area: P, kind: 'Page',
     keywords: 'terms of use terms and conditions agreement acceptable use liability' },
   { id: 'page:disclaimer', title: 'Disclaimer', summary: 'Limits of AI output, calculations and CAD automation, and your responsibility to verify engineering work.', url: '/disclaimer/', area: P, kind: 'Page',
     keywords: 'disclaimer liability ai output verification engineering responsibility' },

@@ -8,7 +8,7 @@
 //
 // Credit notes: a credit to a customer, on its own or against an invoice. Approving one posts the reverse of a sale
 // (income and GST debited, the customer's receivable credited). Its credit is then applied to the customer's invoices
-// (which posts nothing: both sit in the same receivable) or paid back to them (a refund, recorded only: BIZOMAT does not
+// (which posts nothing: both sit in the same receivable) or paid back to them (a refund, recorded only: KEVOS® does not
 // move money).
 
 import { HttpError, newId, notFound, now, placeholders } from '../lib/util';

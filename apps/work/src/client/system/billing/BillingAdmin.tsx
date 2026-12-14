@@ -63,7 +63,7 @@ export function BillingAdmin({ founder }: { founder: boolean }) {
             <dt>API key</dt><dd>{o.config.keyKind === 'rk' ? 'Restricted key (recommended)' : 'Secret key: replace it with a restricted key'}</dd>
             <dt>Webhook signing secrets</dt><dd>{o.config.webhookSecrets}</dd>
             <dt>Seat changes</dt><dd>{o.config.proration}</dd>
-            <dt>GST (Stripe Tax)</dt><dd>{o.config.automaticTax ? 'Calculated by Stripe' : 'Off until BIZOMAT’s GST registration is recorded in Stripe'}</dd>
+            <dt>GST (Stripe Tax)</dt><dd>{o.config.automaticTax ? 'Calculated by Stripe' : 'Off until KEVOS®’s GST registration is recorded in Stripe'}</dd>
             <dt>Grace after a failed payment</dt><dd>{o.config.graceDays} days</dd>
           </dl>
         ) : (

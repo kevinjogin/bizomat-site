@@ -1,4 +1,4 @@
-// BIZOMAT Finance: workspaces (personal, household, business), members, invitations, roles and permissions, and
+// KEVOS® Finance: workspaces (personal, household, business), members, invitations, roles and permissions, and
 // isolation between workspaces.
 import { describe, expect, it } from 'vitest';
 import { PASSWORD, raw, signup, uniqueEmail } from './helpers';
@@ -170,14 +170,14 @@ describe('the /finance address', () => {
     const cookie = cookies[0].split(';')[0];
     const csrf = ((await res.json()) as any).csrfToken;
     expect((await raw('POST', '/finance/api/fin/orgs', { body: { name: 'Mounted books', kind: 'personal' }, cookie, csrf })).status).toBe(201);
-    // One system: Finance's pages open inside BIZOMAT System, at /erp/finance.
+    // One system: Finance's pages open inside KEVOS® System, at /erp/finance.
     const old = await raw('GET', '/finance/o/x/dashboard', { cookie, headers: { Accept: 'text/html' } });
     expect(old.headers.get('Location')).toBe('/erp/finance/o/x/dashboard');
     const page = await raw('GET', '/erp/finance/o/x/dashboard', { cookie, headers: { Accept: 'text/html' } });
     expect(page.status).toBe(200);
     const html = await page.text();
     expect(html).toContain('<base href="/erp/finance/">');
-    expect(html).toContain('<title>BIZOMAT ERP</title>');
+    expect(html).toContain('<title>KEVOS® ERP</title>');
     // Without a cookie: through /tasks, where a Project Management session carries over.
     const anon = await raw('GET', '/erp/finance/o/abc/transactions?q=rent', { headers: { Accept: 'text/html' } });
     expect(anon.status).toBe(302);

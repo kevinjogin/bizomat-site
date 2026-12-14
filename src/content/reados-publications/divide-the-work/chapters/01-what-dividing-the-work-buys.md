@@ -42,7 +42,7 @@ That is **485 minutes**, just over 8 hours, of labour per bench.
 
 ## How many people it would take
 
-The [staffing need tool](/tools/staffing-need/) in BIZOMAT Tools converts a workload into a staffing requirement. It multiplies the units required by the labour minutes per unit to get workload hours, divides by each person's productive hours (available hours multiplied by an efficiency), and reports the full-time equivalents needed and the whole number of people. Its own guidance notes that rounding up is only a screen: skill mix, coverage, leave and variation also matter.
+The [staffing need tool](/tools/staffing-need/) in KEVOS® Tools converts a workload into a staffing requirement. It multiplies the units required by the labour minutes per unit to get workload hours, divides by each person's productive hours (available hours multiplied by an efficiency), and reports the full-time equivalents needed and the whole number of people. Its own guidance notes that rounding up is only a screen: skill mix, coverage, leave and variation also matter.
 
 The business works about 250 days a year, so fifteen benches a week is about 750 benches a year. The owner allows 1,520 available hours a year per person, after leave, public holidays, training and toolbox meetings, and an efficiency of 85% for the time actually spent on bench work.
 

@@ -72,7 +72,7 @@ const workflow: Workflow = {
       },
       {
         title: "Choose one way to invoice",
-        body: "Either invoice the accepted quote in Finance with Create invoice (all of it, or a percentage for progress invoices), or choose Make a draft invoice on the deal for one line with the deal's title and value. Use one way only: BIZOMAT does not stop both, and the customer would be invoiced twice.",
+        body: "Either invoice the accepted quote in Finance with Create invoice (all of it, or a percentage for progress invoices), or choose Make a draft invoice on the deal for one line with the deal's title and value. Use one way only: KEVOS® does not stop both, and the customer would be invoiced twice.",
         where: "Make a draft invoice",
       },
       {

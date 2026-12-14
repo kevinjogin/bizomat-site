@@ -7,7 +7,7 @@ tags:
   - design
   - manufacturing
   - quality
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -200,4 +200,4 @@ Ratios and proportion underpin drawing scales, drive ratios, mixtures, dilutions
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

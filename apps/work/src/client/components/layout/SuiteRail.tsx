@@ -1,4 +1,4 @@
-// BIZOMAT ERP's module rail: one workspace for signed-in people (owner, 14 Nov 2026). Every tool opens inside the ERP
+// KEVOS® ERP's module rail: one workspace for signed-in people (owner, 14 Nov 2026). Every tool opens inside the ERP
 // at /erp/<tool> (src/worker/mount.ts), and this rail sits at the left of each one, so moving between them never leaves
 // the ERP. On a phone it is a bar along the bottom. The modules (owner, 20 Nov 2026): Dashboard, Project Management (My
 // Work and Project Management in one), Sales and CRM, Finance and Accounting, Product Management, Engineering (Design,
@@ -45,14 +45,14 @@ const MODULES: Module[] = [
   { id: 'procurement', label: 'Procurement', title: 'Procurement: suppliers, requisitions, quotations, purchase orders and receipts', icon: 'inbox', to: '/procurement', active: own(/^\/(c\/[^/]+\/)?procurement(\/|$)/) },
   { id: 'warehouse', label: 'Warehouse', title: 'Warehouse: stock, warehouses, movements and counts; sales orders, picking, dispatch, deliveries and returns', icon: 'archive', to: '/warehouse', active: own(/^\/(c\/[^/]+\/)?(warehouse|inventory|supply-chain)(\/|$)/) },
   { id: 'maintenance', label: 'Maintenance', title: 'Maintenance: requests, work orders, assets, preventive maintenance and inspections', icon: 'wrench', to: '/maintenance', active: own(/^\/(c\/[^/]+\/)?maintenance(\/|$)/) },
-  { id: 'whs', label: 'Health and Safety', title: 'Health and Safety (BIZOMAT WHS): hazards, incidents, risk assessments, investigations, regulator notification records and actions', icon: 'shield', to: '/whs', active: own(/^\/(c\/[^/]+\/)?whs(\/|$)/) },
+  { id: 'whs', label: 'Health and Safety', title: 'Health and Safety (KEVOS® WHS): hazards, incidents, risk assessments, investigations, regulator notification records and actions', icon: 'shield', to: '/whs', active: own(/^\/(c\/[^/]+\/)?whs(\/|$)/) },
   // The modules framework (20 Nov 2026): People and HR, and All modules (the 97-module catalogue, every new module and what
   // is waiting for you).
-  // BIZOMAT Marketplace (flags marketplace_enabled and marketplace_rfq): the company's supplier profile and its requests
+  // KEVOS® Marketplace (flags marketplace_enabled and marketplace_rfq): the company's supplier profile and its requests
   // for quotation; the page says so while it is not open for the company.
   { id: 'marketplace', label: 'Marketplace', title: 'Marketplace: your supplier profile, and requests for quotation sent and received. Free for every business.', icon: 'globe', to: '/marketplace', active: own(/^\/(c\/[^/]+\/)?marketplace(\/|$)/) },
   { id: 'people', label: 'People and HR', title: 'People and HR: employees, leave, recruitment, onboarding, training, performance and payroll', icon: 'users', to: '/m/hr', active: own(/^\/(c\/[^/]+\/)?m\/(hr|recruitment|onboarding|training|performance|payroll)(\/|$)/) },
-  { id: 'modules', label: 'All modules', title: 'All modules: the 97 modules of BIZOMAT ERP, a search across them, and what is waiting for you', icon: 'layers', to: '/modules', active: own(/^\/(c\/[^/]+\/)?(modules|inbox)(\/|$)|^\/(c\/[^/]+\/)?m\/(?!hr|recruitment|onboarding|training|performance|payroll)[a-z_]+(\/|$)/) },
+  { id: 'modules', label: 'All modules', title: 'All modules: the 97 modules of KEVOS® ERP, a search across them, and what is waiting for you', icon: 'layers', to: '/modules', active: own(/^\/(c\/[^/]+\/)?(modules|inbox)(\/|$)|^\/(c\/[^/]+\/)?m\/(?!hr|recruitment|onboarding|training|performance|payroll)[a-z_]+(\/|$)/) },
   { id: 'reports', label: 'Reports', title: 'Reports: every report of your tools in one place', icon: 'chart', to: '/reports', active: own(/^\/reports(\/|$)|^\/c\/[^/]+\/erp-reports(\/|$)/) },
   { id: 'admin', label: 'Administration', title: 'Administration: company, people, departments, tools, ERP roles and permissions', icon: 'settings', to: '/administration', active: (p) => APP_BASE === '/company' || (IS_SYSTEM && /^\/(administration|admin)(\/|$)|^\/c\/[^/]+\/(settings|erp-roles|erp-settings)/.test(p)) },
 ];
@@ -60,8 +60,8 @@ const MODULES: Module[] = [
 /** Company Admin (flag company_admin_console): shown to the owner and administrators of a company where it is on. */
 const COMPANY_ADMIN: Module = { id: 'company-admin', label: 'Company Admin', title: 'Company Admin: manage your company’s team, roles and access, API tokens and activity', icon: 'users', to: '/company-admin', active: own(/^\/(c\/[^/]+\/)?company-admin(\/|$)/) };
 
-/** The Marketplace and Intelligence staff console: shown to BIZOMAT staff only (its /me answers 404 to everyone else). */
-const MKT_CONSOLE: Module = { id: 'mkt-admin', label: 'Marketplace console', title: 'Marketplace and Intelligence console: supplier review, requests, complaints and research (BIZOMAT staff)', icon: 'shield', to: '/mkt-admin', active: own(/^\/mkt-admin(\/|$)/) };
+/** The Marketplace and Intelligence staff console: shown to KEVOS® staff only (its /me answers 404 to everyone else). */
+const MKT_CONSOLE: Module = { id: 'mkt-admin', label: 'Marketplace console', title: 'Marketplace and Intelligence console: supplier review, requests, complaints and research (KEVOS® staff)', icon: 'shield', to: '/mkt-admin', active: own(/^\/mkt-admin(\/|$)/) };
 
 /** True inside the ERP: the rail is shown and the shell makes room for it (class "in-suite"). */
 export const SUITE_SHELL = SUITE !== '';
@@ -78,8 +78,8 @@ export function SuiteRail() {
   const own: Record<string, string | undefined> = { tasks: toolPaths.tasks, crm: toolPaths.crm, finance: toolPaths.finance };
   const modules = [...(adminCompanies.data?.companies.length ? [...MODULES, COMPANY_ADMIN] : MODULES), ...(mktStaff.data?.roles.length ? [MKT_CONSOLE] : [])].map((m) => (own[m.id] ? { ...m, to: own[m.id]! } : m));
   return (
-    <nav className="suite-rail" aria-label="BIZOMAT ERP modules">
-      <a className="suite-home" href={`${SUITE}/`} title="BIZOMAT ERP" aria-label="BIZOMAT ERP dashboard">
+    <nav className="suite-rail" aria-label="KEVOS® ERP modules">
+      <a className="suite-home" href={`${SUITE}/`} title="KEVOS® ERP" aria-label="KEVOS® ERP dashboard">
         <BrandMark size={30} />
       </a>
       {modules.map((m) => {

@@ -167,7 +167,7 @@ The frame became "⊥ Ø0.02 A", and the supplier's program was changed to evalu
 
 The four clearance holes of one Northgate housing are toleranced at position Ø0.5 mm relative to A and B, regardless of feature size, with a size of Ø9.0 to Ø9.2 mm. The measuring machine reports these deviations from true position in that frame: hole 1, Δx = +0.12 and Δy = −0.09 mm; hole 2, +0.21 and +0.10 mm; hole 3, −0.18 and +0.17 mm; hole 4, +0.05 and −0.26 mm. Each hole is within its size limits. Which holes conform? How would the old ±0.1 mm coordinate tolerances have judged them?
 
-**Worked answer.** The [true position tool](/tools/true-position/) in BIZOMAT Tools converts measured deviations into a diametral position and compares it with the allowed tolerance.
+**Worked answer.** The [true position tool](/tools/true-position/) in KEVOS® Tools converts measured deviations into a diametral position and compares it with the allowed tolerance.
 
 | Hole | Δx, Δy (mm) | Position | Ø0.5 position | ±0.1 coordinates |
 |---|---|---|---|---|

@@ -4,8 +4,8 @@ subtitle: "Business management in an Australian Government agency: budgets, appr
 description: "A practical guide to the business manager's job in an Australian Government agency, from budgets and procurement to risk, integrity, people, reporting and advice."
 category: Business
 tags: [finance, operations, leadership, people, communication]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-10
@@ -94,7 +94,7 @@ A business manager in an Australian Government agency keeps the money, the buyin
 
 This book follows that work through ten chapters. It starts with where the business manager sits in the Commonwealth framework, then moves through budgets, approvals, procurement, contracts, risk, integrity and records, the team, plans and reports, and finally advice, stakeholders and the first ninety days in the role. Each chapter ends with an exercise and a worked answer.
 
-The chapters use **the Asset Programs Branch of the Northfield Regional Infrastructure Office**, a fictional agency, as a continuous example. Its business manager, budget, staff, suppliers, contracts and results are invented for teaching. They are not a real agency, a BIZOMAT project or a claim about how any agency works. Delegation limits in the case are the fictional agency's own and are not Commonwealth rules.
+The chapters use **the Asset Programs Branch of the Northfield Regional Infrastructure Office**, a fictional agency, as a continuous example. Its business manager, budget, staff, suppliers, contracts and results are invented for teaching. They are not a real agency, a KEVOS® project or a claim about how any agency works. Delegation limits in the case are the fictional agency's own and are not Commonwealth rules.
 
 Amounts are in Australian dollars. The Commonwealth Procurement Rules state their thresholds and values inclusive of GST, and the case follows that convention unless a figure says otherwise.
 
@@ -102,4 +102,4 @@ Amounts are in Australian dollars. The Commonwealth Procurement Rules state thei
 
 This is general education, not legal, financial or employment advice, and not an official publication of any agency. Law and policy change, and every agency adds its own Accountable Authority Instructions, delegations and procedures. Before you act, check the version of each rule in force and your agency's own instructions, and ask your finance, procurement, legal or HR area when the consequences matter.
 
-The legal and policy statements are drawn from the sources listed below, read on the date shown. The explanations, chapter structure, case, figures and exercises are independently written for BIZOMAT.
+The legal and policy statements are drawn from the sources listed below, read on the date shown. The explanations, chapter structure, case, figures and exercises are independently written for KEVOS®.

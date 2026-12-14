@@ -1,4 +1,4 @@
-// Calendar arithmetic for BIZOMAT Finance on 'YYYY-MM-DD' dates (no time zones: a date is the workspace's local day).
+// Calendar arithmetic for KEVOS® Finance on 'YYYY-MM-DD' dates (no time zones: a date is the workspace's local day).
 // The financial year starts on the first day of a configurable month: 1 July in Australia.
 
 const ISO = /^(\d{4})-(\d{2})-(\d{2})$/;

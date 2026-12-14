@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 4 part A reports, inside a company at /erp/c/<company>/erp-reports/<report>: inspection results,
+// KEVOS® ERP, Release 4 part A reports, inside a company at /erp/c/<company>/erp-reports/<report>: inspection results,
 // rejection rates by product and by supplier, supplier defects, the NCR register and its ageing, corrective action
 // status and overdue actions, rework, and the cost of poor quality. Each filters as fits it, links every row to its
 // record and exports CSV (src/worker/erp/quality-reports.ts). Figures come only from the company's own records.

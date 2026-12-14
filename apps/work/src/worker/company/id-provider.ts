@@ -1,4 +1,4 @@
-// BIZOMAT sign-in for other BIZOMAT applications (owner's request, 13 Nov 2026: people who use CAD Automation sign in
+// KEVOS® sign-in for other KEVOS® applications (owner's request, 13 Nov 2026: people who use CAD Automation sign in
 // once and reach every tool, as one company account). This app is the sign-in provider: OAuth 2.0 authorization code
 // flow with PKCE (S256), for clients configured in the secret BIZOMAT_ID_CLIENTS (never registered from outside).
 //
@@ -48,7 +48,7 @@ export function idClients(env: Env): IdClient[] {
 
 function clientFor(env: Env, clientId: string, redirectUri: string): IdClient {
   const client = idClients(env).find((c) => c.id === clientId);
-  if (!client) throw new HttpError(400, 'This application is not allowed to use BIZOMAT sign-in.', { code: 'invalid_client' });
+  if (!client) throw new HttpError(400, 'This application is not allowed to use KEVOS® sign-in.', { code: 'invalid_client' });
   // Exact match only: no prefixes, no wildcards.
   if (!client.redirectUris.includes(redirectUri)) throw new HttpError(400, 'This return address is not registered for the application.', { code: 'invalid_redirect_uri' });
   return client;
@@ -63,7 +63,7 @@ export const idAuthorizeRoutes = new Hono<AppEnv>();
 idAuthorizeRoutes.get('/client', async (c) => {
   const client = clientFor(c.env, c.req.query('client_id') ?? '', c.req.query('redirect_uri') ?? '');
   const user = c.get('user');
-  // CAD Automation is BIZOMAT's own application: once its pages open in the ERP (flag cad_redirect, docs/cad/README.md)
+  // CAD Automation is KEVOS®'s own application: once its pages open in the ERP (flag cad_redirect, docs/cad/README.md)
   // the person is not asked again; the authorization is still recorded and audited as for any client.
   const auto = client.id === 'cad' && (await flagOn(c.env.DB, 'cad_redirect').catch(() => false));
   return c.json({ name: client.name, user: { name: user.name, email: user.email }, auto });
@@ -178,7 +178,7 @@ idPublicRoutes.get('/userinfo', async (c) => {
   });
 });
 
-// CAD Automation reports the status of its accounts to BIZOMAT System (system/system.ts shows it in each company):
+// CAD Automation reports the status of its accounts to KEVOS® System (system/system.ts shows it in each company):
 // POST /company/api/id/cad-status with the client "cad"'s credentials (HTTP Basic), a JSON body
 // { accounts: [{ email, emailVerified, sub?, computers, jobs, assistants }] }. Each account replaces its earlier report.
 const short = (n: number) => z.string().trim().max(n);

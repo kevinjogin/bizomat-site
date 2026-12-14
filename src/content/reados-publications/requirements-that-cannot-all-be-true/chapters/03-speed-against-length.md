@@ -40,7 +40,7 @@ This is an illustration. The screw must span more than the travel. The carriage 
 
 The traverse speed sets the screw speed through the lead, the distance the nut moves per revolution. At 1.0 m/s, a 25 mm lead needs 2,400 rpm, a 32 mm lead 1,875 rpm and a 40 mm lead 1,500 rpm. Longer leads reduce the speed, but each lead comes only with certain diameters in the catalogue the builder uses.
 
-The [ball screw critical speed and buckling tool](/tools/ballscrew-limits/) in BIZOMAT Tools calculates the critical (whirling) speed and the Euler buckling load of a screw from its root diameter, unsupported length, end mounting and material, and compares them with the operating speed and axial load, using the shares of each that you allow. It models the screw as a uniform shaft at its root diameter, ignores the stiffness of the nut and supports, and reminds you that nut life and the maker's speed limit for the nut are separate checks.
+The [ball screw critical speed and buckling tool](/tools/ballscrew-limits/) in KEVOS® Tools calculates the critical (whirling) speed and the Euler buckling load of a screw from its root diameter, unsupported length, end mounting and material, and compares them with the operating speed and axial load, using the shares of each that you allow. It models the screw as a uniform shaft at its root diameter, ignores the stiffness of the nut and supports, and reminds you that nut life and the maker's speed limit for the nut are separate checks.
 
 The engineer runs it for three catalogue screws, each with fixed–supported and fixed–fixed mounting, steel at 206 GPa and 7,850 kg/m³, an allowed share of 80% of critical speed, and an axial load of 400 N for acceleration and friction.
 

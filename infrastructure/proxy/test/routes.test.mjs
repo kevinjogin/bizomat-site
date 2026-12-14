@@ -79,7 +79,7 @@ test('bizomat.ai: /tasks and /tasks/... go to work', () => {
   }
 });
 
-test('bizomat.ai: /crm and /crm/... (BIZOMAT CRM) go to work, the app that serves it with Project Management', () => {
+test('bizomat.ai: /crm and /crm/... (KEVOS® CRM) go to work, the app that serves it with Project Management', () => {
   assert.equal(CRM_PATHS.toString(), '/^\\/crm(?:\\/|$)/');
   for (const path of CRM) {
     for (const method of ['GET', 'POST', 'PATCH', 'DELETE']) {
@@ -94,7 +94,7 @@ test('bizomat.ai: /crm and /crm/... (BIZOMAT CRM) go to work, the app that serve
   assert.match(worker, /\/\^\\\/crm\(\?:\\\/\|\$\)\/\.test\(url\.pathname\)/, 'the Worker sends /crm and /crm/... to the same app');
 });
 
-test('bizomat.ai: /company and /company/... (BIZOMAT company accounts) go to work, the app that serves them', () => {
+test('bizomat.ai: /company and /company/... (KEVOS® company accounts) go to work, the app that serves them', () => {
   assert.equal(COMPANY_PATHS.toString(), '/^\\/company(?:\\/|$)/');
   for (const path of COMPANY) {
     for (const method of ['GET', 'POST', 'PATCH', 'PUT', 'DELETE']) {
@@ -108,7 +108,7 @@ test('bizomat.ai: /company and /company/... (BIZOMAT company accounts) go to wor
   assert.match(worker, /\/\^\\\/company\(\?:\\\/\|\$\)\/\.test\(url\.pathname\)/, 'the Worker sends /company and /company/... to the same app');
 });
 
-test('bizomat.ai: /system and /system/... (BIZOMAT System) go to work, the app that serves it; /system-preview/ stays the website\'s', () => {
+test('bizomat.ai: /system and /system/... (KEVOS® System) go to work, the app that serves it; /system-preview/ stays the website\'s', () => {
   assert.equal(SYSTEM_PATHS.toString(), '/^\\/system(?:\\/|$)/');
   for (const path of SYSTEM) {
     for (const method of ['GET', 'POST', 'PATCH', 'PUT', 'DELETE']) {
@@ -128,7 +128,7 @@ test('bizomat.ai: /system and /system/... (BIZOMAT System) go to work, the app t
   assert.match(worker, /\/\^\\\/system\(\?:\\\/\|\$\)\/\.test\(url\.pathname\)/, 'the Worker sends /system and /system/... to the same app');
 });
 
-test('bizomat.ai: /erp and /erp/... (BIZOMAT ERP, the one workspace) go to work; /erp-design-preview/ stays the website\'s', () => {
+test('bizomat.ai: /erp and /erp/... (KEVOS® ERP, the one workspace) go to work; /erp-design-preview/ stays the website\'s', () => {
   assert.equal(ERP_PATHS.toString(), '/^\\/erp(?:\\/|$)/');
   for (const path of ['/erp', '/erp/', '/erp/login', '/erp/crm/o/1', '/erp/tasks/api/health', '/erp/api/system/me', '/erp/assets/index-a1.js']) {
     for (const method of ['GET', 'POST', 'PATCH', 'PUT', 'DELETE']) {
@@ -144,7 +144,7 @@ test('bizomat.ai: /erp and /erp/... (BIZOMAT ERP, the one workspace) go to work;
   assert.match(worker, /\/\^\\\/erp\(\?:\\\/\|\$\)\/\.test\(url\.pathname\)/, 'the Worker sends /erp and /erp/... to the same app');
 });
 
-test('bizomat.ai: /finance and /finance/... (BIZOMAT Finance) go to work, the app that serves it with Project Management', () => {
+test('bizomat.ai: /finance and /finance/... (KEVOS® Finance) go to work, the app that serves it with Project Management', () => {
   assert.equal(FINANCE_PATHS.toString(), '/^\\/finance(?:\\/|$)/');
   for (const path of FINANCE) {
     for (const method of ['GET', 'POST', 'PATCH', 'PUT', 'DELETE']) {
@@ -439,4 +439,20 @@ test('with TASKS_REDIRECT_ORIGIN, bizomat.ai/tasks/... redirects there, prefix o
   assert.equal(at('/tasks/x', '', 'GET', 'bizomat.fly.dev').location, 'https://bizomat.ai/tasks/x');
   // without the setting /tasks/... goes to the work backend, as before
   assert.equal(decide({ host: 'bizomat.ai', method: 'GET', path: '/tasks/x', query: '' }).upstream, 'work');
+});
+
+test('KEVOS primary mode preserves resource paths, program endpoints and the two application services', () => {
+  const route = (host, path, method = 'GET') => decide({ host, path, query: 'tool=batch-traceability', method, kevosPrimary: true });
+  for (const host of ['bizomat.ai','www.bizomat.ai','www.kevos.com']) {
+    assert.equal(route(host,'/tools/').location,'https://kevos.com/tools/?tool=batch-traceability');
+    assert.equal(route(host,'/reados/').status,301);
+  }
+  for (const host of ['kevos.com','bizomat.ai']) {
+    assert.equal(route(host,'/cad/mcp','POST').upstream,'cad');
+    assert.equal(route(host,'/erp/api/me').upstream,'work');
+    assert.equal(route(host,'/api/contact','POST').upstream,'web');
+  }
+  assert.equal(route('kevos.com','/erp/').upstream,'work');
+  assert.equal(route('kevos.com','/reados/').upstream,'web');
+  assert.equal(route('kevos.com.evil.example','/').action,'error');
 });

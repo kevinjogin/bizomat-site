@@ -4,8 +4,8 @@ subtitle: Find the tight section hidden by a comfortable average
 description: Map a sleeve with a setting ring and a bore comparator. Separate local size from directional spread and follow an unexpected tight spot through a second inspection.
 category: Manufacturing
 tags: [manufacturing, quality, design, validation]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-13

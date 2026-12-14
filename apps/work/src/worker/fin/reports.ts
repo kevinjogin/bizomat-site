@@ -1,4 +1,4 @@
-// BIZOMAT Finance reports, all computed from posted journal lines when asked for: nothing is stored or typed in. The
+// KEVOS® Finance reports, all computed from posted journal lines when asked for: nothing is stored or typed in. The
 // balance sheet balances because the ledger does: retained and current-year earnings are worked out from income and
 // expense lines rather than closing entries. Each report returns one table shape that the screen, CSV and PDF share.
 
@@ -533,7 +533,7 @@ export async function budgetActual(db: D1Database, a: FinAccess, p: ReportParams
 // ------------------------------------------------------------------ cash flow forecast
 
 /**
- * A what-if on the cash forecast (BIZOMAT ERP's cash scenarios, apps/work/src/worker/erp/objects/cash.ts): customers and
+ * A what-if on the cash forecast (KEVOS® ERP's cash scenarios, apps/work/src/worker/erp/objects/cash.ts): customers and
  * the business pay some days after the due date, only a share of what customers owe comes in, recurring items are left
  * out, and one-off items are added (a positive amount comes in, a negative one goes out). Nothing is posted.
  */
@@ -774,8 +774,8 @@ export async function gstReport(db: D1Database, a: FinAccess, p: ReportParams): 
       notes: [
         `A worksheet to help prepare your ${info.returnName}, from the tax codes on your records and the return labels each code counts toward.`,
         regime === 'GB'
-          ? 'Boxes 2, 8 and 9 are for trade in goods between Northern Ireland and the EU and are not worked out here. BIZOMAT does not submit VAT Returns, is not Making Tax Digital software and is not certified tax software: check the figures against HMRC guidance or with your accountant, and submit through compatible software.'
-          : 'Adjustments (boxes 9 and 13) are not worked out here. BIZOMAT does not file GST returns with Inland Revenue and is not certified tax software: check the figures against Inland Revenue guidance or with your tax agent before you file.',
+          ? 'Boxes 2, 8 and 9 are for trade in goods between Northern Ireland and the EU and are not worked out here. KEVOS® does not submit VAT Returns, is not Making Tax Digital software and is not certified tax software: check the figures against HMRC guidance or with your accountant, and submit through compatible software.'
+          : 'Adjustments (boxes 9 and 13) are not worked out here. KEVOS® does not file GST returns with Inland Revenue and is not certified tax software: check the figures against Inland Revenue guidance or with your tax agent before you file.',
       ],
     };
   }
@@ -794,7 +794,7 @@ export async function gstReport(db: D1Database, a: FinAccess, p: ReportParams): 
     summary: { ...bas, net },
     notes: [
       'A worksheet to help prepare your Business Activity Statement, from the tax codes on your records. BAS labels show whole dollars.',
-      'BIZOMAT does not lodge a BAS and is not certified tax software. Check the figures against ATO guidance or with your registered tax or BAS agent before you lodge.',
+      'KEVOS® does not lodge a BAS and is not certified tax software. Check the figures against ATO guidance or with your registered tax or BAS agent before you lodge.',
     ],
   };
 }

@@ -1,4 +1,4 @@
-// BIZOMAT Finance in the browser: data hooks, formatting and small helpers shared by every Finance page. The server
+// KEVOS® Finance in the browser: data hooks, formatting and small helpers shared by every Finance page. The server
 // checks every permission (src/worker/fin/access.ts); `perms` here only decides what to show.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';

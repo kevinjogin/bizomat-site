@@ -1,4 +1,4 @@
-/* BIZOMAT Finance: layouts of its own on the app's design system (app.css variables from the BIZOMAT tokens) and the
+/* KEVOS® Finance: layouts of its own on the app's design system (app.css variables from the KEVOS® tokens) and the
    CRM's layout classes (crm.css), which Finance imports too. Only Finance imports this file (src/client/fin/FinApp.tsx),
    so Project Management's and the CRM's screens are unchanged. */
 

@@ -1,4 +1,4 @@
-// BIZOMAT edge proxy: settings from the environment (the entrypoint passes only these to the proxy role).
+// KEVOS® edge proxy: settings from the environment (the entrypoint passes only these to the proxy role).
 //
 //   PORT / PROXY_PORT            listen port (8080, the fly.toml http_service internal_port)
 //   PROXY_HOST                   listen address ('::', all interfaces, IPv6 and IPv4; falls back to 0.0.0.0)
@@ -69,6 +69,7 @@ export function loadConfig(env = process.env) {
       work: env.UPSTREAM_WORK || DEFAULT_UPSTREAMS.work,
       cad: env.UPSTREAM_CAD || DEFAULT_UPSTREAMS.cad,
     },
+    kevosPrimary: env.PROXY_PRIMARY_HOST === 'kevos.com',
     previewRouting: env.BIZOMAT_PREVIEW_ROUTING === '1',
     tasksOrigin: origin(env.TASKS_REDIRECT_ORIGIN, 'TASKS_REDIRECT_ORIGIN'),
     trust: {

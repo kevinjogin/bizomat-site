@@ -29,7 +29,7 @@ The daily capacity here is the number of first counts possible after making sepa
 
 Do not count a second observation of a disputed shelf as tomorrow’s planned visit. Link the recount to the original exception. If new discrepancies regularly consume the reserve, reduce the first count promise or assign investigation capacity explicitly. The worksheets test the arithmetic of the annual plan. The calendar remains the test of whether it can be delivered.
 
-Check annual visits and the daily capacity required by the three classes. See the [BIZOMAT guide](/tools/cycle-counting-planner/) for the inputs and use the [calculator](/tools/?tool=cycle-counting-planner) to check the applicable step.
+Check annual visits and the daily capacity required by the three classes. See the [KEVOS® guide](/tools/cycle-counting-planner/) for the inputs and use the [calculator](/tools/?tool=cycle-counting-planner) to check the applicable step.
 
 Review the preceding method in [Choose an ABC policy](/reados/publications/inventory-accuracy-and-cycle-counting/choose-an-abc-policy/).
 

@@ -36,7 +36,7 @@ describe('the industrial pilot, end to end', () => {
     expect((await upload(so, mk(sco, '/evidence'), { kind: 'insurance', title: 'Too big' }, big)).status).toBe(400);
     expect((await upload(so, mk(sco, '/evidence'), { kind: 'insurance', title: 'Public liability', issuer: 'Insurer Pty Ltd', expiresOn: day(300) }, pdf('liability.pdf', 'PRIVATE-POLICY-NUMBER'))).status).toBe(201);
     await so.json('POST', mk(sco, '/submit'), {});
-    // not listed until BIZOMAT approves
+    // not listed until KEVOS® approves
     expect((await so.req('GET', pub('/suppliers/pilot-precision'))).status).toBe(404);
     await approve(admin, sco);
     const slug = (await so.json('GET', mk(sco))).supplier.slug as string;

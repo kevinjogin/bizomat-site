@@ -29,7 +29,7 @@ Each row represents an independent comparator trial. The work and zero columns a
 
 If the instrument supplies radial motion instead of a calibrated diameter change, stop here and establish the correct transfer relationship. A scale label alone cannot explain a linkage or the way a particular contact assembly responds.
 
-Convert the two signed indications and the assigned ring diameter into a local size for comparison with both limits. See the [BIZOMAT guide](/tools/bore-diameter-measurement/) for the inputs and use the [calculator](/tools/?tool=bore-diameter-measurement) to check the applicable step.
+Convert the two signed indications and the assigned ring diameter into a local size for comparison with both limits. See the [KEVOS® guide](/tools/bore-diameter-measurement/) for the inputs and use the [calculator](/tools/?tool=bore-diameter-measurement) to check the applicable step.
 
 Review the preceding method in [Give each reading an address](/reados/publications/inspecting-precision-bores/give-each-reading-an-address/).
 

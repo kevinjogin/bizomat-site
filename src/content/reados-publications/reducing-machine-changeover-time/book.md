@@ -4,8 +4,8 @@ subtitle: From the last good unit to an approved restart
 description: Follow a packing cell through a change of product. Separate preparation from stopped work, test parallel tasks and trace the minutes between readiness and release.
 category: Manufacturing
 tags: [manufacturing, operations, process-improvement, quality]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-13

@@ -29,7 +29,7 @@ Carry the emergency hours, total hours and event count into the next review. A f
 
 The local fifteen percent line in the exercises is an investigation threshold. It cannot decide whether a response was justified. Protect required responses regardless of the current percentage and investigate prevention opportunities after the event.
 
-Compare combined emergency labour with the local review threshold. See the [BIZOMAT guide](/tools/emergency-maintenance-ratio/) for the inputs and use the [calculator](/tools/?tool=emergency-maintenance-ratio) to check the applicable step.
+Compare combined emergency labour with the local review threshold. See the [KEVOS® guide](/tools/emergency-maintenance-ratio/) for the inputs and use the [calculator](/tools/?tool=emergency-maintenance-ratio) to check the applicable step.
 
 Review the preceding method in [Find the labour you can promise](/reados/publications/managing-the-maintenance-backlog/find-the-labour-you-can-promise/).
 

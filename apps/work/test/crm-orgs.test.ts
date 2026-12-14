@@ -1,4 +1,4 @@
-// BIZOMAT CRM: organisations, memberships, invitations, roles and permissions, and isolation between organisations.
+// KEVOS® CRM: organisations, memberships, invitations, roles and permissions, and isolation between organisations.
 import { describe, expect, it } from 'vitest';
 import { env } from 'cloudflare:test';
 import { raw, signup, uniqueEmail } from './helpers';

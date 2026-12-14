@@ -1,7 +1,7 @@
-// BIZOMAT Marketplace, Phase 2 (src/worker/marketplace/rfq.ts): the whole life of a request for quotation (draft,
+// KEVOS® Marketplace, Phase 2 (src/worker/marketplace/rfq.ts): the whole life of a request for quotation (draft,
 // submitted, sent, responses, quotations and their revisions, comparison, outcome, closed), with several suppliers,
 // clarification, cancellation and expiry; each supplier's quotations, threads and documents out of every other supplier's
-// reach; short-lived document links; requests held for BIZOMAT's review; notifications delivered, skipped and failed.
+// reach; short-lived document links; requests held for KEVOS®'s review; notifications delivered, skipped and failed.
 import { env } from 'cloudflare:test';
 import { describe, expect, it } from 'vitest';
 import { signup } from './helpers';
@@ -242,7 +242,7 @@ describe('the RFQ lifecycle', () => {
     expect((await env.DB.prepare('SELECT status FROM mkt_rfqs WHERE id = ?').bind(c4).first<any>()).status).toBe('expired');
   });
 
-  it('holds a suspicious request for BIZOMAT’s review, which releases or rejects it', async () => {
+  it('holds a suspicious request for KEVOS®’s review, which releases or rejects it', async () => {
     await marketplaceOn();
     const admin = await staff('Hold Admin', ['marketplace_admin']);
     const s1 = await supplier(admin, 'Theta Cast');
@@ -266,7 +266,7 @@ describe('the RFQ lifecycle', () => {
     await b.o.json('POST', mk(b.co, `/rfqs/${r2.id}/submit`), {});
     expect((await admin.req('POST', `/api/mkt-admin/rfqs/${r2.id}/reject`, {})).status).toBe(400);
     await admin.json('POST', `/api/mkt-admin/rfqs/${r2.id}/reject`, { note: 'Advertising, not a request' });
-    expect((await b.o.json('GET', mk(b.co, `/rfqs/${r2.id}`))).rfq).toMatchObject({ status: 'cancelled', cancelReason: 'Not sent by BIZOMAT: Advertising, not a request' });
+    expect((await b.o.json('GET', mk(b.co, `/rfqs/${r2.id}`))).rfq).toMatchObject({ status: 'cancelled', cancelReason: 'Not sent by KEVOS®: Advertising, not a request' });
     // a supplier reports a request it received; the report reaches the console
     const rep = await s1.o.json('POST', '/api/marketplace/reports', { targetType: 'rfq', target: r.id, reason: 'spam', details: 'This looks like advertising.' });
     expect(rep.status).toBe('open');

@@ -226,7 +226,7 @@ export function Register() {
       <div className="page crm-page">
         <PageHeader
           title="Register your company"
-          subtitle="BIZOMAT works as a company: your people, departments, projects, customers and money in one account, with one sign-in. If you work for yourself, register in your own name."
+          subtitle="KEVOS® works as a company: your people, departments, projects, customers and money in one account, with one sign-in. If you work for yourself, register in your own name."
         />
         {options.data?.international ? (
           <div className="card card-pad stack crm-start-form co-register-form">
@@ -255,7 +255,7 @@ export function Register() {
           <DetailsFields d={d} set={set} result={result} />
           <h2 className="crm-subhead">Tools</h2>
           <p className="muted small">Each tool gets its own space for the company. You own them all and choose who else uses each one.</p>
-          <p className="muted small">Registering is free, and so is using BIZOMAT: nothing is charged.</p>
+          <p className="muted small">Registering is free, and so is using KEVOS®: nothing is charged.</p>
           <div className="co-tool-choices">
             {TOOL_APPS.map((app) => {
               const choice = tools[app];

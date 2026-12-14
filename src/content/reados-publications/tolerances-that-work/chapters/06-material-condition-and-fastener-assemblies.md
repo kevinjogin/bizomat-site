@@ -160,7 +160,7 @@ At the worst combination, a housing hole at its smallest size, Ø9.0, sits 0.25 
 
 ### How it is detected
 
-Add the two parts' position tolerances and compare the sum with H − F. For a fixed fastener, the sum must not exceed the total clearance at MMC, here 1.0 mm. The [fastener position tolerance tool](/tools/fastener-position-tolerance/) in BIZOMAT Tools does this division for the floating and fixed cases and flags the projected zone that a threaded part needs. The check can only be made with both drawings side by side, which is why it is so often missed.
+Add the two parts' position tolerances and compare the sum with H − F. For a fixed fastener, the sum must not exceed the total clearance at MMC, here 1.0 mm. The [fastener position tolerance tool](/tools/fastener-position-tolerance/) in KEVOS® Tools does this division for the floating and fixed cases and flags the projected zone that a threaded part needs. The check can only be made with both drawings side by side, which is why it is so often missed.
 
 ### How it is corrected
 
