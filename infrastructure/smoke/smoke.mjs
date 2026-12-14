@@ -519,7 +519,7 @@ async function cadChecks() {
     const r = await onPlatform({ path: '/cad/', headers: { Accept: 'text/html' } });
     if (r.status !== 200 || !/text\/html/.test(r.headers['content-type'] || '')) return { fail: describe(r) };
     if (!/script-src 'self'/.test(r.headers['content-security-policy'] || '')) return { fail: 'no page policy (Content-Security-Policy)' };
-    if (!r.text.includes('href="/cad/ui/cados.css"')) return { fail: 'its links do not name /cad' };
+    if (!r.text.includes('href="/cad/ui/cados.css?v=kevos2"')) return { fail: 'its links do not name /cad' };
     return true;
   });
   await check('cad', 'bizomat.ai/cad/login: the sign-in page', async () => {
