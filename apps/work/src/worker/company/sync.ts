@@ -117,7 +117,7 @@ export async function syncDepartment(db: D1Database, tools: Partial<Record<ToolA
     } else {
       if (!teamId) {
         teamId = newId();
-        stmts.push(db.prepare("INSERT INTO teams (id, workspace_id, name, description, color, created_at) VALUES (?, ?, ?, ?, '#0f766e', ?)").bind(teamId, ws, d.name, d.description, t));
+        stmts.push(db.prepare("INSERT INTO teams (id, workspace_id, name, description, color, created_at) VALUES (?, ?, ?, ?, '#234ed8', ?)").bind(teamId, ws, d.name, d.description, t));
         set.pm_team_id = teamId;
       } else stmts.push(db.prepare('UPDATE teams SET name = ?, description = ? WHERE id = ? AND workspace_id = ?').bind(d.name, d.description, teamId, ws));
       const ids = await inTool(db, 'workspace_members', 'workspace_id', ws, members);

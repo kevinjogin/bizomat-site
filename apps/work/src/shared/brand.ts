@@ -8,8 +8,8 @@ export const PRODUCT = {
 } as const;
 
 /**
- * Colour given to NEW workspaces and folders: KEVOS® teal (BRAND_COLORS.teal in the generated
+ * Colour given to NEW workspaces and folders: KEVOS® blue (BRAND_COLORS.teal in the generated
  * src/client/lib/bizomat-brand.ts; test/brand.test.ts keeps the two equal). Existing workspaces and
  * folders keep the colour their owners chose: no migration rewrites it.
  */
-export const DEFAULT_COLOR = '#0f766e';
+export const DEFAULT_COLOR = '#234ed8';
