@@ -320,7 +320,7 @@ describe('CAD Automation in the ERP', () => {
     expect(refused.status).toBe(409);
   });
 
-  it('maps CAD Automation’s accounts by BIZOMAT id or confirmed email, places them, and keeps an admin’s decision', async () => {
+  it('maps CAD Automation’s accounts by KEVOS® id or confirmed email, places them, and keeps an admin’s decision', async () => {
     const solo = await signup('Sync Solo');
     const soloCo = await company(solo, 'Sync Solo Pty');
     await flag('cad_in_erp', 'company', soloCo);
@@ -431,7 +431,7 @@ describe('CAD Automation in the ERP, contract 2', () => {
     expect(elsewhere?.n).toBe(0);
   });
 
-  it('retires password sign-in only while the flag is on and every account is linked to a BIZOMAT account', async () => {
+  it('retires password sign-in only while the flag is on and every account is linked to a KEVOS® account', async () => {
     const owner = await signup('Pw Owner');
     const co = await company(owner, 'Pw Pty');
     await flag('cad_in_erp', 'company', co);

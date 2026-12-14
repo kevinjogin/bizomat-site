@@ -102,7 +102,7 @@ async function countShadow(db: D1Database, companyId: string) {
 }
 
 export const PLAN_REQUIRED_MESSAGE =
-  'This company has no active BIZOMAT subscription, so its records can be read but not changed. A company administrator can subscribe under Administration, Billing.';
+  'This company has no active KEVOS® subscription, so its records can be read but not changed. A company administrator can subscribe under Administration, Billing.';
 
 /** Middleware on the signed-in API: refuses writes to a registered company's paid tools when enforcement is on and the
  * company is not entitled. Reads always pass. */

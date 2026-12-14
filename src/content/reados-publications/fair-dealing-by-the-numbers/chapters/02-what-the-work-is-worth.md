@@ -23,7 +23,7 @@ This is an illustration. The customer's enquiry describes a vertical cylindrical
 | Allocated overhead | A$2,300 | The workshop's overhead rate applied to this job's hours |
 | Contingency | 8% of the above | Moderate uncertainty in polishing time and material offcuts |
 
-The BIZOMAT [job cost estimate](/tools/job-cost/) adds materials, labour hours multiplied by a loaded rate, equipment or subcontract, and allocated overhead, then applies a contingency percentage to that base. It reports the base, the contingency, the total and each element's share of the base. It flags a contingency under 5% as possibly too thin, and it states clearly that its total is a cost estimate, not a selling price.
+The KEVOS® [job cost estimate](/tools/job-cost/) adds materials, labour hours multiplied by a loaded rate, equipment or subcontract, and allocated overhead, then applies a contingency percentage to that base. It reports the base, the contingency, the total and each element's share of the base. It flags a contingency under 5% as possibly too thin, and it states clearly that its total is a cost estimate, not a selling price.
 
 ```figure
 type: stack
@@ -52,7 +52,7 @@ The 8% contingency deserves a closer look, because it is the part of an estimate
 
 It stops being legitimate when it is sized to produce a result rather than to cover a risk. An estimator who adds 20% "contingency" to a job with little real uncertainty, and then presents the figure to the customer as cost, has hidden margin inside a word that implies something else. If the customer later asks to see the cost build-up, as some industrial buyers do, the description will mislead them about what they are paying for.
 
-The workshop's practice is to set contingency from the uncertainty in specific line items and to write down which items it covers. For the tank, that means the polishing hours and the sheet yield. The BIZOMAT job cost tool's warning when contingency falls below 5% is a reminder in the other direction: an estimate with no allowance for uncertainty is not more honest, only more likely to be wrong. Somewhere between padding and pretending, there is a contingency that a competent estimator could defend line by line. That is the one to use.
+The workshop's practice is to set contingency from the uncertainty in specific line items and to write down which items it covers. For the tank, that means the polishing hours and the sheet yield. The KEVOS® job cost tool's warning when contingency falls below 5% is a reminder in the other direction: an estimate with no allowance for uncertainty is not more honest, only more likely to be wrong. Somewhere between padding and pretending, there is a contingency that a competent estimator could defend line by line. That is the one to use.
 
 A useful test is to ask what would happen to the contingency on a typical job. If the workshop's records show that, across similar tanks, about half the contingency is used on average, the allowance is doing its job. If it is never used, it has become margin, and it should either be reduced or moved into the stated margin where it belongs.
 
@@ -60,7 +60,7 @@ A useful test is to ask what would happen to the contingency on a typical job. I
 
 A price is not cost plus whatever the market will bear. It is cost plus a margin that the business has decided, in advance, represents a fair return for its management, risk and continuity. The workshop's policy for one-off stainless work is a gross margin of 28% of the selling price.
 
-The BIZOMAT [price from target margin](/tools/price-builder/) tool divides cost by one minus the target margin to find the selling price, and reports the equivalent markup on cost and the gross profit. It notes that its prices exclude GST and refuses a margin of 100% or more, which no price can reach.
+The KEVOS® [price from target margin](/tools/price-builder/) tool divides cost by one minus the target margin to find the selling price, and reports the equivalent markup on cost and the gross profit. It notes that its prices exclude GST and refuses a margin of 100% or more, which no price can reach.
 
 ```figure
 type: formula

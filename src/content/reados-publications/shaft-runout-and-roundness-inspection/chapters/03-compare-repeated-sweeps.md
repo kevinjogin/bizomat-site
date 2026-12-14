@@ -29,7 +29,7 @@ These paired readings describe two observations per position on one setup. They 
 
 The following records include the closure mark and use a separate fourteen micrometre cosine as the first sweep. The decision column compares each absolute difference with three. The original eight marks occur every third row beginning at zero and excluding the final return. The extra points help locate where the two sweeps first separate.
 
-Compare the first and repeat sweeps at eight matching angles and find the largest absolute difference. See the [BIZOMAT guide](/tools/dial-indicator-repeatability/) for the inputs and use the [calculator](/tools/?tool=dial-indicator-repeatability) to check the applicable step.
+Compare the first and repeat sweeps at eight matching angles and find the largest absolute difference. See the [KEVOS® guide](/tools/dial-indicator-repeatability/) for the inputs and use the [calculator](/tools/?tool=dial-indicator-repeatability) to check the applicable step.
 
 Review the preceding method in [Read a signed sweep](/reados/publications/shaft-runout-and-roundness-inspection/read-a-signed-sweep/).
 

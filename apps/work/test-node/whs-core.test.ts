@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1 on the Node runtime (node:sqlite and the data folder's file store), over real HTTP: migration
+// KEVOS® WHS, Release 1 on the Node runtime (node:sqlite and the data folder's file store), over real HTTP: migration
 // 0026 is additive (it only creates whs_ tables, their indexes and triggers on them, lists no extensible kinds in a
 // CHECK, and leaves every earlier table as it was); a hazard reported with a photo, rated, controlled, its action
 // refused without evidence then completed, verified and closed; a serious incident flagged only by a rule verified by a
@@ -109,7 +109,7 @@ const photo = (kind: string, id: string) => {
 };
 const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
-describe('BIZOMAT WHS on the Node runtime', () => {
+describe('KEVOS® WHS on the Node runtime', () => {
   it('takes a hazard from a report with a photo to closure, refusing completion without evidence', async () => {
     const s = await signup('Node WHS Owner');
     const own = (await json(s, 'GET', '/api/maintenance/companies')).companies.find((c: any) => c.kind === 'own');

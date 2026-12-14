@@ -1,4 +1,4 @@
-// BIZOMAT operational excellence tools
+// KEVOS® operational excellence tools
 window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
   "batch-traceability": {
     "purpose": "Combine verified and uncertain production runs and reconcile overlapping serial ranges.",
@@ -38,7 +38,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "GS1, What is the GS1 Traceability Standard?, https://support.gs1.org/support/solutions/articles/43000734535-what-is-the-gs1-traceability-standard-",
       "Microsoft Learn, Item Tracing, https://learn.microsoft.com/en-us/dynamics365/business-central/application/base-application/page/microsoft.inventory.tracking.item-tracing",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "recall-reconciliation": {
@@ -79,7 +79,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "GS1, What is the GS1 Traceability Standard?, https://support.gs1.org/support/solutions/articles/43000734535-what-is-the-gs1-traceability-standard-",
       "Microsoft Learn, Item Tracing, https://learn.microsoft.com/en-us/dynamics365/business-central/application/base-application/page/microsoft.inventory.tracking.item-tracing",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "mock-recall-performance": {
@@ -121,7 +121,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "GS1, What is the GS1 Traceability Standard?, https://support.gs1.org/support/solutions/articles/43000734535-what-is-the-gs1-traceability-standard-",
       "Microsoft Learn, Item Tracing, https://learn.microsoft.com/en-us/dynamics365/business-central/application/base-application/page/microsoft.inventory.tracking.item-tracing",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "warranty-claim-rate": {
@@ -162,7 +162,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "ASQ, Cost of Quality, https://asq.org/quality-resources/cost-of-quality",
       "Microsoft Learn, Process returns or cancellations, https://learn.microsoft.com/en-us/dynamics365/business-central/purchasing-how-process-purchase-returns-cancellations",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "poor-quality-cost": {
@@ -204,7 +204,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "ASQ, Cost of Quality, https://asq.org/quality-resources/cost-of-quality",
       "Microsoft Learn, Process returns or cancellations, https://learn.microsoft.com/en-us/dynamics365/business-central/purchasing-how-process-purchase-returns-cancellations",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "supplier-cost-recovery": {
@@ -248,7 +248,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "ASQ, Cost of Quality, https://asq.org/quality-resources/cost-of-quality",
       "Microsoft Learn, Process returns or cancellations, https://learn.microsoft.com/en-us/dynamics365/business-central/purchasing-how-process-purchase-returns-cancellations",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   }
 });

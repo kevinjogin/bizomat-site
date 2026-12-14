@@ -1,4 +1,4 @@
-// Same-origin /api/contact for the existing BIZOMAT contact form. No enquiry storage.
+// Same-origin /api/contact for the existing KEVOS® contact form. No enquiry storage.
 import { CONTACT_LIMITS, CONTACT_METHODS, HONEYPOT_FIELD, normalise, validate, type ContactErrors } from '../../lib/contact.ts';
 import type { MailEnv } from './mail.ts';
 import { composeContactEmail, CONTACT_EMAIL, CONTACT_FAILURE, type ContactEmailBinding } from './cloudflare-mail.ts';
@@ -11,9 +11,9 @@ export interface ContactEnv extends MailEnv, RateLimitEnv {
   ALLOWED_ORIGINS?: string;
 }
 const MAX_BODY_BYTES = 32_000;
-// Hosts the Turnstile check may report: the BIZOMAT site and its former address, which still serves during the move.
+// Hosts the Turnstile check may report: the KEVOS® site and its former address, which still serves during the move.
 /** The hosts a Turnstile token may come from: the website's production hosts only. */
-const HOSTNAMES = new Set(['bizomat.ai', 'www.bizomat.ai']);
+const HOSTNAMES = new Set(['bizomat.ai', 'www.bizomat.ai', 'kevos.com', 'www.kevos.com']);
 const SUCCESS = 'Thank you. Your message has been sent.';
 const TURNSTILE_ERROR = 'Please complete a fresh spam check and try again.';
 const LIMITS: Record<string, number> = {
@@ -70,7 +70,7 @@ async function verifyTurnstile(token: string, request: Request, secret: string):
     });
     if (!res.ok) return 'unavailable';
     const data = await res.json() as { success?: unknown; hostname?: unknown; action?: unknown };
-    return data?.success === true && data.action === 'contact' && typeof data.hostname === 'string' && HOSTNAMES.has(data.hostname) ? 'valid' : 'invalid';
+    return data?.success === true && data.action === 'contact' && typeof data.hostname === 'string' && HOSTNAMES.has(data.hostname) && data.hostname.replace(/^www[.]/, '') === new URL(request.url).hostname.replace(/^www[.]/, '') ? 'valid' : 'invalid';
   } catch { return 'unavailable'; }
 }
 export async function handleContact(request: Request, env: ContactEnv): Promise<Response> {

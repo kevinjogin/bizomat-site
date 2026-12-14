@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 3: Manufacturing at /erp/c/<company>/manufacturing: manufacturing orders (a list with search,
+// KEVOS® ERP, Release 3: Manufacturing at /erp/c/<company>/manufacturing: manufacturing orders (a list with search,
 // filters, sort, paging and CSV; each order with its materials, operations, time, output, inspections, finished-goods
 // receipts, costs, amendments, files and history), the shop floor (ShopFloor.tsx, made for a phone), planning (the
 // master production schedule, MRP and rough-cut capacity, and each product's planning data), work centres with their

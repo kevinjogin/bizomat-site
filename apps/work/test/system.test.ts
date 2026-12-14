@@ -1,4 +1,4 @@
-// BIZOMAT System (src/worker/system): every person's own company, their tools grouped by the company that holds them,
+// KEVOS® System (src/worker/system): every person's own company, their tools grouped by the company that holds them,
 // isolation between companies, CAD Automation status scoped to a company, the CAD status report and the super
 // admin's console.
 import { SELF, env } from 'cloudflare:test';
@@ -189,7 +189,7 @@ describe('CAD Automation in the System', () => {
     await joinCompany(owner, company.id, admin, 'admin');
     await joinCompany(owner, company.id, member, 'member');
     const report = (c: Client, pc: string) => ({ email: c.email, emailVerified: true, computers: [{ name: pc, online: true, solidworks: '2024 SP2' }], jobs: [{ id: `job-${pc}`, tool: 'sw_add_features', status: 'done', at: Date.now() }], assistants: [{ app: 'Claude', lastUsed: Date.now() }] });
-    // The member's report is matched by their BIZOMAT account id, the others' by confirmed email.
+    // The member's report is matched by their KEVOS® account id, the others' by confirmed email.
     const res = await cadReport([report(owner, 'OWNER-PC'), report(admin, 'ADMIN-PC'), { ...report(member, 'MEMBER-PC'), email: uniqueEmail('elsewhere'), sub: member.userId }, report(outsider, 'OUTSIDER-PC')]);
     expect(res.status).toBe(200);
 

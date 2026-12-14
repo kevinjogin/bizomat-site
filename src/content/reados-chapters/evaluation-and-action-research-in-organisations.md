@@ -7,7 +7,7 @@ tags:
   - validation
   - process-improvement
   - leadership
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -219,4 +219,4 @@ Evaluation applies research methods to judge whether initiatives achieve their p
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

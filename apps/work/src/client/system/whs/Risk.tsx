@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: risk assessments (JSA, JHA, SWMS and the other kinds) and the risk register. An assessment is
+// KEVOS® WHS, Release 1: risk assessments (JSA, JHA, SWMS and the other kinds) and the risk register. An assessment is
 // the task in steps, each hazard with its harm, the people affected, the initial and residual rating on the company's
 // matrix, and controls tagged with the hierarchy of controls. Approval by someone who did not draft it, revisions with
 // the reason for review, and the heat map of initial and residual risk.

@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1 (src/worker/erp): products and engineering, change control, multi-level bills of materials,
+// KEVOS® ERP, Release 1 (src/worker/erp): products and engineering, change control, multi-level bills of materials,
 // engineering documents and the supplier master. The owner's Scenario A runs end to end; the rest checks each rule the
 // brief sets: cycles refused, explosion, where-used, cost roll-up with missing costs and other currencies, revision
 // comparison, segregation of duties, a concurrent release refused, the supplier lifecycle and its Finance link (refused

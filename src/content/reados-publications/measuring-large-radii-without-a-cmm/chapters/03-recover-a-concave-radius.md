@@ -46,7 +46,7 @@ A common mistake drops the square of the rise as a small term. Here that shortcu
 
 A circular arc is an assumption in this calculation. A different curve could pass through the central observation while making the same two tangencies. The reverse calculation tests internal consistency. A useful challenge requires a fresh observation, such as another span on known sound material.
 
-Use the outside span, common roll diameter and central height to recover the template radius. See the [BIZOMAT guide](/tools/arc-radius-rolls/) for the inputs and use the [calculator](/tools/?tool=arc-radius-rolls) to check the applicable step.
+Use the outside span, common roll diameter and central height to recover the template radius. See the [KEVOS® guide](/tools/arc-radius-rolls/) for the inputs and use the [calculator](/tools/?tool=arc-radius-rolls) to check the applicable step.
 
 Review the preceding method in [Find the roll centres](/reados/publications/measuring-large-radii-without-a-cmm/find-the-roll-centres/).
 

@@ -1,4 +1,4 @@
-// BIZOMAT company accounts: /api/company (owner's request, 13 Nov 2026). People work as a company; the company runs
+// KEVOS® company accounts: /api/company (owner's request, 13 Nov 2026). People work as a company; the company runs
 // one Project Management workspace, one CRM organisation and one Finance business workspace, gives each person a
 // role in each, and has departments that appear in every tool. See src/worker/company/access.ts (roles),
 // verify.ts (registration checks), sync.ts (keeping the tools in step) and summary.ts (the control centre's numbers).
@@ -122,7 +122,7 @@ export async function checkDetails(env: Env, d: Details, opts: { exceptCompanyId
       out.abn = abn;
       out.abnStatus = 'format_ok';
       const taken = await env.DB.prepare('SELECT id FROM co_companies WHERE abn = ? AND deleted_at IS NULL AND id != ?').bind(abn, opts.exceptCompanyId ?? '').first();
-      if (taken) problems.push({ field: 'abn', message: 'A BIZOMAT company account already uses this ABN. Ask its owner to invite you, or contact BIZOMAT support if it is yours.' });
+      if (taken) problems.push({ field: 'abn', message: 'A KEVOS® company account already uses this ABN. Ask its owner to invite you, or contact KEVOS® support if it is yours.' });
       if (opts.lookup !== false) {
         const r = await abrLookup(env, abn);
         if (r.status === 'active') {
@@ -943,7 +943,7 @@ one.post('/transfer', async (c) => {
 
 // ------------------------------------------------------------------ support access (R5)
 
-/** BIZOMAT support's access to this company: who, why, until when. The owner and administrators see it and can end it. */
+/** KEVOS® support's access to this company: who, why, until when. The owner and administrators see it and can end it. */
 one.get('/support', async (c) => {
   const a = await requireCompany(c, 'admin');
   const rows = await c.env.DB
@@ -951,7 +951,7 @@ one.get('/support', async (c) => {
     .bind(a.companyId)
     .all<{ id: string; reason: string; starts_at: number; ends_at: number; revoked_at: number | null; admin: string | null }>();
   const t = now();
-  return c.json(rows.results.map((g) => ({ id: g.id, admin: g.admin ?? 'BIZOMAT support', reason: g.reason, startsAt: g.starts_at, endsAt: g.ends_at, endedAt: g.revoked_at, active: !g.revoked_at && g.starts_at <= t && g.ends_at > t })));
+  return c.json(rows.results.map((g) => ({ id: g.id, admin: g.admin ?? 'KEVOS® support', reason: g.reason, startsAt: g.starts_at, endsAt: g.ends_at, endedAt: g.revoked_at, active: !g.revoked_at && g.starts_at <= t && g.ends_at > t })));
 });
 
 one.post('/support/:id/end', async (c) => {

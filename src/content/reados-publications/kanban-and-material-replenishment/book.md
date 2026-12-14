@@ -4,8 +4,8 @@ subtitle: How to keep a line supplied without filling the aisle
 description: Follow a fitting from the store to an assembly bench. Size a card loop, compare two bins and test whether one internal delivery route can keep up with the shift.
 category: Manufacturing
 tags: [manufacturing, quality, operations, process-improvement]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-14

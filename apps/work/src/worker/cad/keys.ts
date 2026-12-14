@@ -85,7 +85,7 @@ export interface CadPerms {
   delete: boolean;
   /** Whose computers, commands and exports the person sees. */
   scope: 'all' | 'team' | 'own';
-  /** For scope 'team': the BIZOMAT ids of the person's team, themselves included. */
+  /** For scope 'team': the KEVOS® ids of the person's team, themselves included. */
   team: string[];
 }
 

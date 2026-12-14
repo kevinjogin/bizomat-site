@@ -60,7 +60,7 @@ caption: This is an illustration. From the shop's own records. Each was an end s
 - First-off rejects on the 15 standard jobs | Baseline recorded | Down by about a third
 ```
 
-Then it compares the lathe's work on a like-for-like basis. The [before and after comparison tool](/tools/before-after/) in BIZOMAT Tools compares cycle time, unit cost and defect rate before and after a change, and reports how many measures improved, held or worsened, with a warning to confirm the result over a representative period before standardising. For the lathe's recurring jobs, with the average time per part including each job's share of changeover, the owner enters **6.8 minutes** before and **5.9 minutes** after, unit costs of **A$14.20** and **A$12.60**, and defect rates of **3.1%** and **2.2%**.
+Then it compares the lathe's work on a like-for-like basis. The [before and after comparison tool](/tools/before-after/) in KEVOS® Tools compares cycle time, unit cost and defect rate before and after a change, and reports how many measures improved, held or worsened, with a warning to confirm the result over a representative period before standardising. For the lathe's recurring jobs, with the average time per part including each job's share of changeover, the owner enters **6.8 minutes** before and **5.9 minutes** after, unit costs of **A$14.20** and **A$12.60**, and defect rates of **3.1%** and **2.2%**.
 
 The tool reports **improved** on all three measures: cycle time **13.2%** better, unit cost **11.3%** better, and the defect rate **0.9 points** better.
 

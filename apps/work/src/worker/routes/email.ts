@@ -78,8 +78,8 @@ emailAdminRoutes.get('/workspaces/:ws/email', async (c) => {
     replyTo: cfg.replyTo,
     sandbox: cfg.sandbox,
     webhookConfigured: cfg.webhookConfigured,
-    // Brevo decides whether the sender and domain are verified; BIZOMAT cannot see that, so it says so.
-    senderVerification: 'Check in Brevo: Senders, domains and dedicated IPs (BIZOMAT cannot read this setting)',
+    // Brevo decides whether the sender and domain are verified; KEVOS® cannot see that, so it says so.
+    senderVerification: 'Check in Brevo: Senders, domains and dedicated IPs (KEVOS® cannot read this setting)',
     dailyLimit: cfg.dailyLimit,
     criticalReserve: cfg.criticalReserve,
     sentToday: today,

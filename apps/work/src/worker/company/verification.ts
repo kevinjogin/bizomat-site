@@ -203,7 +203,7 @@ export const STATUS_LABELS: Record<RegistrationStatus, string> = {
 
 const ACTION: Partial<Record<RegistrationStatus, string>> = {
   verification_failed: 'Check the registration number and legal name in the company settings, or upload a registration certificate and ask for a manual review.',
-  manual_review: 'Nothing for now: BIZOMAT will review it. You can add a registration certificate to help.',
+  manual_review: 'Nothing for now: KEVOS® will review it. You can add a registration certificate to help.',
   status_changed: 'The register now shows something different. Check the details, or ask for a manual review.',
   deregistered: 'The register shows the registration as cancelled. If that is wrong, ask for a manual review.',
 };
@@ -230,7 +230,7 @@ async function notifyStatusChange(env: Env, companyId: string, before: Registrat
         template: 'notification',
         organisation: co.name,
         title: `Registration status: ${STATUS_LABELS[after]}`,
-        body: `${co.name}'s registration status changed from "${STATUS_LABELS[before]}" to "${STATUS_LABELS[after]}" on ${when} UTC (source: ${source === 'registry' ? 'the official register' : source === 'manual' ? 'a BIZOMAT review' : 'BIZOMAT'}${reason ? `; ${reason}` : ''}). ${ACTION[after] ?? ''} You can ask for a manual review in Company settings, Verification.`.trim(),
+        body: `${co.name}'s registration status changed from "${STATUS_LABELS[before]}" to "${STATUS_LABELS[after]}" on ${when} UTC (source: ${source === 'registry' ? 'the official register' : source === 'manual' ? 'a KEVOS® review' : 'KEVOS®'}${reason ? `; ${reason}` : ''}). ${ACTION[after] ?? ''} You can ask for a manual review in Company settings, Verification.`.trim(),
         url: null,
       },
       idempotencyKey: `verification:${companyId}:${t}:${p.id}`,
@@ -260,7 +260,7 @@ export async function verifyCompany(env: Env, companyId: string, trigger: Trigge
   if (!provider || !s.registration_number) {
     // No register to ask: verified by hand. A company with a number waits for review; one without stays not registered.
     if (s.registration_number && (s.registration_status === 'not_registered' || s.registration_status === 'registration_pending')) {
-      await setStatus(env, companyId, 'manual_review', { source: 'system', reason: 'No register can be asked for this country or number: a BIZOMAT review is needed', actorId, at });
+      await setStatus(env, companyId, 'manual_review', { source: 'system', reason: 'No register can be asked for this country or number: a KEVOS® review is needed', actorId, at });
     }
     await record('manual', { after: (await subject(db, companyId))?.registration_status });
     return { result: 'manual' as const };
@@ -295,7 +295,7 @@ async function alertProviderDown(env: Env, provider: string, failures: number, a
       userId: a.id,
       to: a.email,
       toName: a.name,
-      data: { template: 'notification', organisation: 'BIZOMAT platform', title: `A company register cannot be reached: ${provider}`, body: `The last ${failures} checks with ${provider} could not reach it. Nothing is marked failed because of it; checks are tried again every hour. The Control Centre's Verification page shows its health.`, url: null },
+      data: { template: 'notification', organisation: 'KEVOS® platform', title: `A company register cannot be reached: ${provider}`, body: `The last ${failures} checks with ${provider} could not reach it. Nothing is marked failed because of it; checks are tried again every hour. The Control Centre's Verification page shows its health.`, url: null },
       idempotencyKey: `alert:provider:${provider}:${day}:${a.id}`,
     }).catch(() => null);
   }

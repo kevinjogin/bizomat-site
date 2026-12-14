@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1 on the Node runtime (node:sqlite and the data folder's file store), over real HTTP:
+// KEVOS® ERP, Release 1 on the Node runtime (node:sqlite and the data folder's file store), over real HTTP:
 // migration 0020 is additive (it only creates erp_ tables and indexes, and every earlier table is unchanged after it), a
 // product goes from a bill of materials through a change order to release, two simultaneous releases let exactly one
 // through on node:sqlite, a STEP document is stored on disk and served back as a download, and a supplier is approved.

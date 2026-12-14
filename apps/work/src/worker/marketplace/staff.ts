@@ -1,5 +1,5 @@
 // The Marketplace and Intelligence staff console (Phase 4; docs/marketplace/README.md, "Staff console"): who on
-// BIZOMAT's side may do what, enforced on the server for every request under /api/mkt-admin.
+// KEVOS®'s side may do what, enforced on the server for every request under /api/mkt-admin.
 //
 // Least privilege. Super Admin is a platform admin (platform_admins: founder or admin) and may do everything here,
 // including granting the other roles. The other roles are granted to named accounts by a Super Admin, with a reason
@@ -116,7 +116,7 @@ export function staffOf(c: Context<AppEnv>): StaffAccess {
 /** The staff member, who must hold the permission (403 with the permission's name otherwise). */
 export function requireStaff(c: Context<AppEnv>, p: StaffPermission): StaffAccess {
   const s = staffOf(c);
-  if (!staffCan(s.roles, p)) throw new HttpError(403, 'Your BIZOMAT staff role does not allow this.', { code: 'STAFF_ROLE_FORBIDS', permission: p });
+  if (!staffCan(s.roles, p)) throw new HttpError(403, 'Your KEVOS® staff role does not allow this.', { code: 'STAFF_ROLE_FORBIDS', permission: p });
   return s;
 }
 

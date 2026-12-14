@@ -1,4 +1,4 @@
-// BIZOMAT CRM in the browser: data hooks, formatting and small helpers shared by every CRM page. The server checks every
+// KEVOS® CRM in the browser: data hooks, formatting and small helpers shared by every CRM page. The server checks every
 // permission; `perms` here only decides what to show.
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams } from 'react-router-dom';

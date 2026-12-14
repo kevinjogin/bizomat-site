@@ -1,7 +1,7 @@
 ---
 // Moved from src/components/systems/full/Whs.astro into the one-page Systems (owner, 20 Nov 2026: every module on one
 // page under Systems). /systems/#whs answers 301 to /systems/#whs; every id here starts with "whs-".
-// /systems/#whs: BIZOMAT WHS, Work Health & Safety Management System (src/config/systems.ts), a module of BIZOMAT ERP.
+// /systems/#whs: KEVOS® WHS, Work Health & Safety Management System (src/config/systems.ts), a module of KEVOS® ERP.
 // Release 1 (the core) is built in apps/work/src/worker/whs and apps/work/src/client/system/whs (migration
 // 0026_whs_core.sql; tests apps/work/test/whs-core.test.ts and test-node/whs-core.test.ts; docs/whs/README.md): the
 // hazard register, risk assessments, incidents and investigations, the regulator notification record, the actions
@@ -27,7 +27,7 @@ const mfg = systemById('manufacturing');
 const projects = systemById('projects');
 const shots = screenshots('erp').filter((s) => s.src.includes('/erp-whs'));
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Systems', href: SYSTEMS_HOME }, { label: sys.short, href: sys.url }];
-const description = 'BIZOMAT WHS: hazards, risk assessments, incidents, investigations, regulator notification records and actions, inside BIZOMAT ERP.';
+const description = 'KEVOS® WHS: hazards, risk assessments, incidents, investigations, regulator notification records and actions, inside KEVOS® ERP.';
 
 interface Item { t: string; st: FeatureStatus }
 interface Module { id: string; name: string; st: FeatureStatus; x: string; items?: Item[] }
@@ -66,7 +66,7 @@ const modules: Module[] = [
   },
   {
     id: 'notification', name: 'Regulator notification records', st: 'live',
-    x: 'An incident is checked against the rules of its own site’s jurisdictions. Only a rule that is verified and in effect on the incident’s date flags it as possibly notifiable and works out a due time. An authorised person decides, with reasons; the checklist, the submission (method, time, who, the regulator’s reference) and its confirmation are recorded. BIZOMAT does not submit to regulators, and never decides for you.',
+    x: 'An incident is checked against the rules of its own site’s jurisdictions. Only a rule that is verified and in effect on the incident’s date flags it as possibly notifiable and works out a due time. An authorised person decides, with reasons; the checklist, the submission (method, time, who, the regulator’s reference) and its confirmation are recorded. KEVOS® does not submit to regulators, and never decides for you.',
     items: [
       { t: 'A flag and a due time only from a verified rule', st: 'live' },
       { t: '"Deadline not verified: check with the regulator" for every other rule', st: 'live' },
@@ -85,7 +85,7 @@ const modules: Module[] = [
   },
   {
     id: 'registers', name: 'The registers', st: 'live',
-    x: 'Hazardous chemicals with their safety data sheets (from the product master or WHS\'s own entries), asbestos registers and plans, emergency plans and drills, first aid with first aiders, kits and treatment records, and consultation records with safety talks. Everyone in the company reads each site\'s Safety information; WHS staff keep the registers. Each record shows how long the law read would have it kept, Not verified, and BIZOMAT keeps every record. BIZOMAT does not classify chemicals, decide whether material is asbestos or whether anything is adequate, and sends nothing to anyone.',
+    x: 'Hazardous chemicals with their safety data sheets (from the product master or WHS\'s own entries), asbestos registers and plans, emergency plans and drills, first aid with first aiders, kits and treatment records, and consultation records with safety talks. Everyone in the company reads each site\'s Safety information; WHS staff keep the registers. Each record shows how long the law read would have it kept, Not verified, and KEVOS® keeps every record. KEVOS® does not classify chemicals, decide whether material is asbestos or whether anything is adequate, and sends nothing to anyone.',
     items: [
       { t: 'Hazardous chemicals register and safety data sheet versions kept as obtained', st: 'live' },
       { t: 'Asbestos registers, with entries or a dated statement that none is identified, never both', st: 'live' },
@@ -151,13 +151,13 @@ const fits: { name: string; url: string; items: Item[] }[] = [
 ];
 
 const faqs = [
-  { q: 'Is it a separate application?', a: 'No. BIZOMAT WHS is the Health and Safety module of BIZOMAT ERP, with the same account, companies and roles. There is no other sign-in.' },
-  { q: 'Does BIZOMAT tell me whether an incident must be notified?', a: 'No. It checks the incident against the rules of its site’s jurisdictions and, only where a rule is verified and in effect, flags it and works out the due time. An authorised person in your company decides, with reasons, and records the submission. BIZOMAT does not submit to regulators.' },
-  { q: 'Is the legal content checked?', a: 'Not yet. Every instrument and rule is shown as Not verified until a competent person verifies it against the official source, and BIZOMAT computes no deadline from a rule that is not verified. It is a starting point, not legal advice. Using BIZOMAT WHS does not by itself make a business meet its legal duties, and no independent body has assessed it.' },
+  { q: 'Is it a separate application?', a: 'No. KEVOS® WHS is the Health and Safety module of KEVOS® ERP, with the same account, companies and roles. There is no other sign-in.' },
+  { q: 'Does KEVOS® tell me whether an incident must be notified?', a: 'No. It checks the incident against the rules of its site’s jurisdictions and, only where a rule is verified and in effect, flags it and works out the due time. An authorised person in your company decides, with reasons, and records the submission. KEVOS® does not submit to regulators.' },
+  { q: 'Is the legal content checked?', a: 'Not yet. Every instrument and rule is shown as Not verified until a competent person verifies it against the official source, and KEVOS® computes no deadline from a rule that is not verified. It is a starting point, not legal advice. Using KEVOS® WHS does not by itself make a business meet its legal duties, and no independent body has assessed it.' },
   { q: 'Who sees medical details?', a: 'Only health officers. Supervisors, WHS managers and the person who reported the incident do not, and the history records who changed a health record, never what it says. Health information a person shares for emergencies is kept only with their consent, shown only to the readers named when it was shared, such as the wardens or first aiders of their sites, and the person can withdraw it at any time.' },
   { q: 'Can a report be confidential?', a: 'Yes, for psychosocial hazards and incidents such as bullying or harassment. The reporter is told before sending who will see it: the WHS managers and health officers.' },
   { q: 'Which countries does it cover?', a: 'Australia first: the Commonwealth, every state and territory, and Victoria under its own laws. New Zealand, the United Kingdom, Canada, Singapore and South Africa have skeleton packs: the regulator and the primary legislation. None is verified yet.' },
-  { q: 'Can I try it?', a: 'Yes. The example company in BIZOMAT ERP has invented health and safety records: a hazard being controlled, an approved JSA, a near miss and an injury with its investigation, a notification record, a hazardous chemical with its safety data sheet, an asbestos register, an emergency plan with a drill, first aid kits and a safety talk, all marked as example data. Only you see it.' },
+  { q: 'Can I try it?', a: 'Yes. The example company in KEVOS® ERP has invented health and safety records: a hazard being controlled, an approved JSA, a near miss and an injury with its investigation, a notification record, a hazardous chemical with its safety data sheet, an asbestos register, an emergency plan with a drill, first aid kits and a safety talk, all marked as example data. Only you see it.' },
   { q: 'What is still planned?', a: 'Inspections and audits, documents and SWMS acknowledgement, permits to work, contractors and visitors, training, plant safety, PPE, safety committees, health surveillance and the compliance register. Each is labelled Planned until it is built and tested. The registers of hazardous chemicals, asbestos, emergency plans and drills, first aid, consultation and safety talks work today; email copies of their reminders are not switched on.' },
 ];
 
@@ -170,10 +170,10 @@ const schema = [
     <Container>
       <p class="bz-eyebrow">{sys.name} · {sys.kind}</p>
       <h2 class="sys-full__title" id="whs-whs-title">Workplace health and safety, inside your ERP</h2>
-      <p class="sys-planned__status sys-hero-status"><StatusLabel status="live" /> {STATUS_LABEL[sys.status]}: the core works today in BIZOMAT ERP.</p>
+      <p class="sys-planned__status sys-hero-status"><StatusLabel status="live" /> {STATUS_LABEL[sys.status]}: the core works today in KEVOS® ERP.</p>
       <p class="pp-hero__lead">{sys.line}</p>
       <div class="pp-hero__actions">
-        <Button href={sys.access?.href ?? APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="whs-open">{sys.access?.label ?? 'Open BIZOMAT ERP'}</Button>
+        <Button href={sys.access?.href ?? APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="whs-open">{sys.access?.label ?? 'Open KEVOS® ERP'}</Button>
         <Button href={sys.guide} variant="secondary" data-cta="whs-guide">Guides and tutorials</Button>
       </div>
       <p class="pp-hero__note">{sys.statusNote}</p>
@@ -184,7 +184,7 @@ const schema = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">Read this first</p>
-        <h2 id="whs-legal-title">What BIZOMAT WHS does, and does not, do</h2>
+        <h2 id="whs-legal-title">What KEVOS® WHS does, and does not, do</h2>
       </div>
       <ul class="pp-list sys-items">
         <li><span>It keeps your health and safety records and takes them through their steps, with the history of every change.</span></li>
@@ -211,7 +211,7 @@ const schema = [
         {modules.map((m) => (
           <li class="sys-feature" id={`whs-${m.id}`}>
             <div class="sys-feature__head"><h3>{m.name}</h3><StatusLabel status={m.st} /></div>
-            <p class="sys-feature__state">Live: works today in BIZOMAT ERP, under Health and Safety.</p>
+            <p class="sys-feature__state">Live: works today in KEVOS® ERP, under Health and Safety.</p>
             <p>{m.x}</p>
             {m.items && <ul class="pp-list sys-items sys-feature__items">{m.items.map((i) => <li><span>{i.t}</span> <StatusLabel status={i.st} /></li>)}</ul>}
           </li>
@@ -265,7 +265,7 @@ const schema = [
         <figure class="sys-concept">
           <h3 class="sys-subhead">A regulator notification</h3>
           <ol aria-label="The notification workflow">{notifyFlow.map((s) => <li><span>{s}</span></li>)}</ol>
-          <figcaption><span>Recorded in BIZOMAT; the notification itself is made by you, to the regulator.</span><span class="viz__tag viz__tag--real">Working flow</span></figcaption>
+          <figcaption><span>Recorded in KEVOS®; the notification itself is made by you, to the regulator.</span><span class="viz__tag viz__tag--real">Working flow</span></figcaption>
         </figure>
       </div>
       {shots.map((shot) => (
@@ -299,7 +299,7 @@ const schema = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">Questions</p>
-        <h2 id="whs-faq-title">About BIZOMAT WHS</h2>
+        <h2 id="whs-faq-title">About KEVOS® WHS</h2>
       </div>
       <dl class="sys-faq sys-faq--wide">
         {faqs.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
@@ -315,7 +315,7 @@ const schema = [
         <p>{sys.access?.note} Give each site its jurisdiction and the WHS roles in Administration, then anyone in the company can report from a phone.</p>
       </div>
       <div class="pp-band__actions">
-        <Button href={sys.access?.href ?? APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="whs-band-open">{sys.access?.label ?? 'Open BIZOMAT ERP'}</Button>
+        <Button href={sys.access?.href ?? APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="whs-band-open">{sys.access?.label ?? 'Open KEVOS® ERP'}</Button>
         <Button href={sys.guide} variant="secondary" data-cta="whs-band-guide">Guides and tutorials</Button>
         <Button href={erp.url} variant="secondary" data-cta="whs-band-erp">About {erp.name}</Button>
         <Button href={SYSTEMS_HOME} variant="secondary" data-cta="whs-band-all">All systems</Button>

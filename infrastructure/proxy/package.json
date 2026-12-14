@@ -2,7 +2,7 @@
   "name": "@bizomat/edge-proxy",
   "version": "1.0.0",
   "private": true,
-  "description": "BIZOMAT edge proxy: routes every BIZOMAT host to its backend on the Fly private network. No dependencies.",
+  "description": "KEVOS® edge proxy: routes every KEVOS® host to its backend on the Fly private network. No dependencies.",
   "type": "module",
   "main": "test/all.mjs",
   "engines": {

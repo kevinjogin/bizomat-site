@@ -55,7 +55,7 @@ The open item is recorded as open. A specification that claims to have no open q
 
 The rewrite changes the basis on which the station was budgeted. The customer's project manager, who owns the station's overall budget of A$48,000 excluding GST and its schedule of 90 working days remaining, wants the effect stated before signing.
 
-The [change impact assessment](/tools/change-impact/) in BIZOMAT Tools turns a change's additional cost, schedule effect, risk increase, quality impact and expected benefit into an impact rating out of 100, comparing cost and days with the current project value and remaining schedule. It reports the benefit less the added cost, flags schedule effects above 10% of the remaining time and high quality impacts for sign-off, and reminds the user to confirm who has authority to approve the change.
+The [change impact assessment](/tools/change-impact/) in KEVOS® Tools turns a change's additional cost, schedule effect, risk increase, quality impact and expected benefit into an impact rating out of 100, comparing cost and days with the current project value and remaining schedule. It reports the benefit less the added cost, flags schedule effects above 10% of the remaining time and high quality impacts for sign-off, and reminds the user to confirm who has authority to approve the change.
 
 This is an illustration. The engineer enters the A$1,400 added to the axis budget, against the A$48,000 station, and 7 days of design time for the temperature compensation and mapping routine, against 90 remaining. She rates the risk increase 2 of 5 and the quality impact 2 of 5, since the rewrite raises quality assurance rather than lowering it. The benefit is the A$4,400 saved against option A, the only design that would have kept 1.0 m/s.
 

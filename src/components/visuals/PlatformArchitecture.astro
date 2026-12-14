@@ -1,5 +1,5 @@
 ---
-// Diagram: the BIZOMAT platform as this repository builds it (infrastructure/ and fly.toml): one Fly.io app with a
+// Diagram: the KEVOS® platform as this repository builds it (infrastructure/ and fly.toml): one Fly.io app with a
 // proxy that routes by host to the website, Project Management and CAD Automation, each with its own process and
 // data; CAD commands reach SOLIDWORKS on the customer's Windows PC through the Companion's outgoing connection.
 import '../../styles/visuals.css';
@@ -14,9 +14,9 @@ const services = [
 ---
 <figure class="viz" aria-labelledby={`${id}-cap`}>
   <svg viewBox="0 0 680 360" role="img" aria-labelledby={`${id}-title`}>
-    <title id={`${id}-title`}>Visitors, teams and AI assistants reach one BIZOMAT app over HTTPS. A proxy routes each host to its own service: the website with AI search, Project Management with its database and files, and CAD Automation with its accounts and devices. CAD commands go to the BIZOMAT Companion on the customer's Windows PC, which passes them to the add-in in SOLIDWORKS.</title>
+    <title id={`${id}-title`}>Visitors, teams and AI assistants reach one KEVOS® app over HTTPS. A proxy routes each host to its own service: the website with AI search, Project Management with its database and files, and CAD Automation with its accounts and devices. CAD commands go to the KEVOS® Companion on the customer's Windows PC, which passes them to the add-in in SOLIDWORKS.</title>
     <text class="v-sub" x="16" y="24">People and assistants</text>
-    <text class="v-sub" x="182" y="24">BIZOMAT platform (one app, Sydney)</text>
+    <text class="v-sub" x="182" y="24">KEVOS® platform (one app, Sydney)</text>
     <text class="v-sub" x="530" y="24">Your Windows PC</text>
 
     {[{ y: 52, t: 'Visitors', s: 'bizomat.ai' }, { y: 132, t: 'Teams', s: 'work.bizomat.ai' }, { y: 212, t: 'AI assistants', s: 'MCP · OAuth' }].map((p) => (

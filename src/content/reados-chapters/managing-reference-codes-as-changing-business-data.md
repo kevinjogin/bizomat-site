@@ -7,7 +7,7 @@ tags:
   - systems
   - quality
   - operations
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

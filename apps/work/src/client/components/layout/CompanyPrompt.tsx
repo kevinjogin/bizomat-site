@@ -24,8 +24,8 @@ export function CompanyPrompt() {
     <div className="co-prompt" role="note">
       <p>
         {invited
-          ? 'You have an invitation to join a company on BIZOMAT. Open it to work with its people, departments and tools on this same sign-in.'
-          : 'BIZOMAT works as a company. Register your business, or yourself if you work in your own name, to bring your people, departments, Project Management, CRM and Finance together.'}
+          ? 'You have an invitation to join a company on KEVOS®. Open it to work with its people, departments and tools on this same sign-in.'
+          : 'KEVOS® works as a company. Register your business, or yourself if you work in your own name, to bring your people, departments, Project Management, CRM and Finance together.'}
       </p>
       <a className="btn primary sm" href={toolUrl(invited ? '/company/' : '/company/new')}>
         {invited ? 'See the invitation' : 'Register your company'}

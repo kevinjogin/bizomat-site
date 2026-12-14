@@ -1,4 +1,4 @@
-// BIZOMAT WHS hours worked on the Node runtime (node:sqlite), over real HTTP: migration 0028 is additive (one whs_
+// KEVOS® WHS hours worked on the Node runtime (node:sqlite), over real HTTP: migration 0028 is additive (one whs_
 // table, its indexes and triggers on it, nothing else) and leaves every earlier table as it was; its history is
 // append-only on node:sqlite while an account's deletion still works (changed_by becomes NULL); hours are entered,
 // changed with a reason and removed through the API, with the injury frequency rates worked out from them; and the
@@ -108,7 +108,7 @@ const mo = (n: number) => {
 };
 const lastDay = (m: string) => `${m}-${String(new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).getUTCDate()).padStart(2, '0')}`;
 
-describe('BIZOMAT WHS hours worked on the Node runtime', () => {
+describe('KEVOS® WHS hours worked on the Node runtime', () => {
   it('enters, changes with a reason and removes hours, keeps the history and works out the rates', async () => {
     const s = await signup('Node Hours Owner');
     const own = (await json(s, 'GET', '/api/maintenance/companies')).companies.find((c: any) => c.kind === 'own');

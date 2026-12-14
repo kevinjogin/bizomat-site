@@ -7,7 +7,7 @@ tags:
   - sales
   - strategy
   - customers
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -217,4 +217,4 @@ Losing a tender is expensive only if nothing is learned from it. Debriefs, reque
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

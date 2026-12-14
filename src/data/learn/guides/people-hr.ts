@@ -1,6 +1,6 @@
 import type { Guide } from '../types.ts';
 
-// People and HR in BIZOMAT ERP. Facts: the definitions are apps/work/src/shared/erp-objects/defs/people.ts (employees,
+// People and HR in KEVOS® ERP. Facts: the definitions are apps/work/src/shared/erp-objects/defs/people.ts (employees,
 // leave types, leave requests, attendance, job openings, applicants, onboarding templates and checklists, courses,
 // training records, performance reviews, goals, pay runs); the rules are apps/work/src/worker/erp/objects/hooks.ts
 // (working days, leave balances, the reviewer's and the person's ratings, payroll totals) and actions.ts (hiring, the
@@ -23,7 +23,7 @@ const guide: Guide = {
   ],
   who: ['HR managers and officers', 'Payroll officers', 'Managers who approve leave, timesheets and reviews', 'Every employee, for their own leave, training, reviews and payslips'],
   access: {
-    path: ['BIZOMAT ERP', 'People and HR'],
+    path: ['KEVOS® ERP', 'People and HR'],
     href: 'https://bizomat.ai/erp/m/hr',
     label: 'Open People and HR',
     note: 'Recruitment, onboarding, training, performance and payroll are their own modules in All modules.',
@@ -33,7 +33,7 @@ const guide: Guide = {
       id: 'take-leave',
       title: 'Ask for leave',
       outcome: 'Your leave request is waiting for your manager’s approval.',
-      needs: 'An employee record that names your BIZOMAT account (HR links it).',
+      needs: 'An employee record that names your KEVOS® account (HR links it).',
       steps: [
         { title: 'Open Leave requests', body: 'Choose People and HR in the rail, then Leave requests.', where: 'Leave requests' },
         { title: 'Start a request', body: 'Choose New leave request. Choose yourself as the Employee and the Leave type, then the From and To dates.', where: 'New leave request' },
@@ -62,7 +62,7 @@ const guide: Guide = {
       steps: [
         { title: 'Start the pay run', body: 'In Payroll, choose New pay run with the period, pay date, frequency and the employer contribution rate.', where: 'New pay run' },
         { title: 'Work out the pay', body: 'Choose Work out the pay. Salaried people get their salary for the period; hourly people their approved timesheet hours at their rate; tax withheld is the rate set on their record.', where: 'Work out the pay' },
-        { title: 'Check every payslip', body: 'Open the Payslips tab and check the amounts. BIZOMAT is not certified payroll: it uses the rates you set.', where: 'Payslips' },
+        { title: 'Check every payslip', body: 'Open the Payslips tab and check the amounts. KEVOS® is not certified payroll: it uses the rates you set.', where: 'Payslips' },
         { title: 'Approve and record payment', body: 'Someone else chooses Approve. After you pay from your bank, choose Record as paid.', where: 'Approve' },
         { title: 'Post it to Finance', body: 'Choose Post to Finance. One journal goes to the company’s Finance workspace on the pay date: gross pay and the employer contribution as expenses, against tax withheld, the contribution payable and the net pay. It needs a Finance role that may post journals, and the accounts chosen on the Finance postings tab.', where: 'Post to Finance' },
       ],
@@ -82,7 +82,7 @@ const guide: Guide = {
     { q: 'Why does an HR officer not see salaries?', a: 'Pay details are seen only by the HR manager, payroll officers and the person themselves. They are never written into the history either: the history says they changed.' },
     { q: 'Who approves my leave?', a: 'The manager named on your employee record, or the HR manager. You never approve your own.' },
     { q: 'How are leave balances worked out?', a: 'Each leave type gives days a year. Approved and waiting requests that start in the year count against them; the Leave balances report shows what is left.' },
-    { q: 'Does BIZOMAT pay people or report to the tax office?', a: 'No. Pay runs are worked out with the rates you set; you pay from your bank and record it. Nothing is reported to any tax authority and it is not certified payroll.' },
+    { q: 'Does KEVOS® pay people or report to the tax office?', a: 'No. Pay runs are worked out with the rates you set; you pay from your bank and record it. Nothing is reported to any tax authority and it is not certified payroll.' },
     { q: 'Which accounts does a pay run post to?', a: 'The ones an ERP administrator or finance controller chooses on Payroll’s Finance postings tab, suggested from your chart (for example Wages and salaries, Superannuation, PAYG withholding payable). Ask your accountant which to use.' },
     { q: 'Can a person see their own payslip?', a: 'Yes, under My payslips, once a pay run that includes them is approved and their employee record names their account.' },
   ],

@@ -1,4 +1,4 @@
-// CAD Automation opens inside BIZOMAT ERP (owner, 20 Nov 2026: "all CAD Automation data and details in ERP, not at
+// CAD Automation opens inside KEVOS® ERP (owner, 20 Nov 2026: "all CAD Automation data and details in ERP, not at
 // bizomat.ai/cad ... delete access links to bizomat.ai/cad and its sub links"). People reach it at bizomat.ai/erp/cad
 // (Products and Engineering, then CAD Automation); its own pages at bizomat.ai/cad answer 302 into the ERP once the
 // owner switches cad_redirect on. Only program addresses keep /cad: the AI connector (/cad/mcp), sign-in for AI apps,
@@ -21,7 +21,7 @@ function files(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-test('no page of the website links to CAD Automation\'s own pages: they open in BIZOMAT ERP', () => {
+test('no page of the website links to CAD Automation\'s own pages: they open in KEVOS® ERP', () => {
   for (const f of [...files(join(ROOT, 'src')), join(ROOT, 'public/_redirects')]) {
     const text = readFileSync(f, 'utf8');
     assert.doesNotMatch(text, PAGES, `${f.slice(ROOT.length)} links a CAD Automation page; link https://bizomat.ai/erp/cad`);
@@ -30,16 +30,16 @@ test('no page of the website links to CAD Automation\'s own pages: they open in 
   }
 });
 
-test('the links people use open CAD Automation in BIZOMAT ERP, and only the connector keeps its /cad-style address', () => {
+test('the links people use open CAD Automation in KEVOS® ERP, and only the connector keeps its /cad-style address', () => {
   assert.equal(APP_LINKS.erp.cad, 'https://bizomat.ai/erp/cad');
   assert.deepEqual(Object.keys(APP_LINKS.cad), ['mcp']);
   const engineering = readFileSync(join(ROOT, 'src/components/systems/full/Engineering.astro'), 'utf8');
-  assert.match(engineering, /href=\{APP_LINKS\.erp\.cad\}/, 'the Engineering section sets up in BIZOMAT ERP');
+  assert.match(engineering, /href=\{APP_LINKS\.erp\.cad\}/, 'the Engineering section sets up in KEVOS® ERP');
   const room = readFileSync(join(ROOT, 'src/pages/engine-room.astro'), 'utf8');
-  assert.match(room, /href=\{APP_LINKS\.erp\.cad\}/, 'the founder\'s letter opens CAD Automation in BIZOMAT ERP');
+  assert.match(room, /href=\{APP_LINKS\.erp\.cad\}/, 'the founder\'s letter opens CAD Automation in KEVOS® ERP');
 });
 
-test('BIZOMAT ERP links CAD Automation inside itself, never its old pages', () => {
+test('KEVOS® ERP links CAD Automation inside itself, never its old pages', () => {
   const brand = readFileSync(join(ROOT, 'apps/work/src/client/lib/brand.ts'), 'utf8');
   assert.match(brand, /cad: 'https:\/\/bizomat\.ai\/erp\/cad'/, 'the platform links name the ERP\'s CAD Automation');
   const docs = readFileSync(join(ROOT, 'apps/work/src/client/system/erp/Documents.tsx'), 'utf8');

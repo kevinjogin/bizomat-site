@@ -4,8 +4,8 @@ subtitle: "Fits, datums and stack-up analysis for parts that assemble and functi
 description: "Specify, analyse and verify dimensional variation in mechanical parts, from ISO limits and fits to datums, geometric tolerances and stack-ups."
 category: Engineering
 tags: [design, quality, manufacturing]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -110,7 +110,7 @@ Too little tolerance makes a part expensive, slow to make and difficult to inspe
 
 This book works through the whole chain. It begins with size limits and the ISO system of fits, moves to datums and geometric tolerances, and then shows how to add up variation through an assembly using worst-case and statistical methods. Later chapters deal with temperature, deflection, allocation of a tolerance budget, measurement uncertainty and a practical review process.
 
-The ten chapters share one fictional example: a **guide roller unit** made by an invented small manufacturer, Northgate Rollers. A steel shaft carries two ball bearings, a spacer and a retaining ring inside a flanged housing that bolts to a frame. The parts, dimensions, supplier data and results are invented for teaching. They are not BIZOMAT projects, clients, prices or claims of performance, and the dimensions are not a design to copy.
+The ten chapters share one fictional example: a **guide roller unit** made by an invented small manufacturer, Northgate Rollers. A steel shaft carries two ball bearings, a spacer and a retaining ring inside a flanged housing that bolts to a frame. The parts, dimensions, supplier data and results are invented for teaching. They are not KEVOS® projects, clients, prices or claims of performance, and the dimensions are not a design to copy.
 
 Calculations use millimetres and degrees Celsius. Where a table value from a standard is used, the chapter says so; check the current edition of the standard for your own size range rather than relying on an example. The book is general engineering education. It does not replace the standards your drawings invoke, your customer's requirements or the judgement of a competent engineer responsible for a design.
 
@@ -120,6 +120,6 @@ The Library already includes a single chapter on [specifying tolerances, fits an
 
 The Library book [Fits That Work](/reados/publications/fits-that-work/) covers some of the same ground from the other end. It follows an assembly from tolerance budgets to the evidence for releasing it: statistics, temperature, measurement, pilots and design changes. This book is about writing the drawing: the ISO system of limits and fits, datums, geometric tolerances and material condition, with stack-ups used to decide what goes on each drawing. Where a topic is treated more fully there, the chapter links to it.
 
-Each chapter follows the guide roller through one thing that went wrong, from the first drawings to production, how it was detected and how it was corrected, and ends with a worked exercise. Where a BIZOMAT tool performs the calculation, the chapter links to it and quotes its result.
+Each chapter follows the guide roller through one thing that went wrong, from the first drawings to production, how it was detected and how it was corrected, and ends with a worked exercise. Where a KEVOS® tool performs the calculation, the chapter links to it and quotes its result.
 
-The explanations, the guide roller case and all worked examples are original BIZOMAT writing. Machinery's Handbook was consulted to cross-check published fit limits; no tables, figures or text from it or from any standard are reproduced. Standards are cited so readers can obtain the authoritative wording.
+The explanations, the guide roller case and all worked examples are original KEVOS® writing. Machinery's Handbook was consulted to cross-check published fit limits; no tables, figures or text from it or from any standard are reproduced. Standards are cited so readers can obtain the authoritative wording.

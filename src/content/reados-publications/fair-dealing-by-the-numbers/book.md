@@ -4,8 +4,8 @@ subtitle: "Aquinas on justice in exchange, applied to costing, quoting, disclosu
 description: "Apply Aquinas's account of fair exchange to a quoted stainless tank: cost and price honestly, describe goods truly, disclose defects, share scarce capacity and correct errors promptly."
 category: Business
 tags: [sales, finance, customers, strategy]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -62,11 +62,11 @@ Thomas Aquinas, writing in the thirteenth century, set out one of the most caref
 
 ## How to use the book
 
-The eight chapters follow one job from enquiry to final invoice. Read them in order the first time. Each chapter works through the case, includes at least one error and how it was found and corrected, and ends with an exercise and a worked answer. Where a BIZOMAT tool performs a calculation the chapter uses, the text links to it and says exactly what it calculates and what it leaves to you.
+The eight chapters follow one job from enquiry to final invoice. Read them in order the first time. Each chapter works through the case, includes at least one error and how it was found and corrected, and ends with an exercise and a worked answer. Where a KEVOS® tool performs a calculation the chapter uses, the text links to it and says exactly what it calculates and what it leaves to you.
 
 ## The running case
 
-This is an illustration. A small fabrication workshop is asked by a food manufacturer to quote a 3,000-litre stainless steel holding tank for a salted product. Over the course of the job the workshop costs and prices it, discovers an error in its description of the tank, finds and repairs a weld defect, shares a fortnight of welding capacity among three customers, overcharges for a variation, and has to answer a request for a delivery date it cannot meet. The workshop, its customers, specifications, rates and prices are invented for teaching. They are not BIZOMAT work, clients or claims. Amounts are in Australian dollars and exclude GST unless stated; GST is 10%.
+This is an illustration. A small fabrication workshop is asked by a food manufacturer to quote a 3,000-litre stainless steel holding tank for a salted product. Over the course of the job the workshop costs and prices it, discovers an error in its description of the tank, finds and repairs a weld defect, shares a fortnight of welding capacity among three customers, overcharges for a variation, and has to answer a request for a delivery date it cannot meet. The workshop, its customers, specifications, rates and prices are invented for teaching. They are not KEVOS® work, clients or claims. Amounts are in Australian dollars and exclude GST unless stated; GST is 10%.
 
 ## Sources and limits
 

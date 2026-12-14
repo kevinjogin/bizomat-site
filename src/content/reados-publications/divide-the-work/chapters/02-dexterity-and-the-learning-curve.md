@@ -26,7 +26,7 @@ caption: Tₙ is the time for the nth unit, T₁ the time for the first, and b t
 - b | learning exponent, negative
 ```
 
-The [learning curve tool](/tools/learning-curve/) in BIZOMAT Tools applies this relation. From the first-unit time, the learning rate and a number of units, it gives the time for the last unit, the cumulative time for all of them, the average time per unit and the labour cost of the batch at a stated rate. It assumes the learning rate stays constant, which real processes only approximate.
+The [learning curve tool](/tools/learning-curve/) in KEVOS® Tools applies this relation. From the first-unit time, the learning rate and a number of units, it gives the time for the last unit, the cumulative time for all of them, the average time per unit and the labour cost of the batch at a stated rate. It assumes the learning rate stays constant, which real processes only approximate.
 
 The curve's key feature is that learning depends on the **cumulative number of repetitions by the same learner**, not on the calendar. That is exactly why dividing work speeds learning: one person who welds every frame accumulates repetitions three times as fast as each of three people who share the welding.
 

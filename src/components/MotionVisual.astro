@@ -1,6 +1,6 @@
 ---
 /**
- * BIZOMAT motion design system.
+ * KEVOS® motion design system.
  * Services / About share the SAME Home orbit component and geometry.
  * The remaining scenes use purpose-built HTML/CSS layouts within the same
  * blueprint panel, orange palette, square-card radii and reduced-motion contract.
@@ -11,7 +11,7 @@ import Logo from './Logo.astro';
 import { INDUSTRIES, PROCESS } from '../data/services.ts';
 
 type Page = 'services' | 'how-it-works' | 'industries' | 'about' | 'contact' | 'tools' | 'reados';
-/** `compact` draws the BIZOMAT and the Library scenes as a wide, short banner for the library page headers. */
+/** `compact` draws the KEVOS® and the Library scenes as a wide, short banner for the library page headers. */
 interface Props { page: Page; priority?: boolean; class?: string; compact?: boolean; }
 const { page, class: className } = Astro.props;
 const compact = Boolean(Astro.props.compact) && (page === 'tools' || page === 'reados');
@@ -34,7 +34,7 @@ const toolStages = [
 ];
 const contactPaths = [
   { number: '01', title: 'Start an enquiry', note: 'Questions, ideas, feedback or projects' },
-  { number: '02', title: 'Book a meeting', note: 'Talk it through with BIZOMAT' },
+  { number: '02', title: 'Book a meeting', note: 'Talk it through with KEVOS®' },
 ];
 const copy = {
   reados: {
@@ -58,7 +58,7 @@ const copy = {
     footer: 'INPUT  →  ANALYSE  →  DECIDE',
   },
   contact: {
-    eyebrow: 'CONNECT WITH BIZOMAT',
+    eyebrow: 'CONNECT WITH KEVOS®',
     description: 'Two ways to connect, sending an enquiry or booking a meeting, each leading to one clear next step.',
     footer: 'ONE CLEAR NEXT STEP',
   },

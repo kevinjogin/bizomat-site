@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream D: first aid, health information shared with consent, consultation and safety talks
+// KEVOS® WHS, Release W2, stream D: first aid, health information shared with consent, consultation and safety talks
 // (docs/whs/design/design-w2.md, section 10). Who reads what (first aiders' dates, treatment records, shared health
 // needs, confidential consultations), the guards that hold in the same transaction (no sign-on to a closed talk, a kit
 // check once per key), withdrawal of consent clearing the text for good, and that the history never holds health details.
@@ -17,7 +17,7 @@ function pngDataUrl(): string {
   return `data:image/png;base64,${btoa(s)}`;
 }
 
-describe('BIZOMAT WHS W2: safety talks', () => {
+describe('KEVOS® WHS W2: safety talks', () => {
   it('lets every member sign on once, the presenter add names, and nobody sign on after closing', async () => {
     const t = await team('Talks');
     // only the registers' keepers set up a talk
@@ -94,7 +94,7 @@ describe('BIZOMAT WHS W2: safety talks', () => {
   });
 });
 
-describe('BIZOMAT WHS W2: consultation records', () => {
+describe('KEVOS® WHS W2: consultation records', () => {
   it('shows displayed records to everyone, confidential ones only to their readers and the people in them', async () => {
     const t = await team('Consult');
     const open = await t.officer.json('POST', w(t.co, '/consultations'), { heldOn: day(), matter: 'New guard on the press', method: 'toolbox', displayed: true, displayedWhere: 'Lunch room' });
@@ -126,7 +126,7 @@ describe('BIZOMAT WHS W2: consultation records', () => {
   });
 });
 
-describe('BIZOMAT WHS W2: first aid', () => {
+describe('KEVOS® WHS W2: first aid', () => {
   it('shows first aiders to everyone and their dates only to WHS readers and themselves', async () => {
     const t = await team('First aiders');
     expect((await t.worker.req('POST', w(t.co, '/first-aid/first-aiders'), { siteId: t.siteA, userId: t.worker.userId })).status).toBe(403);
@@ -206,7 +206,7 @@ describe('BIZOMAT WHS W2: first aid', () => {
   });
 });
 
-describe('BIZOMAT WHS W2: health information for emergencies', () => {
+describe('KEVOS® WHS W2: health information for emergencies', () => {
   async function wardenOn(co: string, siteId: string, userId: string) {
     const plan = newId();
     const t = Date.now();

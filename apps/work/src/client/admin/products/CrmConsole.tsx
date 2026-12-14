@@ -1,4 +1,4 @@
-// The CRM super admin console at /crm/admin: organisations, people and usage of BIZOMAT Customer Relationship
+// The CRM super admin console at /crm/admin: organisations, people and usage of KEVOS® Customer Relationship
 // Management, for platform admins (src/worker/routes/admin-products.ts). Usage only: no contact details, deal values,
 // notes or files.
 import { useState } from 'react';

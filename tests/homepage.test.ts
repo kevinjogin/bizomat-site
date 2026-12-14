@@ -12,11 +12,11 @@ import { SYSTEMS } from '../src/config/systems.ts';
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
 const home = read('src/pages/index.astro');
 
-// BIZOMAT homepage: the corporate slogan "Connecting Intelligence. Empowering Progress." (owner, 8 Nov 2026; it replaced
-// "Automate work. Connect systems. Get business done." of 5 Nov). Redesigned around BIZOMAT ERP and learning it (owner's
-// brief of 20 Nov 2026): the hero with Open BIZOMAT ERP, Explore modules, Learn BIZOMAT and Tools and Resources; the
+// KEVOS® homepage: the corporate slogan "Connecting Intelligence. Empowering Progress." (owner, 8 Nov 2026; it replaced
+// "Automate work. Connect systems. Get business done." of 5 Nov). Redesigned around KEVOS® ERP and learning it (owner's
+// brief of 20 Nov 2026): the hero with Open KEVOS® ERP, Explore modules, Learn KEVOS® and Tools and Resources; the
 // Knowledge Centre's search and where to start; the ERP's modules; then the systems, AI Search, proof, tools and the Library.
-test('the homepage leads with the BIZOMAT message, then learning, the ERP modules, systems, AI search, proof, tools and resources', () => {
+test('the homepage leads with the KEVOS® message, then learning, the ERP modules, systems, AI search, proof, tools and resources', () => {
   assert.match(home, /<p class="bz-eyebrow">\{SITE\.tagline\}<\/p>/);
   assert.match(home, /<h1 id="home-title"><span class="home-hero__line">Connecting Intelligence\.<\/span> <span class="home-hero__line">Empowering Progress\.<\/span><\/h1>/);
   assert.match(home, /<p class="home-hero__lead">\{SITE\.introduction\}<\/p>/);
@@ -25,25 +25,25 @@ test('the homepage leads with the BIZOMAT message, then learning, the ERP module
   assert.equal(SITE.support, 'Technology Connected. Progress Delivered.');
   // The hero's four ways in.
   const hero = home.slice(home.indexOf('<section class="home-hero"'), home.indexOf('<section class="home-learn"'));
-  assert.match(hero, /<Button href=\{APP_LINKS\.erp\.home\} variant="accent" rel="noopener" data-cta="home-open-erp">Open BIZOMAT ERP<\/Button>/);
+  assert.match(hero, /<Button href=\{APP_LINKS\.erp\.home\} variant="accent" rel="noopener" data-cta="home-open-erp">Open KEVOS® ERP<\/Button>/);
   assert.match(hero, /<Button href="#modules"[^>]*>Explore modules<\/Button>/);
-  assert.match(hero, /<Button href=\{LEARN_HOME\}[^>]*>Learn BIZOMAT<\/Button>/);
+  assert.match(hero, /<Button href=\{LEARN_HOME\}[^>]*>Learn KEVOS®<\/Button>/);
   assert.match(hero, /<Button href="#tools"[^>]*>Tools and Resources<\/Button>/);
   assert.match(home, /<ConnectedOps id="hero-ops" \/>/, 'the hero shows connected operations');
   const order = ['home-title', 'id="learn"', 'id="modules"', 'id="products"', 'id="ai-search"', '<DiscoveryResults />', 'id="proof-title"', 'id="tools"', 'id="resources"'].map((m) => home.indexOf(m));
   assert.ok(order.every((n, i) => n > 0 && (i === 0 || n > order[i - 1])), 'sections in the agreed order');
   // The learning entry: the question the brief asked for, the Knowledge Centre's own search (it opens /learn/?q= and
   // works without JavaScript) and where to start, by who you are.
-  assert.match(home, /<h2 id="learn-title">Need help using BIZOMAT\?<\/h2>/);
+  assert.match(home, /<h2 id="learn-title">Need help using KEVOS®\?<\/h2>/);
   assert.match(home, /Find a tutorial, search a question, or learn any module\./);
   assert.match(home, /<LearnSearch \/>/);
   assert.match(read('src/components/learn/LearnSearch.astro'), /<form action="\/learn\/" method="get"/);
   assert.match(home, /HOME_LEARN_STARTS\.map/);
-  assert.match(home, /<h2 id="ai-title">Ask BIZOMAT<\/h2>/);
+  assert.match(home, /<h2 id="ai-title">Ask KEVOS®<\/h2>/);
   assert.match(home, /<Button href="\/tools\/" arrow data-cta="home-tools">Explore Tools<\/Button>/);
   assert.match(home, /<Button href="\/reados\/" arrow data-cta="home-library">Explore Library<\/Button>/);
   assert.match(home, /<form class="home-search" role="search" action="\/tools\/" method="get">/, 'tool search works without JavaScript');
-  assert.equal(SITE.title, 'BIZOMAT | Business Intelligence & Automation');
+  assert.equal(SITE.title, 'KEVOS® | Business Intelligence & Automation');
   // Learn is inside the Systems menu (owner, 20 Nov 2026; tests/navigation.test.ts).
   // The agreed design (tests/navigation.test.ts): Marketplace a separate item after Resources (owner, 25 and 26 Nov 2026).
   assert.deepEqual(NAV.map((n) => n.label), ['Home', 'Systems', 'Resources', 'Marketplace', 'About', 'Contact']);
@@ -81,7 +81,7 @@ test('products are described from the catalogue, and every product action leads 
     ['finance', 'Finance', 'available', '/systems/#finance', true],
     ['resources', 'Resources', 'available', '/resources/', false],
   ]);
-  assert.deepEqual(PRODUCTS.map((p) => p.formerly), ['BIZOMAT System', 'CAD Automation (CADOS)', 'Project Management (KEVOS Work)', undefined, undefined, undefined], 'former names are stated for people who know them');
+  assert.deepEqual(PRODUCTS.map((p) => p.formerly), ['KEVOS® System', 'CAD Automation (CADOS)', 'Project Management (KEVOS Work)', undefined, undefined, undefined], 'former names are stated for people who know them');
   // Every system is a section of the one Systems page (owner, 20 Nov 2026), with its full content in a toggle there.
   const systemsPage = read('src/pages/systems/index.astro');
   for (const p of PRODUCTS) {

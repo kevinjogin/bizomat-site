@@ -4,8 +4,8 @@ subtitle: "Senate Estimates, audits, committees and the Ombudsman for Australian
 description: "A practical guide to public sector accountability: Estimates briefs, questions on notice, inquiries, ANAO audits, audit committees, the Ombudsman and annual reports."
 category: Business
 tags: [communication, leadership, quality, operations]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-13
@@ -75,7 +75,7 @@ Public servants work for the government of the day, and the government answers t
 
 This book follows one parliamentary and accountability team through a demanding year. It starts with how accountability works and who answers for what, then moves through Senate Estimates briefs, questions on notice, committee inquiries, ANAO performance audits, implementing audit recommendations, internal audit and the audit committee, the Commonwealth Ombudsman, annual reports and performance statements, and finally correcting the record. Each chapter ends with an exercise and a worked answer.
 
-The chapters use **the Parliamentary and Accountability Unit of the Northfield Regional Infrastructure Office**, a fictional agency, as a continuous example. Its staff, hearings, questions, inquiry, audit, complaint and reports are invented for teaching. They are not a real agency, committee, audit or person, a BIZOMAT project or a claim about how any agency or committee works. Hearing dates and deadlines in the case are fictional.
+The chapters use **the Parliamentary and Accountability Unit of the Northfield Regional Infrastructure Office**, a fictional agency, as a continuous example. Its staff, hearings, questions, inquiry, audit, complaint and reports are invented for teaching. They are not a real agency, committee, audit or person, a KEVOS® project or a claim about how any agency or committee works. Hearing dates and deadlines in the case are fictional.
 
 Much of parliamentary practice sits outside legislation: in the standing orders and orders of each House, in their resolutions and in government guidelines for official witnesses. This book describes those practices in general terms and does not quote them. Read the current versions published by the Parliament and the Department of the Prime Minister and Cabinet alongside it.
 
@@ -83,4 +83,4 @@ Much of parliamentary practice sits outside legislation: in the standing orders 
 
 This is general education, not legal or procedural advice, and not an official publication of any agency, committee or office-holder. Law, orders and guidelines change, and every agency has its own procedures for parliamentary work, audit and complaints. Before you act, check the version of each rule in force and your agency's own instructions, and ask your parliamentary, legal or audit area when the consequences matter.
 
-The legal statements are drawn from the sources listed below, read on the date shown. The explanations, chapter structure, case, figures and exercises are independently written for BIZOMAT.
+The legal statements are drawn from the sources listed below, read on the date shown. The explanations, chapter structure, case, figures and exercises are independently written for KEVOS®.

@@ -1,4 +1,4 @@
-// The UI kit (owner's UI brief of 19 Nov 2026, deliverable 4; docs/ui/README.md): every shared component of BIZOMAT
+// The UI kit (owner's UI brief of 19 Nov 2026, deliverable 4; docs/ui/README.md): every shared component of KEVOS®
 // ERP with its variants, sizes and states, for platform admins only (the console is guarded on the server). The preview
 // switch shows the new UI in this browser tab before the flag new_ui_enabled is switched on for anyone.
 import { useState, type ReactNode } from 'react';
@@ -62,7 +62,7 @@ export default function UiKit() {
     <div className="stack" id="ui-kit">
       <div>
         <h2 className="crm-subhead">UI kit</h2>
-        <p className="muted small">Every shared component of BIZOMAT ERP, with its variants, sizes and states. The flag new_ui_enabled is {flagOn ? 'on' : 'off'} for you.</p>
+        <p className="muted small">Every shared component of KEVOS® ERP, with its variants, sizes and states. The flag new_ui_enabled is {flagOn ? 'on' : 'off'} for you.</p>
       </div>
       <Card title="Preview">
         <label className="row small">

@@ -22,7 +22,7 @@ const MAX_BODY = 512 * 1024;
 const MAX_ATTEMPTS = 8;
 const LEASE = 2 * 60_000;
 
-/** The events BIZOMAT acts on. Subscribe the webhook destination to exactly these. */
+/** The events KEVOS® acts on. Subscribe the webhook destination to exactly these. */
 export const HANDLED_EVENTS = [
   'checkout.session.completed',
   'checkout.session.async_payment_succeeded',
@@ -127,7 +127,7 @@ export async function processEvent(env: Env, cfg: BillingOn, id: string): Promis
   }
 }
 
-/** One event: true when it concerned a BIZOMAT company and was recorded, false when it was not ours or not handled. */
+/** One event: true when it concerned a KEVOS® company and was recorded, false when it was not ours or not handled. */
 async function handle(env: Env, cfg: BillingOn, eventId: string, type: string, objectId: string | null): Promise<boolean> {
   if (!objectId) return false;
   if (type.startsWith('checkout.session.')) return (await syncCheckoutSession(env, cfg, objectId)).companyId !== null;

@@ -1,7 +1,7 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream D: consultation records and
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream D: consultation records and
 // safety talks. Everyone sees displayed consultations and open talks (to sign on); WHS readers see every record that is
 // not confidential; confidential ones only their readers and the people who took part. Consultation is good practice the
-// code describes: BIZOMAT records it and decides nothing.
+// code describes: KEVOS® records it and decides nothing.
 import { useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';

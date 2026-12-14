@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream C: emergency plans and drills (docs/whs/design/design-w2.md, sections 3 E and 6.3).
+// KEVOS® WHS, Release W2, stream C: emergency plans and drills (docs/whs/design/design-w2.md, sections 3 E and 6.3).
 // One plan in use per site and area, with its procedures checklist, the plan document as a Controlled document (read
 // only), the coordinator and wardens, alarms, numbers, assembly points, testing, the emergency equipment as Maintenance
 // assets (read only) and training (a Training course, read only). Drills and tests are recorded on a phone by WHS staff,
@@ -12,7 +12,7 @@
 //   POST /c/:company/emergency/:id/drills                               registers, the coordinator or a warden of the plan
 //   GET  /c/:company/drills/:id, PATCH /drills/:id                      every person; the recorder or registers to change
 //
-// BIZOMAT never decides whether a plan is adequate, and contacts no emergency service.
+// KEVOS® never decides whether a plan is adequate, and contacts no emergency service.
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';

@@ -100,7 +100,7 @@ async function madeByScope(db: D1Database, a: MemberAccess, ctx: RequestContext,
 const maintenanceWithdrawal = (segments: string[]) => segments[0] === 'maintenance' && segments[3] === 'requests' && segments.length === 6 && segments[5] === 'withdraw';
 
 /**
- * BIZOMAT WHS Release W2's own safety steps, open to every member as reporting is, read-only members included: signing
+ * KEVOS® WHS Release W2's own safety steps, open to every member as reporting is, read-only members included: signing
  * oneself on to a safety talk (POST /whs/c/<id>/talks/<id>/sign-on), sharing one's own health information for
  * emergencies (POST /whs/c/<id>/health-needs/mine) and withdrawing that consent (POST /whs/c/<id>/health-needs/<id>/withdraw;
  * the route lets only the person or a health officer withdraw).

@@ -1,4 +1,4 @@
-// CAD Automation inside BIZOMAT ERP, at /erp/c/<company>/cad (flag cad_in_erp; docs/cad/README.md). The screens,
+// CAD Automation inside KEVOS® ERP, at /erp/c/<company>/cad (flag cad_in_erp; docs/cad/README.md). The screens,
 // accounts, computers, history and exports are here; the engine (the AI connector, the computers' gateway, the
 // geometry checks) and SOLIDWORKS stay where they are, and the ERP's server reads and changes them with a signed
 // request. Sections: Overview, Computers, AI assistants, History, Exports, Tools, Access, People, Setup, and the pairing
@@ -308,7 +308,7 @@ function InstallDialog({ v, onClose, onNext }: { v: CadView; onClose: () => void
             <p className="muted small">Windows may show a warning before it runs the installer. When it finishes, the Companion shows a pairing code: keep it open for the next step.</p>
           </>
         ) : (
-          <p className="co-prompt">The installer is not available here yet. Ask BIZOMAT support.</p>
+          <p className="co-prompt">The installer is not available here yet. Ask KEVOS® support.</p>
         )}
       </div>
     </Modal>
@@ -423,12 +423,12 @@ function ConnectDialog({ v, onClose, onNext }: { v: CadView; onClose: () => void
           <ol className="sys-steps">
             <li>In Claude, open <strong>Settings</strong>, then <strong>Connectors</strong>, and add a custom connector.</li>
             <li>Paste the address above and add it.</li>
-            <li>Claude opens a sign-in page: continue with BIZOMAT, choose <strong>{v.company.name}</strong> and allow.</li>
+            <li>Claude opens a sign-in page: continue with KEVOS®, choose <strong>{v.company.name}</strong> and allow.</li>
           </ol>
         ) : (
           <ol className="sys-steps">
             <li>In an AI app that supports remote MCP connectors, add a connector with the address above.</li>
-            <li>When it asks you to sign in, continue with BIZOMAT, choose <strong>{v.company.name}</strong> and allow.</li>
+            <li>When it asks you to sign in, continue with KEVOS®, choose <strong>{v.company.name}</strong> and allow.</li>
           </ol>
         )}
         {arrived ? (
@@ -617,7 +617,7 @@ function Limits({ v }: { v: CadView }) {
   const used = v.cad.connected ? v.cad.usage.storageBytes : null;
   return (
     <Section title="Fair use in this company">
-      <p className="muted small">CAD Automation is free. To keep it fast for everyone, each company works within these limits, set by BIZOMAT. Ask a platform administrator if your work needs more.</p>
+      <p className="muted small">CAD Automation is free. To keep it fast for everyone, each company works within these limits, set by KEVOS®. Ask a platform administrator if your work needs more.</p>
       <Props
         items={[
           ['Work at the same time', `${v.limits.concurrent} commands`],
@@ -701,7 +701,7 @@ function InstallSection({ v }: { v: CadView }) {
           {inst.version ? <span className="muted small">Version {inst.version}</span> : null}
           {inst.sha256 ? <span className="muted small">SHA-256 <span className="mono">{inst.sha256.slice(0, 16)}…</span></span> : null}
         </div>
-      ) : <p className="co-prompt">The installer is not available here yet. Ask BIZOMAT support.</p>}
+      ) : <p className="co-prompt">The installer is not available here yet. Ask KEVOS® support.</p>}
       <p className="muted small">Windows 10 or 11, 64-bit. SOLIDWORKS 2022 or later. Early access: the installer is not code-signed yet, so Windows may ask you to confirm it.</p>
     </Section>
   );
@@ -786,7 +786,7 @@ function AccessKeys({ v }: { v: CadView }) {
   return (
     <div className="stack">
       <Section title="Your account">
-        <p>You use CAD Automation with your BIZOMAT account: the same sign-in as BIZOMAT ERP, and no second password. Change your name, password and two-step sign-in in your profile.</p>
+        <p>You use CAD Automation with your KEVOS® account: the same sign-in as KEVOS® ERP, and no second password. Change your name, password and two-step sign-in in your profile.</p>
         <div className="row wrap"><a className="btn" href={toolUrl('/tasks/settings/profile')}><Icon name="user" size={14} /> Profile and security</a></div>
       </Section>
       <Section title="Private keys" actions={!keys ? <button className="btn primary sm" disabled={busy} onClick={() => void load()}><Icon name="key" size={14} /> Show my keys</button> : undefined}>
@@ -896,7 +896,7 @@ function Assistants({ v }: { v: CadView }) {
   return (
     <div className="stack">
       <Section title="Connect an AI assistant" actions={v.perms.operate ? <button className="btn primary sm" onClick={() => setConnecting(true)}>Connect and wait for it</button> : undefined}>
-        <p>Use Claude, ChatGPT or another AI assistant. CAD Automation gives it the SOLIDWORKS tools, checks every sketch and feature, and runs the work on your computer; it runs no AI of its own. Add this address to your assistant once, then sign in when it asks: continue with BIZOMAT and choose <strong>{v.company.name}</strong>, so the assistant works with this company’s computers only.</p>
+        <p>Use Claude, ChatGPT or another AI assistant. CAD Automation gives it the SOLIDWORKS tools, checks every sketch and feature, and runs the work on your computer; it runs no AI of its own. Add this address to your assistant once, then sign in when it asks: continue with KEVOS® and choose <strong>{v.company.name}</strong>, so the assistant works with this company’s computers only.</p>
         <div className="row wrap">
           <input className="input grow mono" readOnly value={c.connector.url} aria-label="Connector address" onFocus={(e) => e.currentTarget.select()} />
           <button className="btn" onClick={() => void copy()}><Icon name="copy" size={14} /> Copy</button>
@@ -957,19 +957,19 @@ function ConnectSteps({ companyName }: { companyName: string }) {
       {app === 'claude' ? (
         <ol className="sys-steps">
           <li>In Claude, open <strong>Settings</strong>, then <strong>Connectors</strong>, and choose <strong>Add custom connector</strong>.</li>
-          <li>Name it BIZOMAT CAD Automation and paste the connector address.</li>
-          <li>Choose Connect. Claude opens a sign-in page: continue with BIZOMAT, choose <strong>{companyName}</strong> and allow.</li>
+          <li>Name it KEVOS® CAD Automation and paste the connector address.</li>
+          <li>Choose Connect. Claude opens a sign-in page: continue with KEVOS®, choose <strong>{companyName}</strong> and allow.</li>
         </ol>
       ) : app === 'chatgpt' ? (
         <ol className="sys-steps">
           <li>Where your ChatGPT plan allows custom connectors, add a new connector.</li>
           <li>Paste the connector address.</li>
-          <li>Sign in when asked: continue with BIZOMAT, choose <strong>{companyName}</strong> and allow. Your workspace administrator may need to allow custom connectors first.</li>
+          <li>Sign in when asked: continue with KEVOS®, choose <strong>{companyName}</strong> and allow. Your workspace administrator may need to allow custom connectors first.</li>
         </ol>
       ) : (
         <ol className="sys-steps">
           <li>Any app that supports remote MCP servers over Streamable HTTP can use the connector address.</li>
-          <li>When it asks you to sign in, continue with BIZOMAT, choose <strong>{companyName}</strong> and allow.</li>
+          <li>When it asks you to sign in, continue with KEVOS®, choose <strong>{companyName}</strong> and allow.</li>
         </ol>
       )}
     </div>

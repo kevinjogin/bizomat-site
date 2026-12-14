@@ -21,7 +21,7 @@ export function llmsTxt(site: string): string {
 
 > ${PLATFORM.description} ${PLATFORM.introduction}
 
-${PLATFORM.name} (formerly ${PLATFORM.formerName.name}) makes business software for small and medium businesses, manufacturers, workshops and engineering teams, and keeps a free library of engineering, manufacturing and business resources. It is based in Australia. The software needs a ${PLATFORM.name} account; the resources are free and open to everyone, without signing in.
+${PLATFORM.name} makes business software for small and medium businesses, manufacturers, workshops and engineering teams, and keeps a free library of engineering, manufacturing and business resources. It is based in Australia. The software needs a ${PLATFORM.name} account; the resources are free and open to everyone, without signing in.
 
 ## Systems
 

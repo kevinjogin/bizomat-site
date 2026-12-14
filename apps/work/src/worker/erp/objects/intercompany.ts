@@ -87,7 +87,7 @@ async function contactFor(db: D1Database, companyId: string, fa: FinAccess, enti
     // Each change is decided by the row as it is now, only ever restores or widens, and is audited once, by the request
     // that made it (two requests at once cannot narrow a contact another made 'both').
     const audit = (before: Record<string, unknown>, after: Record<string, unknown>) =>
-      auditStmt(db, { orgId: fa.orgId, actorId: fa.userId, action: 'contact.updated', targetType: 'contact', targetId: c.id, before, after, metadata: { source: 'BIZOMAT ERP intercompany transaction', record } }).run();
+      auditStmt(db, { orgId: fa.orgId, actorId: fa.userId, action: 'contact.updated', targetType: 'contact', targetId: c.id, before, after, metadata: { source: 'KEVOS® ERP intercompany transaction', record } }).run();
     const restored = await db.prepare('UPDATE fin_contacts SET archived_at = NULL, updated_at = ? WHERE id = ? AND org_id = ? AND archived_at IS NOT NULL').bind(now(), c.id, fa.orgId).run();
     if (restored.meta.changes) await audit({ archived: true }, { archived: false });
     const widened = await db.prepare("UPDATE fin_contacts SET kind = 'both', updated_at = ? WHERE id = ? AND org_id = ? AND kind = ?").bind(now(), c.id, fa.orgId, other).run();
@@ -188,7 +188,7 @@ export async function intercompanyDocuments(env: Env, a: ErpAccess, user: User, 
   const supplier = await contactFor(db, a.companyId, fb, seller, 'supplier', row.number);
   const accountOf = async (orgId: string, type: 'revenue' | 'expense') => (await db.prepare('SELECT id FROM fin_accounts WHERE org_id = ? AND type = ? AND archived_at IS NULL ORDER BY is_default DESC, position LIMIT 1').bind(orgId, type).first<{ id: string }>())?.id ?? null;
   const taxOf = async (orgId: string, key: string) => (await db.prepare('SELECT id FROM fin_tax_codes WHERE org_id = ? AND system_key = ? AND archived_at IS NULL').bind(orgId, key).first<{ id: string }>())?.id ?? null;
-  const notes = `Intercompany: ${seller.name} to ${buyer.name}, BIZOMAT ERP ${row.number}. A draft: check the amount, tax and account before approving.`;
+  const notes = `Intercompany: ${seller.name} to ${buyer.name}, KEVOS® ERP ${row.number}. A draft: check the amount, tax and account before approving.`;
   const invoice = await oneDoc(env, a, `ic:${a.companyId}:${row.id}:invoice`, row.id, fs, async () =>
     (await createDoc(env, fs, { kind: 'invoice', contactId: customer.id, issueDate: date, reference, notes, action: 'draft', lines: [{ itemCode: '', description, unit: '', quantity: 1, unitPrice: amount, discountBp: 0, accountId: await accountOf(fs.orgId, 'revenue'), taxCodeId: fs.gst ? await taxOf(fs.orgId, 'gst_sales') : null }] } as any)).id,
   );

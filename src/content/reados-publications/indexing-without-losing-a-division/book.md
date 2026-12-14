@@ -4,8 +4,8 @@ subtitle: Plan the crank movement and independently check every station on a gra
 description: Follow a training dial from its keyed zero to final inspection. Choose an index circle, diagnose missed spaces and check closure against work-side observations.
 category: Manufacturing
 tags: [manufacturing, quality, design, validation]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-10

@@ -1,7 +1,7 @@
 ---
-// BIZOMAT Marketplace: the public landing page (owner's brief "BIZOMAT Marketplace, Phase 1", 25 Nov 2026;
+// KEVOS® Marketplace: the public landing page (owner's brief "KEVOS® Marketplace, Phase 1", 25 Nov 2026;
 // docs/marketplace/README.md). What the Marketplace is, that it is free, how it works for buyers and suppliers, what
-// BIZOMAT checks and what it does not, and that transactions happen directly between the businesses. The search and
+// KEVOS® checks and what it does not, and that transactions happen directly between the businesses. The search and
 // the categories come from the ERP's public API (/erp/api/marketplace-public), which answers only while the owner's flag
 // marketplace_public is on; until then the page says the Marketplace is not open yet.
 import BaseLayout from '../../layouts/BaseLayout.astro';
@@ -12,8 +12,8 @@ import Button from '../../components/Button.astro';
 
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }];
 ---
-<BaseLayout title="BIZOMAT Marketplace: find industrial suppliers" description="Find industrial suppliers by capability, category and location, and ask them to quote. Free for buyers and suppliers; you deal with each other directly." breadcrumbs={crumbs}>
-  <Hero eyebrow="BIZOMAT Marketplace" title="Find industrial suppliers. <em>Ask them to quote.</em>" lead="Search businesses by what they make and do, where they work, and what BIZOMAT has checked. Registration, profiles, listings, search and requests for quotation are free.">
+<BaseLayout title="KEVOS® Marketplace: find industrial suppliers" description="Find industrial suppliers by capability, category and location, and ask them to quote. Free for buyers and suppliers; you deal with each other directly." breadcrumbs={crumbs}>
+  <Hero eyebrow="KEVOS® Marketplace" title="Find industrial suppliers. <em>Ask them to quote.</em>" lead="Search businesses by what they make and do, where they work, and what KEVOS® has checked. Registration, profiles, listings, search and requests for quotation are free.">
     <Breadcrumb items={crumbs} slot="before" />
     <Fragment slot="actions">
       <Button href="/marketplace/suppliers/" arrow>Find suppliers</Button>
@@ -44,18 +44,18 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
           <h3>For buyers</h3>
           <ol>
             <li>Search suppliers by capability, category and state.</li>
-            <li>Read each supplier's profile, its products and services, and what BIZOMAT has checked.</li>
-            <li>Sign in to BIZOMAT ERP and send a request for quotation, with your requirements and drawings, to the suppliers you choose.</li>
+            <li>Read each supplier's profile, its products and services, and what KEVOS® has checked.</li>
+            <li>Sign in to KEVOS® ERP and send a request for quotation, with your requirements and drawings, to the suppliers you choose.</li>
             <li>Compare the quotations side by side, then agree the order with the supplier directly.</li>
           </ol>
         </div>
         <div id="list">
           <h3>For suppliers</h3>
           <ol>
-            <li>Register your company in BIZOMAT ERP and open the Marketplace module.</li>
+            <li>Register your company in KEVOS® ERP and open the Marketplace module.</li>
             <li>Describe the business, its locations and capabilities, and list your products and services.</li>
-            <li>Add documents for BIZOMAT's review, such as your registration, certificates or insurance. They stay private.</li>
-            <li>Once BIZOMAT approves the profile, buyers find you and send you requests to quote.</li>
+            <li>Add documents for KEVOS®'s review, such as your registration, certificates or insurance. They stay private.</li>
+            <li>Once KEVOS® approves the profile, buyers find you and send you requests to quote.</li>
           </ol>
         </div>
       </div>
@@ -64,19 +64,19 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
 
   <section class="mk-section mk-section--alt" aria-labelledby="mk-checks-title">
     <Container>
-      <h2 id="mk-checks-title">What BIZOMAT checks, and what it does not</h2>
+      <h2 id="mk-checks-title">What KEVOS® checks, and what it does not</h2>
       <div class="mk-grid mk-grid--3">
         <div>
           <h3>Business identity checks</h3>
-          <p>BIZOMAT checks who a business is: for example that its ABN is active on the Australian Business Register and that its name matches. Each check shows on the profile with its date.</p>
+          <p>KEVOS® checks who a business is: for example that its ABN is active on the Australian Business Register and that its name matches. Each check shows on the profile with its date.</p>
         </div>
         <div>
           <h3>Documents sighted</h3>
-          <p>BIZOMAT records certificates, licences and insurance documents it has seen, with who issued them and when they expire. An expired document stops showing. BIZOMAT does not certify anyone.</p>
+          <p>KEVOS® records certificates, licences and insurance documents it has seen, with who issued them and when they expire. An expired document stops showing. KEVOS® does not certify anyone.</p>
         </div>
         <div>
           <h3>Quality</h3>
-          <p>BIZOMAT does not assess the quality of any supplier's products, services or work. Check what matters to you with the supplier before you order.</p>
+          <p>KEVOS® does not assess the quality of any supplier's products, services or work. Check what matters to you with the supplier before you order.</p>
         </div>
       </div>
     </Container>
@@ -85,7 +85,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
   <section class="mk-section" aria-labelledby="mk-free-title">
     <Container>
       <h2 id="mk-free-title">Free, and between you and the supplier</h2>
-      <p>BIZOMAT charges nothing to list a business, search, or send and answer requests for quotation. It takes no payment, holds no funds and charges no commission. It is not a party to any contract: buyers and suppliers negotiate, contract, invoice and pay each other directly.</p>
+      <p>KEVOS® charges nothing to list a business, search, or send and answer requests for quotation. It takes no payment, holds no funds and charges no commission. It is not a party to any contract: buyers and suppliers negotiate, contract, invoice and pay each other directly.</p>
       <div class="mk-actions">
         <Button href="/marketplace/suppliers/" arrow>Find suppliers</Button>
         <Button href="/marketplace/listings/" variant="secondary">Products and services</Button>
@@ -106,7 +106,7 @@ const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/ma
     try {
       const s = await fetch('/erp/api/marketplace-public/status', { headers: { Accept: 'application/json' } }).then((r) => (r.ok ? r.json() : { open: false }));
       if (!s.open) {
-        status.textContent = 'The Marketplace opens to the public soon. Businesses can already prepare their profiles in BIZOMAT ERP where it is open for them.';
+        status.textContent = 'The Marketplace opens to the public soon. Businesses can already prepare their profiles in KEVOS® ERP where it is open for them.';
         status.hidden = false;
       } else {
         const r = await fetch('/erp/api/marketplace-public/categories', { headers: { Accept: 'application/json' } });

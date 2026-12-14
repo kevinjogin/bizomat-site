@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream B: the printable hazardous chemicals register of a site (browser print, no server PDF).
+// KEVOS® WHS, Release W2, stream B: the printable hazardous chemicals register of a site (browser print, no server PDF).
 // No quantities on hand: the largest quantity kept at each place, as the register records it.
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';

@@ -1,4 +1,4 @@
-/* The new UI of the BIZOMAT website (owner's UI brief of 19 Nov 2026; docs/ui/README.md). Every rule is scoped to
+/* The new UI of the KEVOS® website (owner's UI brief of 19 Nov 2026; docs/ui/README.md). Every rule is scoped to
    html[data-ui="new"], which the website's server adds while the flag new_ui_enabled is on (src/node/server.ts reads it
    every minute), so with the flag off nothing here applies. Values come only from the tokens
    (bizomat/ui-tokens.css); ui-new-generated.css and the generated blocks of each component put the rest on the same

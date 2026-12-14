@@ -1,6 +1,6 @@
 // Tax management (catalogue module 19, completed 10 Dec 2026): a business workspace's country picks its tax regime.
 // New Zealand starts with 15% GST codes and gets a GST return (GST101A) worksheet; the United Kingdom starts with 20% and
-// 5% VAT codes and gets a VAT Return worksheet; Australia keeps the BAS. None of them is filed by BIZOMAT. The withholding
+// 5% VAT codes and gets a VAT Return worksheet; Australia keeps the BAS. None of them is filed by KEVOS®. The withholding
 // register records amounts kept back from payments and voids them with a reason.
 import { describe, expect, it } from 'vitest';
 import { signup } from './helpers';

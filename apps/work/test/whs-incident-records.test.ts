@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream A: the notifiable incident record (docs/whs/design/design-w2.md, section 10). The
+// KEVOS® WHS, Release W2, stream A: the notifiable incident record (docs/whs/design/design-w2.md, section 10). The
 // telephone details given with the submission and frozen with it; how notice was given worked out from the method;
 // follow-ups only after a notifiable decision, append-only; the written notice awaited; the preservation record until
 // closure; people of an incident with frozen names, jurisdiction fields only where the site's pack adds them, and their
@@ -22,7 +22,7 @@ async function notifiable(t: Awaited<ReturnType<typeof team>>, site: string) {
   return { inc, notice };
 }
 
-describe('BIZOMAT WHS W2: the notifiable incident record', () => {
+describe('KEVOS® WHS W2: the notifiable incident record', () => {
   it('keeps the telephone details with the submission, works out how notice was given, and records what followed', async () => {
     const t = await team('Notice record');
     await t.manager.json('PUT', w(t.co, `/sites/${t.siteA}/jurisdictions`), { packIds: ['au-nsw'] });

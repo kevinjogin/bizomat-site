@@ -1,4 +1,4 @@
-// Quote to cash, batch B1 of the Epicor-benchmark plan (owner's authority of 10 Dec 2026; the fit-gap doc "BIZOMAT ERP:
+// Quote to cash, batch B1 of the Epicor-benchmark plan (owner's authority of 10 Dec 2026; the fit-gap doc "KEVOS® ERP:
 // Epicor benchmark fit-gap and build plan"): costed estimates, blanket sales orders with their releases, credit control
 // for each customer, and the installed equipment of customers with warranty claims against it. Customers are the
 // company's one customer record and products the product master: referenced, never copied. Nothing here posts to Finance.

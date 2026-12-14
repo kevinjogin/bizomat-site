@@ -96,12 +96,12 @@ export default function CadAdmin() {
               <dt>Password sign-in</dt>
               <dd>
                 {pw.retired
-                  ? 'Retired: everyone signs in to CAD Automation with their BIZOMAT account.'
+                  ? 'Retired: everyone signs in to CAD Automation with their KEVOS® account.'
                   : pw.flag
-                    ? `Not retired yet: the flag is on, but ${pw.accounts - pw.linked} of ${pw.accounts} CAD Automation accounts are not linked to a BIZOMAT account (place them in the review list below).`
+                    ? `Not retired yet: the flag is on, but ${pw.accounts - pw.linked} of ${pw.accounts} CAD Automation accounts are not linked to a KEVOS® account (place them in the review list below).`
                     : pw.ready
-                      ? `In use. Ready to retire: all ${pw.accounts} CAD Automation accounts are linked to BIZOMAT accounts. Switch cad_password_retired on in the Control Centre.`
-                      : `In use. ${pw.linked} of ${pw.accounts} CAD Automation accounts are linked to BIZOMAT accounts; it can be retired once all are.`}
+                      ? `In use. Ready to retire: all ${pw.accounts} CAD Automation accounts are linked to KEVOS® accounts. Switch cad_password_retired on in the Control Centre.`
+                      : `In use. ${pw.linked} of ${pw.accounts} CAD Automation accounts are linked to KEVOS® accounts; it can be retired once all are.`}
               </dd>
             </div>
           ) : null}
@@ -158,7 +158,7 @@ export default function CadAdmin() {
 
       <section className="card card-pad stack">
         <h2 className="crm-subhead">Migration report</h2>
-        <p className="muted small">Every CAD Automation account, matched to a BIZOMAT account by its BIZOMAT id or an email both sides confirmed, and placed in a company: the person’s only registered company, else their own company. Earlier computers, commands and AI connections move there at CAD Automation’s next sync, once CAD Automation works in the ERP for that company. Nothing is deleted.</p>
+        <p className="muted small">Every CAD Automation account, matched to a KEVOS® account by its KEVOS® id or an email both sides confirmed, and placed in a company: the person’s only registered company, else their own company. Earlier computers, commands and AI connections move there at CAD Automation’s next sync, once CAD Automation works in the ERP for that company. Nothing is deleted.</p>
         <dl className="crm-props">
           <div className="crm-prop"><dt>Accounts</dt><dd>{v.totals.accounts} ({v.totals.mapped} placed, {v.totals.review} to review)</dd></div>
           <div className="crm-prop"><dt>Computers</dt><dd>{v.totals.computers} ({v.totals.unassignedComputers} not in a company yet)</dd></div>
@@ -260,8 +260,8 @@ function AssignDialog({ account, onClose, onDone }: { account: Account; onClose:
   return (
     <Modal title={`Place ${account.email}`} onClose={onClose} footer={<div className="row"><button className="btn ghost" onClick={onClose}>Cancel</button><button className="btn primary" form="cad-assign" type="submit">Place</button></div>}>
       <form id="cad-assign" className="stack" onSubmit={save}>
-        <p className="muted small">Choose the BIZOMAT account this CAD Automation account belongs to, and the company its earlier work goes into. The person must be an active member of that company. Check with the person first.</p>
-        <div className="field"><label htmlFor="cad-a-email">BIZOMAT account email</label><input id="cad-a-email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} /></div>
+        <p className="muted small">Choose the KEVOS® account this CAD Automation account belongs to, and the company its earlier work goes into. The person must be an active member of that company. Check with the person first.</p>
+        <div className="field"><label htmlFor="cad-a-email">KEVOS® account email</label><input id="cad-a-email" className="input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required maxLength={254} /></div>
         <div className="field"><label htmlFor="cad-a-co">Company id</label><input id="cad-a-co" className="input mono" value={companyId} onChange={(e) => setCompanyId(e.target.value)} required maxLength={64} /></div>
         <div className="field"><label htmlFor="cad-a-why">Reason (kept in the audit log)</label><textarea id="cad-a-why" className="input" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} required minLength={3} maxLength={500} /></div>
       </form>

@@ -3,13 +3,13 @@
 //
 // The application's stage is worked out from what is recorded, never stored apart (so it cannot disagree with the
 // records): draft, submitted, identity check pending, evidence review pending, more information required, approved,
-// rejected, suspended, withdrawn. Only BIZOMAT's staff change the status (console.ts); the business's own routes only
+// rejected, suspended, withdrawn. Only KEVOS®'s staff change the status (console.ts); the business's own routes only
 // edit, submit and withdraw.
 //
-// The identity look-up uses the registry service BIZOMAT already has (company/verification.ts: ABN Lookup with
+// The identity look-up uses the registry service KEVOS® already has (company/verification.ts: ABN Lookup with
 // ABR_GUID; Companies House with COMPANIES_HOUSE_API_KEY). Its outcome is verified, unsuccessful or unavailable, stored
 // with its source and time (mkt_identity_lookups, append only). Verified records an automated identity check (checked by
-// "BIZOMAT automated check", kept apart from staff checks). Unsuccessful and unavailable never reject anyone: the
+// "KEVOS® automated check", kept apart from staff checks). Unsuccessful and unavailable never reject anyone: the
 // application waits for a staff member's own check. Nothing is invented: without the service set up the outcome is
 // unavailable, with the reason. An identity check says who the business is, never that its work, finances or
 // capabilities are good.
@@ -24,12 +24,12 @@ import type { SupplierRow } from './util';
 /** The Marketplace participation statement the person accepts at registration (not legal terms: those wait for the owner's legal review). */
 export const PARTICIPATION_VERSION = 1;
 export const PARTICIPATION_STATEMENT =
-  'I may register this business, and what it publishes will be accurate. Registration, the profile and listings are free. BIZOMAT may check the business identity and sight documents; that is not a certification and says nothing about the quality of the work. Buyers and suppliers agree, contract, invoice and pay each other directly.';
+  'I may register this business, and what it publishes will be accurate. Registration, the profile and listings are free. KEVOS® may check the business identity and sight documents; that is not a certification and says nothing about the quality of the work. Buyers and suppliers agree, contract, invoice and pay each other directly.';
 
 export const APPLICATION_STAGES = {
   draft: 'Draft',
   info_required: 'More information required',
-  submitted: 'Submitted: waiting for BIZOMAT’s decision',
+  submitted: 'Submitted: waiting for KEVOS®’s decision',
   identity_check_pending: 'Submitted: identity check pending',
   evidence_review_pending: 'Submitted: documents waiting for review',
   approved: 'Approved',
@@ -66,7 +66,7 @@ export async function stageFacts(db: D1Database, companyId: string): Promise<Sta
 }
 
 export type EvidenceReview = 'pending' | 'verified' | 'rejected' | 'expired';
-export const EVIDENCE_REVIEW_LABELS: Record<EvidenceReview, string> = { pending: 'Waiting for BIZOMAT’s review', verified: 'Sighted by BIZOMAT', rejected: 'Not accepted by BIZOMAT', expired: 'Expired' };
+export const EVIDENCE_REVIEW_LABELS: Record<EvidenceReview, string> = { pending: 'Waiting for KEVOS®’s review', verified: 'Sighted by KEVOS®', rejected: 'Not accepted by KEVOS®', expired: 'Expired' };
 
 /** Each document's review: the latest standing staff check on it, or expired, or pending. */
 export async function evidenceReviews(db: D1Database, companyId: string, at = now()): Promise<Map<string, { status: EvidenceReview; reviewer: string | null; reviewedAt: number | null }>> {
@@ -91,7 +91,7 @@ export interface LookupResult {
 }
 
 /**
- * Looks the business up on its national register where BIZOMAT has a configured service, records the outcome, and on
+ * Looks the business up on its national register where KEVOS® has a configured service, records the outcome, and on
  * a verified result records an automated identity check. Never rejects; never invents a result.
  */
 export async function runIdentityLookup(env: Env, companyId: string, requestedBy: string | null, at = now()): Promise<LookupResult> {
@@ -107,17 +107,17 @@ export async function runIdentityLookup(env: Env, companyId: string, requestedBy
   let result: LookupResult;
   let registeredStatus = '';
   let nameMatch: '' | 'exact' | 'close' | 'different' = '';
-  if (!provider || !number) result = { outcome: 'unavailable', source, detail: `No automated register look-up for ${country}${number ? '' : ' without a registration number'}: a BIZOMAT reviewer checks it by hand` };
-  else if (!providerConfigured(env, provider)) result = { outcome: 'unavailable', source, detail: `The ${provider === 'abr' ? 'ABN Lookup' : 'Companies House'} service is not set up on this server: a BIZOMAT reviewer checks it by hand` };
+  if (!provider || !number) result = { outcome: 'unavailable', source, detail: `No automated register look-up for ${country}${number ? '' : ' without a registration number'}: a KEVOS® reviewer checks it by hand` };
+  else if (!providerConfigured(env, provider)) result = { outcome: 'unavailable', source, detail: `The ${provider === 'abr' ? 'ABN Lookup' : 'Companies House'} service is not set up on this server: a KEVOS® reviewer checks it by hand` };
   else {
     const r = await lookup(env, provider, number);
     registeredStatus = r.outcome;
-    if (r.outcome === 'unavailable') result = { outcome: 'unavailable', source, detail: `The register could not be reached (${r.error ?? 'no answer'}): a BIZOMAT reviewer checks it by hand` };
+    if (r.outcome === 'unavailable') result = { outcome: 'unavailable', source, detail: `The register could not be reached (${r.error ?? 'no answer'}): a KEVOS® reviewer checks it by hand` };
     else if (r.outcome === 'not_found') result = { outcome: 'unsuccessful', source, detail: 'The register has no record of this number' };
     else if (r.outcome === 'inactive') result = { outcome: 'unsuccessful', source, detail: 'The register shows this registration as not active' };
     else {
       nameMatch = matchNames(co?.legal_name || co?.name || '', r.names);
-      result = nameMatch === 'different' ? { outcome: 'unsuccessful', source, detail: 'Active on the register, under a different name: a BIZOMAT reviewer compares them' } : { outcome: 'verified', source, detail: `Active on the register; the name matches${nameMatch === 'close' ? ' closely' : ''}` };
+      result = nameMatch === 'different' ? { outcome: 'unsuccessful', source, detail: 'Active on the register, under a different name: a KEVOS® reviewer compares them' } : { outcome: 'verified', source, detail: `Active on the register; the name matches${nameMatch === 'close' ? ' closely' : ''}` };
     }
   }
   const label = source === 'abn_lookup' ? 'ABN Lookup' : source === 'companies_house' ? 'Companies House' : 'no register';
@@ -125,14 +125,14 @@ export async function runIdentityLookup(env: Env, companyId: string, requestedBy
     db
       .prepare('INSERT INTO mkt_identity_lookups (id, company_id, source, identifier, outcome, registered_status, name_match, detail, requested_by, checked_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
       .bind(newId(), companyId, source, number.slice(0, 40), result.outcome, registeredStatus.slice(0, 40), nameMatch, result.detail.slice(0, 300), requestedBy, at),
-    mktEventStmt(db, { companyId, area: 'supplier', actorId: requestedBy, actorName: 'BIZOMAT automated check', actorKind: 'system', action: `identity.lookup_${result.outcome}`, entityType: 'supplier', entityId: companyId, summary: `Identity look-up (${label}): ${result.outcome}. ${result.detail}`.slice(0, 500), at }),
+    mktEventStmt(db, { companyId, area: 'supplier', actorId: requestedBy, actorName: 'KEVOS® automated check', actorKind: 'system', action: `identity.lookup_${result.outcome}`, entityType: 'supplier', entityId: companyId, summary: `Identity look-up (${label}): ${result.outcome}. ${result.detail}`.slice(0, 500), at }),
   ];
   if (result.outcome === 'verified') {
     const type = source === 'abn_lookup' ? 'abn_registry' : 'company_register';
     stmts.push(
       db
         .prepare("INSERT INTO mkt_checks (id, company_id, area, check_type, result, subject, note, checked_by, checked_by_name, checked_at) VALUES (?, ?, 'identity', ?, 'passed', ?, ?, NULL, ?, ?)")
-        .bind(newId(), companyId, type, number.slice(0, 160), `Automated: ${result.detail}`.slice(0, 1000), `BIZOMAT automated check (${label})`, at),
+        .bind(newId(), companyId, type, number.slice(0, 160), `Automated: ${result.detail}`.slice(0, 1000), `KEVOS® automated check (${label})`, at),
     );
   }
   await db.batch(stmts);

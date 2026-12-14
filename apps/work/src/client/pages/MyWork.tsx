@@ -172,9 +172,9 @@ interface WhsWorkItem {
 const WHS_TYPE: Record<WhsWorkItem['type'], string> = { action: 'Action', hazard: 'Hazard', investigation: 'Investigation', notification: 'Regulator notification' };
 
 /**
- * BIZOMAT WHS (Release 1): health and safety work assigned to you in every company: your actions (overdue first), the
+ * KEVOS® WHS (Release 1): health and safety work assigned to you in every company: your actions (overdue first), the
  * hazards you are responsible for, the investigations you are on, the notifications you are to make, and risk
- * assessments waiting for your approval. Each opens in BIZOMAT ERP's Health and Safety module. Hidden when empty.
+ * assessments waiting for your approval. Each opens in KEVOS® ERP's Health and Safety module. Hidden when empty.
  */
 function HealthAndSafetyWork() {
   const q = useQuery({ queryKey: ['whs', 'my-work'], queryFn: () => get<{ companies: { company: { id: string; name: string }; items: WhsWorkItem[]; toApprove: number; unreadAlerts: number }[] }>(`/whs/my-work?today=${new Date().toISOString().slice(0, 10)}`), retry: false });

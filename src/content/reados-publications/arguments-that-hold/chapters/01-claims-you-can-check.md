@@ -67,7 +67,7 @@ The production manager's claim is the best example, because it seems to contain 
 
 A motor's rating is the power it can deliver continuously, not the power it does deliver. The conveyor draws what its load demands, and a motor sized with margin for starting and future growth runs below its rating most of the time. The reliability engineer estimates the power transmitted to the pinion from the motor's measured input power and its efficiency at that load. Over a week of normal operation, C1's pinion transmits about **12.4 kW** in steady running. C2, unchanged, transmits about **9.8 kW**.
 
-The [gear tooth forces tool](/tools/gear-forces/) in BIZOMAT Tools calculates the torque, tangential force, radial force and axial force on a spur or helical gear from the power, the speed and the pitch diameter. It gives static forces at the pitch point and leaves dynamic and application factors to be applied separately, as its own output notes.
+The [gear tooth forces tool](/tools/gear-forces/) in KEVOS® Tools calculates the torque, tangential force, radial force and axial force on a spur or helical gear from the power, the speed and the pitch diameter. It gives static forces at the pitch point and leaves dynamic and application factors to be applied separately, as its own output notes.
 
 For the C1 pinion at 1,450 rpm, 72 mm pitch diameter and a 20° pressure angle, it gives:
 

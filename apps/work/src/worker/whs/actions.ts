@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: the actions register (brief section 9). Corrective, preventive and improvement actions from
+// KEVOS® WHS, Release 1: the actions register (brief section 9). Corrective, preventive and improvement actions from
 // any source (a hazard, an incident, an investigation, a risk assessment, by hand; later releases add inspections,
 // audits, meetings, contractors and regulatory findings through the same polymorphic source). Each has a number
 // (ACT-00001), a responsible person, a priority, a due date, the evidence it needs, completion, verification and closure.

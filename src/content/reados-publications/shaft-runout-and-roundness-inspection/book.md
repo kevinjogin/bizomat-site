@@ -4,8 +4,8 @@ subtitle: Read what the indicator sees in one revolution
 description: Compare marked sweeps on a training shaft. Separate mounting movement from surface evidence and learn when a V-block reading can support a lobing estimate.
 category: Manufacturing
 tags: [manufacturing, quality, design, validation]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-13

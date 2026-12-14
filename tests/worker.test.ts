@@ -43,7 +43,7 @@ test('plain HTTP page requests on the production domain are upgraded to HTTPS', 
   assert.equal(res.status, 301);
   assert.equal(res.headers.get('Location'), 'https://bizomat.ai/services/?a=1');
   assert.equal((await worker.fetch(new Request('https://bizomat.ai/services/'), env())).status, 200);
-  // kevos.com is BIZOMAT's former domain, redirected by the Fly proxy: this Worker does not answer for it as a production host
+  // kevos.com is KEVOS®'s former domain, redirected by the Fly proxy: this Worker does not answer for it as a production host
   assert.equal((await worker.fetch(new Request('http://kevos.com/services/'), env())).status, 200);
 });
 
@@ -163,7 +163,7 @@ test('bizomat.ai/tasks/... reaches Project Management: its Worker once bound, th
   assert.equal(got[0].method, 'POST');
 });
 
-test('bizomat.ai/crm/... reaches the same app as Project Management (BIZOMAT CRM): its Worker once bound, the origin until then', async () => {
+test('bizomat.ai/crm/... reaches the same app as Project Management (KEVOS® CRM): its Worker once bound, the origin until then', async () => {
   await withOrigin(async (seen) => {
     for (const path of ['/crm', '/crm/', '/crm/login', '/crm/o/1/deals?view=board', '/crm/api/crm/orgs']) {
       const res = await worker.fetch(new Request(`https://bizomat.ai${path}`), env());
@@ -179,7 +179,7 @@ test('bizomat.ai/crm/... reaches the same app as Project Management (BIZOMAT CRM
   assert.equal(got[0].method, 'POST');
 });
 
-test('bizomat.ai/finance/... reaches the same app as Project Management (BIZOMAT Finance): its Worker once bound, the origin until then', async () => {
+test('bizomat.ai/finance/... reaches the same app as Project Management (KEVOS® Finance): its Worker once bound, the origin until then', async () => {
   await withOrigin(async (seen) => {
     for (const path of ['/finance', '/finance/', '/finance/login', '/finance/o/1/transactions?q=a', '/finance/api/fin/orgs', '/finance/join/t0k3n']) {
       const res = await worker.fetch(new Request(`https://bizomat.ai${path}`), env());
@@ -195,7 +195,7 @@ test('bizomat.ai/finance/... reaches the same app as Project Management (BIZOMAT
   assert.equal(got[0].method, 'POST');
 });
 
-test('bizomat.ai/company/... reaches the same app (BIZOMAT company accounts): its Worker once bound, the origin until then', async () => {
+test('bizomat.ai/company/... reaches the same app (KEVOS® company accounts): its Worker once bound, the origin until then', async () => {
   await withOrigin(async (seen) => {
     for (const path of ['/company', '/company/', '/company/login', '/company/c/1/people', '/company/api/company/mine', '/company/api/id/token', '/company/join/t0k3n']) {
       const res = await worker.fetch(new Request(`https://bizomat.ai${path}`), env());
@@ -210,7 +210,7 @@ test('bizomat.ai/company/... reaches the same app (BIZOMAT company accounts): it
   assert.equal(got[0].method, 'POST');
 });
 
-test('bizomat.ai/system/... reaches the same app (BIZOMAT System): its Worker once bound, the origin until then; /system-preview/ stays the website\'s', async () => {
+test('bizomat.ai/system/... reaches the same app (KEVOS® System): its Worker once bound, the origin until then; /system-preview/ stays the website\'s', async () => {
   await withOrigin(async (seen) => {
     for (const path of ['/system', '/system/', '/system/login', '/system/admin', '/system/api/system/me', '/system/assets/index-a1.js']) {
       const res = await worker.fetch(new Request(`https://bizomat.ai${path}`), env());
@@ -233,7 +233,7 @@ test('bizomat.ai/system/... reaches the same app (BIZOMAT System): its Worker on
   assert.equal(got[0].method, 'POST');
 });
 
-test('bizomat.ai/erp/... reaches the same app (BIZOMAT ERP, the one workspace); /erp-design-preview stays the website\'s', async () => {
+test('bizomat.ai/erp/... reaches the same app (KEVOS® ERP, the one workspace); /erp-design-preview stays the website\'s', async () => {
   await withOrigin(async () => {
     for (const path of ['/erp', '/erp/', '/erp/login', '/erp/crm/o/1/overview', '/erp/api/system/me', '/erp/assets/index-a1.js']) {
       const res = await worker.fetch(new Request(`https://bizomat.ai${path}`), env());

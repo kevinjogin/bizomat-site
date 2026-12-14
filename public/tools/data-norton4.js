@@ -1,4 +1,4 @@
-// BIZOMAT MAKEOS: mechanism kinematics topic tools (batch norton4) within the Tools directory.
+// KEVOS® MAKEOS: mechanism kinematics topic tools (batch norton4) within the Tools directory.
 window.GOCORE_TOOLS = (window.GOCORE_TOOLS || []).concat([
   {
     "id": "vee-engine-balance",

@@ -377,7 +377,7 @@ membersRoutes.post('/c/:company/team/:userId/verification-reminder', async (c) =
   await rateLimit(db, `co-verify-remind:${a.companyId}:${target.userId}`, 1, DAY);
   const u = await db.prepare('SELECT email_verified_at FROM users WHERE id = ?').bind(target.userId).first<{ email_verified_at: number | null }>();
   if (u?.email_verified_at) return c.json({ ok: true, already: true });
-  await notifyPeople(c, { companyId: a.companyId, company: a.company.name, userIds: [target.userId], kind: 'verify_email', title: 'Please confirm your email address', body: `${a.userName} asked you to confirm your email address for ${a.company.name}. Sign in to BIZOMAT and choose "Send the confirmation again" if you cannot find the first email.`, link: '/tasks/settings/profile' });
+  await notifyPeople(c, { companyId: a.companyId, company: a.company.name, userIds: [target.userId], kind: 'verify_email', title: 'Please confirm your email address', body: `${a.userName} asked you to confirm your email address for ${a.company.name}. Sign in to KEVOS® and choose "Send the confirmation again" if you cannot find the first email.`, link: '/tasks/settings/profile' });
   await coAuditStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'member.verification_reminded', targetType: 'user', targetId: target.userId, ip: clientIp(c) }).run();
   return c.json({ ok: true });
 });
@@ -592,7 +592,7 @@ membersRoutes.post('/c/:company/team/transfer', async (c) => {
   } catch {
     throw new HttpError(409, 'A transfer is already waiting for an answer. Cancel it first.', { code: 'TRANSFER_PENDING' });
   }
-  await notifyPeople(c, { companyId: a.companyId, company: a.company.name, userIds: [input.toUserId], kind: 'transfer_requested', title: `${a.userName} asks you to become the owner of ${a.company.name}`, body: 'Open BIZOMAT to accept or decline. The request expires if it is not answered.', link: `/company/c/${a.companyId}/members` });
+  await notifyPeople(c, { companyId: a.companyId, company: a.company.name, userIds: [input.toUserId], kind: 'transfer_requested', title: `${a.userName} asks you to become the owner of ${a.company.name}`, body: 'Open KEVOS® to accept or decline. The request expires if it is not answered.', link: `/company/c/${a.companyId}/members` });
   return c.json({ ok: true, id }, 201);
 });
 
@@ -720,7 +720,7 @@ platformMembersRoutes.post('/companies/:id/force-transfer', async (c) => {
     coAuditStmt(db, { companyId, actorId: me.id, action: 'ownership.forced_transfer', targetType: 'user', targetId: input.toUserId, metadata: { from: owner.user_id, reason: input.reason }, ip: clientIp(c) }),
     auditStmt(db, { actorId: me.id, action: 'platform.ownership_forced', targetType: 'company', targetId: companyId, metadata: { from: owner.user_id, to: input.toUserId, reason: input.reason }, ip: clientIp(c) }),
   ]);
-  await notifyPeople(c, { companyId, company: co.name, userIds: [owner.user_id, input.toUserId, ...(await adminsOf(db, companyId))], kind: 'ownership_forced', title: `BIZOMAT transferred the ownership of ${co.name}`, body: `A BIZOMAT platform administrator made the ownership transfer for a recovery case. Reason: ${input.reason}` });
+  await notifyPeople(c, { companyId, company: co.name, userIds: [owner.user_id, input.toUserId, ...(await adminsOf(db, companyId))], kind: 'ownership_forced', title: `KEVOS® transferred the ownership of ${co.name}`, body: `A KEVOS® platform administrator made the ownership transfer for a recovery case. Reason: ${input.reason}` });
   return c.json({ ok: true, id });
 });
 

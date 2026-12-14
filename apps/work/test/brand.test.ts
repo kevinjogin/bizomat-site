@@ -4,14 +4,14 @@ import { raw, signup } from './helpers';
 import { DEFAULT_COLOR, PRODUCT } from '../src/shared/brand';
 import { BRAND_COLORS } from '../src/client/lib/bizomat-brand';
 
-describe('BIZOMAT branding', () => {
-  it('serves the product as BIZOMAT Project Management', async () => {
+describe('KEVOS® branding', () => {
+  it('serves the product as KEVOS® Project Management', async () => {
     const cfg = (await (await raw('GET', '/api/auth/config')).json()) as { appName: string };
-    expect(cfg.appName).toBe('BIZOMAT Project Management');
+    expect(cfg.appName).toBe('KEVOS® Project Management');
     expect(PRODUCT.full).toBe(`${PRODUCT.platform} ${PRODUCT.name}`);
   });
 
-  it('gives new workspaces and folders BIZOMAT teal and keeps the colours owners chose', async () => {
+  it('gives new workspaces and folders KEVOS® teal and keeps the colours owners chose', async () => {
     // The shared default must stay equal to the generated brand colour.
     expect(DEFAULT_COLOR).toBe(BRAND_COLORS.teal);
 

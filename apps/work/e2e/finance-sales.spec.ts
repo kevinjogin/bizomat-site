@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// BIZOMAT Finance, Stage 1 of the accounting upgrade, in the browser: a quote with a heading, an optional line and a
+// KEVOS® Finance, Stage 1 of the accounting upgrade, in the browser: a quote with a heading, an optional line and a
 // discount, its live preview (the PDF itself), the online link a signed-out customer opens and accepts, the invoice
 // made from it, a credit note for that invoice, and the document templates. Nothing leaves /finance and /tasks.
 const password = 'e2e-Password-123!';

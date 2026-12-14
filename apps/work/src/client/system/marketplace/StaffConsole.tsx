@@ -1,4 +1,4 @@
-// The Marketplace and Intelligence staff console in the ERP (/erp/mkt-admin), for BIZOMAT's named staff: the dashboard,
+// The Marketplace and Intelligence staff console in the ERP (/erp/mkt-admin), for KEVOS®'s named staff: the dashboard,
 // supplier review and verification, listing moderation, categories, RFQ monitoring, complaints, notifications, the
 // document access log, research sources, surveys, the consent register, publications, the audit log, staff roles and the
 // switches. Every action is checked against the person's roles on the server (src/worker/marketplace/staff.ts); this
@@ -31,7 +31,7 @@ export function StaffConsole() {
   usePageTitle('Marketplace and Intelligence console');
   const me = useQuery({ queryKey: ['mkt-admin', 'me'], queryFn: () => get<StaffMe>(`${A}/me`), retry: false });
   const probe = useQuery({ queryKey: ['mkt-admin', 'probe'], queryFn: () => get(`${A}/dashboard`), retry: false, enabled: !!me.data });
-  if (me.error) return <div className="page"><PageHeader title="Not available" /><p className="muted">This console is for BIZOMAT’s Marketplace and Intelligence staff.</p></div>;
+  if (me.error) return <div className="page"><PageHeader title="Not available" /><p className="muted">This console is for KEVOS®’s Marketplace and Intelligence staff.</p></div>;
   if (!me.data) return <Loading />;
   const mfa = codeOf(probe.error);
   if (mfa === 'MFA_ENROLMENT_REQUIRED' || mfa === 'MFA_REQUIRED') return <SecurityGate enrol={mfa === 'MFA_ENROLMENT_REQUIRED'} />;
@@ -245,7 +245,7 @@ function SupplierReview({ can }: { can: Record<string, boolean> }) {
           <section className="card card-pad stack">
             <div className="row wrap"><h2 className="crm-subhead grow">{d.supplier.displayName}</h2><span className="badge">{d.application?.label ?? d.supplier.statusLabel}</span></div>
             {d.application?.infoRequest && d.application.stage === 'info_required' ? <p className="small"><strong>More information asked</strong> ({timeText(d.application.infoRequestedAt)}): {d.application.infoRequest}</p> : null}
-            <div className="small">Contact for BIZOMAT (private): {d.supplier.contactName || 'none'} {d.supplier.contactEmail} {d.supplier.contactPhone}. Areas served: {d.supplier.areasServed || 'not stated'}. Participation statement {d.application?.participationVersion ? `version ${d.application.participationVersion}, accepted ${timeText(d.application.participationAcceptedAt)}` : 'not recorded'}.</div>
+            <div className="small">Contact for KEVOS® (private): {d.supplier.contactName || 'none'} {d.supplier.contactEmail} {d.supplier.contactPhone}. Areas served: {d.supplier.areasServed || 'not stated'}. Participation statement {d.application?.participationVersion ? `version ${d.application.participationVersion}, accepted ${timeText(d.application.participationAcceptedAt)}` : 'not recorded'}.</div>
             {d.possibleDuplicates?.length ? <div className="notice"><strong>Possible duplicates</strong> (for your judgement, never a refusal): {d.possibleDuplicates.map((x: any) => `${x.displayName} (${x.status}: ${x.reasons.join(', ')})`).join('; ')}</div> : null}
             {d.identityLookups?.length ? <Table head={['Register look-up', 'Number', 'Outcome', 'What it said', 'When']} rows={d.identityLookups.map((l: any) => [l.source === 'abn_lookup' ? 'ABN Lookup (automated)' : l.source === 'companies_house' ? 'Companies House (automated)' : 'No register (manual review)', l.identifier, l.outcome, l.detail, timeText(l.checkedAt)])} /> : null}
             {d.conflictOfInterest ? <p className="badge danger">You work in this business: another member of staff must decide about it.</p> : null}
@@ -271,7 +271,7 @@ function SupplierReview({ can }: { can: Record<string, boolean> }) {
           </section>
           <section className="card card-pad stack">
             <div className="row"><h2 className="crm-subhead grow">Verification record</h2>{can['checks.record'] ? <button className="btn sm" onClick={() => void act(() => post(`${A}/suppliers/${company}/identity-lookup`, {}), 'Looked up on the register')}>Look up the register again</button> : null}</div>
-            <Notice>Business identity checks are about who the business is. Documents sighted only record that BIZOMAT saw a document issued by someone else. BIZOMAT certifies no one and assesses no quality.</Notice>
+            <Notice>Business identity checks are about who the business is. Documents sighted only record that KEVOS® saw a document issued by someone else. KEVOS® certifies no one and assesses no quality.</Notice>
             <Table head={['Check', 'Area', 'Result', 'Subject', 'Valid until', 'Recorded', 'Note (private)', '']} rows={d.checks.map((k: any) => [k.label, k.area === 'identity' ? 'Identity' : 'Document sighted', k.revokedAt ? `Revoked: ${k.revokedReason}` : k.result, k.subject, dateText(k.validUntil), `${timeText(k.checkedAt)} by ${k.checkedBy}${k.automated ? ' (automated)' : ''}`, k.note, can['checks.record'] && !k.revokedAt ? <button key="r" className="btn sm ghost danger" onClick={() => { const reason = ask('Why is it revoked?'); if (reason) void act(() => post(`${A}/suppliers/${company}/checks/${k.id}/revoke`, { reason }), 'Revoked'); }}>Revoke</button> : ''])} />
             {can['checks.record'] ? (
               <div className="form-grid">
@@ -287,7 +287,7 @@ function SupplierReview({ can }: { can: Record<string, boolean> }) {
           </section>
           <section className="card card-pad stack">
             <h2 className="crm-subhead">History</h2>
-            <ul className="mkt-list">{d.events.map((e: any) => <li key={e.id}><span className="muted small">{timeText(e.at)}</span> {e.summary} <span className="muted small">({e.actorKind === 'admin' ? 'BIZOMAT' : 'business'}: {e.actorName})</span></li>)}</ul>
+            <ul className="mkt-list">{d.events.map((e: any) => <li key={e.id}><span className="muted small">{timeText(e.at)}</span> {e.summary} <span className="muted small">({e.actorKind === 'admin' ? 'KEVOS®' : 'business'}: {e.actorName})</span></li>)}</ul>
           </section>
         </div>
       )}
@@ -302,7 +302,7 @@ function Listings({ can }: { can: Record<string, boolean> }) {
   return (
     <section className="card card-pad stack">
       <div className="row"><h2 className="crm-subhead grow">Listings</h2><select aria-label="Status" className="select" value={status} onChange={(e) => setStatus(e.target.value)}><option value="published">Published</option><option value="draft">Drafts</option><option value="removed">Removed</option></select></div>
-      <Q q={q}>{(d: any) => <Table head={['Listing', 'Supplier', 'Status', '']} rows={d.listings.map((l: any) => [l.title, l.supplier, l.removedByAdmin ? `Removed by BIZOMAT: ${l.removedReason}` : l.status, can['listings.moderate'] ? (l.removedByAdmin ? <button key="r" className="btn sm" onClick={() => { const reason = ask('Why is it restored?'); if (reason) void act(() => post(`${A}/listings/${l.companyId}/${l.id}/restore`, { reason }), 'Restored as a draft'); }}>Restore</button> : l.status !== 'removed' ? <button key="r" className="btn sm ghost danger" onClick={() => { const reason = ask('Why is it removed? The business is told.'); if (reason) void act(() => post(`${A}/listings/${l.companyId}/${l.id}/remove`, { reason }), 'Removed'); }}>Remove</button> : '') : ''])} />}</Q>
+      <Q q={q}>{(d: any) => <Table head={['Listing', 'Supplier', 'Status', '']} rows={d.listings.map((l: any) => [l.title, l.supplier, l.removedByAdmin ? `Removed by KEVOS®: ${l.removedReason}` : l.status, can['listings.moderate'] ? (l.removedByAdmin ? <button key="r" className="btn sm" onClick={() => { const reason = ask('Why is it restored?'); if (reason) void act(() => post(`${A}/listings/${l.companyId}/${l.id}/restore`, { reason }), 'Restored as a draft'); }}>Restore</button> : l.status !== 'removed' ? <button key="r" className="btn sm ghost danger" onClick={() => { const reason = ask('Why is it removed? The business is told.'); if (reason) void act(() => post(`${A}/listings/${l.companyId}/${l.id}/remove`, { reason }), 'Removed'); }}>Remove</button> : '') : ''])} />}</Q>
     </section>
   );
 }
@@ -474,7 +474,7 @@ function Staff() {
         <div className="stack">
           <section className="card card-pad stack">
             <h2 className="crm-subhead">Super Admins</h2>
-            <Notice>BIZOMAT’s platform admins. They are named in the ERP console, not here.</Notice>
+            <Notice>KEVOS®’s platform admins. They are named in the ERP console, not here.</Notice>
             <Table head={['Name', 'Email', 'Platform role']} rows={d.superAdmins.map((a: any) => [a.name, a.email, a.platformRole])} />
           </section>
           <section className="card card-pad stack">

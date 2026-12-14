@@ -1,4 +1,4 @@
-// BIZOMAT WHS: hours worked and injury frequency rates (owner's brief of 15 Nov 2026, task 2), and the medical privacy
+// KEVOS® WHS: hours worked and injury frequency rates (owner's brief of 15 Nov 2026, task 2), and the medical privacy
 // review: who may enter hours and what the rules are (no future months, sane amounts, one figure per site and month,
 // never a whole-company figure beside site figures), the append-only history with a reason for every change or
 // removal, company isolation, LTIFR and TRIFR over whole months only with hours for every site (and the "cannot be
@@ -75,7 +75,7 @@ describe('whole months', () => {
   });
 });
 
-describe('BIZOMAT WHS hours worked', () => {
+describe('KEVOS® WHS hours worked', () => {
   it('lets only WHS managers and ERP administrators enter hours, within the rules', async () => {
     const t = await team('Hours rules');
     const ok = { siteId: t.siteA, month: mo(1), hours: 1000 };
@@ -220,7 +220,7 @@ describe('BIZOMAT WHS hours worked', () => {
   });
 });
 
-describe('medical details in BIZOMAT WHS', () => {
+describe('medical details in KEVOS® WHS', () => {
   it('reach nobody but health officers: not in incidents, lists, exports, search, the dashboard, settings, alerts or history', async () => {
     const t = await team('Medical');
     const secret = `Sutured by Dr Example ${Math.random().toString(36).slice(2, 8)}`;

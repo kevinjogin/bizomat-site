@@ -4,7 +4,7 @@
 // and the template filled in) and logged on the customer's timeline; every logged email is marked "logged", never
 // "sent" or "synchronised".
 //
-// To switch a provider on, an administrator of the BIZOMAT platform must register an OAuth client with the provider and
+// To switch a provider on, an administrator of the KEVOS® platform must register an OAuth client with the provider and
 // set its credentials as secrets of the work process:
 //   Gmail:     CRM_GOOGLE_CLIENT_ID, CRM_GOOGLE_CLIENT_SECRET (scope https://www.googleapis.com/auth/gmail.readonly and
 //              gmail.send; Google requires app verification for these scopes)

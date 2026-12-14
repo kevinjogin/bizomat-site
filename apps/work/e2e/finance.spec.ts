@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// BIZOMAT Finance under /finance (the same build and server as Project Management and the CRM): sign-up, a GST-registered
+// KEVOS® Finance under /finance (the same build and server as Project Management and the CRM): sign-up, a GST-registered
 // business workspace, a customer, a posted expense with GST, an invoice with a payment, and the reports computed from
 // the ledger, staying under /finance and /tasks (the shared sign-in) only.
 const password = 'e2e-Password-123!';

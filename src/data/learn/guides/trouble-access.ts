@@ -5,12 +5,12 @@ const guide: Guide = {
   section: 'troubleshooting',
   title: 'Access and permission problems',
   status: 'live',
-  what: 'What to do when a module is missing, a button is not there, an action is refused or a record answers "not found". BIZOMAT checks every action on the server against your company, your role in each tool and your ERP roles, and its messages say which check stopped you.',
+  what: 'What to do when a module is missing, a button is not there, an action is refused or a record answers "not found". KEVOS® checks every action on the server against your company, your role in each tool and your ERP roles, and its messages say which check stopped you.',
   purpose: [
     'Find out why a module, record or button is missing.',
     'Understand messages such as "Only engineering approvers and ERP administrators can approve documents".',
     'Know who in your company can give you access.',
-    'Tell a permission problem from a module switched off by BIZOMAT.',
+    'Tell a permission problem from a module switched off by KEVOS®.',
   ],
   who: [
     'Anyone refused an action or missing a module.',
@@ -18,7 +18,7 @@ const guide: Guide = {
     'ERP administrators.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Administration', 'ERP roles'],
+    path: ['KEVOS® ERP', 'Administration', 'ERP roles'],
     href: 'https://bizomat.ai/erp/administration',
     label: 'Open Administration',
     note: 'ERP roles are given by the company owner and administrators (ERP administrators). Roles in Sales and CRM, Finance and Project Management are set in each tool, also reached from Administration.',
@@ -31,12 +31,12 @@ const guide: Guide = {
       steps: [
         {
           title: 'Check the company you are working in',
-          body: 'The company name is at the top of the side menu. BIZOMAT ERP opens in the company you used last on this computer. Open the company menu to switch: Your companies, then Shared with you for tools other companies share with you.',
+          body: 'The company name is at the top of the side menu. KEVOS® ERP opens in the company you used last on this computer. Open the company menu to switch: Your companies, then Shared with you for tools other companies share with you.',
           where: 'Your companies',
         },
         {
           title: 'Read the message',
-          body: 'A message such as "Maintenance is switched off for this company. Ask BIZOMAT support if you need it." means BIZOMAT switched that module off for your company. A message such as "Only buyers, procurement managers and ERP administrators can change suppliers" means your role does not include the action.',
+          body: 'A message such as "Maintenance is switched off for this company. Ask KEVOS® support if you need it." means KEVOS® switched that module off for your company. A message such as "Only buyers, procurement managers and ERP administrators can change suppliers" means your role does not include the action.',
         },
         {
           title: 'Check whether you are in the company',
@@ -56,7 +56,7 @@ const guide: Guide = {
           body: 'A record of another company, or one you may not see, answers as not found, so its existence is never revealed. Switch to the right company first. If it still says not found, it may have been deleted, or you need access to it.',
         },
       ],
-      after: 'Ask the person who can give the access: the company owner or an administrator for ERP roles, the tool\'s administrator for a tool role, and BIZOMAT support for a module that is switched off.',
+      after: 'Ask the person who can give the access: the company owner or an administrator for ERP roles, the tool\'s administrator for a tool role, and KEVOS® support for a module that is switched off.',
     },
     {
       id: 'give-erp-roles',
@@ -64,7 +64,7 @@ const guide: Guide = {
       outcome: 'The person can do the work their roles allow in the ERP modules.',
       needs: 'Company owner or administrator (an ERP administrator).',
       steps: [
-        { title: 'Open ERP roles', body: 'In BIZOMAT ERP, open Administration and choose ERP roles.', where: 'ERP roles' },
+        { title: 'Open ERP roles', body: 'In KEVOS® ERP, open Administration and choose ERP roles.', where: 'ERP roles' },
         { title: 'Find the person', body: 'Under People, find the person. The Roles column shows what they hold now.', where: 'People' },
         {
           title: 'Tick their roles',
@@ -78,7 +78,7 @@ const guide: Guide = {
   faqs: [
     {
       q: 'A module is missing, or says it is switched off for this company.',
-      a: '"<Module> is switched off for this company. Ask BIZOMAT support if you need it." BIZOMAT can switch a module off for a company, and then its pages and API answer this to everyone in that company. Only BIZOMAT can switch it back on: contact BIZOMAT support.',
+      a: '"<Module> is switched off for this company. Ask KEVOS® support if you need it." KEVOS® can switch a module off for a company, and then its pages and API answer this to everyone in that company. Only KEVOS® can switch it back on: contact KEVOS® support.',
     },
     {
       q: 'It says I do not have access to a module in a company.',
@@ -101,7 +101,7 @@ const guide: Guide = {
       a: 'Check that you are working in the right company: a record of another company answers as not found. Then check that you may see it, and that it was not deleted or archived. A Company not found answer sends you back to the ERP\'s start page.',
     },
     {
-      q: 'BIZOMAT ERP opened the wrong company.',
+      q: 'KEVOS® ERP opened the wrong company.',
       a: 'It opens the company you used last on this computer. Switch with the company menu at the top of the side menu. Project Management, Sales and CRM, Finance and My Work then open that company\'s own tools.',
     },
     {
@@ -134,11 +134,11 @@ const guide: Guide = {
     },
     {
       q: 'What is the ERP console at /erp/admin?',
-      a: 'It is for BIZOMAT\'s own platform administrators only. Company owners and administrators manage their company in Administration.',
+      a: 'It is for KEVOS®\'s own platform administrators only. Company owners and administrators manage their company in Administration.',
     },
     {
       q: 'It says the company is not verified yet, so its tools are closed.',
-      a: 'This applies only where BIZOMAT has switched verification enforcement on, which it has not for now. If you see it, the owner and administrators can see what is needed in Company settings, Verification.',
+      a: 'This applies only where KEVOS® has switched verification enforcement on, which it has not for now. If you see it, the owner and administrators can see what is needed in Company settings, Verification.',
     },
   ],
   related: ['roles-and-permissions', 'companies', 'company-administration', 'navigation', 'trouble-sign-in'],

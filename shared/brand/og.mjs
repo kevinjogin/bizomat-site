@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Renders the BIZOMAT social sharing images (1200 x 630) in Chromium with the real brand fonts, then copies them into
+// Renders the KEVOS® social sharing images (1200 x 630) in Chromium with the real brand fonts, then copies them into
 // the apps. Run after changing the logo or the wording: node shared/brand/og.mjs (needs Playwright's Chromium).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,9 +19,9 @@ const inter = font(path.join(root, 'node_modules/@fontsource-variable/inter-tigh
 
 const CARDS = [
   { file: 'og-bizomat.png', kicker: 'Business Intelligence & Automation', title: 'Connecting Intelligence. Empowering Progress.', foot: 'CAD Automation  ·  Project Management  ·  Resources' },
-  { file: 'og-cad.png', kicker: 'BIZOMAT CAD Automation', title: 'Your AI assistant, working in SOLIDWORKS on your own computer.', foot: 'Native parts, assemblies and drawings  ·  MCP connector' },
-  { file: 'og-work.png', kicker: 'BIZOMAT Project Management', title: 'Projects, tasks and teams in one shared workspace.', foot: 'Boards  ·  Timelines  ·  Dashboards  ·  Documents' },
-  { file: 'og-resources.png', kicker: 'BIZOMAT Resources', title: 'Calculators, tools, books and guides. Free, no sign-in.', foot: 'Engineering  ·  Manufacturing  ·  Operations  ·  Business' },
+  { file: 'og-cad.png', kicker: 'KEVOS® CAD Automation', title: 'Your AI assistant, working in SOLIDWORKS on your own computer.', foot: 'Native parts, assemblies and drawings  ·  MCP connector' },
+  { file: 'og-work.png', kicker: 'KEVOS® Project Management', title: 'Projects, tasks and teams in one shared workspace.', foot: 'Boards  ·  Timelines  ·  Dashboards  ·  Documents' },
+  { file: 'og-resources.png', kicker: 'KEVOS® Resources', title: 'Calculators, tools, books and guides. Free, no sign-in.', foot: 'Engineering  ·  Manufacturing  ·  Operations  ·  Business' },
 ];
 
 const html = (c) => `<!doctype html><html><head><style>
@@ -40,7 +40,7 @@ h1 { margin: 18px 0 0; font: 650 60px/1.06 Ox; letter-spacing: -.01em; max-width
 </style></head><body><div class="grid"></div>
 <div class="line" style="left:860px;top:150px;width:260px"></div><div class="node" style="left:854px;top:145px"></div>
 <div class="line" style="left:940px;top:226px;width:180px"></div><div class="node" style="left:934px;top:221px"></div>
-<div class="wrap"><svg viewBox="0 0 ${LOCKUP.width} ${LOCKUP.height}" aria-label="BIZOMAT"><rect width="${MARK.size}" height="${MARK.size}" rx="${MARK.radius}" fill="${COLORS.tileDark}"/><g transform="${MARK.transform}"><path fill="#fff" fill-rule="evenodd" d="${B.d}"/><path fill="${COLORS.tealMark}" d="${ARROW}"/></g><g transform="${LOCKUP.wordTransform}"><path fill="#fff" fill-rule="evenodd" d="${WORD}"/><path fill="${COLORS.tealMark}" d="${ARROW}"/></g></svg>
+<div class="wrap"><svg viewBox="0 0 ${LOCKUP.width} ${LOCKUP.height}" aria-label="KEVOS®"><rect width="${MARK.size}" height="${MARK.size}" rx="${MARK.radius}" fill="${COLORS.tileDark}"/><g transform="${MARK.transform}"><path fill="#fff" fill-rule="evenodd" d="${B.d}"/><path fill="${COLORS.tealMark}" d="${ARROW}"/></g><g transform="${LOCKUP.wordTransform}"><path fill="#fff" fill-rule="evenodd" d="${WORD}"/><path fill="${COLORS.tealMark}" d="${ARROW}"/></g></svg>
 <div class="kicker">${c.kicker}</div><h1>${c.title}</h1><div class="foot">${c.foot}</div></div></body></html>`;
 
 const browser = await chromium.launch();

@@ -1,4 +1,4 @@
-// BIZOMAT operational excellence. All screen limits are user inputs.
+// KEVOS® operational excellence. All screen limits are user inputs.
 (() => {
   const q = (value, unit, digits = 4) => {
     if (value === 0) value = 0; // no negative zero

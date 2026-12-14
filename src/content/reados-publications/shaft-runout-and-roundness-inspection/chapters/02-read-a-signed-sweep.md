@@ -29,7 +29,7 @@ Each sheet below records observations every fifteen degrees. After each row, ret
 
 The last column marks the eight readings that would survive a coarser plan. Compute the range of just those rows separately. The running columns always refer to the denser pass. In the final trial one extra high reading is deliberately placed between two coarse marks. This is a comparison of sampling plans, not a reconstruction of the original training shaft between its observed positions.
 
-Reduce the eight marked indications to sampled travel and locate both extremes. See the [BIZOMAT guide](/tools/shaft-runout/) for the inputs and use the [calculator](/tools/?tool=shaft-runout) to check the applicable step.
+Reduce the eight marked indications to sampled travel and locate both extremes. See the [KEVOS® guide](/tools/shaft-runout/) for the inputs and use the [calculator](/tools/?tool=shaft-runout) to check the applicable step.
 
 Review the preceding method in [Define the indicator track](/reados/publications/shaft-runout-and-roundness-inspection/define-the-indicator-track/).
 

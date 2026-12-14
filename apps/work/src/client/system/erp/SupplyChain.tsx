@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 5 part A: Supply Chain at /erp/c/<company>/supply-chain: the hub (what waits), sales orders for
+// KEVOS® ERP, Release 5 part A: Supply Chain at /erp/c/<company>/supply-chain: the hub (what waits), sales orders for
 // the company's one customer record (allocation, make to order, amendments), the pick-and-dispatch queue and each
 // shipment's screen made for a phone (pick, pack, dispatch, delivery confirmation with a photo, signature or document),
 // shipments, the delivery schedule, returns and carriers. The server decides what each person may do; the screens only

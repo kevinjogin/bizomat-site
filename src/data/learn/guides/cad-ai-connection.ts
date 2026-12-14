@@ -23,19 +23,19 @@ const guide: Guide = {
     path: ['CAD Automation', 'CAD Assistant', 'Connect your assistant'],
     href: 'https://bizomat.ai/erp/cad',
     label: 'Open CAD Automation',
-    note: 'Sign in with Continue with BIZOMAT, then open CAD Assistant. The Connector address is shown there with Copy.',
+    note: 'Sign in with Continue with KEVOS®, then open CAD Assistant. The Connector address is shown there with Copy.',
   },
   tutorials: [
     {
       id: 'connect-claude',
       title: 'Connect Claude',
       outcome: 'Claude lists the CAD Automation connector and can work in SOLIDWORKS on your computer.',
-      needs: 'A CAD Automation account (Continue with BIZOMAT) and a Claude plan that allows custom connectors.',
+      needs: 'A CAD Automation account (Continue with KEVOS®) and a Claude plan that allows custom connectors.',
       steps: [
         { title: 'Copy the connector address', body: 'In CAD Automation, open CAD Assistant. Under Connect your assistant, choose Copy next to Connector address. The address ends in /mcp.', where: 'Connector address' },
         { title: 'Add a custom connector', body: 'In Claude, open Settings, Connectors and choose Add custom connector.', where: 'Add custom connector' },
-        { title: 'Name it and paste the address', body: 'Name it, for example BIZOMAT CAD Automation, and paste the connector address.' },
-        { title: 'Connect and sign in', body: 'Choose Connect. CAD Automation opens in your browser: sign in with Continue with BIZOMAT if you are not signed in already.' },
+        { title: 'Name it and paste the address', body: 'Name it, for example KEVOS® CAD Automation, and paste the connector address.' },
+        { title: 'Connect and sign in', body: 'Choose Connect. CAD Automation opens in your browser: sign in with Continue with KEVOS® if you are not signed in already.' },
         {
           title: 'Approve the app',
           body: 'The page "Connect" and the app\'s name says what it will be able to do: work in SOLIDWORKS on your computers through CAD Automation; create and change parts, assemblies and drawings; import, measure, preview and export your models. It shows who you are signed in as and where you return to. Choose Allow, or Cancel to refuse.',
@@ -112,7 +112,7 @@ const guide: Guide = {
   faqs: [
     {
       q: 'What can a connected AI app do?',
-      a: "Only what CAD Automation's tools do, as you, on your own paired computers: check the connection, create, open, read and save documents, add and change features, assemblies and mates, drawings, measurements, previews, imports and exports, and list or cancel commands. The Tools page lists all of them in plain words. It cannot reach your BIZOMAT ERP records.",
+      a: "Only what CAD Automation's tools do, as you, on your own paired computers: check the connection, create, open, read and save documents, add and change features, assemblies and mates, drawings, measurements, previews, imports and exports, and list or cancel commands. The Tools page lists all of them in plain words. It cannot reach your KEVOS® ERP records.",
     },
     {
       q: 'What is MCP?',
@@ -150,7 +150,7 @@ const guide: Guide = {
   related: ['cad-automation', 'trouble-connections', 'integrations', 'ai-search'],
   workflows: ['cad-to-product'],
   notYet: [
-    { text: 'Inside BIZOMAT ERP, each AI connection working in one company chosen when you approve it. Built, but switched off for customers.', status: 'in-development' },
+    { text: 'Inside KEVOS® ERP, each AI connection working in one company chosen when you approve it. Built, but switched off for customers.', status: 'in-development' },
     { text: 'AI actions on ERP records, each a proposal a person approves.', status: 'planned' },
   ],
   keywords: ['MCP', 'Model Context Protocol', 'connector', 'custom connector', 'Claude', 'ChatGPT', 'OAuth', 'sign in', 'consent', 'private address', 'remote MCP server', 'device', 'computer'],

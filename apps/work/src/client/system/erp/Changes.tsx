@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1: engineering change control. Change requests (what should change and why) and change orders
+// KEVOS® ERP, Release 1: engineering change control. Change requests (what should change and why) and change orders
 // (the revisions that carry the change, drafted, submitted, approved and released). Releasing a change order releases
 // its revisions and supersedes the earlier ones in one step. The server enforces who may approve and release
 // (segregation of duties); the screens show the reason when a button is missing.

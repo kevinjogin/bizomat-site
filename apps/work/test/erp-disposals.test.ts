@@ -204,7 +204,7 @@ describe('disposals of fixed assets', () => {
     const js = await journalsOf(org, did);
     expect(js).toHaveLength(1);
     expect(js[0]).toMatchObject({ date: `${ym(1)}-12`, source_type: 'manual' });
-    expect(js[0].memo).toContain('BIZOMAT ERP: disposal FAD-00001 of Fixed asset FA-00001 CNC router, sold to Harbour Machinery');
+    expect(js[0].memo).toContain('KEVOS® ERP: disposal FAD-00001 of Fixed asset FA-00001 CNC router, sold to Harbour Machinery');
     expect(js[0].memo).toContain('cost 24000.00, accumulated depreciation 9000.00, book value 15000.00, proceeds 16500.00, costs 300.00, gain 1200.00 AUD');
     expect(await linesOf(js[0].id)).toEqual([
       ['790', 900_000, 0],

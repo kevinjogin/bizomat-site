@@ -1,4 +1,4 @@
-// BIZOMAT Finance: double-entry integrity, GST, editing and voiding posted entries, the period lock, invoices, bills,
+// KEVOS® Finance: double-entry integrity, GST, editing and voiding posted entries, the period lock, invoices, bills,
 // purchase orders, expense claims, payments and the reports computed from the ledger.
 import { describe, expect, it } from 'vitest';
 import { env } from 'cloudflare:test';

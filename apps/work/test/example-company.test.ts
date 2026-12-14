@@ -1,4 +1,4 @@
-// BIZOMAT ERP's example company (src/worker/system/example.ts, migration 0019): every person's own "Acme Studio
+// KEVOS® ERP's example company (src/worker/system/example.ts, migration 0019): every person's own "Acme Studio
 // (example)" of invented data, made through the app's own API, private to them, sending no email, removable and made
 // again only when asked.
 import { env } from 'cloudflare:test';

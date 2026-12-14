@@ -7,7 +7,7 @@ tags:
   - quality
   - customers
   - experimentation
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -202,4 +202,4 @@ Counts and categories underpin many business decisions, from supplier selection 
 
 ---
 
-*Source: BIZOMAT editorial notes, drawing on general statistical and quality management practice. The worked example is illustrative, and its calculations are rounded. This article is general information.*
+*Source: KEVOS® editorial notes, drawing on general statistical and quality management practice. The worked example is illustrative, and its calculations are rounded. This article is general information.*

@@ -1,4 +1,4 @@
-// The document engine of BIZOMAT Finance: one renderer for quotes, invoices, credit notes, bills, purchase orders and
+// The document engine of KEVOS® Finance: one renderer for quotes, invoices, credit notes, bills, purchase orders and
 // expense claims, and for the ERP's purchase orders and requests for quotation (src/worker/erp/print.ts). The live preview and the PDF a person downloads, prints or sends are the same bytes from this file
 // (the preview shows the PDF itself), so they cannot differ.
 //
@@ -134,8 +134,8 @@ class Page {
     p.size = layout === 'landscape' ? [PORTRAIT[1], PORTRAIT[0]] : PORTRAIT;
     p.doc = await PDFDocument.create();
     p.doc.setTitle(pdfSafe(title));
-    p.doc.setProducer('BIZOMAT Finance');
-    p.doc.setCreator('BIZOMAT Finance');
+    p.doc.setProducer('KEVOS® Finance');
+    p.doc.setCreator('KEVOS® Finance');
     const [regular, bold] = FONTS[font] ?? FONTS.helvetica;
     p.font = await p.doc.embedFont(regular);
     p.bold = await p.doc.embedFont(bold);

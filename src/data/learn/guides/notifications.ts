@@ -23,7 +23,7 @@ const guide: Guide = {
   ],
   who: ['Everyone who is assigned work', 'Approvers in Finance', 'Sales staff with follow-ups', 'Finance managers who set alerts', 'Health and safety officers'],
   access: {
-    path: ['BIZOMAT ERP', 'Project Management', 'Notifications'],
+    path: ['KEVOS® ERP', 'Project Management', 'Notifications'],
     href: 'https://bizomat.ai/erp/tasks/',
     label: 'Open Project Management',
     note: 'Sales and CRM and Finance and Accounting each have their own bell in their top bar.',
@@ -60,7 +60,7 @@ const guide: Guide = {
       steps: [
         { title: 'Open the CRM’s bell', body: 'Choose Sales and CRM in the rail, then the bell in its top bar; the number on it is how many are unread. All notifications opens the full list, and Mark all read clears the count.', where: 'All notifications' },
         { title: 'Open My notifications', body: 'Choose Settings under the bell’s list, or Notification settings in the CRM’s profile menu. The My notifications tab opens.', where: 'My notifications' },
-        { title: 'Switch CRM types', body: 'For each type, such as Records assigned to me, Mentions in notes and comments or Overdue activities and follow-ups, switch In BIZOMAT and By email. Each change is saved at once.', where: 'By email' },
+        { title: 'Switch CRM types', body: 'For each type, such as Records assigned to me, Mentions in notes and comments or Overdue activities and follow-ups, switch In KEVOS® and By email. Each change is saved at once.', where: 'By email' },
         { title: 'Do the same in Finance', body: 'Choose Finance and Accounting in the rail, then Settings, My notifications. Switch In the app and By email for types such as Records waiting for my approval or Invoices due soon or overdue, then choose Save.', where: 'In the app' },
       ],
       after: 'These choices are yours alone and apply in every CRM organisation or Finance workspace you belong to.',
@@ -90,7 +90,7 @@ const guide: Guide = {
     { label: 'Mark all as read (Health and Safety)', does: 'Clears the Alerts for you list on the Health and Safety overview.', when: 'You have read the alerts.' },
   ],
   faqs: [
-    { q: 'Why do I get no emails?', a: 'Email is sent only while BIZOMAT’s email service is connected and only for the types you switched to email. The settings pages say when email is not connected; your choices are kept and apply once it is. Check your spam folder too.' },
+    { q: 'Why do I get no emails?', a: 'Email is sent only while KEVOS®’s email service is connected and only for the types you switched to email. The settings pages say when email is not connected; your choices are kept and apply once it is. Check your spam folder too.' },
     { q: 'Why do my CRM notifications not show in Project Management?', a: 'Each tool keeps its own notifications and bell: Project Management, Sales and CRM and Finance. Open the tool to see its list.' },
     { q: 'Are my choices the same in every company?', a: 'Yes. Your CRM choices apply in every CRM organisation you belong to and your Finance choices in every Finance workspace. Your Project Management choices belong to your account.' },
     { q: 'Why did the example company send no email?', a: 'The example company never sends email. Its notifications stay in the app.' },

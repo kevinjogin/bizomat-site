@@ -1182,7 +1182,7 @@ function History({ txId }: { txId: string }) {
               <Icon name="history" size={14} />
               <div className="grow">
                 <div>{ACTION_TEXT[h.action] ?? h.action.replace(/[._]/g, ' ')}</div>
-                <div className="muted small">{h.actor ?? 'BIZOMAT'} · {dateTime(h.at)}</div>
+                <div className="muted small">{h.actor ?? 'KEVOS®'} · {dateTime(h.at)}</div>
               </div>
             </li>
           ))}

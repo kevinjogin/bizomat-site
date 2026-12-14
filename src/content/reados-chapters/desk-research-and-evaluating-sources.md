@@ -7,7 +7,7 @@ tags:
   - validation
   - strategy
   - customers
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -204,4 +204,4 @@ Desk research gathers existing information from internal records and external so
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

@@ -1,4 +1,4 @@
-// Builds the BIZOMAT System preview on its own (the clickable design of the whole system, called ERP until the owner
+// Builds the KEVOS® System preview on its own (the clickable design of the whole system, called ERP until the owner
 // renamed it on 14 Nov 2026): entry system-preview/index.html, output dist/system-preview, relative addresses
 // (base './') so the files open from any folder or path. The app's own build (vite.config.ts) never includes it.
 // Design work only: demonstration data, no server calls. Published on bizomat.ai/system-preview/ by

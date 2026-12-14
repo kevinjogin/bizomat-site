@@ -1,4 +1,4 @@
-// BIZOMAT operational excellence tools
+// KEVOS® operational excellence tools
 window.WORKOS_INPUTS = Object.assign(window.WORKOS_INPUTS || {}, {
   "inventory-accuracy": {
     "checked": {

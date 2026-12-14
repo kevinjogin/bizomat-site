@@ -168,7 +168,7 @@ companyAdminRoutes.get('/c/:company/admin/overview', async (c) => {
   const add = (x: Attention) => attention.push(x);
   if (joins?.n) add({ key: 'join_requests', level: 'high', title: `${joins.n} ${joins.n === 1 ? 'person asks' : 'people ask'} to join`, detail: 'Approve or decline each request.', tab: 'members', count: joins.n });
   if (transfer) add({ key: 'transfer', level: 'high', title: 'An ownership transfer is waiting', detail: `${transfer.name ?? 'The new owner'} has until ${new Date(transfer.expires_at).toISOString().slice(0, 10)} to accept it.`, tab: 'members' });
-  if (support?.n) add({ key: 'support', level: 'medium', title: 'BIZOMAT support can see this company', detail: `Read-only support access is open until ${new Date(support.until ?? t).toISOString().slice(0, 16).replace('T', ' ')} UTC. You can end it.`, tab: 'security' });
+  if (support?.n) add({ key: 'support', level: 'medium', title: 'KEVOS® support can see this company', detail: `Read-only support access is open until ${new Date(support.until ?? t).toISOString().slice(0, 16).replace('T', ' ')} UTC. You can end it.`, tab: 'security' });
   if (inv?.expiring) add({ key: 'invites_expiring', level: 'medium', title: `${inv.expiring} ${inv.expiring === 1 ? 'invitation expires' : 'invitations expire'} within two days`, detail: 'Resend it if the person still needs to join.', tab: 'members', count: inv.expiring });
   if (inv?.expired) add({ key: 'invites_expired', level: 'info', title: `${inv.expired} ${inv.expired === 1 ? 'invitation' : 'invitations'} expired in the last 30 days without an answer`, detail: 'Invite the person again if they still need access.', tab: 'members', count: inv.expired });
   if (!a.company.email_verified_at) add({ key: 'email', level: 'medium', title: 'The company’s contact email is not confirmed', detail: 'Send a confirmation link from the company’s settings.', tab: 'settings' });
@@ -178,7 +178,7 @@ companyAdminRoutes.get('/c/:company/admin/overview', async (c) => {
   if (suspended) add({ key: 'suspended', level: 'info', title: `${suspended} ${suspended === 1 ? 'member is' : 'members are'} suspended`, detail: 'Reactivate or remove them.', tab: 'members', count: suspended });
   if (tokens?.stale) add({ key: 'stale_tokens', level: 'medium', title: `${tokens.stale} API ${tokens.stale === 1 ? 'token has' : 'tokens have'} not been used for ${STALE_TOKEN_DAYS} days`, detail: 'Revoke tokens nobody uses.', tab: 'security', count: tokens.stale });
   if (unscoped?.n) add({ key: 'unscoped_tokens', level: 'info', title: `${unscoped.n} ${unscoped.n === 1 ? 'member has' : 'members have'} older API tokens not limited to one company`, detail: 'They reach every company the person belongs to; ask them to replace them with tokens for this company.', tab: 'security', count: unscoped.n });
-  if (off.length) add({ key: 'modules_off', level: 'info', title: `Switched off for this company: ${off.join(', ')}`, detail: 'BIZOMAT support switches modules on and off.', tab: 'roles' });
+  if (off.length) add({ key: 'modules_off', level: 'info', title: `Switched off for this company: ${off.join(', ')}`, detail: 'KEVOS® support switches modules on and off.', tab: 'roles' });
   const rank = { high: 0, medium: 1, info: 2 };
   attention.sort((x, y) => rank[x.level] - rank[y.level]);
 

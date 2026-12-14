@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1 reports (/api/erp/c/:company/reports/...): product catalogue, lifecycle, bill of materials
+// KEVOS® ERP, Release 1 reports (/api/erp/c/:company/reports/...): product catalogue, lifecycle, bill of materials
 // cost, where-used, revisions and changes, and suppliers. Each filters, lists the records behind its numbers (the screen
 // links each row to its record) and exports CSV (?format=csv). Numbers come only from the company's own records.
 

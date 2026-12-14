@@ -27,7 +27,7 @@ const guide: Guide = {
     'Executives and other ERP roles, who read orders, shipments and reports.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Warehouse', 'Orders and dispatch'],
+    path: ['KEVOS® ERP', 'Warehouse', 'Orders and dispatch'],
     href: 'https://bizomat.ai/erp/supply-chain',
     label: 'Open Supply Chain',
     note: 'Choose Warehouse in the module rail. Under Orders and dispatch its side menu lists Dispatch overview, Sales orders, Pick and dispatch, Shipments, Delivery schedule, Returns and Carriers. The address opens it in the company you used last.',
@@ -71,7 +71,7 @@ const guide: Guide = {
       id: 'customer-portal',
       title: 'Give a customer their own view of orders and invoices',
       outcome: 'A person at the customer signed in to the customer portal, seeing that customer’s orders, deliveries and invoices, with their enquiries reaching you.',
-      needs: 'Sales manager (or ERP administrator) to invite and end access; the customer’s person needs a BIZOMAT account with the invited email address.',
+      needs: 'Sales manager (or ERP administrator) to invite and end access; the customer’s person needs a KEVOS® account with the invited email address.',
       steps: [
         { title: 'Open a sales order of the customer', body: 'In Supply Chain, Sales orders, open any order of the customer. Customer portal shows who already uses the portal for this customer.', where: 'Customer portal' },
         { title: 'Invite the person', body: 'In Invite by email, type their work email and choose Invite. The invitation is emailed; the link also shows on the screen to send yourself. It works once, for 14 days, and only for that email address.', where: 'Invite' },
@@ -182,7 +182,7 @@ const guide: Guide = {
     },
     {
       q: 'Can our customers see their own orders and invoices?',
-      a: 'Yes, through the customer portal. On a sales order, under Customer portal, a sales manager invites a person of that customer by email. Signed in with their own BIZOMAT account, they see only that customer’s confirmed orders, deliveries and invoices, and send enquiries, which show on the order. End access there at any time.',
+      a: 'Yes, through the customer portal. On a sales order, under Customer portal, a sales manager invites a person of that customer by email. Signed in with their own KEVOS® account, they see only that customer’s confirmed orders, deliveries and invoices, and send enquiries, which show on the order. End access there at any time.',
     },
     {
       q: 'Can I track warranty on equipment we sold?',
@@ -194,7 +194,7 @@ const guide: Guide = {
     { q: 'Why is Make the draft invoice in Finance missing?', a: 'The section says why. The company needs a Finance business workspace, the customer must be linked to a Finance customer (in the CRM company, In Finance), you need a Finance role that may create invoices and the Sales manager role, and the shipment must be dispatched. Each shipment has one invoice only.' },
     { q: 'Why can I not cancel the order?', a: 'Cancel the order is offered only until something has shipped; cancelling releases its allocated stock. After that, choose Close and give the reason, for example when the rest will not be shipped.' },
     { q: 'Can two people dispatch the last unit?', a: 'No. Dispatch takes stock out once, never below what is there. If two people try at the same moment, one succeeds and the other is refused.' },
-    { q: 'Does BIZOMAT book my carrier or print its labels?', a: 'No. Book with your carrier, then type the service and tracking number on the shipment. The tracking link is built from the carrier\'s tracking page address, which must contain {tracking}.' },
+    { q: 'Does KEVOS® book my carrier or print its labels?', a: 'No. Book with your carrier, then type the service and tracking number on the shipment. The tracking link is built from the carrier\'s tracking page address, which must contain {tracking}.' },
     { q: 'Why did the customer not get the dispatch email?', a: 'It is sent only when Email the customer when it is dispatched was ticked on the shipment, only where email is set up on the service (the shipment says so before dispatch), and never for the example company.' },
     { q: 'How do I ship what was short?', a: 'What is not shipped stays open on the order and in the Open orders report. When stock arrives, choose Allocate stock again, then plan another shipment. Allocation does not happen by itself as stock arrives.' },
     { q: 'Is the value of stock sold posted to my ledger?', a: 'No. Each dispatch records its Finance posting as planned; nothing is posted. The invoice and credit note are drafts made through Finance itself, and Finance\'s approval is its own step.' },

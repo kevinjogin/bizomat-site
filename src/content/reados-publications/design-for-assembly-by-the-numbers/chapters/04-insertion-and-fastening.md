@@ -9,7 +9,7 @@ draft: false
 
 Insertion is the second half of every assembly step: putting the part where it belongs and making it stay there. It is usually the longer half, and it is where most of the difference between an easy product and a difficult one lies. A part that drops into place and is held by the next part takes a second. A part that must be held while something else is aligned with it, pushed against a spring, and then fastened with a separate screw and a drop of compound can take ten.
 
-This chapter takes the insertion half of the IP-16's assembly, applies the design features that make insertion quick, and then deals with the hardest decision in the redesign: how to hold the rear bush and the knob in place without the threads, pins and screws of revision A. Two BIZOMAT tools help screen the options. The failure case is an early prototype bush that went in too far.
+This chapter takes the insertion half of the IP-16's assembly, applies the design features that make insertion quick, and then deals with the hardest decision in the redesign: how to hold the rear bush and the knob in place without the threads, pins and screws of revision A. Two KEVOS® tools help screen the options. The failure case is an early prototype bush that went in too far.
 
 ## Revision A's insertion time
 

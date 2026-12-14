@@ -1,14 +1,14 @@
-// BIZOMAT WHS: hours worked and injury frequency rates (owner's brief of 15 Nov 2026, task 2).
+// KEVOS® WHS: hours worked and injury frequency rates (owner's brief of 15 Nov 2026, task 2).
 //
 // Hours worked are entered by a WHS manager (or an ERP administrator, who may do what a WHS manager does) per site and
-// month. BIZOMAT does not track hours and has no payroll link. The site '' is hours for the whole company, not split by
+// month. KEVOS® does not track hours and has no payroll link. The site '' is hours for the whole company, not split by
 // site; a month holds either one whole-company figure or figures by site, never both, so no hours are counted twice.
 // Every change is kept in whs_hours_revisions (migrations/0028_whs_hours.sql, append-only): the hours before and after,
 // who and when, and the reason, which is required to change or remove a figure already recorded.
 //
 // Frequency rates are worked out only over whole calendar months (hours are entered by month), only when every site
 // in use in a month has hours for it (0 for a site that did not operate), and only from the classification recorded on each incident (its outcome),
-// never from the confidential health record. They are BIZOMAT's counting rules, said on the screen, not a regulator's
+// never from the confidential health record. They are KEVOS®'s counting rules, said on the screen, not a regulator's
 // definition:
 //   LTIFR = lost time injuries x 1,000,000 / hours worked     (incidents classified "Lost time")
 //   TRIFR = recordable injuries x 1,000,000 / hours worked    (classified Medical treatment, Restricted or alternative
@@ -36,7 +36,7 @@ export const RATE_FORMULA = {
   ltifr: 'LTIFR = lost time injuries x 1,000,000 / hours worked',
   trifr: 'TRIFR = recordable injuries x 1,000,000 / hours worked',
 };
-export const RATE_COUNTING = `Lost time injuries are incidents classified "${OUTCOMES.lost_time}". Recordable injuries are incidents classified ${RECORDABLE_OUTCOMES.map((o) => `"${OUTCOMES[o]}"`).join(', ').replace(/, ([^,]*)$/, ' or $1')}. These are BIZOMAT's counting rules from each incident's recorded outcome, not a regulator's definition; medical details are never used.`;
+export const RATE_COUNTING = `Lost time injuries are incidents classified "${OUTCOMES.lost_time}". Recordable injuries are incidents classified ${RECORDABLE_OUTCOMES.map((o) => `"${OUTCOMES[o]}"`).join(', ').replace(/, ([^,]*)$/, ' or $1')}. These are KEVOS®'s counting rules from each incident's recorded outcome, not a regulator's definition; medical details are never used.`;
 
 /** The latest month hours may be entered for: the current month (a day's grace for time zones ahead of UTC). */
 export const latestHoursMonth = (t = now()) => isoDate(t + 86_400_000).slice(0, 7);
@@ -282,7 +282,7 @@ export async function frequencyRates(db: D1Database, a: WhsAccess, f: { from: st
   const monthOf = (t: number) => isoDate(t).slice(0, 7);
   /**
    * Whether a site needs hours for a month. A site in use needs them for every month (enter 0 for a month it did not
-   * operate): the date a site was added to BIZOMAT is not the date it opened, so leaving a site out because it was added
+   * operate): the date a site was added to KEVOS® is not the date it opened, so leaving a site out because it was added
    * later could undercount hours and overstate the rates. An archived site needs them from the month it was added to
    * the month it was archived, and any month it has hours or incidents.
    */

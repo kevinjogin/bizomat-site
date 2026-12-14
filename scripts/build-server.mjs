@@ -1,5 +1,5 @@
 // Bundles the website's Node server (src/node/server.ts, which runs src/worker.ts) into dist-server/server.mjs for the
-// "web" process of the BIZOMAT Fly.io app. Run after `npm run build` (the server serves dist/).
+// "web" process of the KEVOS® Fly.io app. Run after `npm run build` (the server serves dist/).
 import { build } from 'esbuild';
 
 await build({

@@ -9,7 +9,7 @@ draft: false
 
 A price is fair, in the sense of Chapter 2, when it honestly estimates what it costs a going concern to supply the thing. That makes the margin part of the claim. If the workshop says, as a matter of policy, that it prices one-off stainless work at a 28% gross margin, then the margin on any particular quote should be 28%, and the workshop should be able to show it. A margin that drifts because of an arithmetic slip, or that bends for one customer and not another without a reason, makes the price less an estimate of worth and more an accident.
 
-This chapter checks the tank quote with two BIZOMAT tools, examines a pricing error so common that the tools warn about it explicitly, measures what a modest discount does to the workshop's return, and asks when treating customers differently is fair. The arithmetic is simple. Its consequences are not.
+This chapter checks the tank quote with two KEVOS® tools, examines a pricing error so common that the tools warn about it explicitly, measures what a modest discount does to the workshop's return, and asks when treating customers differently is fair. The arithmetic is simple. Its consequences are not.
 
 ## Margin and markup are different numbers
 
@@ -28,11 +28,11 @@ step: Margin = 6,241.20 ÷ 22,290.00 = 28.0%
 step: Markup = 6,241.20 ÷ 16,048.80 = 38.9%
 ```
 
-The BIZOMAT [margin and markup](/tools/margin/) tool takes a unit cost and a selling price and returns the gross profit, the margin on price, the markup on cost and the cost's share of the price. It labels a margin of 30% or more as healthy, 10% to 30% as thin and below 10% as very low. Those bands are a generic rule of thumb, not a policy. The tool describes the tank's 28% margin as thin, which is a fair warning for many businesses but not a verdict on this one. The workshop's own policy, set from its overheads and the risk of one-off work, is what the quote must meet.
+The KEVOS® [margin and markup](/tools/margin/) tool takes a unit cost and a selling price and returns the gross profit, the margin on price, the markup on cost and the cost's share of the price. It labels a margin of 30% or more as healthy, 10% to 30% as thin and below 10% as very low. Those bands are a generic rule of thumb, not a policy. The tool describes the tank's 28% margin as thin, which is a fair warning for many businesses but not a verdict on this one. The workshop's own policy, set from its overheads and the risk of one-off work, is what the quote must meet.
 
 ## Check the quote against its target
 
-The BIZOMAT [quote margin check](/tools/quote-check/) adds material, labour and overhead or other costs to find the total cost, then compares the quoted price with a target margin. It reports the gross profit, the margin, the gap to target in percentage points and the price that would exactly meet the target. It reminds the user to check that freight, packaging, inspection, warranty, travel and contingency are included, and to check commercial terms such as payment and price validity before submitting.
+The KEVOS® [quote margin check](/tools/quote-check/) adds material, labour and overhead or other costs to find the total cost, then compares the quoted price with a target margin. It reports the gross profit, the margin, the gap to target in percentage points and the price that would exactly meet the target. It reminds the user to check that freight, packaging, inspection, warranty, travel and contingency are included, and to check commercial terms such as payment and price validity before submitting.
 
 This is an illustration. The workshop enters the tank quote.
 

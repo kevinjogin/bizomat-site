@@ -1,4 +1,4 @@
-// BIZOMAT workshop inspection tools
+// KEVOS® workshop inspection tools
 window.GOCORE_TOOLS = (window.GOCORE_TOOLS || []).concat([
   {
     "id": "bore-diameter-measurement",

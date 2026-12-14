@@ -20,7 +20,7 @@ const workflow: Workflow = {
     {
       guide: "crm",
       label: "Deal won",
-      detail: "The deal moves through the pipeline and is marked Won. Someone sets the company's Relationship to Customer; BIZOMAT does not change it by itself.",
+      detail: "The deal moves through the pipeline and is marked Won. Someone sets the company's Relationship to Customer; KEVOS® does not change it by itself.",
     },
     {
       guide: "finance",

@@ -1,4 +1,4 @@
-// BIZOMAT Marketplace, Phase 1 (src/worker/marketplace; docs/marketplace/README.md): supplier registration and its
+// KEVOS® Marketplace, Phase 1 (src/worker/marketplace; docs/marketplace/README.md): supplier registration and its
 // validation, company roles, profile ownership, the staff's approval and its permissions, what the public sees and does
 // not see, another company's records out of reach, documents and their expiry, listings published and removed, the
 // Marketplace history, and public search with category and state filters.
@@ -117,7 +117,7 @@ describe('company roles and ownership', () => {
   });
 });
 
-describe('review and approval by BIZOMAT staff', () => {
+describe('review and approval by KEVOS® staff', () => {
   it('needs a staff role and two-factor sign-in, an identity check before approval, and no conflict of interest', async () => {
     await marketplaceOn();
     const owner = await signup('Rev Owner');
@@ -255,7 +255,7 @@ describe('documents and their expiry', () => {
 });
 
 describe('listings', () => {
-  it('publishes, unpublishes and removes listings; one BIZOMAT removed cannot be published again', async () => {
+  it('publishes, unpublishes and removes listings; one KEVOS® removed cannot be published again', async () => {
     await marketplaceOn();
     const owner = await signup('List Owner');
     const co = await registered(owner, 'Listing Works');
@@ -276,7 +276,7 @@ describe('listings', () => {
     expect(p.listings.map((l: any) => l.title)).toEqual(['Titanium flange']);
     await owner.json('POST', mk(co, `/listings/${l2.id}/remove`), { reason: 'Discontinued' });
     expect((await owner.req('POST', mk(co, `/listings/${l2.id}/publish`), {})).status).toBe(409);
-    // moderation: a removal by BIZOMAT needs the right role and a reason, and blocks republishing
+    // moderation: a removal by KEVOS® needs the right role and a reason, and blocks republishing
     const reviewer = await staff('List Reviewer', ['verification_reviewer']);
     expect((await reviewer.req('POST', `/api/mkt-admin/listings/${co}/${l1.id}/remove`, { reason: 'Misleading' })).status).toBe(403);
     expect((await madmin.req('POST', `/api/mkt-admin/listings/${co}/${l1.id}/remove`, {})).status).toBe(400);
@@ -285,7 +285,7 @@ describe('listings', () => {
     expect(p.listings).toEqual([]);
     const blocked = await owner.req('POST', mk(co, `/listings/${l1.id}/publish`), {});
     expect(blocked.status).toBe(409);
-    expect(((await blocked.json()) as any).error).toMatch(/BIZOMAT removed/);
+    expect(((await blocked.json()) as any).error).toMatch(/KEVOS® removed/);
     await madmin.json('POST', `/api/mkt-admin/listings/${co}/${l1.id}/restore`, { reason: 'Corrected' });
     await owner.json('POST', mk(co, `/listings/${l1.id}/publish`), {});
     expect(((await (await pub('/suppliers/listing-works')).json()) as any).listings).toHaveLength(1);

@@ -1,4 +1,4 @@
-// BIZOMAT Finance: the app served under /finance by the same SPA and API as Project Management and the CRM, on the same
+// KEVOS® Finance: the app served under /finance by the same SPA and API as Project Management and the CRM, on the same
 // sign-in. Routes (inside the /finance base): /, /start, /join/:token, /o/:orgId/<page>. The sign-in pages are shared.
 import { useManagingCompany } from '../components/company/CompanyManaged';
 import { CompanySwitcher } from '../components/company/CompanySwitcher';
@@ -235,7 +235,7 @@ function FinShell({ children }: { children: ReactNode }) {
             </div>
           );
         })}
-        <div className="nav-section">BIZOMAT</div>
+        <div className="nav-section">KEVOS®</div>
         <a className="nav-item" href={PLATFORM_URLS.company}>
           <Icon name="building" /> Company
         </a>
@@ -408,7 +408,7 @@ function Start() {
         <span className="muted small">{session?.user.email}</span>
       </header>
       <div className="page crm-page">
-        <PageHeader title="Your Finance workspaces" subtitle="Each workspace keeps its own accounts, transactions, budgets and reports, with its own members and permissions. Keep personal, household and business money apart, as many businesses as you need, with one BIZOMAT login." />
+        <PageHeader title="Your Finance workspaces" subtitle="Each workspace keeps its own accounts, transactions, budgets and reports, with its own members and permissions. Keep personal, household and business money apart, as many businesses as you need, with one KEVOS® login." />
         {orgs.data?.invitations.length ? (
           <section className="card card-pad stack">
             <h2 className="crm-subhead">Invitations for {session?.user.email}</h2>
@@ -459,7 +459,7 @@ function Start() {
           <p className="muted small">You become its owner. It starts with a chart of accounts {f.kind === 'business' ? 'for a business, with the standard Australian tax codes' : 'of everyday categories'}; you can rename, add and archive categories. No sample records are added.</p>
           <div><button className="btn primary" type="submit" disabled={busy || !f.name.trim()}>{busy ? 'Creating…' : 'Create workspace'}</button></div>
         </form>
-        <p className="muted small">BIZOMAT Finance never connects to your bank and never asks for internet banking passwords: you import statements you download yourself. It records payments; it does not make them.</p>
+        <p className="muted small">KEVOS® Finance never connects to your bank and never asks for internet banking passwords: you import statements you download yourself. It records payments; it does not make them.</p>
       </div>
     </div>
   );
@@ -513,7 +513,7 @@ export function Join() {
             ) : !session ? (
               <div className="stack">
                 <Link className="btn primary block lg" to={`/login?next=${next}&email=${encodeURIComponent(p.email)}`}>Sign in to accept</Link>
-                <Link className="btn block" to={`/signup?next=${next}&email=${encodeURIComponent(p.email)}`}>Create a BIZOMAT account with {p.email}</Link>
+                <Link className="btn block" to={`/signup?next=${next}&email=${encodeURIComponent(p.email)}`}>Create a KEVOS® account with {p.email}</Link>
               </div>
             ) : session.user.email.toLowerCase() !== p.email.toLowerCase() ? (
               <div className="error-box">You are signed in as {session.user.email}. This invitation is for {p.email}: sign out and sign in with that address.</div>

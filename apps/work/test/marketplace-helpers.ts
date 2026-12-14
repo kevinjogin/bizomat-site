@@ -61,7 +61,7 @@ export interface Staff extends Client {
 }
 
 /**
- * A member of BIZOMAT's staff with the roles (super_admin: a platform admin), enrolled in two-factor sign-in through the
+ * A member of KEVOS®'s staff with the roles (super_admin: a platform admin), enrolled in two-factor sign-in through the
  * console's own security routes and proved in this session.
  */
 export async function staff(name: string, roles: string[]): Promise<Staff> {

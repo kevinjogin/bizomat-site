@@ -7,7 +7,7 @@ tags:
   - finance
   - sales
   - customers
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -235,4 +235,4 @@ In a long contract, someone has to carry the risk of costs that neither party co
 
 ---
 
-*Source: BIZOMAT notes on economic price adjustment in long-duration contracts. Examples and figures in this article are illustrations. This article is general information and does not constitute legal or financial advice.*
+*Source: KEVOS® notes on economic price adjustment in long-duration contracts. Examples and figures in this article are illustrations. This article is general information and does not constitute legal or financial advice.*

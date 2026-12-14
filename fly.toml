@@ -62,7 +62,7 @@ kill_timeout = 15
   # After the cutover is checked (docs/BIZOMAT-DEPLOYMENT.md, section 6): pages asked for on work.kevos.com then
   # answer 301 to the same path under bizomat.ai/tasks; /api/ and the files keep answering there for open tabs.
   # WORK_CANONICAL_URL = "https://bizomat.ai/tasks"
-  WORK_APP_NAME = "BIZOMAT Project Management"
+  WORK_APP_NAME = "KEVOS® Project Management"
   WORK_ENVIRONMENT = "production"
   # Sign-up and session length as work.kevos.com runs today (apps/work/wrangler.jsonc, env.preview): open sign-up,
   # 72-hour sessions. Change only by the owner's decision (closing sign-up means new people need an invitation).

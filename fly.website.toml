@@ -1,4 +1,4 @@
-# BIZOMAT on Fly.io: the website, the router behind bizomat.ai and Project Management, in the Fly app `bizomat` (syd).
+# KEVOS® on Fly.io: the website, the router behind bizomat.ai and Project Management, in the Fly app `bizomat` (syd).
 #
 # CAD Automation is consolidated into the EXISTING work Machine (owner, 3 Dec 2026; docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md):
 # no new app, Machine, process group or volume. With BIZOMAT_WORK_CAD = "1" the work Machine runs a small supervisor
@@ -14,7 +14,7 @@
 # app, infrastructure/migrate/cad/README.md) never ran in production and was removed from this file on 9 Nov 2026;
 # fly.toml still describes that plan and is not deployed.
 #
-#   bizomat.ai/...       -> web    the BIZOMAT website (this app)
+#   bizomat.ai/...       -> web    the KEVOS® website (this app)
 #   bizomat.ai/cad/...   -> work   CAD Automation on port 8081 (UPSTREAM_CAD below), with CAD's root program paths
 #                                  (CAD_PATHS in infrastructure/proxy/routes.mjs; docs/SITE-CAD-INTEGRATION.md)
 #   bizomat.ai/tasks/... -> work   Project Management, in this app with its data on the volume work_data (moved from
@@ -72,7 +72,7 @@ kill_timeout = 15
   # (infrastructure/fly/entrypoint.sh). Sign-up and session length as on the former work.kevos.com: open sign-up, 72 h.
   # It signs people in with email and password only; Google sign-in was off there too, so no secret is needed.
   WORK_APP_URL = "https://bizomat.ai/tasks"
-  WORK_APP_NAME = "BIZOMAT Project Management"
+  WORK_APP_NAME = "KEVOS® Project Management"
   WORK_ENVIRONMENT = "production"
   WORK_ALLOW_SIGNUP = "true"
   WORK_SESSION_TTL_HOURS = "72"

@@ -1,4 +1,4 @@
-// All modules at /erp/c/<company>/modules: the 97 modules of BIZOMAT ERP's master catalogue, where each stands (live,
+// All modules at /erp/c/<company>/modules: the 97 modules of KEVOS® ERP's master catalogue, where each stands (live,
 // extended, new, partly built or planned), what exists and what does not, and where it opens; one search across the
 // modules' records and the ERP's products, suppliers and orders; what is waiting for the person; their favourites and the
 // modules they used last (this computer only). And the full list of what waits for them at /erp/c/<company>/inbox.
@@ -83,7 +83,7 @@ export function ModulesHome({ companyId, companyName }: { companyId: string; com
   const recentList = recent.filter((k) => !favs.includes(k)).map(shortcut).filter((x): x is NonNullable<typeof x> => !!x).slice(0, 6);
   return (
     <div className="page crm-page">
-      <PageHeader title="All modules" subtitle={`The 97 modules of BIZOMAT ERP for ${companyName}: where each stands, what it does today and what it does not do yet.`} />
+      <PageHeader title="All modules" subtitle={`The 97 modules of KEVOS® ERP for ${companyName}: where each stands, what it does today and what it does not do yet.`} />
       <div className="crm-stats">
         <div className="card crm-stat"><span className="crm-stat-label">Live</span><span className="crm-stat-value">{(c.live ?? 0) + (c.improved ?? 0)}</span><span className="muted small">{c.improved ?? 0} extended in this release</span></div>
         <div className="card crm-stat"><span className="crm-stat-label">New</span><span className="crm-stat-value">{c.new ?? 0}</span><span className="muted small">Built on the modules framework</span></div>

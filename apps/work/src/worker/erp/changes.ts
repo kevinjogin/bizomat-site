@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1: engineering change control (/api/erp/c/:company/...).
+// KEVOS® ERP, Release 1: engineering change control (/api/erp/c/:company/...).
 //
 // A change request (ECR, ECR-0001) says what should change and why: submitted, under review, approved or rejected by
 // an engineering approver. A change order (ECO, ECO-0001) carries the work: it holds one new revision per product

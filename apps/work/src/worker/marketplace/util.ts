@@ -1,4 +1,4 @@
-// BIZOMAT Marketplace, Phase 1 (docs/marketplace/README.md): what the supplier, admin and public routes share. The
+// KEVOS® Marketplace, Phase 1 (docs/marketplace/README.md): what the supplier, admin and public routes share. The
 // switches, who may do what in a company, the Marketplace history, the approved snapshot a platform admin publishes, and
 // the public view of a supplier's checks.
 //
@@ -102,9 +102,9 @@ export function registered(a: SupplierAccess): SupplierRow {
   return a.supplier;
 }
 
-/** A suspended supplier cannot change anything until BIZOMAT reinstates it. */
+/** A suspended supplier cannot change anything until KEVOS® reinstates it. */
 export function assertNotSuspended(s: SupplierRow) {
-  if (s.status === 'suspended') throw new HttpError(409, 'BIZOMAT has suspended this supplier profile. Nothing can be changed until it is reinstated.', { code: 'SUSPENDED' });
+  if (s.status === 'suspended') throw new HttpError(409, 'KEVOS® has suspended this supplier profile. Nothing can be changed until it is reinstated.', { code: 'SUSPENDED' });
 }
 
 // ------------------------------------------------------------------ the Marketplace history

@@ -41,7 +41,7 @@ export const INDUSTRY_OBJECTS: ObjectDef[] = [
     prefix: 'DT-',
     title: 'summary',
     what: 'Each store’s day: sales, refunds and discounts, what was taken by cash, card and other, and the difference to explain; reconciled by someone else.',
-    notice: 'Entered from your point-of-sale system’s end-of-day report. BIZOMAT is not a point-of-sale terminal and does not connect to one.',
+    notice: 'Entered from your point-of-sale system’s end-of-day report. KEVOS® is not a point-of-sale terminal and does not connect to one.',
     fields: [
       F.ref('store', 'Store', 'obj:rt_store', { required: true, list: true }),
       F.date('date', 'Trading day', { required: true, list: true }),
@@ -237,7 +237,7 @@ export const INDUSTRY_OBJECTS: ObjectDef[] = [
     prefix: 'FAC-',
     title: 'name',
     what: 'Hospitals, clinics, aged care homes, pharmacies and laboratories: capacity, manager and accreditation expiry.',
-    notice: 'Healthcare administration only. Keep no patient or clinical information in BIZOMAT.',
+    notice: 'Healthcare administration only. Keep no patient or clinical information in KEVOS®.',
     fields: [
       F.text('name', 'Name', { required: true, max: 160, list: true }),
       F.select('facilityType', 'Kind', { hospital: 'Hospital', clinic: 'Clinic', aged_care: 'Aged care', pharmacy: 'Pharmacy', laboratory: 'Laboratory', practice: 'Practice', other: 'Other' }, { required: true, list: true }),
@@ -264,7 +264,7 @@ export const INDUSTRY_OBJECTS: ObjectDef[] = [
     prefix: 'CRD-',
     title: 'summary',
     what: 'Registrations, licences and clearances of staff, with expiry reminders and who sighted them.',
-    notice: 'Recorded as sighted by your staff; BIZOMAT does not check any register. Do not record health information here.',
+    notice: 'Recorded as sighted by your staff; KEVOS® does not check any register. Do not record health information here.',
     fields: [
       F.ref('employee', 'Employee', 'obj:hr_employee', { required: true, list: true }),
       F.select('credentialType', 'Kind', { registration: 'Professional registration', licence: 'Licence', certification: 'Certification', clearance: 'Check or clearance', other: 'Other' }, { required: true, list: true }),

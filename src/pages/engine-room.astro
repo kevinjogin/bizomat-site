@@ -1,6 +1,6 @@
 ---
-// /engine-room/: The Engine Room, BIZOMAT's one page about itself. It joins what were /about/ and /proof-of-work/
-// (owner request, 5 Nov 2026; both now redirect here, see public/_redirects): why BIZOMAT exists, in its founder's
+// /engine-room/: The Engine Room, KEVOS®'s one page about itself. It joins what were /about/ and /proof-of-work/
+// (owner request, 5 Nov 2026; both now redirect here, see public/_redirects): why KEVOS® exists, in its founder's
 // words, what it combines and the principles it runs on, then the evidence that it works.
 // Every item of evidence is marked as what it is: a product screen (captured from the running application with example
 // data), an illustration (how something works, drawn), a diagram, or a test result (a suite that was run, with its
@@ -57,11 +57,11 @@ const jump = [
   { href: '#limits', label: 'Limits' },
 ];
 const combines = [
-  { t: 'One workspace', x: 'BIZOMAT ERP brings every module into one workspace, by company: dashboard, sales, finance, projects, engineering, maintenance, reports and administration.', href: '/systems/#erp' },
-  { t: 'Customer relationships', x: 'BIZOMAT CRM keeps contacts, leads, deals and follow-ups in one place for a sales team.', href: '/systems/#crm' },
-  { t: 'Money and accounts', x: 'BIZOMAT Finance keeps quotes, invoices, bills, budgets and reports on a balanced double-entry ledger, for a business, a household or a person.', href: '/systems/#finance' },
-  { t: 'Projects and tasks', x: 'BIZOMAT Projects keeps projects, tasks, teams, documents and dashboards in one shared workspace.', href: '/systems/#projects' },
-  { t: 'Engineering automation', x: 'BIZOMAT Engineering Automation puts an AI assistant to work in SOLIDWORKS, on your own computer, with checks before every change.', href: '/systems/#engineering' },
+  { t: 'One workspace', x: 'KEVOS® ERP brings every module into one workspace, by company: dashboard, sales, finance, projects, engineering, maintenance, reports and administration.', href: '/systems/#erp' },
+  { t: 'Customer relationships', x: 'KEVOS® CRM keeps contacts, leads, deals and follow-ups in one place for a sales team.', href: '/systems/#crm' },
+  { t: 'Money and accounts', x: 'KEVOS® Finance keeps quotes, invoices, bills, budgets and reports on a balanced double-entry ledger, for a business, a household or a person.', href: '/systems/#finance' },
+  { t: 'Projects and tasks', x: 'KEVOS® Projects keeps projects, tasks, teams, documents and dashboards in one shared workspace.', href: '/systems/#projects' },
+  { t: 'Engineering automation', x: 'KEVOS® Engineering Automation puts an AI assistant to work in SOLIDWORKS, on your own computer, with checks before every change.', href: '/systems/#engineering' },
   { t: 'Maintenance', x: 'The asset register, fault reports and work orders, in Manufacturing and Operations beside procurement, inventory, manufacturing, quality and supply chain.', href: '/systems/#manufacturing' },
   { t: 'Useful tools', x: 'Engineering, manufacturing and business calculators that show their method and run in your browser.', href: '/tools/' },
   { t: 'Knowledge resources', x: 'A library of technical books in short chapters, guides and learning paths, free to read.', href: '/resources/' },
@@ -89,7 +89,7 @@ const integrations = [
   { t: 'Webhooks and API tokens', x: 'Signed outgoing webhooks and personal API tokens in Project Management.' },
   { t: 'Google sign-in', x: 'In both applications, when it is configured.' },
 ];
-const description = `Inside BIZOMAT: why ${PLATFORM.founder} is building it, the principles it runs on, and proof that it works: product screens, test results and the engineering record.`;
+const description = `Inside KEVOS®: why ${PLATFORM.founder} is building it, the principles it runs on, and proof that it works: product screens, test results and the engineering record.`;
 const schema = [{
   '@type': 'AboutPage', name: 'The Engine Room', url: `${SITE.url}/engine-room/`, description,
   about: { '@id': `${SITE.url}/#organization` },
@@ -101,9 +101,9 @@ const schema = [{
   <section class="pp-hero" aria-labelledby="er-title">
     <Container class="pp-hero__inner">
       <div>
-        <p class="bz-eyebrow">Inside BIZOMAT</p>
+        <p class="bz-eyebrow">Inside KEVOS®</p>
         <h1 id="er-title">The Engine Room</h1>
-        <p class="pp-hero__lead">Who builds BIZOMAT and why, the principles it runs on, and the evidence that it works: real product screens, real test results and the engineering record behind it.</p>
+        <p class="pp-hero__lead">Who builds KEVOS® and why, the principles it runs on, and the evidence that it works: real product screens, real test results and the engineering record behind it.</p>
         <ul class="legend" role="list" aria-label="How to read this page">
           <li><span class="viz__tag viz__tag--real">Product screen</span> captured from the running application, with example data</li>
           <li><span class="viz__tag">Illustration</span> how something works, drawn; tool names and steps are real</li>
@@ -124,33 +124,33 @@ const schema = [{
     <Container class="founder">
       <div class="founder__aside">
         <p class="bz-eyebrow">From the founder</p>
-        <h2 id="founder-title">Why I am building BIZOMAT</h2>
+        <h2 id="founder-title">Why I am building KEVOS®</h2>
         <FounderPortrait name={PLATFORM.founder} />
       </div>
       <figure class="founder__letter">
         <blockquote>
           <p>I started my working life on the toolroom floor. Since then I have worked in design offices, on production lines and on engineering projects, and I kept seeing the same thing: capable people losing hours to work a computer should do for them. Redrawing a part because one size changed. Chasing a task through emails and spreadsheets. Keeping customers in one list and the money in another, and hoping the two agree.</p>
-          <p>As the person responsible for a business, I wanted one place to run it. Not five subscriptions that do not talk to each other, and not a system so large it needs a consultant to switch on. So BIZOMAT is built as a set of Systems that share one account, one set of companies and people, and one workspace:</p>
+          <p>As the person responsible for a business, I wanted one place to run it. Not five subscriptions that do not talk to each other, and not a system so large it needs a consultant to switch on. So KEVOS® is built as a set of Systems that share one account, one set of companies and people, and one workspace:</p>
           <ul class="founder__tools">
-            <li><strong>BIZOMAT ERP</strong> is that workspace. Sign in once and every module sits in one menu, by company: your dashboard, your work, sales, finance, projects, engineering, maintenance, reports and administration.</li>
-            <li><strong>BIZOMAT CRM</strong> keeps every customer, lead, deal and follow-up, so sales is a pipeline your team can see, not a memory.</li>
-            <li><strong>BIZOMAT Finance</strong> runs quotes, invoices, bills, budgets and reports on a double-entry ledger that always balances, with a GST and BAS worksheet to check before you lodge.</li>
-            <li><strong>BIZOMAT Projects</strong> plans the work, shares the tasks and shows where every job stands.</li>
-            <li><strong>BIZOMAT Engineering Automation</strong> lets an AI assistant build and check SOLIDWORKS parts, assemblies and drawings on your own computer.</li>
+            <li><strong>KEVOS® ERP</strong> is that workspace. Sign in once and every module sits in one menu, by company: your dashboard, your work, sales, finance, projects, engineering, maintenance, reports and administration.</li>
+            <li><strong>KEVOS® CRM</strong> keeps every customer, lead, deal and follow-up, so sales is a pipeline your team can see, not a memory.</li>
+            <li><strong>KEVOS® Finance</strong> runs quotes, invoices, bills, budgets and reports on a double-entry ledger that always balances, with a GST and BAS worksheet to check before you lodge.</li>
+            <li><strong>KEVOS® Projects</strong> plans the work, shares the tasks and shows where every job stands.</li>
+            <li><strong>KEVOS® Engineering Automation</strong> lets an AI assistant build and check SOLIDWORKS parts, assemblies and drawings on your own computer.</li>
             <li><strong>Maintenance</strong>, the first module of Manufacturing and Operations, keeps the asset register, fault reports and work orders, with a timer for the technician on the job.</li>
           </ul>
           <p>They are joined where a business needs them joined. A won deal can become a draft invoice and a project. A project's costs show against its budget. Departments appear in every tool, and each person gets the role they need in each one: the owner sees the whole business, a technician sees the jobs assigned to them.</p>
           <p>Every account comes with Acme Studio, an example company filled with invented data. Try anything there first. Only you can see it, nothing you do in it touches your real records, and it sends no email.</p>
           <p>I am just as clear about what is not built yet. Posting stock, production and maintenance costs to Finance’s ledger is planned, and this site labels it Planned until it works. Resources stay free for everyone: calculators, books and guides, no account needed.</p>
           <p>I only put on this site what I can show working. The rest of this page shows how it is built and tested, and where something is still being proven, it says so.</p>
-          <p>So do not take my word for it. Open BIZOMAT ERP, try the example company, then bring in one real job and see how much of your week comes back. Tell me what slows you down next: that is how the next part of BIZOMAT gets built.</p>
+          <p>So do not take my word for it. Open KEVOS® ERP, try the example company, then bring in one real job and see how much of your week comes back. Tell me what slows you down next: that is how the next part of KEVOS® gets built.</p>
         </blockquote>
         <div class="founder__actions">
-          <Button href={APP_LINKS.erp.signIn} variant="accent" rel="noopener" data-cta="founder-open-erp">Open BIZOMAT ERP</Button>
+          <Button href={APP_LINKS.erp.signIn} variant="accent" rel="noopener" data-cta="founder-open-erp">Open KEVOS® ERP</Button>
           <Button href="/systems/" variant="secondary" data-cta="founder-systems">Explore the Systems</Button>
           <Button href={APP_LINKS.erp.cad} variant="secondary" rel="noopener" data-cta="founder-open-cad">Open CAD Automation</Button>
         </div>
-        <figcaption><strong>{PLATFORM.founder}</strong><span>Founder, BIZOMAT</span></figcaption>
+        <figcaption><strong>{PLATFORM.founder}</strong><span>Founder, KEVOS®</span></figcaption>
       </figure>
     </Container>
   </section>
@@ -158,7 +158,7 @@ const schema = [{
   <section class="pp-section pp-section--tint" id="combines" aria-labelledby="combines-title">
     <Container>
       <div class="pp-head">
-        <p class="bz-eyebrow">What BIZOMAT combines</p>
+        <p class="bz-eyebrow">What KEVOS® combines</p>
         <h2 id="combines-title">One platform for the work around the work</h2>
       </div>
       <ul class="pp-cards" role="list">
@@ -170,7 +170,7 @@ const schema = [{
   <section class="pp-section" id="principles" aria-labelledby="principles-title">
     <Container>
       <div class="pp-head">
-        <p class="bz-eyebrow">How BIZOMAT works</p>
+        <p class="bz-eyebrow">How KEVOS® works</p>
         <h2 id="principles-title">Principles</h2>
       </div>
       <dl class="principle-list">
@@ -292,9 +292,9 @@ const schema = [{
       <div class="pp-split er-background" id="background">
         <div>
           <p class="bz-eyebrow">Engineering record</p>
-          <h2 id="record-title">Experience from the floor up: {PROJECTS.length} engineering projects behind BIZOMAT</h2>
+          <h2 id="record-title">Experience from the floor up: {PROJECTS.length} engineering projects behind KEVOS®</h2>
           <p class="er-lead">The founder's engineering record since 2010, in employed, contract and consulting roles: coke plants, mine-site trucks, production machinery, door and window hardware, rail interiors, bridges, food plants and patient-specific devices. Each record shows where the work happened, the role, what was delivered and how far it went.</p>
-          <p class="er-small">BIZOMAT does not use or disclose information belonging to any current or former employer, client or supplier. Examples on this website are general or independently created.</p>
+          <p class="er-small">KEVOS® does not use or disclose information belonging to any current or former employer, client or supplier. Examples on this website are general or independently created.</p>
         </div>
         <ul class="background" role="list">{BACKGROUND.map((b) => <li>{b}</li>)}</ul>
       </div>
@@ -314,7 +314,7 @@ const schema = [{
           <li>Illustrations explain how the software works; they are not screenshots of customer work.</li>
           <li>Where a product has not yet been tested in a setting, such as the CAD installer on every Windows and SOLIDWORKS combination, this page says so.</li>
         </ul>
-        <p>BIZOMAT software and resources support engineering and business work; they do not replace professional judgement. Output from AI assistants, CAD automation and calculators must be checked by a competent person before it is relied on. Work that legally requires a registered engineer, certifier or licensed trade needs that professional.</p>
+        <p>KEVOS® software and resources support engineering and business work; they do not replace professional judgement. Output from AI assistants, CAD automation and calculators must be checked by a competent person before it is relied on. Work that legally requires a registered engineer, certifier or licensed trade needs that professional.</p>
         <p><a href="/disclaimer/">Read the disclaimer</a> · <a href="/terms/">Terms of use</a> · <a href="/privacy/">Privacy policy</a></p>
         <div class="er-former"><TradeMarkNotice /></div>
       </div>
@@ -325,7 +325,7 @@ const schema = [{
     <Container class="pp-band">
       <h2 id="er-cta">Tell us what you need.</h2>
       <div class="pp-band__actions">
-        <Button href="/contact/" variant="accent" data-cta="engine-room-contact">Contact BIZOMAT</Button>
+        <Button href="/contact/" variant="accent" data-cta="engine-room-contact">Contact KEVOS®</Button>
         <Button href="/systems/" variant="secondary" data-cta="engine-room-products">Explore products</Button>
       </div>
     </Container>

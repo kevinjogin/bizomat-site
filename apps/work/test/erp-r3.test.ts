@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 3 (src/worker/erp): manufacturing. The owner's Scenario D (production order, routing, materials,
+// KEVOS® ERP, Release 3 (src/worker/erp): manufacturing. The owner's Scenario D (production order, routing, materials,
 // labour, output, completion) runs end to end with exact costs; Scenario C's last step issues received, reserved and
 // transferred stock to a manufacturing order; the rest checks each rule the brief sets: production roles, isolation,
 // segregation of duties on routing release, concurrent last-unit issues to two orders, a finished-goods receipt sent

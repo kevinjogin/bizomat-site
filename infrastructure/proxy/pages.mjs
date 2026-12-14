@@ -1,4 +1,4 @@
-// BIZOMAT edge proxy: the few answers the proxy writes itself (gateway errors, unknown hosts).
+// KEVOS® edge proxy: the few answers the proxy writes itself (gateway errors, unknown hosts).
 // Plain HTML for browsers, plain text for everything else. No script, no style, nothing loaded from anywhere:
 // the Content-Security-Policy below forbids it all.
 
@@ -30,8 +30,8 @@ export function wantsHtml(accept) {
 export function errorPage(status, { html = false, retryAfter } = {}) {
   const [title, text] = MESSAGES[status] || ['Error', 'Something went wrong.'];
   const body = html
-    ? `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>${escapeHtml(title)} | BIZOMAT</title>\n</head>\n<body>\n<main>\n<p><strong>BIZOMAT</strong></p>\n<h1>${escapeHtml(title)}</h1>\n<p>${escapeHtml(text)}</p>\n<p>Error ${status}</p>\n</main>\n</body>\n</html>\n`
-    : `BIZOMAT: ${title} (${status}). ${text}\n`;
+    ? `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="noindex">\n<title>${escapeHtml(title)} | KEVOS®</title>\n</head>\n<body>\n<main>\n<p><strong>KEVOS®</strong></p>\n<h1>${escapeHtml(title)}</h1>\n<p>${escapeHtml(text)}</p>\n<p>Error ${status}</p>\n</main>\n</body>\n</html>\n`
+    : `KEVOS®: ${title} (${status}). ${text}\n`;
   const buf = Buffer.from(body, 'utf8');
   const headers = {
     'Content-Type': html ? 'text/html; charset=utf-8' : 'text/plain; charset=utf-8',

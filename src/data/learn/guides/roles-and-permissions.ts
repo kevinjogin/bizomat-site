@@ -22,7 +22,7 @@ const guide: Guide = {
   ],
   who: ['Company owners and administrators', 'Managers who need to know why someone cannot act', 'Anyone who sees "You do not have permission"'],
   access: {
-    path: ['BIZOMAT ERP', 'Administration', 'ERP roles'],
+    path: ['KEVOS® ERP', 'Administration', 'ERP roles'],
     href: 'https://bizomat.ai/erp/administration',
     label: 'Open Administration',
     note: 'People and roles (company and tool roles) and ERP roles are both on the Administration page.',

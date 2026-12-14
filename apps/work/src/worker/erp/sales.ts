@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 5 part A: sales orders (/api/erp/c/:company/...). Who may do what: access.ts (sales.view,
+// KEVOS® ERP, Release 5 part A: sales orders (/api/erp/c/:company/...). Who may do what: access.ts (sales.view,
 // sales.edit, sales.confirm, sales.allocate, production.plan for make to order). Docs: docs/erp/release-5-supply-chain.md.
 //
 // Sales order (SO-00001) for the company's existing customer record: the CRM company (and contact) and the Finance

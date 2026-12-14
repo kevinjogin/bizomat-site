@@ -29,7 +29,7 @@ Keep an exception open until the receipt has passed the checks required for issu
 
 The three sheets keep other variables fixed while changing the eligible receipt, then the demand, then the pack size. Notice the steps in the remaining balance whenever a boundary is crossed. A small change to an input can remove an entire pack from a request.
 
-Test the remaining gap and the number of supplier packs to request. See the [BIZOMAT guide](/tools/material-shortage/) for the inputs and use the [calculator](/tools/?tool=material-shortage) to check the applicable step.
+Test the remaining gap and the number of supplier packs to request. See the [KEVOS® guide](/tools/material-shortage/) for the inputs and use the [calculator](/tools/?tool=material-shortage) to check the applicable step.
 
 Review the preceding method in [Check component availability](/reados/publications/production-kitting-and-material-readiness/check-component-availability/).
 

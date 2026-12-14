@@ -47,7 +47,7 @@ Production proposes an extra twenty units on Friday night. The transport team ha
 
 Check the product mix as well. A spare slot for one type of fitting may be useless to a customer waiting for another. Split incompatible demand into separate plans and then reconcile shared resources. Lila agrees to quote the revised completion date only after both production and dispatch have confirmed the same weekly schedule.
 
-Find the extra weekly units needed by the recovery deadline. See the [BIZOMAT guide](/tools/backlog-recovery/) for the inputs and use the [calculator](/tools/?tool=backlog-recovery) to check the applicable step.
+Find the extra weekly units needed by the recovery deadline. See the [KEVOS® guide](/tools/backlog-recovery/) for the inputs and use the [calculator](/tools/?tool=backlog-recovery) to check the applicable step.
 
 Review the preceding method in [Follow outstanding orders](/reados/publications/delivering-on-time-and-in-full/follow-outstanding-orders/).
 

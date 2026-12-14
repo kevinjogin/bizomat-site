@@ -4,8 +4,8 @@ subtitle: Why a key sits high when the floor checks out
 description: Trace a proud key through side depth, local shaft diameter, floor position and radial clearance using a set of matched workshop observations.
 category: Manufacturing
 tags: [manufacturing, quality, design, validation]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-13

@@ -7,7 +7,7 @@ tags:
   - systems
   - validation
   - communication
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

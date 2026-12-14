@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream D: first aid (docs/whs/design/design-w2.md, sections 3 H and 6.4): each site's
+// KEVOS® WHS, Release W2, stream D: first aid (docs/whs/design/design-w2.md, sections 3 H and 6.4): each site's
 // arrangements (the needs assessment), first aiders with their qualification dates, kits and their checks on a phone,
 // and first aid treatment records, which are health information.
 //
@@ -12,7 +12,7 @@
 //
 // Treatment records are read only by health officers, the person treated and the first aider who gave or recorded it
 // while they are an active first aider (access.ts treatmentScope). WHS readers see counts by month, without names. The
-// history of a treatment names the fields changed, never their values. BIZOMAT decides nothing about whether first aid
+// history of a treatment names the fields changed, never their values. KEVOS® decides nothing about whether first aid
 // is adequate.
 import { Hono } from 'hono';
 import { z } from 'zod';

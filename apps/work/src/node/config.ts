@@ -35,7 +35,7 @@ export interface WorkerVars {
   COMPANIES_HOUSE_API_KEY?: string;
   /** The account to make the founder when there is none (Stage 1, R7). */
   PLATFORM_ADMIN_BOOTSTRAP?: string;
-  /** JSON list of the applications allowed to use BIZOMAT sign-in (src/worker/company/id-provider.ts). */
+  /** JSON list of the applications allowed to use KEVOS® sign-in (src/worker/company/id-provider.ts). */
   BIZOMAT_ID_CLIENTS?: string;
   // Billing (docs/billing/README.md): passed through when set; src/worker/billing/config.ts checks them.
   STRIPE_ENVIRONMENT?: string;

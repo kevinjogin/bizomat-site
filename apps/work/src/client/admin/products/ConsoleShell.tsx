@@ -56,7 +56,7 @@ export function ConsoleShell({ product, productKey, nav, privacy, children }: { 
     <div className={`ac-shell${navOpen ? ' nav-open' : ''}`}>
       <ReauthHost />
       <aside className="ac-side" aria-label="Super admin navigation">
-        <Link to="/admin" className="ac-brand" aria-label={`BIZOMAT ${product} super admin`}>
+        <Link to="/admin" className="ac-brand" aria-label={`KEVOS® ${product} super admin`}>
           <Wordmark height={16} />
           <span className="ac-brand-sub">
             {product}

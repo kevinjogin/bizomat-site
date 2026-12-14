@@ -32,7 +32,7 @@ None of these warrants is wrong in itself. Each is a general truth that holds un
 
 ## The tooth stress calculation
 
-The depot's arguments about the gear drive all turn on tooth stress, so the reliability engineer calculates it for each case. The [Lewis bending stress tool](/tools/lewis-bending/) in BIZOMAT Tools gives the bending stress at a gear tooth root from the tangential force, the module, the face width and the Lewis form factor, multiplied by a Barth velocity factor for the manufacturing method, and compares it with an allowable stress. Its output describes it as a screening method only, not a gear rating, and directs the user to rate the gear to ISO 6336 or AGMA 2001 before release.
+The depot's arguments about the gear drive all turn on tooth stress, so the reliability engineer calculates it for each case. The [Lewis bending stress tool](/tools/lewis-bending/) in KEVOS® Tools gives the bending stress at a gear tooth root from the tangential force, the module, the face width and the Lewis form factor, multiplied by a Barth velocity factor for the manufacturing method, and compares it with an allowable stress. Its output describes it as a screening method only, not a gear rating, and directs the user to rate the gear to ISO 6336 or AGMA 2001 before release.
 
 ```figure
 type: formula

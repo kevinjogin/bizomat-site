@@ -119,7 +119,7 @@ staffRoutes.get('/dashboard', async (c) => {
     ...(oldestPending && Date.now() - oldestPending > 3_600_000 && switches.evidence_scanning ? ['A document has waited more than an hour for its malware scan'] : []),
     ...(byScan.failed ? [`${byScan.failed} document(s) could not be scanned`] : []),
     ...(byScan.infected ? [`${byScan.infected} document(s) were found infected and are blocked`] : []),
-    ...(emailUsage.platform >= emailLimits.platformPerDay ? ['Today’s Marketplace email limit is reached: alerts stay in BIZOMAT ERP until tomorrow'] : []),
+    ...(emailUsage.platform >= emailLimits.platformPerDay ? ['Today’s Marketplace email limit is reached: alerts stay in KEVOS® ERP until tomorrow'] : []),
     ...(notifFailed ? [`${notifFailed} notification(s) failed`] : []),
     ...health.attention.map((a) => `Public search: ${a}`),
   ];
@@ -283,7 +283,7 @@ staffRoutes.post('/suppliers/:company/evidence/:id/link', async (c) => {
   const link = await makeLink(c, { fileId: e.id, fileKind: 'evidence', companyId: company, role: 'staff', scanStatus: e.scan_status, detail: 'Supplier review' });
   await db.batch([
     auditStmt(db, { actorId: st.userId, action: 'marketplace.evidence_opened', targetType: 'company', targetId: company, metadata: { evidenceId: e.id }, ip: clientIp(c) }),
-    mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'evidence.opened_by_staff', entityType: 'evidence', entityId: e.id, summary: `A document was opened by BIZOMAT for review: ${e.title}` }),
+    mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'evidence.opened_by_staff', entityType: 'evidence', entityId: e.id, summary: `A document was opened by KEVOS® for review: ${e.title}` }),
   ]);
   return c.json(link);
 });
@@ -334,7 +334,7 @@ staffRoutes.post('/suppliers/:company/checks', async (c) => {
     area: 'supplier',
     kind: input.evidenceId ? 'supplier_evidence_reviewed' : 'supplier_identity_checked',
     entityId: input.evidenceId ?? company,
-    title: input.evidenceId ? `BIZOMAT reviewed one of your documents: ${input.result === 'passed' ? 'sighted' : 'not accepted'}` : `BIZOMAT recorded a check of your business: ${def.label.toLowerCase()} (${input.result})`,
+    title: input.evidenceId ? `KEVOS® reviewed one of your documents: ${input.result === 'passed' ? 'sighted' : 'not accepted'}` : `KEVOS® recorded a check of your business: ${def.label.toLowerCase()} (${input.result})`,
     link: `/c/${company}/marketplace${input.evidenceId ? '/documents' : ''}`,
     dedupe: `check:${id}`,
     roles: ['owner', 'admin'],
@@ -401,7 +401,7 @@ async function decide(c: Context<AppEnv>, kind: 'approve' | 'reject' | 'suspend'
     decision = 'suspended';
     status = 'suspended';
     stmts.push(db.prepare("UPDATE mkt_suppliers SET status = 'suspended', decided_at = ?, decided_by = ?, decision = 'suspended', decision_note = ?, updated_at = ? WHERE company_id = ?").bind(t, st.userId, input.note, t, company));
-    summary = `${s.display_name} suspended by BIZOMAT: hidden from the Marketplace`;
+    summary = `${s.display_name} suspended by KEVOS®: hidden from the Marketplace`;
   } else {
     if (s.status !== 'suspended') throw new HttpError(409, 'Only a suspended profile can be reinstated.');
     const pub = await db.prepare('SELECT 1 FROM mkt_published WHERE company_id = ?').bind(company).first();
@@ -413,7 +413,7 @@ async function decide(c: Context<AppEnv>, kind: 'approve' | 'reject' | 'suspend'
   stmts.push(mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: `supplier.${decision}`, entityType: 'supplier', entityId: company, summary, before: { status: s.status }, after: { status, note: input.note }, at: t }));
   stmts.push(auditStmt(db, { actorId: st.userId, action: `marketplace.supplier_${decision}`, targetType: 'company', targetId: company, metadata: { from: s.status, to: status }, ip: clientIp(c) }));
   await db.batch(stmts);
-  await notify(c.env, { companyId: company, area: 'supplier', kind: `supplier_${decision}`, entityId: company, title: `BIZOMAT Marketplace: ${summary}`, body: input.note || undefined, link: `/c/${company}/marketplace`, dedupe: `decision:${company}:${t}` });
+  await notify(c.env, { companyId: company, area: 'supplier', kind: `supplier_${decision}`, entityId: company, title: `KEVOS® Marketplace: ${summary}`, body: input.note || undefined, link: `/c/${company}/marketplace`, dedupe: `decision:${company}:${t}` });
   return c.json({ supplier: supplierDTO(await supplierRow(db, company)) });
 }
 
@@ -435,7 +435,7 @@ staffRoutes.post('/suppliers/:company/request-info', async (c) => {
     mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'supplier.info_requested', entityType: 'supplier', entityId: company, summary: `More information requested: ${input.note}`.slice(0, 500), before: { status: s.status }, after: { status: 'draft' }, at: t }),
     auditStmt(db, { actorId: st.userId, action: 'marketplace.supplier_info_requested', targetType: 'company', targetId: company, ip: clientIp(c) }),
   ]);
-  await notify(c.env, { companyId: company, area: 'supplier', kind: 'supplier_info_required', entityId: company, title: 'BIZOMAT needs more information about your supplier application', body: input.note, link: `/c/${company}/marketplace`, dedupe: `info:${company}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
+  await notify(c.env, { companyId: company, area: 'supplier', kind: 'supplier_info_required', entityId: company, title: 'KEVOS® needs more information about your supplier application', body: input.note, link: `/c/${company}/marketplace`, dedupe: `info:${company}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
   return c.json({ supplier: supplierDTO(await supplierRow(db, company)) });
 });
 
@@ -480,15 +480,15 @@ staffRoutes.post('/listings/:company/:id/:action{remove|restore}', async (c) => 
     if (l.status === 'removed' && l.removed_by_admin) return c.json({ listing: listingDTO(l) });
     await db.batch([
       db.prepare("UPDATE mkt_listings SET status = 'removed', removed_at = ?, removed_by = ?, removed_by_admin = 1, removed_reason = ?, updated_at = ? WHERE company_id = ? AND id = ?").bind(t, st.userId, input.reason, t, company, l.id),
-      mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'listing.removed_by_staff', entityType: 'listing', entityId: l.id, summary: `Listing removed by BIZOMAT: ${l.title}`, before: { status: l.status }, after: { reason: input.reason }, at: t }),
+      mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'listing.removed_by_staff', entityType: 'listing', entityId: l.id, summary: `Listing removed by KEVOS®: ${l.title}`, before: { status: l.status }, after: { reason: input.reason }, at: t }),
       auditStmt(db, { actorId: st.userId, action: 'marketplace.listing_removed', targetType: 'company', targetId: company, metadata: { listingId: l.id }, ip: clientIp(c) }),
     ]);
-    await notify(c.env, { companyId: company, area: 'supplier', kind: 'listing_removed', entityId: l.id, title: `BIZOMAT removed your listing: ${l.title}`, body: input.reason, link: `/c/${company}/marketplace/listings`, dedupe: `listing-removed:${l.id}:${t}`, roles: ['owner', 'admin', 'manager'] });
+    await notify(c.env, { companyId: company, area: 'supplier', kind: 'listing_removed', entityId: l.id, title: `KEVOS® removed your listing: ${l.title}`, body: input.reason, link: `/c/${company}/marketplace/listings`, dedupe: `listing-removed:${l.id}:${t}`, roles: ['owner', 'admin', 'manager'] });
   } else {
-    if (!(l.status === 'removed' && l.removed_by_admin)) throw new HttpError(409, 'Only a listing BIZOMAT removed can be restored.');
+    if (!(l.status === 'removed' && l.removed_by_admin)) throw new HttpError(409, 'Only a listing KEVOS® removed can be restored.');
     await db.batch([
       db.prepare("UPDATE mkt_listings SET status = 'draft', removed_at = NULL, removed_by = NULL, removed_by_admin = 0, removed_reason = '', updated_at = ? WHERE company_id = ? AND id = ?").bind(t, company, l.id),
-      mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'listing.restored_by_staff', entityType: 'listing', entityId: l.id, summary: `Listing restored as a draft by BIZOMAT: ${l.title}`, after: { reason: input.reason }, at: t }),
+      mktEventStmt(db, { ...asStaff(st), companyId: company, area: 'supplier', action: 'listing.restored_by_staff', entityType: 'listing', entityId: l.id, summary: `Listing restored as a draft by KEVOS®: ${l.title}`, after: { reason: input.reason }, at: t }),
       auditStmt(db, { actorId: st.userId, action: 'marketplace.listing_restored', targetType: 'company', targetId: company, metadata: { listingId: l.id }, ip: clientIp(c) }),
     ]);
   }
@@ -608,18 +608,18 @@ staffRoutes.post('/rfqs/:id/:action{release|reject}', async (c) => {
   if (c.req.param('action') === 'release') {
     await db.batch([
       db.prepare('UPDATE mkt_rfqs SET released_at = ?, released_by = ?, updated_at = ? WHERE company_id = ? AND id = ?').bind(t, st.userId, t, r.company_id, r.id),
-      mktEventStmt(db, { ...asStaff(st), companyId: r.company_id, area: 'rfq', action: 'rfq.released', entityType: 'rfq', entityId: r.id, summary: `${r.reference} released by BIZOMAT after review`, after: { note: input.note }, at: t }),
+      mktEventStmt(db, { ...asStaff(st), companyId: r.company_id, area: 'rfq', action: 'rfq.released', entityType: 'rfq', entityId: r.id, summary: `${r.reference} released by KEVOS® after review`, after: { note: input.note }, at: t }),
       auditStmt(db, { actorId: st.userId, action: 'marketplace.rfq_released', targetType: 'company', targetId: r.company_id, metadata: { rfqId: r.id }, ip: clientIp(c) }),
     ]);
     await sendRfq(c.env, r, { id: st.userId, name: st.userName, kind: 'admin' }, t);
   } else {
     if (input.note.length < 3) throw new HttpError(400, 'Give the reason: the buyer is told it.');
     await db.batch([
-      db.prepare("UPDATE mkt_rfqs SET status = 'cancelled', cancelled_at = ?, cancelled_by = ?, cancel_reason = ?, updated_at = ? WHERE company_id = ? AND id = ? AND status = 'submitted'").bind(t, st.userId, `Not sent by BIZOMAT: ${input.note}`.slice(0, 500), t, r.company_id, r.id),
-      mktEventStmt(db, { ...asStaff(st), companyId: r.company_id, area: 'rfq', action: 'rfq.rejected_by_staff', entityType: 'rfq', entityId: r.id, summary: `${r.reference} not sent: rejected by BIZOMAT after review`, after: { note: input.note }, at: t }),
+      db.prepare("UPDATE mkt_rfqs SET status = 'cancelled', cancelled_at = ?, cancelled_by = ?, cancel_reason = ?, updated_at = ? WHERE company_id = ? AND id = ? AND status = 'submitted'").bind(t, st.userId, `Not sent by KEVOS®: ${input.note}`.slice(0, 500), t, r.company_id, r.id),
+      mktEventStmt(db, { ...asStaff(st), companyId: r.company_id, area: 'rfq', action: 'rfq.rejected_by_staff', entityType: 'rfq', entityId: r.id, summary: `${r.reference} not sent: rejected by KEVOS® after review`, after: { note: input.note }, at: t }),
       auditStmt(db, { actorId: st.userId, action: 'marketplace.rfq_rejected', targetType: 'company', targetId: r.company_id, metadata: { rfqId: r.id }, ip: clientIp(c) }),
     ]);
-    await notify(c.env, { companyId: r.company_id, area: 'rfq', kind: 'rfq_rejected', entityId: r.id, title: `BIZOMAT did not send request ${r.reference}`, body: input.note, link: `/c/${r.company_id}/marketplace/rfqs/${r.id}`, dedupe: `rfq-rejected:${r.id}`, userIds: [r.created_by] });
+    await notify(c.env, { companyId: r.company_id, area: 'rfq', kind: 'rfq_rejected', entityId: r.id, title: `KEVOS® did not send request ${r.reference}`, body: input.note, link: `/c/${r.company_id}/marketplace/rfqs/${r.id}`, dedupe: `rfq-rejected:${r.id}`, userIds: [r.created_by] });
   }
   return c.json({ ok: true });
 });
@@ -634,7 +634,7 @@ staffRoutes.post('/rfqs/:id/files/:fid/link', async (c) => {
   const link = await makeLink(c, { fileId: f.id, fileKind: 'rfq', companyId: f.company_id, role: 'staff', scanStatus: f.scan_status, detail: `Support: ${input.reason}` });
   await db.batch([
     auditStmt(db, { actorId: st.userId, action: 'marketplace.rfq_document_opened', targetType: 'company', targetId: f.company_id, metadata: { fileId: f.id, reason: input.reason }, ip: clientIp(c) }),
-    mktEventStmt(db, { ...asStaff(st), companyId: f.company_id, area: 'rfq', action: 'rfq.document_opened_by_staff', entityType: 'rfq_file', entityId: f.id, summary: 'A request document was opened by BIZOMAT support', after: { reason: input.reason } }),
+    mktEventStmt(db, { ...asStaff(st), companyId: f.company_id, area: 'rfq', action: 'rfq.document_opened_by_staff', entityType: 'rfq_file', entityId: f.id, summary: 'A request document was opened by KEVOS® support', after: { reason: input.reason } }),
   ]);
   return c.json(link);
 });

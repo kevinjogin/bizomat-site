@@ -1,6 +1,6 @@
-# BIZOMAT – Site
+# KEVOS® – Site
 
-The BIZOMAT website and platform: the public website at **bizomat.ai**, the router in front of every BIZOMAT
+The KEVOS® website and platform: the public website at **bizomat.ai**, the router in front of every KEVOS®
 address, sign-in, and Project Management (Task Management) at `bizomat.ai/tasks`. It runs on the Fly.io app
 **`bizomat`** in Sydney.
 
@@ -33,7 +33,7 @@ two work together: [docs/SITE-CAD-INTEGRATION.md](docs/SITE-CAD-INTEGRATION.md).
 
 ## 1. Product purpose
 
-BIZOMAT ("Business Intelligence & Automation") is the parent brand of two products: **CAD Automation** and
+KEVOS® is the parent brand of two products: **CAD Automation** and
 **Project Management**. This repository holds everything a visitor or member sees on bizomat.ai except the CAD
 application itself:
 
@@ -195,8 +195,8 @@ bizomat` shows names only); GitHub Actions secrets are repository secrets.
 | `WORK_BREVO_API_KEY` | work | Brevo transactional email (invitations, assignments, reminders). Without it, invitations show a link to share |
 | `WORK_BREVO_WEBHOOK_TOKEN` | work | The bearer token Brevo sends with delivery events to `https://bizomat.ai/tasks/api/email-webhooks/brevo` |
 | `WORK_ABR_GUID` | work | The Australian Business Register web services GUID: company registration looks the ABN up on the register. Without it, only the ABN's check digits are checked. [docs/company/README.md](docs/company/README.md) |
-| `WORK_BIZOMAT_ID_CLIENTS` | work | The applications allowed to use BIZOMAT sign-in (JSON), such as CAD Automation. [docs/company/README.md](docs/company/README.md) |
-| `WORK_EMAIL_FROM_ADDRESS`, `WORK_EMAIL_FROM_NAME`, `WORK_EMAIL_REPLY_TO`, `WORK_APP_BASE_URL`, `WORK_EMAIL_DAILY_LIMIT`, `WORK_EMAIL_CRITICAL_RESERVE`, `WORK_EMAIL_PROVIDER`, `WORK_EMAIL_SANDBOX` | work | Email settings (not secret; defaults: `notifications@bizomat.ai`, `BIZOMAT`, none, `WORK_APP_URL`, 250, 40, `brevo` when a key is set, off). Setup: [docs/email/brevo-setup.md](docs/email/brevo-setup.md) |
+| `WORK_BIZOMAT_ID_CLIENTS` | work | The applications allowed to use KEVOS® sign-in (JSON), such as CAD Automation. [docs/company/README.md](docs/company/README.md) |
+| `WORK_EMAIL_FROM_ADDRESS`, `WORK_EMAIL_FROM_NAME`, `WORK_EMAIL_REPLY_TO`, `WORK_APP_BASE_URL`, `WORK_EMAIL_DAILY_LIMIT`, `WORK_EMAIL_CRITICAL_RESERVE`, `WORK_EMAIL_PROVIDER`, `WORK_EMAIL_SANDBOX` | work | Email settings (not secret; defaults: `notifications@bizomat.ai`, `KEVOS®`, none, `WORK_APP_URL`, 250, 40, `brevo` when a key is set, off). Setup: [docs/email/brevo-setup.md](docs/email/brevo-setup.md) |
 
 Which role receives which names, and the stronger per-volume secret files: [infrastructure/README.md](infrastructure/README.md),
 "Settings and secrets". Fly sets `FLY_*` variables itself.
@@ -235,7 +235,7 @@ cd apps/work && npm ci && npm run check                  # Project Management: l
 ```
 
 `.github/workflows/bizomat-ci.yml` runs all of these, plus the image build, the local stack's smoke test and the
-migration rehearsals. Before a deploy, run it by hand (Actions > BIZOMAT CI > Run workflow).
+migration rehearsals. Before a deploy, run it by hand (Actions > KEVOS® CI > Run workflow).
 
 ## 9. Fly.io deployment
 
@@ -252,7 +252,7 @@ automatically: no push, merge or schedule.
    `tools/laptop/`), from a clone of `jogkev-creator/gocore-website`. Point the laptop's clone at this repository
    (`git remote set-url origin https://github.com/kevinjogin/bizomat-site.git`) or deploy from Actions only.
 
-**Deploy**: Actions > **BIZOMAT deploy (bizomat)** > Run workflow on `main`, `confirm` = `DEPLOY`. It:
+**Deploy**: Actions > **KEVOS® deploy (bizomat)** > Run workflow on `main`, `confirm` = `DEPLOY`. It:
 
 1. runs the **preflight** (`.github/scripts/fly-preflight.py`): reads the live Machines and compares them with
    `fly.website.toml`. It stops, deploying nothing, when the deploy would add or remove a Machine or change its size,
@@ -277,8 +277,8 @@ Cloudflare. DNS for bizomat.ai is changed by hand only, in Cloudflare (`docs/BIZ
 
 | Workflow | Starts on | Does |
 | --- | --- | --- |
-| `bizomat-ci.yml` BIZOMAT CI | push, pull request, by hand | Website, router, Project Management, infrastructure checks, image and local stack |
-| `bizomat-deploy.yml` BIZOMAT deploy (bizomat) | by hand only (`DEPLOY`) | Deploys `fly.website.toml` to the app `bizomat` (section 9) |
+| `bizomat-ci.yml` KEVOS® CI | push, pull request, by hand | Website, router, Project Management, infrastructure checks, image and local stack |
+| `bizomat-deploy.yml` KEVOS® deploy (bizomat) | by hand only (`DEPLOY`) | Deploys `fly.website.toml` to the app `bizomat` (section 9) |
 | `bizomat-migrate-work.yml` | by hand only (`APPLY`) | The one-time move of Project Management's data from Cloudflare D1 (done 6 Nov 2026) |
 | `verify.yml` | push to `main`, pull request, by hand | Website checks |
 | `seo-validate.yml` | push to `main`, pull request, by hand | SEO checks; on a push to `main` it also submits the changed URLs to IndexNow |

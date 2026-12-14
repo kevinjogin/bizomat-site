@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: the jurisdiction packs as a company sees them (read only, with each instrument's and rule's
+// KEVOS® WHS, Release 1: the jurisdiction packs as a company sees them (read only, with each instrument's and rule's
 // verification status and what was checked), the company's own policies, and the WHS settings: the jurisdictions of
 // each site, the risk matrix (versioned), and the hours worked that injury frequency rates need.
 import { RegisterSettings } from './RegisterSettings';
@@ -135,7 +135,7 @@ export function InstrumentList({ instruments, actions }: { instruments: Instrume
             {actions?.(i)}
           </div>
           <p className="small muted">{i.kindNote}</p>
-          <Props items={[['Official source', <a href={i.sourceUrl} target="_blank" rel="noopener noreferrer">{i.sourceUrl}</a>], ['Applies to', i.industry], ['Citation', i.citation], ['In effect from', dateText(i.effectiveFrom)], ['Last amended', dateText(i.amendedAt)], ['Summary', i.summary], ['Verified', i.verifiedAt ? `${dayText(i.verifiedAt)}${i.verifiedByName ? ` by ${i.verifiedByName}` : ' by a BIZOMAT platform administrator'}, against ${i.verifiedSource}${i.verifiedNotes ? `: ${i.verifiedNotes}` : ''}` : ''], ['What was checked when it was added', i.sourceCheck]]} />
+          <Props items={[['Official source', <a href={i.sourceUrl} target="_blank" rel="noopener noreferrer">{i.sourceUrl}</a>], ['Applies to', i.industry], ['Citation', i.citation], ['In effect from', dateText(i.effectiveFrom)], ['Last amended', dateText(i.amendedAt)], ['Summary', i.summary], ['Verified', i.verifiedAt ? `${dayText(i.verifiedAt)}${i.verifiedByName ? ` by ${i.verifiedByName}` : ' by a KEVOS® platform administrator'}, against ${i.verifiedSource}${i.verifiedNotes ? `: ${i.verifiedNotes}` : ''}` : ''], ['What was checked when it was added', i.sourceCheck]]} />
         </li>
       ))}
     </ul>
@@ -155,7 +155,7 @@ export function RuleList({ rules, actions }: { rules: Rule[]; actions?: (r: Rule
             <VerifyBadge verified={r.verification === 'verified'} label={r.verificationLabel} />
             {actions?.(r)}
           </div>
-          {r.verification !== 'verified' ? <p className="small whs-warning"><Icon name="alert" size={14} /> Not verified: a competent person must verify it against the official source before it is relied on. BIZOMAT computes no deadline from it.</p> : null}
+          {r.verification !== 'verified' ? <p className="small whs-warning"><Icon name="alert" size={14} /> Not verified: a competent person must verify it against the official source before it is relied on. KEVOS® computes no deadline from it.</p> : null}
           <Props items={[
             ['In effect', r.effectiveFrom || r.effectiveTo ? `${r.effectiveFrom ? `from ${dateText(r.effectiveFrom)}` : 'until'}${r.effectiveTo ? ` ${r.effectiveFrom ? 'to' : ''} ${dateText(r.effectiveTo)}` : ''}` : 'Effective date not verified'],
             ['Provision', r.provision],
@@ -401,7 +401,7 @@ function HoursSection({ companyId, view }: { companyId: string; view: SettingsVi
   return (
     <>
       <Section title="Hours worked">
-        <p className="muted small">BIZOMAT does not track hours worked and has no payroll link. Enter them per site and month, and the dashboard works out lost time and recordable injury frequency rates (per million hours) over whole months whose every site has hours. Without them it shows counts only and says which months and sites are missing.</p>
+        <p className="muted small">KEVOS® does not track hours worked and has no payroll link. Enter them per site and month, and the dashboard works out lost time and recordable injury frequency rates (per million hours) over whole months whose every site has hours. Without them it shows counts only and says which months and sites are missing.</p>
         <p className="muted small">A month has either one figure for the whole company or a figure for each site, never both, so no hours are counted twice. Every site in use needs a figure for each month, so enter 0 for a site that did not operate that month; an archived site needs one for the months it was in use. Changing or removing a figure needs a reason, and every change is kept below.</p>
         {view.can.manage ? (
           <div className="stack">

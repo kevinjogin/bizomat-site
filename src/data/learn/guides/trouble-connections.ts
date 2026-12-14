@@ -37,7 +37,7 @@ const guide: Guide = {
         },
         {
           title: 'Check the Companion is running',
-          body: 'Look for the Companion\'s icon in the Windows taskbar. If it is missing, start BIZOMAT Companion from the Start menu, and in its tray menu tick Start with Windows.',
+          body: 'Look for the Companion\'s icon in the Windows taskbar. If it is missing, start KEVOS® Companion from the Start menu, and in its tray menu tick Start with Windows.',
           where: 'Start with Windows',
         },
         {
@@ -47,7 +47,7 @@ const guide: Guide = {
         },
         {
           title: 'Check SOLIDWORKS and the add-in',
-          body: 'Open SOLIDWORKS normally, not as administrator. If there is no BIZOMAT tab, open Tools > Add-Ins and tick BIZOMAT CAD Automation under Active and Start Up. If it is still missing, repair the installation in Windows Settings > Apps.',
+          body: 'Open SOLIDWORKS normally, not as administrator. If there is no KEVOS® tab, open Tools > Add-Ins and tick KEVOS® CAD Automation under Active and Start Up. If it is still missing, repair the installation in Windows Settings > Apps.',
           where: 'Tools > Add-Ins',
         },
         {
@@ -56,7 +56,7 @@ const guide: Guide = {
         },
         {
           title: 'Collect diagnostics if it still fails',
-          body: 'Right-click the Companion\'s icon, choose Status... and then Copy diagnostics. They hold no passwords or keys. Send them to BIZOMAT support through the contact page.',
+          body: 'Right-click the Companion\'s icon, choose Status... and then Copy diagnostics. They hold no passwords or keys. Send them to KEVOS® support through the contact page.',
           where: 'Copy diagnostics',
         },
       ],
@@ -86,7 +86,7 @@ const guide: Guide = {
   faqs: [
     {
       q: 'There is no Companion icon in the taskbar after signing in to Windows.',
-      a: 'Start BIZOMAT Companion from the Start menu. In its tray menu, tick Start with Windows so it starts by itself next time.',
+      a: 'Start KEVOS® Companion from the Start menu. In its tray menu, tick Start with Windows so it starts by itself next time.',
     },
     {
       q: 'The Companion says Not registered.',
@@ -109,8 +109,8 @@ const guide: Guide = {
       a: 'This is normal. Open SOLIDWORKS when you want the assistant to work.',
     },
     {
-      q: 'It says it is waiting for the add-in, or SOLIDWORKS has no BIZOMAT tab.',
-      a: 'In SOLIDWORKS, open Tools > Add-Ins and tick BIZOMAT CAD Automation (CADOS before version 0.13) under Active and Start Up. Do not run SOLIDWORKS as administrator. If it is still missing, repair the installation: Windows Settings > Apps > BIZOMAT CAD Automation for SOLIDWORKS > Modify > Repair.',
+      q: 'It says it is waiting for the add-in, or SOLIDWORKS has no KEVOS® tab.',
+      a: 'In SOLIDWORKS, open Tools > Add-Ins and tick KEVOS® CAD Automation (CADOS before version 0.13) under Active and Start Up. Do not run SOLIDWORKS as administrator. If it is still missing, repair the installation: Windows Settings > Apps > KEVOS® CAD Automation for SOLIDWORKS > Modify > Repair.',
     },
     {
       q: 'Windows says it protected my PC when I open the installer.',
@@ -134,7 +134,7 @@ const guide: Guide = {
     },
     {
       q: 'The assistant says the person at the computer declined.',
-      a: 'A destructive change, such as a delete or an undo, was declined, or nobody answered the BIZOMAT: confirm window within two minutes. Ask again and choose Allow once.',
+      a: 'A destructive change, such as a delete or an undo, was declined, or nobody answered the KEVOS®: confirm window within two minutes. Ask again and choose Allow once.',
     },
     {
       q: 'The assistant says the command is still working.',
@@ -145,7 +145,7 @@ const guide: Guide = {
       a: 'Remove the connector in the app and add it again. If it still fails, use the private address from CAD Automation\'s Settings (see /learn/cad-ai-connection/).',
     },
     {
-      q: 'BIZOMAT ERP says CAD Automation is not reporting yet, or lists no computers.',
+      q: 'KEVOS® ERP says CAD Automation is not reporting yet, or lists no computers.',
       a: 'The ERP shows computers only once CAD Automation reports them, a few minutes after pairing, and only for accounts with a confirmed email address. Until then, choose See my computers to open them in CAD Automation (see /learn/cad-automation/).',
     },
     {
@@ -162,12 +162,12 @@ const guide: Guide = {
     },
     {
       q: 'Invitations and notifications do not arrive by email.',
-      a: "BIZOMAT sends email only where the service's email is set up, and each person chooses which notifications come by email. When email is not set up, invitations show a link to share and notifications stay in the app (see /learn/notifications/).",
+      a: "KEVOS® sends email only where the service's email is set up, and each person chooses which notifications come by email. When email is not set up, invitations show a link to share and notifications stay in the app (see /learn/notifications/).",
     },
   ],
   related: ['cad-automation', 'cad-ai-connection', 'integrations', 'notifications', 'trouble-sign-in'],
   notYet: [
-    { text: 'CAD Automation set up and checked from inside BIZOMAT ERP, by company: built, but switched off for now.', status: 'in-development' },
+    { text: 'CAD Automation set up and checked from inside KEVOS® ERP, by company: built, but switched off for now.', status: 'in-development' },
   ],
   keywords: ['offline', 'not connected', 'SOLIDWORKS', 'Companion', 'add-in', 'pairing', 'installer', 'SmartScreen', 'MCP', 'connector', 'AI app', 'API token', 'webhook', 'calendar feed', 'proxy', 'diagnostics'],
   sources: [

@@ -1,6 +1,6 @@
-// BIZOMAT WHS (Release 1 and Release W2, the registers): the Health and Safety module of BIZOMAT ERP. Labels are the screens' own
+// KEVOS® WHS (Release 1 and Release W2, the registers): the Health and Safety module of KEVOS® ERP. Labels are the screens' own
 // (apps/work/src/client/system/whs/*.tsx); rules are the server's (apps/work/src/worker/whs/). The legal packs are Not
-// verified until a platform administrator verifies them in the app, BIZOMAT never decides whether an incident must be
+// verified until a platform administrator verifies them in the app, KEVOS® never decides whether an incident must be
 // notified and sends nothing to a regulator; no text here may claim otherwise (tests/whs-claims.test.ts).
 import type { Guide } from '../types.ts';
 
@@ -11,7 +11,7 @@ const guide: Guide = {
   short: 'WHS',
   status: 'live',
   what:
-    'Health and Safety (BIZOMAT WHS) is the ERP module for work health and safety records. Anyone in the company reports hazards and incidents from a phone; WHS staff assess risk, investigate, record a person\'s decision about notifying the regulator, and follow actions until they are verified and closed, and keep the registers of hazardous chemicals, asbestos, emergency plans, first aid and consultation, with each site\'s Safety information for everyone to read.',
+    'Health and Safety (KEVOS® WHS) is the ERP module for work health and safety records. Anyone in the company reports hazards and incidents from a phone; WHS staff assess risk, investigate, record a person\'s decision about notifying the regulator, and follow actions until they are verified and closed, and keep the registers of hazardous chemicals, asbestos, emergency plans, first aid and consultation, with each site\'s Safety information for everyone to read.',
   purpose: [
     'Let anyone in the company report a hazard or an incident in a minute, with photos.',
     'Rate hazards and risk assessments on the company\'s own risk matrix, with controls by the hierarchy of controls.',
@@ -32,7 +32,7 @@ const guide: Guide = {
     'First aiders, who record treatment and read the first aid needs shared for their sites; wardens, who record drills and read the help to evacuate shared for their sites; and the presenters of safety talks, who add names and close their talks.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Health and Safety'],
+    path: ['KEVOS® ERP', 'Health and Safety'],
     href: 'https://bizomat.ai/erp/whs',
     label: 'Open Health and Safety',
     note: 'Health and Safety in the module rail opens the company you used last. Inside a company, it is also in the side menu. Its registers are listed in Reports, under Health and safety.',
@@ -95,7 +95,7 @@ const guide: Guide = {
         { title: 'Start the investigation', body: 'Choose Start the investigation, the Lead investigator and the team, and choose Start.', where: 'Start the investigation' },
         { title: 'Investigate', body: 'In the Investigation tab, use Add to the timeline, Record a statement and Add evidence. Choose Root cause analysis for the five whys, the fishbone, the root cause, contributing factors and failed controls.', where: 'Root cause analysis' },
         { title: 'Approve the investigation', body: 'Choose Submit for approval once the root cause is recorded. A WHS manager who did not lead or submit it chooses Approve, or Return for changes.', where: 'Submit for approval' },
-        { title: 'Record the notification decision', body: 'In the Regulator notification tab, read the rules of the site\'s jurisdictions. A WHS manager chooses Record the decision: notifiable, not notifiable or still being assessed, with reasons. BIZOMAT never decides it.', where: 'Record the decision' },
+        { title: 'Record the notification decision', body: 'In the Regulator notification tab, read the rules of the site\'s jurisdictions. A WHS manager chooses Record the decision: notifiable, not notifiable or still being assessed, with reasons. KEVOS® never decides it.', where: 'Record the decision' },
         { title: 'Record the submission', body: 'After notifying the regulator yourself, choose Record the submission: how it was made, the date and time, who made it and The regulator\'s reference. Attach the confirmation. It cannot be changed afterwards.', where: 'Record the submission' },
         { title: 'Act and close', body: 'Raise actions with New action. Approving the investigation moves the incident to Corrective action (without an investigation, choose To corrective action). Once no action is open or in progress, choose Ready for verification. When every action is verified, a WHS manager chooses Verify and close and says how the actions were verified.', where: 'Verify and close' },
       ],
@@ -128,7 +128,7 @@ const guide: Guide = {
         { title: 'Check the labels and review the controls', body: 'Under Label checks, record what you found. Under Control reviews, choose Record a review with why it was reviewed (for example A new safety data sheet).', where: 'Record a review' },
         { title: 'Print a site\'s register', body: 'Choose a site in Site, then Print this site\'s register. Use the browser\'s Print, or Save as PDF.', where: 'Print this site\'s register' },
       ],
-      after: 'Reminders show when control reviews are due by the company\'s interval. BIZOMAT classifies nothing: each entry shows the classification written on its sheet.',
+      after: 'Reminders show when control reviews are due by the company\'s interval. KEVOS® classifies nothing: each entry shows the classification written on its sheet.',
     },
     {
       id: 'add-a-safety-data-sheet',
@@ -152,9 +152,9 @@ const guide: Guide = {
         { title: 'Add what was identified or assumed', body: 'Choose Add an entry: where it is, identified or assumed, the material, friable or not, and its condition, as the competent person wrote it.', where: 'Add an entry' },
         { title: 'Or state that none is identified', body: 'With no entry present, a WHS manager chooses State that none is identified, with the date and what it relies on. Entries and the statement never stand together.', where: 'State that none is identified' },
         { title: 'Record removal', body: 'Open the entry and choose Change status. Removed needs its date; removed is final.', where: 'Change status' },
-        { title: 'Link the plan and give copies', body: 'Choose Link a plan to name the asbestos management plan (a Controlled document everyone may read). Record copies given before work under Copies given. BIZOMAT sends nothing.', where: 'Link a plan' },
+        { title: 'Link the plan and give copies', body: 'Choose Link a plan to name the asbestos management plan (a Controlled document everyone may read). Record copies given before work under Copies given. KEVOS® sends nothing.', where: 'Link a plan' },
       ],
-      after: 'Reminders show register reviews due. BIZOMAT never decides whether material is asbestos.',
+      after: 'Reminders show register reviews due. KEVOS® never decides whether material is asbestos.',
     },
     {
       id: 'emergency-plan-and-drill',
@@ -217,7 +217,7 @@ const guide: Guide = {
         { title: 'Sign on', body: 'On a phone, open the talk (or scan the QR code the presenter shows) and choose Sign on to this talk. Tapping twice signs you on once.', where: 'Sign on to this talk' },
         { title: 'Close the talk', body: 'The presenter adds the names of people without an account with Add a name, then chooses Close the talk. A closed talk is kept as it is and nobody can sign on.', where: 'Close the talk' },
       ],
-      after: 'Consultation is good practice the codes describe: BIZOMAT records it and decides nothing.',
+      after: 'Consultation is good practice the codes describe: KEVOS® records it and decides nothing.',
     },
     {
       id: 'record-what-followed-a-notification',
@@ -230,7 +230,7 @@ const guide: Guide = {
         { title: 'Keep the preservation record', body: 'Under Site preservation, record what was preserved, the inspector\'s attendance and how the site was released. It can change until the incident closes.', where: 'Site preservation' },
         { title: 'Add the people', body: 'Under People of the incident, choose Add a person. Fields the site\'s jurisdiction adds show only there. A more serious outcome than the incident\'s classification asks you to raise the classification first.', where: 'Add a person' },
       ],
-      after: 'BIZOMAT sends nothing to a regulator: these are records of what people did.',
+      after: 'KEVOS® sends nothing to a regulator: these are records of what people did.',
     },
   ],
   buttons: [
@@ -242,7 +242,7 @@ const guide: Guide = {
     { label: 'Classify', does: 'Records an incident\'s kind, severity, outcome, body part and nature of injury, and whether to investigate.', when: 'After the immediate response.', after: 'Every later change to the incident is kept with the value before and after.' },
     { label: 'Start the investigation', does: 'Opens an investigation with a lead investigator and team.', when: 'When an incident is to be investigated.', after: 'The Investigation tab holds its timeline, statements, evidence and root cause.' },
     { label: 'Record the decision', does: 'Records a WHS manager\'s decision about notifying a regulator, with reasons.', when: 'For each regulator of the site\'s jurisdictions.', after: 'A notifiable decision shows a checklist and Record the submission.' },
-    { label: 'Record the submission', does: 'Records how, when and by whom the regulator was notified, with its reference.', when: 'Only after the notification was made outside BIZOMAT.', after: 'The record is frozen and shows Submission recorded.' },
+    { label: 'Record the submission', does: 'Records how, when and by whom the regulator was notified, with its reference.', when: 'Only after the notification was made outside KEVOS®.', after: 'The record is frozen and shows Submission recorded.' },
     { label: 'New action', does: 'Raises a corrective, preventive or improvement action with a responsible person and due date.', when: 'From a hazard, incident, investigation or risk assessment, or on its own.', after: 'The responsible person starts and completes it.' },
     { label: 'Verify', does: 'Records that a completed action works (Not effective sends it back).', when: 'After someone else completed it.', after: 'The action can be closed.' },
     { label: 'Export CSV', does: 'Downloads a register as filtered: hazards, incidents, risk assessments, the risk register, actions, chemicals, asbestos or consultations.', when: 'To work on the records in a spreadsheet.' },
@@ -257,8 +257,8 @@ const guide: Guide = {
     { q: 'Why can I only see my own reports?', a: 'Everyone can report and follow their own reports. Reading the registers needs a WHS role, Executive, or the ERP administrator role (the company\'s owner and administrators). Roles are given in Administration, ERP roles (see /learn/roles-and-permissions/).' },
     { q: 'Who reads medical treatment details?', a: 'Only health officers. A WHS manager does not, unless the same person is also a health officer. The owner and administrators cannot be given Health officer. In your own or example company, you are the only person and hold every capability.' },
     { q: 'Who reads a confidential report?', a: 'The person who reported it, WHS managers and health officers. While nobody in the company holds either role, the ERP administrators read them; the form says who before you send it.' },
-    { q: 'Does BIZOMAT decide whether an incident must be notified?', a: 'No. A WHS manager decides and records the reasons. A rule that is not verified never flags an incident or works out a deadline; the screen says "Deadline not verified: check with the regulator."' },
-    { q: 'Does BIZOMAT notify the regulator for me?', a: 'No. You notify the regulator yourself, then record the submission with the regulator\'s reference. The incident never shows as notified without a recorded submission.' },
+    { q: 'Does KEVOS® decide whether an incident must be notified?', a: 'No. A WHS manager decides and records the reasons. A rule that is not verified never flags an incident or works out a deadline; the screen says "Deadline not verified: check with the regulator."' },
+    { q: 'Does KEVOS® notify the regulator for me?', a: 'No. You notify the regulator yourself, then record the submission with the regulator\'s reference. The incident never shows as notified without a recorded submission.' },
     { q: 'What does Not verified mean on a jurisdiction pack?', a: 'Every instrument and rule shows Not verified until a platform administrator verifies it against the official source in the app. Treat the packs as a starting point, not legal advice, and check your duties with the regulator or a qualified adviser.' },
     { q: 'Why can I not approve my own risk assessment or investigation?', a: 'Someone other than the drafter approves a risk assessment, someone other than the lead or submitter approves an investigation, and someone other than the person who completed an action verifies it. In a company of one person you may, and the exception is recorded.' },
     { q: 'Why can I not complete an action?', a: 'An action marked Evidence needed to complete it cannot be completed until a photo or document is added with Add evidence.' },
@@ -266,8 +266,8 @@ const guide: Guide = {
     { q: 'Can an incident be deleted?', a: 'No. Incidents, health records and notification records are never deleted, and every change after classification is kept with who made it and when.' },
     { q: 'Who reads the health information people share for emergencies?', a: 'The person, health officers, and the wardens (help to evacuate) or appointed first aiders (first aid needs) of the sites the person chose. WHS managers do not, unless they are also a health officer. It is never in alerts, My Work, history, search or the company export.' },
     { q: 'Why does a product\'s safety data sheet show in Health and Safety?', a: 'One source for each fact: a register entry that names a product reads its name, suppliers and sheets from Products, so the sheet is kept once. Everyone in the company reads the current sheet through Health and Safety.' },
-    { q: 'What does Kept at least until mean?', a: 'It is the earliest date the law BIZOMAT\'s research read would allow the record to be disposed of, with its reference marked Not verified. Where no period was found it says so. It decides nothing.' },
-    { q: 'Why does BIZOMAT delete nothing?', a: 'Its own rule is to keep every record. Registers are never deleted: entries are discontinued, retired, removed or ended instead, and the history stays.' },
+    { q: 'What does Kept at least until mean?', a: 'It is the earliest date the law KEVOS®\'s research read would allow the record to be disposed of, with its reference marked Not verified. Where no period was found it says so. It decides nothing.' },
+    { q: 'Why does KEVOS® delete nothing?', a: 'Its own rule is to keep every record. Registers are never deleted: entries are discontinued, retired, removed or ended instead, and the history stays.' },
   ],
   related: ['maintenance', 'reports', 'dashboard', 'roles-and-permissions', 'companies', 'notifications'],
   chain: ['whs', 'maintenance', 'reports'],
@@ -282,7 +282,7 @@ const guide: Guide = {
     { text: 'Safety committees and health and safety representatives\' work groups, and health surveillance.', status: 'planned' },
     { text: 'Exposure standards, air and health monitoring, and the hazardous chemicals manifest and placards.', status: 'planned' },
     { text: 'The register of legal obligations.', status: 'planned' },
-    { text: 'Sending a notification to a regulator from BIZOMAT.', status: 'planned' },
+    { text: 'Sending a notification to a regulator from KEVOS®.', status: 'planned' },
   ],
   keywords: ['WHS', 'OHS', 'OH&S', 'HSE', 'EHS', 'safety', 'health and safety', 'hazard', 'hazard report', 'risk assessment', 'JSA', 'JHA', 'SWMS', 'risk matrix', 'heat map', 'risk register', 'incident', 'injury', 'near miss', 'dangerous occurrence', 'notifiable incident', 'regulator', 'SafeWork', 'WorkSafe', 'Comcare', 'investigation', 'root cause', 'fishbone', 'corrective action', 'LTIFR', 'TRIFR', 'lost time injury', 'hours worked', 'psychosocial', 'HSR', 'SDS', 'MSDS', 'safety data sheet', 'hazardous chemicals register', 'asbestos register', 'AMP', 'emergency plan', 'evacuation drill', 'warden', 'first aid kit', 'first aider', 'toolbox talk', 'consultation'],
   sources: [

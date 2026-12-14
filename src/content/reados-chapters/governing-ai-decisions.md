@@ -8,7 +8,7 @@ tags:
   - systems
   - strategy
   - operations
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -189,4 +189,4 @@ Machines already make decisions in most businesses. The question is whether thos
 
 ---
 
-*Source: BIZOMAT notes. Examples and figures in this article are illustrations. This article is general information, not legal or privacy advice.*
+*Source: KEVOS® notes. Examples and figures in this article are illustrations. This article is general information, not legal or privacy advice.*

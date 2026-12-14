@@ -1,4 +1,4 @@
-// CAD Automation inside BIZOMAT System (owner, 14 Nov 2026). CAD Automation stays what it is: an MCP connector for AI
+// CAD Automation inside KEVOS® System (owner, 14 Nov 2026). CAD Automation stays what it is: an MCP connector for AI
 // assistants, the Windows installer with the SOLIDWORKS add-in and the Companion, at bizomat.ai/cad. The System shows
 // it beside everything else: an overview, the four setup steps in one clear place (their buttons open the real
 // installer and the real connector address), the paired computers, the AI connectors and the jobs.
@@ -76,7 +76,7 @@ function AssistantSteps() {
           <li>
             Open Settings &gt; Connectors and choose <b>Add custom connector</b>.
           </li>
-          <li>Name it BIZOMAT CAD Automation and paste the connector address.</li>
+          <li>Name it KEVOS® CAD Automation and paste the connector address.</li>
           <li>
             Choose Connect, sign in and choose <b>Allow</b>.
           </li>
@@ -120,7 +120,7 @@ function SameAsBefore() {
           <PIcon name="check" size={15} /> Your model files stay on your computer.
         </li>
       </ul>
-      <p className="muted small">Planned: one BIZOMAT sign-in for CAD Automation and the rest of the System.</p>
+      <p className="muted small">Planned: one KEVOS® sign-in for CAD Automation and the rest of the System.</p>
     </Panel>
   );
 }

@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream D: the printable first aiders and kits of a site, and the kits' QR labels (opening one
+// KEVOS® WHS, Release W2, stream D: the printable first aiders and kits of a site, and the kits' QR labels (opening one
 // needs sign-in). No qualification dates and no health information.
 import { useParams, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';

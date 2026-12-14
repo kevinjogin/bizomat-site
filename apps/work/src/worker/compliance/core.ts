@@ -122,7 +122,7 @@ export async function buildRecipientList(db: D1Database, actorId: string, at = n
 
 /** What each group is told (brief 7.2 and 7.6: people without a business get their own text, not the owner's). */
 export function noticeText(audience: Audience, deadlineDays: number) {
-  const why = 'BIZOMAT now works company by company: every account belongs to a registered company, so each company’s data stays its own and can be verified.';
+  const why = 'KEVOS® now works company by company: every account belongs to a registered company, so each company’s data stays its own and can be verified.';
   const exportLine = 'You can export your data at any time from your account settings.';
   if (audience === 'no_company')
     return {
@@ -153,7 +153,7 @@ export async function sendRecipientList(env: Env, listId: string, at = now()) {
     const u = await db.prepare('SELECT id, email, name FROM users WHERE id = ? AND disabled_at IS NULL').bind(userId).first<{ id: string; email: string; name: string }>();
     if (!u || (await inRegisteredCompany(db, u.id)) || (await isExempt(db, u.id, at))) continue;
     const key = `compliance:migration:${u.id}`;
-    const r = await enqueueEmail(env, { userId: u.id, to: u.email, toName: u.name, data: { template: 'notification', organisation: 'BIZOMAT', title: text.title, body: text.body, url: null }, idempotencyKey: key }).catch(() => ({ queued: false }));
+    const r = await enqueueEmail(env, { userId: u.id, to: u.email, toName: u.name, data: { template: 'notification', organisation: 'KEVOS®', title: text.title, body: text.body, url: null }, idempotencyKey: key }).catch(() => ({ queued: false }));
     await db.batch([
       db.prepare("INSERT OR IGNORE INTO compliance_notifications (id, user_id, kind, channel, list_id, status, outbox_key, created_at) VALUES (?, ?, 'migration', 'email', ?, ?, ?, ?)").bind(newId(), u.id, list.id, r.queued ? 'queued' : 'failed', key, at),
       db.prepare("INSERT OR IGNORE INTO compliance_notifications (id, user_id, kind, channel, list_id, status, created_at) VALUES (?, ?, 'migration', 'in_app', ?, 'queued', ?)").bind(newId(), u.id, list.id, at),
@@ -226,7 +226,7 @@ export async function runCompliance(env: Env, at = now()) {
       const ins = await db.prepare("INSERT OR IGNORE INTO compliance_notifications (id, user_id, kind, channel, day, status, outbox_key, created_at) VALUES (?, ?, 'reminder', 'email', ?, 'queued', ?, ?)").bind(newId(), a.user_id, day, key, at).run();
       if (ins.meta.changes) {
         const left = Math.max(1, Math.ceil((deadline - at) / DAY));
-        await enqueueEmail(env, { userId: a.user_id, to: a.email, toName: a.name, data: { template: 'notification', organisation: 'BIZOMAT', title: `${left} ${left === 1 ? 'day' : 'days'} left to register your company`, body: `Your deadline is ${new Date(deadline).toISOString().slice(0, 10)} (UTC). Register your company or accept an invitation from it before then. You can export your data at any time from your account settings.`, url: null }, idempotencyKey: key }).catch(() => null);
+        await enqueueEmail(env, { userId: a.user_id, to: a.email, toName: a.name, data: { template: 'notification', organisation: 'KEVOS®', title: `${left} ${left === 1 ? 'day' : 'days'} left to register your company`, body: `Your deadline is ${new Date(deadline).toISOString().slice(0, 10)} (UTC). Register your company or accept an invitation from it before then. You can export your data at any time from your account settings.`, url: null }, idempotencyKey: key }).catch(() => null);
         out.reminders++;
       }
     }
@@ -234,7 +234,7 @@ export async function runCompliance(env: Env, at = now()) {
       await db.prepare('UPDATE compliance_accounts SET suspended_at = ?, restored_at = NULL, updated_at = ? WHERE user_id = ? AND suspended_at IS NULL').bind(at, at, a.user_id).run();
       const key = `compliance:suspension:${a.user_id}`;
       await db.prepare("INSERT OR IGNORE INTO compliance_notifications (id, user_id, kind, channel, status, outbox_key, created_at) VALUES (?, ?, 'suspension', 'email', 'queued', ?, ?)").bind(newId(), a.user_id, key, at).run();
-      await enqueueEmail(env, { userId: a.user_id, to: a.email, toName: a.name, data: { template: 'notification', organisation: 'BIZOMAT', title: 'Your BIZOMAT account is suspended', body: 'The deadline to register your company has passed, so your tools are closed. You can still sign in to register your company, accept an invitation, contact support and export your data. Completing it restores your access at once. Export your data now if you may need it.', url: null }, idempotencyKey: key }).catch(() => null);
+      await enqueueEmail(env, { userId: a.user_id, to: a.email, toName: a.name, data: { template: 'notification', organisation: 'KEVOS®', title: 'Your KEVOS® account is suspended', body: 'The deadline to register your company has passed, so your tools are closed. You can still sign in to register your company, accept an invitation, contact support and export your data. Completing it restores your access at once. Export your data now if you may need it.', url: null }, idempotencyKey: key }).catch(() => null);
       out.suspended++;
     }
   }
@@ -275,7 +275,7 @@ export const complianceGate: MiddlewareHandler<AppEnv> = async (c, next) => {
   const s = await situation(db, c.get('user').id);
   if (!s) return next();
   const allowed = ALLOWED.some((r) => r.test(path));
-  if (s.policy === 'INVITATION_ONLY' && !allowed) throw new HttpError(403, 'Register your company or accept an invitation from it to use BIZOMAT.', { code: 'COMPANY_REQUIRED' });
+  if (s.policy === 'INVITATION_ONLY' && !allowed) throw new HttpError(403, 'Register your company or accept an invitation from it to use KEVOS®.', { code: 'COMPANY_REQUIRED' });
   if (s.policy === 'REQUIRE_COMPANY' && s.suspended && !allowed) throw new HttpError(403, 'Your account is suspended until you register your company or accept an invitation. You can still export your data.', { code: 'ACCOUNT_SUSPENDED' });
   if (s.policy === 'ALLOW_PERSONAL_WORKSPACE' && c.req.method === 'POST' && INVITE_WRITE.test(path)) {
     const m = /^\/(workspaces|crm\/orgs|fin\/orgs)\/([^/]+)/.exec(path)!;

@@ -1,7 +1,7 @@
 ---
-// Global header, solid (owner, 21 Nov 2026): BIZOMAT wordmark (home), Home, Systems, Resources, About and Contact, AI Search, the theme switch and
-// one Sign in (BIZOMAT ERP, where every system opens; owner, 20 Nov 2026). The Systems menu holds two groups side by
-// side, the systems and Learn (the Knowledge Centre), with Open BIZOMAT ERP across its foot (owner, 20 Nov 2026).
+// Global header, solid (owner, 21 Nov 2026): KEVOS® wordmark (home), Home, Systems, Resources, About and Contact, AI Search, the theme switch and
+// one Sign in (KEVOS® ERP, where every system opens; owner, 20 Nov 2026). The Systems menu holds two groups side by
+// side, the systems and Learn (the Knowledge Centre), with Open KEVOS® ERP across its foot (owner, 20 Nov 2026).
 // Menus are <details> elements, so they open without JavaScript; the script below adds one-at-a-time behaviour,
 // Escape and outside-click closing, and the phone/tablet menu button. Without JavaScript the phone layout shows the
 // links as a wrapped row instead of a collapsed menu.
@@ -21,7 +21,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 ---
 <header class="site-header" data-header>
   <Container class="site-header__inner">
-    <a class="site-header__brand" href="/" aria-label="BIZOMAT home">
+    <a class="site-header__brand" href="/" aria-label="KEVOS® home">
       <SiteWordmark class="site-header__logo" height={21} />
     </a>
 
@@ -141,7 +141,7 @@ const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   .site-header.is-scrolled, .site-header.is-open { border-bottom-color: var(--line); }
   :global(.site-header__inner) { display: flex; align-items: center; gap: 1.25rem; min-height: var(--header-h); }
   .site-header__brand { display: inline-flex; align-items: center; flex: none; text-decoration: none; border-radius: 4px; }
-  .site-header__brand :global(.site-wordmark) { --wordmark-h: 36px; }
+  .site-header__brand :global(.site-wordmark) { --wordmark-h: clamp(14px, 4vw, 21px); }
 
   .site-nav { display: flex; align-items: center; flex: 1; min-width: 0; margin-left: 1rem; }
   .site-nav__list { display: flex; align-items: center; gap: .15rem; margin: 0; padding: 0; list-style: none; }

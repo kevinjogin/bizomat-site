@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 5 part A reports (/api/erp/c/:company/reports/...) and the Supply Chain hub's counts: open orders
+// KEVOS® ERP, Release 5 part A reports (/api/erp/c/:company/reports/...) and the Supply Chain hub's counts: open orders
 // and backlog, on-time and in-full delivery to customers, shipments by carrier, freight cost against charge, returns
 // rate and reasons, sales by product and by customer, and job profitability. Each lists the records behind its numbers
 // (the screen links each row to its record), takes the filters that fit it and exports CSV (?format=csv). Numbers come

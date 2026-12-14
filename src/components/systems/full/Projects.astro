@@ -1,8 +1,8 @@
 ---
 // Moved from src/components/systems/full/Projects.astro into the one-page Systems (owner, 20 Nov 2026: every module on one
 // page under Systems). /systems/#projects answers 301 to /systems/#projects; every id here starts with "projects-".
-// /systems/#projects: BIZOMAT Projects, the Project Management System (formerly BIZOMAT Project Management, and KEVOS
-// Work before that). It opens inside BIZOMAT ERP, in the Project Management module (src/config/systems.ts). Facts come
+// /systems/#projects: KEVOS® Projects, the Project Management System (formerly KEVOS® Project Management, and KEVOS
+// Work before that). It opens inside KEVOS® ERP, in the Project Management module (src/config/systems.ts). Facts come
 // from src/data/platform-catalog.ts (WORK), which records its sources in apps/work, and from the application's code:
 // roles (apps/work/src/shared/permissions.ts), templates (src/worker/services/boards.ts), widgets
 // (src/client/pages/DashboardPage.tsx), project reports (src/shared/reports.ts), project finance
@@ -29,7 +29,7 @@ const PAGE = sys.url;
 const shots = screenshots('work');
 const erpShot = screenshots('erp').find((s) => s.src.endsWith('/erp-projects.webp'));
 const related = SYSTEMS.filter((s) => s.id !== sys.id);
-const description = 'BIZOMAT Projects is project management software for teams: projects, tasks, timelines, boards, dashboards and documents, with task and team management inside BIZOMAT ERP.';
+const description = 'KEVOS® Projects is project management software for teams: projects, tasks, timelines, boards, dashboards and documents, with task and team management inside KEVOS® ERP.';
 
 interface Feature { t: string; x: string; s: FeatureStatus }
 
@@ -87,7 +87,7 @@ const who = [
   { t: 'Team members', x: 'See everything assigned to them in one list, plan the day, post updates and attach files where the work is.' },
   { t: 'Owners and administrators', x: 'Run the workspace: people, roles, teams, settings, the audit trail and an export of the data.' },
   { t: 'Guests and contractors', x: 'Work on the one project or task shared with them, and see nothing else.' },
-  { t: 'Companies on BIZOMAT ERP', x: 'Run one Projects workspace for the company, beside Sales and CRM and Finance and Accounting, with one sign-in.' },
+  { t: 'Companies on KEVOS® ERP', x: 'Run one Projects workspace for the company, beside Sales and CRM and Finance and Accounting, with one sign-in.' },
   { t: 'Sales and delivery teams', x: 'Hand a won deal to the people who deliver it, without retyping the customer or the scope.' },
 ];
 const problems: Feature[] = [
@@ -102,10 +102,10 @@ const dashboardParts: Feature[] = [
   { t: 'Home', x: 'Your start page in a workspace: what is overdue, due today, due in the next 7 days and planned today; a Needs your attention list; recent activity; My Day; favourites and recently visited places. New board, New doc and New dashboard are at the top.', s: 'live' },
   { t: 'My Work and My Day', x: 'My Work lists everything assigned to you across the boards you can open, and the tasks shared with you. My Day is what you choose to focus on today, with a weekly planner.', s: 'live' },
   { t: 'Dashboards', x: `Live overviews built from your boards. Add widgets (${widgets.length} types), choose their source boards, filters and date ranges, then resize and reorder them.`, s: 'live' },
-  { t: 'The BIZOMAT ERP Dashboard', x: 'The ERP\'s first page shows your company with a card for each tool. The Project Management card shows open tasks, overdue, due in 7 days and the number of projects, to people whose role may see them.', s: 'connected' },
+  { t: 'The KEVOS® ERP Dashboard', x: 'The ERP\'s first page shows your company with a card for each tool. The Project Management card shows open tasks, overdue, due in 7 days and the number of projects, to people whose role may see them.', s: 'connected' },
 ];
 const walkthrough = [
-  { t: 'Sign in', x: 'At bizomat.ai/erp, with your BIZOMAT email and password, or Google where it is configured.' },
+  { t: 'Sign in', x: 'At bizomat.ai/erp, with your KEVOS® email and password, or Google where it is configured.' },
   { t: 'The ERP module rail', x: 'Project Management opens your workspace; My Work, in its side menu, opens what is assigned to you. The rail stays at the left of every screen.' },
   { t: 'Workspace Home', x: 'Counts of overdue and upcoming work, what needs your attention, recent activity and My Day.' },
   { t: 'Boards', x: 'Every board you can open, in folders, with All, Personal and Archived tabs, New board and Personal board.' },
@@ -118,7 +118,7 @@ const walkthrough = [
   { t: 'Settings', x: 'Your profile, notifications and security; the workspace, its members and teams; and, for administrators, finance settings, email, export and the audit trail.' },
 ];
 const steps = [
-  { t: 'Sign in', x: 'Open BIZOMAT ERP and sign in with your BIZOMAT account, or create one on the sign-in page where it is offered.' },
+  { t: 'Sign in', x: 'Open KEVOS® ERP and sign in with your KEVOS® account, or create one on the sign-in page where it is offered.' },
   { t: 'Open Project Management', x: 'Choose Project Management in the module rail on the left.' },
   { t: 'Create a workspace', x: 'Name it and choose Create workspace. A registered company already has one: its owner gives you a role in it.' },
   { t: 'Create a board', x: 'Choose New board, name it, and pick a template such as Project plan, or a blank board.' },
@@ -160,7 +160,7 @@ const workflows: { t: string; s: FeatureStatus; note?: string; steps: string[] }
   },
 ];
 const bizomatLinks: { t: string; x: string; s: FeatureStatus }[] = [
-  { t: 'BIZOMAT ERP', x: 'Projects opens inside the ERP, in Project Management, with My Work in its side menu. The ERP Dashboard shows the workspace\'s open, overdue and upcoming tasks, and Reports lists its dashboards.', s: 'connected' },
+  { t: 'KEVOS® ERP', x: 'Projects opens inside the ERP, in Project Management, with My Work in its side menu. The ERP Dashboard shows the workspace\'s open, overdue and upcoming tasks, and Reports lists its dashboards.', s: 'connected' },
   { t: 'Sales and CRM: follow-up to task', x: 'A CRM follow-up becomes a task in a project you choose, linked back to the customer.', s: 'connected' },
   { t: 'Sales and CRM: deal to project', x: 'In a company account, a deal starts a project board named after it, once per deal.', s: 'connected' },
   { t: 'Finance: project costs and budget', x: 'In a company account, a project gets a Finance tracking project and a budget. Income and costs posted to it in Finance show against the budget, to people whose Finance role sees reports.', s: 'connected' },
@@ -171,18 +171,18 @@ const otherLinks: { t: string; x: string; s: FeatureStatus }[] = [
   { t: 'Google Drive, Calendar, Gmail and GitHub', x: 'Listed in the app as "Requires setup". They cannot be switched on yet.', s: 'planned' },
 ];
 const faq = [
-  { q: 'How do I create a project?', a: 'In BIZOMAT Projects a project is a board. Open Project Management in BIZOMAT ERP, choose New board, give it a name and pick a template (Project plan, Sprint board, Request intake and others) or a blank board, and choose who can see it. In a company account, a CRM deal can also start the project for you.' },
+  { q: 'How do I create a project?', a: 'In KEVOS® Projects a project is a board. Open Project Management in KEVOS® ERP, choose New board, give it a name and pick a template (Project plan, Sprint board, Request intake and others) or a blank board, and choose who can see it. In a company account, a CRM deal can also start the project for you.' },
   { q: 'How do I assign tasks?', a: 'Add an item to the board and set its owner in the person column, with a status and a due date. An automation can also assign items, for example every new item to a chosen person. The person is notified and the task appears in their My Work. A task can be shared with someone outside the project from its Access tab.' },
   { q: 'How do team members collaborate?', a: 'Each item has updates and replies with @mentions, attachments, an activity history, time tracking and linked documents. Documents have autosave, version history and comments. Notifications cover assignments, mentions, replies, status changes and due dates.' },
   { q: 'Can tasks depend on each other?', a: 'Yes. The Timeline and Gantt view supports dependencies and milestones, and you drag a task to reschedule it. Boards also have a Dependency column type.' },
   { q: 'How do I see reports on progress?', a: `Dashboards are computed from live board data, with ${widgets.length} widget types such as task status, completion, workload, overdue work and project progress. People allowed to generate reports (project managers and administrators, by default) can also save project reports, such as a monthly progress or outstanding tasks report, as PDF, Excel, HTML and CSV.` },
   { q: 'Who can see my projects?', a: 'Only members of your workspace, as their roles allow. A board can be private to its members, and one task can be shared with a guest without the rest of the project. One workspace never sees another.' },
-  { q: 'Is it the same account as the CRM and Finance?', a: 'Yes. Projects, Sales and CRM, and Finance and Accounting use one BIZOMAT account and open inside BIZOMAT ERP. Signing in once reaches every tool you have a role in.' },
-  { q: 'I used BIZOMAT Project Management. Do I start again?', a: 'No. BIZOMAT Projects is the same application under its new name. Sign in with the email and password you already use; your workspaces and boards are where they were.' },
+  { q: 'Is it the same account as the CRM and Finance?', a: 'Yes. Projects, Sales and CRM, and Finance and Accounting use one KEVOS® account and open inside KEVOS® ERP. Signing in once reaches every tool you have a role in.' },
+  { q: 'I used KEVOS® Project Management. Do I start again?', a: 'No. KEVOS® Projects is the same application under its new name. Sign in with the email and password you already use; your workspaces and boards are where they were.' },
 ];
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Systems', href: SYSTEMS_HOME }, { label: sys.name, href: PAGE }];
 const schema = [
-  { '@type': 'SoftwareApplication', name: sys.name, alternateName: 'BIZOMAT Project Management', url: `${SITE.url}${PAGE}`, applicationCategory: 'BusinessApplication', applicationSubCategory: sys.kind, operatingSystem: 'Web browser', description, publisher: { '@id': `${SITE.url}/#organization` } },
+  { '@type': 'SoftwareApplication', name: sys.name, alternateName: 'KEVOS® Project Management', url: `${SITE.url}${PAGE}`, applicationCategory: 'BusinessApplication', applicationSubCategory: sys.kind, operatingSystem: 'Web browser', description, publisher: { '@id': `${SITE.url}/#organization` } },
   { '@type': 'FAQPage', url: `${SITE.url}${PAGE}#faq`, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
@@ -196,7 +196,7 @@ const schema = [
           <Button href={access.href} variant="accent" rel="noopener" data-cta="projects-access">{access.label}</Button>
           <Button href={GUIDE} variant="secondary" data-cta="projects-guide">Guides and tutorials</Button>
         </div>
-        <p class="pp-hero__note">{access.note} Sign in with your BIZOMAT account; existing accounts keep working with the email and password you already use.</p>
+        <p class="pp-hero__note">{access.note} Sign in with your KEVOS® account; existing accounts keep working with the email and password you already use.</p>
       </div>
       <ProjectFlow id="projects-projects-hero" />
     </Container>
@@ -331,7 +331,7 @@ const schema = [
           {erpShot && (
             <figure class="pp-shot">
               <img src={erpShot.src} alt={`${erpShot.title}. ${erpShot.caption}`} width="1440" height="900" loading="lazy" decoding="async" />
-              <figcaption><span>Inside BIZOMAT ERP. {erpShot.caption}</span><span class="viz__tag viz__tag--real">Product screen</span></figcaption>
+              <figcaption><span>Inside KEVOS® ERP. {erpShot.caption}</span><span class="viz__tag viz__tag--real">Product screen</span></figcaption>
             </figure>
           )}
           {shots.map((s) => (
@@ -410,13 +410,13 @@ const schema = [
   <section class="pp-section" id="projects-integrations" aria-labelledby="projects-int-title">
     <Container>
       <div class="pp-head">
-        <p class="bz-eyebrow">Integration with other BIZOMAT systems</p>
+        <p class="bz-eyebrow">Integration with other KEVOS® systems</p>
         <h2 id="projects-int-title">Connected to sales, finance and your company</h2>
         <p>Projects works on its own, and inside a company account it links to the other systems. Each link checks both systems' own permissions, and money is read from Finance, never copied.</p>
       </div>
       <div class="pp-tools">
         <section aria-labelledby="projects-int-bizomat">
-          <h3 id="projects-int-bizomat">With BIZOMAT systems</h3>
+          <h3 id="projects-int-bizomat">With KEVOS® systems</h3>
           <dl>
             {bizomatLinks.map((l) => <div><dt>{l.t}</dt><dd><StatusLabel status={l.s} /> {l.x}</dd></div>)}
           </dl>
@@ -440,7 +440,7 @@ const schema = [
       <dl class="pp-faq">
         {faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
       </dl>
-      <p class="pp-table-note">Something not covered here? Read the <a href={GUIDE}>Knowledge Centre guide</a> or <a href="/contact/">contact BIZOMAT</a>.</p>
+      <p class="pp-table-note">Something not covered here? Read the <a href={GUIDE}>Knowledge Centre guide</a> or <a href="/contact/">contact KEVOS®</a>.</p>
     </Container>
   </section>
 
@@ -461,8 +461,8 @@ const schema = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">Related systems</p>
-        <h2 id="projects-related-title">The rest of BIZOMAT</h2>
-        <p>Every BIZOMAT system is in the <a href={SYSTEMS_HOME}>Systems catalogue</a>.</p>
+        <h2 id="projects-related-title">The rest of KEVOS®</h2>
+        <p>Every KEVOS® system is in the <a href={SYSTEMS_HOME}>Systems catalogue</a>.</p>
       </div>
       <ul class="pp-cards" role="list">
         {related.map((s) => (

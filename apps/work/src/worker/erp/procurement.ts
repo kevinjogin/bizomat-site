@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2: purchase requisitions, requests for quotation and supplier quotations
+// KEVOS® ERP, Release 2: purchase requisitions, requests for quotation and supplier quotations
 // (/api/erp/c/:company/...). Purchase orders and receipts are purchasing.ts.
 //
 // Requisition (REQ-00001): someone asks for goods (products or free-text items) with a department, a required date, a

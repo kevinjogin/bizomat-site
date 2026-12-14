@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 3 on the Node runtime (node:sqlite and the data folder's file store), over real HTTP: migration
+// KEVOS® ERP, Release 3 on the Node runtime (node:sqlite and the data folder's file store), over real HTTP: migration
 // 0022 is additive (it only creates erp_ tables and indexes, and every earlier table is unchanged after it); Scenario D
 // from a draft order to a closed one with exact costs; two simultaneous issues of the last unit to two orders let
 // exactly one through; a finished-goods receipt sent twice at once is made once; the over-completion CHECK holds; and

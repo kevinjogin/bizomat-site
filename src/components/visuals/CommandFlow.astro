@@ -8,7 +8,7 @@ interface Props { id?: string }
 const { id = 'cmdflow' } = Astro.props;
 const stations = [
   { t: 'AI app', s: 'MCP, HTTPS' },
-  { t: 'BIZOMAT', s: 'checks, signs' },
+  { t: 'KEVOS®', s: 'checks, signs' },
   { t: 'Companion', s: 'outgoing only' },
   { t: 'Add-in', s: 'named pipe' },
   { t: 'SOLIDWORKS', s: 'on your PC' },
@@ -24,7 +24,7 @@ const states = [
 ---
 <figure class="viz" aria-labelledby={`${id}-cap`}>
   <svg viewBox="0 0 660 250" role="img" aria-labelledby={`${id}-title`}>
-    <title id={`${id}-title`}>A command travels from the AI app to BIZOMAT, which checks, signs and queues it; the Companion on your computer collects it over an outgoing connection, checks the signature and passes it to the SOLIDWORKS add-in; the result returns the same way. States: created, queued, delivered, accepted, running, succeeded.</title>
+    <title id={`${id}-title`}>A command travels from the AI app to KEVOS®, which checks, signs and queues it; the Companion on your computer collects it over an outgoing connection, checks the signature and passes it to the SOLIDWORKS add-in; the result returns the same way. States: created, queued, delivered, accepted, running, succeeded.</title>
     <text class="v-sub" x="16" y="24">Where the command goes</text>
     {stations.map((st, i) => (
       <g>

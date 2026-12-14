@@ -8,7 +8,7 @@ tags:
   - systems
   - validation
   - process-improvement
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

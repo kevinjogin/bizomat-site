@@ -7,7 +7,7 @@ tags:
   - quality
   - operations
   - validation
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -191,4 +191,4 @@ Probability explains how quality and reliability behave. Independent risks multi
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

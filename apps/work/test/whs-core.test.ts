@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1 (src/worker/whs): the owner's WHS brief, Tests 1, 2, 3, 11, 12, 13 and 14 end to end, and the
+// KEVOS® WHS, Release 1 (src/worker/whs): the owner's WHS brief, Tests 1, 2, 3, 11, 12, 13 and 14 end to end, and the
 // rules the brief and the project set: the evidence an action needs, the incident's tracked changes and protection
 // from deletion, the configurable risk matrix with the hierarchy-of-controls warning, rule effective dates (a rule not
 // yet in effect does not apply; an unverified rule gives no deadline), the legal update workflow for platform
@@ -79,7 +79,7 @@ async function verifyRule(admin: Client, ruleId: string, edit: Record<string, un
   return admin.json('POST', `/api/admin/whs/rules/${ruleId}/verify`, { sourceChecked: 'https://www.legislation.tas.gov.au/', notes: 'Verified inside this test only: not a real verification' });
 }
 
-describe('BIZOMAT WHS jurisdiction packs', () => {
+describe('KEVOS® WHS jurisdiction packs', () => {
   it('seeds the packs with every instrument and rule not verified, Victoria apart, the model laws applying to no site', async () => {
     const u = await signup('Pack Reader');
     const packs = (await u.json('GET', '/api/whs/packs')).packs as any[];
@@ -131,7 +131,7 @@ describe('BIZOMAT WHS jurisdiction packs', () => {
   });
 });
 
-describe('BIZOMAT WHS: the brief’s acceptance tests', () => {
+describe('KEVOS® WHS: the brief’s acceptance tests', () => {
   it('Test 1: a worker reports a hazard, a supervisor reviews it, a risk assessment is made, controls are assigned, the action is verified and the hazard closed', async () => {
     const t = await team('T1');
     // the worker reports from a phone: the short form and a photo
@@ -408,7 +408,7 @@ describe('BIZOMAT WHS: the brief’s acceptance tests', () => {
   });
 });
 
-describe('BIZOMAT WHS rules', () => {
+describe('KEVOS® WHS rules', () => {
   it('tracks every change to an incident after classification and never deletes one', async () => {
     const t = await team('Track');
     const inc = await t.worker.json('POST', w(t.co, '/incidents'), { kind: 'injury', title: 'Sprained ankle', occurredDate: day(-1), siteId: t.siteA });
@@ -533,7 +533,7 @@ describe('BIZOMAT WHS rules', () => {
   });
 });
 
-describe('the example company in BIZOMAT WHS', () => {
+describe('the example company in KEVOS® WHS', () => {
   it('has a NSW site, a hazard being controlled, an approved JSA, two incidents with an investigation, actions and an example notification record, and no email', async () => {
     const a = await signup('WHS Example');
     const res = await a.req('POST', '/api/system/demo', {});

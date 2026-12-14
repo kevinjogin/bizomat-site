@@ -7,7 +7,7 @@ tags:
   - design
   - quality
   - manufacturing
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -193,4 +193,4 @@ O-rings seal through controlled squeeze in a well-designed groove, assisted by s
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations. Always use seal manufacturers' design guides for specific applications.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations. Always use seal manufacturers' design guides for specific applications.*

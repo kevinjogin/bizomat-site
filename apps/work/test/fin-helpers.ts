@@ -1,4 +1,4 @@
-// Helpers for the BIZOMAT Finance suites: workspaces, invitations and the chart of accounts.
+// Helpers for the KEVOS® Finance suites: workspaces, invitations and the chart of accounts.
 import type { Client } from './helpers';
 
 export async function createWs(c: Client, kind: 'personal' | 'household' | 'business' = 'business', extra: Record<string, unknown> = {}): Promise<string> {

@@ -194,10 +194,10 @@ describe('data export (brief 7.6, test 18)', () => {
   });
 });
 
-// BIZOMAT WHS in the company export (export.ts, WHS_EXPORT): never a health record, never a confidential report or
+// KEVOS® WHS in the company export (export.ts, WHS_EXPORT): never a health record, never a confidential report or
 // anything that belongs to one; every other WHS row as before. The company's owner and administrators who ask for it
 // read neither in the app once a WHS manager or health officer is appointed (whs/access.ts).
-describe('the company export and BIZOMAT WHS’s health and confidential records', () => {
+describe('the company export and KEVOS® WHS’s health and confidential records', () => {
   const w = (co: string, path = '') => `/api/whs/c/${co}${path}`;
   const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3, 4, 5, 6, 7, 8]);
   const upload = async (c: Client, co: string, kind: string, id: string, name: string) => {

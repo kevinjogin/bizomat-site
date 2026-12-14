@@ -65,7 +65,7 @@ export function MfaGate({ children }: { children: ReactNode }) {
     <div className="ac-boot">
       <section className="ac-card ac-stack" aria-labelledby="mfa-gate-title">
         <h1 id="mfa-gate-title" className="ac-h2">Two-factor sign-in</h1>
-        <p className="muted">Enter the code your authenticator app shows for BIZOMAT.</p>
+        <p className="muted">Enter the code your authenticator app shows for KEVOS®.</p>
         <CodeForm allowRecovery onDone={() => void qc.invalidateQueries()} />
       </section>
     </div>
@@ -134,7 +134,7 @@ export default function Security() {
                 ) : setup ? (
                   <form className="ac-form ac-stack" onSubmit={confirm}>
                     <p>Scan this code with an authenticator app (for example 1Password, Google Authenticator or Microsoft Authenticator), then enter the six-digit code it shows.</p>
-                    {setup.qr ? <img src={setup.qr} alt="QR code to add BIZOMAT to an authenticator app" width={200} height={200} /> : null}
+                    {setup.qr ? <img src={setup.qr} alt="QR code to add KEVOS® to an authenticator app" width={200} height={200} /> : null}
                     <p className="small">Or type this key: <code className="ac-code">{setup.secret.replace(/(.{4})/g, '$1 ').trim()}</code></p>
                     <Field label="Code from the app" htmlFor="mfa-first-code">
                       <input id="mfa-first-code" className="input" inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} onChange={(e) => setCode(e.target.value)} required />

@@ -34,10 +34,10 @@ const AdminApp = lazy(() => import('./admin/AdminApp'));
 const Privacy = lazy(() => import('./pages/Privacy'));
 const TaskPage = lazy(() => import('./pages/TaskPage'));
 const MyInvitations = lazy(() => import('./pages/MyInvitations'));
-// BIZOMAT CRM, when the app is served under /crm (src/client/crm): its own pages after the shared sign-in pages.
+// KEVOS® CRM, when the app is served under /crm (src/client/crm): its own pages after the shared sign-in pages.
 const CrmRoutes = lazy(() => import('./crm/CrmApp').then((m) => ({ default: m.CrmRoutes })));
 const CrmJoin = lazy(() => import('./crm/CrmApp').then((m) => ({ default: m.Join })));
-// BIZOMAT Finance, when the app is served under /finance (src/client/fin), in the same way.
+// KEVOS® Finance, when the app is served under /finance (src/client/fin), in the same way.
 const FinRoutes = lazy(() => import('./fin/FinApp').then((m) => ({ default: m.FinRoutes })));
 const SystemRoutes = lazy(() => import('./system/SystemApp').then((m) => ({ default: m.SystemRoutes })));
 const FinJoin = lazy(() => import('./fin/FinApp').then((m) => ({ default: m.Join })));
@@ -103,7 +103,7 @@ export function App() {
 
   useHeartbeat(!!session);
 
-  // The default tab title ("BIZOMAT Project Management") is in index.html; pages add their own with usePageTitle.
+  // The default tab title ("KEVOS® Project Management") is in index.html; pages add their own with usePageTitle.
   // Setting it here would overwrite the first page's title, because a parent's effects run after its children's.
 
   const page = (el: ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
@@ -141,7 +141,7 @@ export function App() {
     );
   }
 
-  // Under /system the same sign-in pages, then BIZOMAT System (src/client/system): every tool in one place, by company.
+  // Under /system the same sign-in pages, then KEVOS® System (src/client/system): every tool in one place, by company.
   if (IS_SYSTEM) {
     return (
       <Routes>

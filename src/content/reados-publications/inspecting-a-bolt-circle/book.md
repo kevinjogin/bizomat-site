@@ -4,8 +4,8 @@ subtitle: A workshop fieldbook for finding which part of a hole pattern moved
 description: Follow an eight-hole inspection plate from drawing to release. Use plug spans, coordinate readings and simple checks to distinguish size, clocking and location errors.
 category: Manufacturing
 tags: [manufacturing, quality, design, validation]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-10
@@ -38,6 +38,6 @@ Two plugs and a micrometer can tell you a surprising amount about a plate. They 
 
 This is an illustration. At Wattle Creek Instrument Works a removable display plate locates on a pilot and an orientation mark. Eight small holes surround the pilot on a 100 mm pitch circle. The plate carries labels for a tabletop demonstration rig. A visitor can see a reversed label immediately. A technician needs measurements that explain how it got there. Each chapter opens another part of the inspection record. The additional practice plates are independent simulated trials.
 
-Start with a calculator in degree mode, graph paper and a willingness to write down the names of both holes in a reading. You will develop a coordinate sheet, choose measurable spans, recover an apparent pitch diameter, diagnose several patterns of error and write a disposition that another shift can reproduce. The companion BIZOMAT tool performs the plug-span calculation used in chapter five.
+Start with a calculator in degree mode, graph paper and a willingness to write down the names of both holes in a reading. You will develop a coordinate sheet, choose measurable spans, recover an apparent pitch diameter, diagnose several patterns of error and write a disposition that another shift can reproduce. The companion KEVOS® tool performs the plug-span calculation used in chapter five.
 
 The handbook supplies workshop geometry. The case supplies its own dimensions, assumed uncertainties and decision rules. Actual production requires the approved drawing, a suitable measurement procedure and the responsible person's release authority. The exercises concern dimensional inspection of a stationary teaching plate.

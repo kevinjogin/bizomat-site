@@ -33,7 +33,7 @@ export async function alertFailures(env: Env, results: Record<string, unknown>, 
         toName: a.name,
         data: {
           template: 'notification',
-          organisation: 'BIZOMAT platform',
+          organisation: 'KEVOS® platform',
           title: `A scheduled job failed: ${f.step}`,
           body: `The maintenance run at ${new Date(at).toISOString()} could not finish "${f.step}": ${f.error}. It is tried again every 15 minutes; the console's System Health page shows the latest run. You get one email a day per failing step.`,
           url: null,

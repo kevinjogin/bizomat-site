@@ -46,7 +46,7 @@ The purchasing manager, wary after the first lot, asks the reliability engineer 
 
 A sample can support a statistical claim about the lot even when it cannot support a universal one. Treat the certificate's check as a sampling plan: inspect n = 5 pieces and accept the lot if the number of nonconforming pieces is no more than c = 0. The question becomes: if the lot contained some proportion of soft pinions, how likely is it that a random sample of five would contain none?
 
-The [acceptance sampling probability tool](/tools/sampling-oc/) in BIZOMAT Tools calculates exactly that. For a single sampling plan with sample size n and acceptance number c, it gives the probability of accepting a lot at a given fraction defective, using the binomial model, together with the average outgoing quality and a table of the operating characteristic at several defect levels. It assumes random sampling, and it notes that for lots smaller than about ten times the sample, the hypergeometric model is more accurate. The lot of 60 is twelve times the sample of five, so the binomial model is a fair approximation.
+The [acceptance sampling probability tool](/tools/sampling-oc/) in KEVOS® Tools calculates exactly that. For a single sampling plan with sample size n and acceptance number c, it gives the probability of accepting a lot at a given fraction defective, using the binomial model, together with the average outgoing quality and a table of the operating characteristic at several defect levels. It assumes random sampling, and it notes that for lots smaller than about ten times the sample, the hypergeometric model is more accurate. The lot of 60 is twelve times the sample of five, so the binomial model is a fair approximation.
 
 ```figure
 type: bars

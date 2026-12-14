@@ -1,4 +1,4 @@
-/* The new UI of BIZOMAT ERP (owner's UI brief of 19 Nov 2026; docs/ui/README.md). Every rule is scoped to
+/* The new UI of KEVOS® ERP (owner's UI brief of 19 Nov 2026; docs/ui/README.md). Every rule is scoped to
    html[data-ui="new"], which the flag new_ui_enabled switches on (src/client/lib/ui.ts), so with the flag off nothing
    here applies. Values come only from the tokens (bizomat-ui-tokens.css); the generated rules
    (ui-new-generated.css, loaded first) put every other stylesheet on the same scales.

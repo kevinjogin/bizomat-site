@@ -111,11 +111,11 @@ test('unknown hosts get 421, as text or as a page without script', async () => {
   const r = await request(p.port, { host: 'example.com', path: '/' });
   assert.equal(r.status, 421);
   assert.match(r.headers['content-type'], /text\/plain/);
-  assert.match(r.text, /BIZOMAT/);
+  assert.match(r.text, /KEVOS®/);
   const page = await request(p.port, { host: 'example.com', path: '/', headers: { Accept: 'text/html' } });
   assert.equal(page.status, 421);
   assert.match(page.headers['content-type'], /text\/html/);
-  assert.match(page.text, /BIZOMAT/);
+  assert.match(page.text, /KEVOS®/);
   assert.doesNotMatch(page.text, /<script|style=|<style/i);
   assert.match(page.headers['content-security-policy'], /default-src 'none'/);
   const ip = await request(p.port, { host: '10.1.2.3', path: '/' });
@@ -370,7 +370,7 @@ test('a dead backend gives a 502 page; logs say why without the address', async 
   try {
     const r = await request(px.port, { host: 'bizomat.ai', path: '/cad/mcp', headers: { Accept: 'text/html' } });
     assert.equal(r.status, 502);
-    assert.match(r.text, /BIZOMAT/);
+    assert.match(r.text, /KEVOS®/);
     assert.doesNotMatch(r.text, /<script/i);
     assert.equal(r.headers['retry-after'], '10');
     assert.equal(r.headers['strict-transport-security'], 'max-age=31536000; includeSubDomains');

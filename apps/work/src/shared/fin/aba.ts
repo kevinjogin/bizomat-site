@@ -1,5 +1,5 @@
 // The Australian Direct Entry ("ABA" or "Cemtex") bank file (batch B2, payment runs; docs/finance/payment-runs.md).
-// BIZOMAT makes the file; the business uploads it to its own bank's internet banking. BIZOMAT never connects to a bank
+// KEVOS® makes the file; the business uploads it to its own bank's internet banking. KEVOS® never connects to a bank
 // and never sends money. Every record is 120 characters, lines end in CRLF. Pure functions, tested in
 // test/fin-payment-runs.test.ts.
 

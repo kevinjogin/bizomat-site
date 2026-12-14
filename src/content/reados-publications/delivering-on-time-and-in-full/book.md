@@ -4,8 +4,8 @@ subtitle: Why customer orders arrive late or incomplete
 description: Trace a hundred customer orders from the promised date to proof of receipt. Measure timing, shortages and supplier delays, then test how quickly the team can recover.
 category: Manufacturing
 tags: [manufacturing, quality, operations, customers]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-14

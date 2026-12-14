@@ -61,7 +61,7 @@ So the question becomes: **what preload does each joint need, and what tightenin
 
 ## Convert every claim to the same quantity
 
-The [bolt torque and preload tool](/tools/bolt-torque-preload/) in BIZOMAT Tools calculates the tensile stress area of a metric bolt, its proof load from the proof stress you enter, and either the torque for a target preload or the preload produced by a given torque, using T = K F d. It reports the bolt stress and the share of proof load. It does not know your actual friction; you supply K.
+The [bolt torque and preload tool](/tools/bolt-torque-preload/) in KEVOS® Tools calculates the tensile stress area of a metric bolt, its proof load from the proof stress you enter, and either the torque for a target preload or the preload produced by a given torque, using T = K F d. It reports the bolt stress and the share of proof load. It does not know your actual friction; you supply K.
 
 For an M16 × 2 bolt the tool gives a tensile stress area of 156.67 mm². With the bolt supplier's certificate showing a proof stress of 600 MPa (this is an illustration), the proof load is **94.0 kN**.
 

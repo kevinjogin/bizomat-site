@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2 on the Node runtime (node:sqlite and the data folder's file store), over real HTTP:
+// KEVOS® ERP, Release 2 on the Node runtime (node:sqlite and the data folder's file store), over real HTTP:
 // migration 0021 is additive (it only creates erp_ tables, indexes and the ledger's append-only triggers, and every
 // earlier table is unchanged after it); two simultaneous issues of the last unit let exactly one through; a receipt
 // sent twice is made once and two simultaneous receipts of the last units let one through; FIFO values an issue from the

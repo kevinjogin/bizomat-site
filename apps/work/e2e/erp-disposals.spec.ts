@@ -16,7 +16,7 @@ function ym(k: number) {
 }
 const monthEnd = (m: string) => new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).toISOString().slice(0, 10);
 
-/** A new account in BIZOMAT ERP and its example company's id. */
+/** A new account in KEVOS® ERP and its example company's id. */
 async function exampleCompany(page: Page): Promise<string> {
   await page.goto('/signup');
   await page.getByLabel('Full name').fill('Disposal Test');
@@ -176,7 +176,7 @@ test('a disposal: its accounts chosen, drafted from the asset, previewed, approv
   await page.goto(`/erp/finance/o/${org}/accounting/journals?source=${did}`);
   await expect(page.getByText('Showing the journals of one record: Disposal FAD-00001, and their reversals.')).toBeVisible();
   await expect(page.locator('tbody tr')).toHaveCount(1);
-  await page.getByRole('link', { name: 'BIZOMAT ERP: Disposal FAD-00001' }).click();
+  await page.getByRole('link', { name: 'KEVOS® ERP: Disposal FAD-00001' }).click();
   await expect(page).toHaveURL(new RegExp(`/erp/c/${co}/m/fixed_assets/fa_disposal/${did}$`));
   await expect(page.getByRole('heading', { name: /FAD-00001/ })).toBeVisible();
 });

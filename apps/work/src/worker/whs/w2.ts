@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers): helpers the streams share. A batch whose guard or database trigger refuses
+// KEVOS® WHS, Release W2 (the registers): helpers the streams share. A batch whose guard or database trigger refuses
 // answers 409 with plain words (never 500); people, sites, suppliers and Controlled documents named on a record must be
 // the company's own; a record of the past is never dated after today.
 import type { Context } from 'hono';

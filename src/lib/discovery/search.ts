@@ -1,4 +1,4 @@
-// BIZOMAT AI search: ranks the platform's products and documentation, BIZOMAT tools and Library books and chapters
+// KEVOS® AI search: ranks the platform's products and documentation, KEVOS® tools and Library books and chapters
 // for a question in plain language.
 // Runs in the browser over /discovery-index.json (and in the tests), so every result is a real catalogue entry.
 // Hybrid ranking: the visitor's own words (BM25 over weighted fields), curated synonyms, spelling correction against
@@ -12,7 +12,7 @@ export interface DBook { id: string; n: string; d: string; c: string; u: string;
 /** m: reading minutes; k: key terms and section headings from the chapter's text. */
 export interface DChapter { n: string; d: string; b: number; u: string; m?: number; k?: string }
 /** A public platform page: a product, capability, documentation or integration (src/data/platform-catalog.ts).
- *  a: area (CAD Automation, Project Management, Resources, BIZOMAT); t: kind of entry; k: search-only keywords. */
+ *  a: area (CAD Automation, Project Management, Resources, KEVOS®); t: kind of entry; k: search-only keywords. */
 export interface DPage { id: string; n: string; d: string; u: string; a: string; t: string; k: string }
 /** links: reviewed Library ↔ Tools connections as [tool id, chapter URL or book id]. pages: public platform pages. */
 export interface DiscoveryIndex { v: 1; tools: DTool[]; books: DBook[]; chapters: DChapter[]; links: [string, string][]; pages?: DPage[] }
@@ -35,7 +35,7 @@ export interface Hit {
 }
 export interface Outcome {
   mode: 'results' | 'clarify' | 'none';
-  /** BIZOMAT products, capabilities, documentation and integrations (public pages only). */
+  /** KEVOS® products, capabilities, documentation and integrations (public pages only). */
   platform: Hit[];
   tools: Hit[];
   readings: Hit[];
@@ -255,7 +255,7 @@ function hitOf(e: Engine, d: Doc, score: number, reason: string): Hit {
     return { kind: 'chapter', id: c.u, title: c.n, description: c.d, url: c.u, secondary: b ? { label: b.n, url: b.u } : undefined, context: b?.n, reason, score };
   }
   const b = d.ref as DBook;
-  return { kind: 'book', id: b.id, title: b.n, description: b.d, url: b.u, context: `${b.c} · ${b.kind === 'publication' ? 'BIZOMAT original book' : 'Library collection'}`, reason, score };
+  return { kind: 'book', id: b.id, title: b.n, description: b.d, url: b.u, context: `${b.c} · ${b.kind === 'publication' ? 'KEVOS® original book' : 'Library collection'}`, reason, score };
 }
 
 export function search(e: Engine, q: Query): Outcome {
@@ -296,7 +296,7 @@ export function search(e: Engine, q: Query): Outcome {
   const toHit = (x: { i: number; d: Doc; s: number; matched: Set<Term> }): Hit => {
     if (!pickedIds.has(x.i)) return hitOf(e, x.d, Math.min(1, Math.round((x.s / Math.max(x.d.kind === 'page' ? topPage : top, 1)) * 100) / 100), describe(x.matched, own));
     const why = describe(x.matched, own);
-    return { ...hitOf(e, x.d, 1, why === 'Related to your question' ? 'Best fit for your question, chosen by BIZOMAT AI' : `Best fit, chosen by BIZOMAT AI. ${why}`), ai: true };
+    return { ...hitOf(e, x.d, 1, why === 'Related to your question' ? 'Best fit for your question, chosen by KEVOS® AI' : `Best fit, chosen by KEVOS® AI. ${why}`), ai: true };
   };
   // Platform pages (products, capabilities, documentation, integrations) are shown first, at most one per entry id.
   const platform = keep.filter((x) => x.d.kind === 'page' && (own.length <= 1 || distinct(x) >= 2)).slice(0, MAX_PLATFORM);

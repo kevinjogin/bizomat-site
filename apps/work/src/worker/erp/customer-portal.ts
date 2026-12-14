@@ -2,7 +2,7 @@
 // customer_portal, which ships off: invitations and the portal answer as not found until a platform admin switches it on.
 //
 // A sales manager invites a customer's person by email from the customer (the company's one customer record: its CRM
-// company and Finance customer, never copied). They sign in with their own BIZOMAT account, never become members of the
+// company and Finance customer, never copied). They sign in with their own KEVOS® account, never become members of the
 // company, and see only that customer's:
 //   Orders       confirmed sales orders with their lines, promised dates and shipments (carrier, tracking, delivered)
 //   Invoices     approved invoices of the linked Finance customer, what is paid and what is owed, overdue marked
@@ -97,7 +97,7 @@ customerPortalStaffRoutes.post('/c/:company/customer-portal/invitations', async 
   if (emailConfig(await emailEnv(c.env)).provider !== 'none' && a.kind === 'registered') {
     const r = await enqueueEmail(c.env, {
       to: input.email,
-      data: { template: 'notification', organisation: a.companyName, title: `${a.companyName} invites you to its customer portal`, body: `${a.userName} invited you to see ${cust.name}'s orders, deliveries and invoices with ${a.companyName}. Sign in or create a BIZOMAT account with this address (${input.email}). The link works for ${INVITE_DAYS} days.`, url },
+      data: { template: 'notification', organisation: a.companyName, title: `${a.companyName} invites you to its customer portal`, body: `${a.userName} invited you to see ${cust.name}'s orders, deliveries and invoices with ${a.companyName}. Sign in or create a KEVOS® account with this address (${input.email}). The link works for ${INVITE_DAYS} days.`, url },
       idempotencyKey: `cportal-invite:${pid}`,
       sensitive: true,
     });

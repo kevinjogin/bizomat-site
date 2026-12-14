@@ -1,4 +1,4 @@
-// BIZOMAT ERP modules framework (owner's brief "97-module enterprise expansion", 20 Nov 2026): the typed definitions
+// KEVOS® ERP modules framework (owner's brief "97-module enterprise expansion", 20 Nov 2026): the typed definitions
 // every new module is built from. One definition per kind of record ("object") says its fields, statuses, workflow
 // steps (with approval and segregation of duties), line items, who may read, change and approve it, its reports and
 // reminders. The server (src/worker/erp/objects) validates, stores, numbers, records history, notifies and enforces

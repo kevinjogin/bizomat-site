@@ -1,4 +1,4 @@
-// BIZOMAT System API (/api/system/*, signed in): the person's companies, the tools in each with their figures, and
+// KEVOS® System API (/api/system/*, signed in): the person's companies, the tools in each with their figures, and
 // CAD Automation's status in a company. Everything is read through system.ts, which keeps each tool's permissions.
 import { Hono } from 'hono';
 import { z } from 'zod';
@@ -19,7 +19,7 @@ systemRoutes.get('/me', async (c) => {
     user: { id: user.id, name: user.name, email: user.email },
     platformRole: await getPlatformRole(c.env.DB, user.id),
     companies: companies.map(({ tools, ...co }) => ({ ...co, toolCount: tools.length, apps: [...new Set(tools.map((t) => t.app))], tools: tools.map((t) => ({ app: t.app, id: t.id, name: t.name, kind: t.kind ?? null })) })),
-    // CAD Automation can report to the System once its BIZOMAT client is configured (company/id-provider.ts).
+    // CAD Automation can report to the System once its KEVOS® client is configured (company/id-provider.ts).
     cadConnected: idClients(c.env).some((x) => x.id === 'cad'),
     // The person's example company: none (the client asks for one), building, ready, failed or removed.
     example: exampleInfo(await exampleOf(c.env.DB, user.id)),

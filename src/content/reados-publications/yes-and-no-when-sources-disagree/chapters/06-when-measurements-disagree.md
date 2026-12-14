@@ -41,7 +41,7 @@ So the two checks do not contradict each other. Both can be right: every nut rea
 
 ## Convert stretch to preload
 
-The [bolt preload verification tool](/tools/bolt-preload-verification/) in BIZOMAT Tools turns a measured stretch into a preload. It calculates the bolt's stiffness from the shank and threaded lengths in the grip, multiplies by the stretch to give the preload, and compares it with a target set as a share of proof load and an accepted deviation. If you enter the applied torque, it also works out the nut factor implied by that torque and preload, and the torque that would reach the target with that nut factor. It treats the bolt as elastic and uses a simplified stiffness model.
+The [bolt preload verification tool](/tools/bolt-preload-verification/) in KEVOS® Tools turns a measured stretch into a preload. It calculates the bolt's stiffness from the shank and threaded lengths in the grip, multiplies by the stretch to give the preload, and compares it with a target set as a share of proof load and an accepted deviation. If you enter the applied torque, it also works out the nut factor implied by that torque and preload, and the torque that would reach the target with that nut factor. It treats the bolt as elastic and uses a simplified stiffness model.
 
 For the spool, the planner enters an M16 × 2 bolt, a 40 mm grip with 10 mm of thread in the grip, 207 GPa for the bolt and the steel flanges, a proof stress of 600 MPa, a target of 75% of proof load, an accepted deviation of ±10% and an applied torque of 135 N·m. The tool gives a bolt stiffness of **971.7 kN/mm**, so the target of 70.5 kN corresponds to a stretch of about 0.0726 mm.
 

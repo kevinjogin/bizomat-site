@@ -32,7 +32,7 @@ export interface CrmOrgDTO {
   /** The signed-in person's role and effective permissions in this organisation. */
   role: CrmRole;
   perms: CrmPerms;
-  /** Whether BIZOMAT's email service is connected (invitations and notifications are emailed). */
+  /** Whether KEVOS®'s email service is connected (invitations and notifications are emailed). */
   emailConnected: boolean;
 }
 

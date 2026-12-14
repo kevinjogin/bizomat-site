@@ -29,7 +29,7 @@ The example assumes a repeating service. Sixteen departures can occur at minute 
 
 For a single operating period with no following route, establish initial stock and the last required receipt separately. Breaks can also create a longer interruption than the average interval suggests. Mark them on the timeline before accepting the result. A negative margin in the sheets means the required spacing is shorter than the measured circuit. It calls for a revised plan, never a demand to travel faster.
 
-Test whether the delivery and service requirements fit a repeating route. See the [BIZOMAT guide](/tools/milk-run-planner/) for the inputs and use the [calculator](/tools/?tool=milk-run-planner) to check the applicable step.
+Test whether the delivery and service requirements fit a repeating route. See the [KEVOS® guide](/tools/milk-run-planner/) for the inputs and use the [calculator](/tools/?tool=milk-run-planner) to check the applicable step.
 
 Review the preceding method in [Supply several workstations](/reados/publications/kanban-and-material-replenishment/supply-several-workstations/).
 

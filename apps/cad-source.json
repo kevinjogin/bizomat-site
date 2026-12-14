@@ -1,7 +1,7 @@
 {
   "repository": "kevinjogin/bizomat-cad",
-  "commit": "8fa75f82708fcd926bf7722cb3a0610e3adbc78b",
-  "tree": "e4c5ef6de563487561d4603610b715d047ac970d",
-  "subject": "Merge pull request #29: installer backup 0.14.0 as released",
+  "commit": "ae5daa1dca2d98f4c69f481acd1cf3be927f19f7",
+  "tree": "4b77a20032f84e7e31fd992a8d8b71fc166e08af",
+  "subject": "Keep CAD authentication and PowerShell source ASCII compatible",
   "note": "apps/cad is this CADOS commit byte for byte (scripts/sync-cad.mjs). Change CAD Automation in CADOS, then sync."
 }

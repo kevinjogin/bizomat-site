@@ -839,7 +839,7 @@ export function Recurring() {
           </table>
         </div>
       )}
-      <p className="muted small crm-pad-top">Recurring records are created by BIZOMAT on their date with the permissions of the person who set them up. If one cannot be created (for example its account was archived), the schedule pauses and that person is notified.</p>
+      <p className="muted small crm-pad-top">Recurring records are created by KEVOS® on their date with the permissions of the person who set them up. If one cannot be created (for example its account was archived), the schedule pauses and that person is notified.</p>
       {editing ? <RecurringForm kinds={kinds} existing={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} onSaved={() => q.refetch()} /> : null}
     </div>
   );

@@ -1,4 +1,4 @@
-// The email provider abstraction. BIZOMAT talks to `EmailProvider` only; Brevo is one implementation, so another
+// The email provider abstraction. KEVOS® talks to `EmailProvider` only; Brevo is one implementation, so another
 // provider can be added here without touching the outbox, the templates or the routes.
 
 import type { Env } from '../../env';
@@ -73,7 +73,7 @@ export function emailConfig(env: Env): EmailConfig {
   const base = baseUrlProblem ? '' : appBase(env).href;
   return {
     provider,
-    from: { email: EMAIL_RE.test(fromEmail) ? fromEmail : 'notifications@bizomat.ai', name: (env.EMAIL_FROM_NAME ?? '').trim().slice(0, 70) || 'BIZOMAT' },
+    from: { email: EMAIL_RE.test(fromEmail) ? fromEmail : 'notifications@bizomat.ai', name: (env.EMAIL_FROM_NAME ?? '').trim().slice(0, 70) || 'KEVOS®' },
     replyTo: EMAIL_RE.test(replyTo) ? replyTo : null,
     baseUrl: base,
     baseUrlProblem,

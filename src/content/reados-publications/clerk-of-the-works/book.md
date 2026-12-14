@@ -4,8 +4,8 @@ subtitle: "Lessons from Chaucer's working life and pilgrims for the owner's side
 description: "Deliver a small construction project from the owner's side using lessons from Chaucer's royal works office and pilgrims: rules, brief, method, buying, documents, cost and trials."
 category: Projects
 tags: [projects, quality, leadership, communication]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-13
@@ -80,13 +80,13 @@ This book uses that material to teach the owner's side of a small construction p
 
 ## How to use the book
 
-Read the chapters in order, because the case runs through them from the brief to the final account. Each chapter opens with a piece of Chaucer, states what it teaches in modern terms, and applies it to the case with real numbers. Every chapter ends with an exercise and a worked answer. Where a BIZOMAT tool performs a calculation the chapter uses, the text links to it and says what it does and does not do.
+Read the chapters in order, because the case runs through them from the brief to the final account. Each chapter opens with a piece of Chaucer, states what it teaches in modern terms, and applies it to the case with real numbers. Every chapter ends with an exercise and a worked answer. Where a KEVOS® tool performs a calculation the chapter uses, the text links to it and says what it does and does not do.
 
 ## The running case
 
 This is an illustration. A regional agricultural society in New South Wales is replacing its 1950s timber grandstand with a 480-seat steel grandstand: 12 rows of 40 seats under a roof, with a kiosk and toilets beneath. The society's approved budget is A$1,180,000 excluding GST, made up of a head contract with a builder of A$1,020,000, seats bought directly by the society for A$86,400, design and certification fees of A$48,000 and services connections of A$25,600. GST is extra at 10%. The society appoints a clerk of works, a part-time engineer, to act on its behalf, and the book follows that person's work over a 26-week build.
 
-The society, the builder, the suppliers, the site and every figure are invented for teaching. They are not real organisations, and they are not BIZOMAT work, clients or claims.
+The society, the builder, the suppliers, the site and every figure are invented for teaching. They are not real organisations, and they are not KEVOS® work, clients or claims.
 
 ## An independent treatment
 

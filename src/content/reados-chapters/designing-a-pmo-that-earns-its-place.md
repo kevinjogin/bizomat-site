@@ -7,7 +7,7 @@ tags:
   - projects
   - leadership
   - systems
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -206,4 +206,4 @@ A project management office is a means, not an end. It earns its place by solvin
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

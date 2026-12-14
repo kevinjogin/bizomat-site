@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2: the warehouse screen, made for a phone: receive against a purchase order, issue (pick), move
+// KEVOS® ERP, Release 2: the warehouse screen, made for a phone: receive against a purchase order, issue (pick), move
 // and count, by typing or scanning location and product codes. The camera is used only where the browser can read
 // codes itself (BarcodeDetector) and the person allows it; typing always works. Each submission carries its own key, so
 // a double tap or a retry on a poor connection is done once.

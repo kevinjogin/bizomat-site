@@ -1,7 +1,7 @@
 ---
 // Moved from src/components/systems/full/Manufacturing.astro into the one-page Systems (owner, 20 Nov 2026: every module on one
 // page under Systems). /systems/#manufacturing answers 301 to /systems/#manufacturing; every id here starts with "manufacturing-".
-// /systems/#manufacturing: BIZOMAT Manufacturing and Operations (src/config/systems.ts), a family of BIZOMAT ERP modules.
+// /systems/#manufacturing: KEVOS® Manufacturing and Operations (src/config/systems.ts), a family of KEVOS® ERP modules.
 // Live: Maintenance (stage 1 in production; stages 2 and 3, ERP Release 4 part B, live once deployed:
 // apps/work/src/worker/maintenance, apps/work/test/maintenance.test.ts and maintenance-m2-m3.test.ts), ERP Release 2's
 // Procurement and Inventory (apps/work/src/worker/erp, apps/work/test/erp-r2.test.ts) and ERP Release 3's Manufacturing
@@ -32,7 +32,7 @@ const floorShot = screenshots('erp').find((s) => s.src.endsWith('/erp-shop-floor
 const qualityShot = screenshots('erp').find((s) => s.src.endsWith('/erp-quality-inspection.webp'));
 const supplyShots = screenshots('erp').filter((s) => s.src.endsWith('/erp-sales-order.webp') || s.src.endsWith('/erp-shipment.webp'));
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Systems', href: SYSTEMS_HOME }, { label: sys.short, href: sys.url }];
-const description = 'Procurement, inventory, manufacturing, quality, maintenance and supply chain in BIZOMAT ERP: purchasing, stock, production, inspections, shipments.';
+const description = 'Procurement, inventory, manufacturing, quality, maintenance and supply chain in KEVOS® ERP: purchasing, stock, production, inspections, shipments.';
 
 interface Item { t: string; st: FeatureStatus }
 interface Module { id: string; name: string; st: FeatureStatus; x: string; items?: Item[]; today?: Item[]; where?: string }
@@ -70,7 +70,7 @@ const modules: Module[] = [
   },
   {
     id: 'warehouse', name: 'Warehouse management', st: 'live', where: 'Warehouse, Stock',
-    x: 'Warehouses and a tree of locations, goods received and put away, transfers between locations, and QR labels made by BIZOMAT with a warehouse screen for phones that takes typed or scanned codes.',
+    x: 'Warehouses and a tree of locations, goods received and put away, transfers between locations, and QR labels made by KEVOS® with a warehouse screen for phones that takes typed or scanned codes.',
     items: [{ t: 'Warehouses and locations, with quarantine, receiving and dispatch', st: 'live' }, { t: 'Receiving, issuing, moving and counting on a phone', st: 'live' }, { t: 'Pick lists, packing and dispatch on a phone', st: 'live' }],
   },
   {
@@ -94,7 +94,7 @@ const modules: Module[] = [
   },
   {
     id: 'maintenance', name: 'Maintenance', st: 'live', where: 'Maintenance',
-    x: 'A maintenance management system (CMMS) inside BIZOMAT ERP, with its own module in the rail, called Maintenance. The asset register, requests, work orders, preventive maintenance, readings, inspections, prestart checks, parts from Inventory, sites and reliability reports work today. An AI scheduling assistant and offline field work are planned.',
+    x: 'A maintenance management system (CMMS) inside KEVOS® ERP, with its own module in the rail, called Maintenance. The asset register, requests, work orders, preventive maintenance, readings, inspections, prestart checks, parts from Inventory, sites and reliability reports work today. An AI scheduling assistant and offline field work are planned.',
     items: [
       { t: 'Asset register and hierarchy, in several sites', st: 'live' },
       { t: 'Asset import from a CSV file, with a preview', st: 'live' },
@@ -137,11 +137,11 @@ const modules: Module[] = [
 ];
 
 const today: { name: string; url: string; items: Item[] }[] = [
-  { name: 'BIZOMAT ERP', url: '/systems/#erp', items: [{ t: 'Procurement: requisitions, quotations, purchase orders and receipts', st: 'live' }, { t: 'Inventory: warehouses, stock, counts and valuation', st: 'live' }, { t: 'Manufacturing: orders, routings, the shop floor, MRP and job costing', st: 'live' }, { t: 'Quality: inspections, nonconformances and corrective actions', st: 'live' }, { t: 'Supply Chain: sales orders, shipments, deliveries and returns', st: 'live' }, { t: 'Bills of materials with stock availability', st: 'live' }] },
-  { name: 'BIZOMAT Finance', url: '/systems/#finance', items: [{ t: 'Supplier bills, approved and paid', st: 'live' }, { t: 'A draft bill from each goods receipt', st: 'connected' }, { t: 'A draft invoice from each shipment, and a draft credit note from each return', st: 'connected' }, { t: 'Budgets by category, department or project', st: 'live' }] },
-  { name: 'BIZOMAT Projects', url: '/systems/#projects', items: [{ t: 'Boards, timelines and workload to plan the work', st: 'live' }, { t: 'Tasks with owners, statuses and dates', st: 'live' }] },
-  { name: 'BIZOMAT Engineering Automation', url: '/systems/#engineering', items: [{ t: 'SOLIDWORKS parts and assemblies from your AI assistant', st: 'live' }, { t: 'Drawings with views, dimensions and a bill of materials', st: 'live' }] },
-  { name: 'BIZOMAT CRM', url: '/systems/#crm', items: [{ t: 'Customers, deals and follow-ups', st: 'live' }, { t: 'The customer record a sales order is made for', st: 'connected' }, { t: 'A draft sales order from a won deal', st: 'connected' }] },
+  { name: 'KEVOS® ERP', url: '/systems/#erp', items: [{ t: 'Procurement: requisitions, quotations, purchase orders and receipts', st: 'live' }, { t: 'Inventory: warehouses, stock, counts and valuation', st: 'live' }, { t: 'Manufacturing: orders, routings, the shop floor, MRP and job costing', st: 'live' }, { t: 'Quality: inspections, nonconformances and corrective actions', st: 'live' }, { t: 'Supply Chain: sales orders, shipments, deliveries and returns', st: 'live' }, { t: 'Bills of materials with stock availability', st: 'live' }] },
+  { name: 'KEVOS® Finance', url: '/systems/#finance', items: [{ t: 'Supplier bills, approved and paid', st: 'live' }, { t: 'A draft bill from each goods receipt', st: 'connected' }, { t: 'A draft invoice from each shipment, and a draft credit note from each return', st: 'connected' }, { t: 'Budgets by category, department or project', st: 'live' }] },
+  { name: 'KEVOS® Projects', url: '/systems/#projects', items: [{ t: 'Boards, timelines and workload to plan the work', st: 'live' }, { t: 'Tasks with owners, statuses and dates', st: 'live' }] },
+  { name: 'KEVOS® Engineering Automation', url: '/systems/#engineering', items: [{ t: 'SOLIDWORKS parts and assemblies from your AI assistant', st: 'live' }, { t: 'Drawings with views, dimensions and a bill of materials', st: 'live' }] },
+  { name: 'KEVOS® CRM', url: '/systems/#crm', items: [{ t: 'Customers, deals and follow-ups', st: 'live' }, { t: 'The customer record a sales order is made for', st: 'connected' }, { t: 'A draft sales order from a won deal', st: 'connected' }] },
 ];
 
 // The flows, as they work today (Scenario G and Scenario B of the owner's brief).
@@ -149,13 +149,13 @@ const sellFlow = ['Won deal or order', 'Sales order', 'Stock or work order', 'Fi
 const buyFlow = ['Requisition', 'Purchase order', 'Goods receipt', 'Incoming inspection', 'Supplier bill in Finance'];
 
 const faqs = [
-  { q: 'Can it manage manufacturing today?', a: 'Yes. Manufacturing orders, routings and work centres, a shop-floor screen, the master production schedule, MRP, rough-cut capacity, job costing and the job profitability of orders made to order work inside BIZOMAT ERP, with purchasing, inventory and warehouses. Production value is not posted to Finance\'s ledger yet.' },
+  { q: 'Can it manage manufacturing today?', a: 'Yes. Manufacturing orders, routings and work centres, a shop-floor screen, the master production schedule, MRP, rough-cut capacity, job costing and the job profitability of orders made to order work inside KEVOS® ERP, with purchasing, inventory and warehouses. Production value is not posted to Finance\'s ledger yet.' },
   { q: 'Can it take a customer order to delivery?', a: 'Yes. A sales order for a customer of your CRM and Finance is confirmed, its stock allocated or made to order, then picked, packed and dispatched from a phone, with the carrier\'s tracking link, and the delivery confirmed with a photo or signature. Each shipment makes one draft invoice in Finance, which Finance\'s approval posts. Returns come back into stock with a draft credit note. Bookings in a carrier\'s own system are planned.' },
-  { q: 'Can it manage quality?', a: 'Yes. Inspection plans, inspections of goods received, manufacturing operations, finished goods and suppliers, nonconformance reports with their disposition, and corrective and preventive actions work inside BIZOMAT ERP. Statistical process control, calibration and quality audits are planned.' },
-  { q: 'Is Inventory available?', a: 'Yes. Warehouses and locations, stock by lot and serial, every movement, reservations, returns, adjustments, stocktakes, cycle counts, weighted average or FIFO valuation, QR labels and a warehouse screen for phones work today inside BIZOMAT ERP. Posting stock value to Finance\'s ledger is planned.' },
-  { q: 'Is Maintenance available?', a: 'Yes, inside BIZOMAT ERP: the asset register and hierarchy in several sites, maintenance requests with approval, work orders, technicians and labour costs, preventive maintenance by time, meter or condition, readings, inspections, prestart checks on a phone, spare parts from Inventory, QR labels and the reliability reports. An AI scheduling assistant and offline field work are planned.' },
-  { q: 'Can I sign up or pay for it now?', a: 'Procurement, Inventory, Manufacturing, Quality, Supply Chain and Maintenance come with BIZOMAT ERP: sign in and open them from the module rail: Engineering (Manufacturing and Quality), Procurement, Warehouse and Maintenance. For what is planned there is nothing to sign up for, download or buy.' },
-  { q: 'What can I use today instead?', a: 'BIZOMAT ERP for products, bills of materials, engineering changes, purchasing and stock; BIZOMAT Finance for bills and payments; BIZOMAT Projects to plan the work; BIZOMAT Engineering Automation for SOLIDWORKS parts, assemblies and drawings. All of them, except Engineering Automation\'s own application, open inside BIZOMAT ERP.' },
+  { q: 'Can it manage quality?', a: 'Yes. Inspection plans, inspections of goods received, manufacturing operations, finished goods and suppliers, nonconformance reports with their disposition, and corrective and preventive actions work inside KEVOS® ERP. Statistical process control, calibration and quality audits are planned.' },
+  { q: 'Is Inventory available?', a: 'Yes. Warehouses and locations, stock by lot and serial, every movement, reservations, returns, adjustments, stocktakes, cycle counts, weighted average or FIFO valuation, QR labels and a warehouse screen for phones work today inside KEVOS® ERP. Posting stock value to Finance\'s ledger is planned.' },
+  { q: 'Is Maintenance available?', a: 'Yes, inside KEVOS® ERP: the asset register and hierarchy in several sites, maintenance requests with approval, work orders, technicians and labour costs, preventive maintenance by time, meter or condition, readings, inspections, prestart checks on a phone, spare parts from Inventory, QR labels and the reliability reports. An AI scheduling assistant and offline field work are planned.' },
+  { q: 'Can I sign up or pay for it now?', a: 'Procurement, Inventory, Manufacturing, Quality, Supply Chain and Maintenance come with KEVOS® ERP: sign in and open them from the module rail: Engineering (Manufacturing and Quality), Procurement, Warehouse and Maintenance. For what is planned there is nothing to sign up for, download or buy.' },
+  { q: 'What can I use today instead?', a: 'KEVOS® ERP for products, bills of materials, engineering changes, purchasing and stock; KEVOS® Finance for bills and payments; KEVOS® Projects to plan the work; KEVOS® Engineering Automation for SOLIDWORKS parts, assemblies and drawings. All of them, except Engineering Automation\'s own application, open inside KEVOS® ERP.' },
   { q: 'What is still planned?', a: 'Posting stock, production and maintenance value to Finance\'s ledger (each is recorded as planned; nothing is posted), Maintenance\'s AI scheduling assistant and offline field work, statistical process control, calibration and quality audits, and in Supply Chain connections to carriers\' own systems, landed costs and demand forecasting. There is no date yet: each is labelled Planned until it is built and tested.' },
 ];
 
@@ -168,10 +168,10 @@ const schema = [
     <Container>
       <p class="bz-eyebrow">{sys.name} · {sys.kind}</p>
       <h2 class="sys-full__title" id="manufacturing-mfg-title">Manufacturing and Operations</h2>
-      <p class="sys-planned__status sys-hero-status"><StatusLabel status="live" /> Procurement, Inventory, Manufacturing, Quality, Supply Chain and Maintenance work today in BIZOMAT ERP.</p>
-      <p class="pp-hero__lead">A family of BIZOMAT ERP modules for making, buying, storing, checking, maintaining and shipping goods. Procurement (requisitions, quotations, purchase orders and goods receipts), Inventory (warehouses, stock, counts and valuation), Manufacturing (orders, routings, the shop floor, MRP, job costing and job profitability), Quality (inspections, nonconformances and corrective actions), Supply Chain (sales orders, picking, packing, dispatch, deliveries and returns) and Maintenance, a maintenance management system (CMMS), work today inside BIZOMAT ERP.</p>
+      <p class="sys-planned__status sys-hero-status"><StatusLabel status="live" /> Procurement, Inventory, Manufacturing, Quality, Supply Chain and Maintenance work today in KEVOS® ERP.</p>
+      <p class="pp-hero__lead">A family of KEVOS® ERP modules for making, buying, storing, checking, maintaining and shipping goods. Procurement (requisitions, quotations, purchase orders and goods receipts), Inventory (warehouses, stock, counts and valuation), Manufacturing (orders, routings, the shop floor, MRP, job costing and job profitability), Quality (inspections, nonconformances and corrective actions), Supply Chain (sales orders, picking, packing, dispatch, deliveries and returns) and Maintenance, a maintenance management system (CMMS), work today inside KEVOS® ERP.</p>
       <div class="pp-hero__actions">
-        <Button href={sys.access?.href ?? APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="mfg-use-erp">{sys.access?.label ?? 'Use BIZOMAT ERP today'}</Button>
+        <Button href={sys.access?.href ?? APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="mfg-use-erp">{sys.access?.label ?? 'Use KEVOS® ERP today'}</Button>
         <Button href={sys.guide} variant="secondary" data-cta="mfg-guide">Guides and tutorials</Button>
       </div>
       <p class="pp-hero__note">{sys.statusNote}</p>
@@ -193,7 +193,7 @@ const schema = [
         {modules.map((m) => (
           <li class:list={['sys-feature', { 'sys-feature--planned': m.st === 'planned' }]} id={`manufacturing-${m.id}`}>
             <div class="sys-feature__head"><h3>{m.name}</h3><StatusLabel status={m.st} /></div>
-            <p class="sys-feature__state">{m.st === 'planned' ? 'Planned: not available yet.' : m.st === 'live' ? `Live: works today in BIZOMAT ERP, under ${m.where ?? 'its module'}.` : 'In development: not available yet.'}</p>
+            <p class="sys-feature__state">{m.st === 'planned' ? 'Planned: not available yet.' : m.st === 'live' ? `Live: works today in KEVOS® ERP, under ${m.where ?? 'its module'}.` : 'In development: not available yet.'}</p>
             <p>{m.x}</p>
             {m.items && <ul class="pp-list sys-items sys-feature__items">{m.items.map((i) => <li><span>{i.t}</span> <StatusLabel status={i.st} /></li>)}</ul>}
             {m.today && (
@@ -209,7 +209,7 @@ const schema = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">What exists today</p>
-        <h2 id="manufacturing-today-title">What you can use now, in BIZOMAT ERP</h2>
+        <h2 id="manufacturing-today-title">What you can use now, in KEVOS® ERP</h2>
         <p>These systems work today: production, purchasing, stock and deliveries in the ERP, with the customers, money, plans and drawings around them.</p>
       </div>
       <div class="pp-tools">
@@ -295,7 +295,7 @@ const schema = [
         <p>{erp.access?.note}</p>
       </div>
       <div class="pp-band__actions">
-        <Button href={APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="mfg-band-erp">Use BIZOMAT ERP today</Button>
+        <Button href={APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="mfg-band-erp">Use KEVOS® ERP today</Button>
         <Button href={sys.guide} variant="secondary" data-cta="mfg-band-guide">Guides and tutorials</Button>
         <Button href={erp.url} variant="secondary" data-cta="mfg-band-about">About {erp.name}</Button>
         <Button href={SYSTEMS_HOME} variant="secondary" data-cta="mfg-band-all">All systems</Button>

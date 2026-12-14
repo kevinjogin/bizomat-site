@@ -1,6 +1,6 @@
 import type { Guide } from '../types.ts';
 
-// Fixed assets in BIZOMAT ERP (module 18, Fixed asset management). Facts: the definitions of the fixed asset and the
+// Fixed assets in KEVOS® ERP (module 18, Fixed asset management). Facts: the definitions of the fixed asset and the
 // disposal are apps/work/src/shared/erp-objects/defs/core.ts (fields, statuses, steps, actions, roles R.FIN and
 // R.FIN_READ); depreciation and its posting are apps/work/src/worker/erp/objects/postings.ts and schedule.ts; the
 // disposal's checks, preview, journal, buyer's invoice and reversal are disposals.ts; Finance's journal list names the
@@ -29,7 +29,7 @@ const guide: Guide = {
     'Executives and viewers, who read the register and its reports',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'All modules', 'Fixed assets'],
+    path: ['KEVOS® ERP', 'All modules', 'Fixed assets'],
     href: 'https://bizomat.ai/erp/m/fixed_assets',
     label: 'Open Fixed assets',
     note: 'Fixed assets is module 18, Fixed asset management, in All modules. Its tabs are Overview, Fixed assets, Disposals, Finance postings and Reports. A platform administrator can switch the module off for a company.',
@@ -43,7 +43,7 @@ const guide: Guide = {
       steps: [
         {
           title: 'Open Fixed assets',
-          body: 'In BIZOMAT ERP choose All modules, then Fixed asset management. The module opens on its Overview.',
+          body: 'In KEVOS® ERP choose All modules, then Fixed asset management. The module opens on its Overview.',
           where: 'Fixed assets',
         },
         {
@@ -106,7 +106,7 @@ const guide: Guide = {
         },
         {
           title: 'Check the figures',
-          body: 'Cost disposed of, Depreciation to the date, Book value and Gain or loss are worked out by BIZOMAT from the asset and its depreciation schedule up to the end of the month before the disposal, in the asset’s own currency; you never type them. Approving and posting check that this depreciation is posted to Finance; the journal’s amounts are in the Finance workspace’s currency (Preview the journal).',
+          body: 'Cost disposed of, Depreciation to the date, Book value and Gain or loss are worked out by KEVOS® from the asset and its depreciation schedule up to the end of the month before the disposal, in the asset’s own currency; you never type them. Approving and posting check that this depreciation is posted to Finance; the journal’s amounts are in the Finance workspace’s currency (Preview the journal).',
           where: 'Gain or loss',
         },
         {
@@ -130,7 +130,7 @@ const guide: Guide = {
           where: 'Make the buyer’s draft invoice',
         },
       ],
-      after: 'The asset shows Disposed (sold, traded in or given away) or Written off (scrapped, retired, lost or other) with a nil book value, and its Details tab lists the disposal. After part of an asset, it is depreciated on what is left (Share still held). In Finance’s journal list the journal reads BIZOMAT ERP: Disposal FAD- with a link back to it.',
+      after: 'The asset shows Disposed (sold, traded in or given away) or Written off (scrapped, retired, lost or other) with a nil book value, and its Details tab lists the disposal. After part of an asset, it is depreciated on what is left (Share still held). In Finance’s journal list the journal reads KEVOS® ERP: Disposal FAD- with a link back to it.',
     },
     {
       id: 'correct-a-disposal',
@@ -159,7 +159,7 @@ const guide: Guide = {
           where: 'Post the disposal to Finance',
         },
       ],
-      after: 'A disposal’s journal reversed in Finance itself is noticed at the next action on the asset or the disposal, and both are put back then, with no second reversal, in the same order as above: while a later disposal of the asset is posted, or depreciation of what was left after a part is posted from its month on, the disposal stays posted in BIZOMAT ERP and no depreciation or disposal of the asset is posted. Reverse the later disposal, or the asset’s Finance postings, and it is put back then.',
+      after: 'A disposal’s journal reversed in Finance itself is noticed at the next action on the asset or the disposal, and both are put back then, with no second reversal, in the same order as above: while a later disposal of the asset is posted, or depreciation of what was left after a part is posted from its month on, the disposal stays posted in KEVOS® ERP and no depreciation or disposal of the asset is posted. Reverse the later disposal, or the asset’s Finance postings, and it is put back then.',
     },
   ],
   buttons: [
@@ -195,7 +195,7 @@ const guide: Guide = {
     },
     {
       q: 'Posting depreciation says a disposal’s journal was reversed in Finance. What do I do?',
-      a: 'A disposal’s journal reversed in Finance itself is put back in BIZOMAT ERP only in the order Reverse the disposal allows. While a later disposal of the asset is posted, or depreciation of what was left after a part is posted from that part’s month on, it stays posted here, and no depreciation or disposal of the asset is posted, so the schedule and the ledger never disagree. The message names what to reverse first: the later disposal (Reverse the disposal), or the asset’s Reverse Finance postings. Once that is done, the disposal is put back and the depreciation can be posted again.',
+      a: 'A disposal’s journal reversed in Finance itself is put back in KEVOS® ERP only in the order Reverse the disposal allows. While a later disposal of the asset is posted, or depreciation of what was left after a part is posted from that part’s month on, it stays posted here, and no depreciation or disposal of the asset is posted, so the schedule and the ledger never disagree. The message names what to reverse first: the later disposal (Reverse the disposal), or the asset’s Reverse Finance postings. Once that is done, the disposal is put back and the depreciation can be posted again.',
     },
     {
       q: 'Posting says the asset changed after the disposal was approved. What do I do?',
@@ -227,7 +227,7 @@ const guide: Guide = {
     },
     {
       q: 'How do I find the disposal’s journal in Finance, and get back?',
-      a: 'The disposal’s Finance tab lists its journal; Open these journals in Finance shows only that record’s journals and their reversals. In Finance’s journal list, each journal posted from BIZOMAT ERP reads, under its memo, BIZOMAT ERP and the record (for example Disposal FAD-00001), with a link back to its page.',
+      a: 'The disposal’s Finance tab lists its journal; Open these journals in Finance shows only that record’s journals and their reversals. In Finance’s journal list, each journal posted from KEVOS® ERP reads, under its memo, KEVOS® ERP and the record (for example Disposal FAD-00001), with a link back to its page.',
     },
   ],
   related: ['finance', 'all-modules', 'roles-and-permissions', 'maintenance', 'reports'],

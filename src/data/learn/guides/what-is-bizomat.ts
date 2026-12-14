@@ -1,16 +1,16 @@
 import type { Guide } from '../types.ts';
 
-// What BIZOMAT ERP is, how its modules link, and the words it uses. Facts: the module rail
+// What KEVOS® ERP is, how its modules link, and the words it uses. Facts: the module rail
 // (apps/work/src/client/components/layout/SuiteRail.tsx), the ERP's own pages (apps/work/src/client/system/SystemApp.tsx),
 // the links between tools (apps/work/src/client/crm/CompanyLinks.tsx), the systems catalogue (src/config/systems.ts) and
 // the capability registry (src/data/erp-capabilities.ts) for what is planned.
 const guide: Guide = {
   id: 'what-is-bizomat',
   section: 'getting-started',
-  title: 'What is BIZOMAT ERP?',
-  short: 'What is BIZOMAT',
+  title: 'What is KEVOS® ERP?',
+  short: 'What is KEVOS®',
   status: 'live',
-  what: 'BIZOMAT ERP is one workspace at bizomat.ai/erp where a business runs its sales, money, projects, products, purchasing, stock, production, quality, shipping, maintenance and health and safety. Everything in it belongs to a company, and every module opens inside the same screen with one BIZOMAT account.',
+  what: 'KEVOS® ERP is one workspace at bizomat.ai/erp where a business runs its sales, money, projects, products, purchasing, stock, production, quality, shipping, maintenance and health and safety. Everything in it belongs to a company, and every module opens inside the same screen with one KEVOS® account.',
   purpose: [
     'Keep the customers, deals, invoices, projects and operations of a company in one place.',
     'Move work from one module to the next without typing it again, for example a won deal to a draft invoice in Finance.',
@@ -27,9 +27,9 @@ const guide: Guide = {
     'Anyone new to ERP software who wants the terms explained',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Dashboard'],
+    path: ['KEVOS® ERP', 'Dashboard'],
     href: 'https://bizomat.ai/erp/',
-    label: 'Open BIZOMAT ERP',
+    label: 'Open KEVOS® ERP',
     note: 'If you are signed out, the address shows the sign-in page first.',
   },
   tutorials: [
@@ -38,7 +38,7 @@ const guide: Guide = {
       title: 'Take a first look around',
       outcome: 'You know where the modules are and which company you are working in.',
       steps: [
-        { title: 'Open BIZOMAT ERP', body: 'Go to bizomat.ai/erp and sign in with your BIZOMAT account. The Dashboard of the company you used last opens. The first time, that is your own company.', where: 'Sign in' },
+        { title: 'Open KEVOS® ERP', body: 'Go to bizomat.ai/erp and sign in with your KEVOS® account. The Dashboard of the company you used last opens. The first time, that is your own company.', where: 'Sign in' },
         { title: 'Read the module rail', body: 'The dark bar on the left lists the modules: Dashboard, Project Management, Sales and CRM, Finance and Accounting, Product Management, Engineering, Procurement, Warehouse, Maintenance, Health and Safety, Reports and Administration. Report a fault sits at its foot.', where: 'Dashboard' },
         { title: 'Check the company', body: 'The company switcher in the top bar shows the name of the company you are working in. Everything you open in the rail belongs to that company.' },
         { title: 'Open the example company', body: 'Open the company switcher and choose Acme Studio (example), under Example company. It holds invented data in every module, and only you can see it. The first time you open the ERP it takes a moment to prepare.', where: 'Example company' },
@@ -84,11 +84,11 @@ const guide: Guide = {
     { q: 'What do company, own company and example company mean?', a: 'A company is the business you work in: everything in the ERP belongs to one. A registered company has its details, people, departments and roles. Your own company is in your own name, is not registered, and holds the tools you own outside a registered company. The example company, Acme Studio (example), is invented data for you to learn with; only you can see it (/learn/companies/).' },
     { q: 'What do module, tool, workspace and organisation mean?', a: 'A module is an entry in the rail, such as Maintenance or Reports. A tool is one of the three applications a company runs, each with its own members and roles: a Project Management workspace, a Sales and CRM organisation and a Finance workspace. "Workspace" and "organisation" are those tools’ own words for their space.' },
     { q: 'What are departments and roles?', a: 'A department is a team in the company, such as Sales or a site. It is made once and appears as a team in Project Management and the CRM and as a department in Finance. A role says what a person may do: a company role, a role in each tool, and job roles in the ERP modules, Maintenance and Health and Safety (/learn/roles-and-permissions/).' },
-    { q: 'What is the difference between BIZOMAT ERP and the Systems on the website?', a: 'The Systems pages at bizomat.ai/systems/ describe the software: BIZOMAT ERP, CRM, Finance, Projects, Engineering Automation, Manufacturing and Operations, and WHS. You use them all inside BIZOMAT ERP with one account. CAD Automation, the application of Engineering Automation, opens in BIZOMAT ERP’s Engineering module.' },
-    { q: 'Do I have to pay?', a: 'No. The ERP’s Billing page says BIZOMAT is free for every company, and registering a company says nothing is charged.' },
+    { q: 'What is the difference between KEVOS® ERP and the Systems on the website?', a: 'The Systems pages at bizomat.ai/systems/ describe the software: KEVOS® ERP, CRM, Finance, Projects, Engineering Automation, Manufacturing and Operations, and WHS. You use them all inside KEVOS® ERP with one account. CAD Automation, the application of Engineering Automation, opens in KEVOS® ERP’s Engineering module.' },
+    { q: 'Do I have to pay?', a: 'No. The ERP’s Billing page says KEVOS® is free for every company, and registering a company says nothing is charged.' },
     { q: 'Does Finance connect to my bank or lodge my BAS?', a: 'No. Finance never connects to a bank, takes no payments and does not lodge with the ATO. You import statements you download from your bank, and Finance prepares a GST and BAS worksheet for you or your agent (/learn/finance/).' },
     { q: 'Are stock and production values posted to the Finance ledger?', a: 'No. Stock, production and maintenance values are kept in the ERP modules, and each posting is recorded as planned. Nothing is posted to Finance’s ledger from them today.' },
-    { q: 'Does BIZOMAT tell me whether an incident must be reported to a regulator?', a: 'No. BIZOMAT never decides whether an incident is reportable and does not submit anything to a regulator. The Health and Safety module keeps the record of the decision a person made and of what they submitted. Its legal packs are marked Not verified until checked against the official source (/learn/whs/).' },
+    { q: 'Does KEVOS® tell me whether an incident must be reported to a regulator?', a: 'No. KEVOS® never decides whether an incident is reportable and does not submit anything to a regulator. The Health and Safety module keeps the record of the decision a person made and of what they submitted. Its legal packs are marked Not verified until checked against the official source (/learn/whs/).' },
     { q: 'Can I use it on a phone?', a: 'Yes, in the phone’s browser. The module rail becomes a bar along the bottom of the screen, and some modules have screens made for phones, such as the warehouse screen and the shop floor (/learn/navigation/).' },
   ],
   related: ['account-and-sign-in', 'navigation', 'companies', 'roles-and-permissions', 'dashboard', 'reports'],
@@ -100,7 +100,7 @@ const guide: Guide = {
     { text: 'Subsidiaries and several legal entities under one company.', status: 'planned' },
     { text: 'An AI assistant that works on ERP records.', status: 'planned' },
   ],
-  keywords: ['ERP', 'enterprise resource planning', 'business management system', 'overview', 'introduction', 'glossary', 'terms', 'what is', 'modules', 'BIZOMAT System', 'getting started', 'free'],
+  keywords: ['ERP', 'enterprise resource planning', 'business management system', 'overview', 'introduction', 'glossary', 'terms', 'what is', 'modules', 'KEVOS® System', 'getting started', 'free'],
   sources: [
     'src/config/systems.ts',
     'src/data/erp-capabilities.ts',

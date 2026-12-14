@@ -1,4 +1,4 @@
-// BIZOMAT Marketplace: public search monitoring (owner's brief "Phase 6: Industrial Marketplace Pilot Readiness",
+// KEVOS® Marketplace: public search monitoring (owner's brief "Phase 6: Industrial Marketplace Pilot Readiness",
 // 26 Nov 2026; migration 0049; docs/marketplace/README.md, "Monitoring").
 //
 // The public Marketplace and research routes count themselves: one row per hour and route in mkt_search_stats, with

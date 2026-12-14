@@ -1,4 +1,4 @@
-// The super admin consoles for BIZOMAT CRM and Finance (src/worker/routes/admin-products.ts): only platform admins,
+// The super admin consoles for KEVOS® CRM and Finance (src/worker/routes/admin-products.ts): only platform admins,
 // usage rather than content, Finance without amounts or personal workspace names, audited support actions, and the
 // founder grant of migration 0012.
 import { env } from 'cloudflare:test';

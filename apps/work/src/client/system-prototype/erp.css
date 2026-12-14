@@ -1,4 +1,4 @@
-/* BIZOMAT ERP design prototype. Built on the app's design system (app.css, which imports bizomat-tokens.css): every
+/* KEVOS® ERP design prototype. Built on the app's design system (app.css, which imports bizomat-tokens.css): every
    colour, radius and shadow comes from its variables, so light and dark follow the platform. Only the prototype imports
    this file (src/client/erp-prototype/main.tsx); no existing screen changes. Classes start with erp-. */
 

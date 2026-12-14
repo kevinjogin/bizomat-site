@@ -1,4 +1,4 @@
-// Super admin (platform admin) API for BIZOMAT Customer Relationship Management and BIZOMAT Finance, mounted at
+// Super admin (platform admin) API for KEVOS® Customer Relationship Management and KEVOS® Finance, mounted at
 // /api/admin/crm and /api/admin/fin behind requireAuth + requirePlatformAdmin (app.ts): the same people, the same
 // server-side check and the same 404 for everyone else as the Project Management founder console.
 //

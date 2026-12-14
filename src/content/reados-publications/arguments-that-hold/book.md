@@ -4,8 +4,8 @@ subtitle: "Logic for engineering decisions: checkable claims, conditions, valid 
 description: "Practical logic for engineers: turn opinions into checkable claims, read conditions correctly, spot invalid inferences, weigh evidence and write a justification that survives review."
 category: Engineering
 tags: [design, quality, validation, communication]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -82,7 +82,7 @@ The book is for engineers, reliability and quality staff, supervisors and techni
 
 Read the chapters in order. Chapters 1 to 3 cover claims, conditions and inference forms. Chapter 4 covers what samples and periods without failure can support. Chapters 5 and 6 cover where arguments get their force and why a connection must be real. Chapter 7 brings the methods together to eliminate causes, and Chapter 8 shows how to write the conclusion as a justification that survives review. Each chapter ends with an exercise and a worked answer.
 
-Several BIZOMAT tools carry the calculations: gear tooth forces, Lewis bending stress, acceptance sampling probability, process change trial, two-sample comparison and reliability demonstration test planning. Each chapter states what the tool calculates and the limits of its model, because a tool's model is itself a warrant, and an argument is only as good as its warrant.
+Several KEVOS® tools carry the calculations: gear tooth forces, Lewis bending stress, acceptance sampling probability, process change trial, two-sample comparison and reliability demonstration test planning. Each chapter states what the tool calculates and the limits of its model, because a tool's model is itself a warrant, and an argument is only as good as its warrant.
 
 ## The running case
 
@@ -92,7 +92,7 @@ Over six months, several things change on C1. The conveyor is extended and its m
 
 Everyone at the depot has an explanation. The book follows the investigation from those explanations to a written justification for the fix, using each chapter's method on the same evidence.
 
-All companies, people, values, measurements and test results in the case are invented for teaching. They are not BIZOMAT work, and the gear calculations are screening comparisons, not ratings for any real drive.
+All companies, people, values, measurements and test results in the case are invented for teaching. They are not KEVOS® work, and the gear calculations are screening comparisons, not ratings for any real drive.
 
 ## Source limits and professional responsibility
 

@@ -15,7 +15,7 @@ import { Field } from '../ui/ui';
 export type FolderScope = FolderDTO['scope'];
 export type FolderSelection = 'all' | 'unfiled' | string;
 
-/** BIZOMAT teal first (the default for new folders), then the shared palette. */
+/** KEVOS® teal first (the default for new folders), then the shared palette. */
 export const FOLDER_COLORS = [BRAND.defaultColor, ...PALETTE.filter((c) => c.toLowerCase() !== BRAND.defaultColor)];
 const ENTITY_MIME = 'application/x-workos-entity';
 const FOLDER_MIME = 'application/x-workos-folder';

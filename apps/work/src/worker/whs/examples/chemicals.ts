@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream B: the example's hazardous chemicals (design-w2.md, section 9): a product "Solvent
+// KEVOS® WHS, Release W2, stream B: the example's hazardous chemicals (design-w2.md, section 9): a product "Solvent
 // degreaser (example)" marked hazardous, with a safety data sheet version from a one-page PDF that says "Example only:
 // not a safety data sheet" and an invented classification labelled example data; its register entry with the workshop
 // store mapped to the Riverside workshop and a fabrication bay place, a label check and a control review; and a
@@ -37,7 +37,7 @@ export async function chemicalExamples(x: WhsExampleContext): Promise<void> {
       hazardClasses: ['Example data: flammable liquid (invented)'],
       hazardStatements: ['Example data only: not a real classification'],
       pictograms: ['GHS02'],
-      notes: 'Example only: not a safety data sheet. BIZOMAT classifies nothing.',
+      notes: 'Example only: not a safety data sheet. KEVOS® classifies nothing.',
       expectedCurrentId: null,
     }),
   );

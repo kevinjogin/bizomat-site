@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// BIZOMAT edge proxy: entry point (`node server.mjs`; the image runs it as the bzproxy user through
+// KEVOS® edge proxy: entry point (`node server.mjs`; the image runs it as the bzproxy user through
 // infrastructure/fly/entrypoint.sh proxy). Settings: config.mjs. Routing: routes.mjs.
 //
 // SIGTERM or SIGINT (Fly's kill signal): stop taking connections, let open requests finish for up to

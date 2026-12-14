@@ -7,7 +7,7 @@ tags:
   - validation
   - customers
   - quality
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -199,4 +199,4 @@ Levels of measurement, nominal, ordinal, interval and ratio, determine which sum
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

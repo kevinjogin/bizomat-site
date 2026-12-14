@@ -90,6 +90,6 @@ export async function matchStep(secret: string, code: string, nowMs: number, las
 }
 
 /** The address an authenticator app reads from the QR code (otpauth://, the common Key URI format). */
-export function otpauthUri(secret: string, account: string, issuer = 'BIZOMAT'): string {
+export function otpauthUri(secret: string, account: string, issuer = 'KEVOS®'): string {
   return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(account)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}`;
 }

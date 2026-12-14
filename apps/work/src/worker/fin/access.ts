@@ -1,4 +1,4 @@
-// BIZOMAT Finance authorisation. Every route resolves the caller's membership of the workspace first (requireOrg); a
+// KEVOS® Finance authorisation. Every route resolves the caller's membership of the workspace first (requireOrg); a
 // person who is not a member gets 404, so another workspace's existence is never revealed. Every query then filters on
 // that workspace's id, and record-level rights come from scopeSql()/assertRecord(), never from the client.
 

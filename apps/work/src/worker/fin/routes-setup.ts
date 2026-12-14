@@ -1,4 +1,4 @@
-// BIZOMAT Finance set-up: the chart of accounts (categories and money accounts, with opening balances), tax codes,
+// KEVOS® Finance set-up: the chart of accounts (categories and money accounts, with opening balances), tax codes,
 // departments, projects and cost centres, customers and suppliers, invoice templates, categorisation rules, document
 // numbering, the period lock and manual journals.
 
@@ -439,7 +439,7 @@ setupRoutes.post('/orgs/:org/collections/notes', async (c) => {
 // Amounts kept back from a payment for a tax authority (for example where a supplier quotes no ABN, or a payment to a
 // foreign resident or a contractor): recorded with the gross, the rate and the amount withheld, and voided with a reason,
 // never edited or deleted. The register is a record and a report: it posts nothing to the ledger by itself (enter the
-// payment and the liability as usual) and BIZOMAT reports nothing to any tax authority.
+// payment and the liability as usual) and KEVOS® reports nothing to any tax authority.
 
 function withholdingDTO(r: any) {
   return { id: r.id, date: r.date, payee: r.payee, contactId: r.contact_id, kind: r.kind, kindLabel: WITHHOLDING_KINDS[r.kind as keyof typeof WITHHOLDING_KINDS] ?? r.kind, grossCents: r.gross_cents, rateBp: r.rate_bp, withheldCents: r.withheld_cents, reference: r.reference, note: r.note, voided: !!r.voided_at, voidReason: r.void_reason, createdAt: r.created_at };
@@ -1031,7 +1031,7 @@ setupRoutes.get('/orgs/:org/journals', async (c) => {
   }
   const ids = await c.env.DB.prepare(`SELECT id FROM fin_journals WHERE ${where.join(' AND ')} ORDER BY date DESC, number DESC LIMIT 200`).bind(...args).all<{ id: string }>();
   const list = await journalDTOs(c.env.DB, a.orgId, ids.results.map((r) => r.id));
-  // a journal posted from BIZOMAT ERP (and its reversal) names the record that posted it, with a link to its page there
+  // a journal posted from KEVOS® ERP (and its reversal) names the record that posted it, with a link to its page there
   const erp = await erpJournalLinks(c.env.DB, a.orgId, list);
   return c.json(list.map((j) => ({ ...j, erp: erp.get(j.id) ?? null })).reverse());
 });

@@ -1,4 +1,4 @@
-// BIZOMAT ERP's modules and their own side menus (owner, 20 Nov 2026: "the sub components at side panel buttons are the
+// KEVOS® ERP's modules and their own side menus (owner, 20 Nov 2026: "the sub components at side panel buttons are the
 // same in all modules, so it needs dedicated buttons for each module"). The module rail (SuiteRail) picks the module;
 // this side menu shows that module's sections only. The pages and their addresses are unchanged: Product Management is
 // /c/<company>/products; Engineering groups Design (engineering changes and documents), CAD Automation, Manufacturing and
@@ -312,14 +312,14 @@ export function ModuleMenu({ companyId, cad, admin, footer, shortcuts }: { compa
       {(module === 'dashboard' || module === 'catalogue') && shortcuts ? <div className="erp-menu-group">{shortcuts}</div> : null}
       {module !== 'dashboard' ? (
         <>
-          <div className="nav-section">BIZOMAT ERP</div>
+          <div className="nav-section">KEVOS® ERP</div>
           <Link to={`${prefix}home`} className="nav-item"><Icon name="home" /> Dashboard</Link>
         </>
       ) : null}
       {footer}
       {/* The Knowledge Centre (owner, 20 Nov 2026): this module's guide, on the website. */}
       <div className="nav-section">Help</div>
-      <a className="nav-item" href={`https://bizomat.ai/learn/#${GUIDES[module]}`} rel="noopener" title={`${MODULE_TITLES[module]} in the BIZOMAT ERP Knowledge Centre`}>
+      <a className="nav-item" href={`https://bizomat.ai/learn/#${GUIDES[module]}`} rel="noopener" title={`${MODULE_TITLES[module]} in the KEVOS® ERP Knowledge Centre`}>
         <Icon name="help" /> {module === 'dashboard' ? 'Knowledge Centre' : `${MODULE_TITLES[module]} guide`}
       </a>
     </>

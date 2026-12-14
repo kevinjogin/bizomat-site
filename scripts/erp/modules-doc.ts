@@ -1,4 +1,4 @@
-// Writes docs/erp/MODULES.md, the master tracking table of BIZOMAT ERP's 97 modules, from the one catalogue
+// Writes docs/erp/MODULES.md, the master tracking table of KEVOS® ERP's 97 modules, from the one catalogue
 // (apps/work/src/shared/erp-catalogue.ts) and the modules framework's definitions. The app's imports have no file
 // extensions, so it runs with tsx:
 //   npx tsx scripts/erp/modules-doc.ts

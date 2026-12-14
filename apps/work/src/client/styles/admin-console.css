@@ -1,4 +1,4 @@
-/* Founder console: layout and components on the BIZOMAT tokens (navy sidebar, teal accent, light and dark).
+/* Founder console: layout and components on the KEVOS® tokens (navy sidebar, teal accent, light and dark).
    The sidebar is navy in both themes, so its colours are set here rather than from the inverse tokens, which flip on dark. */
 
 .ac-boot { min-height: 100vh; display: flex; align-items: center; justify-content: center; }

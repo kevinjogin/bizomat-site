@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: who may do what in a company's Work Health & Safety records. Every route resolves the
+// KEVOS® WHS, Release 1: who may do what in a company's Work Health & Safety records. Every route resolves the
 // caller's ERP access to the company in the address first (erp/access.ts loadErpAccess): people outside the company
 // (and people who only share a tool with it) get 404, so another company's existence is never revealed. Every query
 // then filters on that company's id, and what a person may see of each record comes from the scopes below, never from

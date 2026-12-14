@@ -1,4 +1,4 @@
-// BIZOMAT Finance, Stage 1 of the accounting upgrade: quotes (versions, the online link, acceptance, progress
+// KEVOS® Finance, Stage 1 of the accounting upgrade: quotes (versions, the online link, acceptance, progress
 // invoicing), credit notes (posting, applying, refunds, voids), the document engine (one renderer for previews and
 // PDFs), the CRM link (quotes from a deal, customers from the CRM) and who may do what.
 import { afterEach, describe, expect, it } from 'vitest';

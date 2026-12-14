@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 4 part A: nonconformance reports and corrective and preventive actions
+// KEVOS® ERP, Release 4 part A: nonconformance reports and corrective and preventive actions
 // (/api/erp/c/:company/...). Who may do what: access.ts. Inspections: quality.ts.
 //
 // Nonconformance (NCR-00001), raised by anyone who operates or inspects, from failed inspections or by hand: the

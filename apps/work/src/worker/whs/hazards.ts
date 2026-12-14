@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release 1: the hazard register (brief section 5). Every person in the company may report a hazard (a
+// KEVOS® WHS, Release 1: the hazard register (brief section 5). Every person in the company may report a hazard (a
 // short form first, made for a phone, with photos) and follows their own reports. The workflow: Reported, Assessment
 // (rated on the company's risk matrix by a WHS officer), Controls assigned (the proposed controls, and actions tagged with
 // the hierarchy of controls), Control implementation, Verification (every action from it done), Closed (with the

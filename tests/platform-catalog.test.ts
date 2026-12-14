@@ -1,4 +1,4 @@
-// The BIZOMAT platform catalogue (src/data/platform-catalog.ts) and the CAD tool list (src/data/cad-tools.ts): facts the
+// The KEVOS® platform catalogue (src/data/platform-catalog.ts) and the CAD tool list (src/data/cad-tools.ts): facts the
 // product pages and AI search rely on. They must match the applications' own code and point only at public pages.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -50,7 +50,7 @@ What remains is moving the bench from one station to the next, checking the job 
 
 ## Valuing the released time
 
-The [set-up reduction value tool](/tools/setup-worth/) in BIZOMAT Tools converts saved set-up minutes into an annual value. From the current and target set-up times per changeover, the number of changeovers a year, a combined hourly cost and the cost of the improvement, it calculates the minutes saved, the hours released a year, their annual value and the payback period. Its output carries an important qualification: released time is valuable only if it becomes useful production, smaller batches or avoided overtime.
+The [set-up reduction value tool](/tools/setup-worth/) in KEVOS® Tools converts saved set-up minutes into an annual value. From the current and target set-up times per changeover, the number of changeovers a year, a combined hourly cost and the cost of the improvement, it calculates the minutes saved, the hours released a year, their annual value and the payback period. Its output carries an important qualification: released time is valuable only if it becomes useful production, smaller batches or avoided overtime.
 
 The owner treats each bench as one changeover, with 750 benches a year, a current time of 45 minutes, a target of 10 minutes, a loaded labour rate of A$62 an hour, and an investment of **A$9,500** excluding GST: relocating the fume extraction arm and screens to a fixed welding bay, a second set of hand tools so each station has its own, and shadow boards at each station.
 

@@ -570,7 +570,7 @@ const ACTION_WORDS: Record<string, string> = {
   'ownership.transfer_declined': 'declined to become owner',
   'ownership.transfer_expired': 'ownership transfer expired for',
   'ownership.transferred': 'became the owner',
-  'ownership.forced_transfer': 'transferred ownership (BIZOMAT recovery) to',
+  'ownership.forced_transfer': 'transferred ownership (KEVOS® recovery) to',
 };
 
 function ActivityTab({ companyId }: { companyId: string }) {
@@ -586,7 +586,7 @@ function ActivityTab({ companyId }: { companyId: string }) {
             {q.data.events.map((e) => (
               <tr key={e.id}>
                 <td className="small">{timeAgo(e.at)}</td>
-                <td>{e.actor ?? 'BIZOMAT'}</td>
+                <td>{e.actor ?? 'KEVOS®'}</td>
                 <td>{ACTION_WORDS[e.action] ?? e.action} {e.targetType === 'user' && e.target ? <strong>{e.target}</strong> : null}</td>
                 <td className="small muted">{detailWords(e.details)}</td>
               </tr>

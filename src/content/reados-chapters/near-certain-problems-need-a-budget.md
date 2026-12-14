@@ -7,7 +7,7 @@ tags:
   - finance
   - strategy
   - operations
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -180,4 +180,4 @@ The boundary between risks and issues is necessary, but the usual arrangement se
 
 ---
 
-*Source: BIZOMAT notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® notes. Examples and figures in this article are illustrations.*

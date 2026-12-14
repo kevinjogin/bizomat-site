@@ -7,7 +7,7 @@ tags:
   - systems
   - automation
   - operations
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -206,4 +206,4 @@ APIs are contracts that let software systems request information and actions fro
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

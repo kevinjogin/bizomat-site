@@ -1,4 +1,4 @@
-// "Report a fault" from anywhere in BIZOMAT ERP (the button at the foot of the module rail): a maintenance request in
+// "Report a fault" from anywhere in KEVOS® ERP (the button at the foot of the module rail): a maintenance request in
 // one of the person's companies, without leaving the page they are on.
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';

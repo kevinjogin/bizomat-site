@@ -5,7 +5,7 @@ import { BASE } from './base';
 
 // ---------------------------------------------------------------- theme
 
-// Owner, 13 Nov 2026: every BIZOMAT page and application opens in this computer's system theme. A choice of light or
+// Owner, 13 Nov 2026: every KEVOS® page and application opens in this computer's system theme. A choice of light or
 // dark is remembered on this computer only, in the same place the website keeps it (localStorage "bizomat-theme": the
 // website and the applications share the bizomat.ai origin), and never on the account: the same account on another
 // computer follows that computer's own system theme. "System" removes the choice.
@@ -138,7 +138,7 @@ export function useBoardRealtime(boardId: string | undefined, selfId: string) {
   return connected;
 }
 
-/** Sets the browser tab title: "<parts> · BIZOMAT Project Management". Pass nothing while data is loading. */
+/** Sets the browser tab title: "<parts> · KEVOS® Project Management". Pass nothing while data is loading. */
 export function usePageTitle(...parts: (string | null | undefined)[]) {
   const title = parts.some(Boolean) ? pageTitle(...parts) : null;
   useEffect(() => {

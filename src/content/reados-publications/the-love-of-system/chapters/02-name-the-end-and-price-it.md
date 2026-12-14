@@ -45,7 +45,7 @@ The end has now been located. The largest loss of lathe hours is changeovers, no
 
 ## Price an hour of the lathe
 
-To compare options, the shop needs a value for a lathe hour. The [machine hour rate tool](/tools/machine-hour-rate/) in BIZOMAT Tools works out the hourly cost of a machine from the capital recovery on its installed cost and resale value over its economic life at an interest rate, plus floor space, power, maintenance and tooling, spread over its productive hours, and adds the operator's loaded hourly cost to give a machine-and-operator rate.
+To compare options, the shop needs a value for a lathe hour. The [machine hour rate tool](/tools/machine-hour-rate/) in KEVOS® Tools works out the hourly cost of a machine from the capital recovery on its installed cost and resale value over its economic life at an interest rate, plus floor space, power, maintenance and tooling, spread over its productive hours, and adds the operator's loaded hourly cost to give a machine-and-operator rate.
 
 For the main lathe, the owner enters an installed cost of A$280,000, a resale value of A$40,000 after ten years, an interest rate of 8%, 3,000 productive hours a year across the shift and overtime, A$6,000 a year of floor space, 10 kW average power at A$0.30 per kWh, A$9,000 a year of maintenance, A$12 an hour of tooling and consumables, and an operator at A$68 an hour fully loaded. The tool gives:
 
@@ -69,7 +69,7 @@ The machine-and-operator rate of **A$101 an hour** is the cost of running the la
 
 With the end located and priced, the owner asks a simpler question than "should we buy a robot?": what would cut changeover time? The answer is ordinary. Quick-change workholding, with jaws and chucks that change in minutes rather than half an hour, a preset tool system, and standard programs and offsets for the shop's recurring part families, could bring the average changeover from about **120 minutes** to about **45**. The quoted cost, including the jaw system, a tool presetter and some programming time, is about **A$22,000** excluding GST.
 
-The [improvement value tool](/tools/improvement-value/) in BIZOMAT Tools translates time saved into an annual value. From the current and improved time per occurrence, the occurrences per week, the working weeks a year, an hourly rate and the implementation cost, it gives the time saved per occurrence, the hours released a year, their value and the payback in months. Its output repeats the point made throughout this book: released time is not automatically a cash saving, and the user must show whether it avoids cost, raises output or frees capacity for other work.
+The [improvement value tool](/tools/improvement-value/) in KEVOS® Tools translates time saved into an annual value. From the current and improved time per occurrence, the occurrences per week, the working weeks a year, an hourly rate and the implementation cost, it gives the time saved per occurrence, the hours released a year, their value and the payback in months. Its output repeats the point made throughout this book: released time is not automatically a cash saving, and the user must show whether it avoids cost, raises output or frees capacity for other work.
 
 With nine changeovers a week, 48 working weeks, 75 minutes saved per changeover and the machine-and-operator rate of A$101 an hour, the tool gives **540 hours** released a year, worth **A$54,540**, and a payback of **4.8 months**.
 

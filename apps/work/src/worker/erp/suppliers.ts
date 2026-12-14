@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1: the supplier master, the procurement foundation (/api/erp/c/:company/suppliers...).
+// KEVOS® ERP, Release 1: the supplier master, the procurement foundation (/api/erp/c/:company/suppliers...).
 //
 // A supplier (SUP-0001) starts pending and is approved, put on hold or blocked by a procurement manager (or an ERP
 // administrator) who did not create it (segregation of duties; the one-person company exception is recorded). An ABN is

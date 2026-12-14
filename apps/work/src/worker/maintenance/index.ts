@@ -1,4 +1,4 @@
-// BIZOMAT ERP: Asset Management and Maintenance, Stage 1 (owner, 14 Nov 2026). The API under /api/maintenance (signed
+// KEVOS® ERP: Asset Management and Maintenance, Stage 1 (owner, 14 Nov 2026). The API under /api/maintenance (signed
 // in), mounted by src/worker/app.ts: the same Worker, database, file store, accounts and session as the rest of the ERP.
 // Tables: migrations/0018_maintenance.sql. Who may do what: access.ts.
 //

@@ -35,7 +35,7 @@ Subtract the required sixteen hours from the available forty. Twenty four hours 
 
 If the available window drops below sixteen hours, the worksheet shows a negative balance. Read its magnitude as work still needing a place. Verify the opening queue, any authorised overtime and the work carried into the following period. A station that was available for twelve hours cannot have supplied sixteen within that same window. Correct the period or show the unplaced work before calling the result an observed utilisation figure.
 
-Convert first returns and additional visits to occupied hours and equivalent normal cycles. See the [BIZOMAT guide](/tools/rework-capacity-loss/) for the inputs and use the [calculator](/tools/?tool=rework-capacity-loss) to check the applicable step.
+Convert first returns and additional visits to occupied hours and equivalent normal cycles. See the [KEVOS® guide](/tools/rework-capacity-loss/) for the inputs and use the [calculator](/tools/?tool=rework-capacity-loss) to check the applicable step.
 
 Review the preceding method in [Reconcile the return ledger](/reados/publications/the-hidden-factory/reconcile-the-return-ledger/).
 

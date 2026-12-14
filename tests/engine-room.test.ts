@@ -23,7 +23,7 @@ test('the proof of work keeps every published record, the 3 capital projects and
 
 test('employer work is attributed as track record, and statuses never claim more than the schedule records', () => {
   for (const p of PROJECTS.filter((x) => x.client === 'Alchin Long Group')) {
-    assert.match(p.employment ?? '', /founder of BIZOMAT.*employed by Alchin Long Group.*not a BIZOMAT client engagement/, `${p.id} states its employment context`);
+    assert.match(p.employment ?? '', /founder of KEVOS®.*employed by Alchin Long Group.*not a KEVOS® client engagement/, `${p.id} states its employment context`);
     assert.doesNotMatch(JSON.stringify(p), /AZ[DT]\d|31-JS|\bpatent|\binvent|under budget|\d+ ?days? to/i, `${p.id} leaks nothing internal`);
   }
   for (const p of PROJECTS.filter((x) => x.sector === 'hardware')) {
@@ -36,7 +36,7 @@ test('employer work is attributed as track record, and statuses never claim more
   for (const held of ['abh', 'friction', 'dh60', 'ds2400', 'ds10', 'paraflow', 'link-arm', 'laser']) assert.ok(!PROJECTS.some((p) => p.id.includes(held)), `${held} stays a private draft`);
 });
 
-test('every case study is complete, written in the BIZOMAT voice and leads to an enquiry', () => {
+test('every case study is complete, written in the KEVOS® voice and leads to an enquiry', () => {
   for (const p of PROJECTS) {
     for (const field of ['headline', 'title', 'client', 'about', 'industry', 'years', 'role', 'statusLabel', 'summary', 'brief', 'outcome', 'value'] as const) assert.ok(p[field].trim().length > 2, `${p.id}.${field}`);
     assert.ok(p.approach.length >= 4, `${p.id} explains its approach`);
@@ -46,7 +46,7 @@ test('every case study is complete, written in the BIZOMAT voice and leads to an
     assert.doesNotMatch(copy, /(I|my|me|I've|I'm)/, `${p.id} has no first-person copy`);
     assert.doesNotMatch(copy, /GoCore/i);
     assert.doesNotMatch(`${copy} ${p.deliverables.join(' ')}`, /A\$|\$\s?\d|\d+k/, `${p.id} shows no commercial figures`);
-    assert.ok(PROJECT_SERVICES[p.service], `${p.id} links to a BIZOMAT service`);
+    assert.ok(PROJECT_SERVICES[p.service], `${p.id} links to a KEVOS® service`);
     assert.equal(projectEnquiryHref(p), `/contact/?service=${p.service}&project=${encodeURIComponent(p.title)}`);
   }
   const form = read('src/components/ContactForm.astro');
@@ -61,13 +61,13 @@ test('the Engine Room joins About and Proof of Work, and every old address and i
     assert.match(page, new RegExp(`id="${id}"`), `section #${id}`);
   }
   assert.match(page, /<ProofOfWork \/>/, 'the engineering record');
-  assert.match(page, /Founder, BIZOMAT/, 'the founder letter is signed');
-  // The letter names every system that works today and opens BIZOMAT ERP, the Systems and CAD Automation (owner,
+  assert.match(page, /Founder, KEVOS®/, 'the founder letter is signed');
+  // The letter names every system that works today and opens KEVOS® ERP, the Systems and CAD Automation (owner,
   // 14 Nov 2026: "update From the founder with the tools under Systems, from a CEO perspective").
   const letter = page.slice(page.indexOf('id="founder"'), page.indexOf('id="combines"'));
-  for (const tool of ['BIZOMAT ERP', 'BIZOMAT CRM', 'BIZOMAT Finance', 'BIZOMAT Projects', 'BIZOMAT Engineering Automation', 'Maintenance']) assert.match(letter, new RegExp(`<strong>${tool}</strong>`), `the letter names ${tool}`);
-  assert.match(letter, /href=\{APP_LINKS\.erp\.signIn\}/, 'the letter opens BIZOMAT ERP');
-  // CAD Automation opens inside BIZOMAT ERP (owner, 20 Nov 2026): no link to its own pages at bizomat.ai/cad.
+  for (const tool of ['KEVOS® ERP', 'KEVOS® CRM', 'KEVOS® Finance', 'KEVOS® Projects', 'KEVOS® Engineering Automation', 'Maintenance']) assert.match(letter, new RegExp(`<strong>${tool}</strong>`), `the letter names ${tool}`);
+  assert.match(letter, /href=\{APP_LINKS\.erp\.signIn\}/, 'the letter opens KEVOS® ERP');
+  // CAD Automation opens inside KEVOS® ERP (owner, 20 Nov 2026): no link to its own pages at bizomat.ai/cad.
   assert.match(letter, /href=\{APP_LINKS\.erp\.cad\}/, 'the letter opens CAD Automation in the ERP');
   assert.match(letter, /href="\/systems\/"/, 'the letter links the Systems');
   assert.match(letter, /Planned/, 'the letter says what is planned');

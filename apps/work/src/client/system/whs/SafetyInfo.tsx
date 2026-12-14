@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, sections 3 F 4 and 7), stream A: Safety
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, sections 3 F 4 and 7), stream A: Safety
 // information by site, for every person in the company: the emergency plans in use (coordinator, wardens and the
 // contacts they agreed to show, alarms, numbers, assembly points, the evacuation procedure), the first aiders and kits,
 // the hazardous chemicals with their current safety data sheets, and the asbestos registers. Read only; no quantities on

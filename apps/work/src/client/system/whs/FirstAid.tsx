@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream D: first aid. Everyone sees
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream D: first aid. Everyone sees
 // the first aiders (names, areas, contacts) and kits of each site; WHS readers also see qualification dates, each site's
 // arrangements and treatment counts by month (never names). A kit check is made on a phone by the kit's responsible
 // person or WHS staff: one large "Everything is there and in date", or what was replaced, with the typed name and an
@@ -54,7 +54,7 @@ export function FirstAidPage({ companyId, me }: { companyId: string; me: WhsMe }
   return (
     <div className="stack">
       <div className="row wrap">
-        <p className="muted small grow">First aiders and kits of every site. BIZOMAT does not decide whether first aid is adequate.</p>
+        <p className="muted small grow">First aiders and kits of every site. KEVOS® does not decide whether first aid is adequate.</p>
         <Link className="btn" to={whsPage(companyId, '/first-aid/mine')}><Icon name="user" /> Your information for emergencies</Link>
         {d.can.treat ? <Link className="btn" to={whsPage(companyId, '/first-aid/treatments')}><Icon name="doc" /> Treatment records</Link> : null}
       </div>

@@ -7,7 +7,7 @@ const guide: Guide = {
   short: "Projects",
   status: "live",
   what:
-    "Project Management is BIZOMAT's project management module. Each project is a board of tasks (items) in groups, with columns for owners, status, dates and anything else you track, shown as a table, Kanban, timeline, calendar and other views.",
+    "Project Management is KEVOS®'s project management module. Each project is a board of tasks (items) in groups, with columns for owners, status, dates and anything else you track, shown as a table, Kanban, timeline, calendar and other views.",
   purpose: [
     "Plan a project as a board of tasks and subtasks, from a template or from scratch",
     "Describe each project on its Overview: summary, client, team, goal, scope agreed and not agreed, milestones and documents",
@@ -26,7 +26,7 @@ const guide: Guide = {
     "Managers who follow progress on dashboards and reports",
   ],
   access: {
-    path: ["BIZOMAT ERP", "Project Management"],
+    path: ["KEVOS® ERP", "Project Management"],
     href: "https://bizomat.ai/erp/tasks/",
     label: "Open Project Management",
     note:
@@ -191,7 +191,7 @@ const guide: Guide = {
       steps: [
         {
           title: "Invite someone",
-          body: "Open Settings, Members. Under Invite people, enter the Email address, choose the Role, add a Personal message (optional) and choose Invite. If BIZOMAT's email is not set up, copy the link and send it yourself. In a registered company you can also invite from Administration, People and roles, which sets the person's role in every tool at once.",
+          body: "Open Settings, Members. Under Invite people, enter the Email address, choose the Role, add a Personal message (optional) and choose Invite. If KEVOS®'s email is not set up, copy the link and send it yourself. In a registered company you can also invite from Administration, People and roles, which sets the person's role in every tool at once.",
           where: "Invite people",
         },
         {
@@ -435,7 +435,7 @@ const guide: Guide = {
     },
     {
       q: "Can I move tasks to another project or another company?",
-      a: "Within a board, Move to moves tasks between groups. Moving tasks to another project or company is in development and stays switched off until BIZOMAT turns it on.",
+      a: "Within a board, Move to moves tasks between groups. Moving tasks to another project or company is in development and stays switched off until KEVOS® turns it on.",
     },
     {
       q: "How do I get an archived board back?",
@@ -458,7 +458,7 @@ const guide: Guide = {
   chain: ["crm", "projects", "finance"],
   workflows: ["project-to-completion", "deal-to-project"],
   notYet: [
-    { text: "Moving tasks to another project or another company (built, switched off until BIZOMAT turns it on).", status: "in-development" },
+    { text: "Moving tasks to another project or another company (built, switched off until KEVOS® turns it on).", status: "in-development" },
     { text: "Billing from project time or milestones (progress invoices from a Finance quote work today).", status: "planned" },
     { text: "Resource pools, skills and rates.", status: "planned" },
     { text: "Project procurement.", status: "planned" },

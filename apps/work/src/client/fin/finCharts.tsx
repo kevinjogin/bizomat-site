@@ -1,7 +1,7 @@
 // Charts for Finance that the shared ones (src/client/components/charts/Charts.tsx) do not draw: two series side by
 // side (income and expenses) and a line that can go below zero (cash). Values are in dollars (major units); the
 // caller formats tooltips. Colours: the CRM's categorical order, checked for colour-blind separation on each theme's
-// surface (dataviz validator: blue and orange pass in light and dark); a single series is BIZOMAT teal.
+// surface (dataviz validator: blue and orange pass in light and dark); a single series is KEVOS® teal.
 // Drawn at the width they have on screen (never stretched), with four or five round gridlines, a solid zero line,
 // bars no wider than 28 px with rounded tops, month labels thinned to fit, a readout for the month under the pointer
 // or keyboard focus, and a plain message when every value is zero (owner, 11 Dec 2026: "look like MYOB or Xero").

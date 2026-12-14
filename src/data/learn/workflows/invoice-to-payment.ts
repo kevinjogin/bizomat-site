@@ -5,7 +5,7 @@ const workflow: Workflow = {
   title: "Invoice to payment",
   status: "live",
   summary:
-    "An approved invoice records what the customer owes. You send it by secure link, email or PDF, record the payment when the money arrives in your bank, match it to the bank statement line, and follow anything unpaid in Aged receivables. BIZOMAT records payments; it never collects them.",
+    "An approved invoice records what the customer owes. You send it by secure link, email or PDF, record the payment when the money arrives in your bank, match it to the bank statement line, and follow anything unpaid in Aged receivables. KEVOS® records payments; it never collects them.",
   stages: [
     {
       guide: "finance",
@@ -52,7 +52,7 @@ const workflow: Workflow = {
       },
       {
         title: "Send it",
-        body: "Choose Get a link to copy a secure link, or Email to send that link when BIZOMAT's email is set up. Or choose PDF, send it yourself, and choose Mark as sent.",
+        body: "Choose Get a link to copy a secure link, or Email to send that link when KEVOS®'s email is set up. Or choose PDF, send it yourself, and choose Mark as sent.",
         where: "Get a link",
       },
       {
@@ -85,7 +85,7 @@ const workflow: Workflow = {
   },
   faqs: [
     {
-      q: "Can my customer pay the invoice online through BIZOMAT?",
+      q: "Can my customer pay the invoice online through KEVOS®?",
       a: "No. The online link lets the customer read and download the invoice; it never takes a payment and never marks the invoice paid. Add how to pay to your document template (Settings, Document templates).",
     },
     {

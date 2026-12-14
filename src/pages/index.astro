@@ -1,7 +1,7 @@
 ---
-// BIZOMAT homepage: "Connecting Intelligence. Empowering Progress." (the corporate slogan, owner 8 Nov 2026), redesigned
-// around BIZOMAT ERP and learning it (owner's brief of 20 Nov 2026).
-// 1. Hero: what BIZOMAT is; Open BIZOMAT ERP, Explore modules, Learn BIZOMAT, Tools and Resources.
+// KEVOS® homepage: "Connecting Intelligence. Empowering Progress." (the corporate slogan, owner 8 Nov 2026), redesigned
+// around KEVOS® ERP and learning it (owner's brief of 20 Nov 2026).
+// 1. Hero: what KEVOS® is; Open KEVOS® ERP, Explore modules, Learn KEVOS®, Tools and Resources.
 // 2. Learn: the Knowledge Centre's search (/learn/?q=) and where to start, by who you are (src/config/home.ts).
 // 3. Modules: the ERP's module rail, group by group, each module linked to its guide with its status (src/data/learn/).
 // 4. Systems: the catalogue (src/config/products.ts, facts from src/data/platform-catalog.ts).
@@ -49,7 +49,7 @@ const pick = <T,>(ids: string[], find: (id: string) => T | undefined, kind: stri
   if (!item) throw new Error(`src/config/home.ts: no ${kind} "${id}"`);
   return item;
 });
-const featuredTools = pick(HOME_FEATURED_TOOLS, (id) => tools.find((t) => t.id === id), 'BIZOMAT tool').slice(0, 4);
+const featuredTools = pick(HOME_FEATURED_TOOLS, (id) => tools.find((t) => t.id === id), 'KEVOS® tool').slice(0, 4);
 const featuredBooks = pick(HOME_FEATURED_BOOKS, (id) => entries.find((e) => e.id === id), 'Library book').slice(0, 4);
 // Cards link to a tool's own page where one exists, as on /tools/.
 const toolHref = (id: string) => (hasStandaloneGuide(guides[id]) ? toolPageHref(id) : toolAppHref(id));
@@ -84,13 +84,13 @@ const schema = [{
   '@type': 'WebPage', '@id': `${SITE.url}/#webpage`, url: `${SITE.url}/`, name: SITE.title, description, inLanguage: SITE.locale,
   isPartOf: { '@id': `${SITE.url}/#website` }, about: { '@id': `${SITE.url}/#organization` },
   hasPart: [
-    { '@type': 'SoftwareApplication', name: 'BIZOMAT Engineering Automation', alternateName: 'BIZOMAT CAD Automation', url: `${SITE.url}/systems/#engineering`, description: CAD.headline, applicationCategory: 'DesignApplication', operatingSystem: 'Windows', publisher: { '@id': `${SITE.url}/#organization` } },
-    { '@type': 'SoftwareApplication', name: 'BIZOMAT Projects', alternateName: 'BIZOMAT Project Management', url: `${SITE.url}/systems/#projects`, description: WORK.headline, applicationCategory: 'BusinessApplication', operatingSystem: 'Web browser', publisher: { '@id': `${SITE.url}/#organization` } },
-    { '@type': 'SoftwareApplication', name: 'BIZOMAT Customer Relationship Management', alternateName: 'BIZOMAT CRM', url: `${SITE.url}/systems/#crm`, description: CRM.headline, applicationCategory: 'BusinessApplication', operatingSystem: 'Web browser', publisher: { '@id': `${SITE.url}/#organization` } },
-    { '@type': 'SoftwareApplication', name: 'BIZOMAT Finance', url: `${SITE.url}/systems/#finance`, description: FINANCE.headline, applicationCategory: 'FinanceApplication', operatingSystem: 'Web browser', publisher: { '@id': `${SITE.url}/#organization` } },
-    { '@type': 'CollectionPage', name: LEARN_TITLE, url: `${SITE.url}${LEARN_HOME}`, description: 'Guides, step-by-step tutorials and answered questions for every module of BIZOMAT ERP.' },
-    { '@type': 'CollectionPage', name: 'BIZOMAT Tools', url: `${SITE.url}/tools/`, description: 'Engineering, manufacturing and business tools.' },
-    { '@type': 'CollectionPage', name: 'BIZOMAT Library', url: `${SITE.url}/reados/`, description: 'Technical books, engineering references and structured learning resources.' },
+    { '@type': 'SoftwareApplication', name: 'KEVOS® Engineering Automation', alternateName: 'KEVOS® CAD Automation', url: `${SITE.url}/systems/#engineering`, description: CAD.headline, applicationCategory: 'DesignApplication', operatingSystem: 'Windows', publisher: { '@id': `${SITE.url}/#organization` } },
+    { '@type': 'SoftwareApplication', name: 'KEVOS® Projects', alternateName: 'KEVOS® Project Management', url: `${SITE.url}/systems/#projects`, description: WORK.headline, applicationCategory: 'BusinessApplication', operatingSystem: 'Web browser', publisher: { '@id': `${SITE.url}/#organization` } },
+    { '@type': 'SoftwareApplication', name: 'KEVOS® Customer Relationship Management', alternateName: 'KEVOS® CRM', url: `${SITE.url}/systems/#crm`, description: CRM.headline, applicationCategory: 'BusinessApplication', operatingSystem: 'Web browser', publisher: { '@id': `${SITE.url}/#organization` } },
+    { '@type': 'SoftwareApplication', name: 'KEVOS® Finance', url: `${SITE.url}/systems/#finance`, description: FINANCE.headline, applicationCategory: 'FinanceApplication', operatingSystem: 'Web browser', publisher: { '@id': `${SITE.url}/#organization` } },
+    { '@type': 'CollectionPage', name: LEARN_TITLE, url: `${SITE.url}${LEARN_HOME}`, description: 'Guides, step-by-step tutorials and answered questions for every module of KEVOS® ERP.' },
+    { '@type': 'CollectionPage', name: 'KEVOS® Tools', url: `${SITE.url}/tools/`, description: 'Engineering, manufacturing and business tools.' },
+    { '@type': 'CollectionPage', name: 'KEVOS® Library', url: `${SITE.url}/reados/`, description: 'Technical books, engineering references and structured learning resources.' },
   ],
 }];
 ---
@@ -102,9 +102,9 @@ const schema = [{
         <h1 id="home-title"><span class="home-hero__line">Connecting Intelligence.</span> <span class="home-hero__line">Empowering Progress.</span></h1>
         <p class="home-hero__lead">{SITE.introduction}</p>
         <div class="home-hero__actions">
-          <Button href={APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="home-open-erp">Open BIZOMAT ERP</Button>
+          <Button href={APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="home-open-erp">Open KEVOS® ERP</Button>
           <Button href="#modules" variant="secondary" data-cta="home-explore-modules">Explore modules</Button>
-          <Button href={LEARN_HOME} variant="secondary" data-cta="home-learn">Learn BIZOMAT</Button>
+          <Button href={LEARN_HOME} variant="secondary" data-cta="home-learn">Learn KEVOS®</Button>
           <Button href="#tools" variant="text" arrow data-cta="home-tools-resources">Tools and Resources</Button>
         </div>
         <ul class="home-hero__facts" role="list">
@@ -122,8 +122,8 @@ const schema = [{
     <Container>
       <div class="home-learn__inner">
         <div class="home-learn__ask">
-          <p class="bz-eyebrow">Learn BIZOMAT</p>
-          <h2 id="learn-title">Need help using BIZOMAT?</h2>
+          <p class="bz-eyebrow">Learn KEVOS®</p>
+          <h2 id="learn-title">Need help using KEVOS®?</h2>
           <p class="home-learn__lead">Find a tutorial, search a question, or learn any module. The {LEARN_TITLE} has {learnCounts.guides} guides, {learnCounts.tutorials} step-by-step tutorials and {learnCounts.questions} answered questions.</p>
           <LearnSearch />
           <p class="home-learn__links">
@@ -146,9 +146,9 @@ const schema = [{
   <section class="home-section home-section--alt" id="modules" aria-labelledby="modules-title">
     <Container>
       <div class="home-head">
-        <p class="bz-eyebrow">BIZOMAT ERP</p>
+        <p class="bz-eyebrow">KEVOS® ERP</p>
         <h2 id="modules-title">Every part of your business, in one ERP</h2>
-        <p>These are the modules of BIZOMAT ERP, as its module rail shows them. Each one has a guide with step-by-step tutorials and answered questions.</p>
+        <p>These are the modules of KEVOS® ERP, as its module rail shows them. Each one has a guide with step-by-step tutorials and answered questions.</p>
       </div>
       <ul class="erp-grid" role="list">
         {erpGroups.map((grp) => (
@@ -164,9 +164,9 @@ const schema = [{
         ))}
       </ul>
       <div class="home-modules__actions">
-        <Button href={APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="home-modules-erp">Open BIZOMAT ERP</Button>
+        <Button href={APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="home-modules-erp">Open KEVOS® ERP</Button>
         <Button href={`${LEARN_HOME}#modules`} variant="secondary" arrow data-cta="home-modules-learn">Learn every module</Button>
-        <Button href="/systems/#erp" variant="secondary" data-cta="home-modules-system">About BIZOMAT ERP</Button>
+        <Button href="/systems/#erp" variant="secondary" data-cta="home-modules-system">About KEVOS® ERP</Button>
       </div>
     </Container>
   </section>
@@ -176,7 +176,7 @@ const schema = [{
       <div class="home-head">
         <p class="bz-eyebrow">Systems</p>
         <h2 id="products-title">One connected platform to manage your business</h2>
-        <p>BIZOMAT ERP brings sales, finance, projects and engineering into one workspace, by company. Every system is on <a href="/systems/">one page</a>, and the <a href="/learn/">Knowledge Centre</a> shows how to use each module, step by step. Resources stay free for everyone, with no sign-in.</p>
+        <p>KEVOS® ERP brings sales, finance, projects and engineering into one workspace, by company. Every system is on <a href="/systems/">one page</a>, and the <a href="/learn/">Knowledge Centre</a> shows how to use each module, step by step. Resources stay free for everyone, with no sign-in.</p>
       </div>
       <ul class="product-grid" role="list">
         {PRODUCTS.map((p) => (
@@ -199,14 +199,14 @@ const schema = [{
     <Container class="home-ai__inner">
       <div class="home-ai__ask">
         <p class="bz-eyebrow">AI Search</p>
-        <h2 id="ai-title">Ask BIZOMAT</h2>
+        <h2 id="ai-title">Ask KEVOS®</h2>
         <p class="home-ai__lead">Search tools, calculators, books, guides, product capabilities and documentation in plain language. Every answer links to a real page and says why it matched.</p>
         <DiscoveryBox size="large" autorun rows={2}
           placeholder="What would you like to find or get done?"
           label="What would you like to find or get done?"
           submitLabel="Search"
           support=""
-          hint="BIZOMAT AI Search finds BIZOMAT products, documentation, tools and Library chapters that fit your question. It searches public pages only, never anyone's projects or files. Please leave out personal or confidential details." />
+          hint="KEVOS® AI Search finds KEVOS® products, documentation, tools and Library chapters that fit your question. It searches public pages only, never anyone's projects or files. Please leave out personal or confidential details." />
         <DiscoveryExamples suggestions={HOME_DISCOVERY_EXAMPLES} heading="Try" />
       </div>
       <div class="home-ai__visual"><SearchScan id="home-search" /></div>
@@ -235,7 +235,7 @@ const schema = [{
         <h2 id="tools-title">Useful tools. Less complexity.</h2>
         <p>{fmt(tools.length)} engineering, manufacturing and business tools that show their method and run in your browser. No account needed.</p>
         <form class="home-search" role="search" action="/tools/" method="get">
-          <label class="visually-hidden" for="home-tool-search">Search BIZOMAT tools</label>
+          <label class="visually-hidden" for="home-tool-search">Search KEVOS® tools</label>
           <input id="home-tool-search" name="q" type="search" placeholder="Search tools, e.g. bolt torque" autocomplete="off" />
           <button type="submit">Search</button>
         </form>
@@ -261,7 +261,7 @@ const schema = [{
       <div class="home-split__copy">
         <p class="bz-eyebrow">Resources · Library</p>
         <h2 id="resources-title">Knowledge that moves you forward.</h2>
-        <p>The BIZOMAT Library: {fmt(bookTotal)} technical books in {fmt(chapterTotal)} short chapters, with figures and worked numbers. {fmt(connections)} reviewed links connect chapters to the tools that apply them.</p>
+        <p>The KEVOS® Library: {fmt(bookTotal)} technical books in {fmt(chapterTotal)} short chapters, with figures and worked numbers. {fmt(connections)} reviewed links connect chapters to the tools that apply them.</p>
         <div class="home-split__actions">
           <Button href="/reados/" arrow data-cta="home-library">Explore Library</Button>
         </div>
@@ -282,19 +282,19 @@ const schema = [{
   <section class="home-close" aria-labelledby="close-title">
     <Container class="home-close__inner">
       <h2 id="close-title">{SITE.support}</h2>
-      <p>Open BIZOMAT ERP, learn how it works, search the free resources, or tell us what you need.</p>
+      <p>Open KEVOS® ERP, learn how it works, search the free resources, or tell us what you need.</p>
       <div class="home-close__actions">
-        <Button href={APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="home-close-erp">Open BIZOMAT ERP</Button>
-        <Button href={LEARN_HOME} variant="secondary" data-cta="home-close-learn">Learn BIZOMAT</Button>
+        <Button href={APP_LINKS.erp.home} variant="accent" rel="noopener" data-cta="home-close-erp">Open KEVOS® ERP</Button>
+        <Button href={LEARN_HOME} variant="secondary" data-cta="home-close-learn">Learn KEVOS®</Button>
         <Button href="/systems/" variant="secondary" data-cta="home-close-systems">Explore the systems</Button>
-        <Button href="/contact/" variant="secondary" data-cta="home-close-contact">Contact BIZOMAT</Button>
+        <Button href="/contact/" variant="secondary" data-cta="home-close-contact">Contact KEVOS®</Button>
       </div>
     </Container>
   </section>
 </BaseLayout>
 
 <script>
-  // AI Search: quick answers (Your Solution Path) over BIZOMAT products, documentation, tools and the Library.
+  // AI Search: quick answers (Your Solution Path) over KEVOS® products, documentation, tools and the Library.
   import '../scripts/discovery.ts';
 </script>
 

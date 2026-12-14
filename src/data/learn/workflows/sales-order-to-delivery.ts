@@ -39,7 +39,7 @@ const workflow: Workflow = {
     { q: 'Is the value of the stock sold posted to my ledger?', a: 'No. Each dispatch records its Finance posting as planned; nothing is posted. Only the draft invoice reaches Finance, and approving it is Finance\'s own step (see /learn/finance/).' },
     { q: 'Can the same shipment be invoiced twice?', a: 'No. Each shipment has one draft invoice, made once even if the button is pressed twice or by two people. If the last try failed, the reason is shown and you can try again.' },
     { q: 'What if only part of the order can ship?', a: 'Plan a shipment for what is allocated. The rest stays open on the order and in the Open orders report; allocate it when stock arrives and plan another shipment.' },
-    { q: 'Does BIZOMAT book the carrier?', a: 'No. Book with the carrier yourself and type the tracking number on the shipment. The tracking link comes from the carrier\'s tracking page address.' },
+    { q: 'Does KEVOS® book the carrier?', a: 'No. Book with the carrier yourself and type the tracking number on the shipment. The tracking link comes from the carrier\'s tracking page address.' },
     { q: 'Can I start the order from a won deal?', a: 'Not from a screen yet. Make the order in Supply Chain and choose the deal\'s company as the customer (see /learn/supply-chain/).' },
   ],
   keywords: ['order to cash', 'order to delivery', 'O2C', 'sales order', 'fulfilment', 'fulfillment', 'shipping', 'dispatch', 'despatch', 'delivery', 'proof of delivery', 'invoice', 'make to order'],

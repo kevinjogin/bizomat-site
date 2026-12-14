@@ -15,7 +15,7 @@ This is an illustration. The training drawing defines its taper on diameter. The
 
 Start with the line from one side of the large diameter to the same side of the small diameter. Its axial projection is 80 mm. Its radial change is 2 mm. These are the adjacent and opposite sides for the half-angle, respectively. The sloping length on the surface is a hypotenuse. Substituting a tape measurement along the generator for the axial dimension changes the triangle. A steep synthetic example makes that mistake easier to see than the shallow M80 example.
 
-The [BIZOMAT taper geometry calculator](/tools/?tool=taper-geometry) accepts the large diameter, small diameter and axial length. It returns the diametral ratio and both angles. Its [guide](/tools/taper-geometry/) defines the inputs. The result is an ideal straight cone through the two entered sections. The calculator has no measurement from the middle, no information about the mounting and no basis for identifying a standard mating interface.
+The [KEVOS® taper geometry calculator](/tools/?tool=taper-geometry) accepts the large diameter, small diameter and axial length. It returns the diametral ratio and both angles. Its [guide](/tools/taper-geometry/) defines the inputs. The result is an ideal straight cone through the two entered sections. The calculator has no measurement from the middle, no information about the mounting and no basis for identifying a standard mating interface.
 
 ## Reverse the calculation
 

@@ -488,7 +488,7 @@ export function renderReportHtml(r: ReportData): string {
   const statusTone = r.summary.status.calculated === 'off_track' ? 'red' : r.summary.status.calculated === 'at_risk' ? 'amber' : r.summary.status.calculated === 'complete' || r.summary.status.calculated === 'on_track' ? 'green' : '';
   if (has('cover')) {
     parts.push(`<section class="cover">
-<div class="brand">BIZOMAT<span class="dot"></span><span class="sub">Project Management</span></div>
+<div class="brand">KEVOS®<span class="dot"></span><span class="sub">Project Management</span></div>
 <div class="cover-body">
 <div class="eyebrow">${esc(r.meta.typeLabel)}</div>
 <h1>${esc(r.meta.projectName)}</h1>
@@ -619,7 +619,7 @@ ${commentaryBlock(c.resources, c.author)}
   const notes = [...r.history.notes, ...r.truncated];
   // A company profile on its own is about the company, not the board's history: it carries its own source note.
   if (!r.meta.sections.every((x) => x === 'cover' || x === 'profile')) parts.push(`<section class="notes"><h2>About this report</h2>
-<p>Every figure, task and date comes from the activity recorded in BIZOMAT Project Management. Past statuses are taken from the recorded history of changes, not inferred from today's values. ${r.history.reliableFrom ? `Reliable activity history for this board is available from ${esc(fmtDay(r.history.reliableFrom, tz))}.` : 'No activity has been recorded on this board.'}</p>
+<p>Every figure, task and date comes from the activity recorded in KEVOS® Project Management. Past statuses are taken from the recorded history of changes, not inferred from today's values. ${r.history.reliableFrom ? `Reliable activity history for this board is available from ${esc(fmtDay(r.history.reliableFrom, tz))}.` : 'No activity has been recorded on this board.'}</p>
 ${notes.length ? `<ul>${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
 ${r.meta.filters.statuses.length || r.meta.filters.owners.length ? `<p class="small">Task lists are filtered${r.meta.filters.statuses.length ? ` to statuses: ${esc(r.meta.filters.statuses.join(', '))}` : ''}${r.meta.filters.owners.length ? ` and owners: ${esc(r.meta.filters.owners.join(', '))}` : ''}. Totals count every task.</p>` : ''}
 </section>`);
@@ -684,6 +684,6 @@ table.defs td:first-child{width:70px}
 @media print{.page{padding:0}h2{page-break-after:avoid}h3{page-break-after:avoid}}
 </style></head><body><main class="page">
 ${parts.join('\n')}
-<div class="footer"><span>${esc(r.meta.organisation)} - ${esc(r.meta.projectName)} - ${esc(r.meta.period.label)}</span><span>${r.meta.confidentiality ? `${esc(r.meta.confidentiality)} - ` : ''}Generated ${esc(fmtTime(r.meta.generatedAt, tz))} - BIZOMAT Project Management</span></div>
+<div class="footer"><span>${esc(r.meta.organisation)} - ${esc(r.meta.projectName)} - ${esc(r.meta.period.label)}</span><span>${r.meta.confidentiality ? `${esc(r.meta.confidentiality)} - ` : ''}Generated ${esc(fmtTime(r.meta.generatedAt, tz))} - KEVOS® Project Management</span></div>
 </main></body></html>`;
 }

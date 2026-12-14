@@ -15,7 +15,7 @@ function fixture(): string {
   const dir = mkdtempSync(join(tmpdir(), 'bz-web-'));
   mkdirSync(join(dir, 'about'), { recursive: true });
   mkdirSync(join(dir, '_astro'), { recursive: true });
-  writeFileSync(join(dir, 'index.html'), `<!doctype html><title>Home</title>${'<p>BIZOMAT</p>'.repeat(200)}`);
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><title>Home</title>${'<p>KEVOS®</p>'.repeat(200)}`);
   writeFileSync(join(dir, 'about', 'index.html'), '<!doctype html><title>About</title>');
   writeFileSync(join(dir, '404.html'), '<!doctype html><title>Not found</title>');
   writeFileSync(join(dir, '_astro', 'app.123.js'), 'console.log(1)');
@@ -158,7 +158,7 @@ test('the new UI: HTML the Worker makes itself is marked, without validators; co
 
 test('the new UI: the asset store marks pages before it compresses them, under their own ETag', async () => {
   const dir = fixture();
-  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en-AU"><title>Home</title>${'<p>BIZOMAT</p>'.repeat(200)}</html>`);
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en-AU"><title>Home</title>${'<p>KEVOS®</p>'.repeat(200)}</html>`);
   writeFileSync(join(dir, '404.html'), '<!doctype html><html lang="en-AU"><title>Not found</title></html>');
   let on = false;
   const assets = createAssets({ dir, newUi: () => on });
@@ -190,7 +190,7 @@ test('the new UI: the asset store marks pages before it compresses them, under t
 
 test('the new UI through the server: a browser asking for Brotli gets a page that decodes, marked', async () => {
   const dir = fixture();
-  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en-AU"><title>Home</title>${'<p>BIZOMAT</p>'.repeat(200)}</html>`);
+  writeFileSync(join(dir, 'index.html'), `<!doctype html><html lang="en-AU"><title>Home</title>${'<p>KEVOS®</p>'.repeat(200)}</html>`);
   const { ready, close } = startWebServer({ port: 0, host: '127.0.0.1', distDir: dir, env: { WEB_NEW_UI: 'on' }, log: () => {} });
   const port = await ready;
   try {

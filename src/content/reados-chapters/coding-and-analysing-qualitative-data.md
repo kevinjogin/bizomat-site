@@ -7,7 +7,7 @@ tags:
   - validation
   - customers
   - process-improvement
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -216,4 +216,4 @@ Qualitative data explains the why behind numbers, but only systematic analysis t
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

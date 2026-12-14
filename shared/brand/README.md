@@ -1,4 +1,4 @@
-# BIZOMAT brand system
+# KEVOS® brand system
 
 One source for the logo, icons, colours, type and components used by the website, CAD Automation (`apps/cad`) and
 Project Management (`apps/work`).
@@ -15,7 +15,7 @@ Project Management (`apps/work`).
 
 ## Logo
 
-- **Wordmark:** BIZOMAT in capitals, Saira SemiBold (SIL OFL 1.1, `brand-source/fonts/`), tracked +5 %, converted to
+- **Wordmark:** KEVOS® in capitals, Saira SemiBold (SIL OFL 1.1, `brand-source/fonts/`), tracked +5 %, converted to
   outlines (never typeset). Clean, squared curves that match the Oxanium headings and the rounded tile.
 - **The arrow:** the B's lower counter is a forward arrow, the logo's one accent (teal `#14b8a6`). It says what the
   platform does: work that moves on by itself, business automation that connects systems and gets work done.
@@ -30,7 +30,7 @@ Project Management (`apps/work`).
   Minimum sizes: 96 px wide for the wordmark, 16 px for the mark.
 - **Geometry:** `construct.py` builds it from the font and writes `glyphs.mjs`. Every path is straight segments only
   (M/L/Z), so the SOLIDWORKS add-in's GDI+ drawer reads the same paths as the browsers.
-- No "®" or "TM" after BIZOMAT: the name is not a registered trade mark (see docs/BIZOMAT-PROJECT-STATUS.md).
+- No "®" or "TM" after KEVOS®: the name is not a registered trade mark (see docs/BIZOMAT-PROJECT-STATUS.md).
 
 ## Colour
 

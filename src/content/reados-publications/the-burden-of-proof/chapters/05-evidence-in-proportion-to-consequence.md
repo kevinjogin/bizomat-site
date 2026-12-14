@@ -27,7 +27,7 @@ In the cooling-water service, a seal failure means a leak of warm water at the p
 
 ## Rating the consequence
 
-The [risk rating tool](/tools/risk-score/) in BIZOMAT Tools rates a risk on the classic five-by-five matrix: a likelihood score from 1 to 5 multiplied by a consequence score from 1 to 5, with a response band of low (1 to 6, accept and monitor), medium (7 to 14, mitigate and assign an owner) or high (15 to 25, treat before proceeding and escalate). It flags any consequence rated 5 for controls even when likelihood is low, and its stated limitation is that the organisation's own descriptors for likelihood and consequence must be used, so that scores are comparable.
+The [risk rating tool](/tools/risk-score/) in KEVOS® Tools rates a risk on the classic five-by-five matrix: a likelihood score from 1 to 5 multiplied by a consequence score from 1 to 5, with a response band of low (1 to 6, accept and monitor), medium (7 to 14, mitigate and assign an owner) or high (15 to 25, treat before proceeding and escalate). It flags any consequence rated 5 for controls even when likelihood is low, and its stated limitation is that the organisation's own descriptors for likelihood and consequence must be used, so that scores are comparable.
 
 The plant engineer uses the factory's own risk descriptors. The likelihood that an unproven seal fails earlier than expected is the same in both services, because it is the same claim about the same design: she rates it 3, possible. The consequences differ.
 

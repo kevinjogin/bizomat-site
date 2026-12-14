@@ -1,7 +1,7 @@
-// BIZOMAT Marketplace and Intelligence on the website (src/pages/marketplace, src/pages/intelligence; owner's briefs of
+// KEVOS® Marketplace and Intelligence on the website (src/pages/marketplace, src/pages/intelligence; owner's briefs of
 // 25 Nov 2026, docs/marketplace/README.md): the public pages read only the ERP's public API, build what they show with DOM
-// methods (never HTML from the data), say that BIZOMAT takes no payment and is not a party to any transaction, keep
-// identity checks, documents sighted and quality apart, and never call a supplier certified by BIZOMAT.
+// methods (never HTML from the data), say that KEVOS® takes no payment and is not a party to any transaction, keep
+// identity checks, documents sighted and quality apart, and never call a supplier certified by KEVOS®.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -22,7 +22,7 @@ test('the public pages call only the public APIs and never write HTML from the d
   }
 });
 
-test('the Marketplace says BIZOMAT takes no payment and is not a party, and keeps checks, documents and quality apart', () => {
+test('the Marketplace says KEVOS® takes no payment and is not a party, and keeps checks, documents and quality apart', () => {
   const landing = read('src/pages/marketplace/index.astro');
   assert.match(landing, /takes no payment, holds no funds and charges no commission/);
   assert.match(landing, /negotiate, contract, invoice and pay each other directly/);
@@ -30,9 +30,9 @@ test('the Marketplace says BIZOMAT takes no payment and is not a party, and keep
   assert.match(landing, /does not certify anyone/);
   assert.match(landing, /does not assess the quality/);
   const profile = read('src/pages/marketplace/supplier.astro');
-  assert.match(profile, /Business identity checks by BIZOMAT/);
-  assert.match(profile, /Not a certification by BIZOMAT/);
-  for (const f of PAGES) assert.doesNotMatch(read(f), /certified by BIZOMAT|BIZOMAT certifies|verified supplier|quality assured/i, f);
+  assert.match(profile, /Business identity checks by KEVOS®/);
+  assert.match(profile, /Not a certification by KEVOS®/);
+  for (const f of PAGES) assert.doesNotMatch(read(f), /certified by KEVOS®|KEVOS® certifies|verified supplier|quality assured/i, f);
 });
 
 test('the profile shows no street address, document or note fields', () => {

@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2: the example company's register records (docs/whs/design/design-w2.md, section 9), made
+// KEVOS® WHS, Release W2: the example company's register records (docs/whs/design/design-w2.md, section 9), made
 // through the app's own API from system/example.ts, at the end of its Health and Safety part. Every name is invented and
 // marked "(example)"; nothing sends email; no shared health information (it would attribute a health need to the real
 // account holder). Each stream makes its own records in its own file; a stream's file that is still a stub makes none.

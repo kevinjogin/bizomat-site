@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers) on the Node runtime (node:sqlite). The scaffold's part: migration 0044 is
+// KEVOS® WHS, Release W2 (the registers) on the Node runtime (node:sqlite). The scaffold's part: migration 0044 is
 // additive (new tables, indexes and triggers, three columns on earlier tables, no extensible kind listed in a CHECK),
 // leaves every earlier table as it was apart from those columns, and its reverse file gives back the 0043 schema object
 // for object (and 0044 applies again on top); the database's own protections hold on node:sqlite (append-only logs,

@@ -1,6 +1,6 @@
 // Product Management's sales and margin analysis (owner, 20 Nov 2026: "Product Management ... like Phocas software in
 // all features"; Phocas a functional reference only). Phocas analyses a business's own data by dimensions (product,
-// customer, rep, branch) against periods, with drill-down, comparisons, saved views and dashboards; BIZOMAT does the same
+// customer, rep, branch) against periods, with drill-down, comparisons, saved views and dashboards; KEVOS® does the same
 // over the ERP's own records, read only, and never changes them.
 //
 // The facts are goods dispatched to customers (Supply Chain): each shipment line's quantity, its share of the sales
@@ -69,7 +69,7 @@ async function requireAnalysis(c: Context<AppEnv>): Promise<ErpAccess> {
   const a = await requireErp(c, 'reports.view');
   for (const m of ['products', 'analysis'] as const) {
     if (!(await moduleEnabled(c.env.DB, m, a.companyId))) {
-      throw new HttpError(403, `${MODULES[m].label} is switched off for this company. Ask BIZOMAT support if you need it.`, { code: 'MODULE_DISABLED', module: m });
+      throw new HttpError(403, `${MODULES[m].label} is switched off for this company. Ask KEVOS® support if you need it.`, { code: 'MODULE_DISABLED', module: m });
     }
   }
   return a;

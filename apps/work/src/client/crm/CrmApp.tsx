@@ -1,4 +1,4 @@
-// BIZOMAT CRM: the app served under /crm by the same SPA and API as Project Management, on the same sign-in.
+// KEVOS® CRM: the app served under /crm by the same SPA and API as Project Management, on the same sign-in.
 // Routes (inside the /crm base): /, /start, /join/:token, /o/:orgId/<page>. The sign-in pages are the shared ones.
 import { useManagingCompany } from '../components/company/CompanyManaged';
 import { CompanySwitcher } from '../components/company/CompanySwitcher';
@@ -153,7 +153,7 @@ function CrmShell({ children }: { children: ReactNode }) {
             <Icon name={n.icon} /> {n.label}
           </NavLink>
         ))}
-        <div className="nav-section">BIZOMAT</div>
+        <div className="nav-section">KEVOS®</div>
         <a className="nav-item" href={PLATFORM_URLS.company}>
           <Icon name="building" /> Company
         </a>
@@ -322,7 +322,7 @@ function Start() {
         <span className="muted small">{session?.user.email}</span>
       </header>
       <div className="page crm-page">
-        <PageHeader title="Your CRM organisations" subtitle="Customer Relationship Management (CRM) keeps your contacts, companies, leads, deals and follow-ups in one place, shared with your team. Each organisation has its own customers, pipelines, team and settings; use as many as you need with one BIZOMAT login." />
+        <PageHeader title="Your CRM organisations" subtitle="Customer Relationship Management (CRM) keeps your contacts, companies, leads, deals and follow-ups in one place, shared with your team. Each organisation has its own customers, pipelines, team and settings; use as many as you need with one KEVOS® login." />
         {orgs.data?.invitations.length ? (
           <section className="card card-pad stack">
             <h2 className="crm-subhead">Invitations for {session?.user.email}</h2>
@@ -413,7 +413,7 @@ export function Join() {
             ) : !session ? (
               <div className="stack">
                 <Link className="btn primary block lg" to={`/login?next=${next}&email=${encodeURIComponent(p.email)}`}>Sign in to accept</Link>
-                <Link className="btn block" to={`/signup?next=${next}&email=${encodeURIComponent(p.email)}`}>Create a BIZOMAT account with {p.email}</Link>
+                <Link className="btn block" to={`/signup?next=${next}&email=${encodeURIComponent(p.email)}`}>Create a KEVOS® account with {p.email}</Link>
               </div>
             ) : session.user.email.toLowerCase() !== p.email.toLowerCase() ? (
               <div className="error-box">You are signed in as {session.user.email}. This invitation is for {p.email}: sign out and sign in with that address.</div>

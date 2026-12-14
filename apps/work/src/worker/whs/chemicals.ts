@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream B: the hazardous chemicals register (docs/whs/design/design-w2.md, sections 3 C, 5.3 and
+// KEVOS® WHS, Release W2, stream B: the hazardous chemicals register (docs/whs/design/design-w2.md, sections 3 C, 5.3 and
 // 6.2). Entries that name an ERP product (identity, suppliers and safety data sheets read from the product master) or
 // WHS-only entries holding the same fields themselves; places, label checks, control reviews, the register by site and
 // its printable copy. Safety data sheets are written only through src/worker/erp/sds.ts.
@@ -14,7 +14,7 @@
 //
 // One source of truth for each field: a product-linked entry holds no identity of its own (a database CHECK); its sheets
 // are the product's; linking a WHS-only entry to a product moves its sheets in the same transaction (never copies them).
-// BIZOMAT classifies nothing: the classification shown is the one written on the current sheet.
+// KEVOS® classifies nothing: the classification shown is the one written on the current sheet.
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
@@ -78,7 +78,7 @@ function entryDTO(x: any, today: string, sdsAgeMonths: number) {
     discontinuedOn: x.discontinued_on,
     discontinuedReason: x.discontinued_reason,
     imported: !!x.imported,
-    // the classification as given on the current sheet (BIZOMAT classifies nothing)
+    // the classification as given on the current sheet (KEVOS® classifies nothing)
     sds: x.sds_id ? { id: x.sds_id, nameOnSds: x.name_on_sds, signalWord: x.signal_word, hazardClasses: arr(x.hazard_classes_json), pictograms: arr(x.pictograms_json), issueDate: x.sds_issue_date, obtainedOn: x.sds_obtained_on, notClassified: !!x.not_classified } : null,
     sdsOld: !!sdsDate && addMonths(sdsDate, sdsAgeMonths) < today,
     updatedAt: x.updated_at,

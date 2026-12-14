@@ -45,7 +45,7 @@ Consider the difference between the two slips from chapter one. Increasing actua
 
 Choosing among available sets also involves resolution of the final decision. Close to a limit the effect of uncertainty in wire diameter can be more significant than a small difference in nominal proximity to the best size. Keep the estimate of that influence separate from the part tolerance. The final release chapter uses an explicitly assigned decision allowance, so the reader can see which conclusion comes from the model and which follows from the rule.
 
-Calculate the best wire for a symmetric thread and predict a reading with the wire actually selected. See the [BIZOMAT guide](/tools/three-wire/) for the inputs and use the [calculator](/tools/?tool=three-wire) to check the applicable step.
+Calculate the best wire for a symmetric thread and predict a reading with the wire actually selected. See the [KEVOS® guide](/tools/three-wire/) for the inputs and use the [calculator](/tools/?tool=three-wire) to check the applicable step.
 
 Review the preceding method in [Identify pitch and flank angle](/reados/publications/measuring-threads-over-wires/identify-pitch-and-flank/).
 

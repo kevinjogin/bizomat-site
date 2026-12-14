@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream C: the printable asbestos register (browser print, no server PDF).
+// KEVOS® WHS, Release W2, stream C: the printable asbestos register (browser print, no server PDF).
 import { useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { get } from '../../lib/api';

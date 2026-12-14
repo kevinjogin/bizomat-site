@@ -35,7 +35,7 @@ Joel has thirteen minutes after readiness. The accepted cycle takes three and th
 
 That calculation supports an early message to the next order. It gives nobody authority to change the acceptance criteria or to stop recording failures. If no acceptable part is available when observation ends, mark the event open and give the elapsed time so far. A later handover must complete the same record before it enters a comparison of finished changes.
 
-Separate the first acceptable unit from approval using observed trial and waiting times. See the [BIZOMAT guide](/tools/first-good-part-time/) for the inputs and use the [calculator](/tools/?tool=first-good-part-time) to check the applicable step.
+Separate the first acceptable unit from approval using observed trial and waiting times. See the [KEVOS® guide](/tools/first-good-part-time/) for the inputs and use the [calculator](/tools/?tool=first-good-part-time) to check the applicable step.
 
 Review the preceding method in [Plan two independent paths](/reados/publications/reducing-machine-changeover-time/plan-two-independent-paths/).
 

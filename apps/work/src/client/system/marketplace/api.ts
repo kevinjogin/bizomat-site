@@ -1,4 +1,4 @@
-// BIZOMAT Marketplace and Intelligence in the ERP: the shapes the API returns (src/worker/marketplace,
+// KEVOS® Marketplace and Intelligence in the ERP: the shapes the API returns (src/worker/marketplace,
 // src/worker/intelligence), addresses and small helpers. The server decides what each person may see and do; the screens
 // only show it.
 import { api, get, post } from '../../lib/api';
@@ -8,7 +8,7 @@ export const mkPath = (companyId: string, path = '') => `/marketplace/c/${compan
 export const mkPage = (companyId: string, path = '') => `/c/${companyId}/marketplace${path}`;
 
 export const DISCLAIMER =
-  'BIZOMAT checks business identity and records documents it has sighted. It does not certify suppliers, does not assess the quality of their products, services or work, and is not a party to any transaction. Buyers and suppliers agree, contract, invoice and pay each other directly.';
+  'KEVOS® checks business identity and records documents it has sighted. It does not certify suppliers, does not assess the quality of their products, services or work, and is not a party to any transaction. Buyers and suppliers agree, contract, invoice and pay each other directly.';
 
 export interface Category {
   id: string;

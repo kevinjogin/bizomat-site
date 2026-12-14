@@ -44,7 +44,7 @@ The trial sheets use separate ideal specimens with three, five, seven and nine e
 
 Keep the full calculated angle for the arithmetic. The rounded value shown for seven lobes is a display value. The permitted departure of an actual fixture from its intended geometry must be established independently.
 
-Check the required V angle for a known odd lobe count and convert travel only for a matched support. See the [BIZOMAT guide](/tools/v-block-lobing/) for the inputs and use the [calculator](/tools/?tool=v-block-lobing) to check the applicable step.
+Check the required V angle for a known odd lobe count and convert travel only for a matched support. See the [KEVOS® guide](/tools/v-block-lobing/) for the inputs and use the [calculator](/tools/?tool=v-block-lobing) to check the applicable step.
 
 Review the preceding method in [Look for lobes](/reados/publications/shaft-runout-and-roundness-inspection/look-for-lobes/).
 

@@ -1,4 +1,4 @@
-// BIZOMAT ERP reports, inside a company at /erp/c/<company>/erp-reports/<report>. Release 1: product catalogue,
+// KEVOS® ERP reports, inside a company at /erp/c/<company>/erp-reports/<report>. Release 1: product catalogue,
 // lifecycle, bill of materials cost, where-used, revisions and changes, and suppliers. Release 2 (StockReports.tsx):
 // purchasing and stock. Release 3 (MfgReports.tsx): manufacturing. Release 4 (QualityReports.tsx): quality. Release 5
 // (SupplyReports.tsx): supply chain. Each filters, links every row to its record and

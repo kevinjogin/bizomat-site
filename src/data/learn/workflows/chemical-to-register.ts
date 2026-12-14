@@ -1,5 +1,5 @@
-// Chemical to register (BIZOMAT WHS Release W2): a hazardous product bought, its safety data sheet added, its register
-// entry and places, labels checked, a risk assessment linked and its controls reviewed. BIZOMAT classifies nothing and
+// Chemical to register (KEVOS® WHS Release W2): a hazardous product bought, its safety data sheet added, its register
+// entry and places, labels checked, a risk assessment linked and its controls reviewed. KEVOS® classifies nothing and
 // writes no safety data sheet; the references are Not verified (tests/whs-claims.test.ts).
 import type { Workflow } from '../types.ts';
 
@@ -29,10 +29,10 @@ const workflow: Workflow = {
       { title: 'Say where it is kept', body: 'On the entry, under Places, choose Add a place with the site, area and largest quantity kept.', where: 'Add a place' },
       { title: 'Check the labels and review the controls', body: 'Under Label checks record what you found, and under Control reviews choose Record a review.', where: 'Record a review' },
     ],
-    after: 'The entry shows on each site\'s Safety information for everyone, with its current sheet. BIZOMAT classifies nothing.',
+    after: 'The entry shows on each site\'s Safety information for everyone, with its current sheet. KEVOS® classifies nothing.',
   },
   faqs: [
-    { q: 'Does BIZOMAT classify chemicals or write safety data sheets?', a: 'No. It keeps the sheet exactly as obtained and shows the classification written on it.' },
+    { q: 'Does KEVOS® classify chemicals or write safety data sheets?', a: 'No. It keeps the sheet exactly as obtained and shows the classification written on it.' },
     { q: 'Who sees how much is on hand?', a: 'WHS readers and the people who read Inventory see live quantities by location on the entry. Everyone else sees the places and the largest quantity kept, never live stock.' },
     { q: 'What if the chemical is not a product we buy?', a: 'Add it as Not a product we buy or make: WHS keeps its name, manufacturer and sheets. If it later becomes a product, Link to a product moves its sheets to the product; they are not copied.' },
   ],

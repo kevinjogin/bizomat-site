@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 1: the product master (/api/erp/c/:company/products). A product has a number (PRD-00001 or one
+// KEVOS® ERP, Release 1: the product master (/api/erp/c/:company/products). A product has a number (PRD-00001 or one
 // given by hand), an optional SKU, its type, costs and units, a lifecycle, technical properties, variants (each a
 // product of its own with the attributes that set it apart), engineering revisions (engineering.ts) and the suppliers
 // that sell it. Every new product starts with revision A as a draft.

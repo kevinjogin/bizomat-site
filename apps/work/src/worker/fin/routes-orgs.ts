@@ -1,4 +1,4 @@
-// BIZOMAT Finance workspaces: creating one (personal, household or business, each with its chart of accounts), its
+// KEVOS® Finance workspaces: creating one (personal, household or business, each with its chart of accounts), its
 // settings, members and roles, invitations, permissions, ownership, notifications and the audit trail. Every check is
 // made here, on the server, in the same way as the CRM's organisations (src/worker/crm/routes-orgs.ts).
 

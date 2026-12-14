@@ -198,7 +198,7 @@ const ACTIONS: Record<string, Action> = {
     if (num(c.data.hoursWorked) > 0 && num(c.data.labourRate) > 0) lines.push({ description: `Labour: ${str(c.data.title)} (${c.row.number})`, quantity: num(c.data.hoursWorked), unitPrice: num(c.data.labourRate) });
     if (num(c.data.partsCost) > 0) lines.push({ description: `Parts: ${str(c.data.title)} (${c.row.number})`, quantity: 1, unitPrice: num(c.data.partsCost) });
     if (c.data.chargeable === false) badState('This job is not charged to the customer');
-    const inv = await draftInvoice(c.env, c.a, c.user, { customer: (c.data.customer as string) ?? null, lines, reference: `${c.row.number} field service`, notes: `Made from BIZOMAT ERP field service job ${c.row.number}. Check the amounts, tax and accounts before approving.`, key: `invoice:sv_job:${c.a.companyId}:${c.row.id}`, sourceType: 'sv_job', sourceId: c.row.id });
+    const inv = await draftInvoice(c.env, c.a, c.user, { customer: (c.data.customer as string) ?? null, lines, reference: `${c.row.number} field service`, notes: `Made from KEVOS® ERP field service job ${c.row.number}. Check the amounts, tax and accounts before approving.`, key: `invoice:sv_job:${c.a.companyId}:${c.row.id}`, sourceType: 'sv_job', sourceId: c.row.id });
     const db = c.env.DB;
     if (c.row.status !== 'invoiced') await db.batch(statusStmts(db, c.a, c.def, c.row, 'invoiced', `Draft invoice made in Finance for ${c.row.number}`));
     return { record: await loadRow(db, c.a.companyId, c.def, c.row.id), message: inv.existing ? 'The draft invoice was already made' : 'Draft invoice made in Finance', link: inv.url };
@@ -211,7 +211,7 @@ const ACTIONS: Record<string, Action> = {
     if (c.data.endDate && period > str(c.data.endDate)) badState('The subscription has ended');
     const months = { monthly: 1, quarterly: 3, yearly: 12 }[str(c.data.interval)] ?? 1;
     const until = addDays(addMonths(period, months), -1);
-    const inv = await draftInvoice(c.env, c.a, c.user, { customer: (c.data.customer as string) ?? null, lines: [{ description: `${str(c.data.description) || str(c.data.plan)}: ${period} to ${until}`, quantity: 1, unitPrice: num(c.data.amount) }], reference: `${c.row.number} ${period}`, notes: `Made from BIZOMAT ERP subscription ${c.row.number}. Check the amounts, tax and accounts before approving.`, key: `invoice:sb:${c.a.companyId}:${c.row.id}:${period}`, sourceType: 'sb_subscription', sourceId: c.row.id });
+    const inv = await draftInvoice(c.env, c.a, c.user, { customer: (c.data.customer as string) ?? null, lines: [{ description: `${str(c.data.description) || str(c.data.plan)}: ${period} to ${until}`, quantity: 1, unitPrice: num(c.data.amount) }], reference: `${c.row.number} ${period}`, notes: `Made from KEVOS® ERP subscription ${c.row.number}. Check the amounts, tax and accounts before approving.`, key: `invoice:sb:${c.a.companyId}:${c.row.id}:${period}`, sourceType: 'sb_subscription', sourceId: c.row.id });
     // the next period, once (a repeated request finds the invoice made and the date already moved)
     const next = addMonths(period, months);
     await db
@@ -224,7 +224,7 @@ const ACTIONS: Record<string, Action> = {
   'cn_claim.invoice': async (c) => {
     const db = c.env.DB;
     if (!(num(c.data.thisClaim) > 0)) badState('This claim has nothing to invoice');
-    const inv = await draftInvoice(c.env, c.a, c.user, { customer: (c.data.customer as string) ?? null, lines: [{ description: `Progress claim ${c.row.number}: work to ${str(c.data.periodEnd)}, less retention and earlier claims`, quantity: 1, unitPrice: num(c.data.thisClaim) }], reference: `${c.row.number} progress claim`, notes: `Made from BIZOMAT ERP progress claim ${c.row.number} (certificate ${str(c.data.certificateReference)}). Retention held: ${(num(c.data.retention) / 100).toFixed(2)}.`, key: `invoice:cn_claim:${c.a.companyId}:${c.row.id}`, sourceType: 'cn_claim', sourceId: c.row.id });
+    const inv = await draftInvoice(c.env, c.a, c.user, { customer: (c.data.customer as string) ?? null, lines: [{ description: `Progress claim ${c.row.number}: work to ${str(c.data.periodEnd)}, less retention and earlier claims`, quantity: 1, unitPrice: num(c.data.thisClaim) }], reference: `${c.row.number} progress claim`, notes: `Made from KEVOS® ERP progress claim ${c.row.number} (certificate ${str(c.data.certificateReference)}). Retention held: ${(num(c.data.retention) / 100).toFixed(2)}.`, key: `invoice:cn_claim:${c.a.companyId}:${c.row.id}`, sourceType: 'cn_claim', sourceId: c.row.id });
     if (c.row.status !== 'invoiced') await db.batch(statusStmts(db, c.a, c.def, c.row, 'invoiced', `Draft invoice made in Finance for ${c.row.number}`));
     return { record: await loadRow(db, c.a.companyId, c.def, c.row.id), message: inv.existing ? 'The draft invoice was already made' : 'Draft invoice made in Finance', link: inv.url };
   },
@@ -237,7 +237,7 @@ const ACTIONS: Record<string, Action> = {
     if (!rate) throw new HttpError(400, 'Give the rate an hour');
     const hours = num(c.data.billableHours);
     if (!(hours > 0)) badState('This timesheet has no billable hours');
-    const inv = await draftInvoice(c.env, c.a, c.user, { customer, lines: [{ description: `${str(c.data.summary)}: billable hours (${c.row.number})`, quantity: hours, unitPrice: rate }], reference: `${c.row.number} timesheet`, notes: `Made from BIZOMAT ERP timesheet ${c.row.number}. Check the amounts, tax and accounts before approving.`, key: `invoice:ts:${c.a.companyId}:${c.row.id}`, sourceType: 'ts_sheet', sourceId: c.row.id });
+    const inv = await draftInvoice(c.env, c.a, c.user, { customer, lines: [{ description: `${str(c.data.summary)}: billable hours (${c.row.number})`, quantity: hours, unitPrice: rate }], reference: `${c.row.number} timesheet`, notes: `Made from KEVOS® ERP timesheet ${c.row.number}. Check the amounts, tax and accounts before approving.`, key: `invoice:ts:${c.a.companyId}:${c.row.id}`, sourceType: 'ts_sheet', sourceId: c.row.id });
     if (c.row.status !== 'billed') await db.batch(statusStmts(db, c.a, c.def, c.row, 'billed', `Draft invoice made in Finance for ${c.row.number}: ${hours} hours`, { ...c.data, billedRate: rate, billedCustomer: customer }));
     return { record: await loadRow(db, c.a.companyId, c.def, c.row.id), message: inv.existing ? 'The draft invoice was already made' : 'Draft invoice made in Finance', link: inv.url };
   },

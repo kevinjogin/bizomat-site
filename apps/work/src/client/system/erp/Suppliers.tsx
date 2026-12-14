@@ -1,4 +1,4 @@
-// BIZOMAT ERP: Procurement at /erp/c/<company>/procurement. Release 1: the supplier master. Suppliers are approved, put
+// KEVOS® ERP: Procurement at /erp/c/<company>/procurement. Release 1: the supplier master. Suppliers are approved, put
 // on hold or blocked by a procurement manager who did not create them; an ABN's form and check digits are checked,
 // nothing more. Payment stays in Finance: a supplier links to the Finance supplier contact it is paid as. Release 2
 // (Purchasing.tsx): requisitions, requests for quotation, purchase orders, goods receipts and supplier performance.

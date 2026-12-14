@@ -8,16 +8,15 @@ const env = (import.meta as { env?: Record<string, string | undefined> }).env ??
 const siteUrl = /^https:\/\/[a-z0-9.-]+$/i.test(env.PUBLIC_SITE_URL ?? '') ? (env.PUBLIC_SITE_URL as string) : 'https://bizomat.ai';
 
 export const SITE = {
-  name: 'BIZOMAT',
-  /** The business's former name. KEVOS® is a registered Australian trade mark; BIZOMAT is not registered. */
-  formerName: PLATFORM.formerName,
+  name: 'KEVOS®',
+  registeredMark: PLATFORM.registeredMark,
   /** Canonical address. bizomat.ai by default; set PUBLIC_SITE_URL at build time while another host serves the site. */
   url: siteUrl,
   locale: 'en-AU',
   ogLocale: 'en_AU',
   country: 'Australia',
   /** Default <title> on the homepage and fallback description everywhere else. */
-  title: 'BIZOMAT | Business Intelligence & Automation',
+  title: 'KEVOS® | Business Intelligence & Automation',
   description: PLATFORM.description,
   /** One-line brand statement used in the footer and structured data. */
   statement: PLATFORM.statement,
@@ -34,7 +33,7 @@ export const SITE = {
   social: [] as Array<{ label: string; href: string }>,
   /** Default social sharing image in /public (1200 × 630). */
   ogImage: '/brand/bizomat-social.png',
-  /** The BIZOMAT wordmark (shared/brand): navy with the teal connector on light, white on dark. */
+  /** The KEVOS® wordmark (shared/brand): navy with the teal connector on light, white on dark. */
   logo: {
     svg: '/brand/bizomat-logo-light.svg',
     width: 2329,
@@ -64,10 +63,10 @@ export const SITE = {
   assistant: {
     // Off since 1 Nov 2026: the homepage question box (discovery) replaced the floating chat.
     enabled: false,
-    name: 'BIZOMAT Assistant',
+    name: 'KEVOS® Assistant',
     endpoint: '/api/chat',
     /** Conversation starters in the assistant and on the REACHOS page. */
-    starters: ['Help me explore BIZOMAT', 'I have a question about Tools', 'I have a question about Library', 'I have an idea or suggestion', 'I want to discuss a collaboration'],
+    starters: ['Help me explore KEVOS®', 'I have a question about Tools', 'I have a question about Library', 'I have an idea or suggestion', 'I want to discuss a collaboration'],
   },
   /** Jurisdiction stated in the Terms page. Confirm before launch. */
   jurisdiction: 'New South Wales, Australia',
@@ -108,8 +107,8 @@ export const LEARN_LINKS: readonly NavChild[] = [
 export const NAV: readonly NavItem[] = [
   // Home | Systems | Resources | Marketplace | About | Contact (owner, 14 Nov 2026; 20 Nov 2026: "SYSTEMS as a single menu
   // item, with LEARN as a submenu under SYSTEMS"; Marketplace, a separate item after Resources, 25 and 26 Nov 2026).
-  // Systems is BIZOMAT's business software on one page (src/config/systems.ts), and its menu holds two groups: the
-  // systems, and Learn (the Knowledge Centre, one page). The applications open inside BIZOMAT ERP. Resources stay free
+  // Systems is KEVOS®'s business software on one page (src/config/systems.ts), and its menu holds two groups: the
+  // systems, and Learn (the Knowledge Centre, one page). The applications open inside KEVOS® ERP. Resources stay free
   // and public. tests/navigation.test.ts checks this design.
   { label: 'Home', href: '/' },
   {
@@ -118,14 +117,14 @@ export const NAV: readonly NavItem[] = [
       {
         label: 'Systems', children: [
           { label: 'All systems', href: SYSTEMS_HOME, description: 'Every system, on one page.' },
-          // Every module of BIZOMAT ERP, listed on /systems/ (owner, 21 Nov 2026; src/data/erp-modules.ts).
+          // Every module of KEVOS® ERP, listed on /systems/ (owner, 21 Nov 2026; src/data/erp-modules.ts).
           { label: `All ${ERP_MODULES.length} modules`, href: `${SYSTEMS_HOME}#modules`, description: 'Every ERP module and where it stands.' },
           ...SYSTEMS.map((s) => ({ label: s.name, href: s.url, description: s.kind, status: s.status === 'planned' ? 'Planned' : undefined })),
         ],
       },
       { label: 'Learn', children: LEARN_LINKS },
     ],
-    action: { label: 'Open BIZOMAT ERP', href: APP_LINKS.erp.home, description: 'Sign in to your company\'s workspace.', external: true },
+    action: { label: 'Open KEVOS® ERP', href: APP_LINKS.erp.home, description: 'Sign in to your company\'s workspace.', external: true },
   },
   {
     label: 'Resources', href: '/resources/', children: [
@@ -135,22 +134,22 @@ export const NAV: readonly NavItem[] = [
       { label: 'All resources', href: '/resources/', description: 'Free for everyone, no sign-in.' },
     ],
   },
-  // BIZOMAT Marketplace and Intelligence (owner's brief "BIZOMAT Marketplace, Phase 1", 25 Nov 2026: "Marketplace
+  // KEVOS® Marketplace and Intelligence (owner's brief "KEVOS® Marketplace, Phase 1", 25 Nov 2026: "Marketplace
   // navigation and public landing page"): free supplier search and requests for quotation; research for everyone. A
   // separate item after Resources (owner, 26 Nov 2026), never inside Systems or Resources.
   {
     label: 'Marketplace', href: '/marketplace/', children: [
       { label: 'Find suppliers', href: '/marketplace/suppliers/', description: 'Industrial suppliers by capability, category and state.' },
       { label: 'Products and services', href: '/marketplace/listings/', description: 'What approved suppliers make and do.' },
-      { label: 'List your business', href: '/marketplace/#list', description: 'A free supplier profile, reviewed by BIZOMAT.' },
+      { label: 'List your business', href: '/marketplace/#list', description: 'A free supplier profile, reviewed by KEVOS®.' },
       { label: 'Research and insights', href: '/intelligence/', description: 'Findings from public data and voluntary surveys.' },
-      { label: 'About the Marketplace', href: '/marketplace/', description: 'How it works, what BIZOMAT checks, and what it does not.' },
+      { label: 'About the Marketplace', href: '/marketplace/', description: 'How it works, what KEVOS® checks, and what it does not.' },
     ],
   },
   {
     label: 'About', href: '/engine-room/', children: [
-      { label: 'The Engine Room', href: '/engine-room/', description: 'Who builds BIZOMAT, and the proof that it works.' },
-      { label: 'From the founder', href: '/engine-room/#founder', description: 'Why BIZOMAT exists, in its founder\'s words.' },
+      { label: 'The Engine Room', href: '/engine-room/', description: 'Who builds KEVOS®, and the proof that it works.' },
+      { label: 'From the founder', href: '/engine-room/#founder', description: 'Why KEVOS® exists, in its founder\'s words.' },
       { label: 'Test record', href: '/engine-room/#tests', description: 'Every suite that was run, with its result.' },
     ],
   },
@@ -158,8 +157,8 @@ export const NAV: readonly NavItem[] = [
 ] as const;
 
 /** The header's Sign in (owner, 20 Nov 2026: "as now everything is set under one sign in, remove double account sign in"):
- * one BIZOMAT account and one sign-in, at BIZOMAT ERP, where every system opens. CAD Automation is under Products and
- * Engineering there, and its own page takes the same account (Continue with BIZOMAT). */
+ * one KEVOS® account and one sign-in, at KEVOS® ERP, where every system opens. CAD Automation is under Products and
+ * Engineering there, and its own page takes the same account (Continue with KEVOS®). */
 export const SIGN_IN = { label: 'Sign in', href: APP_LINKS.erp.signIn } as const;
 /** Breadcrumb labels for the two libraries. */
 export const CRUMB = { tools: 'Tools', library: 'Library' } as const;
@@ -195,7 +194,7 @@ export const FOOTER_NAV = {
     { href: '/how-it-works/', label: 'How It Works' },
   ],
   apps: [
-    { href: APP_LINKS.erp.signIn, label: 'Sign in to BIZOMAT ERP' },
+    { href: APP_LINKS.erp.signIn, label: 'Sign in to KEVOS® ERP' },
   ],
   legal: [
     { href: '/privacy/', label: 'Privacy Policy' },

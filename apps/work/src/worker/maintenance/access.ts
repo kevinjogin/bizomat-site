@@ -61,7 +61,7 @@ export async function loadMtAccess(db: D1Database, companyId: string, user: { id
     .bind(user.id, companyId)
     .first<{ id: string; name: string; suspended_at: number | null; role: CompanyRole; mt_role: string | null }>();
   if (reg) {
-    if (reg.suspended_at) throw new HttpError(423, 'This company account is suspended. Contact BIZOMAT support.');
+    if (reg.suspended_at) throw new HttpError(423, 'This company account is suspended. Contact KEVOS® support.');
     const { role, isDefault } = effectiveRole(reg.role, reg.mt_role);
     return { companyId: reg.id, kind: 'registered', companyName: reg.name, companyRole: reg.role, userId: user.id, userName: user.name, role, roleIsDefault: isDefault };
   }

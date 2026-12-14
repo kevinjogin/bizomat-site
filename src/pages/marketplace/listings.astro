@@ -1,5 +1,5 @@
 ---
-// BIZOMAT Marketplace: the product and service directory (/marketplace/listings/). Published products and services of
+// KEVOS® Marketplace: the product and service directory (/marketplace/listings/). Published products and services of
 // approved suppliers, by words, kind, category and state, from the ERP's public API (/erp/api/marketplace-public/listings),
 // which answers only while the owner's flag marketplace_public is on. Each result links to its supplier's public
 // profile. Results are built with DOM methods, never as HTML from the data.
@@ -12,8 +12,8 @@ import Button from '../../components/Button.astro';
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Marketplace', href: '/marketplace/' }, { label: 'Products and services', href: '/marketplace/listings/' }];
 const states = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'];
 ---
-<BaseLayout title="Products and services: BIZOMAT Marketplace" description="Products and services listed by approved industrial suppliers in the BIZOMAT Marketplace, by kind, category and state. Free to search." breadcrumbs={crumbs}>
-  <Hero eyebrow="BIZOMAT Marketplace" title="Products and services" lead="What approved suppliers make and do, as they list it. Open a supplier's profile to ask it to quote.">
+<BaseLayout title="Products and services: KEVOS® Marketplace" description="Products and services listed by approved industrial suppliers in the KEVOS® Marketplace, by kind, category and state. Free to search." breadcrumbs={crumbs}>
+  <Hero eyebrow="KEVOS® Marketplace" title="Products and services" lead="What approved suppliers make and do, as they list it. Open a supplier's profile to ask it to quote.">
     <Breadcrumb items={crumbs} slot="before" />
   </Hero>
   <section class="ml-section" aria-labelledby="ml-form-title">
@@ -29,7 +29,7 @@ const states = ['ACT', 'NSW', 'NT', 'QLD', 'SA', 'TAS', 'VIC', 'WA'];
       <p class="ml-status" data-ml-status role="status" aria-live="polite"></p>
       <ol class="ml-results" data-ml-results></ol>
       <nav class="ml-pager" data-ml-pager aria-label="Result pages"></nav>
-      <p class="ml-note">Listings are the suppliers' own descriptions. BIZOMAT checks business identity and records documents it has sighted; it does not certify suppliers or assess the quality of their products, services or work.</p>
+      <p class="ml-note">Listings are the suppliers' own descriptions. KEVOS® checks business identity and records documents it has sighted; it does not certify suppliers or assess the quality of their products, services or work.</p>
     </Container>
   </section>
 

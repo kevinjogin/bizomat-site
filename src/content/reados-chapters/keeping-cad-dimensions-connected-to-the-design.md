@@ -7,7 +7,7 @@ tags:
   - design
   - validation
   - manufacturing
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

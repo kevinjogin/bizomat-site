@@ -257,7 +257,7 @@ function WorkspaceSettings() {
             </div>
           ) : null}
           <Hint>
-            Use the settings the ATO has recorded for your business. The GST report is a worksheet to help you prepare your BAS: check it before you lodge. BIZOMAT does not lodge with the ATO and is not certified tax software. Registering adds the standard GST codes if the workspace has none.
+            Use the settings the ATO has recorded for your business. The GST report is a worksheet to help you prepare your BAS: check it before you lodge. KEVOS® does not lodge with the ATO and is not certified tax software. Registering adds the standard GST codes if the workspace has none.
           </Hint>
         </fieldset>
       ) : null}
@@ -412,7 +412,7 @@ function NotificationPrefs() {
   };
   return (
     <section className="card card-pad stack">
-      <Hint>Your own choices, for every Finance workspace you belong to. {org.emailConnected ? '' : 'Email is not connected for BIZOMAT yet, so for now notifications appear in the app only.'}</Hint>
+      <Hint>Your own choices, for every Finance workspace you belong to. {org.emailConnected ? '' : 'Email is not connected for KEVOS® yet, so for now notifications appear in the app only.'}</Hint>
       <div className="crm-table-scroll">
         <table className="data-table">
           <thead>
@@ -545,7 +545,7 @@ function AuditTrail() {
               {rows.map((e) => (
                 <tr key={e.id}>
                   <td className="small">{dateTime(e.createdAt)}</td>
-                  <td className="small">{e.actorName ?? (e.actorId ? 'Former member' : 'BIZOMAT (scheduled)')}</td>
+                  <td className="small">{e.actorName ?? (e.actorId ? 'Former member' : 'KEVOS® (scheduled)')}</td>
                   <td className="small">{actionText(e.action)}</td>
                   <td className="small muted mono">{details(e)}</td>
                 </tr>
@@ -575,7 +575,7 @@ function DangerZone() {
   const remove = async () => {
     const ok = await confirm({
       title: `Delete ${org.name}?`,
-      message: 'Every member loses access at once, pending invitations stop working, and recurring records and scheduled reports stop. The records stay stored and can be recovered by a BIZOMAT operator on request.',
+      message: 'Every member loses access at once, pending invitations stop working, and recurring records and scheduled reports stop. The records stay stored and can be recovered by a KEVOS® operator on request.',
       confirmLabel: 'Delete the workspace',
       danger: true,
       typeToConfirm: org.name,
@@ -593,7 +593,7 @@ function DangerZone() {
   return (
     <section className="card card-pad stack crm-danger-zone">
       <h2 className="crm-subhead">Delete the workspace</h2>
-      <p className="muted small">Every member loses access at once and pending invitations stop working. The records stay stored and can be recovered by a BIZOMAT operator on request. To hand the workspace to someone else instead, transfer ownership in Team.</p>
+      <p className="muted small">Every member loses access at once and pending invitations stop working. The records stay stored and can be recovered by a KEVOS® operator on request. To hand the workspace to someone else instead, transfer ownership in Team.</p>
       <div>
         <button className="btn danger" onClick={remove}>Delete {org.name}</button>
       </div>

@@ -1,4 +1,4 @@
-/* BIZOMAT discovery: the homepage question box and its results (src/components/discovery/*, src/scripts/discovery.ts). */
+/* KEVOS® discovery: the homepage question box and its results (src/components/discovery/*, src/scripts/discovery.ts). */
 
 /* ---------- Question box ---------- */
 .dq { margin-top: clamp(1.4rem, 3vw, 2rem); max-width: 46rem; }

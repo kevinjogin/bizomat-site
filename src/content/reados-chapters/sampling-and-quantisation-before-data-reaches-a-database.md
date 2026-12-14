@@ -7,7 +7,7 @@ tags:
   - manufacturing
   - systems
   - quality
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

@@ -56,12 +56,12 @@ class Bundle {
   }
 }
 
-// ------------------------------------------------------------------ BIZOMAT WHS in the company export
+// ------------------------------------------------------------------ KEVOS® WHS in the company export
 //
-// The company export gives no more of BIZOMAT WHS than the app shows a person who reads the registers without the
+// The company export gives no more of KEVOS® WHS than the app shows a person who reads the registers without the
 // 'confidential' or 'health' capability (whs/access.ts), whoever asks for it. The owner and administrators who ask
 // read medical details nowhere in the app (unless they are the company's only member), and confidential reports only
-// while the company has no WHS manager or health officer; an export is a copy that leaves BIZOMAT, so it holds neither,
+// while the company has no WHS manager or health officer; an export is a copy that leaves KEVOS®, so it holds neither,
 // ever:
 //   - never the health records (whs_health: medical treatment details, read only by health officers; under the model
 //     WHS Regulations, r 378(2), a worker's health monitoring results are not given to another person without the
@@ -211,7 +211,7 @@ export const WHS_EXPORT: Record<string, WhsExport> = {
 };
 
 export const WHS_EXPORT_NOTE =
-  'Confidential health and safety records are not in this export. Health records (medical treatment details, first aid treatment and the health information people share for emergencies), records marked confidential (such as psychosocial reports) and everything that belongs to them stay in BIZOMAT WHS, for the health officers and WHS staff who may read them.';
+  'Confidential health and safety records are not in this export. Health records (medical treatment details, first aid treatment and the health information people share for emergencies), records marked confidential (such as psychosocial reports) and everything that belongs to them stay in KEVOS® WHS, for the health officers and WHS staff who may read them.';
 
 async function columns(db: D1Database, table: string): Promise<string[]> {
   return (await db.prepare(`SELECT name FROM pragma_table_info('${table}')`).all<{ name: string }>()).results.map((r) => r.name);
@@ -236,7 +236,7 @@ async function companyAllowsPersonal(db: D1Database, companyId: string | null): 
 }
 
 /**
- * A person's own data. It holds no BIZOMAT WHS records at all (no whs_ table): a WHS report is the company's record,
+ * A person's own data. It holds no KEVOS® WHS records at all (no whs_ table): a WHS report is the company's record,
  * and the health and confidential ones are read only by the people WHS allows (whs/access.ts). WHS alerts are in
  * whs_alerts, not notifications, and WHS writes nothing to the audit log, so none reach this export either.
  */
@@ -354,7 +354,7 @@ export async function runExports(env: Env, at = now(), max = 2) {
           userId: x.user_id,
           to: u.email,
           toName: u.name,
-          data: { template: 'notification', organisation: 'BIZOMAT', title: 'Your data export is ready', body: `Your ${x.scope} export is ready for ${LINK_DAYS} days. Download it from your account settings (Export your data) while signed in.`, url: null },
+          data: { template: 'notification', organisation: 'KEVOS®', title: 'Your data export is ready', body: `Your ${x.scope} export is ready for ${LINK_DAYS} days. Download it from your account settings (Export your data) while signed in.`, url: null },
           idempotencyKey: `export:${x.id}`,
           sensitive: true,
         }).catch(() => null);

@@ -1,4 +1,4 @@
-// BIZOMAT operational excellence tools
+// KEVOS® operational excellence tools
 window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
   "inventory-accuracy": {
     "purpose": "Compare exact record accuracy with tolerance based accuracy using one count per item and location.",
@@ -39,7 +39,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Oracle, Defining Cycle Count Classes, https://docs.oracle.com/cd/A60725_05/html/comnls/us/inv/ccclass.htm",
       "Microsoft Learn, Cycle counting, https://learn.microsoft.com/en-us/dynamics365/supply-chain/warehousing/cycle-counting",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "stock-variance": {
@@ -81,7 +81,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Oracle, Defining Cycle Count Classes, https://docs.oracle.com/cd/A60725_05/html/comnls/us/inv/ccclass.htm",
       "Microsoft Learn, Cycle counting, https://learn.microsoft.com/en-us/dynamics365/supply-chain/warehousing/cycle-counting",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "cycle-counting-planner": {
@@ -127,7 +127,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Oracle, Defining Cycle Count Classes, https://docs.oracle.com/cd/A60725_05/html/comnls/us/inv/ccclass.htm",
       "Microsoft Learn, Cycle counting, https://learn.microsoft.com/en-us/dynamics365/supply-chain/warehousing/cycle-counting",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "kanban-cards": {
@@ -171,7 +171,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Lean Enterprise Institute, Material Handling, https://www.lean.org/lexicon-terms/material-handling/",
       "Lean Enterprise Institute, Paced Withdrawal, https://www.lean.org/lexicon-terms/paced-withdrawal/",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "two-bin-replenishment": {
@@ -215,7 +215,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Lean Enterprise Institute, Material Handling, https://www.lean.org/lexicon-terms/material-handling/",
       "Lean Enterprise Institute, Paced Withdrawal, https://www.lean.org/lexicon-terms/paced-withdrawal/",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   },
   "milk-run-planner": {
@@ -259,7 +259,7 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Lean Enterprise Institute, Material Handling, https://www.lean.org/lexicon-terms/material-handling/",
       "Lean Enterprise Institute, Paced Withdrawal, https://www.lean.org/lexicon-terms/paced-withdrawal/",
-      "BIZOMAT original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
+      "KEVOS® original classroom comparison. The stated time boundaries, limits and decision rules belong to this example."
     ]
   }
 });

@@ -1,6 +1,6 @@
-// Incident to action (BIZOMAT WHS Release 1): an incident reported from a phone, responded to, classified,
+// Incident to action (KEVOS® WHS Release 1): an incident reported from a phone, responded to, classified,
 // investigated, given a person's notification decision and submission record, and closed once its actions are verified.
-// BIZOMAT never decides whether an incident must be notified and sends nothing to a regulator; the legal packs are Not
+// KEVOS® never decides whether an incident must be notified and sends nothing to a regulator; the legal packs are Not
 // verified until a platform administrator verifies them (tests/whs-claims.test.ts).
 import type { Workflow } from '../types.ts';
 
@@ -14,7 +14,7 @@ const workflow: Workflow = {
     { guide: 'whs', label: 'Report', detail: 'Anyone in the company reports the incident with Report an incident. A serious one alerts the WHS managers in the app and by email.' },
     { guide: 'whs', label: 'Response and classification', detail: 'A WHS officer records the immediate response and classifies the incident: kind, severity, outcome, body part and nature of injury. Every later change is kept.' },
     { guide: 'whs', label: 'Investigation', detail: 'A lead investigator and team record the timeline, witness statements, evidence and root cause; a WHS manager who did not lead or submit it approves it.' },
-    { guide: 'whs', label: 'Regulator notification record', detail: 'The incident is checked against its site\'s jurisdiction rules. A WHS manager decides, with reasons, and records the submission made to the regulator outside BIZOMAT.' },
+    { guide: 'whs', label: 'Regulator notification record', detail: 'The incident is checked against its site\'s jurisdiction rules. A WHS manager decides, with reasons, and records the submission made to the regulator outside KEVOS®.' },
     { guide: 'whs', label: 'Actions', detail: 'Corrective and preventive actions with a responsible person, due date and, where asked, evidence; verified by someone other than the person who completed them.' },
     { guide: 'whs', label: 'Verification and closure', detail: 'A WHS manager closes the incident once every action is verified and the notification decision or submission is recorded.' },
     { guide: 'reports', label: 'Registers and dashboard', detail: 'The incident and actions registers, the WHS dashboard and its injury frequency rates, and each person\'s Health and safety items in My Work.' },
@@ -40,7 +40,7 @@ const workflow: Workflow = {
   },
   faqs: [
     { q: 'Who is alerted about a serious incident?', a: 'The WHS managers, in the app and by email, as soon as the report is sent. The example company sends no email. A serious incident is one of severity serious or critical, an outcome of death or hospital in-patient treatment, or a dangerous occurrence.' },
-    { q: 'Does BIZOMAT decide whether to notify the regulator, or notify it?', a: 'Neither. A WHS manager decides and records the reasons, and a person notifies the regulator outside BIZOMAT, then records the submission. A due time is shown only from a rule that a platform administrator has verified and that is in effect on the incident\'s date (see /learn/whs/).' },
+    { q: 'Does KEVOS® decide whether to notify the regulator, or notify it?', a: 'Neither. A WHS manager decides and records the reasons, and a person notifies the regulator outside KEVOS®, then records the submission. A due time is shown only from a rule that a platform administrator has verified and that is in effect on the incident\'s date (see /learn/whs/).' },
     { q: 'Why can I not move the incident to corrective action?', a: 'An incident marked To be investigated moves on only when its investigation is approved, and approving it moves the incident to Corrective action by itself. To corrective action is for an incident that is not being investigated.' },
     { q: 'Why can I not close the incident?', a: 'Every action must be verified, and the notification decision (and any submission) recorded, before a WHS manager can close it.' },
     { q: 'Where do overdue actions show?', a: 'On the Health and Safety overview, in the Actions register with the overdue filter, and in My Work under Health and safety. Each overdue action is also escalated once in the app to the responsible person and the WHS managers.' },

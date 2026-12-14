@@ -1,5 +1,5 @@
 ---
-// The BIZOMAT wordmark for panels and diagrams (the word alone, with the teal forward arrow in its B).
+// The KEVOS® wordmark for panels and diagrams (the word alone, with the teal forward arrow in its B).
 import { WORDMARK_VIEWBOX } from '../data/bizomat-brand.ts';
 const [, , wordW, wordH] = WORDMARK_VIEWBOX.split(' ').map(Number);
 interface Props {
@@ -7,7 +7,7 @@ interface Props {
   height?: number;
   label?: string;
 }
-const { class: className, height = 18, label = 'BIZOMAT' } = Astro.props;
+const { class: className, height = 18, label = 'KEVOS®' } = Astro.props;
 const sizeClass = height <= 14 ? 'logo--hero-small' : height <= 18 ? 'logo--hero' : height >= 28 ? 'logo--large' : 'logo--default';
 ---
 <span

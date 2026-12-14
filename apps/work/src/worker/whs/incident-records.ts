@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream A: the notifiable incident record (docs/whs/design/design-w2.md, sections 3 I and 6.1):
+// KEVOS® WHS, Release W2, stream A: the notifiable incident record (docs/whs/design/design-w2.md, sections 3 I and 6.1):
 // the notice's telephone details and what followed it, the site preservation record, and the people of an incident with
 // their jurisdiction fields and, for health officers only, their health details.
 //
@@ -9,7 +9,7 @@
 //   GET, PUT /c/:company/incidents/:id/people/:pid/health                  health officers
 //   GET  /c/:company/incident-records, /incident-records/injury-register, /incident-records/coding
 //
-// BIZOMAT never decides whether an incident is notifiable and sends nothing to a regulator: these are records of what
+// KEVOS® never decides whether an incident is notifiable and sends nothing to a regulator: these are records of what
 // people did. How notice was given is worked out from the submission's method (never stored twice). Jurisdiction fields
 // show only for sites whose pack has an active rule of kind record_fields (Not verified), and only to WHS staff.
 import { Hono } from 'hono';

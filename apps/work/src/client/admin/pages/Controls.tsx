@@ -501,7 +501,7 @@ export default function Controls() {
       return (
         <div className="ac-stack">
           <Card title="Two-factor sign-in first">
-            <p>The Control Centre changes how BIZOMAT behaves for every company, so it needs two-factor sign-in.</p>
+            <p>The Control Centre changes how KEVOS® behaves for every company, so it needs two-factor sign-in.</p>
             <div className="row"><Link className="btn primary" to="/admin/security">Go to Security</Link></div>
           </Card>
         </div>
@@ -535,7 +535,7 @@ export default function Controls() {
           enforces it and keeps every change in the history. A flag whose release is not built yet is stored and does nothing until then.
         </p>
       </PageIntro>
-      {d.billingLocked ? <p className="billing-banner info">Billing is locked on the server (BIZOMAT_BILLING_LOCK): BIZOMAT is free, and the billing mode cannot be set to paid.</p> : null}
+      {d.billingLocked ? <p className="billing-banner info">Billing is locked on the server (BIZOMAT_BILLING_LOCK): KEVOS® is free, and the billing mode cannot be set to paid.</p> : null}
       {GROUPS.map((g) => (
         <div key={g.title} className="ac-stack">
           <h2 className="ac-h2">{g.title}</h2>

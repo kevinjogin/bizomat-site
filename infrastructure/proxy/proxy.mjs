@@ -1,4 +1,4 @@
-// BIZOMAT edge proxy: the HTTP server. Fly's edge sends every request for every BIZOMAT host here; this server
+// KEVOS® edge proxy: the HTTP server. Fly's edge sends every request for every KEVOS® host here; this server
 // picks the backend by Host header and, on bizomat.ai, by path (routes.mjs) and passes the request on over the
 // private network, streaming both bodies (nothing is buffered: big uploads, long polls, server-sent events and
 // WebSockets pass straight through).
@@ -51,7 +51,7 @@ function errCode(err) {
  * @param {Function} [deps.resolve]  DNS lookup (tests)
  * @returns {{server: http.Server, upstreams: object, close: () => Promise<void>, stats: () => object}}
  */
-/** True when the answer comes from a signed-in application (BIZOMAT ERP and its tools, or CAD Automation): their pages
+/** True when the answer comes from a signed-in application (KEVOS® ERP and its tools, or CAD Automation): their pages
  * are kept out of search engines (headers.mjs, clientResponseHeaders). The website (web) stays indexable. */
 export function isApp(d) {
   return d.upstream === 'work' || d.upstream === 'cad';
@@ -291,6 +291,7 @@ export function createProxy(config, { log = defaultLog, resolve } = {}) {
       path: target.path,
       query: target.query,
       previewCookie: readCookie(req.headers.cookie, PREVIEW_COOKIE),
+      kevosPrimary: config.kevosPrimary,
       previewRouting: config.previewRouting,
       tasksOrigin: config.tasksOrigin,
     });
@@ -398,6 +399,7 @@ export function createProxy(config, { log = defaultLog, resolve } = {}) {
       path: target.path,
       query: target.query,
       previewCookie: readCookie(req.headers.cookie, PREVIEW_COOKIE),
+      kevosPrimary: config.kevosPrimary,
       previewRouting: config.previewRouting,
       tasksOrigin: config.tasksOrigin,
     });

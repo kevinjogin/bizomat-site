@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2: Inventory at /erp/c/<company>/inventory: stock per product and per location, lot and serial;
+// KEVOS® ERP, Release 2: Inventory at /erp/c/<company>/inventory: stock per product and per location, lot and serial;
 // warehouses and their location tree with QR labels; the movement ledger; reservations, issues, transfers, quarantine,
 // returns and scrap; adjustments with approval above the company's threshold; stocktakes and cycle counts; valuation;
 // traceability; and the warehouse screen for phones (WarehouseScreen.tsx). The server decides what each person may do.
@@ -615,7 +615,7 @@ function LabelsPage({ companyId }: { companyId: string }) {
   return (
     <div className="stack">
       <div className="row wrap no-print">
-        <p className="muted small grow">QR codes made by BIZOMAT itself (no outside service). Scan them with the warehouse screen, or type the code under each.</p>
+        <p className="muted small grow">QR codes made by KEVOS® itself (no outside service). Scan them with the warehouse screen, or type the code under each.</p>
         <button className="btn primary" onClick={() => window.print()}><Icon name="file" /> Print</button>
       </div>
       <div className="erp-labels">

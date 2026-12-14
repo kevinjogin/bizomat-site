@@ -4,8 +4,8 @@ subtitle: Follow one component lot through 12,000 window handles
 description: Rebuild a batch history, untangle rework and account for every unit in a simulated recall. Test the evidence behind a management update.
 category: Manufacturing
 tags: [manufacturing, operations, process-improvement, quality]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-14

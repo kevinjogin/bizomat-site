@@ -6,7 +6,7 @@
 //   afterwards (`.\cloudflare.ps1 deploy website`, which sets BIZOMAT_DEPLOY=website).
 // - A deploy goes through only from the laptop tool, from a checkout with no changes that is exactly origin/main:
 //   on 8 Oct 2026 a manual deploy from a checkout 145 commits behind replaced the site with an old design.
-// - The configuration must be the Worker `bizomat` and never take kevos.com: kevos.com is BIZOMAT's former domain,
+// - The configuration must be the Worker `bizomat` and never take kevos.com: kevos.com is KEVOS®'s former domain,
 //   which is to reach the Fly app `bizomat`, whose proxy redirects it to bizomat.ai with the path kept (the approved
 //   plan, docs/BIZOMAT-DEPLOYMENT.md, section 6). No Worker of this repository answers for it.
 

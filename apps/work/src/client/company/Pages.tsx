@@ -705,7 +705,7 @@ export function Tools() {
         })}
         <section className="card card-pad stack co-tool-card">
           <h2 className="crm-subhead">CAD Automation</h2>
-          <p className="muted small">Your AI assistant builds and checks SOLIDWORKS models on your own computer. It takes the same BIZOMAT account: choose Continue with BIZOMAT.</p>
+          <p className="muted small">Your AI assistant builds and checks SOLIDWORKS models on your own computer. It takes the same KEVOS® account: choose Continue with KEVOS®.</p>
           <div><a className="btn sm" href="/cad/">Open</a></div>
         </section>
       </div>
@@ -774,8 +774,8 @@ function VerificationCard({ companyId }: { companyId: string }) {
         {v.registration?.number ? <span className="muted small"> · {v.registration.type} {v.registration.number}{v.registration.country ? ` (${v.registration.country})` : ''}</span> : null}
       </p>
       <p className="muted small">
-        {v.checksOn ? 'BIZOMAT checks the company with its country’s register where one can be asked, and again every 30 days.' : 'Automatic registry checks are not switched on yet; the status is shown for information.'}
-        {v.enforced ? ' Until the company is verified, its tools stay closed.' : ''} Only the register or a BIZOMAT review sets the status.
+        {v.checksOn ? 'KEVOS® checks the company with its country’s register where one can be asked, and again every 30 days.' : 'Automatic registry checks are not switched on yet; the status is shown for information.'}
+        {v.enforced ? ' Until the company is verified, its tools stay closed.' : ''} Only the register or a KEVOS® review sets the status.
       </p>
       <div className="row">
         {v.checksOn ? <button className="btn sm" disabled={busy} onClick={() => act(() => post(co(companyId, '/verification/check'), {}), 'Checked with the register')}>Check again</button> : null}
@@ -785,7 +785,7 @@ function VerificationCard({ companyId }: { companyId: string }) {
         </label>
       </div>
       <p className="muted small">
-        Documents are kept privately for BIZOMAT’s review. Before anyone can open one, a copy is scanned for malware on BIZOMAT’s server in Amsterdam, the Netherlands, and deleted there straight after. See the <a href="/privacy/">Privacy Policy</a>.
+        Documents are kept privately for KEVOS®’s review. Before anyone can open one, a copy is scanned for malware on KEVOS®’s server in Amsterdam, the Netherlands, and deleted there straight after. See the <a href="/privacy/">Privacy Policy</a>.
       </p>
       {v.status !== 'verified' ? (
         <form className="row" onSubmit={(e) => { e.preventDefault(); void act(() => post(co(companyId, '/verification/review'), { note }), 'Manual review asked for'); setNote(''); }}>
@@ -807,7 +807,7 @@ function VerificationCard({ companyId }: { companyId: string }) {
   );
 }
 
-/** BIZOMAT support's access to the company (R5): who, why, until when; the owner and administrators can end it. */
+/** KEVOS® support's access to the company (R5): who, why, until when; the owner and administrators can end it. */
 export function SupportAccess({ companyId }: { companyId: string }) {
   const qc = useQueryClient();
   const toast = useToast();
@@ -815,9 +815,9 @@ export function SupportAccess({ companyId }: { companyId: string }) {
   const list = q.data ?? [];
   return (
     <section className="card card-pad stack">
-      <h2 className="crm-subhead">BIZOMAT support access</h2>
+      <h2 className="crm-subhead">KEVOS® support access</h2>
       <p className="muted small">
-        BIZOMAT support can look at the company's people, tools and registration only when they open access with a reason, for a few hours at most. They never sign in as anyone and never read records. Each time is listed here and in the company's activity.
+        KEVOS® support can look at the company's people, tools and registration only when they open access with a reason, for a few hours at most. They never sign in as anyone and never read records. Each time is listed here and in the company's activity.
       </p>
       {list.length === 0 ? <p className="small">Support has never opened access to this company.</p> : null}
       {list.map((g) => (
@@ -918,7 +918,7 @@ export function Settings() {
       {admin ? (
         <section className="card card-pad stack">
           <h2 className="crm-subhead">Export the company’s data</h2>
-          <p className="muted small">Every module of this company (projects, CRM, Finance, ERP, maintenance and safety records) as JSON and CSV, with attached files, in a ZIP file. Confidential health and safety records (health records and confidential reports) are not included: they stay in BIZOMAT for the people who may read them. It is prepared within about 15 minutes; download it from your account settings (Export your data) for 7 days.</p>
+          <p className="muted small">Every module of this company (projects, CRM, Finance, ERP, maintenance and safety records) as JSON and CSV, with attached files, in a ZIP file. Confidential health and safety records (health records and confidential reports) are not included: they stay in KEVOS® for the people who may read them. It is prepared within about 15 minutes; download it from your account settings (Export your data) for 7 days.</p>
           <div>
             <button className="btn sm" onClick={async () => {
               try {
@@ -982,8 +982,8 @@ const ACTIONS: Record<string, string> = {
   'tool.created': 'added a new tool',
   'tool.linked': 'linked a tool',
   'tool.unlinked': 'unlinked a tool',
-  'support.access_opened': 'BIZOMAT support opened access',
-  'support.viewed': 'BIZOMAT support looked at the company',
+  'support.access_opened': 'KEVOS® support opened access',
+  'support.viewed': 'KEVOS® support looked at the company',
   'support.access_ended': 'support access ended',
   'company.ownership_handed_over': 'became the owner when the owner’s account was disabled',
   'company.owner_disabled_no_successor': 'the owner’s account was disabled and nobody could take over',
@@ -1000,7 +1000,7 @@ export function Activity() {
         <section className="card card-pad">
           <ul className="crm-mini-list">
             {q.data.map((r) => (
-              <li key={r.id}><strong>{r.actor ?? 'BIZOMAT'}</strong> {ACTIONS[r.action] ?? r.action.replace(/[._]/g, ' ')} <span className="muted small">{timeAgo(r.at)}</span></li>
+              <li key={r.id}><strong>{r.actor ?? 'KEVOS®'}</strong> {ACTIONS[r.action] ?? r.action.replace(/[._]/g, ' ')} <span className="muted small">{timeAgo(r.at)}</span></li>
             ))}
           </ul>
         </section>

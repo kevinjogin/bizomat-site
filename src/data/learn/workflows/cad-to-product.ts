@@ -46,7 +46,7 @@ const workflow: Workflow = {
         body: 'Ask, for example, "Export the drawing as PDF" or "Export the open part as a STEP file." Download it from the link the assistant gives you within one hour.',
       },
       {
-        title: 'Open the product in BIZOMAT ERP',
+        title: 'Open the product in KEVOS® ERP',
         body: 'Open Product Management, open the product and choose its Documents tab.',
         where: 'Documents',
       },

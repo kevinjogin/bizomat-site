@@ -1,4 +1,4 @@
-// The BIZOMAT ERP Knowledge Centre (/learn/, owner's brief of 20 Nov 2026): every guide complete (A to J where they
+// The KEVOS® ERP Knowledge Centre (/learn/, owner's brief of 20 Nov 2026): every guide complete (A to J where they
 // apply), every link real, every status honest, no claim the code does not back, and the coverage tracker in step.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -70,8 +70,8 @@ test('every guide is complete: what, purpose, who, access, tutorials, questions 
     }
     if (g.access) {
       assert.ok(g.access.path.length >= 1 && g.access.label.length > 0, `${at}: the access path is named`);
-      // CAD Automation opens inside BIZOMAT ERP too (owner, 20 Nov 2026): no guide links to its own pages at bizomat.ai/cad.
-      assert.match(g.access.href, /^https:\/\/bizomat\.ai\/erp(\/|$)/, `${at}: the access link opens BIZOMAT ERP`);
+      // CAD Automation opens inside KEVOS® ERP too (owner, 20 Nov 2026): no guide links to its own pages at bizomat.ai/cad.
+      assert.match(g.access.href, /^https:\/\/bizomat\.ai\/erp(\/|$)/, `${at}: the access link opens KEVOS® ERP`);
     }
     const ids = g.tutorials.map((t) => t.id);
     assert.equal(new Set(ids).size, ids.length, `${at}: tutorial ids are unique`);
@@ -145,9 +145,9 @@ const CLAIMS: readonly RegExp[] = [
   /\blegally (verified|approved|checked)\b/i,
   /\b(ensure|ensures|guarantee|guarantees|guaranteed|achieve|achieves)\s+(full\s+|legal\s+|regulatory\s+|WHS\s+|tax\s+)?compliance\b/i,
   /\bmeets?\s+(all\s+)?(your\s+|the\s+)?(legal|regulatory|statutory|WHS|OHS|tax)\s+(requirements|obligations)\b/i,
-  // BIZOMAT's own billing never issues tax invoices (CLAUDE.md); Finance's PDF for a GST-registered business is titled
-  // "Tax invoice" by the application itself, so only a claim about BIZOMAT's invoices is refused.
-  /\bBIZOMAT(?:'s|’s)? (?:own )?(?:invoices?|bills?|billing)\b[^.]{0,40}\btax invoices?\b/i,
+  // KEVOS®'s own billing never issues tax invoices (CLAUDE.md); Finance's PDF for a GST-registered business is titled
+  // "Tax invoice" by the application itself, so only a claim about KEVOS®'s invoices is refused.
+  /\bKEVOS®?(?:'s|’s)? (?:own )?(?:invoices?|bills?|billing)\b[^.]{0,40}\btax invoices?\b/i,
   /\bconfirmed with the register\b/i,
   /\b(trusted by|customers love|testimonial|award-winning|industry-leading|world-class)\b/i,
 ];
@@ -162,7 +162,7 @@ test('the Knowledge Centre makes no claim the code does not back', () => {
       assert.match(before, NEGATED, `${where}: "${m[0]}" is only allowed when the text says it is not so`);
     }
     assert.doesNotMatch(text, /A\$\s?\d|\$\s?\d|\bAUD\s?\d/, `${where}: no prices or amounts`);
-    assert.doesNotMatch(text, /\p{Extended_Pictographic}/u, `${where}: no emojis`);
+    assert.doesNotMatch(text.replaceAll("KEVOS®","KEVOS"), /\p{Extended_Pictographic}/u, `${where}: no emojis`);
     assert.doesNotMatch(text, /\bphone (number )?(is |was )?verified\b/i, `${where}: a phone number is never called verified (no SMS provider)`);
   }
 });

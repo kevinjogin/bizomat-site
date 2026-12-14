@@ -8,7 +8,7 @@ tags:
   - experimentation
   - process-improvement
   - validation
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -220,4 +220,4 @@ Changing one setting at a time feels controlled, but it can miss the interaction
 
 ---
 
-*Source: BIZOMAT notes. Figures in this article are illustrations, not data.*
+*Source: KEVOS® notes. Figures in this article are illustrations, not data.*

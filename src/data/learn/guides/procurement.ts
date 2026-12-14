@@ -26,7 +26,7 @@ const guide: Guide = {
     'Executives and viewers, who read without changing anything.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Procurement'],
+    path: ['KEVOS® ERP', 'Procurement'],
     href: 'https://bizomat.ai/erp/procurement',
     label: 'Open Procurement',
     note: 'Choose Procurement in the module rail: it opens in the company you used last. Its side menu lists Suppliers, Requisitions, Quotations, Purchase orders, Receipts, Purchase contracts, Purchase returns, Landed cost and Invoice matching.',
@@ -110,7 +110,7 @@ const guide: Guide = {
         },
         {
           title: 'Send each supplier its PDF',
-          body: 'In the Suppliers section, download each supplier’s PDF: it lists the items with empty columns for their price and lead time. Send it from your own email, then choose Record as sent. BIZOMAT does not email it for you yet.',
+          body: 'In the Suppliers section, download each supplier’s PDF: it lists the items with empty columns for their price and lead time. Send it from your own email, then choose Record as sent. KEVOS® does not email it for you yet.',
           where: 'Record as sent',
         },
         {
@@ -206,7 +206,7 @@ const guide: Guide = {
         },
         {
           title: 'Approve and record the payment in Finance',
-          body: 'In Finance and Accounting, Bills, someone whose Finance role may approve bills checks it against the supplier’s invoice and chooses Approve. When you have paid the supplier through your bank, choose Record a payment. BIZOMAT does not make the payment.',
+          body: 'In Finance and Accounting, Bills, someone whose Finance role may approve bills checks it against the supplier’s invoice and chooses Approve. When you have paid the supplier through your bank, choose Record a payment. KEVOS® does not make the payment.',
           where: 'Record a payment',
         },
       ],
@@ -327,7 +327,7 @@ const guide: Guide = {
       steps: [
         {
           title: 'Invite the supplier’s person',
-          body: 'Open the supplier, find Supplier portal, type their email address and choose Invite. They sign in or create a BIZOMAT account with that address and accept. They never become members of your company.',
+          body: 'Open the supplier, find Supplier portal, type their email address and choose Invite. They sign in or create a KEVOS® account with that address and accept. They never become members of your company.',
           where: 'Invite',
         },
         {
@@ -349,7 +349,7 @@ const guide: Guide = {
           body: 'Catalogue updates change the part number, price, lead time and minimum order you record for products the supplier sells you. New items are recorded for you to link to a product. Changes to contact details, contacts and certificates apply only once you accept. Bank details are never changed through the portal: confirm them by phone on a number you already hold.',
         },
       ],
-      after: 'Ending a person’s access closes the portal to them at once. Certificates are recorded as the supplier states them; BIZOMAT does not check them.',
+      after: 'Ending a person’s access closes the portal to them at once. Certificates are recorded as the supplier states them; KEVOS® does not check them.',
     },
   ],
   buttons: [
@@ -368,7 +368,7 @@ const guide: Guide = {
     { label: 'Amend', does: 'Reopens an approved, sent or partly received order to change it, keeping the version before.', when: 'When quantities, prices or dates change after approval.', after: 'It goes back through approval.' },
     { label: 'Receive goods', does: 'Records a goods receipt against the order and brings accepted goods into stock.', when: 'When a delivery arrives. Warehouse roles only.' },
     { label: 'Make a draft bill in Finance', does: 'Makes one draft supplier bill in Finance from the receipt.', when: 'After the receipt, by someone whose Finance role may create bills.', after: 'The bill is approved and its payment recorded in Finance.' },
-    { label: 'Invite', does: 'On a supplier’s Supplier portal: invites one of the supplier’s people by email.', when: 'When the supplier should answer orders, quote and invoice in BIZOMAT.' },
+    { label: 'Invite', does: 'On a supplier’s Supplier portal: invites one of the supplier’s people by email.', when: 'When the supplier should answer orders, quote and invoice in KEVOS®.' },
     { label: 'Accept', does: 'Under From the supplier portal: accepts an invoice (starting an invoice match), a catalogue update or a change of details.', when: 'After checking what the supplier sent.', after: 'Reject or Dispute asks for a note the supplier sees.' },
   ],
   faqs: [
@@ -381,7 +381,7 @@ const guide: Guide = {
       a: 'Yes, with Landed cost in Procurement. The charges on a purchase order are shared over the goods received on it, by value or quantity, and added to their stock value once someone else applies them. The share of goods already issued is shown and left out. Stock value is not posted to Finance’s ledger.',
     },
     {
-      q: 'Does BIZOMAT handle blanket purchase orders and supplier price agreements?',
+      q: 'Does KEVOS® handle blanket purchase orders and supplier price agreements?',
       a: 'Yes, as purchase contracts in Procurement. A blanket order agrees quantities and prices for products from one supplier between two dates; a price agreement agrees prices only. Release an order makes a draft purchase order at the agreed price, and released and remaining quantities are worked out from those orders. Releases beyond the agreed quantity, outside the dates, at another price or over the contract limit are refused.',
     },
     {
@@ -393,7 +393,7 @@ const guide: Guide = {
       a: 'Its total is above the company’s purchase order approval limit, it is in another currency than the company’s stock currency, or no limit is set (then a procurement manager approves every order). An ERP administrator sets the limit in Administration, Purchasing, inventory and manufacturing settings.',
     },
     {
-      q: 'Can BIZOMAT email the purchase order to the supplier?',
+      q: 'Can KEVOS® email the purchase order to the supplier?',
       a: 'Not yet. Email with the PDF attached is not available: download the PDF, send it from your own email, then choose Record as sent. Requests for quotation work the same way.',
     },
     {
@@ -410,7 +410,7 @@ const guide: Guide = {
     },
     {
       q: 'Does approving the bill pay the supplier?',
-      a: 'No. BIZOMAT does not connect to banks or make payments. Pay the supplier through your bank, then record the payment on the bill in Finance and Accounting (see /learn/finance/).',
+      a: 'No. KEVOS® does not connect to banks or make payments. Pay the supplier through your bank, then record the payment on the bill in Finance and Accounting (see /learn/finance/).',
     },
     {
       q: 'Is the supplier’s ABN looked up on the Australian Business Register?',

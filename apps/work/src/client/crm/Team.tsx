@@ -205,7 +205,7 @@ function Invitations() {
     <div className="stack">
       <form className="card card-pad stack" onSubmit={invite}>
         <h2 className="crm-subhead">Invite someone</h2>
-        <p className="muted small">They join with their BIZOMAT account (or create one with this address). The link works for 14 days and only for this address.</p>
+        <p className="muted small">They join with their KEVOS® account (or create one with this address). The link works for 14 days and only for this address.</p>
         <div className="crm-form-grid">
           <div className="field"><label htmlFor="inv-email">Email address</label><input id="inv-email" className="input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></div>
           <div className="field"><label htmlFor="inv-role">Role</label><select id="inv-role" className="select" value={role} onChange={(e) => setRole(e.target.value as CrmRole)}>{roles.map((r) => <option key={r} value={r}>{CRM_ROLE_LABELS[r]}</option>)}</select></div>
@@ -214,7 +214,7 @@ function Invitations() {
         <div><button className="btn primary" type="submit" disabled={busy || !email}>{busy ? 'Inviting…' : 'Send invitation'}</button></div>
         {link ? (
           <div className="info-box" role="status">
-            {link.delivery === 'queued' ? 'The invitation email is on its way. ' : 'Email is not connected for BIZOMAT, so no email was sent: share this link with them yourself. '}
+            {link.delivery === 'queued' ? 'The invitation email is on its way. ' : 'Email is not connected for KEVOS®, so no email was sent: share this link with them yourself. '}
             <div className="row">
               <input className="input" readOnly value={link.url} aria-label="Invitation link" onFocus={(e) => e.target.select()} />
               <button type="button" className="btn" onClick={() => navigator.clipboard?.writeText(link.url).then(() => toast('Link copied'))}>Copy</button>

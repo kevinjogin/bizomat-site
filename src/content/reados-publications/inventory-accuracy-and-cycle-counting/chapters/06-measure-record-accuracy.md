@@ -47,7 +47,7 @@ The counting plan visits high priority records more often. If the sample deliber
 
 A successful recount can close an exception without rewriting the original result. Preserve a second measure for final reconciled records. Rosa uses the first count to monitor process quality and the open exception list to manage follow up. A team that corrects every difference promptly can still have a recurring source of error worth addressing.
 
-Compare exact and accepted accuracy using a single first count per record. See the [BIZOMAT guide](/tools/inventory-accuracy/) for the inputs and use the [calculator](/tools/?tool=inventory-accuracy) to check the applicable step.
+Compare exact and accepted accuracy using a single first count per record. See the [KEVOS® guide](/tools/inventory-accuracy/) for the inputs and use the [calculator](/tools/?tool=inventory-accuracy) to check the applicable step.
 
 Review the preceding method in [Investigate before adjusting](/reados/publications/inventory-accuracy-and-cycle-counting/investigate-before-adjusting/).
 

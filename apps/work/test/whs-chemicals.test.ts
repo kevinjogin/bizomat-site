@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream B: hazardous chemicals and safety data sheets (docs/whs/design/design-w2.md, section
+// KEVOS® WHS, Release W2, stream B: hazardous chemicals and safety data sheets (docs/whs/design/design-w2.md, section
 // 10). The product master's hazard flag and its guard; who adds sheets; every member reading the current sheet through
 // WHS; one current version under two adds at once; superseded versions frozen; a register entry that names a product
 // never holding sheets of its own (the guard in the same transaction as the insert); linking moving the sheets without
@@ -25,7 +25,7 @@ async function product(owner: Client, co: string, name: string) {
   return owner.json('POST', `/api/erp/c/${co}/products`, { name, type: 'consumable' });
 }
 
-describe('BIZOMAT WHS W2: the product master and safety data sheets', () => {
+describe('KEVOS® WHS W2: the product master and safety data sheets', () => {
   it('lets product editors and WHS staff add sheets, keeps one current version and freezes superseded ones', async () => {
     const t = await team('SDS');
     await t.owner.json('PUT', `/api/erp/c/${t.co}/roles/${t.worker2.userId}`, { roles: ['engineer'] });

@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream C: emergency plans and drills.
+// KEVOS® WHS, Release W2 (the registers; docs/whs/design/design-w2.md, section 7), stream C: emergency plans and drills.
 // Everyone reads the plans in use (coordinator, wardens and the contacts they agreed to show, alarms, numbers, assembly
 // points, procedures). WHS staff keep them; WHS managers put a plan in use (one per site and area) and retire it. A
 // drill is recorded on a phone by WHS staff, the plan's coordinator or a warden, sent once; findings become actions.
@@ -47,7 +47,7 @@ export function EmergencyPage({ companyId, me }: { companyId: string; me: WhsMe 
   return (
     <div className="stack">
       <div className="row wrap">
-        <p className="muted small grow">BIZOMAT records the plans and drills; it never decides whether a plan is adequate, and contacts no emergency service.</p>
+        <p className="muted small grow">KEVOS® records the plans and drills; it never decides whether a plan is adequate, and contacts no emergency service.</p>
         {me.can.registers ? <button type="button" className="btn primary" onClick={() => setAdding(true)}><Icon name="plus" /> New plan</button> : null}
       </div>
       {q.error ? <ErrorBox error={q.error} retry={() => q.refetch()} /> : !q.data ? <Loading /> : !q.data.plans.length ? <EmptyState icon="alert" title="No emergency plans" /> : (

@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 4 part A: quality management (/api/erp/c/:company/...). Who may do what: access.ts
+// KEVOS® ERP, Release 4 part A: quality management (/api/erp/c/:company/...). Who may do what: access.ts
 // (quality.view, quality.plan, quality.plan_release, quality.inspect, quality.raise, quality.disposition, capa.propose,
 // capa.approve). Nonconformances and corrective actions: ncr.ts. Reports: quality-reports.ts.
 //

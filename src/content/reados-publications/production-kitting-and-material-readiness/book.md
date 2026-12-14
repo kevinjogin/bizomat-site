@@ -4,8 +4,8 @@ subtitle: Can we start the next 500 handles today?
 description: Follow a batch of window handles from the parts list to the shift meeting. Calculate complete kits, trace shortages and test a recovery plan.
 category: Manufacturing
 tags: [manufacturing, operations, process-improvement, quality]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-14

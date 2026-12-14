@@ -26,7 +26,7 @@ const guide: Guide = {
     'Executives and viewers, who read stock and its value.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Warehouse', 'Stock'],
+    path: ['KEVOS® ERP', 'Warehouse', 'Stock'],
     href: 'https://bizomat.ai/erp/inventory',
     label: 'Open Inventory',
     note: 'Choose Warehouse in the module rail, then Stock in its side menu. Under Stock the side menu lists Stock, Warehouses, Movements, Adjustments, Counts, Valuation, Units of measure and Warehouse screen.',
@@ -55,7 +55,7 @@ const guide: Guide = {
         },
         {
           title: 'Print the QR labels',
-          body: 'Choose Print QR labels, then Print. BIZOMAT makes the codes itself. A location’s label reads LOC: followed by the warehouse and location codes.',
+          body: 'Choose Print QR labels, then Print. KEVOS® makes the codes itself. A location’s label reads LOC: followed by the warehouse and location codes.',
           where: 'Print QR labels',
         },
         {

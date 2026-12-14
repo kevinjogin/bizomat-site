@@ -128,7 +128,7 @@ export async function notify(env: Env, n: NotifyInput): Promise<NotifyResult> {
     if (!emailOn) why = 'Email notifications of the Marketplace are switched off';
     else if (!settings.categories[category]) {
       emailOn = false;
-      why = `Email for this category (${category}) is switched off by BIZOMAT`;
+      why = `Email for this category (${category}) is switched off by KEVOS®`;
     } else if (emailConfig(await emailEnv(env)).provider === 'none') {
       emailOn = false;
       why = 'Email is not set up on this service';
@@ -156,11 +156,11 @@ export async function notify(env: Env, n: NotifyInput): Promise<NotifyResult> {
       : optedOut.has(p.id)
         ? 'The person turned off Marketplace emails of this kind'
         : usage.platform >= L.platformPerDay
-          ? `The Marketplace’s daily email limit (${L.platformPerDay}) is reached; the alert is in BIZOMAT ERP`
+          ? `The Marketplace’s daily email limit (${L.platformPerDay}) is reached; the alert is in KEVOS® ERP`
           : usage.company >= L.perCompanyPerDay
-            ? `This company’s daily Marketplace email limit (${L.perCompanyPerDay}) is reached; the alert is in BIZOMAT ERP`
+            ? `This company’s daily Marketplace email limit (${L.perCompanyPerDay}) is reached; the alert is in KEVOS® ERP`
             : (usage.perPerson.get(p.id) ?? 0) >= L.perPersonPerDay
-              ? `This person’s daily Marketplace email limit (${L.perPersonPerDay}) is reached; the alert is in BIZOMAT ERP`
+              ? `This person’s daily Marketplace email limit (${L.perPersonPerDay}) is reached; the alert is in KEVOS® ERP`
               : null;
     if (over || !emailOn) {
       out.email.skipped++;
@@ -194,7 +194,7 @@ export async function queueMarketplaceEmail(env: Env, m: { to: { id: string; ema
     url = null;
   }
   try {
-    const r = await enqueueEmail(env, { to: m.to.email, toName: m.to.name, userId: m.to.id, data: { template: 'notification', organisation: 'BIZOMAT Marketplace', title: m.title, body: EMAIL_LINE[categoryOf(m.kind)], url }, idempotencyKey: m.key });
+    const r = await enqueueEmail(env, { to: m.to.email, toName: m.to.name, userId: m.to.id, data: { template: 'notification', organisation: 'KEVOS® Marketplace', title: m.title, body: EMAIL_LINE[categoryOf(m.kind)], url }, idempotencyKey: m.key });
     if (r.queued) return { status: 'queued' };
     if (r.reason === 'duplicate') return { status: 'skipped', detail: 'Already sent for this event' };
     return { status: 'failed', detail: r.reason === 'suppressed' ? 'The address bounced or was blocked earlier; nothing is sent to it' : r.reason === 'invalid_address' ? 'The address is not valid' : 'Email is not set up on this service' };

@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 2: the inventory service. Every change to stock goes through StockOps, which builds the
+// KEVOS® ERP, Release 2: the inventory service. Every change to stock goes through StockOps, which builds the
 // statements of one transaction (D1's batch: all or nothing):
 //
 //   erp_stock         on hand and reserved per product, location, lot and serial (upserted). Its CHECK refuses stock

@@ -4,8 +4,8 @@ subtitle: What to do when the shelf and the ERP disagree
 description: Investigate a missing carton of window fittings. Reconstruct a count, measure stock differences, set ABC frequencies and take the evidence into a monthly stock review.
 category: Manufacturing
 tags: [manufacturing, operations, process-improvement, quality]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-12-14

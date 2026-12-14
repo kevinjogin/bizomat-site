@@ -1,4 +1,4 @@
-// CAD Automation's notices in BIZOMAT ERP (owner's approval of 20 Nov 2026, the audit's G5; docs/cad/README.md,
+// CAD Automation's notices in KEVOS® ERP (owner's approval of 20 Nov 2026, the audit's G5; docs/cad/README.md,
 // "Notices"): a failed run (from the sync), a review asked of the person, and a revision released whose documents the
 // person saved from CAD Automation or asked to have reviewed. They are the company's member notices
 // (co_member_notices), shown on the CAD Automation module's Overview; a review request is also emailed (members' notify)

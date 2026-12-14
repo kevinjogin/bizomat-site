@@ -16,6 +16,6 @@ test('the website privacy policy discloses the malware scan in Amsterdam and whe
 });
 
 test('the ERP says it beside the upload and in its own privacy table', () => {
-  assert.match(read('apps/work/src/client/company/Pages.tsx'), /scanned for malware on BIZOMAT’s server in Amsterdam, the Netherlands/);
-  assert.match(read('apps/work/src/client/pages/Privacy.tsx'), /malware scan \(BIZOMAT’s server in Amsterdam, the Netherlands\)/);
+  assert.match(read('apps/work/src/client/company/Pages.tsx'), /scanned for malware on KEVOS®’s server in Amsterdam, the Netherlands/);
+  assert.match(read('apps/work/src/client/pages/Privacy.tsx'), /malware scan \(KEVOS®’s server in Amsterdam, the Netherlands\)/);
 });

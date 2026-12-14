@@ -54,7 +54,7 @@ export async function loadCompanyProfile(db: D1Database, board: { workspace_id: 
       phone: '',
       website: '',
       about: null,
-      note: 'This project’s workspace is not run by a registered company, so only its name is shown. Register the company in BIZOMAT ERP to add its details.',
+      note: 'This project’s workspace is not run by a registered company, so only its name is shown. Register the company in KEVOS® ERP to add its details.',
     };
   }
   const [s, caps] = await Promise.all([

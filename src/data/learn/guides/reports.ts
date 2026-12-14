@@ -22,7 +22,7 @@ const guide: Guide = {
   ],
   who: ['Owners and managers', 'Buyers, warehouse, production, quality and sales managers', 'Accountants and finance staff', 'Health and safety officers', 'Anyone asked to bring numbers to a meeting'],
   access: {
-    path: ['BIZOMAT ERP', 'Reports'],
+    path: ['KEVOS® ERP', 'Reports'],
     href: 'https://bizomat.ai/erp/reports',
     label: 'Open Reports',
   },

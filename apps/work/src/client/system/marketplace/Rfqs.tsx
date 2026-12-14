@@ -13,8 +13,8 @@ import { Modal, useConfirm, useToast } from '../../components/ui/overlays';
 import { categoryName, dateText, mkPage, mkPath, money, openDocument, timeText, toCents, uploadForm, type SupplierView } from './api';
 import { CategorySelect, Notice } from './common';
 
-const RFQ_DISCLAIMER = 'BIZOMAT passes requests and quotations between businesses. It takes no payment, holds no funds, charges no commission and is not a party to any contract: the buyer and the supplier agree, contract, invoice and pay each other directly.';
-const RFQ_STATUS: Record<string, [string, string]> = { draft: ['Draft', ''], submitted: ['Held for BIZOMAT’s review', 'warning'], sent: ['Sent', 'info'], closed: ['Closed', 'success'], cancelled: ['Cancelled', ''], expired: ['Expired', 'danger'] };
+const RFQ_DISCLAIMER = 'KEVOS® passes requests and quotations between businesses. It takes no payment, holds no funds, charges no commission and is not a party to any contract: the buyer and the supplier agree, contract, invoice and pay each other directly.';
+const RFQ_STATUS: Record<string, [string, string]> = { draft: ['Draft', ''], submitted: ['Held for KEVOS®’s review', 'warning'], sent: ['Sent', 'info'], closed: ['Closed', 'success'], cancelled: ['Cancelled', ''], expired: ['Expired', 'danger'] };
 const INV_STATUS: Record<string, string> = { selected: 'Chosen', invited: 'Invited', viewed: 'Opened', accepted: 'Accepted', declined: 'Declined', clarification: 'Asked a question', quoted: 'Quoted', withdrawn: 'Withdrew' };
 const SCAN: Record<string, string> = { pending: 'Waiting for the malware scan', scanning: 'Being scanned', clean: '', infected: 'Refused: malware found', failed: 'Scan failed' };
 const Badge = ({ s }: { s: string }) => <span className={`badge ${RFQ_STATUS[s]?.[1] ?? ''}`}>{RFQ_STATUS[s]?.[0] ?? s}</span>;
@@ -256,7 +256,7 @@ export function RfqDetail({ companyId, view }: { companyId: string; view: Suppli
   const act = async (path: string, body: unknown, done: string) => {
     try {
       const out = await post<any>(mkPath(companyId, `/rfqs/${r.id}${path}`), body);
-      toast(out?.held ? 'Submitted: BIZOMAT reviews it before it is sent' : done);
+      toast(out?.held ? 'Submitted: KEVOS® reviews it before it is sent' : done);
       await refresh();
     } catch (err) {
       toast(errorMessage(err), 'error');
@@ -268,7 +268,7 @@ export function RfqDetail({ companyId, view }: { companyId: string; view: Suppli
       <section className="card card-pad stack">
         <div className="row wrap"><h2 className="crm-subhead grow">{r.reference}: {r.title}</h2><Badge s={r.status} />{r.stage && r.stage.key !== r.status ? <span className="badge">{r.stage.label}</span> : null}</div>
         {r.targetBudgetCents != null ? <p className="small muted">Target budget {money(r.targetBudgetCents, r.currency)} ({r.budgetShared ? 'shown to the invited suppliers' : 'kept to your business'}).</p> : null}
-        {r.status === 'submitted' && r.reviewReasons.length ? <p>BIZOMAT reviews this request before it is sent, because: {r.reviewReasons.join(' ')}</p> : null}
+        {r.status === 'submitted' && r.reviewReasons.length ? <p>KEVOS® reviews this request before it is sent, because: {r.reviewReasons.join(' ')}</p> : null}
         {r.cancelReason ? <p className="muted">{r.cancelReason}</p> : null}
         <p>{r.description}</p>
         <div className="mkt-two">
@@ -349,7 +349,7 @@ export function RfqDetail({ companyId, view }: { companyId: string; view: Suppli
               <div className="row mkt-span-2"><button className="btn" onClick={() => void act('/outcome', { ...outcome, supplierCompanyId: outcome.supplierCompanyId || null }, 'Outcome recorded')}>Record outcome</button><div className="grow" /><button className="btn primary" onClick={() => void act('/close', {}, 'Closed')}>Close the request</button></div>
             </div>
           ) : null}
-          {edit && r.status === 'closed' && r.outcome?.outcome === 'awarded' && !r.completedAt ? <div className="row"><button className="btn" onClick={() => void act('/complete', { note: '' }, 'Recorded as completed')}>Record the order as completed</button><span className="muted small">Optional, for your records: BIZOMAT takes no part in the order or its payment.</span></div> : null}
+          {edit && r.status === 'closed' && r.outcome?.outcome === 'awarded' && !r.completedAt ? <div className="row"><button className="btn" onClick={() => void act('/complete', { note: '' }, 'Recorded as completed')}>Record the order as completed</button><span className="muted small">Optional, for your records: KEVOS® takes no part in the order or its payment.</span></div> : null}
           {r.completedAt ? <p className="small">Order recorded as completed {timeText(r.completedAt)}.</p> : null}
           {r.outcome ? <p className="small">Outcome recorded {timeText(r.outcome.at)}: {r.outcome.outcome.replace('_', ' ')}{r.outcome.supplierCompanyId ? ` (${names[r.outcome.supplierCompanyId] ?? ''})` : ''}.</p> : null}
         </section>
@@ -504,14 +504,14 @@ export function ReportDialog({ targetType, target, onClose }: { targetType: stri
   const send = async () => {
     try {
       await post('/marketplace/reports', { targetType, target, reason, details });
-      toast('Reported. BIZOMAT reviews every report.');
+      toast('Reported. KEVOS® reviews every report.');
       onClose();
     } catch (err) {
       toast(errorMessage(err), 'error');
     }
   };
   return (
-    <Modal title="Report to BIZOMAT" onClose={onClose} footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={() => void send()}>Send report</button></>}>
+    <Modal title="Report to KEVOS®" onClose={onClose} footer={<><button className="btn" onClick={onClose}>Cancel</button><button className="btn primary" onClick={() => void send()}>Send report</button></>}>
       <div className="form-grid">
         <div className="field mkt-span-2"><label htmlFor="rp-reason">Reason</label><select id="rp-reason" className="select" value={reason} onChange={(e) => setReason(e.target.value)}>{[['spam', 'Spam or advertising'], ['fraud', 'Looks fraudulent'], ['misleading', 'Misleading'], ['inappropriate', 'Inappropriate'], ['privacy', 'Personal information'], ['access', 'A problem opening documents'], ['other', 'Something else']].map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></div>
         <div className="field mkt-span-2"><label htmlFor="rp-details">What happened</label><textarea id="rp-details" className="input" rows={4} maxLength={2000} value={details} onChange={(e) => setDetails(e.target.value)} /></div>

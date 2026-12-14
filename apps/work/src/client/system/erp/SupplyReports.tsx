@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 5 part A reports, inside a company at /erp/c/<company>/erp-reports/<report>: open orders and
+// KEVOS® ERP, Release 5 part A reports, inside a company at /erp/c/<company>/erp-reports/<report>: open orders and
 // backlog, on-time and in-full delivery to customers, shipments by carrier, freight cost against charge, returns rate
 // and reasons, sales by product and by customer, and job profitability. Each filters as fits it, links every row to its
 // record and exports CSV (src/worker/erp/supply-reports.ts). Figures come only from the company's own records.

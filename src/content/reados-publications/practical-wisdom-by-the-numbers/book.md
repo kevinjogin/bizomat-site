@@ -4,8 +4,8 @@ subtitle: "Aquinas's account of prudence applied to one engineering decision, fr
 description: "Use Aquinas's account of prudence to make and record an engineering decision: take counsel, rate risk, judge against the rule, weigh proportion, act on time and change procedures with care."
 category: Ideas
 tags: [leadership, quality, strategy, projects]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -57,11 +57,11 @@ This book applies that account to one technical decision, worked through from th
 
 ## How to use the book
 
-Read the chapters in order the first time, because each one picks up the case where the previous one stopped. Every chapter ends with an exercise and a worked answer. Where a BIZOMAT tool performs a calculation used in the chapter, the text links to it and says what it does and does not calculate. The tools give structure; none of them makes the decision.
+Read the chapters in order the first time, because each one picks up the case where the previous one stopped. Every chapter ends with an exercise and a worked answer. Where a KEVOS® tool performs a calculation used in the chapter, the text links to it and says what it does and does not calculate. The tools give structure; none of them makes the decision.
 
 ## The running case
 
-This is an illustration. A small Australian machining workshop has machined 240 cast stainless steel pump flanges for a pump-station contractor at A$240 each, an order worth A$57,600 excluding GST (A$63,360 including GST). Final dye-penetrant inspection of the sealing faces finds indications on 18 flanges. Delivery is due in six working days. The book follows the workshop's decision about those 18 flanges and what it changes afterwards. The workshop, customer, specification, prices, rates and results are invented for teaching. They are not BIZOMAT work, clients or claims.
+This is an illustration. A small Australian machining workshop has machined 240 cast stainless steel pump flanges for a pump-station contractor at A$240 each, an order worth A$57,600 excluding GST (A$63,360 including GST). Final dye-penetrant inspection of the sealing faces finds indications on 18 flanges. Delivery is due in six working days. The book follows the workshop's decision about those 18 flanges and what it changes afterwards. The workshop, customer, specification, prices, rates and results are invented for teaching. They are not KEVOS® work, clients or claims.
 
 ## Sources and limits
 

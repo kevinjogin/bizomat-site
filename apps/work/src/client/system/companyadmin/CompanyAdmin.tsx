@@ -2,7 +2,7 @@
 // /erp/c/<company>/company-admin: the owner and administrators of a registered company manage their own team in one
 // place, as the platform's super admins do in the ERP console. Tabs: Overview (the team at a glance and what needs
 // attention), Members (invitations, roles, module access, suspension, removal, ownership transfer), Departments, Roles
-// and access (presets, the tools' teams, the access review), ERP roles, Security (the company's API tokens, BIZOMAT
+// and access (presets, the tools' teams, the access review), ERP roles, Security (the company's API tokens, KEVOS®
 // support access), Activity and Settings. Members, Departments, Activity and Settings are the company area's own pages
 // (src/client/company), the same screens with the same server checks; the server (src/worker/company/admin-console.ts)
 // decides who may open the console.
@@ -347,7 +347,7 @@ function OverviewTab({ v, refresh }: { v: Overview; refresh: () => void }) {
               <ul className="crm-mini-list">
                 {v.recent.map((r) => (
                   <li key={r.id}>
-                    <strong>{r.actor ?? "BIZOMAT"}</strong>{" "}
+                    <strong>{r.actor ?? "KEVOS®"}</strong>{" "}
                     {ACTIONS[r.action] ??
                       r.action
                         .replace(/^company\./, "")
@@ -503,7 +503,7 @@ function RolesTab({ v }: { v: Overview }) {
           <section className="card card-pad stack">
             <h2 className="crm-subhead">Modules switched off</h2>
             <p className="small">
-              {v.modulesOff.join(", ")}. BIZOMAT support switches modules on and
+              {v.modulesOff.join(", ")}. KEVOS® support switches modules on and
               off for a company.
             </p>
           </section>
@@ -631,7 +631,7 @@ function SecurityTab({ v }: { v: Overview }) {
     <div className="page crm-page">
       <PageHeader
         title="Security"
-        subtitle="The API tokens people made for this company, and BIZOMAT support's access. A token acts as its person, limited to this company."
+        subtitle="The API tokens people made for this company, and KEVOS® support's access. A token acts as its person, limited to this company."
       />
       <div className="stack">
         <section className="card card-pad stack">

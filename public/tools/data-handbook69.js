@@ -1,4 +1,4 @@
-// BIZOMAT MAKEOS: thermodynamics tools from Fermi’s Thermodynamics (batch handbook69) within the Tools directory.
+// KEVOS® MAKEOS: thermodynamics tools from Fermi’s Thermodynamics (batch handbook69) within the Tools directory.
 window.GOCORE_TOOLS = (window.GOCORE_TOOLS || []).concat([
   {
     "id": "vapour-pressure-boiling-check",

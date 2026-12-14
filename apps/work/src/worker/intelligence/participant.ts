@@ -1,4 +1,4 @@
-// BIZOMAT Intelligence, Phase 3: taking part in a survey (docs/intelligence/README.md, "Surveys"). Under
+// KEVOS® Intelligence, Phase 3: taking part in a survey (docs/intelligence/README.md, "Surveys"). Under
 // /api/intelligence (signed in, browser sessions only; flag intelligence_enabled):
 //
 //   GET  /surveys                    open surveys, with whether I have answered
@@ -7,7 +7,7 @@
 //   POST /surveys/:id/withdraw       withdraw: my answers are deleted, the consent register keeps the withdrawal
 //   POST /surveys/:id/marketing      give or withdraw the separate, optional marketing consent
 //
-// Taking part is voluntary and never a condition of using BIZOMAT: nothing outside these routes reads whether someone
+// Taking part is voluntary and never a condition of using KEVOS®: nothing outside these routes reads whether someone
 // answered. Identified responses are open only to Research Approvers in the staff console.
 
 import { Hono, type Context } from 'hono';
@@ -24,7 +24,7 @@ export const participantRoutes = new Hono<AppEnv>();
 
 async function gate(c: Context<AppEnv>) {
   if (c.get('authKind') !== 'session') throw new HttpError(403, 'Surveys are answered from a signed-in browser session.');
-  if (!(await flagOn(c.env.DB, 'intelligence_enabled').catch(() => false))) throw new HttpError(404, 'BIZOMAT research surveys are not open yet.', { code: 'INTELLIGENCE_OFF' });
+  if (!(await flagOn(c.env.DB, 'intelligence_enabled').catch(() => false))) throw new HttpError(404, 'KEVOS® research surveys are not open yet.', { code: 'INTELLIGENCE_OFF' });
 }
 
 async function openSurvey(db: D1Database, id: string): Promise<SurveyRow> {
@@ -44,7 +44,7 @@ participantRoutes.get('/surveys', async (c) => {
     .all<any>();
   return c.json({
     surveys: rows.results.filter((s) => acceptingAnswers(s as SurveyRow)).map((s) => ({ id: s.id, title: s.title, purpose: s.purpose, closesOn: s.closes_on, answered: !!s.submitted_at && !s.withdrawn_at })),
-    note: 'Taking part is voluntary. It is never a condition of using BIZOMAT.',
+    note: 'Taking part is voluntary. It is never a condition of using KEVOS®.',
   });
 });
 

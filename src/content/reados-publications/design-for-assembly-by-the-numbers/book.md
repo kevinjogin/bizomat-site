@@ -4,8 +4,8 @@ subtitle: "Part count, handling, insertion, retention, tolerances, error-proofin
 description: "Redesign a small mechanical product for assembly with numbers: timed builds, the theoretical minimum part count, handling and insertion, retention, stacks, error-proofing, cost and a pilot build."
 category: Engineering
 tags: [design, manufacturing, product-development, quality, process-improvement]
-author: BIZOMAT
-publisher: BIZOMAT Library
+author: KEVOS®
+publisher: KEVOS® Library
 language: en-AU
 status: published
 publishDate: 2026-11-11
@@ -73,11 +73,11 @@ This book follows one fictional product through a full design-for-assembly revie
 
 The book is for design engineers, manufacturing engineers, production leads and owners of small manufacturing businesses. You need to read a simple mechanical drawing, use a stopwatch and do arithmetic. Each chapter takes one step of the review and ends with an exercise and a worked answer.
 
-Read it in order the first time, because the product changes as you go. Afterwards each chapter stands as a reference for its step. Where a chapter uses a BIZOMAT tool, it says what the tool calculates and where its model stops.
+Read it in order the first time, because the product changes as you go. Afterwards each chapter stands as a reference for its step. Where a chapter uses a KEVOS® tool, it says what the tool calculates and where its model stops.
 
 ## The running case
 
-This is an illustration. The company, the IP-16, its customers, its times, costs, volumes and defect rates are invented for teaching. They are not BIZOMAT projects, clients or results. Money is in Australian dollars excluding GST, at an illustrative fully loaded labour rate of A$62 an hour.
+This is an illustration. The company, the IP-16, its customers, its times, costs, volumes and defect rates are invented for teaching. They are not KEVOS® projects, clients or results. Money is in Australian dollars excluding GST, at an illustrative fully loaded labour rate of A$62 an hour.
 
 ## The method and its sources
 

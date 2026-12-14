@@ -627,7 +627,7 @@ def({
       approveLabel: r.total > 10_000 ? 'Approval (over $10,000)' : 'Approval',
       next: 'Send to supplier',
       nextBy: r.buyer,
-      pre: [{ label: 'Budget check', who: 'BIZOMAT (automatic)', when: `${r.ordered}T16:51`, state: 'done', comment: 'Within the production materials budget.' }],
+      pre: [{ label: 'Budget check', who: 'KEVOS® (automatic)', when: `${r.ordered}T16:51`, state: 'done', comment: 'Within the production materials budget.' }],
     }),
   actions: () => [{ label: 'Send to supplier', primary: true, icon: 'mail', patch: { status: 'Sent' }, toast: 'Purchase order sent (prototype: nothing is sent).', when: (x) => x.status === 'Approved' }],
   bulk: [{ label: 'Approve', patch: { status: 'Approved' }, toast: 'Purchase orders approved.' }],

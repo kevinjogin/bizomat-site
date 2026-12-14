@@ -7,7 +7,7 @@ tags:
   - manufacturing
   - design
   - quality
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -200,4 +200,4 @@ Tool steels trade wear resistance against toughness, with hot hardness, stabilit
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations. Hardness values are indicative; always follow steel suppliers' datasheets and heat treaters' advice.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations. Hardness values are indicative; always follow steel suppliers' datasheets and heat treaters' advice.*

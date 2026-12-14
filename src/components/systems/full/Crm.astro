@@ -1,8 +1,8 @@
 ---
 // Moved from src/components/systems/full/Crm.astro into the one-page Systems (owner, 20 Nov 2026: every module on one
 // page under Systems). /systems/#crm answers 301 to /systems/#crm; every id here starts with "crm-".
-// /systems/#crm: BIZOMAT CRM, the Customer Management System (formerly BIZOMAT Customer Relationship Management).
-// Introduces the system and opens it inside BIZOMAT ERP (Sales and CRM, sign-in required; the same accounts as Finance
+// /systems/#crm: KEVOS® CRM, the Customer Management System (formerly KEVOS® Customer Relationship Management).
+// Introduces the system and opens it inside KEVOS® ERP (Sales and CRM, sign-in required; the same accounts as Finance
 // and Projects). The page cannot be /crm/: that path is the application (tests/worker.test.ts). Facts come from
 // src/data/platform-catalog.ts (CRM), which records its sources in apps/work; tests/platform-catalog.test.ts compares
 // them with the application's code. The links to Finance and Projects are apps/work/src/worker/company/links.ts
@@ -32,7 +32,7 @@ const list = (xs: readonly string[]) => xs.join(', ').replace(/, ([^,]+)$/, ' an
 const show = ['crm-overview', 'crm-board', 'crm-deal', 'crm-contact', 'crm-leads', 'crm-report'];
 const shots = screenshots('crm').filter((s) => show.some((n) => s.src.endsWith(`/${n}.webp`)));
 const erpShot = screenshots('erp').find((s) => s.src.endsWith('/erp-crm.webp'));
-const description = 'BIZOMAT CRM is CRM software for small business: contacts, companies, leads, a sales pipeline board, follow-ups, reports and automations, linked to quotes and invoices in Finance.';
+const description = 'KEVOS® CRM is CRM software for small business: contacts, companies, leads, a sales pipeline board, follow-ups, reports and automations, linked to quotes and invoices in Finance.';
 
 const audiences = [
   { t: 'Business owners', x: 'See every customer, every open deal and every follow-up in one place, and what is likely to close.' },
@@ -40,7 +40,7 @@ const audiences = [
   { t: 'Sales managers', x: 'Set up pipelines, lists and automations, and read the forecast, win rate and each person\'s results, by person and by team.' },
   { t: 'Account and service staff', x: 'Keep notes, meeting notes and documents on each customer, so whoever picks up the next call knows the history.' },
   { t: 'Administrators', x: 'Invite people, choose each person\'s role, and adjust what each role may view, create, edit, delete, import and export.' },
-  { t: 'Companies on BIZOMAT', x: `A company that also runs ${finance.name} and ${projects.name} turns deals into quotes, invoices and projects without typing them again.` },
+  { t: 'Companies on KEVOS®', x: `A company that also runs ${finance.name} and ${projects.name} turns deals into quotes, invoices and projects without typing them again.` },
 ];
 const problems: { s: FeatureStatus; t: string; x: string }[] = [
   { s: 'live', t: 'Customer details are spread across inboxes, spreadsheets and phones', x: 'Contacts, companies, leads and deals sit on shared records. Each has one timeline of changes, activities, notes and documents, newest first.' },
@@ -85,7 +85,7 @@ const planned = [
   { t: 'Service contracts', x: 'Not built.' },
 ];
 const security = [
-  `One BIZOMAT account for ${sys.name}, ${finance.name} and ${projects.name}, with the same protected sign-in.`,
+  `One KEVOS® account for ${sys.name}, ${finance.name} and ${projects.name}, with the same protected sign-in.`,
   'People outside an organisation cannot see it, or even tell that it exists.',
   'Every list, search and report is limited to your organisation, and the database itself refuses links between two organisations.',
   'The server checks every permission; the screens only hide what you cannot use.',
@@ -125,9 +125,9 @@ const screens = [
   { t: 'Settings', see: 'Organisation, pipelines and stages, custom fields, statuses and lists, tags, products, email templates, permissions, notifications, calendar feed and audit trail.', do: 'Set the CRM up for the way your business sells.' },
 ];
 const steps = [
-  { t: 'Sign in to BIZOMAT ERP', x: `Go to ${APP_LINKS.erp.signIn.replace('https://', '')} and sign in with your BIZOMAT account, or create one on the sign-in page.` },
+  { t: 'Sign in to KEVOS® ERP', x: `Go to ${APP_LINKS.erp.signIn.replace('https://', '')} and sign in with your KEVOS® account, or create one on the sign-in page.` },
   { t: `Choose ${sys.module}`, x: `In the module rail at the left of the ERP (a bar along the bottom on a phone), choose ${sys.module}.` },
-  { t: 'Create your organisation', x: `Give it a name and a currency. It starts with a ${CRM.stages.length}-stage sales pipeline and ${CRM.automations.length} automations, and no sample records. A company registered in BIZOMAT already has one.` },
+  { t: 'Create your organisation', x: `Give it a name and a currency. It starts with a ${CRM.stages.length}-stage sales pipeline and ${CRM.automations.length} automations, and no sample records. A company registered in KEVOS® already has one.` },
   { t: 'Set it up', x: 'In Settings, adjust the pipeline stages, statuses, lists and custom fields to the way you sell.' },
   { t: 'Add your customers', x: 'Create contacts, companies and leads, or import them from a CSV file.' },
   { t: 'Invite your team', x: 'In Team, invite colleagues by email and choose each person\'s role.' },
@@ -198,7 +198,7 @@ const integrations: { t: string; href: string | null; s: FeatureStatus | null; i
   {
     t: 'Company accounts', href: null, s: 'live',
     items: [
-      { t: 'One company, one of each tool', x: `A company registered in BIZOMAT runs one CRM organisation, one ${finance.short} business workspace and one ${projects.short} workspace.` },
+      { t: 'One company, one of each tool', x: `A company registered in KEVOS® runs one CRM organisation, one ${finance.short} business workspace and one ${projects.short} workspace.` },
       { t: 'A role in each tool', x: 'Each person has a company role and a role in each tool. No role in the CRM means no access to it.' },
       { t: 'Departments in every tool', x: 'Departments are made once for the company. In the CRM, each one is a team, led by the department\'s head.' },
     ],
@@ -213,15 +213,15 @@ const integrations: { t: string; href: string | null; s: FeatureStatus | null; i
   },
 ];
 const questions = [
-  { q: 'What is a CRM?', a: 'A Customer Relationship Management (CRM) system keeps track of the people and businesses you sell to, and everything said and agreed with them. BIZOMAT CRM keeps contacts, companies, leads, deals and follow-ups on records your team shares.' },
-  { q: 'How do I create an organisation?', a: `Sign in to ${erp.name} and choose ${sys.module} in the module rail. The first time, the CRM asks you to create an organisation: enter its name and currency (industry, website and country if you like), then choose Create organisation. Later, use Create or join an organisation in the organisation menu. A company registered in BIZOMAT gets its CRM organisation when it registers.` },
+  { q: 'What is a CRM?', a: 'A Customer Relationship Management (CRM) system keeps track of the people and businesses you sell to, and everything said and agreed with them. KEVOS® CRM keeps contacts, companies, leads, deals and follow-ups on records your team shares.' },
+  { q: 'How do I create an organisation?', a: `Sign in to ${erp.name} and choose ${sys.module} in the module rail. The first time, the CRM asks you to create an organisation: enter its name and currency (industry, website and country if you like), then choose Create organisation. Later, use Create or join an organisation in the organisation menu. A company registered in KEVOS® gets its CRM organisation when it registers.` },
   { q: 'Can I invite team members?', a: 'Yes. In Team, then Invitations, enter the person\'s email address, choose their role and choose Send invitation. Owners, administrators and managers can invite. The invitation is emailed when email is set up; otherwise copy the invitation link and send it yourself. It works once and expires after 14 days. In a registered company, its administrators can also invite people with a role in each tool at once.' },
   { q: 'How do I manage sales opportunities (deals)?', a: `Open Deals. The board shows each stage with its deals and their value. Add a deal with its value, company and expected close date, drag it from stage to stage, and drag it onto Won or Lost when it closes; a lost deal records why. A new organisation starts with ${CRM.stages.length} stages that you can rename, add to and give your own probabilities, and you can add more pipelines.` },
   { q: 'Can CRM customers be used in Finance?', a: `Yes, when the CRM organisation and the ${finance.short} business workspace belong to the same company. A CRM company becomes one Finance customer, made from its name, email, phone and address and linked so it is never entered twice. A deal can start a draft quote, and a won deal can become a draft invoice. The customer's open invoices and amount owed then show on the CRM company, to people whose Finance role can see sales.` },
-  { q: 'Does the CRM send emails to my customers?', a: 'No. You send them from your own mail program and the CRM logs them. BIZOMAT only sends its own invitations and notifications.' },
+  { q: 'Does the CRM send emails to my customers?', a: 'No. You send them from your own mail program and the CRM logs them. KEVOS® only sends its own invitations and notifications.' },
   { q: 'Can I bring my data from another CRM?', a: 'Yes, for contacts, companies and leads: export them from the other system as a CSV file and use Import. Deals and activities are added in the CRM itself.' },
   { q: 'Who can see my organisation\'s customers?', a: 'Only its members, as their roles allow. People outside the organisation cannot see it or tell that it exists.' },
-  { q: 'Do I need a separate account?', a: `No. One BIZOMAT account signs you in to ${erp.name}, and with it to ${sys.name}, ${finance.name} and ${projects.name}. Each keeps its own data and its own roles.` },
+  { q: 'Do I need a separate account?', a: `No. One KEVOS® account signs you in to ${erp.name}, and with it to ${sys.name}, ${finance.name} and ${projects.name}. Each keeps its own data and its own roles.` },
 ];
 ---
   <section class="pp-hero" aria-labelledby="crm-crm-title">
@@ -234,7 +234,7 @@ const questions = [
           <Button href={access.href} variant="accent" rel="noopener" data-cta="crm-access">{access.label}</Button>
           <Button href={GUIDE} variant="secondary" data-cta="crm-guide">Guides and tutorials</Button>
         </div>
-        <p class="pp-hero__note">{access.note} Sign-in required: use your BIZOMAT account, the same one as {finance.name} and {projects.name}. New to BIZOMAT? Create an account on the sign-in page.</p>
+        <p class="pp-hero__note">{access.note} Sign-in required: use your KEVOS® account, the same one as {finance.name} and {projects.name}. New to KEVOS®? Create an account on the sign-in page.</p>
       </div>
       <CrmPipeline id="crm-crm-hero" />
     </Container>
@@ -445,8 +445,8 @@ const questions = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">Integration</p>
-        <h2 id="crm-int-title">How it works with the other BIZOMAT systems</h2>
-        <p>Every link between BIZOMAT systems checks both tools' own permissions, joins records of tools that belong to the same company, and never copies money: figures are read from Finance when asked. Email, your calendar and CSV files connect too.</p>
+        <h2 id="crm-int-title">How it works with the other KEVOS® systems</h2>
+        <p>Every link between KEVOS® systems checks both tools' own permissions, joins records of tools that belong to the same company, and never copies money: figures are read from Finance when asked. Email, your calendar and CSV files connect too.</p>
       </div>
       <div class="pp-tools">
         {integrations.map((g, i) => (
@@ -476,7 +476,7 @@ const questions = [
       <dl class="guide-faq">
         {questions.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
       </dl>
-      <p class="pp-table-note">Something not covered here? Read the <a href={GUIDE}>Knowledge Centre guide</a> or <a href="/contact/">contact BIZOMAT</a>.</p>
+      <p class="pp-table-note">Something not covered here? Read the <a href={GUIDE}>Knowledge Centre guide</a> or <a href="/contact/">contact KEVOS®</a>.</p>
     </Container>
   </section>
 
@@ -494,8 +494,8 @@ const questions = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">Related systems</p>
-        <h2 id="crm-related-title">The other BIZOMAT systems</h2>
-        <p>One BIZOMAT account opens {sys.short}, {finance.short} and {projects.short} inside {erp.name}. <a href={SYSTEMS_HOME}>See all systems</a>.</p>
+        <h2 id="crm-related-title">The other KEVOS® systems</h2>
+        <p>One KEVOS® account opens {sys.short}, {finance.short} and {projects.short} inside {erp.name}. <a href={SYSTEMS_HOME}>See all systems</a>.</p>
       </div>
       <ul class="pp-cards" role="list">
         {related.map((s) => (

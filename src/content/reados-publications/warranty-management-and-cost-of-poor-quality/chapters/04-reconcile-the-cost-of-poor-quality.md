@@ -47,7 +47,7 @@ Keep a reconciliation schedule with a source reference on each side and the amou
 
 The cost records here belong to one expense period. Cases that generated those expenses can relate to earlier shipment groups. Before dividing a monthly expense by a shipment count, confirm the populations align. Otherwise present the monthly cost beside the cohort rate and explain the different observation windows.
 
-Remove charges included in both return and warranty totals. See the [BIZOMAT guide](/tools/poor-quality-cost/) for the inputs and use the [calculator](/tools/?tool=poor-quality-cost) to check the applicable step.
+Remove charges included in both return and warranty totals. See the [KEVOS® guide](/tools/poor-quality-cost/) for the inputs and use the [calculator](/tools/?tool=poor-quality-cost) to check the applicable step.
 
 Review the preceding method in [Measure failure frequency](/reados/publications/warranty-management-and-cost-of-poor-quality/measure-failure-frequency/).
 

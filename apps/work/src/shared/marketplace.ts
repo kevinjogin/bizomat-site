@@ -1,13 +1,13 @@
-// BIZOMAT Marketplace, Phase 1 (owner's brief "BIZOMAT Marketplace, Phase 1 Foundation", 25 Nov 2026;
+// KEVOS® Marketplace, Phase 1 (owner's brief "KEVOS® Marketplace, Phase 1 Foundation", 25 Nov 2026;
 // docs/marketplace/README.md): the fixed lists the server enforces and the screens show, with their plain-language
 // labels. Migration 0045 seeds the same categories (test-node/marketplace-migration.test.ts keeps the two equal).
 //
 // Three things are kept apart everywhere they are shown:
-//   - business identity checks: BIZOMAT checked who the business is (its registration, name, address, contact);
-//   - documents sighted: BIZOMAT saw a certificate, licence or insurance document issued by someone else, and recorded
-//     its issuer and expiry date. BIZOMAT does not certify anyone, and a document sighted is not a certification by
-//     BIZOMAT;
-//   - quality assurance: BIZOMAT does not assess the quality of any supplier's products, services or work.
+//   - business identity checks: KEVOS® checked who the business is (its registration, name, address, contact);
+//   - documents sighted: KEVOS® saw a certificate, licence or insurance document issued by someone else, and recorded
+//     its issuer and expiry date. KEVOS® does not certify anyone, and a document sighted is not a certification by
+//     KEVOS®;
+//   - quality assurance: KEVOS® does not assess the quality of any supplier's products, services or work.
 
 export interface Category {
   id: string;
@@ -15,7 +15,7 @@ export interface Category {
   children: { id: string; name: string }[];
 }
 
-/** The industrial category taxonomy (BIZOMAT's own list, two levels). Ids are permanent: rename, never re-use. */
+/** The industrial category taxonomy (KEVOS®'s own list, two levels). Ids are permanent: rename, never re-use. */
 export const CATEGORIES: readonly Category[] = [
   { id: 'metal-fabrication', name: 'Metal fabrication and welding', children: [
     { id: 'sheet-metal', name: 'Sheet metal work' },
@@ -107,7 +107,7 @@ export const SUPPLIER_STATUS_LABELS: Record<SupplierStatus, string> = {
   submitted: 'Submitted: waiting for review',
   approved: 'Approved: listed in the Marketplace',
   rejected: 'Not approved',
-  suspended: 'Suspended by BIZOMAT',
+  suspended: 'Suspended by KEVOS®',
   withdrawn: 'Withdrawn by the business',
 };
 
@@ -160,7 +160,7 @@ export interface CheckType {
 }
 
 /** The checks a platform admin records. Identity checks are about who the business is; document checks only record that
- * a document issued by someone else was sighted. Neither is a certification or a quality assessment by BIZOMAT. */
+ * a document issued by someone else was sighted. Neither is a certification or a quality assessment by KEVOS®. */
 export const CHECK_TYPES = {
   abn_registry: { area: 'identity', label: 'ABN looked up on the Australian Business Register and active', publicLabel: 'ABN active on the Australian Business Register', needsDocument: false },
   company_register: { area: 'identity', label: 'Company number looked up on its national register and active', publicLabel: 'Registration active on the national company register', needsDocument: false },
@@ -177,7 +177,7 @@ export const CHECK_TYPE_KEYS = Object.keys(CHECK_TYPES) as CheckTypeKey[];
 
 /** The statement every supplier profile and the Marketplace's pages carry. */
 export const MARKETPLACE_DISCLAIMER =
-  'BIZOMAT checks business identity and records documents it has sighted. It does not certify suppliers, does not assess the quality of their products, services or work, and is not a party to any transaction. Buyers and suppliers agree, contract, invoice and pay each other directly.';
+  'KEVOS® checks business identity and records documents it has sighted. It does not certify suppliers, does not assess the quality of their products, services or work, and is not a party to any transaction. Buyers and suppliers agree, contract, invoice and pay each other directly.';
 
 /** A date (YYYY-MM-DD) is past when it is before today (UTC). */
 export function isPast(date: string | null | undefined, today = new Date().toISOString().slice(0, 10)): boolean {

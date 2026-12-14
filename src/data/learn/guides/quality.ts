@@ -26,7 +26,7 @@ const guide: Guide = {
     'Executives and other ERP roles, who read the records and reports.',
   ],
   access: {
-    path: ['BIZOMAT ERP', 'Engineering', 'Quality'],
+    path: ['KEVOS® ERP', 'Engineering', 'Quality'],
     href: 'https://bizomat.ai/erp/quality',
     label: 'Open Quality',
     note: 'Choose Engineering in the module rail. Under Quality its side menu lists Quality overview, Inspections, Nonconformances, Corrective actions and Inspection plans. The address opens Quality in the company you used last.',

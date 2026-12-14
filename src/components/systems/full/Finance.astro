@@ -1,8 +1,8 @@
 ---
 // Moved from src/components/systems/full/Finance.astro into the one-page Systems (owner, 20 Nov 2026: every module on one
 // page under Systems). /systems/#finance answers 301 to /systems/#finance; every id here starts with "finance-".
-// /systems/#finance: BIZOMAT Finance, the Finance Management System. Introduces the system and opens it inside
-// BIZOMAT ERP (Finance and Accounting, sign-in required; the same accounts as the CRM and Projects). The page cannot be
+// /systems/#finance: KEVOS® Finance, the Finance Management System. Introduces the system and opens it inside
+// KEVOS® ERP (Finance and Accounting, sign-in required; the same accounts as the CRM and Projects). The page cannot be
 // /finance/: that path is the application (tests/worker.test.ts). Facts come from src/data/platform-catalog.ts
 // (FINANCE), which records its sources in apps/work; tests/platform-catalog.test.ts compares them with the
 // application's code. The links to the CRM and Projects are apps/work/src/worker/company/links.ts
@@ -33,7 +33,7 @@ const list = (xs: readonly string[]) => xs.join(', ').replace(/, ([^,]+)$/, ' an
 const show = ['finance-dashboard', 'finance-transactions', 'finance-statement', 'finance-invoice', 'finance-report', 'finance-budget'];
 const shots = screenshots('finance').filter((s) => show.some((n) => s.src.endsWith(`/${n}.webp`)));
 const erpShot = screenshots('erp').find((s) => s.src.endsWith('/erp-finance.webp'));
-const description = 'BIZOMAT Finance: quoting, invoicing, bills, budgets and reports on a double-entry ledger, with a GST and BAS worksheet to check before you lodge. For Australian small business.';
+const description = 'KEVOS® Finance: quoting, invoicing, bills, budgets and reports on a double-entry ledger, with a GST and BAS worksheet to check before you lodge. For Australian small business.';
 
 const audiences = [
   { t: 'Business owners and sole traders', x: 'Quote, invoice and record bills, and see profit, cash and what is owed both ways, with GST worked out on every line.' },
@@ -49,7 +49,7 @@ const problems: { s: FeatureStatus; t: string; x: string }[] = [
   { s: 'live', t: 'Not knowing who owes you, and whom you owe', x: 'The dashboard shows what is owed both ways and what is overdue, and the aged receivables and payables reports list it by customer and supplier.' },
   { s: 'live', t: 'Quotes typed again as invoices', x: 'An accepted quote becomes invoices, in full or in parts, and the parts add up to the quote exactly.' },
   { s: 'live', t: 'Closed months that keep changing', x: 'A posted entry is never edited in place: a change reverses it and posts the new version. A lock date stops anything being posted on or before it.' },
-  { s: 'live', t: 'GST worked out by hand at the end of the quarter', x: 'Each line carries a tax code, and the GST and BAS worksheet adds up the BAS labels for the period. You check it, and you or your agent lodge it: BIZOMAT does not.' },
+  { s: 'live', t: 'GST worked out by hand at the end of the quarter', x: 'Each line carries a tax code, and the GST and BAS worksheet adds up the BAS labels for the period. You check it, and you or your agent lodge it: KEVOS® does not.' },
   { s: 'live', t: 'Personal and business money mixed together', x: 'Separate personal, household and business workspaces, each with its own accounts, members and settings.' },
   { s: 'connected', t: 'Customer details typed again from the CRM', x: `In a company that also runs ${crm.name}, a CRM company becomes one Finance customer, and deals start quotes and draft invoices.` },
 ];
@@ -79,12 +79,12 @@ const docs = [
   { t: 'Recurring', x: `Rent, subscriptions and regular invoices repeat ${list(FINANCE.frequencies.map((f) => f.toLowerCase()))}, posted automatically or left as drafts to check.` },
 ];
 const security = [
-  `One BIZOMAT account for ${sys.name}, ${crm.name} and ${projects.name}, with the same protected sign-in.`,
+  `One KEVOS® account for ${sys.name}, ${crm.name} and ${projects.name}, with the same protected sign-in.`,
   'People outside a workspace cannot see it, or even tell that it exists. A personal workspace is private until you invite someone.',
   'Every list, report and file is limited to its workspace, and the database refuses links between two workspaces.',
   'The server checks every permission for every financial operation; the screens only hide what you cannot use.',
   'Receipts and documents are served only to people who can see the record they belong to.',
-  'An audit trail records changes, approvals, imports, exports and permission changes. Your data is backed up with the rest of BIZOMAT.',
+  'An audit trail records changes, approvals, imports, exports and permission changes. Your data is backed up with the rest of KEVOS®.',
 ];
 const planned = [
   { t: 'More than one currency in a workspace', x: 'Each workspace keeps one currency today, so totals are never mixed.' },
@@ -126,9 +126,9 @@ const screens = [
   { t: 'Team and Settings', see: 'Members, invitations, roles and permissions; workspace, templates, approvals and alerts, notifications and the audit trail.', do: 'Invite people, set what each role may do, and set the workspace up.' },
 ];
 const steps = [
-  { t: 'Sign in to BIZOMAT ERP', x: `Go to ${APP_LINKS.erp.signIn.replace('https://', '')} and sign in with your BIZOMAT account, or create one on the sign-in page.` },
+  { t: 'Sign in to KEVOS® ERP', x: `Go to ${APP_LINKS.erp.signIn.replace('https://', '')} and sign in with your KEVOS® account, or create one on the sign-in page.` },
   { t: `Choose ${sys.module}`, x: `In the module rail at the left of the ERP (a bar along the bottom on a phone), choose ${sys.module}.` },
-  { t: 'Create a workspace', x: 'Choose personal, household or business. It starts with a chart of accounts and no sample records; a business also starts with the standard GST tax codes, used once it is registered for GST. A company registered in BIZOMAT already has its business workspace.' },
+  { t: 'Create a workspace', x: 'Choose personal, household or business. It starts with a chart of accounts and no sample records; a business also starts with the standard GST tax codes, used once it is registered for GST. A company registered in KEVOS® already has its business workspace.' },
   { t: 'Set up your accounts', x: 'Add your bank accounts and cards with their opening balances, and adjust the categories.' },
   { t: 'Bring in your transactions', x: 'Import a statement or record transactions by hand, then match and reconcile.' },
   { t: 'Invite the people who share the work', x: 'In Team, invite your bookkeeper, accountant or staff by email and choose each person\'s role.' },
@@ -170,7 +170,7 @@ const workflows: { s: FeatureStatus; t: string; steps: string[] }[] = [
       'Reconcile every bank account to the end of the quarter.',
       'Open Reports, GST and BAS worksheet, and choose the quarter.',
       'Check the figures against your records.',
-      'You or your registered tax or BAS agent lodge the BAS with the ATO. BIZOMAT does not lodge it.',
+      'You or your registered tax or BAS agent lodge the BAS with the ATO. KEVOS® does not lodge it.',
       'Set the lock date in Accounting, Period lock, so nothing more is posted in the quarter.',
     ],
   },
@@ -195,7 +195,7 @@ const integrations: { t: string; href: string | null; s: FeatureStatus | null; i
   {
     t: 'Company accounts', href: null, s: 'live',
     items: [
-      { t: 'One business workspace per company', x: `A company registered in BIZOMAT runs one Finance business workspace, with one ${crm.short} organisation and one ${projects.short} workspace.` },
+      { t: 'One business workspace per company', x: `A company registered in KEVOS® runs one Finance business workspace, with one ${crm.short} organisation and one ${projects.short} workspace.` },
       { t: 'A role in each tool', x: 'A company invitation sets each person\'s Finance role. No Finance role means no access to the company\'s Finance.' },
       { t: 'Departments', x: 'The company\'s departments appear as departments in Finance\'s tracking, so lines and reports can carry them.' },
       { t: 'Private workspaces stay private', x: 'Personal and household workspaces never join a company.' },
@@ -234,7 +234,7 @@ const questions = [
           <Button href={access.href} variant="accent" rel="noopener" data-cta="finance-access">{access.label}</Button>
           <Button href={GUIDE} variant="secondary" data-cta="finance-guide">Guides and tutorials</Button>
         </div>
-        <p class="pp-hero__note">{access.note} Sign-in required: use your BIZOMAT account, the same one as {crm.name} and {projects.name}. New to BIZOMAT? Create an account on the sign-in page.</p>
+        <p class="pp-hero__note">{access.note} Sign-in required: use your KEVOS® account, the same one as {crm.name} and {projects.name}. New to KEVOS®? Create an account on the sign-in page.</p>
       </div>
       <FinanceLedger id="finance-fin-hero" />
     </Container>
@@ -328,7 +328,7 @@ const questions = [
           <dl>
             <div><dt>Defaults</dt><dd>Australian dollars and a July to June financial year. Prices can include or exclude GST, and each line has a tax code: GST, GST-free, input-taxed or excluded.</dd></div>
             <div><dt>Tax codes</dt><dd>A GST-registered business starts with {list(FINANCE.taxCodes.map((t) => `${t.code} (${t.name.charAt(0).toLowerCase() + t.name.slice(1)})`))}. Add your own codes or change their rates and BAS labels.</dd></div>
-            <div><dt>The worksheet</dt><dd>The GST and BAS worksheet adds up labels G1, 1A and 1B (and G2, G3, G10 and G11 for full reporting) on the cash or accrual basis. It is a worksheet to check against your records before you or your agent lodge with the ATO: BIZOMAT does not lodge, and is not a certified tax, payroll or statutory accounting product.</dd></div>
+            <div><dt>The worksheet</dt><dd>The GST and BAS worksheet adds up labels G1, 1A and 1B (and G2, G3, G10 and G11 for full reporting) on the cash or accrual basis. It is a worksheet to check against your records before you or your agent lodge with the ATO: KEVOS® does not lodge, and is not a certified tax, payroll or statutory accounting product.</dd></div>
           </dl>
         </section>
         <section id="finance-roles" aria-labelledby="finance-roles-title">
@@ -451,7 +451,7 @@ const questions = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">Integration</p>
-        <h2 id="finance-int-title">How it works with the other BIZOMAT systems</h2>
+        <h2 id="finance-int-title">How it works with the other KEVOS® systems</h2>
         <p>Every link checks both tools' own permissions, joins records of tools that belong to the same company, and never copies money: figures are read from Finance when asked.</p>
       </div>
       <div class="pp-tools">
@@ -474,7 +474,7 @@ const questions = [
       <dl class="guide-faq">
         {questions.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
       </dl>
-      <p class="pp-table-note">Something not covered here? Read the <a href={GUIDE}>Knowledge Centre guide</a> or <a href="/contact/">contact BIZOMAT</a>.</p>
+      <p class="pp-table-note">Something not covered here? Read the <a href={GUIDE}>Knowledge Centre guide</a> or <a href="/contact/">contact KEVOS®</a>.</p>
     </Container>
   </section>
 
@@ -492,8 +492,8 @@ const questions = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">Related systems</p>
-        <h2 id="finance-related-title">The other BIZOMAT systems</h2>
-        <p>One BIZOMAT account opens {sys.short}, {crm.short} and {projects.short} inside {erp.name}. <a href={SYSTEMS_HOME}>See all systems</a>.</p>
+        <h2 id="finance-related-title">The other KEVOS® systems</h2>
+        <p>One KEVOS® account opens {sys.short}, {crm.short} and {projects.short} inside {erp.name}. <a href={SYSTEMS_HOME}>See all systems</a>.</p>
       </div>
       <ul class="pp-cards" role="list">
         {related.map((s) => (

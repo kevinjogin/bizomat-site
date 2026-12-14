@@ -52,7 +52,7 @@ During a trial, record the quantity remaining in the second bin at every refill 
 
 The exercises vary elapsed time, reserve and pack multiple independently. Each row assumes the new full bin quantity is physically acceptable under the site’s existing handling arrangements.
 
-Round protected demand to whole packs in each reserve bin. See the [BIZOMAT guide](/tools/two-bin-replenishment/) for the inputs and use the [calculator](/tools/?tool=two-bin-replenishment) to check the applicable step.
+Round protected demand to whole packs in each reserve bin. See the [KEVOS® guide](/tools/two-bin-replenishment/) for the inputs and use the [calculator](/tools/?tool=two-bin-replenishment) to check the applicable step.
 
 Review the preceding method in [Choose a container quantity](/reados/publications/kanban-and-material-replenishment/choose-a-container-quantity/).
 

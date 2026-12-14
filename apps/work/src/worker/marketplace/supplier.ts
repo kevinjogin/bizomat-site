@@ -1,4 +1,4 @@
-// BIZOMAT Marketplace, Phase 1: a registered company's own supplier record (docs/marketplace/README.md). Under
+// KEVOS® Marketplace, Phase 1: a registered company's own supplier record (docs/marketplace/README.md). Under
 // /api/marketplace/c/:company (signed in, browser sessions only, the company in the address; util.ts requireSupplier):
 //
 //   GET    /                          the company's record, what the person may do, and what submission still needs
@@ -90,7 +90,7 @@ export function supplierDTO(s: SupplierRow) {
     approvedAt: s.approved_at,
     createdAt: s.created_at,
     updatedAt: s.updated_at,
-    // onboarding (migration 0049): the business's private contact for BIZOMAT, never published
+    // onboarding (migration 0049): the business's private contact for KEVOS®, never published
     contactName: s.contact_name ?? '',
     contactEmail: s.contact_email ?? '',
     contactPhone: s.contact_phone ?? '',
@@ -258,7 +258,7 @@ const profileSchema = z.object({
   yearEstablished: z.number().int().min(1800).max(new Date().getUTCFullYear()).nullable().default(null),
   employees: z.enum(EMPLOYEE_BANDS).default(''),
   primaryCategoryId: z.string().max(60).nullable().default(null),
-  // the business's contact for BIZOMAT (never published) and where it works; left as they are when not sent
+  // the business's contact for KEVOS® (never published) and where it works; left as they are when not sent
   contactName: z.string().trim().max(120).optional(),
   contactEmail: z.union([z.literal(''), z.string().trim().toLowerCase().email().max(254)]).optional(),
   contactPhone: z
@@ -504,7 +504,7 @@ supplierRoutes.post('/c/:company/listings/:id/:action{publish|unpublish|remove}'
   assertNotSuspended(s);
   const db = c.env.DB;
   const cur = await listingOf(db, a.companyId, c.req.param('id'));
-  if (cur.status === 'removed') throw new HttpError(409, cur.removed_by_admin ? 'BIZOMAT removed this listing. It cannot be published again.' : 'This listing was removed. Create a new one instead.', { code: 'LISTING_REMOVED' });
+  if (cur.status === 'removed') throw new HttpError(409, cur.removed_by_admin ? 'KEVOS® removed this listing. It cannot be published again.' : 'This listing was removed. Create a new one instead.', { code: 'LISTING_REMOVED' });
   const t = now();
   let stmt: D1PreparedStatement;
   let summary: string;
@@ -539,7 +539,7 @@ const evidenceSchema = z
   .refine((v) => !v.issuedOn || !v.expiresOn || v.expiresOn >= v.issuedOn, { path: ['expiresOn'], message: 'The expiry date is before the issue date' });
 
 /**
- * A document for BIZOMAT's review: PDF, PNG or JPEG up to 2 MB (10 a person), checked by its first bytes. It is a company_evidence row
+ * A document for KEVOS®'s review: PDF, PNG or JPEG up to 2 MB (10 a person), checked by its first bytes. It is a company_evidence row
  * (purpose 'marketplace') in the company's private store, scanned for malware before anyone can open it (company/scan.ts);
  * the Marketplace keeps what it is, who issued it and when it expires. Never public.
  */
@@ -631,9 +631,9 @@ supplierRoutes.post('/c/:company/submit', async (c) => {
   // A new application: look the business up on its register where a service is set up (never a rejection).
   if (action === 'supplier.submitted') {
     const r = await runIdentityLookup(c.env, a.companyId, a.userId, t).catch(() => null);
-    if (r && r.outcome !== 'unavailable') await notify(c.env, { companyId: a.companyId, area: 'supplier', kind: 'supplier_identity_checked', entityId: a.companyId, title: r.outcome === 'verified' ? 'BIZOMAT’s identity check of your business is done' : 'BIZOMAT’s identity check needs a reviewer: the register did not confirm it', body: r.detail, link: `/c/${a.companyId}/marketplace`, dedupe: `identity:${a.companyId}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
+    if (r && r.outcome !== 'unavailable') await notify(c.env, { companyId: a.companyId, area: 'supplier', kind: 'supplier_identity_checked', entityId: a.companyId, title: r.outcome === 'verified' ? 'KEVOS®’s identity check of your business is done' : 'KEVOS®’s identity check needs a reviewer: the register did not confirm it', body: r.detail, link: `/c/${a.companyId}/marketplace`, dedupe: `identity:${a.companyId}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
   }
-  await notify(c.env, { companyId: a.companyId, area: 'supplier', kind: 'supplier_submitted', entityId: a.companyId, title: action === 'supplier.submitted' ? 'BIZOMAT received your supplier application' : 'BIZOMAT received the changes to your supplier profile', body: 'BIZOMAT reviews it and tells you here when it is decided, or if more information is needed.', link: `/c/${a.companyId}/marketplace`, dedupe: `submitted:${a.companyId}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
+  await notify(c.env, { companyId: a.companyId, area: 'supplier', kind: 'supplier_submitted', entityId: a.companyId, title: action === 'supplier.submitted' ? 'KEVOS® received your supplier application' : 'KEVOS® received the changes to your supplier profile', body: 'KEVOS® reviews it and tells you here when it is decided, or if more information is needed.', link: `/c/${a.companyId}/marketplace`, dedupe: `submitted:${a.companyId}:${t}`, roles: ['owner', 'admin'] }).catch(() => undefined);
   return c.json({ supplier: supplierDTO((await db.prepare('SELECT * FROM mkt_suppliers WHERE company_id = ?').bind(a.companyId).first<SupplierRow>())!) });
 });
 

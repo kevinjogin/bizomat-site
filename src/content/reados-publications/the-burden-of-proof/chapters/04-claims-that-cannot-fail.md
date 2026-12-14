@@ -49,7 +49,7 @@ This is an illustration. The energy saving from slowing a pump depends on two th
 - The circuit has 14 m of static head, and the system needs 30 m at 1,500 L/min with the valve fully open.
 - The pumps run about 6,000 hours a year, and electricity costs A$0.28 per kWh excluding GST.
 
-The [pump speed control plan](/tools/pump-speed-control-plan/) in BIZOMAT Tools compares reducing a pump's flow by speed with reducing it by throttling. It fits pump and system curves from the shut-off head, the best-efficiency point and one known system point, finds the speed that gives the target flow, and calculates the head, efficiency and power at that speed, the power when throttled, and the yearly saving. Its limitations are stated: it uses quadratic pump and system curves and a simple efficiency curve, so the maker's curves should be used for important decisions, and it does not include drive and motor losses at part speed.
+The [pump speed control plan](/tools/pump-speed-control-plan/) in KEVOS® Tools compares reducing a pump's flow by speed with reducing it by throttling. It fits pump and system curves from the shut-off head, the best-efficiency point and one known system point, finds the speed that gives the target flow, and calculates the head, efficiency and power at that speed, the power when throttled, and the yearly saving. Its limitations are stated: it uses quadratic pump and system curves and a simple efficiency curve, so the maker's curves should be used for important decisions, and it does not include drive and motor losses at part speed.
 
 ```figure
 type: stats

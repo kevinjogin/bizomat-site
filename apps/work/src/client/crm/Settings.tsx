@@ -135,7 +135,7 @@ function OrgSettings() {
       {org.role === 'owner' ? (
         <section className="card card-pad stack crm-danger-zone">
           <h2 className="crm-subhead">Delete the organisation</h2>
-          <p className="muted small">Every member loses access at once and pending invitations stop working. The records stay stored and can be recovered by a BIZOMAT operator on request.</p>
+          <p className="muted small">Every member loses access at once and pending invitations stop working. The records stay stored and can be recovered by a KEVOS® operator on request.</p>
           <div><button className="btn danger" onClick={() => setDeleting(true)}>Delete {org.name}</button></div>
         </section>
       ) : null}
@@ -569,14 +569,14 @@ function NotificationPrefs() {
   };
   return (
     <section className="card card-pad stack">
-      <p className="muted small">For you, in every CRM organisation you belong to. Email goes out only while BIZOMAT's email service is connected.</p>
+      <p className="muted small">For you, in every CRM organisation you belong to. Email goes out only while KEVOS®'s email service is connected.</p>
       <table className="data-table">
-        <thead><tr><th>Notification</th><th>In BIZOMAT</th><th>By email</th></tr></thead>
+        <thead><tr><th>Notification</th><th>In KEVOS®</th><th>By email</th></tr></thead>
         <tbody>
           {q.data.map((p) => (
             <tr key={p.type}>
               <td>{p.label}</td>
-              <td><Switch checked={p.inApp} label={`${p.label} in BIZOMAT`} onChange={(v) => save(q.data!.map((x) => (x.type === p.type ? { ...x, inApp: v } : x)))} /></td>
+              <td><Switch checked={p.inApp} label={`${p.label} in KEVOS®`} onChange={(v) => save(q.data!.map((x) => (x.type === p.type ? { ...x, inApp: v } : x)))} /></td>
               <td><Switch checked={p.email} label={`${p.label} by email`} onChange={(v) => save(q.data!.map((x) => (x.type === p.type ? { ...x, email: v } : x)))} /></td>
             </tr>
           ))}
@@ -617,7 +617,7 @@ function Integrations() {
         <h2 className="crm-subhead">Email</h2>
         <ul className="crm-integrations">
           <li><span className="badge success">Working</span> <strong>Logging emails</strong>: write from a template, send from your own mail program, and the email is logged on the customer's timeline.</li>
-          <li><span className={`badge ${org.emailConnected ? 'success' : ''}`}>{org.emailConnected ? 'Connected' : 'Not connected'}</span> <strong>BIZOMAT notifications and invitations by email</strong>: {org.emailConnected ? 'sent through BIZOMAT\'s email service.' : 'the platform\'s email service is not set up, so invitations show a link to share and notifications stay in the app.'}</li>
+          <li><span className={`badge ${org.emailConnected ? 'success' : ''}`}>{org.emailConnected ? 'Connected' : 'Not connected'}</span> <strong>KEVOS® notifications and invitations by email</strong>: {org.emailConnected ? 'sent through KEVOS®\'s email service.' : 'the platform\'s email service is not set up, so invitations show a link to share and notifications stay in the app.'}</li>
           {(q.data?.mailbox ?? []).map((m) => (
             <li key={m.id}><span className="badge">Not available</span> <strong>{m.name} synchronisation</strong>: {m.requirement}</li>
           ))}
@@ -633,7 +633,7 @@ function Integrations() {
       <section className="card card-pad stack">
         <h2 className="crm-subhead">Project Management</h2>
         <ul className="crm-integrations">
-          <li><span className="badge success">Working</span> <strong>Project tasks</strong>: turn any activity into a task in a BIZOMAT Project Management project you can add tasks to; the task links back here.</li>
+          <li><span className="badge success">Working</span> <strong>Project tasks</strong>: turn any activity into a task in a KEVOS® Project Management project you can add tasks to; the task links back here.</li>
         </ul>
       </section>
     </>

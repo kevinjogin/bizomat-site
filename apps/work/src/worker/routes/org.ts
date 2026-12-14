@@ -332,7 +332,7 @@ orgRoutes.post('/workspaces/:ws/invitations', async (c) => {
   ]);
   const inviteUrl = inviteUrlFor(c, token);
   const mail = await sendInvitationEmail(c.env, (p) => c.executionCtx.waitUntil(p), { id, workspaceId: wsId, email: input.email, role: input.role, expiresAt, inviteUrl, inviterName: user.name, message: input.message, grants, sendNumber: 1 });
-  // Someone who already has an account also sees it in BIZOMAT (without the secret link: they accept from the email
+  // Someone who already has an account also sees it in KEVOS® (without the secret link: they accept from the email
   // or the link shared with them).
   const existingUser = await c.env.DB.prepare('SELECT id FROM users WHERE email = ?').bind(input.email).first<{ id: string }>();
   if (existingUser) {

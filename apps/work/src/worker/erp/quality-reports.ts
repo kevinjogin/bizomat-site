@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 4 part A reports (/api/erp/c/:company/reports/...): inspection results, rejection rates by product
+// KEVOS® ERP, Release 4 part A reports (/api/erp/c/:company/reports/...): inspection results, rejection rates by product
 // and by supplier, supplier defects, the NCR register with its ageing, corrective action status and overdue actions,
 // rework, and the cost of poor quality. Each takes the filters that fit it, lists the records behind its numbers (the
 // screen links each row to its record) and exports CSV (?format=csv). Numbers come only from the company's own records.

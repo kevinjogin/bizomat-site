@@ -47,7 +47,7 @@ Give the buyer responsibility for the undecided evidence and the accounts team r
 
 All worksheet amounts use Australian dollars excluding GST. The approval column is cumulative. Cash and credit are distinct settled components of that amount. A proposal to issue a future credit does not enter the credit column until the application is verified.
 
-Separate an undecided request from an approved amount awaiting settlement. See the [BIZOMAT guide](/tools/supplier-cost-recovery/) for the inputs and use the [calculator](/tools/?tool=supplier-cost-recovery) to check the applicable step.
+Separate an undecided request from an approved amount awaiting settlement. See the [KEVOS® guide](/tools/supplier-cost-recovery/) for the inputs and use the [calculator](/tools/?tool=supplier-cost-recovery) to check the applicable step.
 
 Review the preceding method in [Reconcile the cost of poor quality](/reados/publications/warranty-management-and-cost-of-poor-quality/reconcile-the-cost-of-poor-quality/).
 

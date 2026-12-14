@@ -1,9 +1,9 @@
-/* BIZOMAT website: base elements, typography and shared utilities on the platform tokens.
+/* KEVOS® website: base elements, typography and shared utilities on the platform tokens.
    The tokens themselves live in shared/brand/tokens.css (copied to src/styles/bizomat/ by shared/brand/build.mjs and
    loaded first by BaseLayout); this file maps the site's own variable names onto them, so every page, component and
-   Library book follows the one BIZOMAT design system. Component-specific styles stay in each component.
+   Library book follows the one KEVOS® design system. Component-specific styles stay in each component.
 
-   Type: Oxanium for H1 to H4 (it matches the chamfered BIZOMAT wordmark), Inter Tight for body text, labels and
+   Type: Oxanium for H1 to H4 (it matches the chamfered KEVOS® wordmark), Inter Tight for body text, labels and
    buttons, Source Serif 4 for long-form Library reading (.prose). */
 
 /* Fallback for Library prose: the visitor's Times New Roman (or its metric twin Liberation Serif) scaled to Source Serif
@@ -52,11 +52,9 @@
   --muted: var(--bz-muted);
   --line: var(--bz-line);
   --line-strong: var(--bz-line-strong);
-  /* --brand-mark is the colour of small brand marks (the teal connector of the logo). --brand-orange and --brand-blue
-     are the names older components still use; they point at the same BIZOMAT colour. */
   --brand-mark: var(--bz-teal-mark);
-  --brand-orange: var(--brand-mark);
-  --brand-blue: var(--brand-mark);
+  --brand-orange: #d34300;
+  --brand-blue: var(--bz-teal);
   --brand-navy: var(--bz-navy);
   --signal: var(--bz-amber);
   --accent: var(--bz-teal);
@@ -127,7 +125,7 @@ body {
 main { flex: 1; }
 img, svg, picture, video { display: block; max-width: 100%; }
 img { height: auto; }
-/* Every heading level uses the BIZOMAT display face (Oxanium), which matches the wordmark. The !important also covers
+/* Every heading level uses the KEVOS® display face (Oxanium), which matches the wordmark. The !important also covers
    heading styles set inside Astro components (cards, section titles, footer headings), so every heading on every page
    matches. */
 h1, h2, h3, h4, h5, h6 {
@@ -243,3 +241,5 @@ time { font-variant-numeric: tabular-nums; }
   .site-header, .site-footer, .cta, .theme-toggle { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+:root[data-theme='dark'] { --brand-orange: #ff915c; }

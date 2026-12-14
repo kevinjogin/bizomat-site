@@ -137,7 +137,7 @@ const KIND_TEXT: Record<DocKind, string> = {
   expense_claim: 'Money people spent for the business, to be paid back. Approving a claim posts it; record the reimbursement when it is paid.',
 };
 
-const PAYMENT_NOTE = 'Recording a payment notes money already received or paid outside BIZOMAT, for example by bank transfer. BIZOMAT does not move money or process payments.';
+const PAYMENT_NOTE = 'Recording a payment notes money already received or paid outside KEVOS®, for example by bank transfer. KEVOS® does not move money or process payments.';
 
 function BusinessOnly() {
   return (

@@ -380,7 +380,7 @@ function AccountDialog({ account, parent, type, accounts, onClose }: { account: 
               <div className="field">
                 <label htmlFor="acc-number">Account number (last digits)</label>
                 <input id="acc-number" className="input" maxLength={40} value={f.bankNumber} onChange={(e) => setF({ ...f, bankNumber: e.target.value })} />
-                <span className="hint">For your reference. BIZOMAT never asks for banking passwords.</span>
+                <span className="hint">For your reference. KEVOS® never asks for banking passwords.</span>
               </div>
             </>
           ) : null}
@@ -491,11 +491,11 @@ interface JournalDTO {
   createdBy: string | null;
   postedAt: number | null;
   lines: JournalLine[];
-  /** The BIZOMAT ERP record that posted it (or whose journal it reverses): its name and its page under /erp. */
+  /** The KEVOS® ERP record that posted it (or whose journal it reverses): its name and its page under /erp. */
   erp?: { label: string; path: string } | null;
 }
 
-/** A BIZOMAT ERP record's page: inside the ERP (the server checks there that the person may see it). */
+/** A KEVOS® ERP record's page: inside the ERP (the server checks there that the person may see it). */
 const erpHref = (path: string) => `${SUITE || '/erp'}${path}`;
 
 const SOURCE_LABELS: Record<string, string> = {
@@ -523,7 +523,7 @@ function Journals() {
   const [open, setOpen] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
   const [reversing, setReversing] = useState<JournalDTO | null>(null);
-  // ?source=<record>: only the journals of one record (a BIZOMAT ERP record's Finance tab links here)
+  // ?source=<record>: only the journals of one record (a KEVOS® ERP record's Finance tab links here)
   const [params, setParams] = useSearchParams();
   const source = params.get('source') ?? '';
   const qs = new URLSearchParams();
@@ -619,7 +619,7 @@ function JournalRows({ j, total, expanded, onToggle, onReverse }: { j: JournalDT
           </button>
           {j.reversedById ? <span className="badge">Reversed</span> : null}
           {j.reversesId ? <span className="badge warning">Reversal</span> : null}
-          {j.erp ? <div className="small"><a href={erpHref(j.erp.path)} title="Open the record in BIZOMAT ERP">BIZOMAT ERP: {j.erp.label}</a></div> : null}
+          {j.erp ? <div className="small"><a href={erpHref(j.erp.path)} title="Open the record in KEVOS® ERP">KEVOS® ERP: {j.erp.label}</a></div> : null}
         </td>
         <td className="small">
           {path ? <Link to={`/o/${org.id}/${path}/${j.sourceId}`}>{SOURCE_LABELS[j.sourceType]}</Link> : SOURCE_LABELS[j.sourceType] ?? j.sourceType}
@@ -892,7 +892,7 @@ function TaxCodes() {
     <div className="stack">
       <Hint>
         These codes follow the ATO's common GST treatments: GST at 10% on sales and purchases, GST-free sales and exports, input-taxed sales, capital purchases and purchases without GST. Each counts toward BAS labels
-        {org.basMethod === 'simpler' ? ' (Simpler BAS reports G1, 1A and 1B)' : ''}. The GST report is a worksheet to help you prepare a BAS: check it before you lodge. BIZOMAT does not lodge with the ATO.
+        {org.basMethod === 'simpler' ? ' (Simpler BAS reports G1, 1A and 1B)' : ''}. The GST report is a worksheet to help you prepare a BAS: check it before you lodge. KEVOS® does not lodge with the ATO.
       </Hint>
       {!org.gstRegistered ? <div className="info-box">This business is not registered for GST, so lines carry no GST. Turn on GST registration in Settings, Workspace, when you register.</div> : null}
       <div className="row fin-toolbar">
@@ -950,7 +950,7 @@ function TaxCodes() {
             </Fragment>
           ))}
         </dl>
-        <p className="muted small">The tax regime follows the workspace's country (Settings, Workspace): Australia, New Zealand or the United Kingdom. BIZOMAT prepares a worksheet only; it does not lodge or submit any return.</p>
+        <p className="muted small">The tax regime follows the workspace's country (Settings, Workspace): Australia, New Zealand or the United Kingdom. KEVOS® prepares a worksheet only; it does not lodge or submit any return.</p>
       </section>
       {editing ? <TaxCodeDialog code={editing === 'new' ? null : editing} onClose={() => setEditing(null)} /> : null}
     </div>
@@ -1462,7 +1462,7 @@ function Withholding() {
     <div className="stack">
       <section className="card card-pad stack">
         <h2 className="crm-subhead">Withholding register</h2>
-        <Hint>Record an amount kept back from a payment for a tax authority, such as where a supplier quotes no ABN, or a payment to a foreign resident or a contractor. The register is a record and a report: it posts nothing to the ledger by itself, and BIZOMAT reports nothing to any tax authority. Check the rate that applies with the authority or your adviser.</Hint>
+        <Hint>Record an amount kept back from a payment for a tax authority, such as where a supplier quotes no ABN, or a payment to a foreign resident or a contractor. The register is a record and a report: it posts nothing to the ledger by itself, and KEVOS® reports nothing to any tax authority. Check the rate that applies with the authority or your adviser.</Hint>
         {can ? (
           <form className="crm-form-grid" onSubmit={add}>
             <div className="field"><label htmlFor="wh-date">Date</label><input id="wh-date" className="input" type="date" required value={f.date} onChange={(e) => setF({ ...f, date: e.target.value })} /></div>

@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream C: asbestos registers and emergency plans (docs/whs/design/design-w2.md, section 10).
+// KEVOS® WHS, Release W2, stream C: asbestos registers and emergency plans (docs/whs/design/design-w2.md, section 10).
 // The statement that no asbestos is identified and the entries never stand together (the route, the guard in the same
 // transaction as an insert, and the trigger on the statement); removal with its references, removed final; handover
 // writing its copy; plan documents that every member may read; one plan in use per site and area; who records drills,
@@ -18,7 +18,7 @@ async function doc(co: string, opts: { status?: string; who?: string } = {}) {
   return id;
 }
 
-describe('BIZOMAT WHS W2: asbestos registers', () => {
+describe('KEVOS® WHS W2: asbestos registers', () => {
   it('never holds entries and a statement that no asbestos is identified together', async () => {
     const t = await team('Asbestos');
     expect((await t.worker.req('POST', w(t.co, '/asbestos'), { siteId: t.siteA, building: 'Shed' })).status).toBe(403);
@@ -100,7 +100,7 @@ describe('BIZOMAT WHS W2: asbestos registers', () => {
   });
 });
 
-describe('BIZOMAT WHS W2: emergency plans and drills', () => {
+describe('KEVOS® WHS W2: emergency plans and drills', () => {
   it('keeps one plan in use per site and area, and warns before putting an unapproved document in use', async () => {
     const t = await team('Emergency');
     const draftDoc = await doc(t.co, { status: 'draft' });

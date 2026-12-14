@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream A: register reminders (docs/whs/design/design-w2.md, section 6.1). One pass per company
+// KEVOS® WHS, Release W2, stream A: register reminders (docs/whs/design/design-w2.md, section 6.1). One pass per company
 // over every register: due dates from the latest review or check and the company's interval (whs_settings.registers_json,
 // lists-w2.ts REGISTER_INTERVALS), including each site's chemicals register, a linked asbestos management plan and
 // safety data sheets older than the company's age to look at again; in-app alerts of kinds review_due, kit_check_due, drill_due, qualification_due and

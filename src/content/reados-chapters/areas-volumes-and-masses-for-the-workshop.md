@@ -7,7 +7,7 @@ tags:
   - manufacturing
   - design
   - operations
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -193,4 +193,4 @@ Areas, volumes and masses underpin quoting, coating, welding, handling and lifti
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

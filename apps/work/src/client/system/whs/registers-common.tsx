@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2 (the registers): the pieces every register screen shares. The retention words and the Not
+// KEVOS® WHS, Release W2 (the registers): the pieces every register screen shares. The retention words and the Not
 // verified references each record shows, the append-only logs of reviews, copies given and label checks with the
 // dialog that adds one, a QR label that opens the ERP address (sign-in needed), and the printable page's frame (a
 // browser print: no PDF is made on the server). The server decides who may see and do what (src/worker/whs/access.ts);
@@ -15,7 +15,7 @@ import { Section, options, useWhsAct } from './common';
 
 const label = (map: Labels, k: string | null | undefined) => (k ? (map[k] ?? k) : '');
 
-/** How long the law read would have the record kept, Not verified, and that BIZOMAT keeps every record. */
+/** How long the law read would have the record kept, Not verified, and that KEVOS® keeps every record. */
 export function RetentionNote({ retention }: { retention: Retention }) {
   return (
     <p className={`whs-retention small${retention.held ? ' whs-retention-held' : ''}`}>
@@ -141,7 +141,7 @@ function ReviewDialog({ companyId, me, entityType, entityId, siteId, triggers, o
 // ------------------------------------------------------------------ copies given
 
 /**
- * The copies given of an asbestos register or plan, or of an emergency plan (POST /c/:company/copies). BIZOMAT records
+ * The copies given of an asbestos register or plan, or of an emergency plan (POST /c/:company/copies). KEVOS® records
  * that a person gave the copy; it sends nothing. Shown to WHS readers: the record's answer leaves the list out for others.
  */
 export function CopiesPanel({ companyId, me, entityType, entityId, copies, canAdd, onSaved, suppliers = [], title = 'Copies given' }: { companyId: string; me: WhsMe; entityType: string; entityId: string; copies: WhsCopyGiven[]; canAdd: boolean; onSaved: () => void; suppliers?: { id: string; name: string }[]; title?: string }) {
@@ -197,7 +197,7 @@ function CopyDialog({ companyId, me, entityType, entityId, suppliers, onClose, o
   return (
     <Modal title="Record a copy given" onClose={onClose} footer={<><button type="button" className="btn" onClick={onClose}>Back</button><button type="button" className="btn primary" disabled={busy || !ready} onClick={() => void save()}>{busy ? 'Saving…' : 'Record it'}</button></>}>
       <form className="stack" onSubmit={save}>
-        <p className="muted small">BIZOMAT records that you gave a copy. It sends nothing to anyone.</p>
+        <p className="muted small">KEVOS® records that you gave a copy. It sends nothing to anyone.</p>
         <div className="field"><label htmlFor="cg-on">Given on</label><input id="cg-on" type="date" className="input" max={today} value={f.givenOn} onChange={(e) => setF({ ...f, givenOn: e.target.value })} /></div>
         <div className="field"><label htmlFor="cg-why">Why</label><select id="cg-why" className="select" value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })}>{options(L.copyPurposes)}</select></div>
         {suppliers.length ? (
@@ -296,11 +296,11 @@ export function QrLabel({ companyId, kind, id, title, caption, large }: { compan
   const src = appUrl(`/api${whsPath(companyId, `/qr?for=${encodeURIComponent(`${kind}:${id}`)}`)}`);
   return (
     <figure className={`mt-label whs-qr${large ? ' whs-qr-large' : ''}`}>
-      <img src={src} alt={`QR code that opens ${title} in BIZOMAT ERP (sign-in needed)`} loading="lazy" />
+      <img src={src} alt={`QR code that opens ${title} in KEVOS® ERP (sign-in needed)`} loading="lazy" />
       <figcaption>
         <strong>{title}</strong>
         {caption ? <span className="small">{caption}</span> : null}
-        <span className="small">Scan to open it in BIZOMAT ERP. Sign-in needed.</span>
+        <span className="small">Scan to open it in KEVOS® ERP. Sign-in needed.</span>
       </figcaption>
     </figure>
   );
@@ -308,7 +308,7 @@ export function QrLabel({ companyId, kind, id, title, caption, large }: { compan
 
 /**
  * The frame of a printable register page (opened at /erp/c/<company>/whs/print/..., outside the ERP's frame): the Print
- * and Back buttons, the company, one heading, when it was printed and that the copy in BIZOMAT ERP is the current one,
+ * and Back buttons, the company, one heading, when it was printed and that the copy in KEVOS® ERP is the current one,
  * the page, and its legal references, Not verified. A confidential page says so at its top.
  */
 export function PrintLayout({ title, companyName, backTo, backLabel, references = [], confidential, children }: { title: string; companyName: string; backTo: string; backLabel: string; references?: string[]; confidential?: string; children: ReactNode }) {
@@ -327,7 +327,7 @@ export function PrintLayout({ title, companyName, backTo, backLabel, references 
             <div className="small">{companyName}</div>
             <h1>{title}</h1>
           </div>
-          <div className="small">Printed {printed}. The copy in BIZOMAT ERP is the current one.</div>
+          <div className="small">Printed {printed}. The copy in KEVOS® ERP is the current one.</div>
         </header>
         {confidential ? <p className="whs-print-confidential"><strong>{confidential}</strong></p> : null}
         {children}

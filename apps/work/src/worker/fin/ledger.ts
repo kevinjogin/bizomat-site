@@ -1,4 +1,4 @@
-// The BIZOMAT Finance ledger: double-entry journals built from transactions, invoices, bills, expense claims and
+// The KEVOS® Finance ledger: double-entry journals built from transactions, invoices, bills, expense claims and
 // payments, validated here and posted in one transaction. The database checks the same rules again
 // (migrations/0011_finance.sql): a journal posts only when it balances, nothing posts into a locked period, and a
 // posted journal never changes: corrections are reversing journals.

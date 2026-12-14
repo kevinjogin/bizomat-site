@@ -6,7 +6,7 @@ import { websiteModules } from '../scripts/erp/website-modules.ts';
 import { CATALOGUE } from '../apps/work/src/shared/erp-catalogue.ts';
 import { ERP_MODULES, MODULE_AREAS, MODULE_STATUS_LABELS } from '../src/data/erp-modules.ts';
 
-// Every module of BIZOMAT ERP on /systems/ (owner, 21 Nov 2026: "List all 97 modules on the Systems page"). The website's
+// Every module of KEVOS® ERP on /systems/ (owner, 21 Nov 2026: "List all 97 modules on the Systems page"). The website's
 // image is built without apps/, so the page reads a generated copy of the ERP's own catalogue
 // (apps/work/src/shared/erp-catalogue.ts -> src/data/erp-modules.ts, scripts/erp/website-modules.ts).
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
@@ -33,7 +33,7 @@ test('every module has its number, area, status and what it does today', () => {
   assert.doesNotMatch(read('src/data/erp-modules.ts'), /"(path|module|evidence|depends)":/);
 });
 
-test('/systems/ lists every module in the BIZOMAT ERP section, by business area', () => {
+test('/systems/ lists every module in the KEVOS® ERP section, by business area', () => {
   const page = read('src/pages/systems/index.astro');
   assert.match(page, /\{s\.id === 'erp' && <ModuleCatalogue \/>\}/);
   assert.match(page, /<a class="sys-glance__learn" href="#modules"><strong>All \{ERP_MODULES\.length\} modules<\/strong>/);

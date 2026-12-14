@@ -44,7 +44,7 @@ This distinction changes the equipment choice. A rod centre below the top edge d
 
 For the paper diagrams, use a circle large enough to see the two perpendicular radii and identify the point seen by the micrometer separately. Enlarge the drawing if needed but retain the dimensions. Measuring the angle from a visually exaggerated sketch or a screenshot is inferior to calculating it from the defined geometry. The chart later in the chapter uses the computed heights so different rod sizes can be compared on the same scale.
 
-Calculate the span over or between rods and check the contact height against the flank depth. See the [BIZOMAT guide](/tools/dovetail-measurement/) for the inputs and use the [calculator](/tools/?tool=dovetail-measurement) to check the applicable step.
+Calculate the span over or between rods and check the contact height against the flank depth. See the [KEVOS® guide](/tools/dovetail-measurement/) for the inputs and use the [calculator](/tools/?tool=dovetail-measurement) to check the applicable step.
 
 Review the preceding method in [Define the reference face](/reados/publications/inspecting-a-dovetail-slide/define-the-reference-face/).
 

@@ -1,4 +1,4 @@
-// BIZOMAT edge proxy: the routing table.
+// KEVOS® edge proxy: the routing table.
 //
 // Pure functions only (no I/O, no clock), so every rule is unit tested in test/routes.test.mjs.
 // The proxy (proxy.mjs) asks `decide()` what to do with each request and carries the answer out.
@@ -14,11 +14,11 @@
 //   bizomat.ai                      /cad, /cad/... and CAD Automation's       proxy -> cad
 //                                   root paths (CAD_PATHS below)
 //                                   /tasks, /tasks/...                        proxy -> work
-//                                   /crm, /crm/...                            proxy -> work (BIZOMAT CRM, served by the
+//                                   /crm, /crm/...                            proxy -> work (KEVOS® CRM, served by the
 //                                                                             same app as Project Management)
-//                                   /finance, /finance/...                    proxy -> work (BIZOMAT Finance, the same app)
+//                                   /finance, /finance/...                    proxy -> work (KEVOS® Finance, the same app)
 //                                   /company, /company/...                    proxy -> work (company accounts, the same app)
-//                                   /system, /system/...                      proxy -> work (BIZOMAT System, the same app;
+//                                   /system, /system/...                      proxy -> work (KEVOS® System, the same app;
 //                                                                             /system-preview/, retired, stays with web: 301)
 //                                   GET, HEAD /CAD..., /Tasks/..., /CRM...,   301 to the lowercase path, query kept
 //                                   /Finance..., /Company..., /System...
@@ -71,20 +71,20 @@ export const CAD_PATHS = /^\/cad(?:\/|$)|^\/(?:mcp|solidworks\/mcp)(?:\/|$)|^\/o
 /** The paths of bizomat.ai that belong to Project Management. */
 export const TASKS_PATHS = /^\/tasks(?:\/|$)/;
 
-/** The paths of bizomat.ai that belong to BIZOMAT CRM, which the Project Management app (work) also serves. */
+/** The paths of bizomat.ai that belong to KEVOS® CRM, which the Project Management app (work) also serves. */
 export const CRM_PATHS = /^\/crm(?:\/|$)/;
 
-/** The paths of bizomat.ai that belong to BIZOMAT Finance, which the Project Management app (work) also serves. */
+/** The paths of bizomat.ai that belong to KEVOS® Finance, which the Project Management app (work) also serves. */
 export const FINANCE_PATHS = /^\/finance(?:\/|$)/;
 
-/** The paths of bizomat.ai that belong to BIZOMAT company accounts (the control centre over Project Management, the CRM
+/** The paths of bizomat.ai that belong to KEVOS® company accounts (the control centre over Project Management, the CRM
  * and Finance), which the same app (work) serves. */
 export const COMPANY_PATHS = /^\/company(?:\/|$)/;
 
-/** The paths of bizomat.ai that belong to BIZOMAT System (one shell over every tool), which the same app (work) serves.
+/** The paths of bizomat.ai that belong to KEVOS® System (one shell over every tool), which the same app (work) serves.
  * /system-preview/ (the retired design preview, which the website answers with a 301) is not one of them: it stays with web. */
 export const SYSTEM_PATHS = /^\/system(?:\/|$)/;
-// BIZOMAT ERP, the one workspace for signed-in people (the same app); /erp-design-preview/ does not match
+// KEVOS® ERP, the one workspace for signed-in people (the same app); /erp-design-preview/ does not match
 export const ERP_PATHS = /^\/erp(?:\/|$)/;
 
 // An application's path in another case (/CAD, /Tasks/..., /CRM, /Finance, /Company, /System): one address per page, in
@@ -253,11 +253,23 @@ function byPath(base, path, query, method, preview, tasksOrigin) {
  *   { action: 'preview', target: 'web'|'work'|'cad'|'clear', host }
  *   { action: 'error', status, reason, host, production }
  */
-export function decide({ host, method, path, query = '', previewCookie = '', previewRouting = false, tasksOrigin = '' }) {
+export function decide({ host, method, path, query = '', previewCookie = '', previewRouting = false, kevosPrimary = false, tasksOrigin = '' }) {
   const h = normalizeHost(host);
   const rule = h ? HOSTS[h] : undefined;
   if (rule) {
     const base = { host: h, production: true };
+    // Enable only once DNS, the old site's content and certificates are ready.
+    // Existing API clients keep their host and credentials. Canonical page visits retain paths and queries.
+    if (kevosPrimary && ['kevos.com', 'www.kevos.com', 'bizomat.ai', 'www.bizomat.ai'].includes(h)) {
+      const p = routingPath(path);
+      const read = method === 'GET' || method === 'HEAD';
+      const program = isApiPath(p) || /^\/(?:cad|mcp|oauth|\.well-known|downloads)(?:\/|$)/.test(p)
+        || /^\/(?:erp|tasks|crm|finance|company|system)(?:\/[^/]+)?\/(?:api|ws|oauth|auth)(?:\/|$)/.test(p);
+      if (h !== 'kevos.com' && read && !program) {
+        return { ...base, ...redirectTo('https://kevos.com', path, query, method) };
+      }
+      return byPath(base, path, query, method, false, tasksOrigin);
+    }
     if (rule.kind === 'platform') return byPath(base, path, query, method, false, tasksOrigin);
     if (rule.kind === 'proxy') return { ...base, action: 'proxy', upstream: rule.upstream, preview: false };
     if (rule.kind === 'redirect') return { ...base, ...redirectTo(rule.origin, path, query, method) };

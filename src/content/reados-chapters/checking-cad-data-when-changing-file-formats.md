@@ -7,7 +7,7 @@ tags:
   - design
   - validation
   - systems
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---

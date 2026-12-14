@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 4 part A (src/worker/erp/quality.ts, ncr.ts, quality-reports.ts): quality management. The owner's
+// KEVOS® ERP, Release 4 part A (src/worker/erp/quality.ts, ncr.ts, quality-reports.ts): quality management. The owner's
 // Scenario E (perform an inspection, record the failure, raise an NCR, take corrective action, verify closure) runs end
 // to end; the rest checks each rule the brief sets: an incoming inspection from a goods receipt with quarantine and
 // release, an in-process inspection from a Release 3 inspection point (whose simple pass or fail keeps working), the

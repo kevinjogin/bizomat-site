@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 3: the shop floor, made for a phone or a terminal at the machine. Per work centre: its status and
+// KEVOS® ERP, Release 3: the shop floor, made for a phone or a terminal at the machine. Per work centre: its status and
 // machines (down while their Maintenance asset has an open breakdown work order), the jobs in progress with their
 // progress, the jobs ready to start, outstanding inspections, material shortages, and planned against actual output.
 // Operators start and stop, run a labour timer, report good output, scrap and downtime, record inspections and

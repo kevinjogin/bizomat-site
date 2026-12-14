@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream C: the example's asbestos registers and emergency plan (design-w2.md, section 9).
+// KEVOS® WHS, Release W2, stream C: the example's asbestos registers and emergency plan (design-w2.md, section 9).
 // "Main shed (example), built 1978" with one assumed entry, a label check, a review and its management plan as an
 // example Controlled document; "New office (example), built 2015" with the dated "no asbestos identified" statement;
 // the Riverside workshop's emergency plan (the owner as coordinator and chief warden), assembly point and numbers marked

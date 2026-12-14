@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream C: the printable evacuation summary of a plan (never health information), the plan's QR
+// KEVOS® WHS, Release W2, stream C: the printable evacuation summary of a plan (never health information), the plan's QR
 // labels, and, for wardens and health officers only, the confidential "help to evacuate" sheet of a site (the people who
 // shared that they need help, with their consent; never part of the evacuation summary).
 import { useParams } from 'react-router-dom';

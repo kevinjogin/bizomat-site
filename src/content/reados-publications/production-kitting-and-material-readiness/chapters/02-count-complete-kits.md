@@ -47,7 +47,7 @@ If a partial run is allowed, the scheduler still needs to confirm whether the se
 
 Read the three records independently. Cover the last columns with a sheet of paper and predict the first point where another delivery stops increasing the completed quantity. This turning point is often more useful to a buyer than a list of every short item.
 
-Check the complete sets supported by three component balances. See the [BIZOMAT guide](/tools/production-kit-availability/) for the inputs and use the [calculator](/tools/?tool=production-kit-availability) to check the applicable step.
+Check the complete sets supported by three component balances. See the [KEVOS® guide](/tools/production-kit-availability/) for the inputs and use the [calculator](/tools/?tool=production-kit-availability) to check the applicable step.
 
 Review the preceding method in [Translate the production order](/reados/publications/production-kitting-and-material-readiness/translate-the-production-order/).
 

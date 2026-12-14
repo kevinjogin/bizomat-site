@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 5 part A on the Node runtime (node:sqlite and the data folder's file store), over real HTTP:
+// KEVOS® ERP, Release 5 part A on the Node runtime (node:sqlite and the data folder's file store), over real HTTP:
 // migration 0025 is additive (it only creates erp_ tables and indexes, lists no extensible kinds in a CHECK, has no
 // foreign key to the CRM's or Finance's tables, and every earlier table is unchanged after it); Scenario G in a person's
 // own company from a sales order to a delivered shipment and its draft invoice with exact quantities and values; a double

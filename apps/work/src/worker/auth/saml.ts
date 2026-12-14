@@ -1,8 +1,8 @@
 // SAML 2.0 single sign-on for a company (catalogue module 4, completed 10 Dec 2026; docs/platform/sso.md). Behind the
 // flag sso_saml, which ships off: nothing here answers for a company until a platform admin switches it on for it.
 //
-// BIZOMAT is the service provider. A company's owner or administrator records its identity provider (entity id, sign-in
-// address, signing certificate) and the email domains it signs in. A person of one of those domains starts at BIZOMAT
+// KEVOS® is the service provider. A company's owner or administrator records its identity provider (entity id, sign-in
+// address, signing certificate) and the email domains it signs in. A person of one of those domains starts at KEVOS®
 // (HTTP-Redirect binding with a signed-in request id), signs in at the provider, and comes back with a signed answer
 // (HTTP-POST binding) to the assertion consumer service, which checks, before making a session:
 //
@@ -12,13 +12,13 @@
 //     pointing at the element it is in, and that id unique in the document (signature wrapping refused); the
 //     certificate in the answer itself is never trusted;
 //   * the status is Success; the response's Destination and the confirmation's Recipient are this company's address;
-//     InResponseTo is a request BIZOMAT made for this company in the last ten minutes, used once;
-//   * the issuer is the company's provider; the audience is BIZOMAT's entity id for the company; the time limits hold
+//     InResponseTo is a request KEVOS® made for this company in the last ten minutes, used once;
+//   * the issuer is the company's provider; the audience is KEVOS®'s entity id for the company; the time limits hold
 //     (three minutes' allowance for clocks); the assertion id was not used before (replay refused);
 //   * the email is in one of the company's domains, belongs to an existing account that is an active member of the
 //     company and is not disabled. Nobody is created by single sign-on: people are invited as before.
 //
-// The provider's own sign-in (and its second factor) stands for BIZOMAT's: the session is marked as made by 'saml'.
+// The provider's own sign-in (and its second factor) stands for KEVOS®'s: the session is marked as made by 'saml'.
 // Tested with a stand-in provider (test/sso-saml.test.ts); never presented as certified with any named provider.
 
 import { Hono, type Context } from 'hono';
@@ -216,7 +216,7 @@ export async function checkResponse(env: Env, conn: Connection, samlResponse: st
     return attr(d, 'Recipient') === acs && Number.isFinite(until) && at - SKEW_MS < until && (attr(d, 'InResponseTo') ?? inResponseTo) === inResponseTo;
   });
   if (!confirmed) throw new HttpError(400, 'The subject is not confirmed for this address');
-  if (!inResponseTo) throw new HttpError(400, 'The answer does not answer a sign-in started at BIZOMAT');
+  if (!inResponseTo) throw new HttpError(400, 'The answer does not answer a sign-in started at KEVOS®');
   const nameId = kid(subject, NS.assertion, 'NameID');
   let email = nameId ? textOf(nameId).trim() : '';
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
@@ -315,7 +315,7 @@ ssoRoutes.post('/:company/acs', async (c) => {
   const domain = r.email.split('@')[1];
   if (!parseJson<string[]>(conn.domains_json, []).includes(domain)) return fail('This email domain is not signed in by the company’s provider');
   const user = await db.prepare('SELECT id, disabled_at FROM users WHERE lower(email) = ?').bind(r.email).first<{ id: string; disabled_at: number | null }>();
-  if (!user || user.disabled_at) return fail('There is no active BIZOMAT account for this email: ask the company to invite you');
+  if (!user || user.disabled_at) return fail('There is no active KEVOS® account for this email: ask the company to invite you');
   const member = await db.prepare("SELECT 1 FROM co_members WHERE company_id = ? AND user_id = ? AND COALESCE(status, 'active') = 'active'").bind(conn.company_id, user.id).first();
   if (!member) return fail('This account is not an active member of the company');
   await createSession(c, user.id, 'saml');

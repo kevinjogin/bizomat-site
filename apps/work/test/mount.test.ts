@@ -1,4 +1,4 @@
-// Project Management under a path of another site's address (https://bizomat.ai/tasks): the BIZOMAT website hands
+// Project Management under a path of another site's address (https://bizomat.ai/tasks): the KEVOS® website hands
 // /tasks/... to this Worker unchanged; the app answers there as it does at the root of its own host.
 import { describe, expect, it } from 'vitest';
 import { ORIGIN, PASSWORD, raw, signup, uniqueEmail } from './helpers';
@@ -24,7 +24,7 @@ describe('under /tasks', () => {
   });
 
   it('a signed-out visitor is sent to the sign-in page inside the System, and every page carries <base href>', async () => {
-    // One system: Project Management's pages open inside BIZOMAT System.
+    // One system: Project Management's pages open inside KEVOS® System.
     const old = await raw('GET', '/tasks/w/abc/home?x=1', { headers: { Accept: 'text/html' } });
     expect(old.status).toBe(302);
     expect(old.headers.get('Location')).toBe('/erp/tasks/w/abc/home?x=1');
@@ -70,7 +70,7 @@ describe('mount helpers', () => {
     const out = remount(res, '/tasks');
     expect(out.headers.get('Location')).toBe('/tasks/settings/security?linked=1');
     // Each cookie is written for every path the app is served under (Project Management, the CRM, Finance, the company
-    // area and BIZOMAT System share the session), the request's own first; nothing at the root of the host, so the website never receives it.
+    // area and KEVOS® System share the session), the request's own first; nothing at the root of the host, so the website never receives it.
     expect(out.headers.getSetCookie()).toEqual([
       'a=1; Path=/tasks; HttpOnly',
       'a=1; Path=/crm; HttpOnly',
@@ -158,7 +158,7 @@ describe('one system: every tool inside /system', () => {
     expect(to('/crm/o/x', { method: 'POST' })).toBeNull();
     expect(suiteRedirect(new Request('http://example.com/crm/o/x', { headers: { Accept: 'application/json' } }), '/crm')).toBeNull();
     expect(suiteRedirect(page('/w/x'), '')).toBeNull();
-    // The workspace's earlier address (BIZOMAT System, /system) leads to the same page in the ERP; its API stays.
+    // The workspace's earlier address (KEVOS® System, /system) leads to the same page in the ERP; its API stays.
     expect(to('/system/')).toBe('/erp/');
     expect(to('/system/c/x/home')).toBe('/erp/c/x/home');
     expect(to('/system/crm/o/x?view=board')).toBe('/erp/crm/o/x?view=board');

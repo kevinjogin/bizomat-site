@@ -1,4 +1,4 @@
-// BIZOMAT WHS, Release W2, stream A: the registers' foundation (docs/whs/design/design-w2.md, sections 3 F and 6.1).
+// KEVOS® WHS, Release W2, stream A: the registers' foundation (docs/whs/design/design-w2.md, sections 3 F and 6.1).
 //
 //   GET  /c/:company/registers                     the Registers overview: counts, due, missing, references (view)
 //   GET  /c/:company/safety-info?siteId=           Safety information by site, for every person in the company
@@ -88,7 +88,7 @@ registerRoutes.get('/c/:company/registers', async (c) => {
     sites: n(r(sites)),
     jurisdictions: packs.results,
     planned: PLANNED,
-    note: 'Counts and due dates follow the company’s own intervals. BIZOMAT does not decide whether anything is adequate, and every reference is Not verified.',
+    note: 'Counts and due dates follow the company’s own intervals. KEVOS® does not decide whether anything is adequate, and every reference is Not verified.',
   });
 });
 
@@ -237,7 +237,7 @@ registerRoutes.post('/c/:company/copies', async (c) => {
   const t = now();
   await runW2(db, [
     db.prepare('INSERT INTO whs_copies_given (id, company_id, entity_type, entity_id, given_on, purpose, to_supplier_id, to_name, method, note, given_by, given_by_name, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(newId(), a.companyId, input.entityType, input.entityId, givenOn, input.purpose, input.toSupplierId ?? null, input.toSupplierId ? '' : input.toName!.trim(), input.method ?? '', input.note ?? '', a.userId, a.userName, t),
-    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'register.copy_given', entityType: rec.historyType as any, entityId: rec.historyId, summary: `A copy of ${rec.label} was given (${WHS_KIND_LABEL(COPY_PURPOSES, input.purpose).toLowerCase()}); BIZOMAT sent nothing`, at: t }),
+    eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'register.copy_given', entityType: rec.historyType as any, entityId: rec.historyId, summary: `A copy of ${rec.label} was given (${WHS_KIND_LABEL(COPY_PURPOSES, input.purpose).toLowerCase()}); KEVOS® sent nothing`, at: t }),
   ]);
   return c.json({ copies: await copiesOf(db, a.companyId, input.entityType, input.entityId) }, 201);
 });

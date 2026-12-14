@@ -9,7 +9,7 @@ draft: false
 
 Every rule is written for the cases its author expected. Sooner or later a case arrives that the author did not foresee, and following the rule's letter would work against the rule's own purpose. Aquinas treats the ability to recognise and handle such cases as a virtue, which he calls *epikeia* and his translators render as equity (*Summa Theologiae* II-II q.120 a.1). His example is a deposit. Returning what was deposited is normally just, but if a man left a sword in your keeping and demands it back while insane, returning it would be harmful. The rule's purpose is served by not following its letter.
 
-Equity is easy to misuse. A team under pressure can describe almost any inconvenient requirement as one whose purpose would be "better served" by ignoring it. Aquinas sets limits that are directly useful to engineers, and this chapter applies them to the 12 flanges identified in Chapter 4. It ends with the workshop's concession request, scored with a BIZOMAT tool, and the customer's answer.
+Equity is easy to misuse. A team under pressure can describe almost any inconvenient requirement as one whose purpose would be "better served" by ignoring it. Aquinas sets limits that are directly useful to engineers, and this chapter applies them to the 12 flanges identified in Chapter 4. It ends with the workshop's concession request, scored with a KEVOS® tool, and the customer's answer.
 
 ## The limits Aquinas sets
 
@@ -59,7 +59,7 @@ The seventh item matters more than it looks. A request that overstates its case 
 
 ## Score the change
 
-The BIZOMAT [change impact assessment](/tools/change-impact/) turns five inputs into an impact score out of 100: the added cost as a percentage of the current job value, the schedule effect as a percentage of the remaining schedule, and ratings from 1 to 5 for the increase in risk and the effect on quality. It weights each of the four at 25%, so its formula is: cost percentage × 0.25 + schedule percentage × 0.25 + risk ÷ 5 × 25 + quality ÷ 5 × 25. It also compares the expected benefit with the added cost, and it raises a check calling for quality or engineering sign-off whenever the quality impact is rated 4 or more.
+The KEVOS® [change impact assessment](/tools/change-impact/) turns five inputs into an impact score out of 100: the added cost as a percentage of the current job value, the schedule effect as a percentage of the remaining schedule, and ratings from 1 to 5 for the increase in risk and the effect on quality. It weights each of the four at 25%, so its formula is: cost percentage × 0.25 + schedule percentage × 0.25 + risk ÷ 5 × 25 + quality ÷ 5 × 25. It also compares the expected benefit with the added cost, and it raises a check calling for quality or engineering sign-off whenever the quality impact is rated 4 or more.
 
 This is an illustration. The workshop enters the concession request as a change to the job.
 

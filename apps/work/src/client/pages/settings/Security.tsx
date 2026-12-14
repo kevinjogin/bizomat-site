@@ -279,7 +279,7 @@ function TokensCard() {
         <button className="btn sm" onClick={() => { setCreated(null); setCreating(true); }}><Icon name="plus" size={14} /> New token</button>
       </div>
       <div className="card-pad muted small" style={{ paddingBottom: 0 }}>
-        Use tokens with <code>Authorization: Bearer &lt;token&gt;</code> to call the BIZOMAT API. A token acts as you, with your permissions, in one company only, and can be limited to some applications or to reading. Changing your password ends every token.
+        Use tokens with <code>Authorization: Bearer &lt;token&gt;</code> to call the KEVOS® API. A token acts as you, with your permissions, in one company only, and can be limited to some applications or to reading. Changing your password ends every token.
       </div>
       {q.isLoading ? <Loading /> : null}
       <div className="list" style={{ marginTop: 'var(--ui-s8, 8px)' }}>

@@ -1,5 +1,5 @@
 // Dependency-free, accessible SVG charts. Colours come from the data (label
-// colours) or an original fallback palette led by BIZOMAT teal; text uses theme CSS variables.
+// colours) or an original fallback palette led by KEVOS® teal; text uses theme CSS variables.
 
 import { useWidth } from './useWidth';
 import { BRAND } from '../../lib/brand';

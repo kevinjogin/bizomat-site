@@ -1,4 +1,4 @@
-// BIZOMAT System, served under /system by the same SPA and API as the tools, on the same sign-in: every tool a person
+// KEVOS® System, served under /system by the same SPA and API as the tools, on the same sign-in: every tool a person
 // uses, in one place, organised by company, with CAD Automation as its own section and, for the super admin, every
 // account and company with their activity. The server (src/worker/system) decides what each person may see; this
 // screen only shows it. Routes (inside the /system base): /, /c/:companyId/<home|cad|settings>, /admin/<section>.
@@ -58,7 +58,7 @@ const ManufacturingArea = lazy(() => import('./erp/Manufacturing').then((m) => (
 const QualityArea = lazy(() => import('./erp/Quality').then((m) => ({ default: m.QualityArea })));
 // ERP Release 5 part A: /c/<company>/supply-chain (sales orders, pick and dispatch, shipments, schedule, returns, carriers).
 const SupplyChainArea = lazy(() => import('./erp/SupplyChain').then((m) => ({ default: m.SupplyChainArea })));
-// BIZOMAT WHS, Release 1: /c/<company>/whs (hazards, risk assessments, incidents, notification records, actions), and the
+// KEVOS® WHS, Release 1: /c/<company>/whs (hazards, risk assessments, incidents, notification records, actions), and the
 // jurisdiction packs for platform administrators in the console.
 const WhsArea = lazy(() => import('./whs/Whs').then((m) => ({ default: m.WhsArea })));
 // CAD Automation inside the ERP (flag cad_in_erp): /c/<company>/cad and /cad/pair?code=... (src/client/system/cad).
@@ -128,7 +128,7 @@ const ERP_REPORT_LINKS: { key: string; label: string; what: string }[] = [
   { key: 'job-profitability', label: 'Job profitability', what: 'Orders made to order: revenue against actual cost.' },
 ];
 
-/** BIZOMAT WHS's registers and reports (each opens in the Health and Safety module, with its permissions). */
+/** KEVOS® WHS's registers and reports (each opens in the Health and Safety module, with its permissions). */
 const WHS_REPORT_LINKS: { path: string; label: string; what: string }[] = [
   { path: '', label: 'WHS dashboard', what: 'Hazards, incidents, near misses, actions and injury rates by site, department and month.' },
   { path: '/hazards', label: 'Hazard register', what: 'Every hazard with its risk, controls and status; CSV.' },
@@ -144,7 +144,7 @@ function WhsCard({ companyId, demo }: { companyId: string; demo: boolean }) {
   return (
     <Link to={`/c/${companyId}/whs`} className="card card-pad co-tool-card sys-tool-card">
       <div className="row"><Icon name="shield" /> <strong>Health and Safety</strong></div>
-      <p className="muted small">BIZOMAT WHS: hazards, risk assessments, incidents, investigations, regulator notification records and actions.</p>
+      <p className="muted small">KEVOS® WHS: hazards, risk assessments, incidents, investigations, regulator notification records and actions.</p>
       {x ? (
         x.scope === 'register' ? (
           <dl className="co-figures">
@@ -241,14 +241,14 @@ const rememberCompany = setCurrentCompany;
 
 function kindLine(c: Pick<CompanyLite, 'kind' | 'role'>): string {
   if (c.role === 'guest') return 'Shared with you: only the tools you were added to';
-  if (c.kind === 'demo') return 'Example company: invented data to learn BIZOMAT, only for you';
+  if (c.kind === 'demo') return 'Example company: invented data to learn KEVOS®, only for you';
   if (c.kind === 'own') return 'Your Personal space (not registered)';
   return `Registered company · ${ROLE_LABELS[c.role]}`;
 }
 
 // ------------------------------------------------------------------ routes
 
-/** BIZOMAT ERP's routes for signed-in people (App.tsx gives the sign-in pages and the session gate). */
+/** KEVOS® ERP's routes for signed-in people (App.tsx gives the sign-in pages and the session gate). */
 export function SystemRoutes() {
   return (
     <Routes>
@@ -262,7 +262,7 @@ export function SystemRoutes() {
       <Route path="/supplier-portal/*" element={<Shell><Suspense fallback={<Loading />}><SupplierPortalArea /></Suspense></Shell>} />
       {/* A customer's own people (flag customer_portal): src/client/system/erp/CustomerPortal.tsx */}
       <Route path="/customer-portal/*" element={<Shell><Suspense fallback={<Loading />}><CustomerPortalArea /></Suspense></Shell>} />
-      {/* BIZOMAT Marketplace and Intelligence: the staff console (staff roles, two-factor sign-in) and research surveys. */}
+      {/* KEVOS® Marketplace and Intelligence: the staff console (staff roles, two-factor sign-in) and research surveys. */}
       <Route path="/mkt-admin/*" element={<Shell><Suspense fallback={<Loading />}><StaffConsole /></Suspense></Shell>} />
       <Route path="/surveys/*" element={<Shell><Suspense fallback={<Loading />}><SurveysArea /></Suspense></Shell>} />
       <Route path="/marketplace/*" element={<CompanyRedirect section="marketplace" />} />
@@ -570,7 +570,7 @@ function Shell({ view, children }: { view?: CompanyView; children: ReactNode }) 
               </>
             ) : null}
             <div className="nav-section">Help</div>
-            <a className="nav-item" href={PLATFORM_URLS.learn} rel="noopener" title="BIZOMAT ERP Knowledge Centre: guides, tutorials and answers for every module">
+            <a className="nav-item" href={PLATFORM_URLS.learn} rel="noopener" title="KEVOS® ERP Knowledge Centre: guides, tutorials and answers for every module">
               <Icon name="help" /> Knowledge Centre
             </a>
           </>
@@ -736,7 +736,7 @@ function ExampleBanner() {
   return (
     <section className="co-prompt sys-example-banner">
       <p>
-        <strong>Example company.</strong> Acme Studio is invented data to learn BIZOMAT: projects, customers, finance, maintenance, products, suppliers and health and safety. Only you can see it, and
+        <strong>Example company.</strong> Acme Studio is invented data to learn KEVOS®: projects, customers, finance, maintenance, products, suppliers and health and safety. Only you can see it, and
         nothing you change here affects your Personal space or your companies. It sends no email. Remove it any time in Administration.
       </p>
       <Link className="btn" to="/administration">Administration</Link>
@@ -780,7 +780,7 @@ function ExampleCard() {
       <h2 className="crm-subhead">Example company</h2>
       {ex.status === 'ready' ? (
         <>
-          <p className="muted">Acme Studio is invented data to learn BIZOMAT, only for you. Remove it when you no longer need it.</p>
+          <p className="muted">Acme Studio is invented data to learn KEVOS®, only for you. Remove it when you no longer need it.</p>
           <div className="row wrap">
             {ex.companyId ? <Link className="btn" to={`/c/${ex.companyId}/home`}>Open the example company</Link> : null}
             <button className="btn danger" disabled={busy} onClick={() => void run('remove')}>Remove the example company</button>
@@ -818,7 +818,7 @@ function CompanyHome({ view }: { view: CompanyView }) {
           <p>Someone in {c.name} added you to these tools. Your access comes from each tool, and its owner decides who is in it.</p>
         </section>
       ) : null}
-      {c.registration?.suspended ? <p className="warning-text">This company is suspended. Its tools stay as they are; ask BIZOMAT support for details.</p> : null}
+      {c.registration?.suspended ? <p className="warning-text">This company is suspended. Its tools stay as they are; ask KEVOS® support for details.</p> : null}
       <div className="co-tools-grid">
         {(['tasks', 'crm', 'finance'] as SysApp[]).flatMap((app) => byApp(app).map((t) => <ToolCard key={`${t.app}:${t.id}`} tool={t} />))}
         {/* Every module's progress (owner, 20 Nov 2026), in the order of the module rail. */}
@@ -925,8 +925,8 @@ function CadPage({ view, embedded }: { view: CompanyView; embedded?: boolean }) 
       <section className="card card-pad stack">
         <h2 className="crm-subhead">Set it up in four steps</h2>
         <ol className="sys-steps">
-          <li><strong>Open CAD Automation.</strong> <span className="muted">Open <a href={CAD.app}>bizomat.ai/cad</a> and choose Continue with BIZOMAT: the same BIZOMAT account, no second one.</span></li>
-          <li><strong>Install it on your Windows computer.</strong> <span className="muted">Download <a href={CAD.download}>BIZOMAT CAD Automation for SOLIDWORKS</a> (one installer: the SOLIDWORKS add-in and the Companion). The download needs you signed in to CAD Automation.</span></li>
+          <li><strong>Open CAD Automation.</strong> <span className="muted">Open <a href={CAD.app}>bizomat.ai/cad</a> and choose Continue with KEVOS®: the same KEVOS® account, no second one.</span></li>
+          <li><strong>Install it on your Windows computer.</strong> <span className="muted">Download <a href={CAD.download}>KEVOS® CAD Automation for SOLIDWORKS</a> (one installer: the SOLIDWORKS add-in and the Companion). The download needs you signed in to CAD Automation.</span></li>
           <li><strong>Pair the computer.</strong> <span className="muted">At the end of the install the Companion opens the browser to pair this computer with your account. It then appears under <a href={CAD.computers}>SOLIDWORKS</a>.</span></li>
           <li><strong>Connect your AI assistant.</strong> <span className="muted">Copy your connector address from <a href={CAD.assistant}>CAD Assistant</a> and add it as a custom connector in Claude, ChatGPT or another app that supports remote MCP servers.</span></li>
         </ol>
@@ -1264,7 +1264,7 @@ function Administration() {
       {me.data.platformRole ? (
         <section className="card card-pad stack">
           <h2 className="crm-subhead">Platform administration</h2>
-          <p className="muted small">Every account and company on BIZOMAT, with activity across the tools.</p>
+          <p className="muted small">Every account and company on KEVOS®, with activity across the tools.</p>
           <div className="row wrap"><Link className="btn" to="/admin/overview"><Icon name="shield" /> ERP console</Link></div>
         </section>
       ) : null}
@@ -1298,7 +1298,7 @@ function AdminArea() {
     <MfaGate>
     <ReauthHost />
     <div className="page crm-page">
-      <PageHeader title="ERP console" subtitle="Every account and company on BIZOMAT, with their activity across the tools. Usage only: never the contents of anyone's records." />
+      <PageHeader title="ERP console" subtitle="Every account and company on KEVOS®, with their activity across the tools. Usage only: never the contents of anyone's records." />
       <nav className="tabs sys-tabs" aria-label="Console sections">
         {ADMIN_NAV.map((x) => <NavLink key={x.to} to={`/admin/${x.to}`} className={({ isActive }) => `tab${isActive ? ' active' : ''}`}>{x.label}</NavLink>)}
       </nav>

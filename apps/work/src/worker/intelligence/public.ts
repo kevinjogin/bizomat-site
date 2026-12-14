@@ -1,4 +1,4 @@
-// BIZOMAT Intelligence: research publications for everyone (docs/intelligence/README.md, "Publications"). No session,
+// KEVOS® Intelligence: research publications for everyone (docs/intelligence/README.md, "Publications"). No session,
 // GET only, under /api/intelligence-public (the website's pages at bizomat.ai/intelligence/ call
 // /erp/api/intelligence-public/...). Flag intelligence_public.
 //
@@ -20,7 +20,7 @@ intelligencePublicRoutes.use('*', monitorPublic);
 
 async function open(c: Context<AppEnv>) {
   await rateLimit(c.env.DB, `intel-public:${clientIp(c)}`, 120, 60_000);
-  if (!(await flagOn(c.env.DB, 'intelligence_public').catch(() => false))) throw new HttpError(404, 'BIZOMAT research is not published yet.', { code: 'INTELLIGENCE_CLOSED' });
+  if (!(await flagOn(c.env.DB, 'intelligence_public').catch(() => false))) throw new HttpError(404, 'KEVOS® research is not published yet.', { code: 'INTELLIGENCE_CLOSED' });
   c.header('Cache-Control', 'public, max-age=300');
 }
 

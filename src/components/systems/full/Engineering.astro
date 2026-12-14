@@ -1,12 +1,12 @@
 ---
 // Moved from src/components/systems/full/Engineering.astro into the one-page Systems (owner, 20 Nov 2026: every module on one
 // page under Systems). /systems/#engineering answers 301 to /systems/#engineering; every id here starts with "engineering-".
-// /systems/#engineering: BIZOMAT Engineering Automation, the Engineering Automation System. Its application is CAD
-// Automation (formerly CADOS), opened inside BIZOMAT ERP (APP_LINKS.erp.cad), with the same BIZOMAT account as every system (src/config/systems.ts). What it does, how
+// /systems/#engineering: KEVOS® Engineering Automation, the Engineering Automation System. Its application is CAD
+// Automation (formerly CADOS), opened inside KEVOS® ERP (APP_LINKS.erp.cad), with the same KEVOS® account as every system (src/config/systems.ts). What it does, how
 // it connects, every tool, how to install it, how it is secured and how far it has been tested. Facts come from
 // src/data/platform-catalog.ts (CAD) and src/data/cad-tools.ts, which record their sources in apps/cad, and from the CAD
 // application itself: requirements and versions (apps/cad/opensketch/site.py docs page, apps/cad/docs/KEVOS-INSTALL.md,
-// KEVOS-VERSIONS.md), its pages (apps/cad/opensketch/app_pages.py), and BIZOMAT ERP's Engineering module
+// KEVOS-VERSIONS.md), its pages (apps/cad/opensketch/app_pages.py), and KEVOS® ERP's Engineering module
 // (apps/work/src/client/system/SystemApp.tsx, docs/system/README.md). Every feature carries its status (StatusLabel:
 // Live, Connected, In development, Planned). The guide is in the Knowledge Centre (/learn/cad-automation/).
 import Container from '../../../components/Container.astro';
@@ -35,12 +35,12 @@ const related = SYSTEMS.filter((s) => s.id !== sys.id);
 const description = 'AI automation for SOLIDWORKS: connect Claude, ChatGPT or another MCP assistant to SOLIDWORKS on your own PC to build native, editable parts, assemblies and drawings.';
 
 const security = [
-  { t: 'Signed commands', x: 'Every command to your computer is signed by BIZOMAT (ES256) and checked by the Companion before it runs. Replayed, expired or altered commands are refused.' },
+  { t: 'Signed commands', x: 'Every command to your computer is signed by KEVOS® (ES256) and checked by the Companion before it runs. Replayed, expired or altered commands are refused.' },
   { t: 'A key per computer', x: 'Pairing makes a key on the computer, kept by Windows (in the TPM where there is one) and never exported. Removing a computer cuts it off.' },
   { t: 'Sign-in for every AI app', x: 'Assistants sign in with OAuth (PKCE, refresh rotation, revocation). You see each connected app and can disconnect it.' },
   { t: 'You confirm deletions', x: 'Deleting features or undoing work asks you in SOLIDWORKS first, by default.' },
-  { t: 'Your files stay with you', x: 'SOLIDWORKS saves your models on your computer. To check and measure, BIZOMAT works on a copy of the current body held briefly in memory; exports you ask for are kept for one hour.' },
-  { t: 'Outgoing connections only', x: 'The Companion reaches BIZOMAT over HTTPS; nothing on your network has to accept incoming connections.' },
+  { t: 'Your files stay with you', x: 'SOLIDWORKS saves your models on your computer. To check and measure, KEVOS® works on a copy of the current body held briefly in memory; exports you ask for are kept for one hour.' },
+  { t: 'Outgoing connections only', x: 'The Companion reaches KEVOS® over HTTPS; nothing on your network has to accept incoming connections.' },
 ];
 // apps/cad/opensketch/site.py (Requirements, Supported SOLIDWORKS versions), apps/cad/docs/KEVOS-VERSIONS.md.
 const requirements = [
@@ -61,18 +61,18 @@ const problems = [
   { t: 'Repetitive modelling', x: 'Describe the plate, bracket or bushing in words. The assistant builds it as native, editable SOLIDWORKS features.' },
   { t: 'Standard parts drawn by hand', x: 'ISO screws, nuts, washers and ball bearings are made to size, ready to insert and mate.' },
   { t: 'Drawings that take long to lay out', x: 'A native drawing with standard views, a preferred scale, model dimensions and title block fields, refined with section and detail views and a bill of materials.' },
-  { t: 'Mistakes found late', x: 'Each sketch is solved and each feature rebuilt on BIZOMAT\'s kernel before SOLIDWORKS changes anything. Interference checks and measurements report what is really there.' },
+  { t: 'Mistakes found late', x: 'Each sketch is solved and each feature rebuilt on KEVOS®\'s kernel before SOLIDWORKS changes anything. Interference checks and measurements report what is really there.' },
   { t: 'Assistants that can talk about CAD but not touch it', x: `The assistant gets ${toolCount} tools that act in your own SOLIDWORKS session, with your templates and file locations.` },
   { t: 'Files and licences that must stay in-house', x: 'SOLIDWORKS runs on your computer with your licence. Only commands and their results travel; model files are read and saved where they are.' },
 ];
 const dashboardParts: { t: string; x: string; s: FeatureStatus }[] = [
   { t: 'CAD Automation Home', x: '"Engineering, made intelligent." Start an engineering task: describe it, copy it and open Claude or ChatGPT. The Connection panel shows SOLIDWORKS, your computers, your AI assistants and current activity. Get set up lists four steps, and Recent activity lists the latest commands.', s: 'live' },
   { t: 'Connection states', x: 'Connected, Disconnected, Checking connection, Authentication required, Installation required or Connection error. The page updates every few seconds while it is open.', s: 'live' },
-  { t: 'BIZOMAT ERP: Engineering', x: 'The same four set-up steps, with links into CAD Automation, and the computers of your company: the owner and administrators see everyone\'s, members their own, and other companies nothing.', s: 'connected' },
+  { t: 'KEVOS® ERP: Engineering', x: 'The same four set-up steps, with links into CAD Automation, and the computers of your company: the owner and administrators see everyone\'s, members their own, and other companies nothing.', s: 'connected' },
   { t: 'Your computers\' status in the ERP', x: 'Live computer status in the ERP needs CAD Automation to report to it, which is not switched on yet. Until then the ERP page says so and links to your computers in CAD Automation.', s: 'in-development' },
 ];
 const walkthrough = [
-  { t: 'Sign in', x: 'In BIZOMAT ERP, with your BIZOMAT account: Engineering, then CAD Automation. There is no second sign-in to remember.' },
+  { t: 'Sign in', x: 'In KEVOS® ERP, with your KEVOS® account: Engineering, then CAD Automation. There is no second sign-in to remember.' },
   { t: 'Home', x: 'The task box, connection status, the four set-up steps and recent activity.' },
   { t: 'CAD Assistant', x: 'Your connector address, steps for Claude, ChatGPT and other assistants, connected assistants with Disconnect, and example requests.' },
   { t: 'SOLIDWORKS', x: 'The installer, your paired computers (make one the default or remove it) and how the add-in connects.' },
@@ -81,7 +81,7 @@ const walkthrough = [
   { t: 'Settings', x: 'Your account, the private address for assistants that cannot sign in, the add-in key, your password and sign out.' },
   { t: 'Admin', x: 'For the server\'s administrator only: add people, invite links, open sign-up, passwords, suspension, and each person\'s computers and AI apps.' },
   { t: 'In SOLIDWORKS', x: 'The add-in\'s tab, menu and task pane show the connection, prompts to copy, the confirmation setting and live activity. A confirm window appears before destructive changes.' },
-  { t: 'The Companion', x: 'A tray app that starts with Windows. It pairs the computer, holds the signed link to BIZOMAT, and can be paused from its menu.' },
+  { t: 'The Companion', x: 'A tray app that starts with Windows. It pairs the computer, holds the signed link to KEVOS®, and can be paused from its menu.' },
 ];
 const workflows: { t: string; steps: string[] }[] = [
   {
@@ -122,30 +122,30 @@ const workflows: { t: string; steps: string[] }[] = [
   },
 ];
 const linksNow: { t: string; x: string; s: FeatureStatus }[] = [
-  { t: 'BIZOMAT ERP: set-up', x: 'Engineering in the ERP\'s module rail has CAD Automation in its side menu, with its four set-up steps.', s: 'connected' },
-  { t: 'Sign in with BIZOMAT', x: 'The same BIZOMAT account as every system: CAD Automation\'s sign-in page offers Continue with BIZOMAT.', s: 'live' },
+  { t: 'KEVOS® ERP: set-up', x: 'Engineering in the ERP\'s module rail has CAD Automation in its side menu, with its four set-up steps.', s: 'connected' },
+  { t: 'Sign in with KEVOS®', x: 'The same KEVOS® account as every system: CAD Automation\'s sign-in page offers Continue with KEVOS®.', s: 'live' },
   { t: 'AI assistants', x: 'Claude, ChatGPT where your plan allows custom connectors, and other assistants that support remote MCP servers.', s: 'live' },
   { t: 'SOLIDWORKS', x: 'A native add-in with a tab, menu and task pane, built against the SOLIDWORKS 2022 API.', s: 'live' },
 ];
 const linksLater: { t: string; x: string; s: FeatureStatus }[] = [
-  { t: 'BIZOMAT ERP: your computers', x: 'The ERP lists a company\'s computers (the owner and administrators see everyone\'s, members their own, other companies nothing) once CAD Automation reports to it. That reporting is not switched on yet; until it is, the ERP page says so and links to your computers in CAD Automation.', s: 'in-development' },
-  { t: 'Product and engineering records', x: 'Products with revisions, bills of materials, engineering changes and documents work today in BIZOMAT ERP, where a document can reference a CAD file on your computer. Making a drawing from an ERP product is planned.', s: 'live' },
+  { t: 'KEVOS® ERP: your computers', x: 'The ERP lists a company\'s computers (the owner and administrators see everyone\'s, members their own, other companies nothing) once CAD Automation reports to it. That reporting is not switched on yet; until it is, the ERP page says so and links to your computers in CAD Automation.', s: 'in-development' },
+  { t: 'Product and engineering records', x: 'Products with revisions, bills of materials, engineering changes and documents work today in KEVOS® ERP, where a document can reference a CAD file on your computer. Making a drawing from an ERP product is planned.', s: 'live' },
 ];
 const faq = [
-  { q: 'How do I connect SOLIDWORKS?', a: 'Install BIZOMAT CAD Automation for SOLIDWORKS on the Windows computer where SOLIDWORKS runs. One installer adds the SOLIDWORKS add-in and the Companion. Pair the computer with your CAD Automation account in the Companion\'s pairing window, then open SOLIDWORKS: the add-in loads by itself and connects through the Companion. Nothing has to connect in to your computer.' },
+  { q: 'How do I connect SOLIDWORKS?', a: 'Install KEVOS® CAD Automation for SOLIDWORKS on the Windows computer where SOLIDWORKS runs. One installer adds the SOLIDWORKS add-in and the Companion. Pair the computer with your CAD Automation account in the Companion\'s pairing window, then open SOLIDWORKS: the add-in loads by itself and connects through the Companion. Nothing has to connect in to your computer.' },
   { q: 'What is MCP?', a: `MCP, the Model Context Protocol, is an open protocol that lets an AI assistant call tools in other software. CAD Automation is an MCP server: it gives your assistant ${toolCount} SOLIDWORKS tools. You add its connector address to your assistant once and sign in; the assistant then decides which tools to call for your request.` },
   { q: 'What are the computer requirements?', a: `${requirements.join(' ')} ${notSupported}` },
   { q: 'Do I need SOLIDWORKS installed locally?', a: 'Yes. All modelling happens in the SOLIDWORKS installed on your own Windows computer, with your licence, while it is open and connected through the Companion. Without a local SOLIDWORKS installation and its connection, the assistant has nothing to work in.' },
   { q: 'Which AI assistants work with it?', a: 'Any assistant that supports remote MCP servers over Streamable HTTP. In Claude, add it as a custom connector. In ChatGPT, add it where your plan allows custom connectors; your workspace administrator may need to allow them first. It has been tested with the MCP Python SDK client and Claude Desktop; ChatGPT\'s connector has not been tested yet.' },
-  { q: 'Does BIZOMAT run its own AI?', a: 'No. CAD Automation runs no AI of its own. Your assistant does the reasoning; CAD Automation gives it the tools, checks each step and runs it in SOLIDWORKS.' },
-  { q: 'Do my models leave my computer?', a: 'Your model files stay where SOLIDWORKS saves them, on your computer. To check and measure, BIZOMAT works on a copy of the current body, held briefly in memory, and exports you ask for are kept for one hour.' },
-  { q: 'Is it the same account as BIZOMAT ERP?', a: 'Yes. One BIZOMAT account and one sign-in: open CAD Automation from BIZOMAT ERP, under Engineering, or choose Continue with BIZOMAT on CAD Automation\'s sign-in page.' },
+  { q: 'Does KEVOS® run its own AI?', a: 'No. CAD Automation runs no AI of its own. Your assistant does the reasoning; CAD Automation gives it the tools, checks each step and runs it in SOLIDWORKS.' },
+  { q: 'Do my models leave my computer?', a: 'Your model files stay where SOLIDWORKS saves them, on your computer. To check and measure, KEVOS® works on a copy of the current body, held briefly in memory, and exports you ask for are kept for one hour.' },
+  { q: 'Is it the same account as KEVOS® ERP?', a: 'Yes. One KEVOS® account and one sign-in: open CAD Automation from KEVOS® ERP, under Engineering, or choose Continue with KEVOS® on CAD Automation\'s sign-in page.' },
   { q: 'How far has it been tested?', a: `${CAD.status} The add-in is built against the SOLIDWORKS 2022 API and has not yet been run on many real SOLIDWORKS installations, so run the self test on each computer and SOLIDWORKS version you use.` },
   { q: 'Can I use more than one computer?', a: 'Yes. Install and pair each one; each gets its own key. When more than one is online, the assistant asks which one to use, and you can make one the default.' },
 ];
 const crumbs = [{ label: 'Home', href: '/' }, { label: 'Systems', href: SYSTEMS_HOME }, { label: sys.name, href: PAGE }];
 const schema = [
-  { '@type': 'SoftwareApplication', name: sys.name, alternateName: ['BIZOMAT CAD Automation', CAD.formerly], url: `${SITE.url}${PAGE}`, applicationCategory: 'DesignApplication', applicationSubCategory: sys.kind, operatingSystem: 'Windows', description, publisher: { '@id': `${SITE.url}/#organization` } },
+  { '@type': 'SoftwareApplication', name: sys.name, alternateName: ['KEVOS® CAD Automation', CAD.formerly], url: `${SITE.url}${PAGE}`, applicationCategory: 'DesignApplication', applicationSubCategory: sys.kind, operatingSystem: 'Windows', description, publisher: { '@id': `${SITE.url}/#organization` } },
   { '@type': 'FAQPage', url: `${SITE.url}${PAGE}#faq`, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
@@ -170,7 +170,7 @@ const schema = [
       <div class="pp-head">
         <p class="bz-eyebrow">What it does</p>
         <h2 id="engineering-how-title">Your assistant asks. Your SOLIDWORKS does the work.</h2>
-        <p>An engineering automation system takes repeated design work off your hands. Here, your AI assistant calls BIZOMAT's tools over MCP; BIZOMAT checks each step and sends it to your computer, where the add-in makes native features in your SOLIDWORKS session.</p>
+        <p>An engineering automation system takes repeated design work off your hands. Here, your AI assistant calls KEVOS®'s tools over MCP; KEVOS® checks each step and sends it to your computer, where the add-in makes native features in your SOLIDWORKS session.</p>
         <StatusLegend />
       </div>
       <CommandFlow id="engineering-eng-flow" />
@@ -183,7 +183,7 @@ const schema = [
           <ul class="pp-list">
             <li>SOLIDWORKS runs on your computer, with your licence, templates and file locations.</li>
             <li>Only commands and their results travel. Model files are read and saved where they are.</li>
-            <li>Each sketch is solved and each feature is rebuilt on BIZOMAT's own kernel first, so the expected volume and size are known before SOLIDWORKS changes anything.</li>
+            <li>Each sketch is solved and each feature is rebuilt on KEVOS®'s own kernel first, so the expected volume and size are known before SOLIDWORKS changes anything.</li>
             <li>Several computers can be paired; you choose which one runs a command.</li>
             <li>CAD Automation runs no AI of its own: your assistant does the reasoning.</li>
           </ul>
@@ -288,7 +288,7 @@ const schema = [
           {erpShot && (
             <figure class="pp-shot">
               <img src={erpShot.src} alt={`${erpShot.title}. ${erpShot.caption}`} width="1440" height="900" loading="lazy" decoding="async" />
-              <figcaption><span>Inside BIZOMAT ERP, under Engineering. {erpShot.caption}</span><span class="viz__tag viz__tag--real">Product screen</span></figcaption>
+              <figcaption><span>Inside KEVOS® ERP, under Engineering. {erpShot.caption}</span><span class="viz__tag viz__tag--real">Product screen</span></figcaption>
             </figure>
           )}
         </div>
@@ -301,7 +301,7 @@ const schema = [
       <div class="pp-head">
         <p class="bz-eyebrow">The main dashboard</p>
         <h2 id="engineering-home-title">Where you start, and where you check</h2>
-        <p>CAD Automation's own Home is where you work. BIZOMAT ERP shows the same set-up for your company, beside its other systems.</p>
+        <p>CAD Automation's own Home is where you work. KEVOS® ERP shows the same set-up for your company, beside its other systems.</p>
       </div>
       <ul class="pp-cards pp-cards--2" role="list">
         {dashboardParts.map((d) => <li class="pp-card"><p class="pp-card__status"><StatusLabel status={d.s} /></p><h3>{d.t}</h3><p>{d.x}</p></li>)}
@@ -329,17 +329,17 @@ const schema = [
         <p class="bz-eyebrow">Getting started</p>
         <h2 id="engineering-install-title">Set up in four steps, then test</h2>
         <ol class="pp-steps pp-gap-sm">
-          <li><h3>Open CAD Automation in BIZOMAT ERP</h3><p>Sign in to BIZOMAT ERP and open Engineering, then CAD Automation. It walks you through the set-up and gives you the installer.</p></li>
-          <li><h3>Install on your Windows computer</h3><p>Download BIZOMAT CAD Automation for SOLIDWORKS, close SOLIDWORKS and run the installer. It adds the add-in and the Companion.</p></li>
+          <li><h3>Open CAD Automation in KEVOS® ERP</h3><p>Sign in to KEVOS® ERP and open Engineering, then CAD Automation. It walks you through the set-up and gives you the installer.</p></li>
+          <li><h3>Install on your Windows computer</h3><p>Download KEVOS® CAD Automation for SOLIDWORKS, close SOLIDWORKS and run the installer. It adds the add-in and the Companion.</p></li>
           <li><h3>Pair the computer</h3><p>The Companion opens its pairing window. Enter your email and password, or confirm the code in your browser.</p></li>
           <li><h3>Connect your assistant</h3><p>Copy the connector address from the CAD Assistant page, add it as a custom connector in your assistant, and sign in.</p></li>
           <li><h3>Run the self test</h3><p>Ask your assistant to run it. It builds a plate, a set of shapes and an assembly on your computer, makes a drawing and a PDF, and reports each step as ok, check or failed with the reason.</p></li>
         </ol>
         <div class="pp-hero__actions">
-          <Button href={APP_LINKS.erp.cad} variant="accent" rel="noopener" data-cta="eng-open-erp">Set up in BIZOMAT ERP</Button>
+          <Button href={APP_LINKS.erp.cad} variant="accent" rel="noopener" data-cta="eng-open-erp">Set up in KEVOS® ERP</Button>
           <Button href={GUIDE} variant="secondary" data-cta="eng-docs">Set-up and troubleshooting</Button>
         </div>
-        <p class="pp-hero__note">The installer comes through BIZOMAT ERP, so you need to be signed in. The <a href={GUIDE}>Knowledge Centre guide</a> walks through every step.</p>
+        <p class="pp-hero__note">The installer comes through KEVOS® ERP, so you need to be signed in. The <a href={GUIDE}>Knowledge Centre guide</a> walks through every step.</p>
       </div>
       <div class="bz-stack">
         <h3>What you need</h3>
@@ -371,7 +371,7 @@ const schema = [
   <section class="pp-section pp-section--tint" id="engineering-integrations" aria-labelledby="engineering-int-title">
     <Container>
       <div class="pp-head">
-        <p class="bz-eyebrow">Integration with other BIZOMAT systems</p>
+        <p class="bz-eyebrow">Integration with other KEVOS® systems</p>
         <h2 id="engineering-int-title">What connects today, and what comes next</h2>
       </div>
       <div class="pp-tools">
@@ -401,7 +401,7 @@ const schema = [
       <dl class="pp-faq">
         {faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}
       </dl>
-      <p class="pp-table-note">Something not covered here? Read the <a href={GUIDE}>Knowledge Centre guide</a> or <a href="/contact/">contact BIZOMAT</a>.</p>
+      <p class="pp-table-note">Something not covered here? Read the <a href={GUIDE}>Knowledge Centre guide</a> or <a href="/contact/">contact KEVOS®</a>.</p>
     </Container>
   </section>
 
@@ -422,8 +422,8 @@ const schema = [
     <Container>
       <div class="pp-head">
         <p class="bz-eyebrow">Related systems</p>
-        <h2 id="engineering-related-title">The rest of BIZOMAT</h2>
-        <p>Every BIZOMAT system is in the <a href={SYSTEMS_HOME}>Systems catalogue</a>.</p>
+        <h2 id="engineering-related-title">The rest of KEVOS®</h2>
+        <p>Every KEVOS® system is in the <a href={SYSTEMS_HOME}>Systems catalogue</a>.</p>
       </div>
       <ul class="pp-cards" role="list">
         {related.map((s) => (
@@ -434,7 +434,7 @@ const schema = [
           </li>
         ))}
       </ul>
-      <p class="pp-table-note">SOLIDWORKS® is a registered trade mark of Dassault Systèmes SolidWorks Corporation. BIZOMAT is not affiliated with or endorsed by Dassault Systèmes.</p>
+      <p class="pp-table-note">SOLIDWORKS® is a registered trade mark of Dassault Systèmes SolidWorks Corporation. KEVOS® is not affiliated with or endorsed by Dassault Systèmes.</p>
     </Container>
   </section>
 

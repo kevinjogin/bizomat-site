@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// BIZOMAT smoke test: checks every host and application path through the edge proxy. No dependencies (Node 22).
+// KEVOS® smoke test: checks every host and application path through the edge proxy. No dependencies (Node 22).
 //
 // Everything lives under bizomat.ai: the website at the root, CAD Automation under /cad, Project Management under
 // /tasks (infrastructure/proxy/routes.mjs). www.bizomat.ai and the former domain kevos.com (www.kevos.com) answer 301
 // to the same path on bizomat.ai. cados.kevos.com is CAD Automation's legacy hostname, kept for the integrations set
-// up with it: since 4 Dec 2026 its DNS points at the BIZOMAT app, whose proxy sends it to CAD Automation in the work
+// up with it: since 4 Dec 2026 its DNS points at the KEVOS® app, whose proxy sends it to CAD Automation in the work
 // Machine (the Fly app cados is stopped). work.kevos.com is retired (no DNS) and not checked.
 //
 //   node infrastructure/smoke/smoke.mjs [base-url] [options]
@@ -72,7 +72,7 @@ const LIVE_HOSTS = [
 // addresses are not the app's, its failed checks are reported BLOCKED with the addresses found, not FAIL; the checks
 // themselves are unchanged and pass only once the host reaches the app and answers as intended. Never list bizomat.ai
 // or cados.kevos.com: their DNS is in place, so a failure there is a fault.
-const KEVOS_PENDING = 'the former domain moves to the BIZOMAT app under the approved plan (its DNS change is the owner\'s); until then whatever its DNS points at answers it';
+const KEVOS_PENDING = 'the former domain moves to the KEVOS® app under the approved plan (its DNS change is the owner\'s); until then whatever its DNS points at answers it';
 const PENDING = {
   'www.bizomat.ai': 'Brevo\'s branded email subdomain; it moves to the app only after Brevo has moved to another name and been tested',
   'kevos.com': KEVOS_PENDING,
@@ -358,7 +358,7 @@ async function dnsChecks() {
   if (opts.mode !== 'live') return;
   for (const { host } of LIVE_HOSTS) {
     const d = await dnsOf(host);
-    const name = `${host} points at the BIZOMAT app (${d.appHost})`;
+    const name = `${host} points at the KEVOS® app (${d.appHost})`;
     await check('dns', name, async () => d.ok === true || { fail: d.detail }, { host });
   }
 }
@@ -411,7 +411,7 @@ async function routingChecks() {
     }, { host: 'bizomat.ai' });
   }
   // The former domain kevos.com: every address answers 301 to the same path and query on bizomat.ai, with HSTS (the
-  // proxy's rule in routes.mjs, which kevos.com reaches once its DNS points at the BIZOMAT app: the approved plan).
+  // proxy's rule in routes.mjs, which kevos.com reaches once its DNS points at the KEVOS® app: the approved plan).
   const moves = [
     ['kevos.com', '/tools/?smoke=1&x=%2F', 'GET', '/tools/?smoke=1&x=%2F'],
     ['kevos.com', '/reados/', 'GET', '/reados/'],
@@ -547,7 +547,7 @@ async function cadChecks() {
   });
   // cados.kevos.com, CAD Automation's legacy hostname, kept for the integrations set up with it (AI connectors
   // registered with https://cados.kevos.com/mcp, older add-ins): programs at its root with its own address, pages moved
-  // to bizomat.ai/cad. In production the BIZOMAT app's proxy sends it to CAD Automation (since 4 Dec 2026).
+  // to bizomat.ai/cad. In production the KEVOS® app's proxy sends it to CAD Automation (since 4 Dec 2026).
   const old = 'cados.kevos.com';
   const label = `legacy CAD hostname ${old}`;
   const own = opts.mode !== 'preview'; // through the preview cookie the app sees the fly.dev host, not cados.kevos.com
@@ -595,7 +595,7 @@ async function workChecks() {
     const r = await onPlatform({ path: '/tasks/api/health' });
     return r.status === 200 || { fail: describe(r) };
   });
-  // One system (14 Nov 2026): every tool's pages open inside BIZOMAT ERP, at /erp/<tool>; the API stays.
+  // One system (14 Nov 2026): every tool's pages open inside KEVOS® ERP, at /erp/<tool>; the API stays.
   await check('work', 'bizomat.ai/tasks/login (the website\'s Sign in) opens the ERP\'s sign-in page', async () => {
     const r = await onPlatform({ path: '/tasks/login', headers: { Accept: 'text/html' } });
     return (r.status === 302 && r.headers.location === '/erp/login') || { fail: `${describe(r)} ${r.headers.location || ''}` };
@@ -626,7 +626,7 @@ async function workChecks() {
     if (r.status === 101) return { fail: 'accepted without a session' };
     return [401, 403, 404, 426].includes(r.status) || { fail: `HTTP ${r.status}` };
   });
-  // bizomat.ai/crm: BIZOMAT CRM, served by the same app (work) under its own path
+  // bizomat.ai/crm: KEVOS® CRM, served by the same app (work) under its own path
   await check('work', 'bizomat.ai/crm/api/health (the same app)', async () => {
     const r = await onPlatform({ path: '/crm/api/health' });
     return r.status === 200 || { fail: describe(r) };
@@ -638,7 +638,7 @@ async function workChecks() {
   await check('work', 'bizomat.ai/erp/crm/login: the CRM inside the ERP, its files under /erp/crm/', async () => {
     const r = await onPlatform({ path: '/erp/crm/login', headers: { Accept: 'text/html' } });
     if (r.status !== 200) return { fail: describe(r) };
-    return (r.text.includes('<base href="/erp/crm/">') && r.text.includes('<title>BIZOMAT ERP</title>')) || { fail: 'no <base href="/erp/crm/"> or ERP title in the page' };
+    return (r.text.includes('<base href="/erp/crm/">') && r.text.includes('<title>KEVOS® ERP</title>')) || { fail: 'no <base href="/erp/crm/"> or ERP title in the page' };
   });
   await check('work', 'bizomat.ai/erp/crm: a page without a session goes through /tasks (a session there carries over)', async () => {
     const r = await onPlatform({ path: '/erp/crm/o/smoke/overview', headers: { Accept: 'text/html' } });
@@ -648,7 +648,7 @@ async function workChecks() {
     const r = await onPlatform({ path: '/crm/api/crm/orgs', headers: { Accept: 'application/json' } });
     return r.status === 401 || { fail: describe(r) };
   });
-  // bizomat.ai/finance: BIZOMAT Finance, served by the same app (work) under its own path
+  // bizomat.ai/finance: KEVOS® Finance, served by the same app (work) under its own path
   await check('work', 'bizomat.ai/finance/api/health (the same app)', async () => {
     const r = await onPlatform({ path: '/finance/api/health' });
     return r.status === 200 || { fail: describe(r) };
@@ -660,7 +660,7 @@ async function workChecks() {
   await check('work', 'bizomat.ai/erp/finance/login: Finance inside the ERP, its files under /erp/finance/', async () => {
     const r = await onPlatform({ path: '/erp/finance/login', headers: { Accept: 'text/html' } });
     if (r.status !== 200) return { fail: describe(r) };
-    return (r.text.includes('<base href="/erp/finance/">') && r.text.includes('<title>BIZOMAT ERP</title>')) || { fail: 'no <base href="/erp/finance/"> or ERP title in the page' };
+    return (r.text.includes('<base href="/erp/finance/">') && r.text.includes('<title>KEVOS® ERP</title>')) || { fail: 'no <base href="/erp/finance/"> or ERP title in the page' };
   });
   await check('work', 'bizomat.ai/erp/finance: a page without a session goes through /tasks (a session there carries over)', async () => {
     const r = await onPlatform({ path: '/erp/finance/o/smoke/dashboard', headers: { Accept: 'text/html' } });
@@ -670,7 +670,7 @@ async function workChecks() {
     const r = await onPlatform({ path: '/finance/api/fin/orgs', headers: { Accept: 'application/json' } });
     return r.status === 401 || { fail: describe(r) };
   });
-  // bizomat.ai/company: BIZOMAT company accounts and their control centre, served by the same app (work)
+  // bizomat.ai/company: KEVOS® company accounts and their control centre, served by the same app (work)
   await check('work', 'bizomat.ai/company/api/health (the same app)', async () => {
     const r = await onPlatform({ path: '/company/api/health' });
     return r.status === 200 || { fail: describe(r) };
@@ -682,7 +682,7 @@ async function workChecks() {
   await check('work', 'bizomat.ai/erp/company/login: the company area inside the ERP, its files under /erp/company/', async () => {
     const r = await onPlatform({ path: '/erp/company/login', headers: { Accept: 'text/html' } });
     if (r.status !== 200) return { fail: describe(r) };
-    return (r.text.includes('<base href="/erp/company/">') && r.text.includes('<title>BIZOMAT ERP</title>')) || { fail: 'no <base href="/erp/company/"> or ERP title in the page' };
+    return (r.text.includes('<base href="/erp/company/">') && r.text.includes('<title>KEVOS® ERP</title>')) || { fail: 'no <base href="/erp/company/"> or ERP title in the page' };
   });
   await check('work', 'bizomat.ai/erp/company: a page without a session goes through /tasks (a session there carries over)', async () => {
     const r = await onPlatform({ path: '/erp/company/c/smoke', headers: { Accept: 'text/html' } });
@@ -692,16 +692,16 @@ async function workChecks() {
     const r = await onPlatform({ path: '/company/api/company/mine', headers: { Accept: 'application/json' } });
     return r.status === 401 || { fail: describe(r) };
   });
-  // bizomat.ai/erp: BIZOMAT ERP, one shell over every tool, served by the same app (work); /system-preview/ is
+  // bizomat.ai/erp: KEVOS® ERP, one shell over every tool, served by the same app (work); /system-preview/ is
   // the website's, retired (checked with the moved pages above)
   await check('work', 'bizomat.ai/erp/api/health (the same app)', async () => {
     const r = await onPlatform({ path: '/erp/api/health' });
     return r.status === 200 || { fail: describe(r) };
   });
-  await check('work', 'bizomat.ai/erp/login: BIZOMAT ERP, its files under /erp/ (<base href>)', async () => {
+  await check('work', 'bizomat.ai/erp/login: KEVOS® ERP, its files under /erp/ (<base href>)', async () => {
     const r = await onPlatform({ path: '/erp/login', headers: { Accept: 'text/html' } });
     if (r.status !== 200) return { fail: describe(r) };
-    return (r.text.includes('<base href="/erp/">') && r.text.includes('<title>BIZOMAT ERP</title>')) || { fail: 'no <base href="/erp/"> or ERP title in the page' };
+    return (r.text.includes('<base href="/erp/">') && r.text.includes('<title>KEVOS® ERP</title>')) || { fail: 'no <base href="/erp/"> or ERP title in the page' };
   });
   await check('work', 'bizomat.ai/erp: a page without a session goes through /tasks (a session there carries over)', async () => {
     const r = await onPlatform({ path: '/erp/smoke', headers: { Accept: 'text/html' } });
@@ -746,7 +746,7 @@ async function stubChecks(backend, host, path) {
 
 await waitForProxy();
 const where = opts.mode === 'live' ? `public hosts by their real names; the proxy's own endpoints on ${base.origin}` : base.origin;
-process.stdout.write(`BIZOMAT smoke test: ${where} (mode ${opts.mode}${opts.stub.size ? `, stand-ins: ${[...opts.stub].join(', ')}` : ''})\n`);
+process.stdout.write(`KEVOS® smoke test: ${where} (mode ${opts.mode}${opts.stub.size ? `, stand-ins: ${[...opts.stub].join(', ')}` : ''})\n`);
 if (opts.note) process.stdout.write(`Note: ${opts.note}\n`);
 if (opts.mode === 'preview') {
   // Preview mode checks a cutover: the app must run with BIZOMAT_PREVIEW_ROUTING=1 (production runs without it)

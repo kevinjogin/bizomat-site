@@ -1,4 +1,4 @@
-// BIZOMAT ERP, Release 3 reports, inside a company at /erp/c/<company>/erp-reports/<report>: production output, work
+// KEVOS® ERP, Release 3 reports, inside a company at /erp/c/<company>/erp-reports/<report>: production output, work
 // order progress, material consumption, labour utilisation, production variance, machine downtime, MRP suggestions and
 // capacity load. Each filters as fits it, links every row to its record and exports CSV (src/worker/erp/mfg-reports.ts).
 // Job profitability (Release 5) is its own report: SupplyReports.tsx.

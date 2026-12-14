@@ -1,4 +1,4 @@
-// BIZOMAT CRM: records and workflows (contacts, companies, leads and conversion, pipelines and deals, activities),
+// KEVOS® CRM: records and workflows (contacts, companies, leads and conversion, pipelines and deals, activities),
 // lists and filters, timelines, notes and files, automations, dashboard and reports, CSV, and the /crm address.
 import { describe, expect, it } from 'vitest';
 import { env } from 'cloudflare:test';
@@ -474,7 +474,7 @@ describe('the /crm address', () => {
     expect(created.status).toBe(201);
     // The same session works for Project Management.
     expect((await raw('GET', '/tasks/api/auth/me', { cookie })).status).toBe(200);
-    // One system: the CRM's pages open inside BIZOMAT System, at /erp/crm.
+    // One system: the CRM's pages open inside KEVOS® System, at /erp/crm.
     const old = await raw('GET', '/crm/o/x/overview', { cookie, headers: { Accept: 'text/html' } });
     expect(old.status).toBe(302);
     expect(old.headers.get('Location')).toBe('/erp/crm/o/x/overview');
@@ -482,7 +482,7 @@ describe('the /crm address', () => {
     expect(page.status).toBe(200);
     const html = await page.text();
     expect(html).toContain('<base href="/erp/crm/">');
-    expect(html).toContain('<title>BIZOMAT ERP</title>');
+    expect(html).toContain('<title>KEVOS® ERP</title>');
     expect((await raw('GET', '/erp/crm/api/crm/orgs', { cookie })).status).toBe(200);
   });
 

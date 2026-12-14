@@ -70,7 +70,7 @@ const workflow: Workflow = {
       },
       {
         title: 'Approve the bill and record the payment',
-        body: 'In Finance and Accounting, Bills, check the bill against the supplier’s invoice and choose Approve. Pay the supplier through your bank, then choose Record a payment on the bill. BIZOMAT does not make the payment.',
+        body: 'In Finance and Accounting, Bills, check the bill against the supplier’s invoice and choose Approve. Pay the supplier through your bank, then choose Record a payment on the bill. KEVOS® does not make the payment.',
         where: 'Record a payment',
       },
     ],
@@ -86,7 +86,7 @@ const workflow: Workflow = {
       a: 'The receipt’s Finance section gives the reason: no Finance business workspace, the supplier not linked to its Finance supplier, no access to the company’s Finance, a Finance role that cannot create bills, or an ERP role other than buyer, procurement manager or ERP administrator (see /learn/procurement/).',
     },
     {
-      q: 'Does BIZOMAT pay the supplier or email the order?',
+      q: 'Does KEVOS® pay the supplier or email the order?',
       a: 'No to both. Pay through your bank and record the payment in Finance. Download the purchase order PDF and send it from your own email, then record it as sent.',
     },
     {

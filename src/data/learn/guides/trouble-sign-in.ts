@@ -5,10 +5,10 @@ const guide: Guide = {
   section: 'troubleshooting',
   title: 'Sign-in problems',
   status: 'live',
-  what: 'What to do when you cannot sign in to BIZOMAT ERP or CAD Automation, cannot accept an invitation, or were signed out unexpectedly. Each answer starts from the message the application shows.',
+  what: 'What to do when you cannot sign in to KEVOS® ERP or CAD Automation, cannot accept an invitation, or were signed out unexpectedly. Each answer starts from the message the application shows.',
   purpose: [
     'Understand the message under the sign-in form.',
-    'Confirm your email address when BIZOMAT asks for it.',
+    'Confirm your email address when KEVOS® asks for it.',
     'Get back in after a forgotten password or a lockout.',
     'Accept an invitation that does not seem to work.',
   ],
@@ -18,10 +18,10 @@ const guide: Guide = {
     'Company owners and administrators helping their team.',
   ],
   access: {
-    path: ['bizomat.ai', 'Sign in', 'Sign in to BIZOMAT'],
+    path: ['bizomat.ai', 'Sign in', 'Sign in to KEVOS®'],
     href: 'https://bizomat.ai/erp/',
-    label: 'Open BIZOMAT ERP',
-    note: 'One BIZOMAT account works for every system. Sign in on bizomat.ai with Sign in, which opens BIZOMAT ERP; in CAD Automation, choose Continue with BIZOMAT.',
+    label: 'Open KEVOS® ERP',
+    note: 'One KEVOS® account works for every system. Sign in on bizomat.ai with Sign in, which opens KEVOS® ERP; in CAD Automation, choose Continue with KEVOS®.',
   },
   tutorials: [
     {
@@ -29,7 +29,7 @@ const guide: Guide = {
       title: 'Work out why you cannot sign in',
       outcome: 'You know what the message means and what to do next.',
       steps: [
-        { title: 'Use the right page', body: 'On bizomat.ai choose Sign in. It opens Sign in to BIZOMAT, the one sign-in for BIZOMAT ERP and every tool in it.', where: 'Sign in to BIZOMAT' },
+        { title: 'Use the right page', body: 'On bizomat.ai choose Sign in. It opens Sign in to KEVOS®, the one sign-in for KEVOS® ERP and every tool in it.', where: 'Sign in to KEVOS®' },
         {
           title: 'Use the way you signed up',
           body: 'If you created your account with Google, choose Continue with Google (where it is shown). Otherwise type your email and password.',
@@ -41,7 +41,7 @@ const guide: Guide = {
         },
         {
           title: 'Confirm your email if asked',
-          body: '"Confirm your email address first" means your address is not confirmed yet. Open the link in the email BIZOMAT sent, then sign in. No email? Choose Send the link again and check your spam folder.',
+          body: '"Confirm your email address first" means your address is not confirmed yet. Open the link in the email KEVOS® sent, then sign in. No email? Choose Send the link again and check your spam folder.',
           where: 'Send the link again',
         },
         {
@@ -50,7 +50,7 @@ const guide: Guide = {
         },
         {
           title: 'If you forgot your password',
-          body: 'Choose Forgot your password? under the form and give your email address. A link that works once, for one hour, goes to a confirmed address; choose a new password there. If no email comes, check your spam folder, then contact BIZOMAT support through the contact page.',
+          body: 'Choose Forgot your password? under the form and give your email address. A link that works once, for one hour, goes to a confirmed address; choose a new password there. If no email comes, check your spam folder, then contact KEVOS® support through the contact page.',
         },
       ],
       after: 'Once you are in, you can change your password and see where you are signed in under Project Management, Settings, Security.',
@@ -75,7 +75,7 @@ const guide: Guide = {
           where: 'Invitations',
         },
       ],
-      after: 'The company or tool then appears in BIZOMAT ERP, in the company menu at the top of the side menu.',
+      after: 'The company or tool then appears in KEVOS® ERP, in the company menu at the top of the side menu.',
     },
   ],
   faqs: [
@@ -93,15 +93,15 @@ const guide: Guide = {
     },
     {
       q: 'It asks me to confirm my email address first.',
-      a: 'BIZOMAT has sent a confirmation link to your address. Open it, then sign in. If the email does not arrive within a few minutes, choose Send the link again and check your spam or junk folder.',
+      a: 'KEVOS® has sent a confirmation link to your address. Open it, then sign in. If the email does not arrive within a few minutes, choose Send the link again and check your spam or junk folder.',
     },
     {
       q: 'I forgot my password. Can I reset it myself?',
-      a: 'Yes. Choose Forgot your password? on the sign-in page. The link goes only to a confirmed address, works once and ends after an hour. Setting the new password ends every other sign-in. If your address was never confirmed, contact BIZOMAT support through the contact page.',
+      a: 'Yes. Choose Forgot your password? on the sign-in page. The link goes only to a confirmed address, works once and ends after an hour. Setting the new password ends every other sign-in. If your address was never confirmed, contact KEVOS® support through the contact page.',
     },
     {
       q: 'Why does it say "Choose a new password" after I signed in?',
-      a: 'Someone else set your password, for example BIZOMAT support after a lost password, or BIZOMAT ended every sign-in for security. Choose a new password: it signs you out everywhere else.',
+      a: 'Someone else set your password, for example KEVOS® support after a lost password, or KEVOS® ended every sign-in for security. Choose a new password: it signs you out everywhere else.',
     },
     {
       q: 'What makes a password acceptable?',
@@ -121,15 +121,15 @@ const guide: Guide = {
     },
     {
       q: 'Google sign-in says my email is not verified, or cannot be used here.',
-      a: '"Your Google email address is not verified" means Google has not confirmed that address: confirm it with Google, or sign in with email and password. "This email address cannot be used here" means the address is not accepted for BIZOMAT accounts: use your work or personal email address.',
+      a: '"Your Google email address is not verified" means Google has not confirmed that address: confirm it with Google, or sign in with email and password. "This email address cannot be used here" means the address is not accepted for KEVOS® accounts: use your work or personal email address.',
     },
     {
       q: 'It says my company account is suspended.',
-      a: '"This company account is suspended. Contact BIZOMAT support." BIZOMAT has suspended that company, so its tools are closed to everyone in it. Contact BIZOMAT support through the contact page.',
+      a: '"This company account is suspended. Contact KEVOS® support." KEVOS® has suspended that company, so its tools are closed to everyone in it. Contact KEVOS® support through the contact page.',
     },
     {
       q: 'Is there two-factor sign-in?',
-      a: 'Yes, for everyone. Turn it on in Settings, Security, Two-factor sign-in. If you lose your phone, sign in with one of your recovery codes; without them, contact BIZOMAT support, who can remove it after confirming who you are.',
+      a: 'Yes, for everyone. Turn it on in Settings, Security, Two-factor sign-in. If you lose your phone, sign in with one of your recovery codes; without them, contact KEVOS® support, who can remove it after confirming who you are.',
     },
     {
       q: 'I was signed out unexpectedly.',
@@ -137,7 +137,7 @@ const guide: Guide = {
     },
     {
       q: 'How do I sign in to CAD Automation?',
-      a: 'Open bizomat.ai/cad and choose Continue with BIZOMAT, then Continue as your name on bizomat.ai. An older CAD Automation account with an email and password signs in on the same page; its own page says "Forgot your password? Ask your administrator.", meaning the administrator of that CAD Automation server.',
+      a: 'Open bizomat.ai/cad and choose Continue with KEVOS®, then Continue as your name on bizomat.ai. An older CAD Automation account with an email and password signs in on the same page; its own page says "Forgot your password? Ask your administrator.", meaning the administrator of that CAD Automation server.',
     },
     {
       q: 'CAD Automation says my account is suspended.',
@@ -146,7 +146,7 @@ const guide: Guide = {
   ],
   related: ['account-and-sign-in', 'security', 'trouble-access', 'companies'],
   notYet: [
-    { text: 'Single sign-on through a company’s SAML identity provider: built, and switched on by BIZOMAT company by company.', status: 'in-development' },
+    { text: 'Single sign-on through a company’s SAML identity provider: built, and switched on by KEVOS® company by company.', status: 'in-development' },
   ],
   keywords: ['login', 'log in', 'cannot sign in', 'password', 'forgot password', 'reset password', 'locked out', 'invitation', 'invite link', 'confirm email', 'verification email', 'two-factor', '2FA', 'suspended', 'Google sign-in'],
   sources: [

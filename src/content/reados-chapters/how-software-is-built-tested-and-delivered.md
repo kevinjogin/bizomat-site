@@ -7,7 +7,7 @@ tags:
   - systems
   - projects
   - quality
-author: "BIZOMAT"
+author: "KEVOS®"
 featured: false
 draft: false
 ---
@@ -242,4 +242,4 @@ Software is built through a cycle of requirements, design, building, testing, re
 
 ---
 
-*Source: BIZOMAT editorial notes. Examples and figures in this article are illustrations.*
+*Source: KEVOS® editorial notes. Examples and figures in this article are illustrations.*

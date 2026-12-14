@@ -102,7 +102,7 @@ export const CORE_OBJECTS: ObjectDef[] = [
     prefix: 'FX-',
     title: 'summary',
     what: 'The exchange rates the company uses between currencies, by date, for converting amounts between entities.',
-    notice: 'Rates are entered by you; BIZOMAT does not fetch market rates.',
+    notice: 'Rates are entered by you; KEVOS® does not fetch market rates.',
     fields: [
       F.currency('fromCurrency', 'From', { required: true, list: true }),
       F.currency('toCurrency', 'To', { required: true, list: true, default: 'USD' }),
