@@ -26,7 +26,7 @@ import {
 } from './controls';
 
 const NAVY = '#0a1f33';
-const TEAL = '#0f766e';
+const BRAND_BLUE = '#234ed8';
 
 export function esc(s: unknown): string {
   return String(s ?? '').replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]!);
@@ -300,7 +300,7 @@ export function dashboardSvg(d: OverviewDashboard, statusDate: string): string {
     const x = pad + (i % 4) * (tw + gap);
     const y = 58 + Math.floor(i / 4) * (th + gap);
     const c = TONE[t.tone];
-    out.push(`<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="6" fill="#f4f6f9"/><rect x="${x}" y="${y}" width="${tw}" height="4" fill="${t.tone === 'navy' ? TEAL : c}"/>`);
+    out.push(`<rect x="${x}" y="${y}" width="${tw}" height="${th}" rx="6" fill="#f4f6f9"/><rect x="${x}" y="${y}" width="${tw}" height="4" fill="${t.tone === 'navy' ? BRAND_BLUE : c}"/>`);
     out.push(`<text x="${x + 12}" y="${y + 22}" font-size="10" font-weight="600" fill="#64748b" letter-spacing=".04em">${esc(t.label.toUpperCase())}</text>`);
     out.push(`<text x="${x + 12}" y="${y + 52}" font-size="25" font-weight="700" fill="${c}">${esc(fit(t.value, tw - 24, 25))}</text>`);
     out.push(`<text x="${x + 12}" y="${y + 72}" font-size="11" fill="#64748b">${esc(fit(t.sub, tw - 24, 11))}</text>`);
@@ -320,7 +320,7 @@ export function dashboardSvg(d: OverviewDashboard, statusDate: string): string {
     out.push(`<text x="${pad}" y="${y}" font-size="13" font-weight="700" fill="${NAVY}">Scope agreement</text><text x="${pad}" y="${y + 20}" font-size="11.5" fill="#64748b">No scope is recorded on the project Overview yet.</text>`);
     y += 40;
   }
-  bar('Implementation progress', `${d.progress.percent}%`, d.progress.done, d.progress.total, `${d.progress.done} of ${d.progress.total} tasks completed`, `${d.progress.total - d.progress.done} open`, TEAL, '#e2e8f0');
+  bar('Implementation progress', `${d.progress.percent}%`, d.progress.done, d.progress.total, `${d.progress.done} of ${d.progress.total} tasks completed`, `${d.progress.total - d.progress.done} open`, BRAND_BLUE, '#e2e8f0');
   const fw = (W - pad * 2 - gap * 3) / 4;
   d.facts.forEach((f, i) => {
     const x = pad + i * (fw + gap);
@@ -345,7 +345,7 @@ export function roadmapSvg(rm: ProjectRoadmap): string {
   const bottom = top + rows * rowH;
   const out: string[] = [];
   const every = rm.weeks <= 26 ? 1 : rm.weeks <= 52 ? 2 : rm.weeks <= 104 ? 4 : 8;
-  out.push(`<text x="0" y="16" font-size="14" font-weight="700" fill="${NAVY}" letter-spacing=".04em">HIGH-LEVEL PROJECT ROADMAP</text><text x="${W}" y="16" font-size="11" fill="#64748b" text-anchor="end">Project week (week 1 starts ${esc(rm.start)})</text>`);
+  out.push(`<text x="0" y="16" font-size="14" font-weight="700" fill="${NAVY}" letter-spacing=".04em">HIGH-LEVEL PROJECT ROADMAP</text><text x="${W}" y="16" font-size="11" fill="#64748b" text-anchor="end">${esc(rm.start)} – ${esc(rm.end)}</text>`);
   for (let i = 0; i < rows; i++) if (i % 2 === 0) out.push(`<rect x="0" y="${top + i * rowH}" width="${L + cw}" height="${rowH}" fill="#f4f6f9"/>`);
   for (let w = 0; w <= rm.weeks; w++) {
     out.push(`<line x1="${X(w)}" y1="${top}" x2="${X(w)}" y2="${bottom}" stroke="#e2e8f0" stroke-width="${w % every === 0 ? 0.8 : 0.4}"/>`);
@@ -372,8 +372,6 @@ export function roadmapSvg(rm: ProjectRoadmap): string {
       out.push(`<text x="${Math.min(x + 11, W - 2)}" y="${y + 16}" font-size="9.5" fill="${NAVY}">${esc(m.date.slice(8, 10) + '/' + m.date.slice(5, 7))}</text>`);
     });
   }
-  const sd = weekPos(rm, rm.statusDate, true);
-  if (sd > 0 && sd < rm.weeks) out.push(`<line x1="${X(sd)}" y1="${top - 2}" x2="${X(sd)}" y2="${bottom}" stroke="#b91c1c" stroke-width="1.2" stroke-dasharray="4 3"/><text x="${X(sd) + 3}" y="${top - 18 < 20 ? 30 : top - 18}" font-size="9.5" fill="#b91c1c">Status date</text>`);
   const ticks = monthTicks(rm);
   ticks.forEach((t, i) => {
     const next = i + 1 < ticks.length ? ticks[i + 1].pos : rm.weeks;
@@ -382,8 +380,7 @@ export function roadmapSvg(rm: ProjectRoadmap): string {
   });
   const ly = bottom + 40;
   out.push(`<path d="M6 ${ly - 4} L12 ${ly + 2} L6 ${ly + 8} L0 ${ly + 2} Z" fill="#fff" stroke="${NAVY}"/><text x="18" y="${ly + 6}" font-size="10.5" fill="#334155">Milestone (filled when done)</text>`);
-  out.push(`<rect x="200" y="${ly - 3}" width="22" height="10" rx="2" fill="${TEAL}"/><text x="228" y="${ly + 6}" font-size="10.5" fill="#334155">Group of tasks (colour of the group), done/total</text>`);
-  out.push(`<line x1="520" y1="${ly + 2}" x2="540" y2="${ly + 2}" stroke="#b91c1c" stroke-dasharray="4 3" stroke-width="1.2"/><text x="546" y="${ly + 6}" font-size="10.5" fill="#334155">Status date</text>`);
+  out.push(`<rect x="200" y="${ly - 3}" width="22" height="10" rx="2" fill="${BRAND_BLUE}"/><text x="228" y="${ly + 6}" font-size="10.5" fill="#334155">Group of tasks (colour of the group), done/total</text>`);
   return `<svg class="roadmap" viewBox="0 0 ${W} ${ly + 16}" role="img" aria-label="Project roadmap">${out.join('')}</svg>`;
 }
 
@@ -437,9 +434,9 @@ function profileHtml(r: ReportData): string {
     const team = [...(b.manager && !b.team.some((t) => t.name === b.manager) ? [{ name: b.manager, role: 'Project manager' }] : []), ...b.team.map((t) => ({ name: t.name, role: t.role }))];
     parts.push(`<h3>Your project team</h3>${grid(['Name', 'Role'], team.map((t) => [esc(t.name), esc(t.role)]))}`);
   }
-  if (r.roadmap) {
+  if (r.meta.sections.includes('roadmap') && r.roadmap?.start) {
     parts.push(`<h3>How we will deliver</h3>${roadmapSvg(r.roadmap)}`);
-    if (r.roadmap.milestones.length) parts.push(grid(['Date', 'Milestone'], r.roadmap.milestones.map((m) => [esc(fmtIso(m.date)), esc(`${m.key ? `${m.key} ` : ''}${m.name}`)])));
+    if (r.meta.sections.includes('milestones') && r.roadmap.milestones.length) parts.push(grid(['Date', 'Milestone'], r.roadmap.milestones.map((m) => [esc(fmtIso(m.date)), esc(`${m.key ? `${m.key} ` : ''}${m.name}`)])));
   }
   const contact = [b?.manager ? `${b.manager}, project manager` : '', c.email, c.phone, c.website].filter(Boolean);
   if (contact.length) parts.push(`<h3>How to reach us</h3><p>${contact.map(esc).join(' · ')}</p>`);
@@ -523,25 +520,32 @@ ${commentaryBlock(c.problems, c.author)}
 ${commentaryBlock(c.decisions, c.author)}
 </section>`);
   }
+  if (has('approach') && r.summary.commentary.approach?.trim()) {
+    parts.push(`<section><h2>Our approach</h2><p style="white-space:pre-wrap">${esc(r.summary.commentary.approach)}</p></section>`);
+  }
+  if (has('workflow')) {
+    parts.push(`<section><h2>Project workflow</h2><p>${esc(r.meta.projectName)}</p>${grid(['Stage', 'Work', 'Start', 'Finish'], (r.workflow ?? []).map(t => [esc(t.stage), esc(t.task), esc(t.start), esc(t.finish)]))}</section>`);
+  }
+  if (has('dashboard')) parts.push(`<section>${dashboardSvg(overviewDashboard(r), r.meta.period.end)}</section>`);
   if (has('overview')) {
     const o = r.overview;
     parts.push(`<section><h2>${SECTION_LABELS.overview}</h2>
-${r.roadmap ? dashboardSvg(overviewDashboard(r), r.meta.period.end) : ''}
+
 ${r.project ? briefHtml(r.project, tz) : ''}${r.project?.recorded ? '<h3>Task progress</h3>' : ''}
 <div class="kpis">${kpi('Total tasks', o.total)}${kpi('Completed', o.completed, 'green')}${kpi('In progress', o.inProgress)}${kpi('Not started', o.notStarted)}${kpi('Blocked', o.blocked, o.blocked ? 'red' : '')}${kpi('Overdue', o.overdue, o.overdue ? 'red' : '')}</div>
 ${o.hasStatusColumn ? bars([
       { label: 'Completed', value: o.completed, color: '#15803d' },
-      { label: 'In progress', value: o.inProgress, color: TEAL },
+      { label: 'In progress', value: o.inProgress, color: BRAND_BLUE },
       { label: 'Pending approval', value: o.pendingApproval, color: '#7c3aed' },
       { label: 'Blocked', value: o.blocked, color: '#b91c1c' },
       { label: 'Not started', value: o.notStarted, color: '#94a3b8' },
     ]) : ''}
 <p>Completion: <strong>${o.percent}%</strong> of ${o.total} top-level tasks${o.subitems.total ? `; subitems: ${o.subitems.done} of ${o.subitems.total} done` : ''}.</p>
-${r.roadmap ? roadmapHtml(r.roadmap) : ''}
-<h3>Milestones</h3>${taskTable(o.milestones, 'No milestones are recorded on this board (a task marked as a milestone, with the same start and end date, or named Milestone).')}
-${r.project?.documents.length ? `<h3>Project documents</h3>${grid(['Document', 'Author', 'Last changed'], r.project.documents.map((d) => [esc(d.title), esc(d.author), esc(fmtTime(d.updatedAt, tz))]))}` : ''}
 </section>`);
   }
+  if (has('roadmap') && !has('profile') && r.roadmap?.start) parts.push(`<section>${roadmapHtml(r.roadmap)}</section>`);
+  if (has('milestones')) parts.push(`<section><h3>Milestones</h3>${taskTable(r.overview.milestones, 'No milestones recorded.')}</section>`);
+  if (has('documents') && r.project?.documents.length) parts.push(`<section><h3>Project documents</h3>${grid(['Document', 'Author', 'Last changed'], r.project.documents.map(d => [esc(d.title), esc(d.author), fmtTime(d.updatedAt, tz)]))}</section>`);
   if (has('previous')) {
     const p = r.previous;
     parts.push(`<section><h2>${SECTION_LABELS.previous}</h2>
@@ -618,7 +622,7 @@ ${commentaryBlock(c.resources, c.author)}
   if (has('evm') && r.evm) parts.push(evmHtml(r.evm));
   const notes = [...r.history.notes, ...r.truncated];
   // A company profile on its own is about the company, not the board's history: it carries its own source note.
-  if (!r.meta.sections.every((x) => x === 'cover' || x === 'profile')) parts.push(`<section class="notes"><h2>About this report</h2>
+  if (has('notes')) parts.push(`<section class="notes"><h2>About this report</h2>
 <p>Every figure, task and date comes from the activity recorded in KEVOS® Project Management. Past statuses are taken from the recorded history of changes, not inferred from today's values. ${r.history.reliableFrom ? `Reliable activity history for this board is available from ${esc(fmtDay(r.history.reliableFrom, tz))}.` : 'No activity has been recorded on this board.'}</p>
 ${notes.length ? `<ul>${notes.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
 ${r.meta.filters.statuses.length || r.meta.filters.owners.length ? `<p class="small">Task lists are filtered${r.meta.filters.statuses.length ? ` to statuses: ${esc(r.meta.filters.statuses.join(', '))}` : ''}${r.meta.filters.owners.length ? ` and owners: ${esc(r.meta.filters.owners.join(', '))}` : ''}. Totals count every task.</p>` : ''}
@@ -642,13 +646,13 @@ th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e2e8f0;vertical-a
 thead th{background:#f1f5f9;color:${NAVY};font-weight:600}
 tr{page-break-inside:avoid}
 .kv th{width:200px;background:none;color:#475569;font-weight:500}
-.rich p{margin:0 0 6px}.rich p:last-child{margin-bottom:0}.rich ul,.rich ol{margin:4px 0 6px;padding-left:20px}.rich ul.checklist{list-style:none;padding-left:2px}.rich blockquote{border-left:3px solid #cbd5e1;margin:4px 0;padding-left:10px;color:#475569}.rich h4{font-size:13px;margin:10px 0 4px;color:#0a1f33}.rich h5{font-size:12px;margin:8px 0 4px;color:#0a1f33}.rich a{color:#0f766e}
+.rich p{margin:0 0 6px}.rich p:last-child{margin-bottom:0}.rich ul,.rich ol{margin:4px 0 6px;padding-left:20px}.rich ul.checklist{list-style:none;padding-left:2px}.rich blockquote{border-left:3px solid #cbd5e1;margin:4px 0;padding-left:10px;color:#475569}.rich h4{font-size:13px;margin:10px 0 4px;color:#0a1f33}.rich h5{font-size:12px;margin:8px 0 4px;color:#0a1f33}.rich a{color:#234ed8}
 .cover{border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;page-break-after:always}
 .brand{background:${NAVY};color:#fff;padding:18px 24px;font:700 20px/1 Oxanium,Helvetica,Arial,sans-serif;letter-spacing:.06em}
-.brand .dot{display:inline-block;width:8px;height:8px;background:#14b8a6;border-radius:2px;margin-left:6px}
+.brand .dot{display:inline-block;width:8px;height:8px;background:#3162ff;border-radius:2px;margin-left:6px}
 .brand .sub{display:block;font:400 12px/1.6 "Inter Tight",Helvetica,Arial,sans-serif;color:#cbd5e1;letter-spacing:0;margin-top:4px}
 .cover-body{padding:28px 24px}
-.eyebrow{color:${TEAL};font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+.eyebrow{color:${BRAND_BLUE};font-weight:600;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
 .lead{font-size:16px;color:#334155}
 .kpis{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 12px}
 .kpi{flex:1 1 120px;border:1px solid #e2e8f0;border-radius:8px;padding:10px 12px}
@@ -661,8 +665,8 @@ tr{page-break-inside:avoid}
 .late{color:#b91c1c}
 .desc{color:#64748b;font-size:11px;margin-top:2px}
 .tag{display:inline-block;font-size:10px;color:#475569;border:1px solid #cbd5e1;border-radius:4px;padding:0 4px;margin-left:4px}
-.commentary{border-left:3px solid ${TEAL};background:#f0fdfa;padding:8px 12px;margin:8px 0 12px}
-.commentary-h{font-size:11px;color:${TEAL};font-weight:600;margin-bottom:2px}
+.commentary{border-left:3px solid ${BRAND_BLUE};background:#f0fdfa;padding:8px 12px;margin:8px 0 12px}
+.commentary-h{font-size:11px;color:${BRAND_BLUE};font-weight:600;margin-bottom:2px}
 .chart{width:100%;max-width:680px;height:auto;margin:4px 0 8px}
 .dash,.roadmap{display:block;width:100%;height:auto;margin:6px 0 12px;font-family:"Inter Tight",Inter,"Segoe UI",Helvetica,Arial,sans-serif;page-break-inside:avoid}
 .notes{border-top:1px solid #e2e8f0;margin-top:24px}
@@ -684,6 +688,6 @@ table.defs td:first-child{width:70px}
 @media print{.page{padding:0}h2{page-break-after:avoid}h3{page-break-after:avoid}}
 </style></head><body><main class="page">
 ${parts.join('\n')}
-<div class="footer"><span>${esc(r.meta.organisation)} - ${esc(r.meta.projectName)} - ${esc(r.meta.period.label)}</span><span>${r.meta.confidentiality ? `${esc(r.meta.confidentiality)} - ` : ''}Generated ${esc(fmtTime(r.meta.generatedAt, tz))} - KEVOS® Project Management</span></div>
+<div class="footer"><span>KEVOS® · ${esc(r.meta.organisation)} - ${esc(r.meta.projectName)} - ${esc(r.meta.period.label)}</span><span>${r.meta.confidentiality ? `${esc(r.meta.confidentiality)} - ` : ''}Generated ${esc(fmtTime(r.meta.generatedAt, tz))} - KEVOS® Project Management</span></div>
 </main></body></html>`;
 }

@@ -33,7 +33,7 @@ import { ROADMAP_NOTE, monthTicks, overviewDashboard, weekPos, type OverviewDash
 const A4: [number, number] = [595.28, 841.89];
 const M = { left: 46, right: 46, top: 54, bottom: 58 };
 const NAVY = rgb(0.039, 0.122, 0.2);
-const TEAL = rgb(0.059, 0.463, 0.431);
+const BRAND_BLUE = rgb(0.137, 0.306, 0.847);
 const SLATE = rgb(0.392, 0.455, 0.545);
 const TEXT = rgb(0.118, 0.161, 0.231);
 const LINE = rgb(0.886, 0.91, 0.941);
@@ -147,9 +147,9 @@ export class Writer {
     if (!t?.trim()) return;
     this.ensure(40);
     const top = this.y;
-    this.text(`Management commentary, entered by ${author} (not derived from recorded data)`, { size: 8, bold: true, color: TEAL, indent: 10, gap: 2 });
+    this.text(`Management commentary, entered by ${author} (not derived from recorded data)`, { size: 8, bold: true, color: BRAND_BLUE, indent: 10, gap: 2 });
     this.text(t.trim(), { size: 9.5, indent: 10, gap: 4 });
-    this.page.drawLine({ start: { x: M.left + 2, y: top }, end: { x: M.left + 2, y: this.y + 4 }, thickness: 2.5, color: TEAL });
+    this.page.drawLine({ start: { x: M.left + 2, y: top }, end: { x: M.left + 2, y: this.y + 4 }, thickness: 2.5, color: BRAND_BLUE });
     this.y -= 4;
   }
 
@@ -226,7 +226,7 @@ export class Writer {
 
 function hex(c: string): RGB {
   const m = /^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(c);
-  return m ? rgb(parseInt(m[1], 16) / 255, parseInt(m[2], 16) / 255, parseInt(m[3], 16) / 255) : TEAL;
+  return m ? rgb(parseInt(m[1], 16) / 255, parseInt(m[2], 16) / 255, parseInt(m[3], 16) / 255) : BRAND_BLUE;
 }
 
 const PDF_TONE: Record<Tone, RGB> = { navy: NAVY, green: rgb(0.082, 0.502, 0.239), amber: rgb(0.851, 0.467, 0.024), red: rgb(0.725, 0.11, 0.11) };
@@ -262,7 +262,7 @@ function dashboardPdf(w: Writer, d: OverviewDashboard, statusDate: string) {
     const y = top - 32 - Math.floor(i / 4) * (th + gap);
     const c = PDF_TONE[t.tone];
     p.drawRectangle({ x, y: y - th, width: itw, height: th, color: TILE_BG });
-    p.drawRectangle({ x, y: y - 2.5, width: itw, height: 2.5, color: t.tone === 'navy' ? TEAL : c });
+    p.drawRectangle({ x, y: y - 2.5, width: itw, height: 2.5, color: t.tone === 'navy' ? BRAND_BLUE : c });
     p.drawText(clip(w, t.label.toUpperCase(), 6.5, w.bold, itw - 14), { x: x + 7, y: y - 13, size: 6.5, font: w.bold, color: SLATE });
     p.drawText(clip(w, t.value, 16, w.bold, itw - 14), { x: x + 7, y: y - 34, size: 16, font: w.bold, color: c });
     p.drawText(clip(w, t.sub, 7, w.font, itw - 14), { x: x + 7, y: y - 47, size: 7, font: w.font, color: SLATE });
@@ -285,7 +285,7 @@ function dashboardPdf(w: Writer, d: OverviewDashboard, statusDate: string) {
     p.drawText('No scope is recorded on the project Overview yet.', { x: L + 10, y: y - 21, size: 8, font: w.font, color: SLATE });
     y -= 30;
   }
-  bar('Implementation progress', `${d.progress.percent}%`, d.progress.done, d.progress.total, `${d.progress.done} of ${d.progress.total} tasks completed`, `${d.progress.total - d.progress.done} open`, TEAL, LINE);
+  bar('Implementation progress', `${d.progress.percent}%`, d.progress.done, d.progress.total, `${d.progress.done} of ${d.progress.total} tasks completed`, `${d.progress.total - d.progress.done} open`, BRAND_BLUE, LINE);
   const fw = (inner - gap * 3) / 4;
   d.facts.forEach((f, i) => {
     const x = L + 10 + i * (fw + gap);
@@ -311,29 +311,21 @@ function roadmapPdf(w: Writer, rm: ProjectRoadmap, title = 'Project roadmap') {
   const every = rm.weeks <= 26 ? 1 : rm.weeks <= 52 ? 2 : rm.weeks <= 104 ? 4 : 8;
   type Row = { kind: 'bar'; i: number } | { kind: 'head' } | { kind: 'ms'; i: number };
   const rows: Row[] = [...rm.bars.map((_, i) => ({ kind: 'bar' as const, i })), ...(rm.milestones.length ? [{ kind: 'head' as const }, ...rm.milestones.map((_, i) => ({ kind: 'ms' as const, i }))] : [])];
-  const sd = weekPos(rm, rm.statusDate, true);
   const header = () => {
     w.ensure(18 + rowH * 3);
     const p = w.page;
-    p.drawText(pdfSafe(`Project week (week 1 starts ${rm.start})`), { x: L, y: w.y - 9, size: 7, font: w.font, color: SLATE });
+    p.drawText(pdfSafe(`${rm.start} to ${rm.end}`), { x: L, y: w.y - 9, size: 7, font: w.font, color: SLATE });
     for (let k = 0; k < rm.weeks; k += every) {
       const t = String(k + 1);
       p.drawText(t, { x: X(k + 0.5) - w.font.widthOfTextAtSize(t, 6.5) / 2, y: w.y - 9, size: 6.5, font: w.font, color: SLATE });
     }
     w.y -= 14;
   };
-  const frame = (from: number, to: number) => {
-    const p = w.page;
-    if (sd > 0 && sd < rm.weeks) p.drawLine({ start: { x: X(sd), y: from }, end: { x: X(sd), y: to }, thickness: 0.8, color: rgb(0.725, 0.11, 0.11), dashArray: [3, 2] });
-  };
   header();
-  let segTop = w.y;
   rows.forEach((r, n) => {
     if (w.y - rowH < 58 + 30) {
-      frame(segTop, w.y);
       w.newPage();
       header();
-      segTop = w.y;
     }
     const p = w.page;
     const y = w.y;
@@ -361,7 +353,6 @@ function roadmapPdf(w: Writer, rm: ProjectRoadmap, title = 'Project roadmap') {
     }
     w.y -= rowH;
   });
-  frame(segTop, w.y);
   // Months under the chart.
   w.ensure(30);
   const p = w.page;
@@ -437,9 +428,9 @@ function profilePdf(w: Writer, r: ReportData) {
     w.h3('Your project team');
     w.table(['Name', 'Role'], team.map((t) => [t.name, t.role]), [45, 55]);
   }
-  if (r.roadmap) {
+  if (r.meta.sections.includes('roadmap') && r.roadmap?.start) {
     roadmapPdf(w, r.roadmap, 'How we will deliver');
-    if (r.roadmap.milestones.length) w.table(['Date', 'Milestone'], r.roadmap.milestones.map((m) => [fmtIso(m.date), `${m.key ? `${m.key} ` : ''}${m.name}`]), [22, 78], { continuedTitle: 'Milestones' });
+    if (r.meta.sections.includes('milestones') && r.roadmap.milestones.length) w.table(['Date', 'Milestone'], r.roadmap.milestones.map((m) => [fmtIso(m.date), `${m.key ? `${m.key} ` : ''}${m.name}`]), [22, 78], { continuedTitle: 'Milestones' });
   }
   const contact = [b?.manager ? `${b.manager}, project manager` : '', c.email, c.phone, c.website].filter(Boolean);
   if (contact.length) {
@@ -732,10 +723,10 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
     const p = w.page;
     p.drawRectangle({ x: 0, y: A4[1] - 150, width: A4[0], height: 150, color: NAVY });
     p.drawText('KEVOS®', { x: M.left, y: A4[1] - 80, size: 30, font: w.bold, color: rgb(1, 1, 1) });
-    p.drawRectangle({ x: M.left + w.bold.widthOfTextAtSize('KEVOS®', 30) + 6, y: A4[1] - 80, width: 9, height: 9, color: rgb(0.078, 0.722, 0.651) });
+    p.drawRectangle({ x: M.left + w.bold.widthOfTextAtSize('KEVOS®', 30) + 6, y: A4[1] - 80, width: 9, height: 9, color: rgb(0.192, 0.384, 1) });
     p.drawText('Project Management', { x: M.left, y: A4[1] - 104, size: 12, font: w.font, color: rgb(0.8, 0.84, 0.88) });
     w.y = A4[1] - 210;
-    w.text(r.meta.typeLabel.toUpperCase(), { size: 10, bold: true, color: TEAL, gap: 6 });
+    w.text(r.meta.typeLabel.toUpperCase(), { size: 10, bold: true, color: BRAND_BLUE, gap: 6 });
     w.text(r.meta.projectName, { size: 24, bold: true, color: NAVY, gap: 4 });
     w.text(r.meta.organisation, { size: 13, color: SLATE, gap: 22 });
     const kv: [string, string][] = [
@@ -751,7 +742,7 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
     ];
     if (r.meta.confidentiality) kv.push(['Classification', r.meta.confidentiality]);
     w.table(['Item', 'Detail'], kv.map(([a, b]) => [a, b]), [30, 70]);
-    w.newPage();
+    if (r.meta.sections.some(s => s !== 'cover' && s !== 'register')) w.newPage();
   }
 
   if (has('profile') && r.companyProfile) profilePdf(w, r);
@@ -783,10 +774,20 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
     w.commentary(c.decisions, c.author);
   }
 
+  if (has('approach') && r.summary.commentary.approach?.trim()) {
+    w.h2('Our approach');
+    for (const line of r.summary.commentary.approach.split('\n')) w.text(line);
+  }
+  if (has('workflow')) {
+    w.h2('Project workflow');
+    w.text(r.meta.projectName);
+    w.table(['Stage', 'Work', 'Start', 'Finish'], (r.workflow ?? []).map(t => [t.stage, t.task, t.start, t.finish]), [23, 45, 16, 16], { continuedTitle: 'Project workflow' });
+  }
+  if (has('dashboard')) dashboardPdf(w, overviewDashboard(r), r.meta.period.end);
   if (has('overview')) {
     const o = r.overview;
     w.h2(SECTION_LABELS.overview);
-    if (r.roadmap) dashboardPdf(w, overviewDashboard(r), r.meta.period.end);
+
     if (r.project) projectBrief(w, r.project, tz);
     if (r.project?.recorded) w.h3('Task progress');
     w.kpis([
@@ -800,21 +801,22 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
     if (o.hasStatusColumn)
       w.bars([
         { label: 'Completed', value: o.completed, color: rgb(0.082, 0.502, 0.239) },
-        { label: 'In progress', value: o.inProgress, color: TEAL },
+        { label: 'In progress', value: o.inProgress, color: BRAND_BLUE },
         { label: 'Pending approval', value: o.pendingApproval, color: rgb(0.486, 0.227, 0.929) },
         { label: 'Blocked', value: o.blocked, color: rgb(0.725, 0.11, 0.11) },
         { label: 'Not started', value: o.notStarted, color: rgb(0.58, 0.639, 0.722) },
       ]);
     w.text(`Completion: ${o.percent}% of ${o.total} top-level tasks${o.subitems.total ? `; subitems: ${o.subitems.done} of ${o.subitems.total} done` : ''}.`, { size: 9.5 });
-    if (r.roadmap) roadmapPdf(w, r.roadmap);
-    w.h3('Milestones');
-    tasks(w, o.milestones, 'No milestones are recorded on this board.');
-    if (r.project?.documents.length) {
-      w.h3('Project documents');
-      w.table(['Document', 'Author', 'Last changed'], r.project.documents.map((d) => [d.title, d.author, fmtTime(d.updatedAt, tz)]), [55, 25, 20]);
-    }
   }
-
+  if (has('roadmap') && !has('profile') && r.roadmap?.start) roadmapPdf(w, r.roadmap);
+  if (has('milestones')) {
+    w.h3('Milestones');
+    tasks(w, r.overview.milestones, 'No milestones recorded.');
+  }
+  if (has('documents') && r.project?.documents.length) {
+    w.h3('Project documents');
+    w.table(['Document', 'Author', 'Last changed'], r.project.documents.map(d => [d.title, d.author, fmtTime(d.updatedAt, tz)]), [55, 25, 20]);
+  }
   if (has('previous')) {
     const p = r.previous;
     w.h2(SECTION_LABELS.previous);
@@ -934,7 +936,7 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
   if (has('evm') && r.evm) evmSection(w, r.evm);
 
   // A company profile on its own is about the company, not the board's history: it carries its own source note.
-  const profileOnly = r.meta.sections.every((x) => x === 'cover' || x === 'profile');
+  const profileOnly = !has('notes');
   if (!profileOnly) w.h2('About this report');
   if (!profileOnly) w.text(
     `Every figure, task and date comes from the activity recorded in KEVOS® Project Management. Past statuses are taken from the recorded history of changes, not inferred from today's values. ${r.history.reliableFrom ? `Reliable activity history for this board is available from ${fmtDay(r.history.reliableFrom, tz)}.` : 'No activity has been recorded on this board.'}`,
@@ -945,7 +947,7 @@ export async function renderReportPdf(r: ReportData): Promise<Uint8Array> {
 
   // Footer on every page.
   const pages = w.doc.getPages();
-  const left = pdfSafe(`${r.meta.projectName} - ${r.meta.period.label}`).slice(0, 90);
+  const left = pdfSafe(`KEVOS® | ${r.meta.projectName} - ${r.meta.period.label}`).slice(0, 90);
   const right = pdfSafe(`${r.meta.confidentiality ? `${r.meta.confidentiality} - ` : ''}Generated ${fmtDay(r.meta.generatedAt, tz)}`);
   pages.forEach((p, i) => {
     p.drawLine({ start: { x: M.left, y: 40 }, end: { x: A4[0] - M.right, y: 40 }, thickness: 0.5, color: LINE });

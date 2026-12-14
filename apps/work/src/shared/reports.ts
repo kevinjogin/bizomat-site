@@ -74,13 +74,21 @@ export const STANDARD_REPORT_HINTS: Partial<Record<ReportType, string>> = {
   company_profile: 'Your company, tailored to this client and project: who you are (Company page and Marketplace profile), your understanding of the project, the agreed scope, the team, the roadmap and how to reach you.',
 };
 
-export const REPORT_SECTIONS = ['cover', 'profile', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule', 'baseline', 'evm'] as const;
+export const REPORT_SECTIONS = ['cover', 'profile', 'summary', 'approach', 'workflow', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'register', 'notes', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule', 'baseline', 'evm'] as const;
 export type ReportSection = (typeof REPORT_SECTIONS)[number];
 
 export const SECTION_LABELS: Record<ReportSection, string> = {
   cover: 'A. Project cover',
   summary: 'B. Executive summary',
-  overview: 'C. Project overview and roadmap',
+  overview: 'C. Project brief and progress',
+  dashboard: 'Overview dashboard',
+  roadmap: 'High-level project roadmap',
+  milestones: 'Milestone register',
+  documents: 'Project document list',
+  approach: 'Our approach',
+  workflow: 'Workflow by project stage',
+  notes: 'About this report and data notes',
+  register: 'Full task register (Excel and CSV)',
   previous: 'D. Activities in the reporting period',
   current: 'E. Current activities',
   remaining: 'F. Remaining work',
@@ -100,28 +108,29 @@ export const CONTROLS_SECTIONS: readonly ReportSection[] = ['schedule', 'baselin
 
 /** Sections each report type starts with (people can switch any of them on or off). */
 export const DEFAULT_SECTIONS: Record<ReportType, ReportSection[]> = {
-  internal: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule'],
-  client: ['cover', 'summary', 'overview', 'previous', 'next'],
-  company_profile: ['cover', 'profile'],
-  inception: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories'],
-  previous_month: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories'],
-  current_month: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'next', 'categories'],
-  custom: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories'],
-  monthly: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories'],
-  completion: ['cover', 'summary', 'overview', 'previous', 'remaining', 'risks', 'finance', 'timeline', 'categories'],
+  internal: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule', 'register', 'notes'],
+  client: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'next'],
+  company_profile: ['cover', 'profile', 'roadmap'],
+  inception: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'register', 'notes'],
+  previous_month: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'register', 'notes'],
+  current_month: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'next', 'categories', 'register', 'notes'],
+  custom: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'register', 'notes'],
+  monthly: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'register', 'notes'],
+  completion: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'remaining', 'risks', 'finance', 'timeline', 'categories', 'register', 'notes'],
   financial: ['cover', 'summary', 'finance'],
-  outstanding: ['cover', 'overview', 'current', 'remaining', 'risks', 'next', 'categories'],
+  outstanding: ['cover', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'current', 'remaining', 'risks', 'next', 'categories', 'register', 'notes'],
   project_controls: ['cover', 'summary', 'schedule', 'baseline', 'evm'],
   critical_path: ['cover', 'schedule'],
   baseline_comparison: ['cover', 'baseline'],
   earned_value: ['cover', 'evm'],
   completion_forecast: ['cover', 'summary', 'schedule', 'evm'],
-  project_overview: ['cover', 'overview'],
+  project_overview: ['cover', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents'],
 };
 
 export type ExportFormat = 'pdf' | 'xlsx' | 'html' | 'csv';
 
 export interface ReportCommentary {
+  approach?: string;
   summary?: string;
   achievements?: string;
   problems?: string;

@@ -8,6 +8,13 @@ const env = (import.meta as { env?: Record<string, string | undefined> }).env ??
 const siteUrl = /^https:\/\/[a-z0-9.-]+$/i.test(env.PUBLIC_SITE_URL ?? '') ? (env.PUBLIC_SITE_URL as string) : 'https://kevos.com';
 
 export const SITE = {
+  business: {
+    name: 'KEVOS & COMPANY',
+    abn: '61 175 561 227',
+    mobile: '+61 414 041 000',
+    tel: '+61414041000',
+    address: '6/2–4 George Street, Warwick Farm, NSW 2170, Australia',
+  },
   name: 'KEVOS®',
   registeredMark: PLATFORM.registeredMark,
   /** Canonical address. kevos.com by default; set PUBLIC_SITE_URL at build time while another host serves the site. */

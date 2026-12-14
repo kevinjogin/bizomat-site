@@ -67,14 +67,11 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
   const [sections, setSections] = useState<ReportSection[]>(DEFAULT_SECTIONS.internal);
   const [statuses, setStatuses] = useState<string[]>([]);
   const [owners, setOwners] = useState<string[]>([]);
-  const [includeFinance, setIncludeFinance] = useState(true);
-  const [includeActivity, setIncludeActivity] = useState(true);
-  const [includeRisks, setIncludeRisks] = useState(true);
-  const [includeUpcoming, setIncludeUpcoming] = useState(true);
+  const [workflowPreset, setWorkflowPreset] = useState(false);
   const [confidentiality, setConfidentiality] = useState('');
   const [baselineId, setBaselineId] = useState('');
   const [commentary, setCommentary] = useState<NonNullable<ReportOptions['commentary']>>({});
-  const [preview, setPreview] = useState<{ html: string; at: number } | null>(null);
+  const [lastPreview, setPreview] = useState<{ html: string; at: number; options: ReportOptions } | null>(null);
   const [previewing, setPreviewing] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -83,7 +80,24 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
   const statusCol = bundle.columns.find((c) => c.type === 'status');
   const hasFinance = (bundle.finance?.hiddenColumns ?? 0) === 0 && bundle.columns.some((c) => c.type === 'currency' || (c.type === 'number' && c.settings?.financial));
 
-  useEffect(() => setSections(DEFAULT_SECTIONS[type]), [type]);
+  const available = (s: ReportSection) => s !== 'finance' || hasFinance || boardId !== bundle.board.id;
+  const included = sections.filter(available);
+  const noContent = !included.some(s => s !== 'register');
+  const includeFinance = included.includes('finance') || included.includes('evm');
+  const includeActivity = included.includes('timeline');
+  const includeRisks = included.includes('risks');
+  const includeUpcoming = included.includes('next');
+  function choosePreset(value: string) {
+    const workflow = value === 'client_workflow';
+    const t = workflow ? 'client' : value as ReportType;
+    setType(t);
+    setWorkflowPreset(workflow);
+    setSections(workflow ? ['approach', 'workflow'] : DEFAULT_SECTIONS[t]);
+    setConfidentiality('');
+    setCommentary({});
+    setStatuses([]);
+    setOwners([]);
+  }
   useEffect(() => setBaselineId(''), [boardId]);
 
   const controlsType = isControlsReportType(type);
@@ -99,7 +113,7 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
       ...(controlsType ? { end: end || undefined } : {}),
       ...(wantsBaseline && baselineId ? { baselineId } : {}),
       timezone: tz,
-      sections,
+      sections: sections.filter(s => s !== 'finance' || hasFinance || boardId !== bundle.board.id),
       statuses,
       owners,
       includeFinance,
@@ -109,15 +123,18 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
       confidentiality: confidentiality.trim() || undefined,
       commentary: Object.fromEntries(Object.entries(commentary).filter(([, v]) => v != null && v !== '')),
     }),
-    [type, month, start, end, tz, sections, statuses, owners, includeFinance, includeActivity, includeRisks, includeUpcoming, confidentiality, commentary, controlsType, wantsBaseline, baselineId],
+    [type, month, start, end, tz, boardId, bundle.board.id, hasFinance, sections, statuses, owners, includeFinance, includeActivity, includeRisks, includeUpcoming, confidentiality, commentary, controlsType, wantsBaseline, baselineId],
   );
 
+  useEffect(() => { setPreview(null); setError(null); }, [options, boardId]);
+
+  const preview = lastPreview?.options === options ? lastPreview : null;
   const runPreview = async () => {
     setPreviewing(true);
     setError(null);
     try {
       const r = await post<{ html: string }>(`/boards/${boardId}/reports/preview`, options);
-      setPreview({ html: r.html, at: Date.now() });
+      setPreview({ html: r.html, at: Date.now(), options });
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -171,20 +188,20 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
           <div className="report-layout">
             <div className="report-config">
               <h3>Report</h3>
-              <Field label="Organisation"><input className="input" value={ws.name} readOnly /></Field>
+              <Field label="Organisation"><input className="input" value={ws.name.replace(/\bbizomat(?:\.ai)?\b®?/gi, 'KEVOS®')} readOnly /></Field>
               <Field label="Project" htmlFor="rp-board">
-                <select id="rp-board" className="select" value={boardId} onChange={(e) => { setBoardId(e.target.value); setPreview(null); }}>
+                <select id="rp-board" className="select" value={boardId} onChange={(e) => { setBoardId(e.target.value); setPreview(null); setCommentary({}); setOwners([]); setStatuses([]); setConfidentiality(''); setSections(workflowPreset ? ['approach', 'workflow'] : DEFAULT_SECTIONS[type]); }}>
                   {(reportable.length ? reportable : [bundle.board]).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
                 </select>
               </Field>
               <Field label="Report type" htmlFor="rp-type">
-                <select id="rp-type" className="select" value={type} onChange={(e) => setType(e.target.value as ReportType)}>
-                  <optgroup label="Standard reports">{STANDARD_REPORT_TYPES.map((t) => <option key={t} value={t}>{REPORT_TYPE_LABELS[t]}</option>)}</optgroup>
+                <select id="rp-type" className="select" value={workflowPreset ? 'client_workflow' : type} onChange={(e) => choosePreset(e.target.value)}>
+                  <optgroup label="Standard reports"><option value="client_workflow">Client workflow and approach</option>{STANDARD_REPORT_TYPES.map((t) => <option key={t} value={t}>{REPORT_TYPE_LABELS[t]}</option>)}</optgroup>
                   <optgroup label="Progress reports">{REPORT_TYPES.filter((t) => !isControlsReportType(t) && !STANDARD_REPORT_TYPES.includes(t)).map((t) => <option key={t} value={t}>{REPORT_TYPE_LABELS[t]}</option>)}</optgroup>
                   <optgroup label="Project controls">{REPORT_TYPES.filter(isControlsReportType).map((t) => <option key={t} value={t}>{REPORT_TYPE_LABELS[t]}</option>)}</optgroup>
                 </select>
               </Field>
-              {STANDARD_REPORT_HINTS[type] ? <p className="muted small">{STANDARD_REPORT_HINTS[type]}</p> : null}
+              {workflowPreset ? <p className="muted small">Share the approach and the stages of this project in board order. Review task titles before sharing. Costs, internal history and the roadmap are off by default.</p> : STANDARD_REPORT_HINTS[type] ? <p className="muted small">{STANDARD_REPORT_HINTS[type]}</p> : null}
               {type === 'monthly' ? <Field label="Month" htmlFor="rp-month"><input id="rp-month" className="input" type="month" value={month} onChange={(e) => setMonth(e.target.value)} /></Field> : null}
               {type === 'custom' ? (
                 <div className="row">
@@ -212,20 +229,30 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
                   : 'Monthly and previous-month reports separate work completed in the month, work still active at its end, work carried forward and new work.'}
               </p>
 
-              <h3>Include</h3>
-              <div className="check-grid">
-                <label className="checkbox"><input type="checkbox" checked={includeFinance && hasFinance} disabled={!hasFinance} onChange={(e) => setIncludeFinance(e.target.checked)} /> Finances</label>
-                <label className="checkbox"><input type="checkbox" checked={includeActivity} onChange={(e) => setIncludeActivity(e.target.checked)} /> Activity history</label>
-                <label className="checkbox"><input type="checkbox" checked={includeRisks} onChange={(e) => setIncludeRisks(e.target.checked)} /> Risks and issues</label>
-                <label className="checkbox"><input type="checkbox" checked={includeUpcoming} onChange={(e) => setIncludeUpcoming(e.target.checked)} /> Upcoming work</label>
+              <h3>Report sections</h3>
+              <div className="row wrap">
+                <button type="button" className="btn sm" onClick={() => setSections(REPORT_SECTIONS.filter(available))}>Select all</button>
+                <button type="button" className="btn sm" onClick={() => setSections([])}>Clear all</button>
+                <button type="button" className="btn sm" onClick={() => setSections(workflowPreset ? ['approach', 'workflow'] : DEFAULT_SECTIONS[type])}>Reset sections</button>
               </div>
-              {!hasFinance ? <p className="muted small">No financial data you can view on this project.</p> : null}
-              <h3>Sections</h3>
-              <div className="col" style={{ gap: 'var(--ui-s4, 4px)' }}>
-                {REPORT_SECTIONS.map((s) => (
-                  <label key={s} className="checkbox small"><input type="checkbox" checked={sections.includes(s)} onChange={() => setSections(toggle(sections, s))} /> {SECTION_LABELS[s]}</label>
-                ))}
-              </div>
+              <fieldset disabled={previewing || saving} style={{ border: 0, margin: 0, padding: 0 }}>
+                <legend className="muted small">{included.length} selected</legend>
+                <div className="check-grid">
+                  {REPORT_SECTIONS.map(s => (
+                    <label key={s} className="checkbox small" style={{ minHeight: 36 }}>
+                      <input type="checkbox" disabled={!available(s)} checked={included.includes(s)} onChange={() => setSections(toggle(sections, s))} /> {SECTION_LABELS[s]}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              {noContent && <p role="status">Select at least one report section for the preview and PDF.</p>}
+              {included.includes('approach') && <Field label="Our approach" hint="Write for this client. Explain the method, review points and deliverables.">
+                <textarea {...c('approach')} rows={5} placeholder="How will you carry out and check this project?" />
+              </Field>}
+              {included.includes('evm') && <p className="muted small">Earned value includes financial figures when your access allows it.</p>}
+              {included.includes('roadmap') && <p className="muted small">Only assigned dates are plotted. Undated work stays blank.</p>}
+              {REPORT_AUDIENCE[type] === 'client' && <p className="muted small">Check every selected section before sharing. Excel and CSV can include additional task details if you select the full register.</p>}
+              {!hasFinance && boardId === bundle.board.id && <p className="muted small">No financial columns are available to you on this board.</p>}
 
               {statusCol ? (
                 <>
@@ -241,7 +268,8 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
                 {bundle.members.map((m) => <button key={m.id} type="button" className="chip" aria-pressed={owners.includes(m.id)} onClick={() => setOwners(toggle(owners, m.id))}>{m.name}</button>)}
               </div>
 
-              <h3>Commentary (kept apart from recorded data)</h3>
+              {sections.some(s => s === 'summary' || s === 'next') && <>
+              <h3>Management commentary</h3>
               <Field label="Overall status, in your judgement" htmlFor="rp-assess">
                 <select id="rp-assess" className="select" value={commentary.statusAssessment ?? ''} onChange={(e) => setCommentary({ ...commentary, statusAssessment: (e.target.value || null) as any })}>
                   <option value="">Use the calculated status only</option>
@@ -257,12 +285,13 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
               <Field label="Decisions required from management"><textarea {...c('decisions')} /></Field>
               <Field label="Next period priorities"><textarea {...c('nextPriorities')} /></Field>
               <Field label="Resource requirements"><textarea {...c('resources')} /></Field>
+              </>}
               <Field label="Classification label" hint={REPORT_AUDIENCE[type] === 'internal' ? 'Empty: Internal: not for distribution. Shown on every page.' : REPORT_AUDIENCE[type] === 'client' ? 'Empty: Confidential: prepared for the client named on the Overview. Shown on every page.' : 'For example: Confidential. Shown on every page.'} htmlFor="rp-conf"><input id="rp-conf" className="input" value={confidentiality} maxLength={80} onChange={(e) => setConfidentiality(e.target.value)} /></Field>
             </div>
             <div className="report-preview">
               <div className="report-preview-bar">
-                <button className="btn" onClick={runPreview} disabled={previewing}>{previewing ? <Spinner /> : <Icon name="eye" />} {preview ? 'Refresh preview' : 'Preview report'}</button>
-                <button className="btn primary" onClick={save} disabled={saving}>{saving ? <Spinner /> : <Icon name="check" />} Save report (PDF, Excel, HTML, CSV)</button>
+                <button className="btn" onClick={runPreview} disabled={previewing || saving || noContent}>{previewing ? <Spinner /> : <Icon name="eye" />} {preview ? 'Refresh preview' : 'Preview report'}</button>
+                <button className="btn primary" onClick={save} disabled={previewing || saving || noContent}>{saving ? <Spinner /> : <Icon name="check" />} Save report (PDF, Excel, HTML, CSV)</button>
                 <span className="spacer" />
                 {preview ? <span className="muted small">Preview from {timeAgo(preview.at)}; draft, not saved</span> : null}
                 {preview ? <button className="btn ghost sm" onClick={() => printPreview(preview.html)}><Icon name="file" size={14} /> Print preview</button> : null}

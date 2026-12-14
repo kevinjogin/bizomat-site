@@ -6,7 +6,7 @@
 // a group or milestone without dates is counted as not scheduled. The dashboard's figures are the Overview's scope
 // (agreed and not agreed), the milestones, the task counts and completion, and the roadmap's span.
 
-import { addDays, diffDays, startOfWeek } from '../../../shared/dates';
+import { diffDays, isIsoDate } from '../../../shared/dates';
 import { isHexColor } from '../../../shared/workspace-colors';
 import type { ReportData, TaskRow } from './build';
 
@@ -17,6 +17,8 @@ export interface RoadmapBar {
   color: string;
   start: string;
   end: string;
+  assignedStart?: string | null;
+  assignedFinish?: string | null;
   tasks: number;
   done: number;
 }
@@ -30,7 +32,7 @@ export interface RoadmapMilestone {
 }
 
 export interface ProjectRoadmap {
-  /** Monday of the first week shown, and the last date shown. Null when nothing on the board has a date. */
+  /** Exact earliest and latest assigned dates. Null when nothing on the board has a date. */
   start: string | null;
   end: string | null;
   weeks: number;
@@ -58,11 +60,19 @@ export function buildRoadmap(input: {
   projectStart: string | null;
   targetFinish: string | null;
 }): ProjectRoadmap {
+  const active = new Set(input.groups.filter(g => !g.archived_at).map(g => g.id));
+  const valid = (date: string | null) => date && isIsoDate(date) && new Date(date.slice(0, 10) + 'T00:00:00Z').toISOString().slice(0, 10) === date.slice(0, 10) ? date.slice(0, 10) : null;
+  const tasks = input.tasks.filter(t => active.has(t.groupId)).map(t => {
+    const start = valid(t.start);
+    const due = valid(t.row.due);
+    const reversed = start && due && due < start;
+    return { ...t, start: reversed ? null : start, row: { ...t.row, due: reversed ? null : due } };
+  });
   const bars: RoadmapBar[] = [];
   const unscheduledGroups: string[] = [];
   for (const g of input.groups) {
     if (g.archived_at) continue;
-    const ts = input.tasks.filter((t) => t.groupId === g.id);
+    const ts = tasks.filter((t) => t.groupId === g.id);
     if (!ts.length) continue;
     let start: string | null = null;
     let end: string | null = null;
@@ -76,26 +86,28 @@ export function buildRoadmap(input: {
       unscheduledGroups.push(g.name);
       continue;
     }
-    bars.push({ group: g.name, color: isHexColor(g.color) ? g.color : '#0f766e', start, end: end < start ? start : end, tasks: ts.length, done: ts.filter((t) => t.row.statusClass === 'done').length });
+    const starts = ts.flatMap(t => t.start ? [t.start] : []).sort();
+    const finishes = ts.flatMap(t => t.row.due ? [t.row.due] : []).sort();
+    bars.push({ assignedStart: starts[0] ?? null, assignedFinish: finishes[finishes.length - 1] ?? null, group: g.name, color: isHexColor(g.color) ? g.color : '#234ed8', start, end: end < start ? start : end, tasks: ts.length, done: ts.filter((t) => t.row.statusClass === 'done').length });
   }
-  const dated = input.tasks.filter((t) => t.row.milestone && t.row.due);
+  const dated = tasks.filter((t) => t.row.milestone && t.row.due);
   const milestones: RoadmapMilestone[] = dated
     .map((t) => ({ key: t.row.key, name: t.row.name, group: t.row.group, date: t.row.due!, done: t.row.statusClass === 'done' }))
     .sort((a, b) => (a.date === b.date ? (a.key ?? a.name).localeCompare(b.key ?? b.name) : a.date < b.date ? -1 : 1));
-  const undatedMilestones = input.tasks.filter((t) => t.row.milestone && !t.row.due).length;
+  const undatedMilestones = tasks.filter((t) => t.row.milestone && !t.row.due).length;
 
-  const dates = [...bars.flatMap((b) => [b.start, b.end]), ...milestones.map((m) => m.date), input.projectStart, input.targetFinish].filter((d): d is string => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d));
+  const dates = [...bars.flatMap((b) => [b.start, b.end]), ...milestones.map((m) => m.date)].filter((d): d is string => !!d && /^\d{4}-\d{2}-\d{2}$/.test(d));
   const truncated = bars.length > ROADMAP_LIMIT || milestones.length > ROADMAP_LIMIT;
   if (!bars.length && !milestones.length) {
     return { start: null, end: null, weeks: 0, statusDate: input.statusDate, bars: [], milestones: [], unscheduledGroups, undatedMilestones, truncated: false };
   }
   const min = dates.reduce((a, b) => (b < a ? b : a));
   const max = dates.reduce((a, b) => (b > a ? b : a));
-  const start = startOfWeek(min);
+  const start = min;
   const weeks = Math.max(1, Math.ceil((diffDays(start, max) + 1) / 7));
   return {
     start,
-    end: addDays(start, weeks * 7 - 1),
+    end: max,
     weeks,
     statusDate: input.statusDate,
     bars: bars.slice(0, ROADMAP_LIMIT),
@@ -171,7 +183,7 @@ export function overviewDashboard(r: ReportData): OverviewDashboard {
     { label: 'Pending agreement', value: String(scopeOpen), sub: 'not agreed yet', tone: scopeOpen ? 'amber' : 'navy' },
     { label: 'Milestones', value: String(o.milestones.length), sub: `${msDone} done`, tone: 'navy' },
     { label: 'Tasks', value: String(o.total), sub: `${o.completed} completed`, tone: 'navy' },
-    { label: 'Estimated duration', value: span ? `${rm!.weeks} wks` : 'Not set', sub: span ? `${month(rm!.start!)} to ${month(rm!.end!)}` : 'no dated tasks', tone: 'navy' },
+    { label: 'Scheduled span', value: span ? `${rm!.weeks} wks` : 'Not set', sub: span ? `${month(rm!.start!)} to ${month(rm!.end!)}` : 'no dated tasks', tone: 'navy' },
     { label: 'Next milestone', value: next ? day(next.date).replace(/ \d{4}$/, '') : 'None', sub: next ? `${next.key ? `${next.key} ` : ''}${next.name}` : 'none scheduled', tone: next ? 'navy' : 'amber' },
     { label: 'Final milestone', value: last ? day(last.date).replace(/ \d{4}$/, '') : 'None', sub: last ? last.name : 'none scheduled', tone: 'navy' },
   ];
@@ -190,4 +202,4 @@ export function overviewDashboard(r: ReportData): OverviewDashboard {
 }
 
 export const ROADMAP_NOTE =
-  'Each bar runs from the earliest start to the latest finish recorded on its group’s tasks (timeline or due date); diamonds are milestones on their dates, filled when done. Nothing is estimated: groups and milestones without dates are listed as not scheduled.';
+  'Each bar runs from the earliest start to the latest finish recorded on its group’s tasks (timeline or due date); diamonds are milestones on their dates, filled when done. A single recorded date is a point in time. Undated work has no bar.';

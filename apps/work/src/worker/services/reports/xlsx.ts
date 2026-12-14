@@ -7,7 +7,7 @@ import type { CategorySection } from './categories';
 import type { BaselineSection, EvmSection, ScheduleSection } from './controls';
 import { fmtTime } from './html';
 import { BRIEF_EMPTY, briefDetails, briefNote, fmtIso, scopeBy, type ProjectBrief } from './project-brief';
-import { ROADMAP_NOTE, type ProjectRoadmap } from './roadmap';
+import { overviewDashboard, ROADMAP_NOTE, type ProjectRoadmap } from './roadmap';
 import { abnText, type CompanyProfile } from './company-profile';
 import { richPlain } from '../../../shared/rich-text';
 
@@ -325,8 +325,8 @@ function profileSheet(c: CompanyProfile, b: ReportData['project']): Sheet {
 /** Section C's roadmap as rows: each group's span and each milestone's date. */
 function roadmapSheet(rm: ProjectRoadmap): Sheet {
   const rows: Cell[][] = [[bold('Group'), bold('Start'), bold('Finish'), bold('Tasks'), bold('Done')]];
-  for (const b of rm.bars) rows.push([b.group, b.start, b.end, b.tasks, b.done]);
-  for (const g of rm.unscheduledGroups) rows.push([g, 'Not scheduled', '', '', '']);
+  for (const b of rm.bars) rows.push([b.group, b.assignedStart ?? '', b.assignedFinish ?? '', b.tasks, b.done]);
+  for (const g of rm.unscheduledGroups) rows.push([g, '', '', '', '']);
   rows.push([], [bold('Milestone'), bold('Date'), bold('Group'), bold('Done'), '']);
   for (const m of rm.milestones) rows.push([`${m.key ? `${m.key} ` : ''}${m.name}`, m.date, m.group, m.done ? 'Yes' : 'No', '']);
   if (rm.undatedMilestones) rows.push([`${rm.undatedMilestones} milestone(s) without a date`, '', '', '', '']);
@@ -337,10 +337,13 @@ function roadmapSheet(rm: ProjectRoadmap): Sheet {
 export function renderReportXlsx(r: ReportData): Uint8Array {
   const tz = r.meta.period.timezone;
   const o = r.overview;
+  const has = (s: ReportData['meta']['sections'][number]) => r.meta.sections.includes(s);
   const summary: Cell[][] = [
     [{ s: r.meta.title, bold: true }],
     ['Organisation', r.meta.organisation],
     ['Project', r.meta.projectName],
+  ];
+  if (has('cover')) summary.push(
     ...(r.project?.client ? [['Client', r.project.client] as Cell[]] : []),
     ['Project manager', r.meta.projectManager ?? 'Not recorded'],
     ['Project start date', r.meta.projectStart],
@@ -351,6 +354,8 @@ export function renderReportXlsx(r: ReportData): Uint8Array {
     ['Report version', r.meta.reportVersion ?? 'Draft'],
     ...(r.meta.confidentiality ? [['Classification', r.meta.confidentiality] as Cell[]] : []),
     [],
+  );
+  if (has('summary')) summary.push(
     [{ s: 'Overview (recorded data)', bold: true }],
     ['Overall status (calculated)', r.summary.status.label],
     ['Status rule', r.summary.status.rule],
@@ -362,18 +367,18 @@ export function renderReportXlsx(r: ReportData): Uint8Array {
     ['Blocked', o.blocked],
     ['Pending approval', o.pendingApproval],
     ['Overdue', o.overdue],
-    ['Completed in the period', r.previous.completed.length],
-    ['Started in the period', r.previous.started.length],
-    ['New in the period', r.previous.created.length],
-    ['Reassigned in the period', r.previous.reassigned.length],
-    ['Carried forward', r.remaining.carriedForward.length],
-    ...controlsSummary(r),
-    [],
+  );
+  if (has('previous')) summary.push(['Completed in the period', r.previous.completed.length], ['Started in the period', r.previous.started.length], ['New in the period', r.previous.created.length], ['Reassigned in the period', r.previous.reassigned.length]);
+  if (has('remaining')) summary.push(['Carried forward', r.remaining.carriedForward.length]);
+  summary.push(...controlsSummary(r));
+  if (has('notes')) summary.push(
     [{ s: 'Notes', bold: true }],
     ['History', r.history.reliableFrom ? `Reliable activity history from ${fmtTime(r.history.reliableFrom, tz)}` : 'No activity recorded'],
     ...[...r.history.notes, ...r.truncated].map((n) => ['Note', n] as Cell[]),
-  ];
+  );
   const c = r.summary.commentary;
+  if (has('approach') && c.approach?.trim()) summary.push([bold('Our approach'), c.approach]);
+  if (has('dashboard')) for (const tile of overviewDashboard(r).tiles) summary.push([bold(tile.label), tile.value, tile.sub]);
   const comm: [string, string | undefined][] = [
     ['Summary', c.summary],
     ['Achievements', c.achievements],
@@ -382,26 +387,32 @@ export function renderReportXlsx(r: ReportData): Uint8Array {
     ['Next priorities', c.nextPriorities],
     ['Resources', c.resources],
   ];
-  if (comm.some(([, v]) => v?.trim()) || c.statusAssessment) {
+  if (has('summary') && (comm.some(([, v]) => v?.trim()) || c.statusAssessment)) {
     summary.push([], [{ s: `Management commentary by ${c.author} (not recorded data)`, bold: true }]);
     if (c.statusAssessment) summary.push(['Status assessment', c.statusAssessment.replace('_', ' ')]);
     for (const [k, v] of comm) if (v?.trim()) summary.push([k, v.trim()]);
   }
   const sheets: Sheet[] = [
-    { name: 'Summary', widths: [30, 90], rows: summary, header: -1 },
-    ...(r.project && r.meta.sections.includes('overview') ? [projectSheet(r.project, tz)] : []),
+    { name: has('summary') ? 'Summary' : 'Report', widths: [30, 75, 36], rows: summary, header: -1 },
+    ...(r.project && r.meta.sections.includes('overview') ? [projectSheet({ ...r.project, documents: [] }, tz)] : []),
     ...(r.companyProfile && r.meta.sections.includes('profile') ? [profileSheet(r.companyProfile, r.project)] : []),
-    ...(r.roadmap && (r.meta.sections.includes('overview') || r.meta.sections.includes('profile')) ? [roadmapSheet(r.roadmap)] : []),
-    { name: 'Tasks', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.tasks.map((t) => taskCells(t, tz))], header: 0 },
-    { name: 'Completed', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.previous.completed.map((t) => taskCells(t, tz))], header: 0 },
-    { name: 'Outstanding', widths: TASK_WIDTHS, rows: [TASK_HEAD, ...r.remaining.outstanding.map((t) => taskCells(t, tz))], header: 0 },
-    {
+    ...(r.roadmap && has('roadmap') ? [roadmapSheet(r.roadmap)] : []),
+  ];
+  if (has('workflow')) sheets.push({ name: 'Workflow', widths: [30, 65, 16, 16], rows: [['Stage', 'Work', 'Start', 'Finish'], ...(r.workflow ?? []).map(t => [t.stage, t.task, t.start, t.finish])], header: 0 });
+  if (has('documents')) sheets.push({ name: 'Documents', widths: [55, 30, 22], rows: [['Document', 'Author', 'Last changed'], ...(r.project?.documents ?? []).map(d => [d.title, d.author, fmtTime(d.updatedAt, tz)])], header: 0 });
+  const addTasks = (name: string, rows: TaskRow[]) => sheets.push({ name, widths: TASK_WIDTHS, rows: [TASK_HEAD, ...rows.map(t => taskCells(t, tz))], header: 0 });
+  if (has('register')) addTasks('Tasks', r.tasks);
+  if (has('milestones')) addTasks('Milestones', o.milestones);
+  if (has('previous')) addTasks('Completed', r.previous.completed);
+  if (has('current')) addTasks('Current', r.current.active);
+  if (has('remaining')) addTasks('Outstanding', r.remaining.outstanding);
+  if (has('next')) addTasks('Upcoming', r.next.planned);
+  if (has('risks')) sheets.push({
       name: 'Risks',
       widths: [16, 16, 40, 40, 18, 26, 40],
       rows: [['Task ID', 'Type', 'Task', 'Detail', 'Impact', 'Responsible', 'Suggested action (rule-based)'], ...[...r.risks.recorded, ...r.risks.derived].map((x) => [x.taskKey, x.kind, x.task, x.detail, x.impact, x.owners.join(', '), x.suggestedAction])],
       header: 0,
-    },
-  ];
+    });
   if (r.finance && r.meta.sections.includes('finance')) {
     const f = r.finance;
     const rows: Cell[][] = [
@@ -436,7 +447,7 @@ export function renderReportXlsx(r: ReportData): Uint8Array {
     ];
     sheets.push({ name: 'Finance', widths: [34, 18, 22, 20, 16, 18, 16, 14], rows, header: 0 });
   }
-  sheets.push({ name: 'Timeline', widths: [20, 80, 24], rows: [['Date and time', 'Event', 'By'], ...r.timeline.events.map((e) => [fmtTime(e.at, tz), e.text, e.actor])], header: 0 });
+  if (has('timeline')) sheets.push({ name: 'Timeline', widths: [20, 80, 24], rows: [['Date and time', 'Event', 'By'], ...r.timeline.events.map((e) => [fmtTime(e.at, tz), e.text, e.actor])], header: 0 });
   if (r.categories && r.meta.sections.includes('categories')) sheets.push(categoriesSheet(r.categories));
   if (r.schedule && r.meta.sections.includes('schedule')) sheets.push(scheduleSheet(r.schedule), dependenciesSheet(r.schedule));
   if (r.baseline && r.meta.sections.includes('baseline')) sheets.push(baselineSheet(r.baseline));
@@ -487,7 +498,11 @@ export function renderTasksCsv(r: ReportData): string {
     for (const g of r.categories.rows) described.set(g.name, described.has(g.name) && described.get(g.name) !== g.description ? '' : g.description);
   }
   const lines = [[...TASK_HEAD, ...(described ? ['Category description'] : [])].map(csvCell).join(',')];
-  for (const t of r.tasks) lines.push([...taskCells(t, tz), ...(described ? [described.get(t.group) ?? ''] : [])].map((c) => csvCell(c as string | number | null)).join(','));
+  if (!r.meta.sections.includes('register') && r.meta.sections.includes('workflow')) {
+    const rows = [['Stage', 'Work', 'Start', 'Finish'], ...(r.workflow ?? []).map(t => [t.stage, t.task, t.start, t.finish])];
+    return '\ufeff' + rows.map(row => row.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  }
+  if (r.meta.sections.includes('register')) for (const t of r.tasks) lines.push([...taskCells(t, tz), ...(described ? [described.get(t.group) ?? ''] : [])].map((c) => csvCell(c as string | number | null)).join(','));
   // A byte-order mark so Excel opens the file as UTF-8.
   return `\ufeff${lines.join('\r\n')}\r\n`;
 }

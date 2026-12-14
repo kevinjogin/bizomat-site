@@ -1,6 +1,4 @@
 ---
-// Terms of use for the KEVOS® website and applications. The operator's legal entity, ABN and address are not yet
-// recorded in this repository and are not invented here: see docs/BIZOMAT-PROJECT-STATUS.md ("Legal review").
 import LegalLayout from '../layouts/LegalLayout.astro';
 import { SITE } from '../config/site.ts';
 import TradeMarkNotice from '../components/TradeMarkNotice.astro';
@@ -11,11 +9,13 @@ import { ASSESSMENT, CONDITIONS, EXCLUSIONS } from '../config/assessment.ts';
   path="/terms/"
   scene="terms"
   description="The terms for using the KEVOS® website, Resources, Project Management and CAD Automation: accounts, acceptable use, your content, availability, third-party services, liability and termination."
-  updated={new Date('2026-11-05')}
+  updated={new Date('2026-12-15')}
 >
   <p>
     These terms apply to your use of the KEVOS® website (including Resources and AI search) and the KEVOS® applications, Project Management and CAD Automation. By using any of them you agree to these terms. If you use an application for an organisation, you agree on its behalf and confirm you may do so. If you do not agree, please do not use KEVOS®.
   </p>
+
+  <p>Kevin Jogin operates KEVOS® under the registered business name <strong>{SITE.business.name}</strong> (ABN {SITE.business.abn}). <a href="/contact/#enquiry">Contact details</a></p>
 
   <h2>The services</h2>
   <ul>

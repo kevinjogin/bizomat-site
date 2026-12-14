@@ -23,3 +23,10 @@ export function namedAlgCategoryColumns<T extends { type: string; title: string 
     ...named.filter(({ title }) => workType.test(title)),
   ].map(({ column }) => column);
 }
+
+export const ALG_SECTIONS = ['summary', 'decisions', 'completed', 'forecast', 'costs', 'next'] as const;
+export type AlgSection = typeof ALG_SECTIONS[number];
+export const ALG_LABELS: Record<AlgSection, string> = {
+  summary: 'Executive summary', decisions: 'Decisions required',
+  completed: 'Completed work', forecast: 'Forecast', costs: 'Costs, prices and totals', next: 'Next period notes',
+};
