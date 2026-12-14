@@ -1,10 +1,10 @@
 {
  "generated": "2026-12-14",
  "base": "local production build",
- "tools": 1079,
- "passed": 1079,
- "figures": 9273,
- "inputs": 9273,
+ "tools": 1085,
+ "passed": 1085,
+ "figures": 9316,
+ "inputs": 9316,
  "sample": [
   {
    "id": "make-buy",
@@ -133,42 +133,42 @@
    "reducedMotionAnimations": 0
   },
   {
-   "id": "kanban-cards",
+   "id": "material-shortage",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "inventory-accuracy",
+   "id": "obsolete-stock-recovery",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "two-bin-replenishment",
+   "id": "production-readiness",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "stock-variance",
+   "id": "inventory-ageing",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "milk-run-planner",
+   "id": "production-kit-availability",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
    "reducedMotionAnimations": 0
   },
   {
-   "id": "cycle-counting-planner",
+   "id": "excess-stock",
    "keyboardOpens": true,
    "keyboardCloses": true,
    "mobileOverflow": false,
@@ -6650,6 +6650,42 @@
    "ok": true,
    "inputs": 5,
    "figures": 5
+  },
+  {
+   "id": "production-kit-availability",
+   "ok": true,
+   "inputs": 7,
+   "figures": 7
+  },
+  {
+   "id": "material-shortage",
+   "ok": true,
+   "inputs": 6,
+   "figures": 6
+  },
+  {
+   "id": "production-readiness",
+   "ok": true,
+   "inputs": 8,
+   "figures": 8
+  },
+  {
+   "id": "inventory-ageing",
+   "ok": true,
+   "inputs": 9,
+   "figures": 9
+  },
+  {
+   "id": "excess-stock",
+   "ok": true,
+   "inputs": 6,
+   "figures": 6
+  },
+  {
+   "id": "obsolete-stock-recovery",
+   "ok": true,
+   "inputs": 7,
+   "figures": 7
   }
  ]
 }
