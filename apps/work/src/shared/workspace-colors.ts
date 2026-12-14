@@ -16,7 +16,7 @@ export interface WorkspaceColor {
 }
 
 export const WORKSPACE_COLORS: readonly WorkspaceColor[] = [
-  { name: 'Blue', hex: '#2563eb' },
+  { name: 'Blue', hex: '#234ed8' },
   { name: 'Teal', hex: '#0f766e' },
   { name: 'Green', hex: '#15803d' },
   { name: 'Orange', hex: '#c2410c' },

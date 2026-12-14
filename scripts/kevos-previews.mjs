@@ -102,3 +102,4 @@ const card=svg(1200,630,rect(0,0,1200,630,'#071839')+rect(0,0,1200,16,COLORS.tea
   word(138,242,924,128,'white')+rect(140,416,114,8,COLORS.tealMark));
 const png=await sharp(Buffer.from(card)).png().toBuffer();
 for (const suffix of ['','-work','-cad','-resources']) fs.writeFileSync('public/brand/bizomat-social'+suffix+'.png',png);
+fs.writeFileSync('public/brand/kevos-social.png',png);

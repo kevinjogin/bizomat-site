@@ -8,11 +8,11 @@ import { WORKSPACE_COLORS, parseHexColor, workspaceColorName, workspaceNameKey }
 import { DEFAULT_COLOR } from '../src/shared/brand';
 
 describe('workspace colour palette', () => {
-  it('has ten named, distinct colours including KEVOS® teal, and reads custom colours strictly', () => {
+  it('has ten named, distinct colours including KEVOS® blue, and reads custom colours strictly', () => {
     expect(WORKSPACE_COLORS.map((c) => c.name)).toEqual(['Blue', 'Teal', 'Green', 'Orange', 'Amber', 'Red', 'Purple', 'Pink', 'Indigo', 'Grey']);
     expect(new Set(WORKSPACE_COLORS.map((c) => c.hex)).size).toBe(10);
     for (const c of WORKSPACE_COLORS) expect(c.hex).toMatch(/^#[0-9a-f]{6}$/);
-    expect(workspaceColorName(DEFAULT_COLOR)).toBe('Teal');
+    expect(workspaceColorName(DEFAULT_COLOR)).toBe('Blue');
     expect(workspaceColorName('#0F766E')).toBe('Teal');
     expect(workspaceColorName('#123456')).toBeNull();
     // Not the task status or priority colours.
