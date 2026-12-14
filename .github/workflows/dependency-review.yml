@@ -21,7 +21,7 @@ jobs:
           cache: npm
       - name: Calculate compatible changes without install scripts
         run: |
-          npm audit fix --package-lock-only --ignore-scripts --omit=dev --audit-level=high
+          npm audit fix --package-lock-only --no-fund --ignore-scripts --omit=dev --audit-level=high
           git diff -- package-lock.json
           npm audit --omit=dev --audit-level=high
           cd apps/work
