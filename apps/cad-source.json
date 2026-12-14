@@ -1,7 +1,7 @@
 {
   "repository": "kevinjogin/bizomat-cad",
-  "commit": "ae5daa1dca2d98f4c69f481acd1cf3be927f19f7",
-  "tree": "4b77a20032f84e7e31fd992a8d8b71fc166e08af",
-  "subject": "Keep CAD authentication and PowerShell source ASCII compatible",
+  "commit": "c7f76d8b5ee6538e34534e673f479d96bf305a82",
+  "tree": "fd4264a4e016fe74db74cb7572f014991fa633a8",
+  "subject": "Synchronize add-in geometry and download targets with the KEVOS website",
   "note": "apps/cad is this CADOS commit byte for byte (scripts/sync-cad.mjs). Change CAD Automation in CADOS, then sync."
 }

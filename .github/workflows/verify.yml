@@ -64,3 +64,11 @@ jobs:
           node-version: '22'
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
+      - name: Audit ERP production dependencies
+        working-directory: apps/work
+        run: npm audit --omit=dev --audit-level=high
+      - name: Review compatible dependency updates in the disposable checkout
+        if: github.event_name == 'pull_request'
+        run: |
+          npm audit fix --package-lock-only --no-fund --ignore-scripts --omit=dev --audit-level=high
+          git diff -- package-lock.json

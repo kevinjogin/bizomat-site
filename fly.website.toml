@@ -106,6 +106,7 @@ kill_timeout = 15
   # CAD Automation's address, the same as the cados app's fly.toml. The entrypoint passes OPENSKETCH_* to the cad
   # service only (in the work Machine); its secret settings are files on its own folder (/data/cad/.secrets), written by
   # the data move, so no other Machine or service ever holds them.
+  OPENSKETCH_MCP_URL = "https://kevos.com/cad/mcp"
   OPENSKETCH_PUBLIC_URL = "https://kevos.com/cad"
   OPENSKETCH_ALIAS_HOSTS = "bizomat.ai,www.bizomat.ai,www.kevos.com"
   OPENSKETCH_REDIRECT_HOSTS = "cados.fly.dev,cados.kevos.com,cad.bizomat.ai"

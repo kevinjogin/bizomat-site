@@ -88,17 +88,17 @@ test('other KEVOS® scenes have distinct content for industries, process, tools 
   assert.match(motion, /<Logo label=""/);
 });
 
-test('all motion panels share KEVOS® teal branding, neutral grids and both accessible themes', () => {
+test('all motion panels share KEVOS® blue branding, neutral grids and both accessible themes', () => {
   const motion = read('src/components/MotionVisual.astro');
   const orbit = read('src/components/ServiceMap.astro');
   assert.match(motion, /--m-panel:#ffffff/);
   assert.match(motion, /--m-panel:#131412/);
-  assert.match(motion, /--m-orange:#0f766e/);
-  assert.match(motion, /--m-orange:#2dd4bf/);
+  assert.match(motion, /--m-orange:#234ed8/);
+  assert.match(motion, /--m-orange:#92b4ff/);
   assert.match(motion, /:root\[data-theme='dark'\]/);
   assert.match(motion, /border-radius:20px/);
   assert.match(motion, /border-radius:14px/);
-  assert.match(orbit, /--grid: rgb\(20 184 166 \/ 0\.07\)/);
+  assert.match(orbit, /--grid: rgb\(49 98 255 \/ 0\.07\)/);
   assert.doesNotMatch(motion, /#1456e8|#4f95ff|#2d8aff|<text[^>]*>KEVOS®<\/text>/i);
   assert.doesNotMatch(motion, /KEVOS \/ 01|SYSTEM ACTIVE/);
 });
