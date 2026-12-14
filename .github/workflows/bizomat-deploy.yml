@@ -155,7 +155,7 @@ jobs:
       # What visitors see, once a second, from now until the public checks have finished (the last step summarises it).
       - name: Start measuring what visitors see
         run: |
-          nohup bash -c 'while true; do t="$(date -u +%H:%M:%S)"; for u in https://bizomat.ai/ https://bizomat.ai/erp/login; do echo "$t $u $(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$u")"; done; sleep 1; done' > "$RUNNER_TEMP/outage.log" 2>&1 &
+          nohup bash -c 'while true; do t="$(date -u +%H:%M:%S)"; for u in https://kevos.com/ https://kevos.com/erp/login; do echo "$t $u $(curl -s -o /dev/null -w "%{http_code}" --max-time 5 "$u")"; done; sleep 1; done' > "$RUNNER_TEMP/outage.log" 2>&1 &
           echo $! > "$RUNNER_TEMP/outage.pid"
 
       - name: Build and push the image (once)
@@ -244,7 +244,7 @@ jobs:
 
       # The checks the laptop tool runs after `bizomat.ps1 deploy website`. A backend can need a moment after the
       # router restarts, so each waits up to 90 s.
-      - name: Public checks (bizomat.ai)
+      - name: Public checks (kevos.com)
         run: |
           code() {  # HTTP status of $1; $2 = a JSON body to POST (optional)
             if [ -n "${2:-}" ]; then
@@ -255,40 +255,48 @@ jobs:
           }
           wait_for() { for _ in $(seq 1 18); do if eval "$2"; then echo "ok   $1"; echo "- ok: $1" >> "$GITHUB_STEP_SUMMARY"; return 0; fi; sleep 5; done; echo "FAIL $1"; echo "- FAILED: $1" >> "$GITHUB_STEP_SUMMARY"; return 1; }
           fail=0
-          wait_for "the website answers (https://bizomat.ai/)" 'curl -fsS --max-time 15 https://bizomat.ai/ | grep KEVOS® >/dev/null' || fail=1
-          wait_for "its APIs answer (/api/chat with an empty body: 422, no AI call made)" '[ "$(code https://bizomat.ai/api/chat "{}")" = 422 ]' || fail=1
-          wait_for "CAD Automation is reached over the private network (/cad/: 200)" '[ "$(code https://bizomat.ai/cad/)" = 200 ]' || fail=1
-          wait_for "CAD Automation's server answers (/cad/healthz: ok true, not its holding page)" 'curl -fsS --max-time 15 https://bizomat.ai/cad/healthz | jq -e ".ok == true" >/dev/null' || fail=1
-          wait_for "CAD Automation's MCP endpoint asks for sign-in (/cad/mcp without a token: 401)" '[ "$(code https://bizomat.ai/cad/mcp)" = 401 ]' || fail=1
-          wait_for "CAD Automation's OAuth metadata answers (/.well-known/oauth-protected-resource/cad/mcp: 200)" '[ "$(code https://bizomat.ai/.well-known/oauth-protected-resource/cad/mcp)" = 200 ]' || fail=1
-          wait_for "Project Management answers (/tasks/: 200 or 302)" 'c=$(code https://bizomat.ai/tasks/); [ "$c" = 200 ] || [ "$c" = 302 ]' || fail=1
-          wait_for "KEVOS® ERP answers (/erp/login: 200)" '[ "$(code https://bizomat.ai/erp/login)" = 200 ]' || fail=1
+          for alias in bizomat.ai www.bizomat.ai www.kevos.com; do
+            result=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' --max-time 15 "https://$alias/resources/?source=legacy&v=1" || true)
+            echo "Legacy address $alias: $result"
+            if [ "$result" != '301 https://kevos.com/resources/?source=legacy&v=1' ]; then
+              echo "::warning::Check DNS, certificate and redirect for $alias"
+              if [ "$alias" = bizomat.ai ]; then fail=1; fi
+            fi
+          done
+          wait_for "the website answers (https://kevos.com/)" 'curl -fsS --max-time 15 https://kevos.com/ | grep KEVOS® >/dev/null' || fail=1
+          wait_for "its APIs answer (/api/chat with an empty body: 422, no AI call made)" '[ "$(code https://kevos.com/api/chat "{}")" = 422 ]' || fail=1
+          wait_for "CAD Automation is reached over the private network (/cad/: 200)" '[ "$(code https://kevos.com/cad/)" = 200 ]' || fail=1
+          wait_for "CAD Automation's server answers (/cad/healthz: ok true, not its holding page)" 'curl -fsS --max-time 15 https://kevos.com/cad/healthz | jq -e ".ok == true" >/dev/null' || fail=1
+          wait_for "CAD Automation's MCP endpoint asks for sign-in (/cad/mcp without a token: 401)" '[ "$(code https://kevos.com/cad/mcp)" = 401 ]' || fail=1
+          wait_for "CAD Automation's OAuth metadata answers (/.well-known/oauth-protected-resource/cad/mcp: 200)" '[ "$(code https://kevos.com/.well-known/oauth-protected-resource/cad/mcp)" = 200 ]' || fail=1
+          wait_for "Project Management answers (/tasks/: 200 or 302)" 'c=$(code https://kevos.com/tasks/); [ "$c" = 200 ] || [ "$c" = 302 ]' || fail=1
+          wait_for "KEVOS® ERP answers (/erp/login: 200)" '[ "$(code https://kevos.com/erp/login)" = 200 ]' || fail=1
           # One workspace: every tool opens inside KEVOS® ERP (/erp/<tool>); its own address answers 302 there.
-          wait_for "Projects inside the ERP (/erp/tasks/login: 200)" '[ "$(code https://bizomat.ai/erp/tasks/login)" = 200 ]' || fail=1
-          wait_for "KEVOS® CRM inside the ERP (/erp/crm/login: 200)" '[ "$(code https://bizomat.ai/erp/crm/login)" = 200 ]' || fail=1
-          wait_for "KEVOS® Finance inside the ERP (/erp/finance/login: 200)" '[ "$(code https://bizomat.ai/erp/finance/login)" = 200 ]' || fail=1
-          wait_for "KEVOS® company accounts inside the ERP (/erp/company/login: 200)" '[ "$(code https://bizomat.ai/erp/company/login)" = 200 ]' || fail=1
-          wait_for "Maintenance is running in the ERP (its API without a session: 401)" '[ "$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 -H "Accept: application/json" https://bizomat.ai/erp/api/maintenance/companies)" = 401 ]' || fail=1
-          wait_for "the CRM's own address leads into the ERP (a page at /crm/login: 302)" '[ "$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 -H "Accept: text/html" https://bizomat.ai/crm/login)" = 302 ]' || fail=1
-          wait_for "the retired design preview answers 301 to the ERP section (/system-preview/)" '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 https://bizomat.ai/system-preview/)" = "301 https://bizomat.ai/systems/#erp" ]' || fail=1
+          wait_for "Projects inside the ERP (/erp/tasks/login: 200)" '[ "$(code https://kevos.com/erp/tasks/login)" = 200 ]' || fail=1
+          wait_for "KEVOS® CRM inside the ERP (/erp/crm/login: 200)" '[ "$(code https://kevos.com/erp/crm/login)" = 200 ]' || fail=1
+          wait_for "KEVOS® Finance inside the ERP (/erp/finance/login: 200)" '[ "$(code https://kevos.com/erp/finance/login)" = 200 ]' || fail=1
+          wait_for "KEVOS® company accounts inside the ERP (/erp/company/login: 200)" '[ "$(code https://kevos.com/erp/company/login)" = 200 ]' || fail=1
+          wait_for "Maintenance is running in the ERP (its API without a session: 401)" '[ "$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 -H "Accept: application/json" https://kevos.com/erp/api/maintenance/companies)" = 401 ]' || fail=1
+          wait_for "the CRM's own address leads into the ERP (a page at /crm/login: 302)" '[ "$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 -H "Accept: text/html" https://kevos.com/crm/login)" = 302 ]' || fail=1
+          wait_for "the retired design preview answers 301 to the ERP section (/system-preview/)" '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 https://kevos.com/system-preview/)" = "301 https://kevos.com/systems/#erp" ]' || fail=1
           # Every system and every tutorial on one page (owner, 20 Nov 2026): the old pages answer 301 to their toggle.
-          wait_for "a system's old page answers 301 to its section (/systems/crm/)" '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 https://bizomat.ai/systems/crm/)" = "301 https://bizomat.ai/systems/#crm" ]' || fail=1
-          wait_for "the Knowledge Centre answers (/learn/: 200)" '[ "$(code https://bizomat.ai/learn/)" = 200 ]' || fail=1
-          wait_for "a guide's old page answers 301 to its toggle (/learn/procurement/)" '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 https://bizomat.ai/learn/procurement/)" = "301 https://bizomat.ai/learn/#procurement" ]' || fail=1
-          wait_for "the public Systems pages answer (/systems/: 200)" '[ "$(code https://bizomat.ai/systems/)" = 200 ]' || fail=1
-          wait_for "Resources stay public (/resources/: 200, no sign-in)" '[ "$(code https://bizomat.ai/resources/)" = 200 ]' || fail=1
+          wait_for "a system's old page answers 301 to its section (/systems/crm/)" '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 https://kevos.com/systems/crm/)" = "301 https://kevos.com/systems/#crm" ]' || fail=1
+          wait_for "the Knowledge Centre answers (/learn/: 200)" '[ "$(code https://kevos.com/learn/)" = 200 ]' || fail=1
+          wait_for "a guide's old page answers 301 to its toggle (/learn/procurement/)" '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 https://kevos.com/learn/procurement/)" = "301 https://kevos.com/learn/#procurement" ]' || fail=1
+          wait_for "the public Systems pages answer (/systems/: 200)" '[ "$(code https://kevos.com/systems/)" = 200 ]' || fail=1
+          wait_for "Resources stay public (/resources/: 200, no sign-in)" '[ "$(code https://kevos.com/resources/)" = 200 ]' || fail=1
           # Free mode (owner, 19 Nov 2026; docs/billing/README.md): no page shows a price, and /pricing/ answers 301 there.
-          wait_for "free mode: the pricing page answers 301 to /systems/" '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 https://bizomat.ai/pricing/)" = "301 https://bizomat.ai/systems/" ]' || fail=1
+          wait_for "free mode: the pricing page answers 301 to /systems/" '[ "$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" --max-time 15 https://kevos.com/pricing/)" = "301 https://kevos.com/systems/" ]' || fail=1
           # Billing (docs/billing/README.md): an unsigned webhook delivery says only whether billing is configured (503:
           # off; 400: on, the signature refused). Nothing is processed and nothing is charged.
-          case "$(code https://bizomat.ai/erp/api/billing/stripe-webhook "{}")" in
+          case "$(code https://kevos.com/erp/api/billing/stripe-webhook "{}")" in
             503) echo "info: billing is off in production (the webhook answers 503)" | tee -a "$GITHUB_STEP_SUMMARY" ;;
             400) echo "info: billing is configured in production (the webhook refuses an unsigned delivery: 400); subscriptions open only when the founder opens them in the console" | tee -a "$GITHUB_STEP_SUMMARY" ;;
             *) echo "FAIL the billing webhook gave an unexpected answer"; echo "- FAILED: the billing webhook gave an unexpected answer" >> "$GITHUB_STEP_SUMMARY"; fail=1 ;;
           esac
           # Public downloads (/downloads/, R2): 200 once the R2 token is set and the installer is published; 404 before.
-          echo "info: the public installer download (/downloads/cad/BIZOMAT-CAD-Automation-x64.msi) answers $(curl -s -o /dev/null -I -w '%{http_code}' --max-time 15 https://bizomat.ai/downloads/cad/BIZOMAT-CAD-Automation-x64.msi) (200: served from R2; 404: no R2 token yet, or not published)" | tee -a "$GITHUB_STEP_SUMMARY"
-          echo "info: bizomat.ai/login -> $(code https://bizomat.ai/login) (301 expected); bizomat.fly.dev/ -> $(code https://bizomat.fly.dev/) (301 expected)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "info: the public installer download (/downloads/cad/BIZOMAT-CAD-Automation-x64.msi) answers $(curl -s -o /dev/null -I -w '%{http_code}' --max-time 15 https://kevos.com/downloads/cad/BIZOMAT-CAD-Automation-x64.msi) (200: served from R2; 404: no R2 token yet, or not published)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "info: kevos.com/login -> $(code https://kevos.com/login) (301 expected); bizomat.fly.dev/ -> $(code https://bizomat.fly.dev/) (301 expected)" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "$fail"
 
       # CAD sign-in (docs/cad/SIGN-IN-SETUP.md): proves that this app holds the SHA-256 of the same secret the repository
@@ -307,7 +315,7 @@ jobs:
           verifier="$(python3 -c 'import secrets; print(secrets.token_urlsafe(48))')"
           answer="$(printf 'user = "cad:%s"\n' "$CAD_CLIENT_SECRET" | curl -s -K - --max-time 15 -w '\n%{http_code}' \
             --data-urlencode grant_type=authorization_code --data-urlencode "code=$code" --data-urlencode "code_verifier=$verifier" \
-            --data-urlencode redirect_uri=https://bizomat.ai/cad/auth/bizomat/callback https://bizomat.ai/company/api/id/token)"
+            --data-urlencode redirect_uri=https://kevos.com/cad/auth/bizomat/callback https://kevos.com/company/api/id/token)"
           status="$(tail -n1 <<<"$answer")"; error="$(head -n -1 <<<"$answer" | jq -r '.error // empty' 2>/dev/null || true)"
           if [ "$status" = 400 ] && [ "$error" = invalid_grant ]; then
             echo "- ok: CAD sign-in: the client cad is configured here with the repository secret's SHA-256 (a made-up code was refused as invalid_grant)" | tee -a "$GITHUB_STEP_SUMMARY"
