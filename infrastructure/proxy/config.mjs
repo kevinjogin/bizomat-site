@@ -69,6 +69,7 @@ export function loadConfig(env = process.env) {
       work: env.UPSTREAM_WORK || DEFAULT_UPSTREAMS.work,
       cad: env.UPSTREAM_CAD || DEFAULT_UPSTREAMS.cad,
     },
+    kevosMirror: env.PROXY_PRIMARY_HOST === 'mirror',
     kevosPrimary: env.PROXY_PRIMARY_HOST === 'kevos.com',
     previewRouting: env.BIZOMAT_PREVIEW_ROUTING === '1',
     tasksOrigin: origin(env.TASKS_REDIRECT_ORIGIN, 'TASKS_REDIRECT_ORIGIN'),

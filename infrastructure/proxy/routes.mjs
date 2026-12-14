@@ -253,11 +253,13 @@ function byPath(base, path, query, method, preview, tasksOrigin) {
  *   { action: 'preview', target: 'web'|'work'|'cad'|'clear', host }
  *   { action: 'error', status, reason, host, production }
  */
-export function decide({ host, method, path, query = '', previewCookie = '', previewRouting = false, kevosPrimary = false, tasksOrigin = '' }) {
+export function decide({ host, method, path, query = '', previewCookie = '', previewRouting = false, kevosPrimary = false, kevosMirror = false, tasksOrigin = '' }) {
   const h = normalizeHost(host);
   const rule = h ? HOSTS[h] : undefined;
   if (rule) {
     const base = { host: h, production: true };
+    // Serve the new origin before turning on redirects from the old origin.
+    if (kevosMirror && h === 'kevos.com') return byPath(base, path, query, method, false, tasksOrigin);
     // Enable only once DNS, the old site's content and certificates are ready.
     // Existing API clients keep their host and credentials. Canonical page visits retain paths and queries.
     if (kevosPrimary && ['kevos.com', 'www.kevos.com', 'bizomat.ai', 'www.bizomat.ai'].includes(h)) {

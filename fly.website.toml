@@ -54,6 +54,7 @@ kill_timeout = 15
   work = "/usr/local/bin/bizomat-entrypoint work"
 
 [env]
+  PROXY_PRIMARY_HOST = "mirror"
   UPSTREAM_WEB = "http://web.process.bizomat.internal:8003"
   UPSTREAM_WORK = "http://work.process.bizomat.internal:8002"
   # Where bizomat.ai/cad goes: CAD Automation in the work Machine, port 8081, over the private network (since 4 Dec 2026;
