@@ -59,7 +59,7 @@ test('malformed figures fail loudly instead of rendering', () => {
 });
 
 test('every figure block in the READOS content parses and renders', () => {
-  const roots = ['src/content/reados-chapters', 'src/content/reados-publications', 'src/pages/library'];
+  const roots = ['src/content/reados-chapters', 'src/content/reados-publications', 'src/pages/reados/guides'];
   const files: string[] = [];
   const walk = (dir: string) => { for (const e of readdirSync(dir, { withFileTypes: true })) { const p = join(dir, e.name); if (e.isDirectory()) walk(p); else if (/\.mdx?$/.test(e.name)) files.push(p); } };
   roots.forEach(walk);

@@ -11634,6 +11634,60 @@
    "status": "rejected",
    "evidence": "review",
    "reason": "Punched cards in database history do not describe the material replenishment loop used to size Kanban signals."
+  },
+  {
+   "reados": "publication/production-kitting-and-material-readiness",
+   "chapter": "count-complete-kits",
+   "tool": "production-kit-availability",
+   "type": "applies",
+   "note": "Check the complete sets supported by three component balances.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/production-kitting-and-material-readiness",
+   "chapter": "resolve-material-shortages",
+   "tool": "material-shortage",
+   "type": "applies",
+   "note": "Test the remaining gap and the number of supplier packs to request.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/production-kitting-and-material-readiness",
+   "chapter": "test-production-readiness",
+   "tool": "production-readiness",
+   "type": "applies",
+   "note": "Compare four coverage percentages with the individual checks still open.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/excess-and-obsolete-inventory-management",
+   "chapter": "read-the-ageing-report",
+   "tool": "inventory-ageing",
+   "type": "applies",
+   "note": "Compare four receipt lots against the review age and value threshold.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/excess-and-obsolete-inventory-management",
+   "chapter": "calculate-excess-stock",
+   "tool": "excess-stock",
+   "type": "applies",
+   "note": "Check current and projected surplus under an inclusive forecast.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/excess-and-obsolete-inventory-management",
+   "chapter": "compare-recovery-options",
+   "tool": "obsolete-stock-recovery",
+   "type": "applies",
+   "note": "Compare four alternative outcomes for the same batch.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }

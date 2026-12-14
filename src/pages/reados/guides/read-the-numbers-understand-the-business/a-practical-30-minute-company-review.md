@@ -1,5 +1,5 @@
 ---
-layout: '../../../layouts/LibraryChapterLayout.astro'
+layout: '../../../../layouts/LibraryChapterLayout.astro'
 title: 'A practical 30-minute company review'
 chapterNumber: 8
 ---

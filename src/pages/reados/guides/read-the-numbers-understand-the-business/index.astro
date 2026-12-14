@@ -1,11 +1,11 @@
 ---
-import { CRUMB } from '../../../config/site.ts';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import Container from '../../../components/Container.astro';
-import ReadOSBookHero from '../../../components/ReadOSBookHero.astro';
-import ReadOSChapterList from '../../../components/ReadOSChapterList.astro';
-import { primaryGuide as guide, chapterHref } from '../../../data/library.ts';
-const canonical = `/library/${guide.slug}/`;
+import { CRUMB } from '../../../../config/site.ts';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import Container from '../../../../components/Container.astro';
+import ReadOSBookHero from '../../../../components/ReadOSBookHero.astro';
+import ReadOSChapterList from '../../../../components/ReadOSChapterList.astro';
+import { primaryGuide as guide, chapterHref } from '../../../../data/library.ts';
+const canonical = `/reados/guides/${guide.slug}/`;
 // Chapter sources supply each row's featured figure and an excerpt from the opening paragraph.
 const sources = import.meta.glob<string>('./*.md', { query: '?raw', import: 'default', eager: true });
 const excerpt = (raw = '') => {
@@ -18,14 +18,14 @@ const excerpt = (raw = '') => {
 const items = guide.chapters.map((ch) => { const body = sources[`./${ch.slug}.md`]; return { href: chapterHref(ch.slug), number: ch.number, title: ch.title, description: excerpt(body), body, id: ch.slug }; });
 const schema=[{
   '@type':'Book',name:guide.title,alternativeHeadline:guide.subtitle,
-  description:guide.description,inLanguage:'en-AU',publisher:{'@id':'https://kevos.com/#organization'},
-  url:`https://kevos.com${canonical}`,isAccessibleForFree:true,
+  description:guide.description,inLanguage:'en-AU',publisher:{'@id':'https://bizomat.ai/#organization'},
+  url:`https://bizomat.ai${canonical}`,isAccessibleForFree:true,
   numberOfPages:undefined
 }];
 ---
 <BaseLayout title={guide.title} description={guide.description} image={guide.cover} imageAlt={`Original BIZOMAT Books cover for ${guide.title}`} canonical={canonical}
-  breadcrumbs={[{label:'Home',href:'/'},{label:CRUMB.library,href:'/reados/'},{label:'Practical guides',href:'/library/'},{label:guide.title,href:canonical}]} schema={schema}>
-  <ReadOSBookHero crumbs={[{label:CRUMB.library,href:'/reados/'},{label:'Practical guides',href:'/library/'}]}
+  breadcrumbs={[{label:'Home',href:'/'},{label:CRUMB.library,href:'/reados/'},{label:guide.title,href:canonical}]} schema={schema}>
+  <ReadOSBookHero crumbs={[{label:CRUMB.library,href:'/reados/'}]}
     eyebrow={`Library / ${guide.category} / Guide`} title={guide.title} subtitle={guide.subtitle} description={guide.description}
     meta={[`${guide.chapters.length} chapters`,`About ${guide.minutes} minutes`,'Free to read']}
     startHref={chapterHref(guide.chapters[0].slug)} cover={{title:guide.title,category:guide.category,slug:guide.slug,publicationLabel:'LIBRARY GUIDE',chapters:guide.chapters.length}} />

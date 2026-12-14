@@ -70,7 +70,7 @@ related:
   - title: "Business Systems and Operating Rhythm"
     href: "/reados/collections/business-systems-and-operating-rhythm/"
   - title: "Read the Numbers, Understand the Business"
-    href: "/library/read-the-numbers-understand-the-business/"
+    href: "/reados/guides/read-the-numbers-understand-the-business/"
 ---
 
 ## About this book

@@ -1,5 +1,5 @@
 ---
-layout: '../../../layouts/LibraryChapterLayout.astro'
+layout: '../../../../layouts/LibraryChapterLayout.astro'
 title: 'Begin with the business, not the share price'
 chapterNumber: 1
 ---

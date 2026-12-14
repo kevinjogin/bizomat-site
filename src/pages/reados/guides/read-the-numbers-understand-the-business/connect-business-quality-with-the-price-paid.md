@@ -1,5 +1,5 @@
 ---
-layout: '../../../layouts/LibraryChapterLayout.astro'
+layout: '../../../../layouts/LibraryChapterLayout.astro'
 title: 'Connect business quality with the price paid'
 chapterNumber: 7
 ---

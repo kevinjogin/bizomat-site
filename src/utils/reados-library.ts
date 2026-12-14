@@ -42,11 +42,11 @@ export async function buildReadosLibrary() {
         chapters: chapters.map((ch) => [ch.data.title, publicationChapterHref(book.id, ch.data.chapterSlug)]),
       })),
       ...(c.name === 'Business' ? LIBRARY_GUIDES : []).map((guide): ReadosEntry => ({
-        id: `guide-${guide.slug}`, title: guide.title, summary: guide.description, href: `/library/${guide.slug}/`,
-        startHref: `/library/${guide.slug}/${guide.chapters[0].slug}/`,
+        id: `guide-${guide.slug}`, title: guide.title, summary: guide.description, href: `/reados/guides/${guide.slug}/`,
+        startHref: `/reados/guides/${guide.slug}/${guide.chapters[0].slug}/`,
         tags: [c.name, guide.category, 'Library guide', guide.subtitle].join(' '),
         cover: { title: guide.title, category: guide.category, slug: guide.slug, publicationLabel: 'LIBRARY GUIDE' },
-        chapters: guide.chapters.map((ch): [string, string] => [ch.title, `/library/${guide.slug}/${ch.slug}/`]),
+        chapters: guide.chapters.map((ch): [string, string] => [ch.title, `/reados/guides/${guide.slug}/${ch.slug}/`]),
       })),
       ...books.filter((book) => book.category === c.name).map((book): ReadosEntry => ({
         id: `collection-${book.slug}`, title: book.title, summary: book.description, href: readosCollectionHref(book),

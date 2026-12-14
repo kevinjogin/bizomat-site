@@ -131,7 +131,6 @@ export const NAV: readonly NavItem[] = [
     label: 'Resources', href: '/resources/', children: [
       { label: 'Tools', href: '/tools/', description: 'Engineering, manufacturing and business calculators.' },
       { label: 'Library', href: '/reados/', description: 'Technical books in short, practical chapters.' },
-      { label: 'Guides and articles', href: '/library/', description: 'Longer guides with worked examples.' },
       { label: 'Learning paths', href: '/resources/#pathways', description: 'A structured route through a subject.' },
       { label: 'All resources', href: '/resources/', description: 'Free for everyone, no sign-in.' },
     ],
@@ -184,7 +183,6 @@ export const FOOTER_NAV = {
   resources: [
     { href: '/tools/', label: 'Tools' },
     { href: '/reados/', label: 'Library' },
-    { href: '/library/', label: 'Guides and articles' },
     { href: '/search/', label: 'Search' },
     { href: '/rss.xml', label: 'Library RSS feed' },
   ],

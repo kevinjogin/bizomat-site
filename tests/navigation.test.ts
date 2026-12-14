@@ -65,7 +65,7 @@ test('inside the menus: Systems holds the systems and Learn, Resources the free 
   // No top-level Learn; /learn/ marks Systems as the current section (the header reads menuLinks).
   assert.ok(!NAV.some((n) => n.label === 'Learn' || n.href === '/learn/'), 'Learn is inside the Systems menu, not beside it');
   assert.ok(menuLinks(systems).some((c) => c.href === '/learn/'));
-  assert.deepEqual(menu('Resources'), [['Tools', '/tools/'], ['Library', '/reados/'], ['Guides and articles', '/library/'], ['Learning paths', '/resources/#pathways'], ['All resources', '/resources/']]);
+  assert.deepEqual(menu('Resources'), [['Tools', '/tools/'], ['Library', '/reados/'], ['Learning paths', '/resources/#pathways'], ['All resources', '/resources/']]);
   assert.deepEqual(menu('About'), [['The Engine Room', '/engine-room/'], ['From the founder', '/engine-room/#founder'], ['Test record', '/engine-room/#tests']]);
   assert.deepEqual(AI_SEARCH, { href: '/#ai-search', label: 'AI Search' });
   // One account, one sign-in (owner, 20 Nov 2026): BIZOMAT ERP, where every system opens; CAD Automation takes the same
@@ -101,7 +101,7 @@ test('inside the menus: Systems holds the systems and Learn, Resources the free 
   assert.match(systemsPage, /LEARN_LINKS\.map/);
   assert.match(systemsPage, /<Button href="#learn" variant="text" data-cta="systems-learn">Guides and tutorials<\/Button>/);
   for (const dir of ['systems', 'learn']) assert.deepEqual(readdirSync(join(process.cwd(), 'src/pages', dir)).filter((f) => f.endsWith('.astro')), ['index.astro'], `/${dir}/ is one page`);
-  for (const page of ['systems/index.astro', 'learn/index.astro', 'engine-room.astro', 'sign-in.astro', 'solutions.astro', 'resources/index.astro', 'contact/index.astro', 'library/index.astro', 'reados/index.astro', 'tools/index.astro']) assert.ok(read(`src/pages/${page}`).length > 0, `${page} exists`);
+  for (const page of ['systems/index.astro', 'learn/index.astro', 'engine-room.astro', 'sign-in.astro', 'solutions.astro', 'resources/index.astro', 'contact/index.astro', 'reados/index.astro', 'tools/index.astro']) assert.ok(read(`src/pages/${page}`).length > 0, `${page} exists`);
   // Every system is on one page (owner, 20 Nov 2026): each system page's content is a component shown in a toggle on
   // /systems/, and the old pages answer 301 to their section.
   for (const c of ['Erp', 'Crm', 'Finance', 'Projects', 'Engineering', 'Manufacturing', 'Whs']) assert.ok(read(`src/components/systems/full/${c}.astro`).length > 0, `${c} is on /systems/`);
@@ -171,4 +171,22 @@ test('the names WORKOS and READOS no longer appear in visible text (books, chapt
   const name = new RegExp('\\b(WORKOS|READOS)\\b(?!_)');
   const stray = files.filter((f) => name.test(readFileSync(f, 'utf8').replace(quoted, ''))).map((f) => f.replace(process.cwd() + '/', ''));
   assert.deepEqual(stray, []);
+});
+
+test('retired Library URLs point directly to the matching ReadOS page and keep queries', async () => {
+  const { createAssets } = await import('../src/node/assets.ts');
+  const { primaryGuide, chapterHref } = await import('../src/data/library.ts');
+  const assets = createAssets({ dir: join(process.cwd(), 'public') });
+  const base = '/' + primaryGuide.slug;
+  const routes = new Map([['', '/reados/'], [base, '/reados/guides' + base + '/']]);
+  for (const chapter of primaryGuide.chapters) routes.set(base + '/' + chapter.slug, chapterHref(chapter.slug));
+  for (const [path, target] of routes) {
+    assert.ok(target.startsWith('/reados/'));
+    for (const slash of ['', '/']) {
+      const response = await assets.fetch('https://bizomat.ai/library' + path + slash + '?from=bookmark');
+      assert.equal(response.status, 301);
+      assert.equal(response.headers.get('location'), target + '?from=bookmark');
+    }
+  }
+  assert.ok(!existsSync('src/pages/library/index.astro'));
 });

@@ -8,7 +8,7 @@ import { createContext, runInContext } from 'node:vm';
 // The browser scripts in public/tools/ are loaded into a VM with a minimal document so they run unchanged.
 
 const DIR = join(process.cwd(), 'public', 'tools');
-const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3'];
+const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4'];
 const read = (name: string) => readFileSync(join(DIR, name), 'utf8');
 
 // Tool ids published before the upgrade; their /tools/?tool=<id> links must keep working.
@@ -92,9 +92,9 @@ test('the tools page loads its engine up front and each tool\'s data, guide, inp
   assert.match(page, /hasStandaloneGuide\(guides\[id\]\) \? toolPageHref\(id\) : toolAppHref\(id\)/);
 });
 
-test('register: 1079 tools with unique ids and every previously published id kept', () => {
+test('register: 1085 tools with unique ids and every previously published id kept', () => {
   const ids = engine.tools.map((t) => t.id);
-  assert.equal(ids.length, 1079);
+  assert.equal(ids.length, 1085);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
   for (const id of LEGACY_IDS) assert.ok(ids.includes(id), `${id} still exists`);
   assert.ok(ids.includes('retention-selector'));
@@ -7540,4 +7540,41 @@ test('stock signals, pack multiples and service spacing use whole containers', (
   assert.equal(engine.run(run,{trip:30}).text,'TARGET MET');
   assert.equal(engine.run(run,{trip:30.01}).text,'TARGET MISSED');
   assert.equal(engine.run(run,{interval:0}).text,'CHECK INPUTS');
+});
+
+test('kitting separates complete sets from projected receipts and incomplete approvals', () => {
+  const kit='production-kit-availability', part='material-shortage', status='production-readiness';
+  assert.equal(engine.run(kit).values.kits,420);
+  assert.equal(engine.run(kit,{b:1000}).values.kits,500);
+  assert.equal(engine.run(kit,{pa:0}).text,'CHECK INPUTS');
+  assert.equal(engine.run(kit,{a:0}).values.gap,500);
+  assert.equal(engine.run(part).values.shortage,59);
+  assert.equal(engine.run(part).values.buy,75);
+  assert.equal(engine.run(part).values.closing,16);
+  assert.equal(engine.run(part,{due:159}).values.packs,0);
+  assert.equal(engine.run(part,{blocked:901}).text,'CHECK INPUTS');
+  assert.equal(engine.run(part,{plan:100000000,per:100000000}).text,'CHECK INPUTS');
+  assert.equal(engine.run(status).values.score,96);
+  assert.equal(engine.run(status,{kits:600,hours:100,signed:1}).values.score,87.5);
+  assert.equal(engine.run(status,{kits:500,signed:1}).text,'INCOMPLETE');
+  assert.equal(engine.run(status,{kits:500}).text,'CHECKS COVERED');
+  assert.equal(engine.run(status,{signed:3}).text,'CHECK INPUTS');
+});
+
+test('ageing boundaries, inclusive demand, avoided spend and negative recovery routes', () => {
+  const age='inventory-ageing', excess='excess-stock', recover='obsolete-stock-recovery';
+  assert.equal(engine.run(age).values.share,18);
+  const r=engine.run(age,{a:30,b:90,c:180,d:181}).values;
+  assert.deepEqual([r.young,r.recent,r.mature,r.old],[125000,80000,30000,15000]);
+  assert.equal(engine.run(age,{a:31,b:91,c:181}).values.over,125000);
+  assert.equal(engine.run(age,{va:0,vb:0,vc:0,vd:0}).text,'CHECK INPUTS');
+  assert.equal(engine.run(excess).values.value,10000);
+  assert.equal(engine.run(excess).values.now,200);
+  assert.equal(engine.run(excess,{firm:1500}).values.gap,200);
+  assert.equal(engine.run(excess,{firm:1300}).text,'BALANCED');
+  assert.equal(engine.run(recover).values.best,3300);
+  assert.equal(engine.run(recover).values.cash,3000);
+  assert.equal(engine.run(recover).values.advantage,3800);
+  assert.equal(engine.run(recover,{avoid:3900}).text,'TIED OPTIONS');
+  assert.equal(engine.run(recover,{sale:0,avoid:0,scrap:0}).values.best,-300);
 });

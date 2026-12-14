@@ -1,5 +1,5 @@
 ---
-layout: '../../../layouts/LibraryChapterLayout.astro'
+layout: '../../../../layouts/LibraryChapterLayout.astro'
 title: 'The three statements tell one story'
 chapterNumber: 2
 ---

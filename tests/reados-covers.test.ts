@@ -100,7 +100,7 @@ test('the cover component is CSP-safe and respects reduced motion', () => {
   assert.match(cover, /--rc-accent: #14b8a6/);
   // Book pages pass their cover through the shared ReadOSBookHero header.
   assert.match(read('src/components/ReadOSBookHero.astro'), /<ReadOSAnimatedCover \{\.\.\.cover\} \/>/);
-  for (const page of ['src/pages/reados/index.astro', 'src/pages/reados/collections/[book]/index.astro', 'src/pages/reados/books/[book]/index.astro', 'src/pages/reados/publications/[book]/index.astro', 'src/pages/library/index.astro', 'src/pages/library/read-the-numbers-understand-the-business/index.astro']) {
+  for (const page of ['src/pages/reados/index.astro', 'src/pages/reados/collections/[book]/index.astro', 'src/pages/reados/books/[book]/index.astro', 'src/pages/reados/publications/[book]/index.astro', 'src/pages/reados/guides/read-the-numbers-understand-the-business/index.astro']) {
     const source = read(page);
     assert.ok(/<ReadOSAnimatedCover[^>]*chapters=/.test(source) || /<ReadOSBookHero[\s\S]*?cover=\{\{[^}]*chapters:/.test(source), `${page} shows the animated cover with its chapter count`);
   }

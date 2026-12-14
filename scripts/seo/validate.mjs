@@ -10,7 +10,7 @@ const DIST = path.resolve(args.includes('--dist') ? args[args.indexOf('--dist') 
 const OUT = path.join(DIST, '..', '.seo-inventory.json');
 
 // Pages that must always be indexable, self-canonical and in the sitemap.
-export const KEY_PAGES = ['/', '/services/', '/factory-fix/', '/assessment/', '/contact/', '/tools/', '/reados/', '/library/', '/tools/cutting-speed/'];
+export const KEY_PAGES = ['/', '/services/', '/factory-fix/', '/assessment/', '/contact/', '/tools/', '/reados/', '/tools/cutting-speed/'];
 // Warnings that block a release. Others (long titles, description length, orphans) are reported for review.
 export const BLOCKING = new Set(['sitemap-non-canonical', 'sitemap-noindex', 'sitemap-url-missing', 'indexable-not-in-sitemap', 'duplicate-title']);
 

@@ -114,7 +114,7 @@ test('the example searches return relevant products, tools and readings, each wi
   assert.equal(crm.platform[0]?.url, '/systems/#crm', 'the CRM page');
   assert.ok(ask('Is there a guide to getting started with the CRM?').platform.some((h) => h.url === '/learn/#crm'), 'the CRM guide in the Knowledge Centre');
   const guides = ask('Find guides about business automation.');
-  assert.ok(guides.platform.some((h) => h.url === '/library/'));
+  assert.ok(guides.platform.some((h) => h.url === '/reados/'));
   assert.ok(guides.readings.length >= 1);
   for (const o of [tools, cad, work, crm, guides]) for (const h of [...o.platform, ...o.tools, ...o.readings]) assert.match(h.reason, /^(Matches|Related)/);
   // A product page never crowds out the calculators: a plain engineering question still gets its tools first.

@@ -1,5 +1,5 @@
 ---
-layout: '../../../layouts/LibraryChapterLayout.astro'
+layout: '../../../../layouts/LibraryChapterLayout.astro'
 title: 'Follow the cash and the cost of staying competitive'
 chapterNumber: 4
 ---

@@ -8,7 +8,7 @@ export const LIBRARY_GUIDES = [
     category: 'Finance and Business',
     minutes: 80,
     publisher: 'BIZOMAT Books',
-    cover: '/library/read-the-numbers-understand-the-business/cover.svg',
+    cover: '/reados/guides/read-the-numbers-understand-the-business/cover.svg',
     chapters: [
     {
         "number": 1,
@@ -54,4 +54,4 @@ export const LIBRARY_GUIDES = [
   }
 ] as const;
 export const primaryGuide = LIBRARY_GUIDES[0];
-export const chapterHref = (slug: string) => `/library/read-the-numbers-understand-the-business/${slug}/`;
+export const chapterHref = (slug: string) => `/reados/guides/read-the-numbers-understand-the-business/${slug}/`;

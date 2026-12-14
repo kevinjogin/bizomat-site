@@ -1,3 +1,26 @@
+# Consolidate the guide and its chapters under the Library.
+/library /reados/ 301
+/library/ /reados/ 301
+/library/read-the-numbers-understand-the-business/cover.svg /reados/guides/read-the-numbers-understand-the-business/cover.svg 301
+/library/read-the-numbers-understand-the-business /reados/guides/read-the-numbers-understand-the-business/ 301
+/library/read-the-numbers-understand-the-business/ /reados/guides/read-the-numbers-understand-the-business/ 301
+/library/read-the-numbers-understand-the-business/a-practical-30-minute-company-review /reados/guides/read-the-numbers-understand-the-business/a-practical-30-minute-company-review/ 301
+/library/read-the-numbers-understand-the-business/a-practical-30-minute-company-review/ /reados/guides/read-the-numbers-understand-the-business/a-practical-30-minute-company-review/ 301
+/library/read-the-numbers-understand-the-business/begin-with-the-business-not-the-share-price /reados/guides/read-the-numbers-understand-the-business/begin-with-the-business-not-the-share-price/ 301
+/library/read-the-numbers-understand-the-business/begin-with-the-business-not-the-share-price/ /reados/guides/read-the-numbers-understand-the-business/begin-with-the-business-not-the-share-price/ 301
+/library/read-the-numbers-understand-the-business/check-the-balance-sheet-for-hidden-pressure /reados/guides/read-the-numbers-understand-the-business/check-the-balance-sheet-for-hidden-pressure/ 301
+/library/read-the-numbers-understand-the-business/check-the-balance-sheet-for-hidden-pressure/ /reados/guides/read-the-numbers-understand-the-business/check-the-balance-sheet-for-hidden-pressure/ 301
+/library/read-the-numbers-understand-the-business/connect-business-quality-with-the-price-paid /reados/guides/read-the-numbers-understand-the-business/connect-business-quality-with-the-price-paid/ 301
+/library/read-the-numbers-understand-the-business/connect-business-quality-with-the-price-paid/ /reados/guides/read-the-numbers-understand-the-business/connect-business-quality-with-the-price-paid/ 301
+/library/read-the-numbers-understand-the-business/follow-the-cash-and-the-cost-of-staying-competitive /reados/guides/read-the-numbers-understand-the-business/follow-the-cash-and-the-cost-of-staying-competitive/ 301
+/library/read-the-numbers-understand-the-business/follow-the-cash-and-the-cost-of-staying-competitive/ /reados/guides/read-the-numbers-understand-the-business/follow-the-cash-and-the-cost-of-staying-competitive/ 301
+/library/read-the-numbers-understand-the-business/measure-returns-not-just-growth /reados/guides/read-the-numbers-understand-the-business/measure-returns-not-just-growth/ 301
+/library/read-the-numbers-understand-the-business/measure-returns-not-just-growth/ /reados/guides/read-the-numbers-understand-the-business/measure-returns-not-just-growth/ 301
+/library/read-the-numbers-understand-the-business/read-profitability-without-being-misled /reados/guides/read-the-numbers-understand-the-business/read-profitability-without-being-misled/ 301
+/library/read-the-numbers-understand-the-business/read-profitability-without-being-misled/ /reados/guides/read-the-numbers-understand-the-business/read-profitability-without-being-misled/ 301
+/library/read-the-numbers-understand-the-business/the-three-statements-tell-one-story /reados/guides/read-the-numbers-understand-the-business/the-three-statements-tell-one-story/ 301
+/library/read-the-numbers-understand-the-business/the-three-statements-tell-one-story/ /reados/guides/read-the-numbers-understand-the-business/the-three-statements-tell-one-story/ 301
+
 # Site pages. The Engine Room joins what were About and Proof of Work (5 Nov 2026); old in-page links keep their #part
 # and land on the matching section (/about/#work and /proof-of-work/#cad are forwarded by the page itself).
 /about /engine-room/ 301

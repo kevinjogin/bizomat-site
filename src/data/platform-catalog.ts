@@ -269,10 +269,8 @@ export const PLATFORM_CATALOG: readonly PlatformEntry[] = [
     keywords: 'resources calculators tools books guides library learning free reference' },
   { id: 'page:tools', title: 'Tools: engineering, manufacturing and business calculators', summary: 'Calculators that show their method and run in your browser, grouped by topic, with an input guide for every field.', url: '/tools/', area: R, kind: 'Page',
     keywords: 'tools calculators calculator calculate compute engineering dimensions units conversion design checks manufacturing business costing' },
-  { id: 'page:library', title: 'Library: technical books in short chapters', summary: 'Engineering, manufacturing, operations, projects, technology and business books, read chapter by chapter.', url: '/reados/', area: R, kind: 'Page',
-    keywords: 'library books chapters reading engineering manufacturing operations projects business technology knowledge' },
-  { id: 'page:guides', title: 'Guides and articles', summary: 'Longer guides with worked examples.', url: '/library/', area: R, kind: 'Page',
-    keywords: 'guides guide articles how to worked examples tutorials business automation' },
+  { id: 'page:library', title: 'Library: technical books and business guides', summary: 'Engineering, manufacturing, operations, projects, technology and business guides with worked examples of automation and other practical topics.', url: '/reados/', area: R, kind: 'Page',
+    keywords: 'library books chapters reading engineering manufacturing operations projects business technology knowledge guides guide articles how to worked examples tutorials automation' },
   { id: 'page:pathways', title: 'Learning paths', summary: 'Structured paths through the Library and the Tools for a subject, from first principles to applied practice.', url: '/resources/#pathways', area: R, kind: 'Page',
     keywords: 'learning paths course courses learn study training education curriculum' },
 

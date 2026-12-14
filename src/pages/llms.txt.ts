@@ -47,7 +47,6 @@ Signed-in people use the systems inside ${PLATFORM.name} ERP: ${abs(APP_LINKS.er
 - [Resources](${abs('/resources/')}): every free resource in one place.
 - [Tools](${abs('/tools/')}): engineering, manufacturing and business calculators, each with its method and a worked example.
 - [Library](${abs('/reados/')}): technical books in short, practical chapters.
-- [Guides](${abs('/library/')}): longer guides with worked examples.
 
 ## About
 

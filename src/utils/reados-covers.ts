@@ -120,6 +120,8 @@ const SPECIAL_COVERS: Record<string, Look> = {
   'delivering-on-time-and-in-full': { motif: 'supply', tone: 'ember' },
   'inventory-accuracy-and-cycle-counting': { motif: 'tender', tone: 'graphite' },
   'kanban-and-material-replenishment': { motif: 'supply', tone: 'paper' },
+  'production-kitting-and-material-readiness': { motif: 'holdings', tone: 'paper' },
+  'excess-and-obsolete-inventory-management': { motif: 'cashflow', tone: 'carbon' },
   'checking-a-machined-taper': { motif: 'triangle', tone: 'ember' },
   'indexing-without-losing-a-division': { motif: 'compass', tone: 'paper' },
   'inspecting-a-bolt-circle': { motif: 'fixture', tone: 'graphite' },
