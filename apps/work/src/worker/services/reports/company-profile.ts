@@ -72,15 +72,17 @@ export async function loadCompanyProfile(db: D1Database, board: { workspace_id: 
   const about = s && (s.summary || s.description || caps.results.length)
     ? { summary: s.summary, description: s.description, yearEstablished: s.year_established, employees: s.employees, capabilities: caps.results, status: s.status }
     : null;
+  // Use the published operator details only for boards of this registered business.
+  const operator = co.abn?.replace(/\s/g, '') === '61175561227';
   return {
     registered: true,
-    name: co.name,
+    name: operator ? 'KEVOS & COMPANY' : co.name,
     legalName: co.legal_name,
     abn: co.abn,
-    address: oneLineAddress({ addressLine1: co.address_line1, addressLine2: co.address_line2, suburb: co.suburb, state: co.state, postcode: co.postcode }),
+    address: operator ? '6/2–4 George Street, Warwick Farm, NSW 2170, Australia' : oneLineAddress({ addressLine1: co.address_line1, addressLine2: co.address_line2, suburb: co.suburb, state: co.state, postcode: co.postcode }),
     email: co.email,
-    phone: co.phone,
-    website: co.website || s?.website || '',
+    phone: operator ? '+61 414 041 000' : co.phone,
+    website: operator ? 'https://kevos.com' : co.website || s?.website || '',
     about,
     note: about
       ? 'Company details from the Company page; who we are and our capabilities from the company’s own Marketplace supplier profile; the project from its Overview, as they stand when this report was generated.'

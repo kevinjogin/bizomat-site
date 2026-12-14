@@ -190,7 +190,6 @@ reportRoutes.post('/boards/:id/reports', async (c) => {
   const access = await memberAccessMap(c.env.DB, p.board);
   const managers = Object.entries(access).filter(([uid, a]) => a === 'manage' && uid !== user.id).map(([uid]) => uid);
   if (managers.length) {
-    const ws = await c.env.DB.prepare('SELECT name FROM workspaces WHERE id = ?').bind(p.board.workspace_id).first<{ name: string }>();
     await notify(svcFromContext(c), {
       workspaceId: p.board.workspace_id,
       userIds: managers,

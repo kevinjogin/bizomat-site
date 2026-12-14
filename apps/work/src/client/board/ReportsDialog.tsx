@@ -82,7 +82,7 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
 
   const available = (s: ReportSection) => s !== 'finance' || hasFinance || boardId !== bundle.board.id;
   const included = sections.filter(available);
-  const noContent = !included.some(s => s !== 'register');
+  const noContent = !included.some(s => s !== 'register' && (s !== 'approach' || commentary.approach?.trim()));
   const includeFinance = included.includes('finance') || included.includes('evm');
   const includeActivity = included.includes('timeline');
   const includeRisks = included.includes('risks');
@@ -245,7 +245,7 @@ export function ReportsDialog({ bundle, onClose }: { bundle: BoardBundle; onClos
                   ))}
                 </div>
               </fieldset>
-              {noContent && <p role="status">Select at least one report section for the preview and PDF.</p>}
+              {noContent && <p role="status">Choose content for the preview and PDF, or write your approach.</p>}
               {included.includes('approach') && <Field label="Our approach" hint="Write for this client. Explain the method, review points and deliverables.">
                 <textarea {...c('approach')} rows={5} placeholder="How will you carry out and check this project?" />
               </Field>}
