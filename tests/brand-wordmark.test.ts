@@ -42,7 +42,7 @@ test('logos, icons and the favicon come from the one brand source and are in ste
   assert.equal(read('public/favicon.svg'), read('public/brand/bizomat-mark.svg'));
   assert.match(config, /ogImage: '\/brand\/bizomat-social\.png'/);
   assert.match(config, /icon: '\/brand\/bizomat-icon-192\.png'/);
-  assert.match(layout, /href="\/favicon\.svg"/);
+  assert.match(layout, /href="\/favicon\.svg\?v=kevos1"/);
   assert.match(layout, /bizomat-icon-180\.png/);
   assert.ok(pkg.scripts.build.startsWith('node shared/brand/build.mjs && '), 'every build regenerates the brand assets');
   assert.deepEqual(manifest.icons.map((entry: { sizes: string }) => entry.sizes), ['192x192', '512x512', '512x512']);
