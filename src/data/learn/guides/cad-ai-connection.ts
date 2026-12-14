@@ -6,7 +6,7 @@ const guide: Guide = {
   title: 'Connect an AI app to CAD Automation',
   short: 'AI app connection',
   status: 'live',
-  what: 'Claude, ChatGPT or another app that supports remote MCP connectors connects to CAD Automation through one connector address, https://bizomat.ai/cad/mcp. You sign in and approve the app once; it can then use CAD Automation\'s SOLIDWORKS tools as you, on your own computers.',
+  what: 'Claude, ChatGPT or another app that supports remote MCP connectors connects to CAD Automation through one connector address, https://kevos.com/cad/mcp. You sign in and approve the app once; it can then use CAD Automation\'s SOLIDWORKS tools as you, on your own computers.',
   purpose: [
     'Give your AI app the SOLIDWORKS tools: parts, assemblies, drawings, checks and files.',
     'Approve each AI app yourself, on a consent page.',
@@ -21,7 +21,7 @@ const guide: Guide = {
   ],
   access: {
     path: ['CAD Automation', 'CAD Assistant', 'Connect your assistant'],
-    href: 'https://bizomat.ai/erp/cad',
+    href: 'https://kevos.com/erp/cad',
     label: 'Open CAD Automation',
     note: 'Sign in with Continue with KEVOS®, then open CAD Assistant. The Connector address is shown there with Copy.',
   },

@@ -456,3 +456,18 @@ test('KEVOS primary mode preserves resource paths, program endpoints and the two
   assert.equal(route('kevos.com','/reados/').upstream,'web');
   assert.equal(route('kevos.com.evil.example','/').action,'error');
 });
+
+test('KEVOS migration keeps nested paths, encoded queries, app mounts and machine endpoints', () => {
+  const route = (host, path, extra = {}) => decide({ host, path, method: 'GET', query: 'a=x%2Fy&a=2', kevosPrimary:true, ...extra });
+  for (const h of ['bizomat.ai','www.bizomat.ai','www.kevos.com','bizomat.fly.dev']) {
+    for (const path of ['/cad/','/erp/tasks/login','/reados/books/a/','/resources/']) {
+      assert.equal(route(h,path).location, 'https://kevos.com' + path + '?a=x%2Fy&a=2');
+      assert.equal(route('kevos.com',path).action,'proxy');
+    }
+  }
+  assert.equal(route('work.kevos.com','/board/1').location,'https://kevos.com/tasks/board/1?a=x%2Fy&a=2');
+  assert.equal(route('cados.kevos.com','/docs').location,'https://kevos.com/cad/docs?a=x%2Fy&a=2');
+  assert.equal(route('bizomat.ai','/cad/mcp').upstream,'cad');
+  assert.equal(route('bizomat.ai','/tasks/board',{upgrade:true}).upstream,'work');
+  assert.equal(route('bizomat.ai','/erp/tasks/api/me').upstream,'work');
+});

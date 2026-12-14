@@ -54,7 +54,7 @@ kill_timeout = 15
   work = "/usr/local/bin/bizomat-entrypoint work"
 
 [env]
-  PROXY_PRIMARY_HOST = "mirror"
+  PROXY_PRIMARY_HOST = "kevos.com"
   UPSTREAM_WEB = "http://web.process.bizomat.internal:8003"
   UPSTREAM_WORK = "http://work.process.bizomat.internal:8002"
   # Where bizomat.ai/cad goes: CAD Automation in the work Machine, port 8081, over the private network (since 4 Dec 2026;
@@ -72,14 +72,14 @@ kill_timeout = 15
   # work: passed to the work role as APP_URL, APP_NAME, ENVIRONMENT, ALLOW_SIGNUP and SESSION_TTL_HOURS
   # (infrastructure/fly/entrypoint.sh). Sign-up and session length as on the former work.kevos.com: open sign-up, 72 h.
   # It signs people in with email and password only; Google sign-in was off there too, so no secret is needed.
-  WORK_APP_URL = "https://bizomat.ai/tasks"
+  WORK_APP_URL = "https://kevos.com/tasks"
   WORK_APP_NAME = "KEVOS® Project Management"
   WORK_ENVIRONMENT = "production"
   WORK_ALLOW_SIGNUP = "true"
   WORK_SESSION_TTL_HOURS = "72"
   # Its address: a page asked for on another host (bizomat.fly.dev; work.kevos.com, now retired) answers 301 to
   # the same path under it; /api/ and the files keep answering there for open tabs.
-  WORK_CANONICAL_URL = "https://bizomat.ai/tasks"
+  WORK_CANONICAL_URL = "https://kevos.com/tasks"
   # Billing (docs/billing/README.md): live Stripe only (owner, 15 Nov 2026: the app refuses test mode when ENVIRONMENT
   # is production, and the deploy stages only live keys). The price is the owner's live price (AUD 10.00 per user per
   # month, read from Stripe on 15 Nov 2026; src/config/pricing.ts must name the same id, tests/pricing.test.ts). Billing
@@ -106,7 +106,8 @@ kill_timeout = 15
   # CAD Automation's address, the same as the cados app's fly.toml. The entrypoint passes OPENSKETCH_* to the cad
   # service only (in the work Machine); its secret settings are files on its own folder (/data/cad/.secrets), written by
   # the data move, so no other Machine or service ever holds them.
-  OPENSKETCH_PUBLIC_URL = "https://bizomat.ai/cad"
+  OPENSKETCH_PUBLIC_URL = "https://kevos.com/cad"
+  OPENSKETCH_ALIAS_HOSTS = "bizomat.ai,www.bizomat.ai,www.kevos.com"
   OPENSKETCH_REDIRECT_HOSTS = "cados.fly.dev,cados.kevos.com,cad.bizomat.ai"
 
 [http_service]
@@ -203,4 +204,3 @@ kill_timeout = 15
 [[restart]]
   policy = "always"
   processes = ["work"]
-

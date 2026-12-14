@@ -63,7 +63,7 @@ const graph: Record<string, unknown>[] = [
       { '@type': 'Country', name: 'Australia' },
     ],
     knowsAbout: ['Business automation', 'CAD automation', 'SOLIDWORKS', 'Model Context Protocol', 'Project management software', 'Engineering calculators', 'Manufacturing engineering', 'Process improvement'],
-    founder: { '@type': 'Person', name: 'Kevin Jogin' },
+    founder: { '@type': 'Person', name: 'Kevin Jogin', image: `${SITE.url}/engine-room/kevin-jogin.webp` },
     alternateName: SITE.registeredMark.name,
     ...(SITE.email ? { email: SITE.email } : {}),
     ...(SITE.social.length ? { sameAs: SITE.social.map((s) => s.href) } : {}),

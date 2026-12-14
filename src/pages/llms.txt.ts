@@ -1,4 +1,4 @@
-// /llms.txt: a plain summary of bizomat.ai for AI systems and AI search (the llmstxt.org convention: a title, a short
+// /llms.txt: a plain summary of kevos.com for AI systems and AI search (the llmstxt.org convention: a title, a short
 // summary, then sections of links). Built from the same sources as the pages (src/config/platform.ts and
 // src/config/systems.ts), so it never says more than the site does: planned modules are called planned, Finance is not
 // called certified, and there are no ratings, reviews or customer claims.

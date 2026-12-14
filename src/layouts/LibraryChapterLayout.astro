@@ -16,7 +16,7 @@ const minutes=source?readingTime(source.replace(/^---[\s\S]*?---/,'')):undefined
 ---
 <BaseLayout title={`${current.title} (${guide.title})`} description={description} canonical={currentURL}
   breadcrumbs={[{label:'Home',href:'/'},{label:CRUMB.library,href:'/reados/'},{label:guide.title,href:`/reados/guides/${guide.slug}/`},{label:current.title,href:currentURL}]}
-  schema={[{'@type':'Article',headline:current.title,description,author:{'@id':'https://bizomat.ai/#organization'},publisher:{'@id':'https://bizomat.ai/#organization'},isPartOf:{'@type':'Book',name:guide.title,url:`https://bizomat.ai/reados/guides/${guide.slug}/`}}]}>
+  schema={[{'@type':'Article',headline:current.title,description,author:{'@id':'https://kevos.com/#organization'},publisher:{'@id':'https://kevos.com/#organization'},isPartOf:{'@type':'Book',name:guide.title,url:`https://kevos.com/reados/guides/${guide.slug}/`}}]}>
   <ReadOSChapterReader bookTitle={guide.title} bookHref={`/reados/guides/${guide.slug}/`} home={{label:'Library',href:'/reados/'}}
     chapters={guide.chapters.map(ch=>({href:chapterHref(ch.slug),title:ch.title}))} index={number-1}
     title={current.title} minutes={minutes} searchable finish={{href:'/reados/',label:'Browse the library',small:'Finished →'}}>

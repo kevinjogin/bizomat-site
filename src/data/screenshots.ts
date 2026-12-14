@@ -91,4 +91,7 @@ const ALL: readonly Screenshot[] = [
 ];
 
 const exists = (src: string) => existsSync(join(process.cwd(), 'public', src));
-export const screenshots = (product?: Screenshot['product']) => ALL.filter((s) => (!product || s.product === product) && exists(s.src));
+export const screenshots = (product?: Screenshot['product']) => ALL.filter((s) => (!product || s.product === product) && exists(s.src)).map(s => {
+  const preview = s.src.replace(/\.webp$/, '-kevos.svg');
+  return { ...s, src: exists(preview) ? preview : s.src };
+});

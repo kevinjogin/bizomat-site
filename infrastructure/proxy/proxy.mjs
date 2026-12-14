@@ -401,6 +401,7 @@ export function createProxy(config, { log = defaultLog, resolve } = {}) {
       query: target.query,
       previewCookie: readCookie(req.headers.cookie, PREVIEW_COOKIE),
       kevosMirror: config.kevosMirror,
+      upgrade: true,
       kevosPrimary: config.kevosPrimary,
       previewRouting: config.previewRouting,
       tasksOrigin: config.tasksOrigin,

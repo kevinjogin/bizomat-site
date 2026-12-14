@@ -52,7 +52,7 @@ test('inside the menus: Systems holds the systems and Learn, Resources the free 
   assert.deepEqual(systems.groups!.map((g) => g.label), ['Systems', 'Learn']);
   assert.equal(systems.children, undefined, 'the Systems menu is its two groups');
   assert.deepEqual(pairs('Systems'), [['All systems', '/systems/'], [`All ${ERP_MODULES.length} modules`, '/systems/#modules'], ['KEVOS® ERP', '/systems/#erp'], ['KEVOS® CRM', '/systems/#crm'], ['KEVOS® Finance', '/systems/#finance'], ['KEVOS® Projects', '/systems/#projects'], ['KEVOS® Engineering Automation', '/systems/#engineering'], ['KEVOS® Manufacturing and Operations', '/systems/#manufacturing'], ['KEVOS® WHS', '/systems/#whs']]);
-  assert.deepEqual([systems.action!.label, systems.action!.href, systems.action!.external], ['Open KEVOS® ERP', 'https://bizomat.ai/erp/', true]);
+  assert.deepEqual([systems.action!.label, systems.action!.href, systems.action!.external], ['Open KEVOS® ERP', 'https://kevos.com/erp/', true]);
   // A planned system says so in its menu entry. Manufacturing and Operations became Available with ERP Release 5 part A
   // (supply chain), the last of its modules: no system is labelled Planned now.
   assert.equal(group('Systems').find((c) => c.href === '/systems/#manufacturing')!.status, undefined);
@@ -70,7 +70,7 @@ test('inside the menus: Systems holds the systems and Learn, Resources the free 
   assert.deepEqual(AI_SEARCH, { href: '/#ai-search', label: 'AI Search' });
   // One account, one sign-in (owner, 20 Nov 2026): KEVOS® ERP, where every system opens; CAD Automation takes the same
   // account. No sign-in menu, no second sign-in anywhere on the website.
-  assert.deepEqual(SIGN_IN, { label: 'Sign in', href: 'https://bizomat.ai/erp/login' });
+  assert.deepEqual(SIGN_IN, { label: 'Sign in', href: 'https://kevos.com/erp/login' });
   assert.doesNotMatch(read('src/components/Header.astro'), /signin-menu|SIGN_IN\.map/);
   assert.ok(!FOOTER_NAV.apps.some((l) => l.href.includes('/cad/')), 'the footer has one sign-in');
   for (const f of walk('src').filter((x) => !x.includes('reados'))) assert.doesNotMatch(read(f), /own sign-in/i, `${f} still says CAD Automation has its own sign-in`);
@@ -119,7 +119,7 @@ test('inside the menus: Systems holds the systems and Learn, Resources the free 
 
 test('the footer covers products, resources, company and the applications, with the legal pages on every page', () => {
   const pairs = [...FOOTER_NAV.products, ...FOOTER_NAV.resources, ...FOOTER_NAV.company, ...FOOTER_NAV.apps, ...FOOTER_NAV.legal].map((n) => [n.label, n.href]);
-  for (const pair of [['All systems', '/systems/'], ['Knowledge Centre', '/learn/'], ['KEVOS® ERP', '/systems/#erp'], ['KEVOS® CRM', '/systems/#crm'], ['KEVOS® Finance', '/systems/#finance'], ['KEVOS® Projects', '/systems/#projects'], ['KEVOS® Engineering Automation', '/systems/#engineering'], ['Sign in to KEVOS® ERP', 'https://bizomat.ai/erp/login'], ['Resources (free)', '/resources/'], ['Tools', '/tools/'], ['Library', '/reados/'], ['Home', '/'], ['About', '/engine-room/'], ['Contact', '/contact/'], ['Solutions', '/solutions/'], ['Privacy Policy', '/privacy/'], ['Terms of Use', '/terms/'], ['Disclaimer', '/disclaimer/']]) {
+  for (const pair of [['All systems', '/systems/'], ['Knowledge Centre', '/learn/'], ['KEVOS® ERP', '/systems/#erp'], ['KEVOS® CRM', '/systems/#crm'], ['KEVOS® Finance', '/systems/#finance'], ['KEVOS® Projects', '/systems/#projects'], ['KEVOS® Engineering Automation', '/systems/#engineering'], ['Sign in to KEVOS® ERP', 'https://kevos.com/erp/login'], ['Resources (free)', '/resources/'], ['Tools', '/tools/'], ['Library', '/reados/'], ['Home', '/'], ['About', '/engine-room/'], ['Contact', '/contact/'], ['Solutions', '/solutions/'], ['Privacy Policy', '/privacy/'], ['Terms of Use', '/terms/'], ['Disclaimer', '/disclaimer/']]) {
     assert.ok(pairs.some(([l, h]) => l === pair[0] && h === pair[1]), `footer has ${pair[0]}`);
   }
   const labels = [...NAV, ...NAV.flatMap((n) => menuLinks(n)), ...pairs.map(([label]) => ({ label }))].map((n) => n.label);
@@ -183,7 +183,7 @@ test('retired Library URLs point directly to the matching ReadOS page and keep q
   for (const [path, target] of routes) {
     assert.ok(target.startsWith('/reados/'));
     for (const slash of ['', '/']) {
-      const response = await assets.fetch('https://bizomat.ai/library' + path + slash + '?from=bookmark');
+      const response = await assets.fetch('https://kevos.com/library' + path + slash + '?from=bookmark');
       assert.equal(response.status, 301);
       assert.equal(response.headers.get('location'), target + '?from=bookmark');
     }

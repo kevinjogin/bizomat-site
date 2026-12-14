@@ -55,40 +55,40 @@ export const BRAND = {
  * rel="noopener" (see platformLinkProps).
  */
 export const PLATFORM_URLS = {
-  website: 'https://bizomat.ai/',
-  about: 'https://bizomat.ai/engine-room/',
-  products: 'https://bizomat.ai/systems/',
-  contact: 'https://bizomat.ai/contact/',
+  website: 'https://kevos.com/',
+  about: 'https://kevos.com/engine-room/',
+  products: 'https://kevos.com/systems/',
+  contact: 'https://kevos.com/contact/',
   /** This product's page on the website. */
   // The website explains every system on one page, /systems/ (owner, 14 Nov 2026; one page since 20 Nov 2026).
-  productPage: IS_CRM ? 'https://bizomat.ai/systems/#crm' : IS_FINANCE ? 'https://bizomat.ai/systems/#finance' : IS_COMPANY ? 'https://bizomat.ai/systems/#erp' : IS_SYSTEM ? 'https://bizomat.ai/systems/#erp' : 'https://bizomat.ai/systems/#projects',
+  productPage: IS_CRM ? 'https://kevos.com/systems/#crm' : IS_FINANCE ? 'https://kevos.com/systems/#finance' : IS_COMPANY ? 'https://kevos.com/systems/#erp' : IS_SYSTEM ? 'https://kevos.com/systems/#erp' : 'https://kevos.com/systems/#projects',
   /** The KEVOS® ERP Knowledge Centre on the website (owner, 20 Nov 2026): guides, tutorials and answers for every module. */
-  learn: 'https://bizomat.ai/learn/',
+  learn: 'https://kevos.com/learn/',
   /** This tool's guide in the Knowledge Centre. */
-  guide: IS_CRM ? 'https://bizomat.ai/learn/#crm' : IS_FINANCE ? 'https://bizomat.ai/learn/#finance' : IS_COMPANY ? 'https://bizomat.ai/learn/#companies' : IS_SYSTEM ? 'https://bizomat.ai/learn/' : 'https://bizomat.ai/learn/#projects',
+  guide: IS_CRM ? 'https://kevos.com/learn/#crm' : IS_FINANCE ? 'https://kevos.com/learn/#finance' : IS_COMPANY ? 'https://kevos.com/learn/#companies' : IS_SYSTEM ? 'https://kevos.com/learn/' : 'https://kevos.com/learn/#projects',
   /** The CRM's guide in the Knowledge Centre (the user guides moved there, 20 Nov 2026). */
-  crmGuide: 'https://bizomat.ai/learn/#crm',
+  crmGuide: 'https://kevos.com/learn/#crm',
   /** Finance's guide in the Knowledge Centre. */
-  financeGuide: 'https://bizomat.ai/learn/#finance',
+  financeGuide: 'https://kevos.com/learn/#finance',
   /** CAD Automation opens inside KEVOS® ERP (Engineering); its own pages answer 302 there. */
-  cad: 'https://bizomat.ai/erp/cad',
+  cad: 'https://kevos.com/erp/cad',
   // Inside the System, every tool opens inside it too (one system).
-  tasks: `https://bizomat.ai${SUITE}/tasks/`,
-  crm: `https://bizomat.ai${SUITE}/crm/`,
-  finance: `https://bizomat.ai${SUITE}/finance/`,
-  company: `https://bizomat.ai${SUITE}/company/`,
-  system: 'https://bizomat.ai/erp/',
-  resources: 'https://bizomat.ai/resources/',
-  privacy: 'https://bizomat.ai/privacy/',
-  terms: 'https://bizomat.ai/terms/',
-  disclaimer: 'https://bizomat.ai/disclaimer/',
+  tasks: `https://kevos.com${SUITE}/tasks/`,
+  crm: `https://kevos.com${SUITE}/crm/`,
+  finance: `https://kevos.com${SUITE}/finance/`,
+  company: `https://kevos.com${SUITE}/company/`,
+  system: 'https://kevos.com/erp/',
+  resources: 'https://kevos.com/resources/',
+  privacy: 'https://kevos.com/privacy/',
+  terms: 'https://kevos.com/terms/',
+  disclaimer: 'https://kevos.com/disclaimer/',
 } as const;
 
 /**
- * Where this app is served (same backend). The first is the primary address: under bizomat.ai/tasks (everything lives
- * under bizomat.ai, no subdomains); work.kevos.com is the old address, served at the root of its host.
+ * Where this app is served (same backend). The first is the primary address: under kevos.com/tasks (everything lives
+ * under kevos.com, no subdomains); work.kevos.com is the old address, served at the root of its host.
  */
-export const APP_HOSTS = ['bizomat.ai', 'work.kevos.com'] as const;
+export const APP_HOSTS = ['kevos.com', 'bizomat.ai', 'work.kevos.com'] as const;
 
 /** The platform links shown in the app shell and on the sign-in pages, in display order. */
 export const PLATFORM_LINKS = {

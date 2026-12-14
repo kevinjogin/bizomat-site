@@ -257,12 +257,12 @@ const scene = !sharedOrbit ? copy[page as keyof typeof copy] : null;
     --m-panel:#ffffff;
     --m-card:rgb(255 255 255 / .91);
     --m-line:rgb(10 17 28 / .14);
-    --m-grid:rgb(20 184 166 / .075);
+    --m-grid:rgb(49 98 255 / .075);
     --m-ink:#0a111c;
     --m-muted:#67645d;
-    --m-orange:#0f766e;
-    --m-bright:#14b8a6;
-    --m-soft:rgb(20 184 166 / .08);
+    --m-orange:#234ed8;
+    --m-bright:#3162ff;
+    --m-soft:rgb(49 98 255 / .08);
     display:block;
     margin:0;
     width:100%;
@@ -273,24 +273,24 @@ const scene = !sharedOrbit ? copy[page as keyof typeof copy] : null;
     --m-panel:#131412;
     --m-card:rgb(28 29 27 / .91);
     --m-line:rgb(230 237 245 / .17);
-    --m-grid:rgb(45 212 191 / .08);
+    --m-grid:rgb(146 180 255 / .08);
     --m-ink:#f1efea;
     --m-muted:#a9a49c;
-    --m-orange:#2dd4bf;
-    --m-bright:#2dd4bf;
-    --m-soft:rgb(45 212 191 / .10);
+    --m-orange:#92b4ff;
+    --m-bright:#92b4ff;
+    --m-soft:rgb(146 180 255 / .10);
   }
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .mv {
       --m-panel:#131412;
       --m-card:rgb(28 29 27 / .91);
       --m-line:rgb(230 237 245 / .17);
-      --m-grid:rgb(45 212 191 / .08);
+      --m-grid:rgb(146 180 255 / .08);
       --m-ink:#f1efea;
       --m-muted:#a9a49c;
-      --m-orange:#2dd4bf;
-      --m-bright:#2dd4bf;
-      --m-soft:rgb(45 212 191 / .10);
+      --m-orange:#92b4ff;
+      --m-bright:#92b4ff;
+      --m-soft:rgb(146 180 255 / .10);
     }
   }
   .mv__panel {

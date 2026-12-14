@@ -41,7 +41,7 @@ test('every setting staged on standard input, by name only in the log', () => {
   assert.equal(r.code, 0, r.out);
   assert.deepEqual(r.names, ['WORK_BIZOMAT_ID_CLIENTS', 'WORK_STRIPE_SECRET_KEY', 'WORK_STRIPE_PUBLISHABLE_KEY', 'WORK_STRIPE_WEBHOOK_SECRET',
     'WEB_DOWNLOADS_R2_ACCESS_KEY_ID', 'WEB_DOWNLOADS_R2_SECRET_ACCESS_KEY', 'WEB_DOWNLOADS_R2_ACCOUNT_ID', 'CF_ACCOUNT_ID', 'CF_AI_TOKEN']);
-  assert.ok(!r.lines[0].includes(CAD) && r.lines[0].includes('https://bizomat.ai/cad/auth/bizomat/callback'), 'only the hash of the CAD secret');
+  assert.ok(!r.lines[0].includes(CAD) && r.lines[0].includes('https://bizomat.ai/cad/auth/bizomat/callback') && r.lines[0].includes('https://kevos.com/cad/auth/bizomat/callback'), 'only the hash of the CAD secret');
   for (const v of VALUES) assert.ok(!r.out.includes(v), 'a value was printed');
 });
 

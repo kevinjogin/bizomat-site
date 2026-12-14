@@ -5,12 +5,12 @@ import { SYSTEMS, SYSTEMS_HOME } from './systems.ts';
 import { ERP_MODULES } from '../data/erp-modules.ts';
 
 const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
-const siteUrl = /^https:\/\/[a-z0-9.-]+$/i.test(env.PUBLIC_SITE_URL ?? '') ? (env.PUBLIC_SITE_URL as string) : 'https://bizomat.ai';
+const siteUrl = /^https:\/\/[a-z0-9.-]+$/i.test(env.PUBLIC_SITE_URL ?? '') ? (env.PUBLIC_SITE_URL as string) : 'https://kevos.com';
 
 export const SITE = {
   name: 'KEVOS®',
   registeredMark: PLATFORM.registeredMark,
-  /** Canonical address. bizomat.ai by default; set PUBLIC_SITE_URL at build time while another host serves the site. */
+  /** Canonical address. kevos.com by default; set PUBLIC_SITE_URL at build time while another host serves the site. */
   url: siteUrl,
   locale: 'en-AU',
   ogLocale: 'en_AU',
