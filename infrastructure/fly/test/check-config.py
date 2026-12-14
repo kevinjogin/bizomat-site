@@ -69,8 +69,11 @@ def check(path: str) -> list[str]:
                 bad.append(f"BIZOMAT_WORK_CAD = \"1\": the work Machine needs at least {WORK_CAD_MIN_MB} MB (it has {mem or 'none'})")
     elif env.get("UPSTREAM_CAD") not in (CADOS, CAD_GROUP):
         bad.append(f"UPSTREAM_CAD is {env.get('UPSTREAM_CAD')!r}: the cados app ({CADOS}) or the cad group ({CAD_GROUP})")
-    if env.get("OPENSKETCH_PUBLIC_URL") != "https://bizomat.ai/cad":
-        bad.append("OPENSKETCH_PUBLIC_URL must be https://bizomat.ai/cad (connectors and paired computers use it)")
+    origin = "https://kevos.com" if env.get("PROXY_PRIMARY_HOST") == "kevos.com" else "https://bizomat.ai"
+    if env.get("OPENSKETCH_PUBLIC_URL") != origin + "/cad":
+        bad.append("OPENSKETCH_PUBLIC_URL must match the primary host and /cad mount")
+    if origin == "https://kevos.com" and env.get("OPENSKETCH_MCP_URL") != origin + "/cad/mcp":
+        bad.append("The CAD connector must be https://kevos.com/cad/mcp")
     if not env.get("UPSTREAM_WORK", "").startswith("http://work.process.bizomat.internal:"):
         bad.append("UPSTREAM_WORK must be the work group")
     checked = {g for k in c.get("checks", {}).values() for g in k.get("processes", [])}

@@ -5,7 +5,7 @@
 // The ten named colours are deliberately restrained (the 600 to 700 shades): each keeps white text at 4.5:1 or more
 // (the initial on a workspace tile) and stays at 3:1 or more against the light page. They are not the task status
 // colours (#94a3b8, #f5a524, #e5484d, #00a36c), the priority colours (#7f1d1d, #e5484d, #f5a524, #0ea5e9) or the
-// bright red and amber that mark critical and near-critical work. Teal is KEVOS® teal, the default for new
+// bright red and amber that mark critical and near-critical work. KEVOS® blue is the default for new
 // workspaces (DEFAULT_COLOR in ./brand.ts).
 //
 // Any other colour can be chosen as a custom #rrggbb value. Existing workspaces keep the colour they have.
@@ -16,7 +16,7 @@ export interface WorkspaceColor {
 }
 
 export const WORKSPACE_COLORS: readonly WorkspaceColor[] = [
-  { name: 'Blue', hex: '#2563eb' },
+  { name: 'Blue', hex: '#234ed8' },
   { name: 'Teal', hex: '#0f766e' },
   { name: 'Green', hex: '#15803d' },
   { name: 'Orange', hex: '#c2410c' },

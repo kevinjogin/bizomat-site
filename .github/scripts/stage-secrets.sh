@@ -30,7 +30,7 @@ lines=()
 if [ -n "${CAD_CLIENT_SECRET:-}" ]; then
   [[ "$CAD_CLIENT_SECRET" =~ ^[0-9a-fA-F]{32,500}$ ]] || fail "BIZOMAT_ID_CLIENT_SECRET must be hex, 32 to 500 characters (make it with: openssl rand -hex 32)."
   sha="$(printf '%s' "$CAD_CLIENT_SECRET" | sha256sum | cut -d' ' -f1)"
-  lines+=("WORK_BIZOMAT_ID_CLIENTS=[{\"id\":\"cad\",\"name\":\"CAD Automation\",\"secretSha256\":\"$sha\",\"redirectUris\":[\"https://bizomat.ai/cad/auth/bizomat/callback\"]}]")
+  lines+=("WORK_BIZOMAT_ID_CLIENTS=[{\"id\":\"cad\",\"name\":\"CAD Automation\",\"secretSha256\":\"$sha\",\"redirectUris\":[\"https://kevos.com/cad/auth/bizomat/callback\",\"https://bizomat.ai/cad/auth/bizomat/callback\"]}]")
   summary "CAD sign-in: staged WORK_BIZOMAT_ID_CLIENTS (the client cad, with the secret's SHA-256 only)"
 fi
 

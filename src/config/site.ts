@@ -5,12 +5,12 @@ import { SYSTEMS, SYSTEMS_HOME } from './systems.ts';
 import { ERP_MODULES } from '../data/erp-modules.ts';
 
 const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
-const siteUrl = /^https:\/\/[a-z0-9.-]+$/i.test(env.PUBLIC_SITE_URL ?? '') ? (env.PUBLIC_SITE_URL as string) : 'https://bizomat.ai';
+const siteUrl = /^https:\/\/[a-z0-9.-]+$/i.test(env.PUBLIC_SITE_URL ?? '') ? (env.PUBLIC_SITE_URL as string) : 'https://kevos.com';
 
 export const SITE = {
   name: 'KEVOS®',
   registeredMark: PLATFORM.registeredMark,
-  /** Canonical address. bizomat.ai by default; set PUBLIC_SITE_URL at build time while another host serves the site. */
+  /** Canonical address. kevos.com by default; set PUBLIC_SITE_URL at build time while another host serves the site. */
   url: siteUrl,
   locale: 'en-AU',
   ogLocale: 'en_AU',
@@ -32,7 +32,7 @@ export const SITE = {
   /** Optional profiles, e.g. { label: 'LinkedIn', href: 'https://www.linkedin.com/company/…' }. */
   social: [] as Array<{ label: string; href: string }>,
   /** Default social sharing image in /public (1200 × 630). */
-  ogImage: '/brand/bizomat-social.png',
+  ogImage: '/brand/kevos-social.png',
   /** The KEVOS® wordmark (shared/brand): navy with the teal connector on light, white on dark. */
   logo: {
     svg: '/brand/bizomat-logo-light.svg',
@@ -190,11 +190,13 @@ export const FOOTER_NAV = {
     { href: '/engine-room/', label: 'About' },
     { href: '/contact/', label: 'Contact' },
     { href: '/services/', label: 'Engineering services' },
+    { href: '/industries/', label: 'Industries' },
     { href: '/assessment/', label: 'Problem Assessment' },
     { href: '/how-it-works/', label: 'How It Works' },
   ],
   apps: [
     { href: APP_LINKS.erp.signIn, label: 'Sign in to KEVOS® ERP' },
+    { href: '/sign-in/', label: 'Account access guide' },
   ],
   legal: [
     { href: '/privacy/', label: 'Privacy Policy' },

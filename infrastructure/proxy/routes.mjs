@@ -253,7 +253,7 @@ function byPath(base, path, query, method, preview, tasksOrigin) {
  *   { action: 'preview', target: 'web'|'work'|'cad'|'clear', host }
  *   { action: 'error', status, reason, host, production }
  */
-export function decide({ host, method, path, query = '', previewCookie = '', previewRouting = false, kevosPrimary = false, kevosMirror = false, tasksOrigin = '' }) {
+export function decide({ host, method, path, query = '', previewCookie = '', previewRouting = false, kevosPrimary = false, upgrade = false, kevosMirror = false, tasksOrigin = '' }) {
   const h = normalizeHost(host);
   const rule = h ? HOSTS[h] : undefined;
   if (rule) {
@@ -262,15 +262,17 @@ export function decide({ host, method, path, query = '', previewCookie = '', pre
     if (kevosMirror && h === 'kevos.com') return byPath(base, path, query, method, false, tasksOrigin);
     // Enable only once DNS, the old site's content and certificates are ready.
     // Existing API clients keep their host and credentials. Canonical page visits retain paths and queries.
-    if (kevosPrimary && ['kevos.com', 'www.kevos.com', 'bizomat.ai', 'www.bizomat.ai'].includes(h)) {
+    if (kevosPrimary) {
       const p = routingPath(path);
       const read = method === 'GET' || method === 'HEAD';
-      const program = isApiPath(p) || /^\/(?:cad|mcp|oauth|\.well-known|downloads)(?:\/|$)/.test(p)
-        || /^\/(?:erp|tasks|crm|finance|company|system)(?:\/[^/]+)?\/(?:api|ws|oauth|auth)(?:\/|$)/.test(p);
-      if (h !== 'kevos.com' && read && !program) {
-        return { ...base, ...redirectTo('https://kevos.com', path, query, method) };
+      const program = /\/(?:api|ws|oauth|auth|mcp|v2|\.well-known|healthz)(?:\/|$)/i.test(p);
+      if (h !== 'kevos.com' && read && !program && !upgrade) {
+        // Retired application hosts served unprefixed URLs.
+        const prefix = h === 'cados.kevos.com' ? '/cad' : h === 'work.kevos.com' && platformUpstream(path) === 'web' ? '/tasks' : '';
+        const target = prefix && p !== prefix && !p.startsWith(prefix + '/') ? prefix + path : path;
+        return { ...base, ...redirectTo('https://kevos.com', target, query, method) };
       }
-      return byPath(base, path, query, method, false, tasksOrigin);
+      if (rule.kind !== 'proxy') return byPath(base, path, query, method, false, tasksOrigin);
     }
     if (rule.kind === 'platform') return byPath(base, path, query, method, false, tasksOrigin);
     if (rule.kind === 'proxy') return { ...base, action: 'proxy', upstream: rule.upstream, preview: false };
@@ -303,7 +305,7 @@ export function decide({ host, method, path, query = '', previewCookie = '', pre
     }
     // Outside a cutover (preview routing off) the app's own address is not a second address of the platform: every
     // request goes to the same path on bizomat.ai (the proxy's endpoints above stay, for checks and monitoring).
-    if (!previewRouting) return { host: h, production: false, ...redirectTo(CANONICAL_ORIGIN, path, query, method) };
+    if (!previewRouting) return { host: h, production: false, ...redirectTo(kevosPrimary ? 'https://kevos.com' : CANONICAL_ORIGIN, path, query, method) };
     return byPath({ host: h, production: false }, path, query, method, true, tasksOrigin);
   }
 

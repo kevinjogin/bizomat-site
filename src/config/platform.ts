@@ -1,10 +1,10 @@
 // KEVOS® platform: where each product application lives, and the facts the website states about them.
 //
-// The production addresses, all on bizomat.ai (docs/BIZOMAT-CLOUDFLARE-MIGRATION.md, "Production addresses"):
-//   the website                                   https://bizomat.ai        (www.bizomat.ai answers 301 there)
-//   CAD Automation      (formerly CADOS)          https://bizomat.ai/erp/cad (its pages; programs keep https://bizomat.ai/cad)
-//   its MCP endpoint for AI apps                  https://mcp.bizomat.ai/mcp (the Worker bizomat-mcp itself)
-//   Project Management  (formerly KEVOS Work)     https://bizomat.ai/tasks  (the Worker sends /tasks on to the app)
+// The production addresses, all on kevos.com (docs/BIZOMAT-CLOUDFLARE-MIGRATION.md, "Production addresses"):
+//   the website                                   https://kevos.com        (www.bizomat.ai answers 301 there)
+//   CAD Automation      (formerly CADOS)          https://kevos.com/erp/cad (its pages; programs keep https://kevos.com/cad)
+//   its MCP endpoint for AI apps                  https://kevos.com/cad/mcp (the Worker bizomat-mcp itself)
+//   Project Management  (formerly KEVOS Work)     https://kevos.com/tasks  (the Worker sends /tasks on to the app)
 // The applications need sign-in. The old addresses (cados.kevos.com, work.kevos.com) keep working for programs set up
 // with them. Override with PUBLIC_CAD_APP_URL, PUBLIC_CAD_MCP_URL and PUBLIC_WORK_APP_URL at build time.
 const env = (import.meta as { env?: Record<string, string | undefined> }).env ?? {};
@@ -38,16 +38,16 @@ export const PLATFORM = {
 } as const;
 
 export const APP_URLS = {
-  cad: clean(env.PUBLIC_CAD_APP_URL, 'https://bizomat.ai/cad'),
+  cad: clean(env.PUBLIC_CAD_APP_URL, 'https://kevos.com/cad'),
   /** The connector address AI apps add: the MCP server's own host (the Worker bizomat-mcp). */
-  cadMcp: clean(env.PUBLIC_CAD_MCP_URL, 'https://mcp.bizomat.ai/mcp'),
-  work: clean(env.PUBLIC_WORK_APP_URL, 'https://bizomat.ai/tasks'),
+  cadMcp: clean(env.PUBLIC_CAD_MCP_URL, 'https://kevos.com/cad/mcp'),
+  work: clean(env.PUBLIC_WORK_APP_URL, 'https://kevos.com/tasks'),
   /** KEVOS® CRM, served by the same application as Project Management under its own path. */
-  crm: clean(env.PUBLIC_CRM_APP_URL, 'https://bizomat.ai/crm'),
+  crm: clean(env.PUBLIC_CRM_APP_URL, 'https://kevos.com/crm'),
   /** KEVOS® Finance, served by the same application too, under its own path. */
-  finance: clean(env.PUBLIC_FINANCE_APP_URL, 'https://bizomat.ai/finance'),
+  finance: clean(env.PUBLIC_FINANCE_APP_URL, 'https://kevos.com/finance'),
   /** KEVOS® ERP, the one workspace for signed-in people: every tool opens inside it (owner, 14 Nov 2026). */
-  erp: clean(env.PUBLIC_ERP_APP_URL, 'https://bizomat.ai/erp'),
+  erp: clean(env.PUBLIC_ERP_APP_URL, 'https://kevos.com/erp'),
 } as const;
 
 /**

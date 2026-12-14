@@ -9,11 +9,11 @@ import { llmsTxt } from '../src/pages/llms.txt.ts';
 import { checkRobots } from '../scripts/seo/validate.mjs';
 import { SYSTEMS } from '../src/config/systems.ts';
 
-const robots = robotsTxt('https://bizomat.ai');
+const robots = robotsTxt('https://kevos.com');
 
 test('robots.txt passes the SEO validator: every crawler group leaves the public pages open', () => {
   assert.deepEqual(checkRobots(robots), []);
-  assert.match(robots, /^Sitemap: https:\/\/bizomat\.ai\/sitemap-index\.xml$/m);
+  assert.match(robots, /^Sitemap: https:\/\/kevos\.com\/sitemap-index\.xml$/m);
 });
 
 test('robots.txt names the search and AI crawlers, each with the same rules as everyone else', () => {
@@ -34,9 +34,9 @@ test('robots.txt closes the APIs but never an application page, whose noindex cr
 });
 
 test('llms.txt lists every system with its page, says what is planned, and claims nothing the site does not', () => {
-  const text = llmsTxt('https://bizomat.ai');
+  const text = llmsTxt('https://kevos.com');
   assert.match(text, /^# KEVOS®$/m);
-  for (const s of SYSTEMS) assert.ok(text.includes(`[${s.name}](https://bizomat.ai${s.url})`), s.name);
+  for (const s of SYSTEMS) assert.ok(text.includes(`[${s.name}](https://kevos.com${s.url})`), s.name);
   // Manufacturing and Operations is available (ERP Release 5 part A); what is not built inside it is still called planned.
   assert.match(text, /\[KEVOS® Manufacturing and Operations\]\([^)]*\): Manufacturing and Operations System\. .*Planned: posting stock, production and maintenance value to Finance’s ledger/);
   assert.match(text, /not a certified tax, payroll or statutory accounting product/);

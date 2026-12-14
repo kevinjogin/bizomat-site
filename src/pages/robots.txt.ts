@@ -1,4 +1,4 @@
-// robots.txt for bizomat.ai. Public content (the website, Systems, Resources, the Library) is open to every search
+// robots.txt for kevos.com. Public content (the website, Systems, Resources, the Library) is open to every search
 // engine and AI search crawler; the crawlers that answer questions with sources (Google, Bing, Apple, OpenAI, Anthropic,
 // Perplexity) are named so their own rules say so too (a crawler follows only its own group when one exists).
 //
@@ -19,7 +19,7 @@ export function robotsTxt(site: string): string {
   const rules = ['Allow: /', ...DISALLOW.map((p) => `Disallow: ${p}`)].join('\n');
   const groups = ['*', ...NAMED_CRAWLERS].map((agent) => `User-agent: ${agent}\n${rules}`).join('\n\n');
   const base = site.replace(/\/$/, '');
-  return `# bizomat.ai: public pages are open to search engines and AI search. Signed-in applications answer noindex.\n# A summary for AI systems: ${base}/llms.txt\n\n${groups}\n\nSitemap: ${new URL('sitemap-index.xml', `${base}/`).href}\n`;
+  return `# kevos.com: public pages are open to search engines and AI search. Signed-in applications answer noindex.\n# A summary for AI systems: ${base}/llms.txt\n\n${groups}\n\nSitemap: ${new URL('sitemap-index.xml', `${base}/`).href}\n`;
 }
 
 export function GET(context: APIContext) {

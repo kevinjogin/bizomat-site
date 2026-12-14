@@ -1,6 +1,6 @@
 ---
 // The founder's portrait for The Engine Room (owner's request, 8 Nov 2026): the founder's own photograph, cut from
-// its white background (public/engine-room/founder.webp, transparent), set on a CAD-style plate drawn in the theme's
+// its white background (public/engine-room/kevin-jogin.webp, transparent), set on a CAD-style plate drawn in the theme's
 // own colours (grid, centre lines, a teal ring, corner marks), so it sits right in the light and the dark theme. On
 // arrival the plate draws and the photo rises in; a short teal arc then keeps circling the ring. CSS only (no script,
 // nothing inline: the CSP forbids it). The finished state is the base style, so with reduced motion it shows at once
@@ -32,7 +32,7 @@ const ring = 'M210 22a138 138 0 1 1 0 276a138 138 0 1 1 0-276';
         <text class="fp__label" x="380" y="27" text-anchor="end">FIG. 01</text>
       </g>
     </svg>
-    <img class="fp__photo" src="/engine-room/founder.webp" alt={`${name}, founder of KEVOS®`} width="400" height="400" decoding="async" />
+    <img class="fp__photo" src="/engine-room/kevin-jogin.webp" alt={`${name}, founder of KEVOS®`} width="600" height="647" decoding="async" />
   </div>
   <figcaption class="viz__caption" id={`${id}-cap`}><span><strong>{name}</strong> · Founder, KEVOS®</span></figcaption>
 </figure>
@@ -41,7 +41,7 @@ const ring = 'M210 22a138 138 0 1 1 0 276a138 138 0 1 1 0-276';
   .fp { max-width: 380px; }
   .fp__stage { position: relative; aspect-ratio: 1; }
   .fp__plate, .fp__photo { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .fp__photo { display: block; object-fit: contain; }
+  .fp__photo { display: block; object-fit: contain; object-position: center bottom; border-radius: 50%; }
   .fp__bg { fill: var(--paper-2); }
   .fp__grid path { fill: none; stroke: var(--line); stroke-width: .6; }
   .fp__grid .fp__major { stroke: var(--line-strong); stroke-width: .8; }

@@ -64,3 +64,6 @@ jobs:
           node-version: '22'
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
+      - name: Audit ERP production dependencies
+        working-directory: apps/work
+        run: npm audit --omit=dev --audit-level=high

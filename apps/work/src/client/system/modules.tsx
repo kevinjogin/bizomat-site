@@ -319,7 +319,7 @@ export function ModuleMenu({ companyId, cad, admin, footer, shortcuts }: { compa
       {footer}
       {/* The Knowledge Centre (owner, 20 Nov 2026): this module's guide, on the website. */}
       <div className="nav-section">Help</div>
-      <a className="nav-item" href={`https://bizomat.ai/learn/#${GUIDES[module]}`} rel="noopener" title={`${MODULE_TITLES[module]} in the KEVOS® ERP Knowledge Centre`}>
+      <a className="nav-item" href={`https://kevos.com/learn/#${GUIDES[module]}`} rel="noopener" title={`${MODULE_TITLES[module]} in the KEVOS® ERP Knowledge Centre`}>
         <Icon name="help" /> {module === 'dashboard' ? 'Knowledge Centre' : `${MODULE_TITLES[module]} guide`}
       </a>
     </>
