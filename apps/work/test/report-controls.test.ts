@@ -200,12 +200,13 @@ describe('project controls report', () => {
     expect(firstCells(sheet('Baseline'))[0]).toBe('Task ID');
     expect(firstCells(sheet('Earned value')).slice(0, 2)).toEqual(['Task ID', p.A.key]);
     expect(sheet('Earned value')).toContain('49500');
-    // The task list holds the tasks that existed at the status date (none here: they were recorded later).
-    expect(firstCells(sheet('Tasks'))).toEqual(['Task ID']);
+    // The controls report excludes the full task register unless it is selected.
+    expect(wb).not.toContain('name="Tasks"');
     const savedHtml = new TextDecoder().decode(await dl('html'));
     expect(savedHtml).toContain('N. Earned value and forecasts');
     const csv = new TextDecoder().decode(await dl('csv')).replace(/^\ufeff/, '');
     expect(csv.split('\r\n')[0]).toMatch(/^Task ID,Task,Group,/);
+    expect(csv.trimEnd().split("\r\n")).toHaveLength(1);
   });
 
   it('shows earned value only to people who may see finances, and hides reports that contain it from everyone else', async () => {

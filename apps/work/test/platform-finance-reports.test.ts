@@ -227,7 +227,7 @@ describe('project reports', () => {
     const task = a.items.find((i: any) => !i.parentItemId);
     await owner.json('PUT', `/api/workspaces/${owner.workspaceId}/finance`, { defaultCurrency: 'AUD' });
     await owner.json('PATCH', `/api/items/${task.id}`, { values: { [budget.id]: 1500.25, }, name: '=HYPERLINK("http://evil")' });
-    const r = await owner.json('POST', `/api/boards/${a.board.id}/reports`, { type: 'financial', timezone: 'UTC', confidentiality: 'Commercial in confidence' });
+    const r = await owner.json('POST', `/api/boards/${a.board.id}/reports`, { type: 'financial', sections: ['cover', 'summary', 'finance', 'register'], timezone: 'UTC', confidentiality: 'Commercial in confidence' });
     expect(r.version).toBe(1);
     const dl = async (f: string) => {
       const res = await owner.req('GET', `/api/reports/${r.id}/download/${f}`);
