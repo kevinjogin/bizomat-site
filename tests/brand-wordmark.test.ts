@@ -40,7 +40,8 @@ test('logos, icons and the favicon come from the one brand source and are in ste
   }
   for (const file of ['public/brand/bizomat-lockup-light.svg', 'public/brand/bizomat-lockup-dark.svg']) assert.ok(existsSync(file), `${file} present`);
   assert.equal(read('public/favicon.svg'), read('public/brand/bizomat-mark.svg'));
-  assert.match(config, /ogImage: '\/brand\/bizomat-social\.png'/);
+  assert.match(config, /ogImage: '\/brand\/kevos-social\.png'/);
+  assert.ok(read('scripts/kevos-previews.mjs').includes("fs.writeFileSync('public/brand/kevos-social.png',png)"));
   assert.match(config, /icon: '\/brand\/bizomat-icon-192\.png'/);
   assert.match(layout, /href="\/favicon\.svg\?v=kevos1"/);
   assert.match(layout, /bizomat-icon-180\.png/);
