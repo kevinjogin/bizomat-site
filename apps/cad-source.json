@@ -1,7 +1,7 @@
 {
   "repository": "kevinjogin/bizomat-cad",
-  "commit": "c7f76d8b5ee6538e34534e673f479d96bf305a82",
-  "tree": "fd4264a4e016fe74db74cb7572f014991fa633a8",
-  "subject": "Synchronize add-in geometry and download targets with the KEVOS website",
+  "commit": "adf41c2e75386c83d4cc3676ba9ae6dc41736239",
+  "tree": "fba525a88735f8e48f59a07c04502eb782f40fb5",
+  "subject": "Use the single-colour KEVOS artwork and verify all K and wordmark polygons",
   "note": "apps/cad is this CADOS commit byte for byte (scripts/sync-cad.mjs). Change CAD Automation in CADOS, then sync."
 }

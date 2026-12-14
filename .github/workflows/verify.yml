@@ -62,13 +62,6 @@ jobs:
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
-      - name: Show compatible production updates without running install scripts
-        if: github.event_name == 'pull_request'
-        run: |
-          for app in . apps/work; do
-            (cd "$app" && npm audit fix --package-lock-only --ignore-scripts --no-fund --omit=dev --audit-level=high && git diff -- package-lock.json)
-          done
-          git restore -- package-lock.json apps/work/package-lock.json
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
       - name: Audit ERP production dependencies
