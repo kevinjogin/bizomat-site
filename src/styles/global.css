@@ -52,11 +52,9 @@
   --muted: var(--bz-muted);
   --line: var(--bz-line);
   --line-strong: var(--bz-line-strong);
-  /* --brand-mark is the colour of small brand marks (the teal connector of the logo). --brand-orange and --brand-blue
-     are the names older components still use; they point at the same KEVOS® colour. */
   --brand-mark: var(--bz-teal-mark);
-  --brand-orange: var(--brand-mark);
-  --brand-blue: var(--brand-mark);
+  --brand-orange: #d34300;
+  --brand-blue: var(--bz-teal);
   --brand-navy: var(--bz-navy);
   --signal: var(--bz-amber);
   --accent: var(--bz-teal);
@@ -243,3 +241,5 @@ time { font-variant-numeric: tabular-nums; }
   .site-header, .site-footer, .cta, .theme-toggle { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+:root[data-theme='dark'] { --brand-orange: #ff915c; }

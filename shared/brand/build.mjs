@@ -26,27 +26,18 @@ const TILE = MARK.size;
 const svgOpen = (w, h, label = 'KEVOS®') =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"${label ? ` role="img" aria-label="${label}"` : ' aria-hidden="true"'}>`;
 
-// The mark's inside: the white B with its teal arrow, placed on a tile of MARK.size.
-const markInner = (letter = '#ffffff', arrow = COLORS.tealMark) =>
-  `<g transform="${MARK.transform}"><path fill="${letter}" fill-rule="evenodd" d="${B}"/><path fill="${arrow}" d="${ARROW}"/></g>`;
-const lockup = (tile, ink) =>
-  `${svgOpen(LOCKUP.width, LOCKUP.height)}<rect width="${TILE}" height="${TILE}" rx="${MARK.radius}" fill="${tile}"/>${markInner()}` +
-  `<g transform="${LOCKUP.wordTransform}"><path fill="${ink}" fill-rule="evenodd" d="${WORD}"/><path fill="${COLORS.tealMark}" d="${ARROW}"/></g></svg>\n`;
-
-// ---------- SVG sources ----------
+// Use the complete wordmark on its own. The K tile is for app icons.
+const markInner = () => `<g transform="${MARK.transform}"><path fill="#fff" fill-rule="evenodd" d="${B}"/></g>`;
+const logo = ink => `${svgOpen(W, H)}<path fill="${ink}" fill-rule="evenodd" d="${WORD}"/></svg>\n`;
 const svg = {
-  // One colour, follows CSS `color`: the arrow is a hole in the B.
-  'bizomat-wordmark.svg': `${svgOpen(W, H)}<path fill="currentColor" fill-rule="evenodd" d="${WORD}"/></svg>\n`,
-  // Full colour on light backgrounds: navy word, teal arrow in the B.
-  'bizomat-logo-light.svg': `${svgOpen(W, H)}<path fill="${COLORS.navy}" fill-rule="evenodd" d="${WORD}"/><path fill="${COLORS.tealMark}" d="${ARROW}"/></svg>\n`,
-  // Full colour on dark backgrounds: white word, the same teal arrow.
-  'bizomat-logo-dark.svg': `${svgOpen(W, H)}<path fill="#ffffff" fill-rule="evenodd" d="${WORD}"/><path fill="${COLORS.tealMark}" d="${ARROW}"/></svg>\n`,
-  // The lockup: the mark, then the wordmark (headers and footers). On dark paper the tile is lifted (tileDark).
-  'bizomat-lockup-light.svg': lockup(COLORS.navy, COLORS.navy),
-  'bizomat-lockup-dark.svg': lockup(COLORS.tileDark, '#ffffff'),
+  'bizomat-wordmark.svg': logo('currentColor'),
+  'bizomat-logo-light.svg': logo(COLORS.navy),
+  'bizomat-logo-dark.svg': logo(COLORS.tealMark),
+  'bizomat-lockup-light.svg': logo(COLORS.navy),
+  'bizomat-lockup-dark.svg': logo(COLORS.tealMark),
 };
 
-// The mark: the B on a navy tile with the teal arrow. `inset` leaves the safe zone a maskable icon needs (the platform
+// The mark: the K on a navy tile with the teal arrow. `inset` leaves the safe zone a maskable icon needs (the platform
 // may crop it to a circle).
 function markSvg({ size = TILE, inset = 0, radius = MARK.radius, label = true } = {}) {
   const k = (size - inset * 2) / TILE;
@@ -54,7 +45,7 @@ function markSvg({ size = TILE, inset = 0, radius = MARK.radius, label = true } 
 }
 svg['bizomat-mark.svg'] = markSvg();
 svg['bizomat-mark-maskable.svg'] = markSvg({ inset: 0, radius: 0, label: false });
-// The B alone in one colour (for UI where the tile is not wanted); the arrow is a hole.
+// Single-colour K for compact layouts.
 svg['bizomat-b.svg'] = `${svgOpen(BW, H)}<path fill="currentColor" fill-rule="evenodd" d="${B}"/></svg>\n`;
 
 // ---------- Raster ----------
