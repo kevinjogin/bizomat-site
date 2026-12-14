@@ -118,6 +118,8 @@ const SPECIAL_COVERS: Record<string, Look> = {
   'the-hidden-factory': { motif: 'scales', tone: 'carbon' },
   'managing-the-maintenance-backlog': { motif: 'handover', tone: 'paper' },
   'delivering-on-time-and-in-full': { motif: 'supply', tone: 'ember' },
+  'inventory-accuracy-and-cycle-counting': { motif: 'tender', tone: 'graphite' },
+  'kanban-and-material-replenishment': { motif: 'supply', tone: 'paper' },
   'checking-a-machined-taper': { motif: 'triangle', tone: 'ember' },
   'indexing-without-losing-a-division': { motif: 'compass', tone: 'paper' },
   'inspecting-a-bolt-circle': { motif: 'fixture', tone: 'graphite' },

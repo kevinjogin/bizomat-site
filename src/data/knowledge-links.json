@@ -11570,6 +11570,70 @@
    "status": "rejected",
    "evidence": "review",
    "reason": "Technology readiness evidence is unrelated to estimating labour hours on an executable maintenance queue."
+  },
+  {
+   "reados": "publication/inventory-accuracy-and-cycle-counting",
+   "chapter": "value-the-missing-carton",
+   "tool": "stock-variance",
+   "type": "applies",
+   "note": "Calculate a signed stock difference and its value at the selected unit cost.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/inventory-accuracy-and-cycle-counting",
+   "chapter": "build-the-counting-calendar",
+   "tool": "cycle-counting-planner",
+   "type": "applies",
+   "note": "Check annual visits and the daily capacity required by the three classes.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/inventory-accuracy-and-cycle-counting",
+   "chapter": "measure-record-accuracy",
+   "tool": "inventory-accuracy",
+   "type": "applies",
+   "note": "Compare exact and accepted accuracy using a single first count per record.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/kanban-and-material-replenishment",
+   "chapter": "size-a-kanban-loop",
+   "tool": "kanban-cards",
+   "type": "applies",
+   "note": "Size the circulating cards for a signal issued when the container opens.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/kanban-and-material-replenishment",
+   "chapter": "test-a-two-bin-system",
+   "tool": "two-bin-replenishment",
+   "type": "applies",
+   "note": "Round protected demand to whole packs in each reserve bin.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/kanban-and-material-replenishment",
+   "chapter": "plan-the-milk-run",
+   "tool": "milk-run-planner",
+   "type": "applies",
+   "note": "Test whether the delivery and service requirements fit a repeating route.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "collection/judgement-markets-and-learning",
+   "chapter": "a-short-history-of-the-database",
+   "tool": "kanban-cards",
+   "type": "complements",
+   "note": "Reviewed the shared reference to cards.",
+   "status": "rejected",
+   "evidence": "review",
+   "reason": "Punched cards in database history do not describe the material replenishment loop used to size Kanban signals."
   }
  ]
 }
