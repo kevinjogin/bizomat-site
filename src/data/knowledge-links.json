@@ -11688,6 +11688,60 @@
    "note": "Compare four alternative outcomes for the same batch.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/manufacturing-traceability-and-product-recall-management",
+   "chapter": "trace-a-supplier-batch",
+   "tool": "batch-traceability",
+   "type": "applies",
+   "note": "Combine overlapping serial lists and additional mixed stock for review.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/manufacturing-traceability-and-product-recall-management",
+   "chapter": "reconcile-contained-stock",
+   "tool": "recall-reconciliation",
+   "type": "applies",
+   "note": "Balance three mutually exclusive control states against the exercise scope.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/manufacturing-traceability-and-product-recall-management",
+   "chapter": "run-a-mock-recall",
+   "tool": "mock-recall-performance",
+   "type": "applies",
+   "note": "Check the evidence target and elapsed time at the same checkpoint.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/warranty-management-and-cost-of-poor-quality",
+   "chapter": "measure-failure-frequency",
+   "tool": "warranty-claim-rate",
+   "type": "applies",
+   "note": "Compare case frequency and distinct failed units on the same shipments.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/warranty-management-and-cost-of-poor-quality",
+   "chapter": "reconcile-the-cost-of-poor-quality",
+   "tool": "poor-quality-cost",
+   "type": "applies",
+   "note": "Remove charges included in both return and warranty totals.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/warranty-management-and-cost-of-poor-quality",
+   "chapter": "track-supplier-recovery",
+   "tool": "supplier-cost-recovery",
+   "type": "applies",
+   "note": "Separate an undecided request from an approved amount awaiting settlement.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }

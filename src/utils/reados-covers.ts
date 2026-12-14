@@ -122,6 +122,8 @@ const SPECIAL_COVERS: Record<string, Look> = {
   'kanban-and-material-replenishment': { motif: 'supply', tone: 'paper' },
   'production-kitting-and-material-readiness': { motif: 'holdings', tone: 'paper' },
   'excess-and-obsolete-inventory-management': { motif: 'cashflow', tone: 'carbon' },
+  'manufacturing-traceability-and-product-recall-management': { motif: 'archive', tone: 'ember' },
+  'warranty-management-and-cost-of-poor-quality': { motif: 'ledger', tone: 'ember' },
   'checking-a-machined-taper': { motif: 'triangle', tone: 'ember' },
   'indexing-without-losing-a-division': { motif: 'compass', tone: 'paper' },
   'inspecting-a-bolt-circle': { motif: 'fixture', tone: 'graphite' },
