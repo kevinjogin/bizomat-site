@@ -1,3 +1,4 @@
+import { ALG_SECTIONS, type AlgSection } from '../../../shared/alg-report';
 import { AlignmentType, BorderStyle, Document, ImageRun, Packer, Paragraph, Table, TableCell, TableRow, TextRun, WidthType } from 'docx';
 import { rgb } from 'pdf-lib';
 import type { ReportData } from './build';
@@ -34,7 +35,7 @@ function compact(value: string, limit: number) {
   return chars.length > limit ? chars.slice(0, limit - 1).join('') + '…' : text;
 }
 
-function executiveSections(r: ReportData): Section[] {
+function executiveSections(r: ReportData, selected: readonly AlgSection[]): Section[] {
   const c = r.summary.commentary;
   const sections: Section[] = [];
   function add(heading: string, lines: string[]) {
@@ -43,13 +44,14 @@ function executiveSections(r: ReportData): Section[] {
   }
   if (!r.algDelivery) throw new Error('Delivery data is required for the ALG report');
   const { rows, actual, forecast, categoryTotals, completedPrices, openPrices } = r.algDelivery;
-  add('Executive summary', [c.summary || '']);
-  add('Decisions required', [c.decisions || '']);
-  sections.push({ heading: 'Activities', lines: [] });
+  if (selected.includes('summary')) add('Executive summary', [c.summary || '']);
+  if (selected.includes('decisions')) add('Decisions required', [c.decisions || '']);
+  if (selected.includes('completed') || selected.includes('forecast')) sections.push({ heading: 'Activities', lines: [] });
   for (const [bucket, heading, empty] of [
     ['completed', 'Completed work', 'No tasks completed in this reporting period.'],
     ['forecast', 'Forecast', 'No in progress or to do tasks.'],
   ] as const) {
+    if (!selected.includes(bucket)) continue;
     const categories = new Map<string, DeliveryRow[]>();
     for (const row of rows) {
       if (row.bucket !== bucket) continue;
@@ -66,7 +68,7 @@ function executiveSections(r: ReportData): Section[] {
       ].filter(Boolean);
       sections.push({
         heading: cleanText(name) || DEFAULT_ALG_CATEGORY, lines: [], level: 4,
-        table: category.map(taskCells), subtotal: subtotals.join(', ') || undefined,
+        ...(selected.includes('costs') ? { table: category.map(taskCells), subtotal: subtotals.join(', ') || undefined } : { lines: category.map(row => cleanText(row.name)) }),
       });
     }
   }
@@ -80,16 +82,16 @@ function executiveSections(r: ReportData): Section[] {
     if (recorded.has('committed') && totals.committed) capex.push('Open commitments ' + totals.committed.display);
     if (recorded.has('estimated_cost') && totals.estimatedCost) capex.push('Estimated cost at completion ' + totals.estimatedCost.display);
   }
-  add('Cost totals', [
+  if (selected.includes('costs')) add('Cost totals', [
     ...(actual.size || !completedPrices.size ? ['Total cost recorded in period ' + (displayAmounts(actual) || 'Not recorded')] : []),
     ...(completedPrices.size ? ['Recorded prices on completed work ' + displayAmounts(completedPrices)] : []),
     ...(forecast.size ? ['Forecast cost remaining on open work ' + displayAmounts(forecast)] : []),
     ...(openPrices.size ? ['Recorded prices on open work ' + displayAmounts(openPrices)] : []), ...capex]);
-  add('Next period notes', [c.nextPriorities || '']);
+  if (selected.includes('next')) add('Next period notes', [c.nextPriorities || '']);
   return sections;
 }
 
-export async function executiveExport(r: ReportData, format: 'html' | 'docx' | 'pdf' | 'xlsx' | 'csv'): Promise<Uint8Array> {
+export async function executiveExport(r: ReportData, format: 'html' | 'docx' | 'pdf' | 'xlsx' | 'csv', selected: readonly AlgSection[] = ALG_SECTIONS): Promise<Uint8Array> {
   const title = 'Operation Excellence';
   const subtitle = compact(cleanText(r.meta.projectName), 70) + ' (' + r.meta.period.label + ')';
   const reportDate = 'Report date ' + fmtDay(r.meta.generatedAt, r.meta.period.timezone);
@@ -98,14 +100,14 @@ export async function executiveExport(r: ReportData, format: 'html' | 'docx' | '
   r.meta.organisation = 'Alchin Long Group';
   r.meta.title = title + ' Executive report';
   r.meta.typeLabel = r.meta.title;
-  const sections = executiveSections(r);
+  const sections = executiveSections(r, selected);
   if (format === 'xlsx' || format === 'csv') {
     const summary = [[title], [subtitle], [reportDate], [author], ...sections.flatMap(section => [
       [section.heading], ...section.lines.map(line => [line]),
       ...(section.table ? [TASK_HEADERS, ...section.table] : []),
       ...(section.subtotal ? [[section.subtotal]] : []),
     ])];
-    const deliveries = [['Section', 'Category', ...TASK_HEADERS], ...r.algDelivery!.rows.map(row => [row.bucket === 'completed' ? 'Completed work' : 'Forecast', cleanText(row.category) || DEFAULT_ALG_CATEGORY, ...taskCells(row)])];
+    const deliveries = [['Section', 'Category', ...(selected.includes('costs') ? TASK_HEADERS : ['Task'])], ...r.algDelivery!.rows.filter(row => selected.includes(row.bucket)).map(row => [row.bucket === 'completed' ? 'Completed work' : 'Forecast', cleanText(row.category) || DEFAULT_ALG_CATEGORY, ...(selected.includes('costs') ? taskCells(row) : [cleanText(row.name)])])];
     if (format === 'csv') return new TextEncoder().encode([...summary, [], ...deliveries].map(row => row.map(csvCell).join(',')).join('\r\n'));
     return renderWorkbook(r, [
       { name: 'Monthly brief', rows: summary, header: -1, widths: [60, 22, 23], portrait: true },

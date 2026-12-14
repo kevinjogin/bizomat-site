@@ -59,7 +59,7 @@ async function controlsProject(owner: Client) {
 const controlsOptions = { type: 'project_controls', end: STATUS, timezone: 'UTC' };
 
 describe('report definitions', () => {
-  it('adds sections L to N after K and the project controls report types, leaving the existing types unchanged', () => {
+  it('adds sections L to N after K and the project controls report types, preserving existing type order', () => {
     expect(REPORT_SECTIONS.slice(-4)).toEqual(['categories', 'schedule', 'baseline', 'evm']);
     expect([SECTION_LABELS.schedule, SECTION_LABELS.baseline, SECTION_LABELS.evm]).toEqual(['L. Schedule and critical path', 'M. Baseline comparison', 'N. Earned value and forecasts']);
     expect(REPORT_TYPE_LABELS).toMatchObject({
@@ -76,16 +76,16 @@ describe('report definitions', () => {
       earned_value: ['cover', 'evm'],
       completion_forecast: ['cover', 'summary', 'schedule', 'evm'],
     });
-    // The existing report types keep exactly the sections they had.
+    // Check section order including the newly independent choices.
     const before: Record<string, string[]> = {
-      inception: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories'],
-      previous_month: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories'],
-      current_month: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'next', 'categories'],
-      custom: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories'],
-      monthly: ['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories'],
-      completion: ['cover', 'summary', 'overview', 'previous', 'remaining', 'risks', 'finance', 'timeline', 'categories'],
+      inception: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'register', 'notes'],
+      previous_month: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'register', 'notes'],
+      current_month: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'next', 'categories', 'register', 'notes'],
+      custom: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'register', 'notes'],
+      monthly: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'register', 'notes'],
+      completion: ['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'remaining', 'risks', 'finance', 'timeline', 'categories', 'register', 'notes'],
       financial: ['cover', 'summary', 'finance'],
-      outstanding: ['cover', 'overview', 'current', 'remaining', 'risks', 'next', 'categories'],
+      outstanding: ['cover', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'current', 'remaining', 'risks', 'next', 'categories', 'register', 'notes'],
     };
     for (const [type, sections] of Object.entries(before)) expect(DEFAULT_SECTIONS[type as ReportType]).toEqual(sections);
     expect(REPORT_TYPES.slice(0, 8)).toEqual(Object.keys(before));
@@ -200,12 +200,13 @@ describe('project controls report', () => {
     expect(firstCells(sheet('Baseline'))[0]).toBe('Task ID');
     expect(firstCells(sheet('Earned value')).slice(0, 2)).toEqual(['Task ID', p.A.key]);
     expect(sheet('Earned value')).toContain('49500');
-    // The task list holds the tasks that existed at the status date (none here: they were recorded later).
-    expect(firstCells(sheet('Tasks'))).toEqual(['Task ID']);
+    // The controls report excludes the full task register unless it is selected.
+    expect(wb).not.toContain('name="Tasks"');
     const savedHtml = new TextDecoder().decode(await dl('html'));
     expect(savedHtml).toContain('N. Earned value and forecasts');
     const csv = new TextDecoder().decode(await dl('csv')).replace(/^\ufeff/, '');
     expect(csv.split('\r\n')[0]).toMatch(/^Task ID,Task,Group,/);
+    expect(csv.trimEnd().split("\r\n")).toHaveLength(1);
   });
 
   it('shows earned value only to people who may see finances, and hides reports that contain it from everyone else', async () => {

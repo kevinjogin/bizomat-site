@@ -7,7 +7,7 @@ import { Hono, type Context } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
 import { HttpError, badRequest, body, clientIp, newId, notFound, now, parseJson, sha256Hex } from '../lib/util';
-import { canUseAlgReport } from '../../shared/alg-report';
+import { ALG_SECTIONS, canUseAlgReport } from '../../shared/alg-report';
 import { todayIn } from '../../shared/dates';
 import { requirePlatformAdmin } from '../services/platform-admin';
 import { rateLimit } from '../auth/rate-limit';
@@ -34,11 +34,12 @@ const optionsSchema = z.object({
   includeActivity: z.boolean().optional(),
   includeRisks: z.boolean().optional(),
   includeUpcoming: z.boolean().optional(),
-  sections: z.array(z.enum(REPORT_SECTIONS)).max(20).optional(),
+  sections: z.array(z.enum(REPORT_SECTIONS)).min(1).max(REPORT_SECTIONS.length).optional(),
   confidentiality: z.string().trim().max(80).optional(),
   baselineId: z.string().max(64).optional(),
   commentary: z
     .object({
+      approach: text,
       summary: text,
       achievements: text,
       problems: text,
@@ -82,6 +83,7 @@ async function prepare(c: Context<AppEnv>, boardId: string, options: ReportOptio
 
 // Generated on demand. These private exports never enter shared board history or notifications.
 const algOptions = z.object({
+  sections: z.array(z.enum(ALG_SECTIONS)).min(1).max(ALG_SECTIONS.length).optional(),
   categoryColumnId: z.string().min(1).max(64).optional(),
   period: z.discriminatedUnion('mode', [
     z.object({ mode: z.literal('month'), month: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/) }),
@@ -94,7 +96,7 @@ const algOptions = z.object({
 
 reportRoutes.post('/boards/:id/reports/alg-executive', requirePlatformAdmin, async (c) => {
   if (!canUseAlgReport(c.get('user').email, c.get('platformRole'))) throw notFound('Report');
-  const { period, timezone, commentary, format, categoryColumnId } = await body(c, algOptions);
+  const { period, timezone, commentary, format, categoryColumnId, sections } = await body(c, algOptions);
   const today = todayIn(timezone);
   if (period.mode === 'range' && (period.start > period.end || period.end > today)) throw badRequest('Choose an ordered date range ending today or earlier.');
   if (period.mode === 'month' && period.month > today.slice(0, 7)) throw badRequest('Choose the current month or an earlier month.');
@@ -104,7 +106,7 @@ reportRoutes.post('/boards/:id/reports/alg-executive', requirePlatformAdmin, asy
     timezone, commentary, sections: ['summary', 'overview', 'risks', 'finance', 'next'],
   }, false, null, { categoryColumnId });
   const { executiveExport } = await import('../services/reports/alg');
-  const bytes = await executiveExport(data, format);
+  const bytes = await executiveExport(data, format, sections);
   return new Response(new Uint8Array(bytes).buffer, { headers: {
     'Content-Type': format === 'docx' ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' : FORMATS[format].type,
     'Content-Disposition': 'attachment; filename="ALG-Operation-Excellence-' + data.meta.period.start + '-' + data.meta.period.end + '.' + format + '"',
@@ -159,7 +161,7 @@ reportRoutes.post('/boards/:id/reports', async (c) => {
         id,
         p.board.workspace_id,
         p.board.id,
-        p.board.name,
+        data.meta.boardName,
         opts.type,
         data.meta.title,
         data.meta.period.start,
@@ -188,17 +190,16 @@ reportRoutes.post('/boards/:id/reports', async (c) => {
   const access = await memberAccessMap(c.env.DB, p.board);
   const managers = Object.entries(access).filter(([uid, a]) => a === 'manage' && uid !== user.id).map(([uid]) => uid);
   if (managers.length) {
-    const ws = await c.env.DB.prepare('SELECT name FROM workspaces WHERE id = ?').bind(p.board.workspace_id).first<{ name: string }>();
     await notify(svcFromContext(c), {
       workspaceId: p.board.workspace_id,
       userIds: managers,
       type: 'report_generated',
       title: `${user.name} generated a report: ${REPORT_TYPE_LABELS[opts.type]}`,
-      body: `${p.board.name}, ${data.meta.period.label}`,
+      body: `${data.meta.projectName}, ${data.meta.period.label}`,
       link: `/w/${p.board.workspace_id}/boards/${p.board.id}?reports=1`,
       entityType: 'board',
       entityId: p.board.id,
-      email: { template: 'report_generated', organisation: ws?.name ?? '', project: p.board.name, report: REPORT_TYPE_LABELS[opts.type], period: data.meta.period.label, by: user.name, url: `/w/${p.board.workspace_id}/boards/${p.board.id}?reports=1` },
+      email: { template: 'report_generated', organisation: data.meta.organisation, project: data.meta.projectName, report: REPORT_TYPE_LABELS[opts.type], period: data.meta.period.label, by: user.name, url: `/w/${p.board.workspace_id}/boards/${p.board.id}?reports=1` },
     });
   }
   return c.json({ id, version, title: data.meta.title, files: Object.fromEntries(Object.entries(files).map(([k, v]) => [k, { size: v.size }])) }, 201);

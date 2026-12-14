@@ -126,6 +126,12 @@ const description = 'Connect with KEVOS® for tool enquiries, Library knowledge 
         <div class="reach-form__card"><ContactForm /></div>
       </div>
       <aside class="reach-aside" aria-label="Other ways to connect">
+        <address class="business-contact">
+          <strong>{SITE.business.name}</strong>
+          <span>ABN {SITE.business.abn}</span>
+          <span>{SITE.business.address}</span>
+          <a href={`tel:${SITE.business.tel}`}>{SITE.business.mobile}</a>
+        </address>
         <BookingCard id="meeting-title" title="Prefer to talk?" text="Arrange a conversation to discuss your requirements, ideas or potential opportunities." label="Book a Meeting" />
         <div class="reach-card">
           <h2 class="reach-card__title">What happens next</h2>
@@ -142,6 +148,8 @@ const description = 'Connect with KEVOS® for tool enquiries, Library knowledge 
 </BaseLayout>
 
 <style>
+  .business-contact { display: grid; gap: .45rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 1rem; font-style: normal; line-height: 1.5; }
+  .business-contact a { width: fit-content; padding-block: .4rem; font-weight: 650; }
   :global(#pathways), :global(#assistant), :global(#enquiry) { scroll-margin-top: calc(var(--header-h) + 1rem); }
   .reach-head { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 1.5rem 5rem; margin-bottom: 2.2rem; }
   .reach-head h2 { max-width: 14ch; }
@@ -189,6 +197,8 @@ const description = 'Connect with KEVOS® for tool enquiries, Library knowledge 
   @media (max-width: 700px) { .pathways { grid-template-columns: 1fr; } }
 
   /* ui-new:generated begin (scripts/ui/gen-overrides.mjs; do not edit) */
+  :global(html[data-ui="new"]) .business-contact { gap: var(--bz-space-2); padding: var(--bz-space-5); border-radius: var(--bz-radius-lg); }
+  :global(html[data-ui="new"]) .business-contact a { padding-block: var(--bz-space-2); }
   :global(html[data-ui="new"]) .reach-head { gap: var(--bz-space-6) calc(var(--bz-space-1) * 20); margin-bottom: var(--bz-space-8); }
   :global(html[data-ui="new"]) .reach-intro--small { margin-top: var(--bz-space-4); font-size: var(--bz-text-md); }
   :global(html[data-ui="new"]) .pathways { gap: var(--bz-space-3); }

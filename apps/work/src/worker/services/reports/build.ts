@@ -88,6 +88,7 @@ export interface TimelineEvent {
 
 export interface ReportData {
   algDelivery?: ReturnType<typeof buildAlgDelivery>;
+  workflow?: { stage: string; task: string; start: string; finish: string }[];
   schema: number;
   meta: {
     title: string;
@@ -678,13 +679,14 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
     .bind(board.id, S, E)
     .all<{ body: string; created_at: number; author: string; task: string }>();
 
-  const sections = (options.sections?.length ? options.sections : DEFAULT_SECTIONS[options.type]).filter((s) => {
+  const sections = (options.sections ?? DEFAULT_SECTIONS[options.type]).filter((s) => {
     if (s === 'finance') return !!finance;
     if (s === 'risks') return options.includeRisks !== false;
     if (s === 'next') return options.includeUpcoming !== false;
     if (s === 'timeline') return options.includeActivity !== false;
     return true;
   });
+  if (!sections.length) throw badRequest('Choose at least one available report section.');
   if (options.includeFinance !== false && !input.financeAllowed && columns.some(isFinancialColumn)) notes.push('The financial summary is not included: the person who generated this report may not view financial data.');
   if (!firstActivity?.t && top.length) notes.push('No change has been recorded on this board since its tasks were created: task states are as they were created.');
   if (firstActivity?.t && firstActivity.t > board.created_at + 86_400_000) notes.push(`Recorded history for this board starts on ${dateIn(firstActivity.t, tz)}; the board was created on ${dateIn(board.created_at, tz)}.`);
@@ -810,14 +812,34 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
     truncated,
   };
   if (sections.includes('profile')) data.companyProfile = await loadCompanyProfile(db, board);
-  if (sections.includes('overview') || sections.includes('profile')) {
-    data.roadmap = buildRoadmap({
-      groups: groupRows.results,
-      tasks: endRows.map((x) => ({ groupId: x.item.groupId, row: x.r, start: startAt(x.item, E) })),
-      statusDate: period.end,
-      projectStart: project.startDate ?? board.start_date ?? null,
-      targetFinish: project.targetDate,
-    });
+  // Read only assigned dates at the report cut-off. Never infer a schedule from
+  // the board creation time, target, completion history or another date column.
+  if (sections.some(s => s === 'roadmap' || s === 'workflow' || s === 'dashboard')) {
+    const dueColumn = columns.find(c => c.type === 'date' && c.id === settings.dateColumnId)
+      ?? columns.find(c => c.type === 'date' && /^(due( date)?|deadline|finish( date)?|end date|planned finish|target date|date)$/i.test(c.title.trim()));
+    const startColumn = columns.find(c => c.type === 'date' && /^(start( date)?|planned start)$/i.test(c.title.trim()));
+    const day = (v: unknown) => {
+      if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}(?:T|$)/.test(v)) return null;
+      const date = v.slice(0, 10);
+      const time = Date.parse(date);
+      return Number.isFinite(time) && new Date(time).toISOString().slice(0, 10) === date ? date : null;
+    };
+    const order = new Map(groupRows.results.filter(g => !g.archived_at).map((g, i) => [g.id, i]));
+    const selected = endRows.filter(x => order.has(x.item.groupId) && listed(x.item))
+      .sort((a, b) => order.get(a.item.groupId)! - order.get(b.item.groupId)! || a.item.position - b.item.position)
+      .map(({ item, r }) => {
+        const tl = timelineCol ? valueAt(item, timelineCol.id, E) as { start?: string; end?: string } | null : null;
+        const start = day(tl?.start) ?? (startColumn ? day(valueAt(item, startColumn.id, E)) : null);
+        const due = day(tl?.end) ?? (dueColumn ? day(valueAt(item, dueColumn.id, E)) : null);
+        const invalid = start && due && start > due;
+        return { groupId: item.groupId, row: { ...r, due: invalid ? null : due }, start: invalid ? null : start };
+      });
+    if (sections.includes('workflow')) data.workflow = selected.map(t => ({
+      stage: t.row.group, task: t.row.name, start: t.start ?? '', finish: t.row.due ?? '',
+    }));
+    if (sections.includes('roadmap') || sections.includes('dashboard')) {
+      data.roadmap = buildRoadmap({ groups: groupRows.results, tasks: selected, statusDate: period.end, projectStart: null, targetFinish: null });
+    }
   }
   if (sections.includes('categories')) {
     data.categories = buildCategorySection({
@@ -847,5 +869,19 @@ export async function buildReport(db: D1Database, input: BuildInput): Promise<Re
       }),
     );
   }
+  // Update legacy display text on the report copy only. Keep record IDs,
+  // emails, links, permission checks and the original board intact.
+  const brand = (v: string) => v.replace(/https?:\/\/bizomat\.ai(?=\/|$)/gi, 'https://kevos.com')
+    .replace(/(?<![\w@./-])bizomat(?:\.ai)?\b®?(?![\w@.-])/gi, 'KEVOS®');
+  function display(obj: unknown, key = '') {
+    if (!obj || typeof obj !== 'object') return;
+    for (const [k, v] of Object.entries(obj)) {
+      const field = Array.isArray(obj) ? key : k;
+      if (typeof v === 'string' && !/(?:id|ids|key|email|hash|url|currency)$/i.test(field)) {
+        (obj as Record<string, unknown>)[k] = brand(v);
+      } else if (typeof v === 'object') display(v, field);
+    }
+  }
+  display(data);
   return data;
 }

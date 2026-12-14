@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { todayIn } from '../../shared/dates';
-import { algCategoryColumns, namedAlgCategoryColumns } from '../../shared/alg-report';
+import { ALG_SECTIONS, ALG_LABELS, type AlgSection, algCategoryColumns, namedAlgCategoryColumns } from '../../shared/alg-report';
 import type { BoardDTO, ColumnDTO } from '../../shared/types';
 import { errorMessage, postForBlob } from '../lib/api';
 import { Field } from '../components/ui/ui';
@@ -13,6 +13,7 @@ export function AlgReport({ board, columns, timezone, initialMonth }: { board: B
   const [month, setMonth] = useState(initialMonth);
   const [start, setStart] = useState('');
   const [end, setEnd] = useState('');
+  const [sections, select] = useState<AlgSection[]>([...ALG_SECTIONS]);
   const [summary, setSummary] = useState('');
   const [decisions, setDecisions] = useState('');
   const [nextPriorities, setPriorities] = useState('');
@@ -30,7 +31,7 @@ export function AlgReport({ board, columns, timezone, initialMonth }: { board: B
     setError('');
     try {
       const period = mode === 'month' ? { mode, month } : { mode, start, end };
-      const blob = await postForBlob('/boards/' + board.id + '/reports/alg-executive', { period, timezone, format, categoryColumnId: categoryColumnId || undefined, commentary: { summary, decisions, nextPriorities } });
+      const blob = await postForBlob('/boards/' + board.id + '/reports/alg-executive', { period, timezone, format, sections, categoryColumnId: categoryColumnId || undefined, commentary: { summary, decisions, nextPriorities } });
       if (action !== 'download') {
         const html = await blob.text();
         if (action === 'print' && html === preview?.html) frame.current?.contentWindow?.print();
@@ -73,15 +74,22 @@ export function AlgReport({ board, columns, timezone, initialMonth }: { board: B
         <Field label="Start date" htmlFor="alg-start-date"><input id="alg-start-date" type="date" className="input" value={start} max={end || today} onChange={e => setStart(e.target.value)} /></Field>
         <Field label="End date" htmlFor="alg-end-date"><input id="alg-end-date" type="date" className="input" value={end} min={start} max={today} onChange={e => setEnd(e.target.value)} /></Field>
       </>}
+      <h3>Sections to share</h3>
+      <div className="check-grid">{ALG_SECTIONS.map(key => (
+        <label key={key} className="checkbox"><input type="checkbox" checked={sections.includes(key)} onChange={e => {
+          select(e.target.checked ? [...sections, key] : sections.filter(k => k !== key));
+          setPreview(null);
+        }} /> {ALG_LABELS[key]}</label>
+      ))}</div>
       <Field hint="Up to 240 characters per note." label="Executive summary" htmlFor="alg-executive-summary"><textarea id="alg-executive-summary" className="textarea" maxLength={240} value={summary} onChange={e => setSummary(e.target.value)} /></Field>
       <Field label="Decisions required" htmlFor="alg-decisions-required-from-the-executive-team"><textarea id="alg-decisions-required-from-the-executive-team" className="textarea" maxLength={240} value={decisions} onChange={e => setDecisions(e.target.value)} /></Field>
       <Field label="Next period priorities" htmlFor="alg-next-period-priorities"><textarea id="alg-next-period-priorities" className="textarea" maxLength={240} value={nextPriorities} onChange={e => setPriorities(e.target.value)} /></Field>
     </fieldset>
     <div className="report-preview">
       <div className="report-preview-bar row wrap">
-        <button className="btn primary" disabled={busy || !valid} onClick={() => generate('html', 'preview')}>Preview</button>
+        <button className="btn primary" disabled={busy || !valid || !sections.length} onClick={() => generate('html', 'preview')}>Preview</button>
         {preview && <button className="btn" disabled={busy} onClick={() => generate('html', 'print')}>Print</button>}
-        {(Object.keys(formats) as Format[]).map(f => <button key={f} className="btn" disabled={busy || !valid} onClick={() => generate(f)}>{formats[f]}</button>)}
+        {(Object.keys(formats) as Format[]).map(f => <button key={f} className="btn" disabled={busy || !valid || !sections.length} onClick={() => generate(f)}>{formats[f]}</button>)}
       </div>
       {busy && <p role="status">Generating report…</p>}
       {error && <p className="error-box" role="alert">{error}</p>}

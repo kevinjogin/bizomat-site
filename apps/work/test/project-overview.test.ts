@@ -215,23 +215,33 @@ describe('the project overview dashboard and roadmap in reports', () => {
         task('g4', 'Archived group task', '2026-01-01', '2026-01-02'),
       ],
       statusDate: '2027-02-10',
-      projectStart: null,
-      targetFinish: null,
+      projectStart: '2024-01-01',
+      targetFinish: '2035-12-31',
     });
-    // weeks start on Monday; the span covers every dated bar and milestone
-    expect([rm.start, rm.weeks]).toEqual(['2027-01-04', 11]);
+    // Use exact task bounds, including a midweek start, ignoring project-level dates.
+    expect([rm.start, rm.end, rm.weeks]).toEqual(['2027-01-06', '2027-03-19', 11]);
     expect(rm.bars.map((b) => [b.group, b.start, b.end, b.tasks, b.done, b.color])).toEqual([
       ['Design', '2027-01-06', '2027-01-29', 2, 1, '#1f6fd1'],
-      ['Build', '2027-02-01', '2027-03-19', 2, 0, '#0f766e'],
+      ['Build', '2027-02-01', '2027-03-19', 2, 0, '#234ed8'],
     ]);
     expect(rm.milestones.map((m) => [m.name, m.date, m.done])).toEqual([['Design approved', '2027-01-29', true], ['Handover', '2027-03-19', false]]);
     expect(rm.unscheduledGroups).toEqual(['Ideas']);
     expect(rm.undatedMilestones).toBe(1);
-    expect(weekPos(rm, '2027-01-11')).toBe(1);
+    expect(weekPos(rm, '2027-01-13')).toBe(1);
     expect(monthTicks(rm).map((t) => t.label)).toEqual(['Jan 2027', 'Feb', 'Mar']);
     const svg = roadmapSvg(rm);
-    for (const text of ['HIGH-LEVEL PROJECT ROADMAP', 'Design', 'Build', 'MILESTONES', 'Handover', 'Status date']) expect(svg).toContain(text);
+    for (const text of ['HIGH-LEVEL PROJECT ROADMAP', 'Design', 'Build', 'MILESTONES', 'Handover', '2027-01-06', '2027-03-19']) expect(svg).toContain(text);
     expect(svg).not.toContain('Someday');
+  });
+
+  it('ignores invalid, reversed, archived and project-only dates and leaves missing endpoints blank', () => {
+    const rm = buildRoadmap({ groups, tasks: [
+      task('g1', 'Due only', null, '2027-05-02'), task('g1', 'Invalid', null, '2027-02-30'),
+      task('g2', 'Reversed', '2027-05-25', '2027-01-01'), task('g4', 'Archived', null, '2027-10-01', true),
+    ], statusDate: '2027-02-10', projectStart: '2027-01-01', targetFinish: '2027-12-31' });
+    expect([rm.start, rm.end, rm.bars.length]).toEqual(['2027-05-02', '2027-05-02', 1]);
+    expect(rm.bars[0].assignedStart).toBeNull();
+    expect(rm.milestones).toEqual([]);
   });
 
   it('says so when nothing has a date', () => {
@@ -242,7 +252,7 @@ describe('the project overview dashboard and roadmap in reports', () => {
 
   it('offers the project overview and roadmap report, drawn from the board in every format', async () => {
     expect(REPORT_TYPE_LABELS.project_overview).toBe('Project overview and roadmap');
-    expect(DEFAULT_SECTIONS.project_overview).toEqual(['cover', 'overview']);
+    expect(DEFAULT_SECTIONS.project_overview).toEqual(['cover', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents']);
     const c = await signup('Kevin Planner');
     const b = await createBoard(c, 'Creo automation');
     await c.json('PATCH', `/api/boards/${b.board.id}/overview`, {
@@ -260,9 +270,23 @@ describe('the project overview dashboard and roadmap in reports', () => {
     await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Proof of concept', date: '2027-01-29' });
     await c.json('POST', `/api/boards/${b.board.id}/milestones`, { name: 'Final handover', date: '2027-06-04' });
     const { report, html } = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'project_overview', timezone: 'UTC' });
-    expect(report.meta.sections).toEqual(['cover', 'overview']);
+    expect(report.meta.sections).toEqual(['cover', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents']);
     expect(report.roadmap.milestones.map((m: any) => [m.name, m.date])).toEqual([['Proof of concept', '2027-01-29'], ['Final handover', '2027-06-04']]);
     for (const text of ['PROJECT OVERVIEW', 'SCOPE ITEMS', 'AGREED IN PRINCIPLE', 'PENDING AGREEMENT', '66.7% agreed in principle', 'HIGH-LEVEL PROJECT ROADMAP', 'Proof of concept', 'Final handover', 'Example Client']) expect(html).toContain(text);
+    const endpoint = `/api/boards/${b.board.id}/reports`;
+    const options = { type: 'client', timezone: 'UTC', sections: ['workflow', 'approach'], commentary: { approach: 'BIZOMAT plans <review> with the client.' } };
+    const scoped = await c.json('POST', endpoint + '/preview', options);
+    expect(scoped.html).toContain('KEVOS® plans &lt;review&gt;');
+    expect(scoped.html).toContain('Proof of concept');
+    expect(scoped.html).not.toContain('HIGH-LEVEL PROJECT ROADMAP');
+    expect(scoped.report.roadmap).toBeUndefined();
+    const one = await c.json('POST', endpoint + '/preview', { ...options, sections: ['roadmap'] });
+    expect(one.html).toContain('HIGH-LEVEL PROJECT ROADMAP');
+    expect(one.html).not.toContain('Our approach');
+    const privateReport = await c.json('POST', endpoint, options);
+    const csv = await (await c.req('GET', '/api/reports/' + privateReport.id + '/download/csv')).text();
+    expect(csv).toContain('Stage,Work,Start,Finish');
+    expect(csv).not.toContain('Owners');
     const saved = await c.json('POST', `/api/boards/${b.board.id}/reports`, { type: 'project_overview', timezone: 'UTC' });
     for (const f of ['pdf', 'xlsx', 'html', 'csv']) expect((await c.req('GET', `/api/reports/${saved.id}/download/${f}`)).status).toBe(200);
   });
@@ -271,10 +295,10 @@ describe('the project overview dashboard and roadmap in reports', () => {
 describe('the three standard reports', () => {
   it('defines an internal report, a client report and a company profile for the client', () => {
     expect(STANDARD_REPORT_TYPES.map((t) => REPORT_TYPE_LABELS[t])).toEqual(['Internal report', 'Client report', 'Company profile for the client']);
-    expect(DEFAULT_SECTIONS.internal).toEqual(['cover', 'summary', 'overview', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule']);
+    expect(DEFAULT_SECTIONS.internal).toEqual(['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'current', 'remaining', 'risks', 'finance', 'next', 'timeline', 'categories', 'schedule', 'register', 'notes']);
     // the client report leaves out finances, the risk register and the activity history unless someone adds them
-    expect(DEFAULT_SECTIONS.client).toEqual(['cover', 'summary', 'overview', 'previous', 'next']);
-    expect(DEFAULT_SECTIONS.company_profile).toEqual(['cover', 'profile']);
+    expect(DEFAULT_SECTIONS.client).toEqual(['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'next']);
+    expect(DEFAULT_SECTIONS.company_profile).toEqual(['cover', 'profile', 'roadmap']);
     expect([REPORT_AUDIENCE.internal, REPORT_AUDIENCE.client, REPORT_AUDIENCE.company_profile, REPORT_AUDIENCE.monthly]).toEqual(['internal', 'client', 'client', undefined]);
     expect(defaultClassification('internal', 'Acme')).toBe('Internal: not for distribution');
     expect(defaultClassification('client', ' Acme ')).toBe('Confidential: prepared for Acme');
@@ -304,7 +328,7 @@ describe('the three standard reports', () => {
 
     const client = await c.json('POST', `/api/boards/${b.board.id}/reports/preview`, { type: 'client', timezone: 'UTC' });
     expect(client.report.meta.confidentiality).toBe('Confidential: prepared for Example Client');
-    expect(client.report.meta.sections).toEqual(['cover', 'summary', 'overview', 'previous', 'next']);
+    expect(client.report.meta.sections).toEqual(['cover', 'summary', 'overview', 'dashboard', 'roadmap', 'milestones', 'documents', 'previous', 'next']);
     for (const text of ['Client report', 'PROJECT OVERVIEW', 'HIGH-LEVEL PROJECT ROADMAP', 'Proof of concept']) expect(client.html).toContain(text);
     expect(client.html).not.toContain('G. Risks and issues');
     // a label the person types wins over the standard one
