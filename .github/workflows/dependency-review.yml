@@ -1,0 +1,28 @@
+name: Review production dependency updates
+on:
+  push:
+    branches: [kevos-dependency-review-1215]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Actions are pinned to full commit SHAs (tag in the comment); Dependabot proposes updates.
+      - name: Check out source
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Use Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Calculate compatible changes without install scripts
+        run: |
+          npm audit fix --package-lock-only --ignore-scripts --omit=dev --audit-level=high
+          git diff -- package-lock.json
+          npm audit --omit=dev --audit-level=high
+          cd apps/work
+          npm audit --omit=dev --audit-level=high
