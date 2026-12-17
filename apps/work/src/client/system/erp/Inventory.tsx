@@ -41,6 +41,7 @@ import { NoteDialog } from './Changes';
 import { useListParams } from './Purchasing';
 import { WarehouseScreen } from './WarehouseScreen';
 import { ReplenishmentPage } from './Replenishment';
+import { PutawayRulesPage } from './Putaway';
 
 export function InventoryArea({ companyId, companyName }: { companyId: string; companyName: string }) {
   const me = useErpMe(companyId);
@@ -66,6 +67,7 @@ export function InventoryArea({ companyId, companyName }: { companyId: string; c
       <nav className="tabs mt-tabs erp-area-tabs" aria-label="Inventory sections">
         {tab('', 'layers', 'Stock', true)}
         {tab('/warehouses', 'map', 'Warehouses')}
+        {tab('/putaway', 'inbox', 'Putaway rules')}
         {tab('/movements', 'activity', 'Movements')}
         {tab('/adjustments', 'edit', 'Adjustments')}
         {tab('/counts', 'checkSquare', 'Counts')}
@@ -78,6 +80,7 @@ export function InventoryArea({ companyId, companyName }: { companyId: string; c
         <Route path="stock/:productId" element={<ProductStock companyId={companyId} />} />
         <Route path="warehouses" element={<WarehousesPage companyId={companyId} me={m} />} />
         <Route path="warehouses/:id" element={<WarehouseDetail companyId={companyId} me={m} />} />
+        <Route path="putaway" element={<PutawayRulesPage companyId={companyId} me={m} />} />
         <Route path="labels" element={<LabelsPage companyId={companyId} />} />
         <Route path="movements" element={<MovementsPage companyId={companyId} />} />
         <Route path="adjustments" element={<AdjustmentsPage companyId={companyId} me={m} />} />
@@ -550,7 +553,7 @@ function WarehouseDetail({ companyId, me }: { companyId: string; me: ErpMe }) {
         {!tree.length ? <p className="muted small">No locations yet.{setup ? ' Start with a store, then zones, racks, shelves and bins.' : ''}</p> : (
           <div className="crm-table-scroll">
             <table className="data-table responsive">
-              <thead><tr><th>Location</th><th>Level</th><th>Kind</th><th className="num">Units</th><th><span className="sr-only">Actions</span></th></tr></thead>
+              <thead><tr><th>Location</th><th>Level</th><th>Kind</th><th className="num">Units</th><th className="num">Capacity</th><th><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {tree.map(({ l, depth }) => (
                   <tr key={l.id}>
@@ -558,6 +561,27 @@ function WarehouseDetail({ companyId, me }: { companyId: string; me: ErpMe }) {
                     <td data-label="Level">{l.levelLabel}</td>
                     <td data-label="Kind">{setup ? <select className="select sm" aria-label={`Kind of ${l.code}`} value={l.kind} onChange={(e) => void change(l, { kind: e.target.value })}>{options(LOCATION_KINDS)}</select> : l.kindLabel}</td>
                     <td data-label="Units" className="num">{l.onHand ? qty(l.onHand) : ''}</td>
+                    <td data-label="Capacity" className="num">
+                      {setup ? (
+                        <input
+                          key={`${l.id}-${l.capacity ?? ''}`}
+                          className="input sm erp-qty-input"
+                          type="number"
+                          min={0}
+                          step="any"
+                          inputMode="decimal"
+                          aria-label={`Capacity of ${l.code} in stock units`}
+                          placeholder="No limit"
+                          defaultValue={l.capacity ?? ''}
+                          onBlur={(e) => {
+                            const v = e.target.value.trim();
+                            const next = v === '' ? null : Number(v);
+                            if (next === (l.capacity ?? null) || (next !== null && !(next >= 0))) return;
+                            void change(l, { capacity: next });
+                          }}
+                        />
+                      ) : l.capacity !== null && l.capacity !== undefined ? qty(l.capacity) : ''}
+                    </td>
                     <td className="erp-actions">
                       <a className="btn ghost sm" href={apiHref(companyId, `/locations/${l.id}/qr.svg`)} target="_blank" rel="noopener">QR</a>
                       {setup && l.level !== 'bin' ? <button className="btn ghost sm" onClick={() => setAdding({ parent: l })}><Icon name="plus" size={14} /> Inside</button> : null}
@@ -581,9 +605,10 @@ function LocationDialog({ companyId, warehouseId, parent, onClose }: { companyId
   const levels = Object.keys(LOCATION_LEVELS) as (keyof typeof LOCATION_LEVELS)[];
   const next = parent ? levels[Math.min(levels.indexOf(parent.level) + 1, levels.length - 1)] : 'store';
   const [f, setF] = useState({ code: '', name: '', level: next as string, kind: parent?.kind === 'quarantine' ? 'quarantine' : 'normal' });
+  const [capacity, setCapacity] = useState('');
   const save = async () => {
     try {
-      await post(erpPath(companyId, '/locations'), { warehouseId, parentId: parent?.id ?? null, ...f });
+      await post(erpPath(companyId, '/locations'), { warehouseId, parentId: parent?.id ?? null, ...f, capacity: capacity.trim() === '' ? null : Number(capacity) });
       toast(`Location ${f.code} added`);
       await refresh();
       onClose();
@@ -598,6 +623,7 @@ function LocationDialog({ companyId, warehouseId, parent, onClose }: { companyId
         <div className="field"><label htmlFor="loc-name">Name</label><input id="loc-name" className="input" value={f.name} maxLength={120} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
         <div className="field"><label htmlFor="loc-level">Level</label><select id="loc-level" className="select" value={f.level} onChange={(e) => setF({ ...f, level: e.target.value })}>{options(LOCATION_LEVELS)}</select></div>
         <div className="field"><label htmlFor="loc-kind">Kind</label><select id="loc-kind" className="select" value={f.kind} onChange={(e) => setF({ ...f, kind: e.target.value })}>{options(LOCATION_KINDS)}</select></div>
+        <div className="field"><label htmlFor="loc-capacity">Capacity (stock units)</label><input id="loc-capacity" className="input" type="number" min={0} step="any" inputMode="decimal" value={capacity} placeholder="No limit" onChange={(e) => setCapacity(e.target.value)} /><span className="muted small">Used by putaway rules that look for free space. Leave empty for no limit.</span></div>
       </div>
     </Modal>
   );

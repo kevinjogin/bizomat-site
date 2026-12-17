@@ -297,6 +297,8 @@ export interface Location {
   kindLabel: string;
   archived: boolean;
   onHand?: number;
+  /** How much it holds in stock units, for putaway rules; null when no limit is set. */
+  capacity?: number | null;
 }
 
 export interface StockRow {
