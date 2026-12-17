@@ -11742,6 +11742,60 @@
    "note": "Separate an undecided request from an approved amount awaiting settlement.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/plotting-a-parabolic-profile",
+   "chapter": "plot-and-audit-a-station-table",
+   "tool": "parabola-station",
+   "type": "applies",
+   "note": "Calculate the height above the baseline and the drop from the crown at a horizontal station.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/plotting-a-parabolic-profile",
+   "chapter": "check-the-direction-of-a-tangent",
+   "tool": "parabola-tangent",
+   "type": "applies",
+   "note": "Calculate the signed local slope and angle from the positive horizontal for a CAD tangent check.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/plotting-a-parabolic-profile",
+   "chapter": "choose-the-export-spacing",
+   "tool": "parabola-chord-gap",
+   "type": "applies",
+   "note": "Size a straight-segment export and compare its worst vertical gap with a candidate segment count.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/checking-a-cylindrical-helix",
+   "chapter": "unroll-the-trace-and-label-both-angles",
+   "tool": "helix-development",
+   "type": "applies",
+   "note": "Calculate developed distance, axial travel and both angle conventions for a constant-lead cylindrical helix.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/checking-a-cylindrical-helix",
+   "chapter": "locate-points-after-multiple-turns",
+   "tool": "helix-station-xyz",
+   "type": "applies",
+   "note": "Resolve the trace into signed Cartesian coordinates while retaining complete turns in the axial distance.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/checking-a-cylindrical-helix",
+   "chapter": "audit-a-segmented-3d-export",
+   "tool": "helix-chord-length",
+   "type": "applies",
+   "note": "Compare the length of a segmented 3D trace with the ideal helix over a whole number of turns.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }

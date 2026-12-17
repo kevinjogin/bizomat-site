@@ -13,7 +13,7 @@ export type CoverMotif =
   | 'gantt' | 'network'
   | 'launch' | 'exploded'
   | 'shield' | 'ledger' | 'contour' | 'funnel' | 'team' | 'venture' | 'decision' | 'compass'
-  | 'experiment' | 'orbit'
+  | 'experiment' | 'orbit' | 'parabola' | 'helix'
   | 'lens' | 'pathway'
   | 'holdings' | 'cashflow' | 'breakeven' | 'bubbles' | 'scales' | 'tender' | 'supply' | 'estimate' | 'gates' | 'handover'
   | 'expansion' | 'megaphone' | 'dialogue' | 'summit' | 'ladder' | 'streak' | 'leaf' | 'archive'
@@ -122,6 +122,8 @@ const SPECIAL_COVERS: Record<string, Look> = {
   'kanban-and-material-replenishment': { motif: 'supply', tone: 'paper' },
   'production-kitting-and-material-readiness': { motif: 'holdings', tone: 'paper' },
   'excess-and-obsolete-inventory-management': { motif: 'cashflow', tone: 'carbon' },
+  'plotting-a-parabolic-profile': { motif: 'parabola', tone: 'graphite' },
+  'checking-a-cylindrical-helix': { motif: 'helix', tone: 'carbon' },
   'manufacturing-traceability-and-product-recall-management': { motif: 'archive', tone: 'ember' },
   'warranty-management-and-cost-of-poor-quality': { motif: 'ledger', tone: 'ember' },
   'checking-a-machined-taper': { motif: 'triangle', tone: 'ember' },
@@ -1983,10 +1985,31 @@ function codebase({ r }: Ctx): Shape[] {
   return s;
 }
 
+function parabola({ r }: Ctx): Shape[] {
+  const rise = between(r, 104, 134);
+  const s = [path('M24 166H296M160 18V182', 'cl')];
+  const points = Array.from({length: 9}, (_, i) => [32+i*32, 166-rise*(1-((i-4)/4)**2)]);
+  for (const [x,y] of points) s.push(path(`M${x} 166V${y}`, 'lf dsh'));
+  s.push(path(line(points.filter((_,i) => i%2===0)), 'ln'),
+    path(`M32 166Q160 ${166-2*rise} 288 166`, 'la an-draw', true));
+  return [...s, ...points.map(([x,y]) => circle(x,y,3.4,'bxa'))];
+}
+
+function helix({ r }: Ctx): Shape[] {
+  const radius = between(r, 48, 65);
+  const trace = Array.from({length: 241}, (_,i) => {
+    const angle = Math.PI*i/40;
+    return [40+i, 100-radius*Math.sin(angle)];
+  });
+  return [path('M18 100H302', 'cl'), ...[40,120,200,280].map(x => ellipse(x,100,14,radius,'lf dsh')),
+    path(`M40 ${100-radius}H280M40 ${100+radius}H280`, 'ln'),
+    path(line(trace), 'la an-draw', true), ...[40,120,200,280].map(x => circle(x,100,3,'bxa'))];
+}
+
 const BUILDERS: Record<CoverMotif, (ctx: Ctx) => Shape[]> = {
   database, neural, integration, interface: iface, drawing, beam, geometry, fixture, production, factory,
   cycle, workflow, gauge, gantt, network, launch, exploded, shield, ledger, contour, funnel, team, venture,
-  decision, compass, experiment, orbit, lens, pathway,
+  decision, compass, experiment, orbit, parabola, helix, lens, pathway,
   holdings, cashflow, breakeven, bubbles: boomBust, scales, tender, supply, estimate, gates, handover,
   expansion, megaphone, dialogue, summit, ladder, streak, leaf, archive,
   join, locks, cube, solid: isoSolid, search, crane, geartrain, pump, lathe, barcode, specsheet,
