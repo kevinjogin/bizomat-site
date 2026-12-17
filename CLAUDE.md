@@ -391,7 +391,10 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   in, a product's own packs approved by someone else, order lines received into stock in the stock unit at a factor
   fixed at the first receipt; sales, bills of materials and manufacturing stay in the stock unit), standard cost (`docs/erp/standard-cost.md`, migration 0062: standard cost changes by element,
   rolled up from released bills of materials and routings, applied by someone other than the maker, each product's
-  history kept; the standard cost variance report; a standard never revalues stock and nothing is posted to Finance).
+  history kept; the standard cost variance report; a standard never revalues stock and nothing is posted to Finance), putaway rules (`docs/erp/putaway-rules.md`, migration 0064:
+the company's rules in order, by product type, category or family, into a fixed place, beside the same product or where
+there is most free space inside a zone, with room checked against a location's capacity in stock units; after the
+product's default location, before where it is stored the most; capacity guides putaway only and never refuses a move).
   **Example company** (owner, 14 Nov 2026; `src/worker/system/example.ts`, migration 0019): every account gets its own
   "Acme Studio (example)" of invented data in every tool on its first ERP visit, made through the app's own API; only
   its owner sees it, nobody can be invited to it, it sends no email, it is counted apart in the console, and it is
