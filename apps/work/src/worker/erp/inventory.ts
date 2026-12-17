@@ -53,6 +53,7 @@ export interface LocationRow {
   level: string;
   kind: string;
   archived_at: number | null;
+  capacity: number | null;
   warehouse_code: string;
   warehouse_name: string;
   warehouse_archived: number | null;
@@ -142,7 +143,12 @@ const locationDTO = (l: any) => ({
   kindLabel: KIND_LABELS[l.kind as keyof typeof KIND_LABELS] ?? l.kind,
   archived: !!l.archived_at,
   onHand: l.on_hand === undefined ? undefined : q6(Number(l.on_hand ?? 0)),
+  // how much it holds, in stock units, for putaway rules (putaway.ts); null when no limit is set
+  capacity: l.capacity === null || l.capacity === undefined ? null : Number(l.capacity),
 });
+
+/** A location's capacity in stock units: a positive number, or null for no limit. */
+const zCapacity = z.number().min(0).max(1e9).nullable().optional();
 
 // ------------------------------------------------------------------ warehouses and locations
 
@@ -221,7 +227,7 @@ inventoryRoutes.post('/c/:company/locations', async (c) => {
   const db = c.env.DB;
   const input = await body(
     c,
-    z.object({ warehouseId: zId, parentId: zId.nullable().optional(), code: zCode, name: zText(120).optional(), level: z.enum(LOCATION_LEVELS).optional(), kind: z.enum(LOCATION_KINDS).optional() }),
+    z.object({ warehouseId: zId, parentId: zId.nullable().optional(), code: zCode, name: zText(120).optional(), level: z.enum(LOCATION_LEVELS).optional(), kind: z.enum(LOCATION_KINDS).optional(), capacity: zCapacity }),
   );
   const w = await db.prepare('SELECT * FROM erp_warehouses WHERE company_id = ? AND id = ? AND archived_at IS NULL').bind(a.companyId, input.warehouseId).first<any>();
   if (!w) throw notFound('Warehouse');
@@ -236,18 +242,18 @@ inventoryRoutes.post('/c/:company/locations', async (c) => {
   const t = now();
   await db.batch([
     db
-      .prepare('INSERT INTO erp_locations (id, company_id, warehouse_id, parent_id, code, name, level, kind, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
-      .bind(id, a.companyId, w.id, input.parentId ?? null, input.code, input.name ?? '', input.level ?? 'bin', input.kind ?? 'normal', a.userId, t, t),
+      .prepare('INSERT INTO erp_locations (id, company_id, warehouse_id, parent_id, code, name, level, kind, capacity, created_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .bind(id, a.companyId, w.id, input.parentId ?? null, input.code, input.name ?? '', input.level ?? 'bin', input.kind ?? 'normal', input.capacity ?? null, a.userId, t, t),
     eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'location.created', entityType: 'location', entityId: id, summary: `Location ${w.code}/${input.code} created`, after: input, at: t }),
   ]);
-  return c.json(locationDTO({ id, warehouse_id: w.id, warehouse_code: w.code, parent_id: input.parentId ?? null, code: input.code, name: input.name ?? '', level: input.level ?? 'bin', kind: input.kind ?? 'normal', archived_at: null, on_hand: 0 }), 201);
+  return c.json(locationDTO({ id, warehouse_id: w.id, warehouse_code: w.code, parent_id: input.parentId ?? null, code: input.code, name: input.name ?? '', level: input.level ?? 'bin', kind: input.kind ?? 'normal', archived_at: null, on_hand: 0, capacity: input.capacity ?? null }), 201);
 });
 
 inventoryRoutes.patch('/c/:company/locations/:id', async (c) => {
   const a = await requireErp(c, 'inventory.setup');
   const db = c.env.DB;
   const l = await loadLocation(db, a.companyId, c.req.param('id'));
-  const input = await body(c, z.object({ name: zText(120).optional(), kind: z.enum(LOCATION_KINDS).optional(), archived: z.boolean().optional() }));
+  const input = await body(c, z.object({ name: zText(120).optional(), kind: z.enum(LOCATION_KINDS).optional(), archived: z.boolean().optional(), capacity: zCapacity }));
   if (input.archived === true || (input.kind && input.kind !== l.kind)) {
     const stock = await db.prepare('SELECT 1 FROM erp_stock WHERE company_id = ? AND location_id = ? AND (on_hand <> 0 OR reserved <> 0) LIMIT 1').bind(a.companyId, l.id).first();
     if (stock) badState(`Location ${l.code} holds stock: move it out before ${input.archived ? 'archiving it' : 'changing its kind'}`);
@@ -255,8 +261,8 @@ inventoryRoutes.patch('/c/:company/locations/:id', async (c) => {
   const t = now();
   await db.batch([
     db
-      .prepare('UPDATE erp_locations SET name = ?, kind = ?, archived_at = ?, updated_at = ? WHERE company_id = ? AND id = ?')
-      .bind(input.name ?? l.name, input.kind ?? l.kind, input.archived === undefined ? l.archived_at : input.archived ? (l.archived_at ?? t) : null, t, a.companyId, l.id),
+      .prepare('UPDATE erp_locations SET name = ?, kind = ?, capacity = ?, archived_at = ?, updated_at = ? WHERE company_id = ? AND id = ?')
+      .bind(input.name ?? l.name, input.kind ?? l.kind, input.capacity === undefined ? (l.capacity ?? null) : input.capacity, input.archived === undefined ? l.archived_at : input.archived ? (l.archived_at ?? t) : null, t, a.companyId, l.id),
     eventStmt(db, { companyId: a.companyId, actorId: a.userId, action: 'location.updated', entityType: 'location', entityId: l.id, summary: `Location ${l.warehouse_code}/${l.code} changed`, after: input, at: t }),
   ]);
   return c.json({ ok: true });

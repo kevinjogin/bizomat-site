@@ -157,6 +157,7 @@ function menu(module: ErpModule, o: { cad: boolean; admin: boolean; mtReports: b
           items: [
             { to: 'inventory', label: 'Stock', icon: 'layers', match: /^inventory(\/stock(\/.*)?)?$/ },
             { to: 'inventory/warehouses', label: 'Warehouses', icon: 'map' },
+            { to: 'inventory/putaway', label: 'Putaway rules', icon: 'inbox' },
             { to: 'inventory/movements', label: 'Movements', icon: 'activity' },
             { to: 'inventory/adjustments', label: 'Adjustments', icon: 'edit' },
             { to: 'inventory/counts', label: 'Counts', icon: 'checkSquare' },

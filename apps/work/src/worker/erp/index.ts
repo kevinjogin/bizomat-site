@@ -17,6 +17,7 @@
 
 import { supplierPortalStaffRoutes } from './supplier-portal';
 import { replenishRoutes } from './replenish';
+import { putawayRoutes } from './putaway';
 import { Hono } from 'hono';
 import { z } from 'zod';
 import type { AppEnv } from '../env';
@@ -279,7 +280,8 @@ erpRoutes.route('/', supplyReportRoutes);
 erpRoutes.route('/', objectRoutes);
 // The supplier portal's side for buyers (flag supplier_portal, off): invitations and answers (supplier-portal.ts).
 erpRoutes.route('/', supplierPortalStaffRoutes);
-// Putaway suggestions and replenishment to maximum levels (replenish.ts).
+// Putaway suggestions and rules (putaway.ts) and replenishment to maximum levels (replenish.ts).
+erpRoutes.route('/', putawayRoutes);
 erpRoutes.route('/', replenishRoutes);
 // Product Management: sales and margin analysis, and stock against sales
 erpRoutes.route('/', analysisRoutes);

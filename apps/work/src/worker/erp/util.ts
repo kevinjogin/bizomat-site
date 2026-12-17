@@ -107,6 +107,7 @@ export interface ErpEvent {
     | 'receipt'
     | 'warehouse'
     | 'location'
+    | 'putaway_rule'
     | 'stock'
     | 'adjustment'
     | 'count'

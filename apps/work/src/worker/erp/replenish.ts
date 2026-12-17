@@ -1,8 +1,7 @@
-// Putaway suggestions and replenishment (batch 2, item 6; catalogue 49 and 53).
+// Replenishment (batch 2, item 6; catalogue 53). Putaway suggestions moved to putaway.ts with the putaway rules.
 //
-//   Putaway    where a received product goes when nobody chooses: the product's default location, else the open
-//              location where it is already stored the most (never quarantine, scrap or dispatch), else the
-//              warehouse's receiving area. A goods receipt uses it (purchasing.ts) and the receipt screen shows it.
+//   Putaway    where a received product goes when nobody chooses: see putaway.ts (default location, the company's
+//              putaway rules, where it is stored the most, the receiving area).
 //   Replenish  every stocked product whose available stock and what is on order is at or below its reorder point,
 //              ordered up to its maximum level, on one draft requisition through the requisition code
 //              (procurement.ts), so it is approved as any other. A product already on an open requisition, an open
@@ -24,42 +23,8 @@ import { createRequisition } from './procurement';
 
 export const replenishRoutes = new Hono<AppEnv>();
 
-export interface Putaway {
-  locationId: string;
-  label: string;
-  reason: string;
-}
-
-/** The suggested location for a product (in one warehouse when given). */
-export async function putawayFor(db: D1Database, companyId: string, productId: string, warehouseId?: string | null): Promise<Putaway | null> {
-  const wh = warehouseId ? ' AND l.warehouse_id = ?' : '';
-  const whArgs = warehouseId ? [warehouseId] : [];
-  const def = await db
-    .prepare(`SELECT l.id, l.code, l.name FROM erp_product_stock ps JOIN erp_locations l ON l.company_id = ps.company_id AND l.id = ps.default_location_id WHERE ps.company_id = ? AND ps.product_id = ? AND l.archived_at IS NULL${wh}`)
-    .bind(companyId, productId, ...whArgs)
-    .first<{ id: string; code: string; name: string }>();
-  if (def) return { locationId: def.id, label: `${def.code}${def.name ? ` ${def.name}` : ''}`, reason: 'The product’s default location' };
-  const most = await db
-    .prepare(`SELECT l.id, l.code, l.name, SUM(s.on_hand) AS q FROM erp_stock s JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id WHERE s.company_id = ? AND s.product_id = ? AND s.on_hand > 0 AND l.archived_at IS NULL AND l.kind IN ('normal','finished_goods')${wh} GROUP BY l.id ORDER BY q DESC, l.code LIMIT 1`)
-    .bind(companyId, productId, ...whArgs)
-    .first<{ id: string; code: string; name: string; q: number }>();
-  if (most) return { locationId: most.id, label: `${most.code}${most.name ? ` ${most.name}` : ''}`, reason: `Where it is stored the most (${q6(most.q)} on hand)` };
-  const recv = await db
-    .prepare(`SELECT l.id, l.code, l.name FROM erp_locations l JOIN erp_warehouses w ON w.company_id = l.company_id AND w.id = l.warehouse_id WHERE l.company_id = ? AND l.kind = 'receiving' AND l.archived_at IS NULL AND w.archived_at IS NULL${wh} ORDER BY l.code LIMIT 1`)
-    .bind(companyId, ...whArgs)
-    .first<{ id: string; code: string; name: string }>();
-  if (recv) return { locationId: recv.id, label: `${recv.code}${recv.name ? ` ${recv.name}` : ''}`, reason: 'The receiving area: the product is not stored anywhere yet' };
-  return null;
-}
-
-replenishRoutes.get('/c/:company/inventory/putaway', async (c) => {
-  const a = await requireErp(c, 'inventory.view');
-  const ids = (c.req.query('productIds') ?? '').split(',').map((x) => x.trim()).filter((x) => /^[A-Za-z0-9_-]{1,64}$/.test(x)).slice(0, 100);
-  const warehouseId = c.req.query('warehouseId') || null;
-  const out: Record<string, Putaway | null> = {};
-  for (const id of ids) out[id] = await putawayFor(c.env.DB, a.companyId, id, warehouseId);
-  return c.json({ suggestions: out });
-});
+// Putaway lives in putaway.ts since the putaway rules (batch B2); kept here for the callers that import it from here.
+export { putawayFor, type Putaway } from './putaway';
 
 // ------------------------------------------------------------------ replenishment
 

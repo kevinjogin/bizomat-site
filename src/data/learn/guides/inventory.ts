@@ -12,6 +12,7 @@ const guide: Guide = {
   purpose: [
     'See on hand, reserved, available, in quarantine and on order for each product.',
     'Set up warehouses and locations, and print their QR labels.',
+    'Decide where received goods go with putaway rules, by product type, category or family.',
     'Issue, move, reserve, quarantine, return and scrap stock.',
     'Correct stock with adjustments, and check it with stocktakes and cycle counts.',
     'Value stock by weighted average or first in, first out.',
@@ -29,7 +30,7 @@ const guide: Guide = {
     path: ['KEVOS® ERP', 'Warehouse', 'Stock'],
     href: 'https://bizomat.ai/erp/inventory',
     label: 'Open Inventory',
-    note: 'Choose Warehouse in the module rail, then Stock in its side menu. Under Stock the side menu lists Stock, Warehouses, Movements, Adjustments, Counts, Valuation, Units of measure and Warehouse screen.',
+    note: 'Choose Warehouse in the module rail, then Stock in its side menu. Under Stock the side menu lists Stock, Warehouses, Putaway rules, Movements, Adjustments, Counts, Valuation, Units of measure and Warehouse screen.',
   },
   tutorials: [
     {
@@ -50,7 +51,7 @@ const guide: Guide = {
         },
         {
           title: 'Add its locations',
-          body: 'Open the warehouse and choose Add a location. Give a Code, a Name, the Level (Store, Zone, Rack, Shelf or Bin) and the Kind (Normal, Quarantine, Work in progress, Finished goods, Receiving or Dispatch). Choose Add. Use Inside on a location to add one within it, so stores hold zones, racks, shelves and bins.',
+          body: 'Open the warehouse and choose Add a location. Give a Code, a Name, the Level (Store, Zone, Rack, Shelf or Bin), the Kind (Normal, Quarantine, Work in progress, Finished goods, Receiving or Dispatch) and, if putaway rules should look for free space there, its Capacity in stock units. Choose Add. The Capacity column of the warehouse’s locations changes it later. Use Inside on a location to add one within it, so stores hold zones, racks, shelves and bins.',
           where: 'Add a location',
         },
         {
@@ -65,6 +66,39 @@ const guide: Guide = {
         },
       ],
       after: 'Goods come in from purchase order receipts (see /learn/procurement/), returns and adjustments.',
+    },
+    {
+      id: 'putaway-rules',
+      title: 'Decide where received goods go with putaway rules',
+      outcome: 'Goods received without a chosen location go to the right zone, rack or bin, with room checked for the quantity, and you can see why for any product.',
+      needs: 'Warehouse manager or ERP administrator to set up rules. Anyone who can see stock can try a product.',
+      steps: [
+        {
+          title: 'Give the locations a capacity',
+          body: 'Open the warehouse on the Warehouses tab and type a Capacity for the bins and shelves that rules should fill, in stock units. Leave it empty for no limit. Capacity guides putaway only: it never stops a move or a receipt.',
+          where: 'Capacity',
+        },
+        {
+          title: 'Choose New rule',
+          body: 'Open Putaway rules and choose New rule. Give it a Name, then choose who it is For: Every product, a Product type, a Category or a Family.',
+          where: 'New rule',
+        },
+        {
+          title: 'Choose the location and how it puts away',
+          body: 'Choose the Location, usually a zone or a rack, and how it Puts away: In this location; With the same product, inside it (where most of the product already is); or Where there is most free space, inside it (only locations with a capacity count). Choose Add rule. New rules go to the bottom of the list.',
+          where: 'Puts away',
+        },
+        {
+          title: 'Put the rules in order',
+          body: 'Rules are tried from the top. Use the up and down arrows to move a rule. Put the narrow rules (a category or a family) above the broad ones (Every product). Pause stops a rule without losing it; Resume brings it back.',
+        },
+        {
+          title: 'Try a product',
+          body: 'Under Try a product, choose a product and, if you like, the Quantity received. You see where it would go and every step that was tried: the product’s default location, each rule and what it found, where it is stored the most and the receiving area. Nothing is moved.',
+          where: 'Try a product',
+        },
+      ],
+      after: 'A goods receipt line with no location chosen goes where Try a product says, for the quantity received. The product’s own default location (Stock settings, Usual location) always comes before the rules.',
     },
     {
       id: 'move-stock',
@@ -232,6 +266,9 @@ const guide: Guide = {
     { label: 'Stock settings', does: 'Sets lot, serial and expiry tracking, inspection on receipt, reorder point, minimum, maximum and usual location for a product.', when: 'Before the first receipt of a product.' },
     { label: 'New warehouse', does: 'Adds a warehouse.', when: 'When stock is kept in a new place.' },
     { label: 'Add a location', does: 'Adds a location, or with Inside one within another.', when: 'To build the store, zone, rack, shelf and bin tree.' },
+    { label: 'New rule', does: 'Adds a putaway rule: who it is for, the location and how it puts away.', when: 'To send a product type, a category or a family to its own zone or rack.', after: 'The rule goes to the bottom of the list; move it up with the arrows.' },
+    { label: 'Pause', does: 'Stops a putaway rule from being used, without archiving it. Resume brings it back.', when: 'While a zone is being reorganised.' },
+    { label: 'Try a product', does: 'Shows where a delivery of a product would go and why, step by step.', when: 'Before relying on a new rule, or to explain a suggestion.', after: 'Nothing is moved.' },
     { label: 'Print QR labels', does: 'Shows every location’s QR label for printing.', when: 'After setting up locations, for the warehouse screen.' },
     { label: 'New adjustment', does: 'Corrects stock up or down with a reason.', when: 'When stock does not match what is there.', after: 'Above the threshold it waits for a warehouse manager.' },
     { label: 'New count', does: 'Opens a stocktake or a cycle count with the quantities at that moment.', when: 'To check stock against the shelves.' },
@@ -247,7 +284,8 @@ const guide: Guide = {
       a: 'Yes. Record the box as a unit conversion of the product in Warehouse, Units of measure, and have someone else approve it. A purchase order line in boxes is then received into stock in each, at the price of a box divided by the number in it. Grams and kilograms, metres and millimetres, litres and millilitres, and a dozen and each convert on their own. Sales orders, bills of materials and manufacturing use the product’s stock unit.',
     },
     { q: 'How do I reorder what is running low?', a: 'Open Stock, Replenishment. It lists every product whose available stock and what is on order is at or below its reorder point, and what would bring it up to its maximum level. Choose Draft a requisition: one draft requisition is made for them, approved as any other. A product already on an open requisition is not asked for twice; one without a maximum level is listed and not ordered.' },
-    { q: 'Where does a received item go if I do not choose?', a: 'To the product’s default location, else where it is already stored the most, else the warehouse’s receiving area. The receipt shows the suggestion as Suggested.' },
+    { q: 'Where does a received item go if I do not choose?', a: 'To the product’s default location; else the first putaway rule, from the top, that matches the product and finds room for the quantity; else where it is already stored the most; else the warehouse’s receiving area. The receipt shows the suggestion as Suggested, and Putaway rules, Try a product shows each step.' },
+    { q: 'Does a location’s capacity stop goods being put there?', a: 'No. Capacity, in stock units of any product, only guides putaway rules: a rule passes over a place without room. Moves, receipts and adjustments to a chosen location are never refused for capacity. Capacity by volume or weight is not built.' },
     {
       q: 'Why can I not issue more than is on hand?',
       a: 'Stock never goes below zero while the company’s setting Allow stock below zero is off (it is off by default). If two people issue the last unit at the same moment, one of them is refused. An ERP administrator can allow negative stock; turning it off again is refused while any stock is below zero.',
@@ -294,7 +332,8 @@ const guide: Guide = {
     'stock', 'inventory', 'warehouse', 'bin', 'location', 'stock on hand', 'SOH', 'stocktake', 'cycle count',
     'stock adjustment', 'write-off', 'scrap', 'quarantine', 'reservation', 'lot', 'batch', 'serial number', 'expiry',
     'FIFO', 'weighted average', 'valuation', 'traceability', 'QR code', 'barcode', 'reorder point',
-    'unit of measure', 'UOM', 'unit conversion', 'pack size', 'carton',
+    'unit of measure', 'UOM', 'unit conversion', 'pack size', 'carton', 'putaway', 'put away', 'putaway rules',
+    'bin capacity', 'slotting', 'directed putaway',
   ],
   sources: [
     'apps/work/src/client/system/erp/Inventory.tsx',
@@ -305,6 +344,9 @@ const guide: Guide = {
     'apps/work/src/worker/erp/access.ts',
     'apps/work/src/worker/erp/stock.ts',
     'apps/work/src/worker/erp/inventory.ts',
+    'apps/work/src/client/system/erp/Putaway.tsx',
+    'apps/work/src/worker/erp/putaway.ts',
+    'docs/erp/putaway-rules.md',
     'apps/work/src/shared/erp-uom.ts',
     'apps/work/src/worker/erp/uom.ts',
     'apps/work/src/shared/erp-objects/defs/purchasing.ts',
@@ -313,7 +355,7 @@ const guide: Guide = {
     'docs/erp/STATUS.md',
     'src/data/erp-capabilities.ts',
   ],
-  updated: '2026-12-11',
+  updated: '2026-12-17',
 };
 
 export default guide;
