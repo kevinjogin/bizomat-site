@@ -244,14 +244,15 @@ const ruleDTO = (r: any) => ({
   warehouseId: r.warehouse_id,
   warehouseCode: r.warehouse_code,
   locationId: r.location_id,
-  location: label(r),
+  location: label({ code: r.location_code, name: r.location_name, warehouse_code: r.warehouse_code }),
   locationArchived: !!r.location_archived,
   strategy: r.strategy,
   strategyLabel: STRATEGY_LABELS[r.strategy as keyof typeof STRATEGY_LABELS] ?? r.strategy,
   active: !!r.active,
 });
 
-const RULE_SELECT = `SELECT r.*, l.code, l.name, l.archived_at AS location_archived, w.code AS warehouse_code
+// the location's code and name under their own names: l.name would hide the rule's own name
+const RULE_SELECT = `SELECT r.*, l.code AS location_code, l.name AS location_name, l.archived_at AS location_archived, w.code AS warehouse_code
   FROM erp_putaway_rules r JOIN erp_locations l ON l.company_id = r.company_id AND l.id = r.location_id JOIN erp_warehouses w ON w.company_id = r.company_id AND w.id = r.warehouse_id`;
 
 putawayRoutes.get('/c/:company/inventory/putaway-rules', async (c) => {
