@@ -16,6 +16,7 @@ import { applyCharges, shareCharges } from '../landed-cost';
 import { loadSettings } from '../settings';
 import { clean, normUnit, standardFactor, trimNum } from '../../../shared/erp-uom';
 import { ELEMENTS, ROLLING, applyStmts, checkBeforeApply, productsById } from '../standard-cost';
+import { checkTransfer } from '../transfers';
 
 export interface HookCtx {
   env: Env;
@@ -547,6 +548,12 @@ const COMPUTE: Record<string, Compute> = {
     d.creditValue = total;
     d.summary = `${label(ctx, 'purchaseOrder')}: ${opt(ctx, 'reason').toLowerCase()}`;
   },
+  tr_order: async (ctx) => {
+    ctx.lines = await checkTransfer(ctx.db, ctx.a, ctx.recordId, ctx.data, ctx.lines ?? [], ctx.before, ctx.before ? parseJson<Data>(ctx.before.data_json, {}) : null);
+    const lines = ctx.lines ?? [];
+    const code = (k: string) => (ctx.labels[k] ?? '').split(' ')[0];
+    ctx.data.summary = `${code('fromWarehouse')} to ${code('toWarehouse')}: ${lines.length} ${lines.length === 1 ? 'line' : 'lines'}`;
+  },
   pc_contract: async (ctx) => {
     const d = ctx.data;
     order(d.validFrom, d.validTo, 'The contract ends before it starts');
@@ -680,6 +687,9 @@ const BEFORE: Record<string, Before> = {
   },
   pr_return: (ctx) => {
     if (ctx.t.key === 'approve' && !(ctx.lines ?? []).length) badState('Add the goods to return first');
+  },
+  tr_order: (ctx) => {
+    if (ctx.t.key === 'approve' && !(ctx.lines ?? []).length) badState('Add the goods to transfer first');
   },
   pc_contract: (ctx) => {
     if (ctx.t.key === 'activate' && !(ctx.lines ?? []).length) badState('Agree at least one product first');

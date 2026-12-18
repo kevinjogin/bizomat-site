@@ -27,6 +27,7 @@ import { StockOps, onceStmt, runStock } from '../stock';
 import { debitNotePdf } from '../print';
 import { convertQty, trimNum } from '../../../shared/erp-uom';
 import { ROLLING, rollUpLines } from '../standard-cost';
+import { inTransitRows, receiveTransfer, shipTransfer, writeOffTransfer } from '../transfers';
 
 export interface ActionResult {
   record?: RecordRow;
@@ -297,6 +298,25 @@ const ACTIONS: Record<string, Action> = {
       eventStmt(db, { companyId: c.a.companyId, actorId: c.a.userId, action: 'file.uploaded', entityType: 'record', entityId: c.row.id, summary: `Debit note made for ${c.def.label.toLowerCase()} ${c.row.number}`, after: { file: id, name, size: pdf.byteLength }, at: t }),
     ]);
     return { record: c.row, message: `${name} is under Files: download it and send it to the supplier.`, result: { fileId: id } };
+  },
+
+  // transfer orders between sites (transfers.ts): each step moves stock in one transaction
+  'tr_order.ship': async (c) => {
+    const r = await shipTransfer({ db: c.env.DB, a: c.a, def: c.def, row: c.row, data: c.data, input: c.input });
+    return { record: await loadRow(c.env.DB, c.a.companyId, c.def, c.row.id), message: r.message };
+  },
+  'tr_order.receive': async (c) => {
+    const r = await receiveTransfer({ db: c.env.DB, a: c.a, def: c.def, row: c.row, data: c.data, input: c.input });
+    return { record: await loadRow(c.env.DB, c.a.companyId, c.def, c.row.id), message: r.message };
+  },
+  'tr_order.write_off': async (c) => {
+    const r = await writeOffTransfer({ db: c.env.DB, a: c.a, def: c.def, row: c.row, data: c.data, input: c.input });
+    return { record: await loadRow(c.env.DB, c.a.companyId, c.def, c.row.id), message: r.message };
+  },
+  'tr_order.in_transit': async (c) => {
+    const rows = await inTransitRows(c.env.DB, c.a, c.row);
+    if (!rows.length) badState('Nothing has been shipped on this order yet');
+    return { message: `${rows.length} ${rows.length === 1 ? 'part' : 'parts'} shipped on ${c.row.number}`, result: rows };
   },
 
   'uom_conversion.convert': async (c) => {

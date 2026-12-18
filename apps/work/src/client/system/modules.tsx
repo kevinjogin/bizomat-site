@@ -23,7 +23,7 @@ export function moduleOf(rest: string): ErpModule {
   if (/^(products\/(changes|documents|cad)|cad|engineering|manufacturing|quality)(\/|$)/.test(r)) return 'engineering';
   if (/^(products|m\/standard_cost|erp-reports\/standard-cost-variance)(\/|$)/.test(r)) return 'product';
   if (/^(procurement|m\/(purchase_contracts|purchase_returns|landed_cost|matching))(\/|$)/.test(r)) return 'procurement';
-  if (/^(inventory|supply-chain|warehouse|m\/units)(\/|$)/.test(r)) return 'warehouse';
+  if (/^(inventory|supply-chain|warehouse|m\/(units|transfers))(\/|$)/.test(r)) return 'warehouse';
   if (/^maintenance(\/|$)/.test(r)) return 'maintenance';
   if (/^whs(\/|$)/.test(r)) return 'whs';
   if (/^marketplace(\/|$)/.test(r)) return 'marketplace';
@@ -158,6 +158,7 @@ function menu(module: ErpModule, o: { cad: boolean; admin: boolean; mtReports: b
             { to: 'inventory', label: 'Stock', icon: 'layers', match: /^inventory(\/stock(\/.*)?)?$/ },
             { to: 'inventory/warehouses', label: 'Warehouses', icon: 'map' },
             { to: 'inventory/putaway', label: 'Putaway rules', icon: 'inbox' },
+            { to: 'm/transfers', label: 'Transfer orders', icon: 'refresh' },
             { to: 'inventory/movements', label: 'Movements', icon: 'activity' },
             { to: 'inventory/adjustments', label: 'Adjustments', icon: 'edit' },
             { to: 'inventory/counts', label: 'Counts', icon: 'checkSquare' },

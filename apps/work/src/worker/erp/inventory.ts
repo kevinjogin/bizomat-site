@@ -54,6 +54,8 @@ export interface LocationRow {
   kind: string;
   archived_at: number | null;
   capacity: number | null;
+  /** The warehouse's in-transit location (transfer orders, batch B2): goods there move only on their order. */
+  in_transit?: number;
   warehouse_code: string;
   warehouse_name: string;
   warehouse_archived: number | null;
@@ -145,6 +147,8 @@ const locationDTO = (l: any) => ({
   onHand: l.on_hand === undefined ? undefined : q6(Number(l.on_hand ?? 0)),
   // how much it holds, in stock units, for putaway rules (putaway.ts); null when no limit is set
   capacity: l.capacity === null || l.capacity === undefined ? null : Number(l.capacity),
+  // the warehouse's in-transit location (transfer orders): goods there move only on their order
+  inTransit: !!l.in_transit,
 });
 
 /** A location's capacity in stock units: a positive number, or null for no limit. */
@@ -254,6 +258,7 @@ inventoryRoutes.patch('/c/:company/locations/:id', async (c) => {
   const db = c.env.DB;
   const l = await loadLocation(db, a.companyId, c.req.param('id'));
   const input = await body(c, z.object({ name: zText(120).optional(), kind: z.enum(LOCATION_KINDS).optional(), archived: z.boolean().optional(), capacity: zCapacity }));
+  if (l.in_transit && input.kind && input.kind !== l.kind) badState('The in-transit location of transfer orders keeps its kind');
   if (input.archived === true || (input.kind && input.kind !== l.kind)) {
     const stock = await db.prepare('SELECT 1 FROM erp_stock WHERE company_id = ? AND location_id = ? AND (on_hand <> 0 OR reserved <> 0) LIMIT 1').bind(a.companyId, l.id).first();
     if (stock) badState(`Location ${l.code} holds stock: move it out before ${input.archived ? 'archiving it' : 'changing its kind'}`);
@@ -628,6 +633,7 @@ inventoryRoutes.post('/c/:company/stock/:op', async (c) => {
   const settings = await loadSettings(db, a.companyId);
   const incoming = op === 'customer-return';
   const { p, l, key } = await stockKey(db, a.companyId, input, { incoming, quantity: input.quantity, expiry: input.expiry ?? null });
+  if (l.in_transit) badState('Goods in transit are received, or written off, on their transfer order');
   const ops = new StockOps(db, a, settings);
   const before: D1PreparedStatement[] = [];
   if (input.requestKey) before.push(onceStmt(db, a.companyId, `stock-op:${input.requestKey}`, ops.t));
@@ -639,6 +645,7 @@ inventoryRoutes.post('/c/:company/stock/:op', async (c) => {
   } else if (op === 'transfer' || op === 'quarantine' || op === 'release') {
     const to = await loadLocation(db, a.companyId, input.toLocationId);
     if (to.archived_at || to.warehouse_archived) throw new HttpError(400, `Location ${to.code} is archived`);
+    if (to.in_transit) badState('Goods go into transit only on a transfer order');
     if (op === 'quarantine' && to.kind !== 'quarantine') throw new HttpError(400, `${to.code} is not a quarantine location`);
     if (op === 'release' && l.kind !== 'quarantine') throw new HttpError(400, `${l.code} is not a quarantine location`);
     if (op === 'release' && to.kind === 'quarantine') throw new HttpError(400, 'Release it to a location outside quarantine');
@@ -687,7 +694,7 @@ const reservationDTO = (r: any) => ({
   reference: r.reference,
   // The order that holds it (a sales order, a maintenance work order or a manufacturing order): such stock is issued or
   // released there, never here.
-  heldBy: r.held_so ? { kind: 'sales_order', number: r.held_so } : r.held_wo ? { kind: 'work_order', number: r.held_wo } : r.held_mo ? { kind: 'manufacturing_order', number: r.held_mo } : null,
+  heldBy: r.held_so ? { kind: 'sales_order', number: r.held_so } : r.held_wo ? { kind: 'work_order', number: r.held_wo } : r.held_mo ? { kind: 'manufacturing_order', number: r.held_mo } : r.held_tr ? { kind: 'transfer_order', number: r.held_tr } : null,
   byName: r.by_name ?? null,
   createdAt: r.created_at,
 });
@@ -695,7 +702,8 @@ const reservationDTO = (r: any) => ({
 const RES_SELECT = `SELECT r.*, s.lot, s.serial, s.location_id, p.number AS product_number, p.name AS product_name, l.code AS location_code, w.code AS warehouse_code, u.name AS by_name,
     (SELECT so.number FROM erp_so_allocations xa JOIN erp_so_lines sl ON sl.company_id = xa.company_id AND sl.id = xa.so_line_id JOIN erp_sales_orders so ON so.company_id = sl.company_id AND so.id = sl.so_id WHERE xa.company_id = r.company_id AND xa.reservation_id = r.id) AS held_so,
     (SELECT mw.number FROM mt_wo_reservations xw JOIN mt_work_orders mw ON mw.company_id = xw.company_id AND mw.id = xw.work_order_id WHERE xw.company_id = r.company_id AND xw.reservation_id = r.id) AS held_wo,
-    (SELECT mo.number FROM erp_mo_reservations xo JOIN erp_mfg_orders mo ON mo.company_id = xo.company_id AND mo.id = xo.mo_id WHERE xo.company_id = r.company_id AND xo.reservation_id = r.id) AS held_mo
+    (SELECT mo.number FROM erp_mo_reservations xo JOIN erp_mfg_orders mo ON mo.company_id = xo.company_id AND mo.id = xo.mo_id WHERE xo.company_id = r.company_id AND xo.reservation_id = r.id) AS held_mo,
+    (SELECT tr.number FROM erp_transfer_holds xt JOIN erp_objects tr ON tr.company_id = xt.company_id AND tr.id = xt.record_id WHERE xt.company_id = r.company_id AND xt.reservation_id = r.id) AS held_tr
   FROM erp_reservations r JOIN erp_stock s ON s.company_id = r.company_id AND s.id = r.stock_id JOIN erp_products p ON p.company_id = r.company_id AND p.id = r.product_id
   JOIN erp_locations l ON l.company_id = s.company_id AND l.id = s.location_id JOIN erp_warehouses w ON w.company_id = l.company_id AND w.id = l.warehouse_id LEFT JOIN users u ON u.id = r.created_by`;
 
@@ -763,6 +771,8 @@ inventoryRoutes.post('/c/:company/reservations/:id/:action{release|issue}', asyn
     .bind(a.companyId, r.id)
     .first<{ number: string }>();
   if (mo) badState(`This stock is reserved for manufacturing order ${mo.number}: issue it to the order, or complete or cancel the order, in Manufacturing`);
+  // Batch B2: goods in transit on a transfer order are released only by receiving them (or writing them off) on the order
+  if (r.held_tr) badState(`This stock is in transit on transfer order ${r.held_tr}: receive it on the order`);
   const open = q6(r.quantity - r.issued_qty - r.released_qty);
   const input = await body(c, z.object({ quantity: zQ.optional(), reason: zText(500).optional() }));
   const qn = input.quantity ?? open;
@@ -856,6 +866,7 @@ inventoryRoutes.post('/c/:company/adjustments', async (c) => {
     }),
   );
   const { p, l, key } = await stockKey(db, a.companyId, input, { incoming: input.quantity > 0, quantity: Math.abs(input.quantity), expiry: input.expiry ?? null });
+  if (l.in_transit) badState('Goods in transit are received, or written off as lost, on their transfer order');
   const settings = await loadSettings(db, a.companyId);
   const ops = new StockOps(db, a, settings);
   const cost = input.quantity > 0 && input.unitCostCents !== undefined && input.unitCostCents !== null ? input.unitCostCents : await ops.currentCost(p.id);

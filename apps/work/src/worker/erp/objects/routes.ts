@@ -554,7 +554,7 @@ objectRoutes.delete('/c/:company/x/files/:id', async (c) => {
 objectRoutes.get('/c/:company/x/lookup/:kind', async (c) => {
   const a = await enter(c);
   const kind = decodeURIComponent(c.req.param('kind')) as RefKind;
-  const known = ['user', 'customer', 'supplier', 'product', 'warehouse', 'asset', 'project', 'department', 'purchase_order', 'sales_order', 'mfg_order', 'shipment', 'fin_workspace'];
+  const known = ['user', 'customer', 'supplier', 'product', 'warehouse', 'location', 'asset', 'project', 'department', 'purchase_order', 'sales_order', 'mfg_order', 'shipment', 'fin_workspace'];
   if (!known.includes(kind) && !(kind.startsWith('obj:') && OBJECT_BY_KEY[kind.slice(4)])) throw notFound('Lookup');
   const id = c.req.query('id');
   if (id) {
