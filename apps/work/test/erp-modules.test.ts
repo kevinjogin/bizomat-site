@@ -521,7 +521,8 @@ describe('every kind of record', () => {
       const m = await owner.json('GET', erp(co, `/x/m/${def.module}`));
       expect(m.objects.some((o: any) => o.key === def.key)).toBe(true);
     }
-    expect(skipped).toEqual(['im_match', 'pr_return', 'lc_voucher']);
+    // a transfer order needs warehouses with stock: tested in test/erp-transfers.test.ts
+    expect(skipped).toEqual(['im_match', 'pr_return', 'lc_voucher', 'tr_order']);
     const mods = await owner.json('GET', erp(co, '/x/modules'));
     expect(mods.modules.every((m: any) => m.opens)).toBe(true);
   });
