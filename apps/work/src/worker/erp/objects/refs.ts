@@ -1,6 +1,6 @@
 // References from the modules framework's records to shared master records: people, departments, customers (the
 // company's one customer record: its CRM companies and the Finance customers they are billed as), suppliers, products,
-// warehouses, maintenance assets, Projects boards, ERP orders and shipments, Finance business workspaces (a legal entity's
+// warehouses and their locations, maintenance assets, Projects boards, ERP orders and shipments, Finance business workspaces (a legal entity's
 // books, which may be another company's: only those the person may read there), and other framework records. Nothing is
 // copied: a record keeps the id and the label it was given (erp_object_refs), and every new reference is checked to belong
 // to the same company, with the tool's own permissions where it has them (the CRM and Finance).
@@ -107,6 +107,14 @@ export async function lookup(db: D1Database, a: ErpAccess, user: User, kind: Ref
     case 'warehouse': {
       const rows = await db.prepare("SELECT id, code, name FROM erp_warehouses WHERE company_id = ? AND archived_at IS NULL AND lower(code || ' ' || name) LIKE ? ORDER BY code LIMIT ?").bind(a.companyId, like, limit).all<any>();
       return rows.results.map((r) => ({ id: r.id, label: `${r.code} ${r.name}` }));
+    }
+    case 'location': {
+      // open locations in open warehouses, never an in-transit one (transfer orders keep goods there themselves)
+      const rows = await db
+        .prepare("SELECT l.id, l.code, l.name, l.kind, w.code AS wcode FROM erp_locations l JOIN erp_warehouses w ON w.company_id = l.company_id AND w.id = l.warehouse_id WHERE l.company_id = ? AND l.archived_at IS NULL AND w.archived_at IS NULL AND l.in_transit = 0 AND lower(w.code || '/' || l.code || ' ' || l.name) LIKE ? ORDER BY w.code, l.code LIMIT ?")
+        .bind(a.companyId, like, limit)
+        .all<any>();
+      return rows.results.map((r) => ({ id: r.id, label: `${r.wcode}/${r.code}${r.name ? ` ${r.name}` : ''}`, sub: r.kind === 'normal' ? undefined : String(r.kind).replace(/_/g, ' ') }));
     }
     case 'asset': {
       const rows = await db.prepare('SELECT id, number, name FROM mt_assets WHERE company_id = ? AND archived_at IS NULL AND search LIKE ? ORDER BY number LIMIT ?').bind(a.companyId, like, limit).all<any>();
@@ -216,6 +224,10 @@ export async function checkRef(db: D1Database, a: ErpAccess, user: User, kind: R
     case 'warehouse': {
       const r = await one('SELECT code, name FROM erp_warehouses WHERE company_id = ? AND id = ? AND archived_at IS NULL', a.companyId, id);
       return r ? `${r.code} ${r.name}` : bad();
+    }
+    case 'location': {
+      const r = await one('SELECT l.code, l.name, w.code AS wcode FROM erp_locations l JOIN erp_warehouses w ON w.company_id = l.company_id AND w.id = l.warehouse_id WHERE l.company_id = ? AND l.id = ? AND l.archived_at IS NULL AND w.archived_at IS NULL AND l.in_transit = 0', a.companyId, id);
+      return r ? `${r.wcode}/${r.code}${r.name ? ` ${r.name}` : ''}` : bad();
     }
     case 'asset': {
       const r = await one('SELECT number, name FROM mt_assets WHERE company_id = ? AND id = ? AND archived_at IS NULL', a.companyId, id);

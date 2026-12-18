@@ -109,7 +109,7 @@ export function useLocations(companyId: string, warehouseId = '') {
   return useQuery({ queryKey: ['erp', companyId, 'locations', warehouseId || 'all'], queryFn: () => get<{ locations: Location[]; levels: { value: string; label: string }[]; kinds: { value: string; label: string }[] }>(erpPath(companyId, `/locations${warehouseId ? `?warehouseId=${warehouseId}` : ''}`)) });
 }
 
-const locLabel = (l: Location) => `${l.fullCode}${l.name ? ` ${l.name}` : ''}${l.kind !== 'normal' ? ` (${l.kindLabel})` : ''}`;
+const locLabel = (l: Location) => `${l.fullCode}${l.name ? ` ${l.name}` : ''}${l.inTransit ? ' (In transit)' : l.kind !== 'normal' ? ` (${l.kindLabel})` : ''}`;
 
 // ------------------------------------------------------------------ stock
 
@@ -559,7 +559,7 @@ function WarehouseDetail({ companyId, me }: { companyId: string; me: ErpMe }) {
                   <tr key={l.id}>
                     <td data-label="Location"><div className={`erp-indent erp-d${Math.min(depth, 6)}`}><span className="mt-num">{l.code}</span> {l.name}</div></td>
                     <td data-label="Level">{l.levelLabel}</td>
-                    <td data-label="Kind">{setup ? <select className="select sm" aria-label={`Kind of ${l.code}`} value={l.kind} onChange={(e) => void change(l, { kind: e.target.value })}>{options(LOCATION_KINDS)}</select> : l.kindLabel}</td>
+                    <td data-label="Kind">{l.inTransit ? <span className="badge" title="Goods shipped on transfer orders wait here until they are received">In transit</span> : setup ? <select className="select sm" aria-label={`Kind of ${l.code}`} value={l.kind} onChange={(e) => void change(l, { kind: e.target.value })}>{options(LOCATION_KINDS)}</select> : l.kindLabel}</td>
                     <td data-label="Units" className="num">{l.onHand ? qty(l.onHand) : ''}</td>
                     <td data-label="Capacity" className="num">
                       {setup ? (

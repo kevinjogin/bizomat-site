@@ -299,6 +299,8 @@ export interface Location {
   onHand?: number;
   /** How much it holds in stock units, for putaway rules; null when no limit is set. */
   capacity?: number | null;
+  /** The warehouse's in-transit location: goods there move only on their transfer order. */
+  inTransit?: boolean;
 }
 
 export interface StockRow {

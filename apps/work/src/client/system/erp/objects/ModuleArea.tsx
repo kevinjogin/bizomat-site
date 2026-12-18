@@ -710,8 +710,12 @@ function ActionDialog({ companyId, action, onClose, onRun }: { companyId: string
 }
 
 /** A column's heading from its key: "account", "bookValue" read "Account", "Book value". */
+/** A result column of quantities, not money: its key ends in Qty (shippedQty reads "Shipped"). */
+const isQtyCol = (c: string) => /Qty$/.test(c);
+const qtyText = (v: unknown) => (typeof v === 'number' ? v.toLocaleString('en-AU', { maximumFractionDigits: 6 }) : String(v ?? ''));
+
 const columnLabel = (c: string) => {
-  const t = c.replace(/([A-Z])/g, ' $1').toLowerCase();
+  const t = c.replace(/Qty$/, '').replace(/([A-Z])/g, ' $1').toLowerCase();
   return t.charAt(0).toUpperCase() + t.slice(1);
 };
 
@@ -741,7 +745,7 @@ function ResultDialog({ title, message, rows, currency, named, link, onClose }: 
               <thead><tr>{cols.map((c) => <th key={c} className={isNum(c) ? 'num' : undefined}>{columnLabel(c)}</th>)}</tr></thead>
               <tbody>
                 {rows.map((row, i) => (
-                  <tr key={i}>{cols.map((c) => <td key={c} data-label={columnLabel(c)} className={isNum(c) ? 'num' : undefined}>{typeof row[c] === 'number' && c !== 'month' ? moneyText(row[c], currency) : String(row[c] ?? '')}</td>)}</tr>
+                  <tr key={i}>{cols.map((c) => <td key={c} data-label={columnLabel(c)} className={isNum(c) ? 'num' : undefined}>{isQtyCol(c) ? qtyText(row[c]) : typeof row[c] === 'number' && c !== 'month' ? moneyText(row[c], currency) : String(row[c] ?? '')}</td>)}</tr>
                 ))}
                 {journal ? (
                   <tr className="erp-total">

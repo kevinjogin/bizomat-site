@@ -14,6 +14,7 @@ const guide: Guide = {
     'Set up warehouses and locations, and print their QR labels.',
     'Decide where received goods go with putaway rules, by product type, category or family.',
     'Issue, move, reserve, quarantine, return and scrap stock.',
+    'Move stock between sites on transfer orders, approved by someone else and received at the other end.',
     'Correct stock with adjustments, and check it with stocktakes and cycle counts.',
     'Value stock by weighted average or first in, first out.',
     'Buy in packs (a box of 12, a roll of 50 metres) and keep stock in the product’s own unit.',
@@ -30,7 +31,7 @@ const guide: Guide = {
     path: ['KEVOS® ERP', 'Warehouse', 'Stock'],
     href: 'https://bizomat.ai/erp/inventory',
     label: 'Open Inventory',
-    note: 'Choose Warehouse in the module rail, then Stock in its side menu. Under Stock the side menu lists Stock, Warehouses, Putaway rules, Movements, Adjustments, Counts, Valuation, Units of measure and Warehouse screen.',
+    note: 'Choose Warehouse in the module rail, then Stock in its side menu. Under Stock the side menu lists Stock, Warehouses, Putaway rules, Transfer orders, Movements, Adjustments, Counts, Valuation, Units of measure and Warehouse screen.',
   },
   tutorials: [
     {
@@ -99,6 +100,45 @@ const guide: Guide = {
         },
       ],
       after: 'A goods receipt line with no location chosen goes where Try a product says, for the quantity received. The product’s own default location (Stock settings, Usual location) always comes before the rules.',
+    },
+    {
+      id: 'transfer-orders',
+      title: 'Move stock to another site with a transfer order',
+      outcome: 'The goods leave one warehouse, stay in stock at their value while on the road, and are put away at the other site, with every step in the ledger and the order’s history.',
+      needs: 'Warehouse manager, warehouse operator, production manager, sales manager or ERP administrator to raise it; a warehouse manager other than its maker to approve it; someone who moves stock to ship and receive it.',
+      steps: [
+        {
+          title: 'Choose New transfer order',
+          body: 'Open Transfer orders under Stock and choose New transfer order. Choose the From warehouse and the To warehouse, the date it is Needed by and the Reason.',
+          where: 'New transfer order',
+        },
+        {
+          title: 'Add the goods',
+          body: 'Under Goods to transfer, choose Add a line for each product and give the Quantity in its stock unit. Take from is optional: leave it empty and the goods come from where most is available in the sending warehouse, soonest expiry first, never from quarantine. Give a Lot or a Serial only for a product tracked that way. Choose Add the transfer order.',
+          where: 'Add a line',
+        },
+        {
+          title: 'Have it approved',
+          body: 'A warehouse manager who did not make the order chooses Approve the transfer. Back to draft lets you change the lines again; Cancel needs a reason.',
+          where: 'Approve the transfer',
+        },
+        {
+          title: 'Ship the goods',
+          body: 'Choose Ship the goods. Every line leaves the sending warehouse at once into the receiving warehouse’s in-transit location (TRANSIT, made the first time). If not enough is available, nothing moves and the message says how much there is. Goods in transit stay on hand at their value but are reserved for the order, so they are never available and cannot be moved, issued or adjusted outside it.',
+          where: 'Ship the goods',
+        },
+        {
+          title: 'Receive the goods',
+          body: 'At the other site choose Receive goods. Leave the fields empty to receive everything still on the road, or give a Product and a Quantity to receive part of it. Without a location each product goes where the putaway rules say (its default location there first); with Into this location it goes there. Show what is in transit lists each part with what has arrived.',
+          where: 'Receive goods',
+        },
+        {
+          title: 'Write off anything lost on the road',
+          body: 'If goods will not arrive, a warehouse manager who did not ship them chooses Write off goods lost in transit, with the product, the quantity and what happened. They leave stock at their value. When nothing is left in transit the order is Received.',
+          where: 'Write off goods lost in transit',
+        },
+      ],
+      after: 'The goods are in the receiving warehouse’s stock. Shipping and receiving change no stock value; a write-off lowers it, and like every stock movement its Finance posting is recorded as planned, not posted.',
     },
     {
       id: 'move-stock',
@@ -269,6 +309,10 @@ const guide: Guide = {
     { label: 'New rule', does: 'Adds a putaway rule: who it is for, the location and how it puts away.', when: 'To send a product type, a category or a family to its own zone or rack.', after: 'The rule goes to the bottom of the list; move it up with the arrows.' },
     { label: 'Pause', does: 'Stops a putaway rule from being used, without archiving it. Resume brings it back.', when: 'While a zone is being reorganised.' },
     { label: 'Try a product', does: 'Shows where a delivery of a product would go and why, step by step.', when: 'Before relying on a new rule, or to explain a suggestion.', after: 'Nothing is moved.' },
+    { label: 'New transfer order', does: 'Starts a transfer order: the two warehouses, the date needed, the reason and the goods.', when: 'When another site needs stock this one holds.', after: 'A warehouse manager other than its maker approves it.' },
+    { label: 'Ship the goods', does: 'Takes every line of an approved transfer order out of the sending warehouse into the receiving warehouse’s in-transit location, reserved for the order.', when: 'When the goods leave.', after: 'Done once; the order shows In transit.' },
+    { label: 'Receive goods', does: 'Puts goods in transit away at the receiving warehouse: everything, or one product and quantity, by the putaway rules or into a chosen location.', when: 'When the goods arrive, in parts or in one go.', after: 'The order is Received when nothing is left in transit.' },
+    { label: 'Write off goods lost in transit', does: 'Takes goods that will not arrive out of stock at their value, with the reason.', when: 'When part of a shipment is lost or destroyed on the road.', after: 'Only a warehouse manager who did not ship the order can do it.' },
     { label: 'Print QR labels', does: 'Shows every location’s QR label for printing.', when: 'After setting up locations, for the warehouse screen.' },
     { label: 'New adjustment', does: 'Corrects stock up or down with a reason.', when: 'When stock does not match what is there.', after: 'Above the threshold it waits for a warehouse manager.' },
     { label: 'New count', does: 'Opens a stocktake or a cycle count with the quantities at that moment.', when: 'To check stock against the shelves.' },
@@ -285,6 +329,9 @@ const guide: Guide = {
     },
     { q: 'How do I reorder what is running low?', a: 'Open Stock, Replenishment. It lists every product whose available stock and what is on order is at or below its reorder point, and what would bring it up to its maximum level. Choose Draft a requisition: one draft requisition is made for them, approved as any other. A product already on an open requisition is not asked for twice; one without a maximum level is listed and not ordered.' },
     { q: 'Where does a received item go if I do not choose?', a: 'To the product’s default location; else the first putaway rule, from the top, that matches the product and finds room for the quantity; else where it is already stored the most; else the warehouse’s receiving area. The receipt shows the suggestion as Suggested, and Putaway rules, Try a product shows each step.' },
+    { q: 'Where is stock while it is on a transfer order?', a: 'In the receiving warehouse’s in-transit location (TRANSIT). It is still on hand and keeps its value, so the company’s stock total does not change, but it is reserved for the order: it never counts as available and cannot be issued, allocated, moved or adjusted until it is received, or written off as lost, on the order.' },
+    { q: 'Can I ship part of a transfer order?', a: 'No. An order ships in full, once: if not enough is available, nothing moves and the message says how much there is. Change the lines before approval (Back to draft), or cancel the order and raise another. Receiving can be done in parts.' },
+    { q: 'Does a transfer order post anything to Finance?', a: 'No. Shipping and receiving move stock without changing its value. Writing off goods lost in transit lowers the stock value, and, as for every stock movement, its Finance posting is recorded as planned; nothing is posted to Finance’s ledger.' },
     { q: 'Does a location’s capacity stop goods being put there?', a: 'No. Capacity, in stock units of any product, only guides putaway rules: a rule passes over a place without room. Moves, receipts and adjustments to a chosen location are never refused for capacity. Capacity by volume or weight is not built.' },
     {
       q: 'Why can I not issue more than is on hand?',
@@ -325,7 +372,7 @@ const guide: Guide = {
   notYet: [
     { text: 'Posting stock value to Finance’s ledger (each movement records it as planned; nothing is posted).', status: 'planned' },
     { text: 'Work in progress held as stock in work-in-progress locations (materials issued to a manufacturing order leave stock today).', status: 'planned' },
-    { text: 'Replenishment on a schedule, and transfers between sites (replenishment by hand works today: Stock, Replenishment).', status: 'planned' },
+    { text: 'Replenishment on a schedule, and replenishment that suggests transfers between sites (replenishment by hand and transfer orders work today).', status: 'planned' },
     { text: 'More than one stock currency (goods bought in another currency are valued at standard cost today).', status: 'planned' },
   ],
   keywords: [
@@ -333,7 +380,8 @@ const guide: Guide = {
     'stock adjustment', 'write-off', 'scrap', 'quarantine', 'reservation', 'lot', 'batch', 'serial number', 'expiry',
     'FIFO', 'weighted average', 'valuation', 'traceability', 'QR code', 'barcode', 'reorder point',
     'unit of measure', 'UOM', 'unit conversion', 'pack size', 'carton', 'putaway', 'put away', 'putaway rules',
-    'bin capacity', 'slotting', 'directed putaway',
+    'bin capacity', 'slotting', 'directed putaway', 'transfer order', 'stock transfer', 'inter-site transfer',
+    'inter-warehouse transfer', 'goods in transit', 'in transit', 'TRF',
   ],
   sources: [
     'apps/work/src/client/system/erp/Inventory.tsx',
@@ -347,6 +395,8 @@ const guide: Guide = {
     'apps/work/src/client/system/erp/Putaway.tsx',
     'apps/work/src/worker/erp/putaway.ts',
     'docs/erp/putaway-rules.md',
+    'apps/work/src/worker/erp/transfers.ts',
+    'docs/erp/transfer-orders.md',
     'apps/work/src/shared/erp-uom.ts',
     'apps/work/src/worker/erp/uom.ts',
     'apps/work/src/shared/erp-objects/defs/purchasing.ts',
@@ -355,7 +405,7 @@ const guide: Guide = {
     'docs/erp/STATUS.md',
     'src/data/erp-capabilities.ts',
   ],
-  updated: '2026-12-17',
+  updated: '2026-12-18',
 };
 
 export default guide;
