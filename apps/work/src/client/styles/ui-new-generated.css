@@ -377,24 +377,6 @@ html[data-ui="new"] .co-admin-dot { margin-left: var(--bz-space-2); }
 html[data-ui="new"] .co-admin-list { gap: var(--bz-space-2); }
 html[data-ui="new"] .co-admin-item { gap: var(--bz-space-3); padding: var(--bz-space-3) var(--bz-space-3); }
 html[data-ui="new"] .co-admin-grid { gap: var(--bz-space-4); }
-html[data-ui="new"] .pm-section { gap: var(--bz-space-3); margin: var(--bz-space-6) 0 var(--bz-space-2); }
-html[data-ui="new"] .pm-section-head { gap: var(--bz-space-3); }
-html[data-ui="new"] .pm-section-head h2 { font-size: var(--bz-text-lg); }
-html[data-ui="new"] .pm-subhead { margin: var(--bz-space-2) 0 0; font-size: var(--bz-text-base); }
-html[data-ui="new"] .pm-table tfoot th { font-size: var(--bz-text-sm); }
-html[data-ui="new"] .pm-used { gap: var(--bz-space-2); }
-html[data-ui="new"] .pm-used-pct { font-size: var(--bz-text-xs); }
-html[data-ui="new"] .pm-meter { border-radius: var(--bz-radius-full); }
-html[data-ui="new"] .pm-meter::-webkit-progress-bar { border-radius: var(--bz-radius-full); }
-html[data-ui="new"] .pm-meter::-webkit-progress-value { border-radius: var(--bz-radius-full); }
-html[data-ui="new"] .pm-meter::-moz-progress-bar { border-radius: var(--bz-radius-full); }
-html[data-ui="new"] .pm-actions { gap: var(--bz-space-1); }
-html[data-ui="new"] .pm-facts { gap: var(--bz-space-3) var(--bz-space-5); }
-html[data-ui="new"] .pm-facts dt { font-size: var(--bz-text-xs); }
-html[data-ui="new"] .pm-lines { gap: var(--bz-space-2); }
-html[data-ui="new"] .pm-line { gap: var(--bz-space-2); }
-html[data-ui="new"] .pm-line-head { font-size: var(--bz-text-xs); }
-html[data-ui="new"] .pm-two { gap: var(--bz-space-3); }
 
 /* content.css */
 html[data-ui="new"] .chart { gap: var(--bz-space-2); }

@@ -39,7 +39,7 @@ interface ProjectRow {
 }
 
 /** The board's planned-date columns: its timeline (start and finish) and its due date, as the schedule reads them. */
-export function dateColumns(columns: ColumnDTO[], settingsJson: string) {
+function dateColumns(columns: ColumnDTO[], settingsJson: string) {
   const settings = parseJson<{ schedule?: { timelineColumnId?: string } }>(settingsJson, {});
   const timeline = columns.find((c) => c.type === 'timeline' && c.id === settings.schedule?.timelineColumnId) ?? columns.find((c) => c.type === 'timeline') ?? null;
   const due = columns.find((c) => c.type === 'date' && /^(due|due date|deadline|finish|end date|date)$/i.test(c.title.trim())) ?? columns.find((c) => c.type === 'date') ?? null;
@@ -47,7 +47,7 @@ export function dateColumns(columns: ColumnDTO[], settingsJson: string) {
 }
 
 /** A milestone's date as the board holds it: the timeline's finish, else the due date. */
-export function milestoneDate(values: Record<string, unknown>, cols: ReturnType<typeof dateColumns>): string | null {
+function milestoneDate(values: Record<string, unknown>, cols: ReturnType<typeof dateColumns>): string | null {
   const tl = cols.timeline ? (values[cols.timeline.id] as { end?: string } | undefined) : undefined;
   if (tl && typeof tl.end === 'string') return tl.end;
   const d = cols.due ? values[cols.due.id] : undefined;
