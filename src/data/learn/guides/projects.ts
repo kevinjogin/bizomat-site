@@ -333,12 +333,95 @@ const guide: Guide = {
       ],
       after: "Documents linked to a single task are opened from that task.",
     },
+    {
+      id: "project-budget",
+      title: "Set a project budget and have it approved",
+      outcome: "The project has an approved budget by expense account, compared line by line with the costs posted in Finance to the project.",
+      needs: "Edit access to the project and a Finance role with the budgets right (Finance Manager, Accountant, Administrator or Owner) to make a version; someone else with the budgets right to approve it. The project must be tracked in Finance.",
+      steps: [
+        {
+          title: "Open the project's budget and billing",
+          body: "Open your company, choose Projects in its side menu and choose the project's name. If it says Not tracked in Finance yet, choose Track in Finance (this needs a Finance role that manages accounting).",
+          where: "Projects",
+        },
+        {
+          title: "Start a budget version",
+          body: "Under Budget against actual choose New budget version, or New version from the approved one to start from its lines.",
+          where: "New budget version",
+        },
+        {
+          title: "Add a line for each expense account",
+          body: "Choose an Expense account, an optional Description and the Amount before tax. Each account appears once; Add a line adds another. Write what the version is for in Note and choose Save draft.",
+          where: "Save draft",
+        },
+        {
+          title: "Submit it",
+          body: "Under Versions choose Submit. A submitted version never changes; to change it, ask for it to be rejected and make a new one.",
+          where: "Submit",
+        },
+        {
+          title: "Have someone else approve it",
+          body: "Someone with the budgets right who did not make, change or submit the version chooses Approve, or Reject with the reason. Approving replaces the version approved before, which shows as Superseded.",
+          where: "Approve",
+        },
+        {
+          title: "Follow costs against it",
+          body: "Budget against actual shows each account's Budget, Actual (costs posted in Finance tagged with the project), Remaining and how much is used. Costs on an account without a line show as Not budgeted.",
+          where: "Budget against actual",
+        },
+      ],
+      after: "The approved total is the budget on the company's Projects list. Costs count once they are posted in Finance with the project chosen on the line.",
+    },
+    {
+      id: "milestone-billing",
+      title: "Bill a project by its milestones",
+      outcome: "Each payment the contract sets is a billing line tied to a milestone, and each becomes one draft invoice in Finance, carrying the project.",
+      needs: "Edit access to the project and a Finance role that creates invoices, in a business Finance workspace. The project must be tracked in Finance and have milestones.",
+      steps: [
+        {
+          title: "Mark the payment points as milestones",
+          body: "On the board's Overview choose Add milestone for each point that earns a payment, such as design approved or handover.",
+          where: "Add milestone",
+        },
+        {
+          title: "Set the billing details",
+          body: "On the project's budget and billing page, under Milestone billing, choose Billing details. Choose the Customer (suggested from the deal the project was started from), the Revenue account and, if you like, the Contract value. Choose Save.",
+          where: "Billing details",
+        },
+        {
+          title: "Add the billing lines",
+          body: "Choose Add a billing line. Choose the milestone that earns it, the Description on the invoice and the Amount before tax, or a percent of the contract value. Not yet scheduled shows what is left of the contract value.",
+          where: "Add a billing line",
+        },
+        {
+          title: "Make the invoice when the milestone is done",
+          body: "When the milestone is marked done on the board, its line shows Ready to invoice. Choose Make invoice: a draft invoice for the customer is made in Finance with the project on its line.",
+          where: "Make invoice",
+        },
+        {
+          title: "Invoice early only with a reason",
+          body: "For a milestone not yet done, Invoice early asks why it is invoiced now. The reason is kept on the line and written on the draft invoice.",
+          where: "Invoice early",
+        },
+        {
+          title: "Approve it in Finance",
+          body: "Choose the invoice number to open it in Finance, check the amount, tax and account, and approve it there. Its status shows on the billing line.",
+          where: "Finance",
+        },
+      ],
+      after: "Each line is invoiced once. Only voiding or deleting its invoice in Finance frees the line to be invoiced again. Nothing reaches Finance's ledger until the invoice is approved in Finance.",
+    },
   ],
   buttons: [
     { label: "Overview", does: "Opens the project's page: summary, goal, details, team, scope, milestones and documents.", when: "To set up a project or see where it stands." },
     { label: "Add milestone", does: "Adds a task with a date and no duration, marked with a diamond.", when: "For design approval, deliveries, handover and other points in the project." },
     { label: "Import tasks", does: "Reads a pasted or uploaded list of tasks and adds them to the board after you check them.", when: "When the task list comes from an AI assistant, a spreadsheet or another tool." },
     { label: "Mark as milestone", does: "Turns a task you already have into a milestone, or back again.", when: "From a task's menu in the table." },
+    { label: "New budget version", does: "Starts a draft budget for the project, with an amount for each Finance expense account.", when: "At the start of a project, or when its budget changes.", after: "Submit it, and someone else with Finance's budgets right approves it." },
+    { label: "Approve", does: "Approves a submitted budget version, which replaces the one approved before.", when: "When you did not make, change or submit the version.", after: "Its total becomes the project's budget on the Projects list." },
+    { label: "Add a billing line", does: "Adds a payment to the project's billing schedule, tied to one of its milestones.", when: "When the contract sets a payment for a stage of the work." },
+    { label: "Make invoice", does: "Makes one draft invoice in Finance for a billing line whose milestone is done, with the project on the line.", when: "When the milestone is marked done.", after: "Approve the invoice in Finance; the line shows its number and status." },
+    { label: "Invoice early", does: "Makes the draft invoice before the milestone is done, with the reason.", when: "When the contract allows billing before the stage is finished, such as a deposit." },
     {
       label: "New board",
       does: "Creates a project board from a template, shared with the workspace or private to its members.",
@@ -453,13 +536,30 @@ const guide: Guide = {
       q: "Where is everything assigned to me?",
       a: "My Work, in Project Management's side menu, lists your tasks across the boards you can open, grouped as Overdue, Today, Next 7 days, Later, No due date and Completed. Add to My Day plans today's work.",
     },
+    {
+      q: "Who can approve a project budget?",
+      a: "Someone with Finance's budgets right (Finance Manager, Accountant, Administrator or Owner) who did not make, last change or submit that version. In a company of one, ask a second person to join with a Finance role, or keep the budget as a draft.",
+    },
+    {
+      q: "Where do the actual costs come from?",
+      a: "From entries posted in Finance with the project chosen on the line: spend money, bills, expense claims and journals. Drafts and bills waiting for approval do not count, and open purchase orders are not included yet.",
+    },
+    {
+      q: "Can a billing line be invoiced twice?",
+      a: "No. A line becomes one invoice. Only if that invoice is voided or deleted in Finance can the line be invoiced again; the earlier invoice is noted on the line.",
+    },
+    {
+      q: "Does milestone billing post anything to the ledger?",
+      a: "No. It makes draft invoices in Finance. They reach the ledger when someone approves them in Finance, under Finance's own approval rules.",
+    },
   ],
   related: ["crm", "finance", "dashboard", "reports", "automations", "companies", "roles-and-permissions", "notifications"],
   chain: ["crm", "projects", "finance"],
   workflows: ["project-to-completion", "deal-to-project"],
   notYet: [
     { text: "Moving tasks to another project or another company (built, switched off until KEVOS® turns it on).", status: "in-development" },
-    { text: "Billing from project time or milestones (progress invoices from a Finance quote work today).", status: "planned" },
+    { text: "Billing by percentage complete and retention (milestone billing, progress invoices from a Finance quote and billable hours from timesheets work today).", status: "planned" },
+    { text: "Committed costs from open purchase orders, and a forecast to complete, in the budget comparison.", status: "planned" },
     { text: "Resource pools, skills and rates.", status: "planned" },
     { text: "Project procurement.", status: "planned" },
   ],
@@ -491,6 +591,12 @@ const guide: Guide = {
     "import tasks",
     "ChatGPT",
     "Claude",
+    "project budget",
+    "budget version",
+    "budget against actual",
+    "milestone billing",
+    "progress billing",
+    "payment schedule",
   ],
   sources: [
     "apps/work/src/client/board/BoardPage.tsx",
@@ -526,10 +632,12 @@ const guide: Guide = {
     "apps/work/src/worker/routes/boards.ts",
     "apps/work/src/worker/routes/schedule.ts",
     "apps/work/src/worker/company/links.ts",
+    "apps/work/src/worker/company/project-money.ts",
+    "apps/work/src/client/company/ProjectMoney.tsx",
     "apps/work/README.md",
     "src/data/erp-capabilities.ts",
   ],
-  updated: "2026-12-12",
+  updated: "2026-12-19",
 };
 
 export default guide;
