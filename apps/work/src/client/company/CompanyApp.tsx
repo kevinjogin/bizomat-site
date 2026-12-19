@@ -42,7 +42,6 @@ const Tools = lazy(() => import('./Pages').then((m) => ({ default: m.Tools })));
 const Settings = lazy(() => import('./Pages').then((m) => ({ default: m.Settings })));
 const Activity = lazy(() => import('./Pages').then((m) => ({ default: m.Activity })));
 const Projects = lazy(() => import('./Pages').then((m) => ({ default: m.Projects })));
-const ProjectMoney = lazy(() => import('./ProjectMoney').then((m) => ({ default: m.ProjectMoney })));
 
 function page(el: ReactNode) {
   return <Suspense fallback={<Loading />}>{el}</Suspense>;
@@ -166,7 +165,6 @@ function CompanyArea() {
         <Route path="members" element={page(<PeopleOrMembers />)} />
         <Route path="tools" element={page(<Tools />)} />
         <Route path="projects" element={page(<Projects />)} />
-        <Route path="projects/:boardId" element={page(<ProjectMoney />)} />
         <Route path="activity" element={page(<Activity />)} />
         <Route path="settings" element={page(<Settings />)} />
         <Route path="*" element={<Navigate to="overview" replace />} />

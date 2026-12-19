@@ -399,11 +399,7 @@ product's default location, before where it is stored the most; capacity guides 
   someone other than the maker, shipped in full once into the receiving warehouse's in-transit location, where goods stay
   in stock at their value, reserved for the order, never available and moved only on it; received in parts by the putaway
   rules or into a chosen location; goods lost on the road written off by a warehouse manager who did not ship them, the
-  posting recorded as planned), and, last in B2, project budgets and milestone billing (`docs/projects/budgets-and-billing.md`,
-  migration 0066, the company's Projects page and a page per project: budget versions by Finance expense account approved
-  by someone who neither made, changed nor submitted them, compared with costs posted to the project's tracking; billing
-  lines tied to the board's milestones, each one draft invoice through Finance's `createDoc`, once, earlier than the
-  milestone only with a reason; nothing posted until Finance approves the invoice).
+  posting recorded as planned).
   **Example company** (owner, 14 Nov 2026; `src/worker/system/example.ts`, migration 0019): every account gets its own
   "Acme Studio (example)" of invented data in every tool on its first ERP visit, made through the app's own API; only
   its owner sees it, nobody can be invited to it, it sends no email, it is counted apart in the console, and it is
