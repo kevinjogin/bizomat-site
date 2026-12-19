@@ -32,14 +32,14 @@ import { coAuditStmt, companyTools, type ToolApp } from './access';
 export const linkRoutes = new Hono<AppEnv>();
 
 /** The company that runs this tool, and its other tools; 404 when no company runs it. */
-async function companyOf(db: D1Database, app: ToolApp, refId: string) {
+export async function companyOf(db: D1Database, app: ToolApp, refId: string) {
   const row = await db.prepare('SELECT t.company_id FROM co_tools t JOIN co_companies c ON c.id = t.company_id AND c.deleted_at IS NULL AND c.suspended_at IS NULL WHERE t.app = ? AND t.ref_id = ?').bind(app, refId).first<{ company_id: string }>();
   if (!row) return null;
   const co = await db.prepare('SELECT id, name FROM co_companies WHERE id = ?').bind(row.company_id).first<{ id: string; name: string }>();
   return { id: row.company_id, name: co?.name ?? '', tools: await companyTools(db, row.company_id) };
 }
 
-async function maybeFin(db: D1Database, orgId: string | undefined, user: { id: string; name: string }): Promise<FinAccess | null> {
+export async function maybeFin(db: D1Database, orgId: string | undefined, user: { id: string; name: string }): Promise<FinAccess | null> {
   if (!orgId) return null;
   try {
     return await finAccess(db, orgId, user);
@@ -536,6 +536,10 @@ linkRoutes.post('/projects/:board/finance', async (c) => {
   const existing = await db.prepare('SELECT fin_tracking_id FROM co_project_links WHERE company_id = ? AND pm_board_id = ?').bind(company.id, board.id).first<{ fin_tracking_id: string }>();
   const t = now();
   if (existing) {
+    // Once a budget version is approved (project-money.ts), the budget changes only by approving a new version.
+    const approved = await db.prepare("SELECT version, total FROM co_project_budgets WHERE company_id = ? AND pm_board_id = ? AND status = 'approved'").bind(company.id, board.id).first<{ version: number; total: number }>();
+    if (approved && input.budget !== undefined && input.budget !== approved.total) throw new HttpError(409, `Budget version ${approved.version} is approved: change the budget by approving a new version`);
+    if (approved || input.budget === undefined) return c.json({ trackingId: existing.fin_tracking_id });
     await db.batch([
       db.prepare('UPDATE co_project_links SET budget = ?, updated_at = ? WHERE company_id = ? AND pm_board_id = ?').bind(input.budget ?? null, t, company.id, board.id),
       coAuditStmt(db, { companyId: company.id, actorId: user.id, action: 'link.project_budget', targetType: 'board', targetId: board.id, ip: clientIp(c) }),
