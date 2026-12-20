@@ -1,6 +1,6 @@
 {
   "schema": "kevos-deployment-queue/1",
-  "last_updated": "2026-12-20T05:20:00Z",
+  "last_updated": "2026-12-20T05:55:00Z",
   "rules": [
     "An item runs only with the owner's explicit approval recorded in approved_by_owner (who, when, where they said it).",
     "Process in dependency order. Run `node scripts/kevos/deploy-ready.mjs <id>` first; it refuses when the quota gate fails or approval is missing.",
@@ -45,8 +45,13 @@
       "service": "kevos-systems",
       "branch": null,
       "kind": "worker-deploy",
-      "depends_on": ["DQ-002"],
-      "quota_resources": ["workers_requests", "d1_rows_written"],
+      "depends_on": [
+        "DQ-002"
+      ],
+      "quota_resources": [
+        "workers_requests",
+        "d1_rows_written"
+      ],
       "tests": "apps/work npm run check and test:node; rows written per day measured after deploy",
       "migration": false,
       "rollback": "wrangler rollback to the previous version id (owner-run)",
@@ -57,18 +62,24 @@
     },
     {
       "id": "DQ-004",
-      "title": "Re-land project budgets and milestone billing (PR #203) after its health-check failure is understood",
+      "title": "Re-land project budgets and milestone billing (PR #203)",
       "service": "kevos-systems (and Fly bizomat only if the owner keeps it)",
       "branch": "erp/b2-project-budgets-billing",
       "kind": "worker-deploy",
-      "depends_on": ["DQ-002"],
-      "quota_resources": ["workers_requests", "d1_rows_written"],
+      "depends_on": [
+        "DQ-002"
+      ],
+      "quota_resources": [
+        "workers_requests",
+        "d1_rows_written"
+      ],
       "tests": "apps/work full suite; migration rehearsal on a local D1 copy",
       "migration": true,
       "rollback": "Down-migration rehearsed locally; wrangler rollback",
       "approved_by_owner": null,
       "state": "TODO",
-      "result": null
+      "result": null,
+      "notes": "Deploy runs 132 (PR #203) and 133 (its revert) both failed the Fly work Machine's health checks, so the code is not the cause (KI-009). Target the live Cloudflare ERP once DQ-002 brings its source into Git."
     }
   ]
 }

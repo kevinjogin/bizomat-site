@@ -33,4 +33,9 @@ commit that completes this log and the handover.
 failed (`tests/contact-client.test.ts`: package `esbuild` not installed because `npm ci` was not run; fails the same
 on main). `node scripts/kevos/memory-check.mjs`: OK.
 
+**Later the same session:** the owner chose to keep the nightly Fly ERP deploy running (recorded in
+`DECISION_LOG.md`). B-03: GitHub Actions logs show deploy run 133 (the revert, main 6c6d69e8) failed the work
+Machine's health checks the same way as run 132 (PR #203); run 131 on 2026-12-18 passed. The cause is the Fly work
+Machine or its volume, not PR #203's code. Fly logs were not readable from this session.
+
 **Deployment:** none. Nothing on Cloudflare, Fly, DNS or any data was changed.

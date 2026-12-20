@@ -28,7 +28,7 @@ States: TODO, IN PROGRESS (name the branch), DONE (evidence), BLOCKED (on what).
 | --- | --- | --- | --- |
 | B-01 | Commit live Worker sources and wrangler configs (KI-001) | Owner or deploying machine | BLOCKED |
 | B-02 | Find and fix the heavy D1 writer (KI-002) | B-01 | BLOCKED |
-| B-03 | Diagnose why PR #203 failed the work Machine's health checks, locally | None | TODO (next recommended) |
+| B-03 | Diagnose why PR #203 failed the work Machine's health checks | Fly logs | IN PROGRESS: the revert (run 133) fails the same way, so the code is cleared; the Machine or volume is the cause. Needs Fly logs (KI-009) |
 | B-04 | Decide on the nightly Fly deploy routine (KI-009) | Owner | DONE 2026-12-20: owner keeps it running |
 | B-05 | Update `CLAUDE.md` body and `docs/BIZOMAT-*.md` to the Cloudflare reality (KI-003) | B-01 for exact config | TODO |
 
@@ -53,7 +53,7 @@ States: TODO, IN PROGRESS (name the branch), DONE (evidence), BLOCKED (on what).
 
 | Id | Item | State |
 | --- | --- | --- |
-| E-01 | Re-land project budgets and milestone billing after B-03 | TODO |
+| E-01 | Re-land project budgets and milestone billing (PR #203): its code is not what broke the Fly deploy (KI-009); re-land on the live Cloudflare ERP once B-01 gives its source | TODO |
 | E-02 | Review the unmerged `erp/b2-uom` (2 commits; may duplicate the merged units of measure) and `kevos-dependency-review-1215` (2 commits) | TODO |
 
 ## Phase 9: Dropbox AI

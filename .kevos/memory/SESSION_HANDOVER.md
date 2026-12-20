@@ -43,8 +43,10 @@ Merge order: this branch first, then theirs, so their records sit on top of this
 ## Next session starts here
 
 1. Run `node scripts/kevos/session-start.mjs`; check whether the owner answered the decisions above.
-2. Unblocked next task B-03: reproduce locally why PR #203 (project budgets and milestone billing) made the work
-   Machine fail its health checks, using branch `erp/b2-project-budgets-billing` and `apps/work` checks.
+2. B-03 finding (2026-12-20): deploy run 133, which deployed the revert of PR #203, failed the work Machine's health
+   checks exactly as run 132 did, so the code is cleared and the Machine or its volume is the cause (KI-009). The next
+   step needs the work Machine's logs and free space on `/data` (Fly access, or the owner runs the two read-only
+   commands in KI-009).
 3. If the live Worker source has arrived, take B-01 and B-02 (find the heavy D1 writer).
 4. Refresh `CURRENT_STATE.md` quota figures with `node scripts/kevos/quota.mjs` when a token with Account Analytics
    Read is available.
