@@ -220,6 +220,7 @@ export const DISCOVERY_TOPIC: Record<string, { slug: string; name: string } | nu
   projects: { slug: 'projects-improvement', name: 'Projects & Improvement' },
   business: { slug: 'business-commercial', name: 'Business & Commercial' },
   products: null, technology: null, ideas: null, medical: null,
+  'sport-fitness': { slug: 'sport-fitness', name: 'Sport & Fitness' },
 };
 
 // ---------- Learning pathways: Learn → Apply → Verify → Improve ----------

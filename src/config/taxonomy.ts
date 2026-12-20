@@ -42,6 +42,10 @@ export const CATEGORIES = {
     name: 'Medical',
     description: 'Nursing, health care and clinical exam preparation.',
   },
+  'sport-fitness': {
+    name: 'Sport and Fitness',
+    description: 'Running, endurance training, strength for athletes and race preparation.',
+  },
 } as const;
 
 export type CategorySlug = keyof typeof CATEGORIES;
