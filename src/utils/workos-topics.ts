@@ -16,6 +16,7 @@ export const WORKOS_TOPICS: WorkosTopic[] = [
   { slug: 'projects-improvement', name: 'Projects & Improvement', icon: 'flag', description: 'Project health, planning, workload and improvement cases.', categories: ['Projects', 'Improvement', 'Planning'] },
   { slug: 'business-commercial', name: 'Business & Commercial', icon: 'briefcase', description: 'Costing, quoting, investment and business decisions.', categories: ['Money', 'Quoting', 'Decide', 'Business'] },
   { slug: 'reference-utilities', name: 'Reference & Utilities', icon: 'ruler', description: 'Unit conversion, geometry and engineering mathematics.', categories: ['Units', 'Geometry', 'Mathematics'] },
+  { slug: 'sport-fitness', name: 'Sport & Fitness', icon: 'pulse', description: 'Running race times, training paces, heart rate, load and race fuelling.', categories: ['Running'] },
 ];
 
 /** Friendlier subcategory names where the stored category is terse. */

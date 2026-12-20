@@ -293,6 +293,112 @@
    "notes": "No authorised Christianity resources were supplied to this batch; the Library taxonomy has no Christianity category.",
    "copyrightGate": "not assessed",
    "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-01",
+   "title": "Race time prediction and VDOT paces",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "No running tools among 1,105; supplied coaching notes and published equations.",
+   "weightedScore": 5,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-02",
+   "title": "Heart rate zones and aerobic step test",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Hadd notes supply the method; equations are published.",
+   "weightedScore": 4.6,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-03",
+   "title": "Training load, ACWR and training block with taper",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Complements the existing project and capacity tools with an athlete load model.",
+   "weightedScore": 4.6,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-04",
+   "title": "Grade-adjusted pace for hilly courses",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Ultramarathon source stresses hills; Minetti polynomial is published.",
+   "weightedScore": 4.4,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-05",
+   "title": "Sweat rate and race fuel plan",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Ultramarathon and nutrition chapters; ACSM method is public.",
+   "weightedScore": 4.5,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-06",
+   "title": "Strength for endurance runners book",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Supplied strength handout; routine written in original words, no images.",
+   "weightedScore": 4.0,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-07",
+   "title": "Choosing a training app book",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Supplied apps review; uses the existing AHP tool, no products named.",
+   "weightedScore": 3.9,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-08",
+   "title": "Epic runs travel guide book",
+   "category": "various",
+   "status": "REJECTED",
+   "notes": "Photographed commercial travel book; event details date quickly.",
+   "copyrightGate": "fail (all rights reserved; no licence to reproduce)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-09",
+   "title": "Pareto analysis tool and book",
+   "category": "various",
+   "status": "DEFERRED",
+   "notes": "Carried from batch 106 to batch 108.",
+   "copyrightGate": "pass",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-10",
+   "title": "Resource levelling tool and book",
+   "category": "various",
+   "status": "DEFERRED",
+   "notes": "Carried from batch 106 to batch 108.",
+   "copyrightGate": "pass",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-11",
+   "title": "Motor starting voltage dip tool and book",
+   "category": "various",
+   "status": "DEFERRED",
+   "notes": "Carried from batch 106 to batch 108.",
+   "copyrightGate": "pass",
+   "lastUpdated": "2026-12-20"
   }
  ]
 }

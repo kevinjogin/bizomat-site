@@ -8,7 +8,7 @@ import { createContext, runInContext } from 'node:vm';
 // The browser scripts in public/tools/ are loaded into a VM with a minimal document so they run unchanged.
 
 const DIR = join(process.cwd(), 'public', 'tools');
-const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook108'];
+const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107', 'handbook108'];
 const read = (name: string) => readFileSync(join(DIR, name), 'utf8');
 
 // Tool ids published before the upgrade; their /tools/?tool=<id> links must keep working.
@@ -92,14 +92,14 @@ test('the tools page loads its engine up front and each tool\'s data, guide, inp
   assert.match(page, /hasStandaloneGuide\(guides\[id\]\) \? toolPageHref\(id\) : toolAppHref\(id\)/);
 });
 
-test('register: 1110 tools with unique ids and every previously published id kept', () => {
+test('register: 1118 tools with unique ids and every previously published id kept', () => {
   const ids = engine.tools.map((t) => t.id);
-  assert.equal(ids.length, 1110);
+  assert.equal(ids.length, 1118);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
   for (const id of LEGACY_IDS) assert.ok(ids.includes(id), `${id} still exists`);
   assert.ok(ids.includes('retention-selector'));
   const categories = new Set(engine.tools.map((t) => t.category));
-  assert.deepEqual([...categories].sort(), ['Business', 'Decide', 'Engineering', 'Fabrication', 'Fasteners', 'Gears', 'Geometry', 'Hydraulics', 'Improvement', 'Inventory', 'Maintenance', 'Manufacturing', 'Materials', 'Mathematics', 'Mechanics', 'Money', 'Operations', 'Planning', 'Pneumatics', 'Power Transmission', 'Projects', 'Quality', 'Quoting', 'Springs', 'Strength', 'Threads', 'Units']);
+  assert.deepEqual([...categories].sort(), ['Business', 'Decide', 'Engineering', 'Fabrication', 'Fasteners', 'Gears', 'Geometry', 'Hydraulics', 'Improvement', 'Inventory', 'Maintenance', 'Manufacturing', 'Materials', 'Mathematics', 'Mechanics', 'Money', 'Operations', 'Planning', 'Pneumatics', 'Power Transmission', 'Projects', 'Quality', 'Quoting', 'Running', 'Springs', 'Strength', 'Threads', 'Units']);
   assert.equal(engine.tool('retention-selector').category, 'Engineering');
   for (const t of engine.tools) {
     for (const k of ['name', 'category', 'question', 'description']) assert.ok(typeof t[k] === 'string' && t[k].length > 3, `${t.id}.${k}`);
@@ -4948,7 +4948,7 @@ const HB54_CASES: Array<[string, Inputs, Record<string, number>, number?]> = [
   ['reaming-plan', {}, { Dd: 9.75, stock: 0.125, nD: 816.179195343053, nR: 318.3098861837907, tD: 0.20362518149609066, tR: 0.34557519189487723, perHole: 0.6492003733909678, total: 32.46001866954839, perReamer: 1500, reamers: 1 }, 1e-9],
   ['reaming-plan', { retract: 'rapid' }, { perHole: 0.4764127774435293 }, 1e-9],
   ['dowel-pin-joint-check', {}, { tau: 59.683103659460755, sb: 31.25, iMax: 15, iMin: -9, e1: 1.5, e2: 2 }, 1e-9],
-  ['taper-shank-holding-check', {}, { n: 397.88735772973837, Pc: 1.0416666666666667, Tq: 25, thrust: 2142.9182517552804, Dm: 22.125, Nn: 17148.70247285567, Th: 18.97075211059659, ratio: 0.7588300844238635 }, 1e-8],
+  ['taper-shank-holding-check', {}, { n: 397.88735772973837, Pc: 1.0416666666666667, Tq: 25, thrust: 2142.9182517552804, Dm: 22.125, Nn: 17148.70247285567, Th: 18.97075211139659, ratio: 0.7588300844238635 }, 1e-8],
 ];
 for (const [id, over, expected, tol] of HB54_CASES) test(`design check: ${id} ${JSON.stringify(over)}`, () => {
   const r = engine.run(id, over);
@@ -7772,6 +7772,131 @@ test('cost of capital: CAPM, after-tax debt, WACC and the hurdle', () => {
   assert.equal(engine.run(id, { irr: 10 }).text, 'PROJECT BELOW THE HURDLE');
   near(engine.run(id, { D: 0 }).values.wacc, 11, 1e-12, 'all-equity WACC is the cost of equity');
   assert.equal(engine.run(id, { E: 0, D: 0 }).text, 'CHECK INPUTS');
+});
+
+// Batch 107: running and endurance training. Expected values come from hand calculation and an independent Python
+// implementation (.kevos/knowledge/batch-107-reference.py); see docs/reados/batch-107-validation.md.
+test('race time predictor: power law, own exponent, doubling and limits', () => {
+  const id = 'race-time-predictor';
+  const r = engine.run(id);
+  near(r.values.T2, 12420.538199792782, 1e-6, 'marathon from 10 km in 45:00');
+  assert.equal(metric(r, 'Predicted finish time'), '3:27:01');
+  near(r.values.perDoubling, 11.465755427102781, 1e-9, 'seconds per km added per doubling');
+  assert.deepEqual(Array.from(r.table.rows[2]), ['Half marathon', '21.0975 km', '1:39:17', '4:42 per km']);
+  const own = engine.run(id, { use2: 'yes' });
+  near(own.values.b, 1.0695691990490057, 1e-12, 'exponent from 10 km and a 1:40:00 half');
+  near(own.values.T2, 12592.839313576043, 1e-6, 'marathon with the own exponent');
+  assert.equal(engine.run(id, { d2: 10 }).values.T2, 2700, 'same distance returns the same time');
+  near(engine.run(id, { b: 1 }).values.T2, 2700 * 4.2195, 1e-9, 'exponent 1 keeps the pace');
+  assert.equal(engine.run(id, { use2: 'yes', d3: 10.2 }).text, 'CHECK INPUTS', 'races too close in distance');
+  assert.equal(engine.run(id, { use2: 'yes', t3h: 0, t3m: 40 }).text, 'CHECK INPUTS', 'implausible exponent');
+  assert.equal(engine.run(id, { t1m: 0 }).text, 'CHECK INPUTS', 'zero time');
+  assert.equal(engine.run(id, { t1m: 60 }).text, 'CHECK INPUTS', 'minutes above 59');
+});
+test('VDOT: Daniels–Gilbert score, equivalent races and paces', () => {
+  const id = 'vdot-training-paces';
+  const r = engine.run(id);
+  near(r.values.vdot, 45.26300308121324, 1e-9, 'VDOT of 10 km in 45:00');
+  near(r.values.marathon, 12435.10425294397, 1e-4, 'equivalent marathon');
+  near(r.values.tPace, 274.5702344951799, 1e-6, 'threshold pace s/km');
+  near(r.values.iPace, 249.4152091923931, 1e-6, 'interval pace s/km');
+  near(r.values.rPace, 237.571914440403, 1e-4, 'repetition pace s/km');
+  near(r.values.easyFast, 317.9700604386883, 1e-6, 'fast end of easy');
+  near(r.values.easySlow, 380.73106168355804, 1e-6, 'slow end of easy');
+  const ten = r.table.rows.find((x: string[]) => x[0] === '10 km');
+  assert.equal(ten[1], '45:00', 'the input race is its own equivalent');
+  const m = engine.run(id, { d: 42.195, th: 3, tm: 27, ts: 15.104 });
+  near(m.values.vdot, 45.263, 1e-3, 'the equivalent marathon gives the same VDOT');
+  assert.equal(engine.run(id, { d: 1.5, th: 0, tm: 2, ts: 0 }).text, 'CHECK INPUTS', 'impossible performance');
+  assert.equal(engine.run(id, { d: 42.195, th: 5, tm: 0 }).tone, 'warn', 'over 240 minutes is flagged');
+});
+test('heart rate zones: estimates, reserve and percentage of maximum', () => {
+  const id = 'heart-rate-zones';
+  const r = engine.run(id);
+  assert.equal(r.values.hrMax, 176.5);
+  assert.equal(r.values.hrr, 121.5);
+  near(r.values.z2lo, 127.9, 1e-9, 'zone 2 lower bound');
+  near(r.values.z2hi, 140.05, 1e-9, 'zone 2 upper bound');
+  assert.equal(r.values.easyCeil, 126.5);
+  assert.equal(engine.run(id, { est: 'fox' }).values.hrMax, 175);
+  assert.equal(engine.run(id, { est: 'gellish' }).values.hrMax, 175.5);
+  const p = engine.run(id, { max: 190, method: 'pmax' });
+  assert.equal(p.values.z2lo, 114);
+  assert.equal(p.text, 'ZONES FROM A MEASURED MAXIMUM');
+  assert.equal(engine.run(id, { max: 100 }).text, 'CHECK INPUTS', 'implausible measured maximum');
+  assert.equal(engine.run(id, { rest: 110, max: 125 }).text, 'CHECK INPUTS', 'resting too close to maximum');
+  assert.equal(engine.run(id, { max: 205 }).checks[0].status, 'warn', 'measured far above the estimate');
+});
+test('aerobic step test: speed gained, heart rate saved and ordering', () => {
+  const id = 'aerobic-step-test';
+  const r = engine.run(id);
+  near(r.values.avgGain, 4.1069501572906875, 1e-9, 'average speed gained');
+  near(r.values.gain2, 4.494382022471924, 1e-9, 'stage 2 gain');
+  near(r.values.saved2, 150 - 143.52574985851726, 1e-9, 'heart rate saved at stage 2');
+  near(r.values.marSpeed, 5.163937930150045, 1e-9, 'speed at 172.5 bpm');
+  assert.equal(r.text, 'FASTER AT EVERY HEART RATE');
+  assert.equal(r.table.rows[0][4], 'outside test B', 'no extrapolation below the tested range');
+  assert.equal(engine.run(id, { cmp: 'no' }).text, 'TEST ANALYSED');
+  assert.equal(engine.run(id, { bm1: 10, bs1: 30 }).text, 'MIXED CHANGE');
+  assert.equal(engine.run(id, { hr3: 150 }).text, 'CHECK INPUTS', 'heart rates must rise');
+  assert.equal(engine.run(id, { bm2: 0, bs2: 0 }).text, 'CHECK INPUTS', 'zero stage time');
+});
+test('training load: session RPE, ratios, monotony and strain', () => {
+  const id = 'training-load-acwr';
+  const r = engine.run(id);
+  assert.equal(r.values.L, 1515);
+  near(r.values.acwr, 1.1085365853658535, 1e-12, 'uncoupled ratio');
+  near(r.values.acwrC, 1.0792520035618878, 1e-12, 'coupled ratio');
+  near(r.values.mono, 1.0476592207914766, 1e-9, 'monotony');
+  near(r.values.strain, 1587.203719499087, 1e-6, 'strain');
+  assert.equal(r.text, 'LOAD WITHIN YOUR RANGE');
+  assert.equal(engine.run(id, { mSun: 240, rSun: 7 }).text, 'SHARP RISE IN LOAD');
+  assert.equal(engine.run(id, { w1: 3000, w2: 3000, w3: 3000 }).text, 'LOAD FALLING AWAY');
+  const flat = Object.fromEntries(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].flatMap((d) => [[`m${d}`, 50], [`r${d}`, 4]]));
+  assert.equal(engine.run(id, flat).values.mono, null, 'identical days have no defined monotony');
+  assert.equal(engine.run(id, { w1: 0, w2: 0, w3: 0 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { rMon: 11 }).text, 'CHECK INPUTS');
+});
+test('grade-adjusted pace: Minetti cost, sections and limits', () => {
+  const id = 'grade-adjusted-pace';
+  const r = engine.run(id);
+  near(r.values.total, 5048.053428913438, 1e-6, 'course time');
+  near(r.values.eq, 15.297131602767996, 1e-9, 'equivalent flat distance');
+  assert.equal(r.values.up, 190);
+  assert.equal(r.values.down, 190);
+  assert.equal(r.table.rows[1][4], '1.473 ×');
+  near(engine.run(id, { n: 1 }).values.total, 3 * 330, 1e-9, 'flat section at the flat pace');
+  assert.equal(engine.run(id, { n: 1, e1: 600 }).tone, 'warn', 'a 20 % climb is flagged');
+  assert.equal(engine.run(id, { n: 1, e1: 1500 }).text, 'CHECK INPUTS', 'beyond 45 %');
+  assert.equal(engine.run(id, { pm: 2, ps: 0 }).text, 'CHECK INPUTS', 'faster than 2:30 per km');
+});
+test('sweat rate and fluid plan: rate, intake, carbohydrate and overdrinking', () => {
+  const id = 'sweat-rate-fluid-plan';
+  const r = engine.run(id);
+  near(r.values.rate, 1.12, 1e-9, 'sweat rate');
+  near(r.values.intake, 0.72, 1e-9, 'planned intake');
+  near(r.values.choDrink, 43.2, 1e-9, 'carbohydrate from the drink');
+  near(r.values.naLoss, 1008, 1e-9, 'sodium lost');
+  near(r.values.raceLossPct, 2, 1e-9, 'race loss equals the limit');
+  assert.equal(engine.run(id, { race: 1 }).values.intake, 0, 'a short race needs no planned drink within the limit');
+  assert.equal(engine.run(id, { lim: 0 }).values.intake, engine.run(id, { lim: 0 }).values.rate, 'never more than the sweat rate');
+  assert.equal(engine.run(id, { post: 70.2, drink: 1 }).text, 'DRANK MORE THAN SWEATED');
+  assert.equal(engine.run(id, { post: 71, drink: 0 }).text, 'CHECK INPUTS', 'no sweat loss');
+});
+test('training block: build, recovery weeks, peak, taper and feasibility', () => {
+  const id = 'training-block-taper';
+  const r = engine.run(id);
+  assert.equal(r.values.reached, 6);
+  assert.equal(r.values.atPeak, 9);
+  assert.equal(r.values.raceWeek, 35);
+  near(r.values.total, 1113.069248, 1e-6, 'total distance');
+  assert.equal(r.table.rows[15][1], 'Peak', 'no recovery week straight before the taper');
+  assert.equal(r.table.rows[3][1], 'Recovery');
+  const late = engine.run(id, { cur: 30, peak: 90, weeks: 10 });
+  assert.equal(late.text, 'PEAK NOT REACHED');
+  assert.equal(engine.run(id, { taper: 0, every: 0 }).values.raceWeek, 70);
+  assert.equal(engine.run(id, { peak: 40 }).text, 'CHECK INPUTS', 'peak below current');
+  assert.equal(engine.run(id, { weeks: 3, taper: 3 }).text, 'CHECK INPUTS', 'taper fills the plan');
 });
 
 // Batch 108. Expected values come from hand calculation and an independent Python implementation

@@ -12179,6 +12179,254 @@
    "note": "Calculates the CAPM cost of equity, after-tax cost of debt, WACC and a risk-adjusted hurdle, and compares a project return with it.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/race-times-by-the-numbers",
+   "tool": "race-time-predictor",
+   "type": "applies",
+   "note": "Predicts a race time at a new distance with the Riegel power law, from a standard or your own exponent, with an extrapolation warning.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/race-times-by-the-numbers",
+   "chapter": "predicting-a-new-distance",
+   "tool": "race-time-predictor",
+   "type": "applies",
+   "note": "Predicts a race time at a new distance with the Riegel power law, from a standard or your own exponent, with an extrapolation warning.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/race-times-by-the-numbers",
+   "tool": "vdot-training-paces",
+   "type": "applies",
+   "note": "Works out a VDOT fitness score from a recent race and gives equivalent race times and easy, marathon, threshold, interval and repetition paces.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/race-times-by-the-numbers",
+   "chapter": "vdot-one-fitness-score",
+   "tool": "vdot-training-paces",
+   "type": "applies",
+   "note": "Works out a VDOT fitness score from a recent race and gives equivalent race times and easy, marathon, threshold, interval and repetition paces.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/race-times-by-the-numbers",
+   "chapter": "training-paces-from-current-fitness",
+   "tool": "vdot-training-paces",
+   "type": "applies",
+   "note": "Works out a VDOT fitness score from a recent race and gives equivalent race times and easy, marathon, threshold, interval and repetition paces.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/race-times-by-the-numbers",
+   "tool": "grade-adjusted-pace",
+   "type": "applies",
+   "note": "Adjusts pace for uphill and downhill sections with a published energy cost of gradient and estimates the course time from your flat pace.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/race-times-by-the-numbers",
+   "chapter": "pacing-race-day",
+   "tool": "grade-adjusted-pace",
+   "type": "applies",
+   "note": "Adjusts pace for uphill and downhill sections with a published energy cost of gradient and estimates the course time from your flat pace.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/heart-rate-training-by-the-numbers",
+   "tool": "heart-rate-zones",
+   "type": "applies",
+   "note": "Estimates maximum heart rate and sets training zones by heart rate reserve or percentage of maximum, with an aerobic easy ceiling.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/heart-rate-training-by-the-numbers",
+   "chapter": "maximum-heart-rate-and-zones",
+   "tool": "heart-rate-zones",
+   "type": "applies",
+   "note": "Estimates maximum heart rate and sets training zones by heart rate reserve or percentage of maximum, with an aerobic easy ceiling.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/heart-rate-training-by-the-numbers",
+   "tool": "aerobic-step-test",
+   "type": "applies",
+   "note": "Compares two heart rate step tests to show speed gained at the same heart rate and the heart rate saved at the same speed.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/heart-rate-training-by-the-numbers",
+   "chapter": "the-heart-rate-step-test",
+   "tool": "aerobic-step-test",
+   "type": "applies",
+   "note": "Compares two heart rate step tests to show speed gained at the same heart rate and the heart rate saved at the same speed.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/training-load-and-recovery-by-the-numbers",
+   "tool": "training-load-acwr",
+   "type": "applies",
+   "note": "Calculates session load, acute and chronic load, the acute to chronic ratio, monotony and strain from minutes and effort ratings.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/training-load-and-recovery-by-the-numbers",
+   "chapter": "acute-and-chronic-load",
+   "tool": "training-load-acwr",
+   "type": "applies",
+   "note": "Calculates session load, acute and chronic load, the acute to chronic ratio, monotony and strain from minutes and effort ratings.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/training-load-and-recovery-by-the-numbers",
+   "chapter": "monotony-strain-and-hard-easy",
+   "tool": "training-load-acwr",
+   "type": "applies",
+   "note": "Calculates session load, acute and chronic load, the acute to chronic ratio, monotony and strain from minutes and effort ratings.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/training-load-and-recovery-by-the-numbers",
+   "tool": "training-block-taper",
+   "type": "applies",
+   "note": "Plans weekly volume from current to peak with recovery weeks, a linear taper and a capped long run.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/training-load-and-recovery-by-the-numbers",
+   "chapter": "building-volume-safely",
+   "tool": "training-block-taper",
+   "type": "applies",
+   "note": "Plans weekly volume from current to peak with recovery weeks, a linear taper and a capped long run.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/preparing-for-an-ultramarathon",
+   "tool": "training-block-taper",
+   "type": "applies",
+   "note": "Plans weekly volume from current to peak with recovery weeks, a linear taper and a capped long run.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/preparing-for-an-ultramarathon",
+   "chapter": "volume-and-long-runs",
+   "tool": "training-block-taper",
+   "type": "applies",
+   "note": "Plans weekly volume from current to peak with recovery weeks, a linear taper and a capped long run.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/preparing-for-an-ultramarathon",
+   "tool": "grade-adjusted-pace",
+   "type": "applies",
+   "note": "Adjusts pace for uphill and downhill sections with a published energy cost of gradient and estimates the course time from your flat pace.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/preparing-for-an-ultramarathon",
+   "chapter": "hills-terrain-and-pacing",
+   "tool": "grade-adjusted-pace",
+   "type": "applies",
+   "note": "Adjusts pace for uphill and downhill sections with a published energy cost of gradient and estimates the course time from your flat pace.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/preparing-for-an-ultramarathon",
+   "tool": "sweat-rate-fluid-plan",
+   "type": "applies",
+   "note": "Works out sweat rate from body mass and fluid, and plans fluid, carbohydrate and sodium per hour without drinking more than you sweat.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/preparing-for-an-ultramarathon",
+   "chapter": "fuel-fluid-and-gear-rehearsal",
+   "tool": "sweat-rate-fluid-plan",
+   "type": "applies",
+   "note": "Works out sweat rate from body mass and fluid, and plans fluid, carbohydrate and sodium per hour without drinking more than you sweat.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/strength-training-for-endurance-runners",
+   "tool": "training-load-acwr",
+   "type": "applies",
+   "note": "Calculates session load, acute and chronic load, the acute to chronic ratio, monotony and strain from minutes and effort ratings.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/strength-training-for-endurance-runners",
+   "chapter": "fitting-strength-around-running",
+   "tool": "training-load-acwr",
+   "type": "applies",
+   "note": "Calculates session load, acute and chronic load, the acute to chronic ratio, monotony and strain from minutes and effort ratings.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/fuel-and-fluid-for-endurance-events",
+   "tool": "sweat-rate-fluid-plan",
+   "type": "applies",
+   "note": "Works out sweat rate from body mass and fluid, and plans fluid, carbohydrate and sodium per hour without drinking more than you sweat.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/fuel-and-fluid-for-endurance-events",
+   "chapter": "measuring-your-sweat-rate",
+   "tool": "sweat-rate-fluid-plan",
+   "type": "applies",
+   "note": "Works out sweat rate from body mass and fluid, and plans fluid, carbohydrate and sodium per hour without drinking more than you sweat.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/fuel-and-fluid-for-endurance-events",
+   "chapter": "sodium-and-overdrinking",
+   "tool": "sweat-rate-fluid-plan",
+   "type": "applies",
+   "note": "Works out sweat rate from body mass and fluid, and plans fluid, carbohydrate and sodium per hour without drinking more than you sweat.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/choosing-a-training-app",
+   "tool": "ahp-decision-matrix",
+   "type": "applies",
+   "note": "Turns pairwise comparisons into criteria weights with a consistency check and scores the options against them.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/choosing-a-training-app",
+   "chapter": "weighting-and-scoring-options",
+   "tool": "ahp-decision-matrix",
+   "type": "applies",
+   "note": "Turns pairwise comparisons into criteria weights with a consistency check and scores the options against them.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }

@@ -18,7 +18,7 @@ export type CoverMotif =
   | 'holdings' | 'cashflow' | 'breakeven' | 'bubbles' | 'scales' | 'tender' | 'supply' | 'estimate' | 'gates' | 'handover'
   | 'expansion' | 'megaphone' | 'dialogue' | 'summit' | 'ladder' | 'streak' | 'leaf' | 'archive'
   | 'join' | 'locks' | 'cube' | 'solid' | 'search' | 'crane' | 'geartrain' | 'pump' | 'lathe' | 'barcode' | 'specsheet'
-  | 'waterwheel' | 'pylon' | 'mind' | 'triangle' | 'code';
+  | 'waterwheel' | 'pylon' | 'mind' | 'triangle' | 'code' | 'stride' | 'heartbeat';
 
 export type Shape =
   | { t: 'path'; d: string; c?: string; len?: boolean }
@@ -103,6 +103,7 @@ export const CATEGORY_COVERS: Record<string, Look> = {
   products: { motif: 'exploded', tone: 'graphite' },
   ideas: { motif: 'orbit', tone: 'carbon' },
   medical: { motif: 'mind', tone: 'ember' },
+  sport: { motif: 'stride', tone: 'graphite' },
 };
 
 /** Individually authored publications and guides. */
@@ -133,6 +134,13 @@ const SPECIAL_COVERS: Record<string, Look> = {
   'working-capital-and-the-cash-conversion-cycle': { motif: 'cashflow', tone: 'ember' },
   'cost-of-capital-and-hurdle-rates': { motif: 'breakeven', tone: 'paper' },
   'shingles-and-eczema-a-plain-language-guide': { motif: 'leaf', tone: 'paper' },
+  'race-times-by-the-numbers': { motif: 'stride', tone: 'ember' },
+  'heart-rate-training-by-the-numbers': { motif: 'heartbeat', tone: 'graphite' },
+  'training-load-and-recovery-by-the-numbers': { motif: 'heartbeat', tone: 'ember' },
+  'preparing-for-an-ultramarathon': { motif: 'stride', tone: 'carbon' },
+  'strength-training-for-endurance-runners': { motif: 'heartbeat', tone: 'carbon' },
+  'fuel-and-fluid-for-endurance-events': { motif: 'stride', tone: 'paper' },
+  'choosing-a-training-app': { motif: 'heartbeat', tone: 'paper' },
   'manufacturing-traceability-and-product-recall-management': { motif: 'archive', tone: 'ember' },
   'warranty-management-and-cost-of-poor-quality': { motif: 'ledger', tone: 'ember' },
   'checking-a-machined-taper': { motif: 'triangle', tone: 'ember' },
@@ -2016,6 +2024,34 @@ function helix({ r }: Ctx): Shape[] {
     path(line(trace), 'la an-draw', true), ...[40,120,200,280].map(x => circle(x,100,3,'bxa'))];
 }
 
+/** Running and endurance: a course profile with its climbs, a runner on the route and the split markers. */
+function stride({ r }: Ctx): Shape[] {
+  const pts: number[][] = [];
+  for (let i = 0; i <= 8; i++) pts.push([14 + i * 35, 150 - Math.abs(Math.sin(i * 0.9 + r() * 0.6)) * between(r, 30, 80)]);
+  const ground = openSmooth(pts);
+  const s: Shape[] = [path(`${ground}L294 196L14 196Z`, 'ff'), path(ground, 'ln wide'), path(ground, 'la an-draw', true)];
+  for (let i = 1; i < 8; i += 2) s.push(path(`M${f(pts[i][0])} ${f(pts[i][1] + 6)}V196`, 'ln dsh'), text(pts[i][0], 190, `${(i + 1) * 5}K`, 'txs', 'middle'));
+  const at = pts[2 + Math.floor(r() * 4)];
+  s.push(group('an-bob', person(at[0], at[1] - 14, 13, 'fa')));
+  s.push(rect(196, 18, 96, 34, 'bx', 6), rect(206, 30, between(r, 40, 70), 4, 'fl'), circle(280, 35, 4, 'fa an-pulse'));
+  return s;
+}
+
+/** Heart rate training: a heart rate trace climbing through five zone bands. */
+function heartbeat({ r }: Ctx): Shape[] {
+  const s: Shape[] = [];
+  for (let z = 0; z < 5; z++) s.push(rect(14, 30 + z * 32, 280, 30, z === 3 ? 'fl o3' : 'lf o15', 3), text(20, 50 + z * 32, `Z${5 - z}`, 'txs'));
+  let d = 'M18 172';
+  let x = 18, y = 172;
+  for (let k = 0; k < 9; k++) {
+    const base = 172 - k * between(r, 10, 14);
+    d += `L${f(x + 10)} ${f(base)}L${f(x + 15)} ${f(base - 26)}L${f(x + 21)} ${f(base + 12)}L${f(x + 28)} ${f(base)}`;
+    x += 30; y = base;
+  }
+  s.push(path(d, 'ln wide'), path(d, 'la an-draw', true), circle(x, y, 5, 'fa an-pulse'), circle(x, y, 11, 'la an-ripple'));
+  return s;
+}
+
 const BUILDERS: Record<CoverMotif, (ctx: Ctx) => Shape[]> = {
   database, neural, integration, interface: iface, drawing, beam, geometry, fixture, production, factory,
   cycle, workflow, gauge, gantt, network, launch, exploded, shield, ledger, contour, funnel, team, venture,
@@ -2023,7 +2059,7 @@ const BUILDERS: Record<CoverMotif, (ctx: Ctx) => Shape[]> = {
   holdings, cashflow, breakeven, bubbles: boomBust, scales, tender, supply, estimate, gates, handover,
   expansion, megaphone, dialogue, summit, ladder, streak, leaf, archive,
   join, locks, cube, solid: isoSolid, search, crane, geartrain, pump, lathe, barcode, specsheet,
-  waterwheel, pylon, mind, triangle, code: codebase,
+  waterwheel, pylon, mind, triangle, code: codebase, stride, heartbeat,
 };
 
 export const COVER_MOTIFS = Object.keys(BUILDERS) as CoverMotif[];
