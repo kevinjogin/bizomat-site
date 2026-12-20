@@ -12407,6 +12407,168 @@
    "note": "Predicts a race time with Riegel’s formula, gives paces, heart rate reserve zones, the 180-formula aerobic ceiling and stride length at a cadence.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-track-geometry-by-the-numbers",
+   "chapter": "anatomy-of-a-400-metre-track",
+   "tool": "track-lane-stagger",
+   "type": "applies",
+   "note": "Calculates the line of running, lap length per lane and the stagger and marking distance for 200 m, 400 m, 800 m and relay starts on a standard track.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-track-geometry-by-the-numbers",
+   "chapter": "staggers-and-the-break-line",
+   "tool": "track-lane-stagger",
+   "type": "applies",
+   "note": "Calculates the line of running, lap length per lane and the stagger and marking distance for 200 m, 400 m, 800 m and relay starts on a standard track.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-track-geometry-by-the-numbers",
+   "chapter": "setting-out-a-school-track",
+   "tool": "track-lane-stagger",
+   "type": "applies",
+   "note": "Calculates the line of running, lap length per lane and the stagger and marking distance for 200 m, 400 m, 800 m and relay starts on a standard track.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-track-geometry-by-the-numbers",
+   "chapter": "setting-out-a-school-track",
+   "tool": "running-track-surface-quantities",
+   "type": "applies",
+   "note": "Estimates the oval area, overall size, lane line length, surfacing volume and a budget with contingency for a running track.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-track-geometry-by-the-numbers",
+   "chapter": "surfacing-quantities-and-budgets",
+   "tool": "running-track-surface-quantities",
+   "type": "applies",
+   "note": "Estimates the oval area, overall size, lane line length, surfacing volume and a budget with contingency for a running track.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/throws-and-jumps-by-the-numbers",
+   "chapter": "projectiles-in-athletics",
+   "tool": "throw-release-range",
+   "type": "applies",
+   "note": "Calculates drag-free range, flight time, the best release angle and the gain from more release speed for a throw released above the ground.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/throws-and-jumps-by-the-numbers",
+   "chapter": "the-best-release-angle",
+   "tool": "throw-release-range",
+   "type": "applies",
+   "note": "Calculates drag-free range, flight time, the best release angle and the gain from more release speed for a throw released above the ground.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/throws-and-jumps-by-the-numbers",
+   "chapter": "the-long-jump-as-a-projectile",
+   "tool": "jump-energy-height",
+   "type": "applies",
+   "note": "Converts run-up speed and take-off figures into jump distance and the centre-of-mass height reachable from kinetic energy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/throws-and-jumps-by-the-numbers",
+   "chapter": "the-vertical-jumps-and-energy",
+   "tool": "jump-energy-height",
+   "type": "applies",
+   "note": "Converts run-up speed and take-off figures into jump distance and the centre-of-mass height reachable from kinetic energy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/air-wind-and-pace-by-the-numbers",
+   "chapter": "air-resistance-on-a-runner",
+   "tool": "sprint-wind-drag",
+   "type": "applies",
+   "note": "Estimates the air resistance on a sprinter, the effect of a following or head wind and altitude on a 100 m time.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/air-wind-and-pace-by-the-numbers",
+   "chapter": "wind-readings-and-the-record-limit",
+   "tool": "sprint-wind-drag",
+   "type": "applies",
+   "note": "Estimates the air resistance on a sprinter, the effect of a following or head wind and altitude on a 100 m time.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/air-wind-and-pace-by-the-numbers",
+   "chapter": "altitude-and-air-density",
+   "tool": "sprint-wind-drag",
+   "type": "applies",
+   "note": "Estimates the air resistance on a sprinter, the effect of a following or head wind and altitude on a 100 m time.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/air-wind-and-pace-by-the-numbers",
+   "chapter": "pace-plans-and-race-predictions",
+   "tool": "race-pace-splits",
+   "type": "applies",
+   "note": "Works out average speed, pace per kilometre and per lap, clock times at each lap mark with an even or negative split, and a Riegel time prediction.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-an-athletics-meet-by-the-numbers",
+   "chapter": "rounds-heats-and-qualifiers",
+   "tool": "heats-and-lanes-allocation",
+   "type": "applies",
+   "note": "Works out heats, heat sizes and qualifiers by place and time, and seeds athletes across heats with a serpentine deal.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-an-athletics-meet-by-the-numbers",
+   "chapter": "building-the-meet-timetable",
+   "tool": "heats-and-lanes-allocation",
+   "type": "applies",
+   "note": "Works out heats, heat sizes and qualifiers by place and time, and seeds athletes across heats with a serpentine deal.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-an-athletics-meet-by-the-numbers",
+   "chapter": "scoring-the-combined-events",
+   "tool": "combined-events-points",
+   "type": "applies",
+   "note": "Scores decathlon and heptathlon performances with the combined events points formula and totals them.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-an-athletics-meet-by-the-numbers",
+   "chapter": "building-the-meet-timetable",
+   "tool": "race-pace-splits",
+   "type": "applies",
+   "note": "Works out average speed, pace per kilometre and per lap, clock times at each lap mark with an even or negative split, and a Riegel time prediction.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/air-wind-and-pace-by-the-numbers",
+   "chapter": "pace-plans-and-race-predictions",
+   "tool": "running-pace-heart-rate",
+   "type": "complements",
+   "note": "Predicts race times with the Riegel formula and sets heart rate zones and an aerobic ceiling for everyday training runs.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }

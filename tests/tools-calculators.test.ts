@@ -8,7 +8,7 @@ import { createContext, runInContext } from 'node:vm';
 // The browser scripts in public/tools/ are loaded into a VM with a minimal document so they run unchanged.
 
 const DIR = join(process.cwd(), 'public', 'tools');
-const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107'];
+const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107', 'handbook108'];
 const read = (name: string) => readFileSync(join(DIR, name), 'utf8');
 
 // Tool ids published before the upgrade; their /tools/?tool=<id> links must keep working.
@@ -92,9 +92,9 @@ test('the tools page loads its engine up front and each tool\'s data, guide, inp
   assert.match(page, /hasStandaloneGuide\(guides\[id\]\) \? toolPageHref\(id\) : toolAppHref\(id\)/);
 });
 
-test('register: 1113 tools with unique ids and every previously published id kept', () => {
+test('register: 1121 tools with unique ids and every previously published id kept', () => {
   const ids = engine.tools.map((t) => t.id);
-  assert.equal(ids.length, 1113);
+  assert.equal(ids.length, 1121);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
   for (const id of LEGACY_IDS) assert.ok(ids.includes(id), `${id} still exists`);
   assert.ok(ids.includes('retention-selector'));
@@ -7922,4 +7922,135 @@ test('running prediction: Riegel time, pace, heart rate reserve zones, 180 formu
   assert.equal(engine.run(id, { hrmax: 191 }).values.hm, 191);
   assert.equal(engine.run(id, { hrmax: 55 }).text, 'CHECK INPUTS');
   assert.equal(engine.run(id, { adj: '3' }).text, 'CHECK INPUTS');
+});
+
+// Batch 108 (athletics engineering). Expected values come from hand calculation, the independent Python
+// implementation in .kevos/knowledge/batch-108-reference.py and published figures: the World Athletics 400 m
+// standard track marking plan (lanes 2 to 4) and two combined-events totals on the public record.
+test('track staggers: line of running, lap length and the published marking plan', () => {
+  const id = 'track-lane-stagger';
+  const r = engine.run(id);
+  near(r.values.lap1, 400.00121930420875, 1e-9, 'lane 1 lap on the standard track');
+  near(r.values.st2, 2 * Math.PI * 1.12, 1e-12, '400 m lane 2 = 2π(37.92 − 36.80)');
+  near(r.values.stOut, 53.030083992595735, 1e-9, '400 m lane 8');
+  assert.equal(r.text, 'STAGGERS CALCULATED');
+  assert.equal(r.tone, 'good');
+  const plan: Record<string, string[]> = { 200: ['3.519', '7.352', '11.185'], 400: ['7.038', '14.704', '22.370'], 800: ['3.526', '7.384', '11.260'], '4x400': ['10.564', '22.088', '33.630'] };
+  for (const [ev, expect] of Object.entries(plan)) {
+    const rows = engine.run(id, { ev }).table.rows;
+    assert.deepEqual([1, 2, 3].map((i) => rows[i][4]), expect, `${ev} marking values match the World Athletics plan`);
+  }
+  near(engine.run(id, { ev: '800' }).values.stOut, 26.936041872493178, 1e-9, '800 m lane 8 with the cut-in');
+  near(engine.run(id, { ev: '4x100' }).values.st2, 3 * Math.PI * 1.12, 1e-12, 'three bends, no cut-in');
+  assert.equal(engine.run(id, { ev: '200' }).table.rows[0][3], '0.0000', 'lane 1 has no stagger');
+  assert.equal(engine.run(id, { R: 30 }).tone, 'warn', 'a smaller radius is not a 400 m lap');
+  assert.equal(engine.run(id, { w: 1.0 }).tone, 'warn', 'narrow lanes are flagged');
+  assert.equal(engine.run(id, { dn: 1.3 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { lanes: 8.5 }).text, 'CHECK INPUTS');
+});
+test('track surface: oval area, overall size, lane lines and budget', () => {
+  const id = 'running-track-surface-quantities';
+  const r = engine.run(id);
+  near(r.values.oval, 4184.87531018825, 1e-8, 'oval area of the standard 8-lane track');
+  near(r.values.L, 176.91, 1e-9, 'overall length');
+  near(r.values.B, 92.52, 1e-9, 'overall width');
+  near(r.values.lines, 3459.630971326331, 1e-8, 'lane line length');
+  near(r.values.vol, 54.40337903244725, 1e-9, 'volume');
+  near(r.values.cost, 454444.64322273753, 1e-6, 'budget');
+  near(engine.run(id, { extra: 1000, cont: 0 }).values.cost, 508131.4938388523, 1e-6, 'extra area, no contingency');
+  assert.equal(engine.run(id, { cont: 5 }).tone, 'warn', 'low contingency flagged');
+  assert.equal(engine.run(id, { lw: 1.3 }).text, 'CHECK INPUTS');
+  near(engine.run(id, { lanes: 1, S: 0 }).values.oval, Math.PI * ((36.5 + 1.22) ** 2 - 36.5 ** 2), 1e-9, 'a ring when the straights are zero');
+});
+test('throw range: drag-free flight, best angle and the value of speed', () => {
+  const id = 'throw-release-range';
+  const r = engine.run(id);
+  near(r.values.R, 20.30883254794079, 1e-9, 'range');
+  near(r.values.t, 1.8836602525037345, 1e-12, 'flight time');
+  near(r.values.peak, 5.464298978143525, 1e-12, 'peak');
+  near(r.values.opt, 42.085573083788155, 1e-9, 'best angle');
+  near(r.values.Rmax, 20.571070102808182, 1e-9, 'range at the best angle');
+  near(r.values.gainV, 0.26942481025023923, 1e-9, 'gain from 0.1 m/s');
+  near(r.values.gainA, 0.09227494235201306, 1e-9, 'gain from one degree');
+  near(engine.run(id, { th: r.values.opt }).values.R, r.values.Rmax, 1e-9, 'range at the best angle equals the formula');
+  near(engine.run(id, { h: 0, th: 45, v: 10 }).values.R, 100 / 9.81, 1e-12, 'level ground at 45°: v²/g');
+  near(engine.run(id, { h: 0, v: 10 }).values.opt, 45, 1e-9, 'level ground: 45°');
+  assert.equal(engine.run(id, { v: 2, th: 10, h: 0, hl: 2 }).text, 'CHECK INPUTS', 'landing point never reached');
+});
+test('jump energy: pole vault and high jump heights and the speed needed', () => {
+  const id = 'jump-energy-height';
+  const r = engine.run(id);
+  near(r.values.rise, 4.139908256880735, 1e-12, 'vault rise');
+  near(r.values.best, 5.389908256880735, 1e-12, 'highest bar');
+  near(r.values.need, 9.396275858019495, 1e-9, 'speed for 5.30 m');
+  assert.equal(r.text, 'TARGET BAR WITHIN REACH');
+  assert.equal(engine.run(id, { bar: 5.5 }).text, 'TARGET BAR OUT OF REACH');
+  near(engine.run(id, { bar: 5.5 }).values.need, 9.625487000666512, 1e-9, 'speed for 5.50 m');
+  const hj = engine.run(id, { ev: 'hj', h0: 1.2, bar: 2.2 });
+  near(hj.values.rise, 1.0321100917431192, 1e-12, 'high jump rise');
+  near(hj.values.need, 4.645643120171846, 1e-9, 'vertical velocity for 2.20 m');
+  assert.equal(hj.text, 'TARGET BAR OUT OF REACH');
+  near(engine.run(id, { bar: 5.389908256880735 }).values.need, 9.5, 1e-9, 'inverse returns the speed entered');
+});
+test('sprint drag: wind, still air, altitude and the record limit', () => {
+  const id = 'sprint-wind-drag';
+  const r = engine.run(id);
+  near(r.values.F, 8.71424, 1e-12, 'drag with +2.0 m/s');
+  near(r.values.F0, 13.616, 1e-12, 'still air');
+  near(r.values.change, -36, 1e-9, 'change');
+  assert.equal(r.text, 'WIND WITHIN THE LIMIT');
+  const head = engine.run(id, { w: -2 });
+  near(head.values.change, 44, 1e-9, 'a head wind costs more than the tail wind saves');
+  const alt = engine.run(id, { H: 2240 });
+  near(alt.values.rho, 0.8948479498835789, 1e-12, 'density at 2240 m');
+  assert.equal(engine.run(id, { w: 2.1 }).text, 'WIND ASSISTED');
+  assert.ok(engine.run(id, { w: 8, v: 5 }).values.F < 0, 'a tail wind faster than the athlete pushes');
+});
+test('combined events: published totals, zero scores and the target', () => {
+  const id = 'combined-events-points';
+  assert.equal(engine.run(id).values.total, 8693);
+  const eaton = engine.run(id, { d100: 10.23, dlj: 7.88, dsp: 14.52, dhj: 2.01, d400: 45.00, d110: 13.69, ddt: 43.34, dpv: 5.20, djt: 63.63, d1500: 257.52 });
+  assert.equal(eaton.values.total, 9045, 'published decathlon total');
+  assert.deepEqual(Array.from(eaton.table.rows.map((x: string[]) => x[2])), ['1040', '1030', '760', '813', '1060', '1015', '733', '972', '793', '829']);
+  const jjk = engine.run(id, { ev: 'hep', h100h: 12.69, hhj: 1.86, hsp: 15.80, h200: 22.56, hlj: 7.27, hjt: 45.66, h800: 128.51 });
+  assert.equal(jjk.values.total, 7291, 'published heptathlon total');
+  assert.equal(engine.run(id, { ev: 'hep' }).values.total, 6823);
+  assert.equal(engine.run(id, { d1500: 600 }).table.rows[9][2], '0', 'slower than B scores 0');
+  assert.equal(engine.run(id, { dtarget: 9000 }).text, 'BELOW TARGET');
+  assert.equal(engine.run(id).text, 'TARGET REACHED');
+});
+test('heats: heat count, serpentine seeding, qualifiers and the round time', () => {
+  const id = 'heats-and-lanes-allocation';
+  const r = engine.run(id);
+  assert.equal(r.values.h, 4);
+  assert.equal(metric(r, 'Athletes in each heat'), '7, 7, 7, 6');
+  assert.equal(r.values.Q, 4);
+  assert.equal(r.values.qt, 0);
+  assert.equal(r.values.minutes, 24);
+  assert.equal(r.table.rows[0][4], '1, 8, 9, 16, 17, 24, 25');
+  const big = engine.run(id, { N: 50, A: 24 });
+  assert.equal(metric(big, 'Athletes in each heat'), '7, 7, 7, 7, 7, 7, 8', 'sizes follow the serpentine deal');
+  assert.equal(big.values.Q, 3);
+  assert.equal(big.values.qt, 3);
+  assert.equal(big.tone, 'warn', '24 advancing do not fit one race of 8');
+  assert.equal(engine.run(id, { N: 8, A: 8 }).text, 'NO ROUND NEEDED');
+  const few = engine.run(id, { N: 9, A: 1 });
+  assert.equal(few.values.Q, 0, 'fewer places than heats');
+  assert.equal(few.tone, 'warn');
+});
+test('pace: splits from the finish, negative split and the Riegel prediction', () => {
+  const id = 'race-pace-splits';
+  const r = engine.run(id);
+  near(r.values.perLap, 64, 1e-12, 'per lap');
+  near(r.values.km, 160, 1e-12, 'per km');
+  near(r.values.T2, 859.929230656702, 1e-9, 'Riegel 5000 m');
+  assert.deepEqual(Array.from(r.table.rows.map((x: string[]) => x[1])), ['0:48.00', '1:52.00', '2:56.00', '4:00.00']);
+  const neg = engine.run(id, { neg: 2 });
+  assert.deepEqual(Array.from(neg.table.rows.map((x: string[]) => x[1])), ['0:48.48', '1:53.11', '2:56.63', '4:00.00']);
+  const mar = engine.run(id, { D: 42195, T: 9000 });
+  assert.equal(mar.table.rows.length, 43, 'kilometre marks above 100 laps');
+  assert.equal(mar.table.rows[0][0], '195 m');
+  assert.equal(mar.table.rows[42][1], '2:30:00.0');
+  near(engine.run(id, { D: 10000, T: 1800, D2: 21097.5 }).values.T2, 3971.525545923342, 1e-8, 'half marathon from 10 km');
+  assert.equal(engine.run(id, { T: 60, D: 400, D2: 800 }).tone, 'warn', 'outside the range of the analysis');
 });
