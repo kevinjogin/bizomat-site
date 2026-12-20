@@ -17,7 +17,7 @@
     "critical-path-scheduling-by-the-numbers"
    ],
    "developmentStatus": "VALIDATED",
-   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section); npm run verify passes and /tools/<id>/ page builds",
    "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
    "version": "1",
    "lastUpdated": "2026-12-20",
@@ -43,7 +43,7 @@
     "weighted-decisions-by-the-numbers"
    ],
    "developmentStatus": "VALIDATED",
-   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section); npm run verify passes and /tools/<id>/ page builds",
    "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
    "version": "1",
    "lastUpdated": "2026-12-20",
@@ -69,7 +69,7 @@
     "failure-mode-and-effects-analysis-by-the-numbers"
    ],
    "developmentStatus": "VALIDATED",
-   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section); npm run verify passes and /tools/<id>/ page builds",
    "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
    "version": "1",
    "lastUpdated": "2026-12-20",
@@ -95,7 +95,7 @@
     "voltage-drop-by-the-numbers"
    ],
    "developmentStatus": "VALIDATED",
-   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section); npm run verify passes and /tools/<id>/ page builds",
    "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
    "version": "1",
    "lastUpdated": "2026-12-20",
@@ -121,7 +121,7 @@
     "power-factor-correction-by-the-numbers"
    ],
    "developmentStatus": "VALIDATED",
-   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section); npm run verify passes and /tools/<id>/ page builds",
    "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
    "version": "1",
    "lastUpdated": "2026-12-20",
@@ -147,7 +147,7 @@
     "lighting-by-the-lumen-method"
    ],
    "developmentStatus": "VALIDATED",
-   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section); npm run verify passes and /tools/<id>/ page builds",
    "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
    "version": "1",
    "lastUpdated": "2026-12-20",
@@ -173,7 +173,7 @@
     "working-capital-and-the-cash-conversion-cycle"
    ],
    "developmentStatus": "VALIDATED",
-   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section); npm run verify passes and /tools/<id>/ page builds",
    "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
    "version": "1",
    "lastUpdated": "2026-12-20",
@@ -199,7 +199,7 @@
     "cost-of-capital-and-hurdle-rates"
    ],
    "developmentStatus": "VALIDATED",
-   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section); npm run verify passes and /tools/<id>/ page builds",
    "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
    "version": "1",
    "lastUpdated": "2026-12-20",

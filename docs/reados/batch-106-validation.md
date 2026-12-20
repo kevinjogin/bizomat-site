@@ -23,9 +23,10 @@ unchanged in a VM. Each tool is also tested at boundaries, invalid inputs and a 
 | cash-conversion-cycle | default; target met; reduction above current DSO; all balances zero | DSO 63.875; DIO 70.1923; DPO 42.1154; CCC 91.9519; release A$585,205.48 | PASS |
 | wacc-hurdle-rate | default; IRR below hurdle; all equity; no capital | ke 11.0 %; WACC 8.56 %; hurdle 10.56 %; margin 3.44 points | PASS |
 
-Whole suite on 20 December 2026 without installed npm dependencies: 1,612 tests, 1,611 pass. The one failure,
-`tests/contact-client.test.ts`, needs the `esbuild` package and fails the same way without these changes.
-`npm run verify` (astro check and build) has not been run: it needs `npm ci`, which waits for the owner's yes.
+`npm ci` then `npm run verify` on 20 December 2026, with the owner's approval: astro check 0 errors and
+0 warnings (884 files); tests 1,617 of 1,617 pass; production build verified 4,942 pages (metadata, one H1, links,
+images, JSON-LD), including the 9 new book routes with their chapters and the 8 new `/tools/<id>/` pages.
+Brand files the build rewrites were restored and not committed.
 
 ## Books
 

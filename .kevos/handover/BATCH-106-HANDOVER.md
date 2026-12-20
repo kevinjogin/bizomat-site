@@ -11,10 +11,13 @@ Date: 20 December 2026. Branch: `claude/kevos-batch-106` on `kevinjogin/bizomat-
 - Registries in `.kevos/knowledge/`, module notes in `.kevos/modules/`, validation in
   `docs/reados/batch-106-validation.md`.
 
+## Build
+
+`npm run verify` passed on 20 Dec 2026 after the owner approved `npm ci`: astro check 0 errors, 1,617 of 1,617
+tests, 4,942 pages verified including all new routes.
+
 ## Not done, and why
 
-- `npm ci` and `npm run verify` (astro check and production build): installing the project's dependencies waits
-  for the owner's yes.
 - Deployment and production verification: wait for the owner's yes, a merge to main and the site's manual deploy
   (`scripts/deploy-guard.mjs`). Cloudflare quota was not checked because nothing is being deployed.
 - Christianity category: no authorised resources were supplied and the Library has no such category.
