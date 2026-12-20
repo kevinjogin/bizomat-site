@@ -7,7 +7,7 @@
 // metrics are exactly the Worker's.
 
 import { randomBytes } from 'node:crypto';
-import { mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -30,6 +30,7 @@ import { FileStore, openRuntimeDatabase } from './store/file-store.ts';
 import { CACHE_NAMESPACE, dataLayout, FILES_BUCKET, type DataLayout } from './store/layout.ts';
 import { acquireServerLock } from './store/server-lock.ts';
 import { applyMigrations, migrationStatus, readMigrationsDir, type Migration } from './store/migrations.ts';
+import { preMigrationBackup, removePartialBackups } from './store/backup.ts';
 import { integrityProblems, openDatabase, type DatabaseSync } from './store/sqlite.ts';
 import { setStrongHasher } from '../worker/auth/password.ts';
 import { scryptHasher } from './password.ts';
@@ -64,6 +65,8 @@ export interface Runtime {
 export interface RuntimeOptions {
   migrations?: Migration[];
   log?: Logger;
+  /** Free bytes on the data volume, for the pre-migration backup's space check (tests pass a stand-in). */
+  freeBytes?: (dir: string) => number;
 }
 
 /**
@@ -108,15 +111,11 @@ export function createRuntime(config: NodeConfig, options: RuntimeOptions = {}):
     const migrations = options.migrations ?? bundledMigrations();
     // Before changing an existing database, keep a transaction-consistent copy of it on the same volume
     // (pre-migration-backups/, the newest five kept). Restoring it: docs/deployment/fly-deployment.md.
+    // A copy left unfinished by an earlier start (a full disk) is removed on every start (store/backup.ts).
+    removePartialBackups(layout.root, log);
     const status = migrationStatus(db, migrations);
     if (status.pending.length && status.applied.length) {
-      const dir = join(layout.root, 'pre-migration-backups');
-      mkdirSync(dir, { recursive: true, mode: 0o700 });
-      const file = join(dir, `db-before-${status.pending[0].replace(/\.sql$/, '')}-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`);
-      db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
-      log({ event: 'pre_migration_backup', file, pending: status.pending });
-      const old = readdirSync(dir).filter((f) => f.startsWith('db-before-') && f.endsWith('.sqlite')).sort((a, b) => statSync(join(dir, b)).mtimeMs - statSync(join(dir, a)).mtimeMs);
-      for (const f of old.slice(5)) rmSync(join(dir, f), { force: true });
+      preMigrationBackup(db, layout.root, status.pending[0], { log: (e) => log({ ...e, pending: status.pending }), freeBytes: options.freeBytes });
     }
     migrationsApplied = applyMigrations(db, migrations);
   } catch (e) {
