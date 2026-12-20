@@ -8,7 +8,7 @@ import { createContext, runInContext } from 'node:vm';
 // The browser scripts in public/tools/ are loaded into a VM with a minimal document so they run unchanged.
 
 const DIR = join(process.cwd(), 'public', 'tools');
-const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107'];
+const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107b'];
 const read = (name: string) => readFileSync(join(DIR, name), 'utf8');
 
 // Tool ids published before the upgrade; their /tools/?tool=<id> links must keep working.
@@ -7774,27 +7774,8 @@ test('cost of capital: CAPM, after-tax debt, WACC and the hurdle', () => {
   assert.equal(engine.run(id, { E: 0, D: 0 }).text, 'CHECK INPUTS');
 });
 
-// Batch 107. Expected values come from hand calculation and an independent Python implementation
-// (.kevos/knowledge/batch-107-reference.py); see docs/reados/batch-107-validation.md.
-test('Pareto analysis: vital few by count and by cost, ties and a flat distribution', () => {
-  const id = 'pareto-analysis';
-  const r = engine.run(id);
-  near(r.values.shareC, 113 / 136 * 100, 1e-9, 'count share of the vital few');
-  near(r.values.shareK, 7620 / 9361 * 100, 1e-9, 'cost share of the vital few');
-  assert.equal(metric(r, 'Vital few by occurrences'), 'A, B, C, G (4 of 8 categories, 83.1 % of occurrences)');
-  assert.match(metric(r, 'Vital few by cost'), /^F, D, A, E \(4 of 8/);
-  assert.equal(r.text, 'COST RANKING DIFFERS');
-  assert.deepEqual(Array.from(r.table.rows[0]).slice(0, 6), ['1', 'Category A', '48', '35.3 %', '35.3 %', 'Yes']);
-  const flat = engine.run(id, { cA: 10, cB: 10, cC: 10, cD: 10, cE: 10, cF: 10, cG: 10, cH: 10 });
-  assert.equal(flat.values.nVital, 7, 'equal categories need seven of eight to pass 80 %');
-  const same = engine.run(id, { kA: 1000 });
-  assert.equal(same.text, 'CLEAR VITAL FEW');
-  const tie = engine.run(id, { n: 2, cA: 5, cB: 5, kA: 1, kB: 1, thr: 50 });
-  assert.equal(tie.values.nVital, 1, 'a tie keeps the earlier category first and 50 % is reached by it');
-  assert.equal(engine.run(id, { cA: 0, cB: 0, cC: 0, cD: 0, cE: 0, cF: 0, cG: 0, cH: 0 }).text, 'CHECK INPUTS');
-  assert.equal(engine.run(id, { kA: 0, kB: 0, kC: 0, kD: 0, kE: 0, kF: 0, kG: 0, kH: 0 }).values.cost, 0, 'no costs: count ranking only');
-  assert.equal(engine.run(id, { cA: 2.5 }).text, 'CHECK INPUTS');
-});
+// Batch 107, second set (file handbook107b). Expected values come from hand calculation and an independent Python
+// implementation (.kevos/knowledge/batch-107b-reference.py); see docs/reados/batch-107b-validation.md.
 test('resource levelling: histogram, exact search inside float and the limit', () => {
   const id = 'resource-levelling';
   const r = engine.run(id);
@@ -7904,22 +7885,4 @@ test('earned schedule: ES, SPI(t), forecast, TSPI and edge cases', () => {
   assert.equal(engine.run(id, { ev: 0 }).text, 'CHECK INPUTS');
   assert.equal(engine.run(id, { ev: 1300000 }).text, 'CHECK INPUTS');
   assert.equal(engine.run(id, { pv5: 300000 }).text, 'CHECK INPUTS', 'planned value falls');
-});
-test('running prediction: Riegel time, pace, heart rate reserve zones, 180 formula and stride', () => {
-  const id = 'running-pace-heart-rate';
-  const r = engine.run(id);
-  near(r.values.t2, 121.35216945876878, 1e-9, 'half marathon');
-  assert.equal(metric(r, 'Predicted time for the target race'), '2:01:21');
-  assert.equal(metric(r, 'Pace: recent race / target race'), '5:30 per km / 5:45 per km');
-  assert.equal(r.values.hm, 180);
-  assert.equal(r.values.maf, 140);
-  near(r.values.stride, 1.0226676764821778, 1e-12, 'stride');
-  assert.deepEqual(Array.from(r.table.rows[1]), ['2 Easy aerobic', '60 % to 70 %', '132', '144']);
-  assert.equal(r.text, 'PREDICTION WITHIN THE TESTED RANGE');
-  near(engine.run(id, { d2: 10 }).values.t2, 55, 1e-12, 'same distance, same time');
-  assert.equal(engine.run(id, { d2: 42.195 }).text, 'PREDICTION OUTSIDE THE TESTED RANGE', 'more than four times the distance');
-  assert.equal(engine.run(id, { adj: '-10' }).values.maf, 130);
-  assert.equal(engine.run(id, { hrmax: 191 }).values.hm, 191);
-  assert.equal(engine.run(id, { hrmax: 55 }).text, 'CHECK INPUTS');
-  assert.equal(engine.run(id, { adj: '3' }).text, 'CHECK INPUTS');
 });

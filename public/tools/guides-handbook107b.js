@@ -1,63 +1,5 @@
-// KEVOS® batch 107
+// KEVOS® batch 107 (second set)
 window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
-  "pareto-analysis": {
-    "purpose": "Ranks up to eight problem categories by number of occurrences and by cost, gives each category’s share and the cumulative share, marks the vital few that reach your cut-off and shows whether counting and costing point to different priorities.",
-    "uses": [
-      "Choose which defect, delay or complaint category to work on first.",
-      "Show a team why the most frequent problem is not always the most expensive one.",
-      "Check, after an improvement, whether the order of the categories has changed."
-    ],
-    "users": [
-      "Quality engineers and inspectors",
-      "Production and maintenance supervisors",
-      "Continuous improvement and Six Sigma practitioners"
-    ],
-    "inputs": {
-      "n": "Count of categories in your check sheet or defect log for the period.",
-      "thr": "Your team’s convention; 80 per cent is common, 70 to 90 per cent are also used.",
-      "cA": "Check sheet, nonconformance register or maintenance log for category A.",
-      "kA": "Scrap, rework, warranty or downtime cost records for category A; an agreed average is acceptable.",
-      "cB": "Check sheet, nonconformance register or maintenance log for category B.",
-      "kB": "Scrap, rework, warranty or downtime cost records for category B; an agreed average is acceptable.",
-      "cC": "Check sheet, nonconformance register or maintenance log for category C.",
-      "kC": "Scrap, rework, warranty or downtime cost records for category C; an agreed average is acceptable.",
-      "cD": "Check sheet, nonconformance register or maintenance log for category D.",
-      "kD": "Scrap, rework, warranty or downtime cost records for category D; an agreed average is acceptable.",
-      "cE": "Check sheet, nonconformance register or maintenance log for category E.",
-      "kE": "Scrap, rework, warranty or downtime cost records for category E; an agreed average is acceptable.",
-      "cF": "Check sheet, nonconformance register or maintenance log for category F.",
-      "kF": "Scrap, rework, warranty or downtime cost records for category F; an agreed average is acceptable.",
-      "cG": "Check sheet, nonconformance register or maintenance log for category G.",
-      "kG": "Scrap, rework, warranty or downtime cost records for category G; an agreed average is acceptable.",
-      "cH": "Check sheet, nonconformance register or maintenance log for category H.",
-      "kH": "Scrap, rework, warranty or downtime cost records for category H; an agreed average is acceptable."
-    },
-    "outputs": [
-      "Vital few by occurrences",
-      "Vital few by cost",
-      "Share and cumulative share of each category",
-      "Agreement between the two rankings"
-    ],
-    "method": [
-      "Sort categories from most to least occurrences (earlier letter first on a tie) and work out each share and the running total.",
-      "The vital few are the leading categories up to and including the one whose running total crosses the cut-off.",
-      "Repeat with cost = occurrences × cost of one occurrence, and compare the two rankings.",
-      "Example. Eight weld defect categories with 136 occurrences: porosity, undercut, spatter and misalignment give 83.1 % of occurrences, but cracks, lack of fusion, porosity and distortion give 81.4 % of the A$9,361 cost."
-    ],
-    "interpret": [
-      "A clear Pareto effect has a few categories carrying most of the total; if most categories are needed to reach the cut-off, regroup the data or look for a common cause.",
-      "When counting and costing disagree, decide whether the goal is fewer events (for example customer complaints) or lower cost before choosing a project."
-    ],
-    "limitations": [
-      "Shows where problems are, not why they happen; follow it with cause analysis.",
-      "Depends on consistent category definitions and one period of data; categories must not overlap."
-    ],
-    "refs": [
-      "Juran, J. M., Pareto, Lorenz, Cournot, Bernoulli, Juran and others, Industrial Quality Control 17(4), 1960, 25.",
-      "Ishikawa, K., Guide to Quality Control, Asian Productivity Organization, 1976 (second edition 1982).",
-      "KEVOS® original worked examples, checked by hand calculation and an independent Python implementation."
-    ]
-  },
   "resource-levelling": {
     "purpose": "Builds the daily resource histogram of an activity network at early start, then searches every whole-day start inside each activity’s float for the schedule with the lowest peak and the smoothest profile, keeping the logic and the finish date.",
     "uses": [
@@ -428,59 +370,6 @@ window.WORKOS_GUIDES = Object.assign(window.WORKOS_GUIDES || {}, {
     "refs": [
       "Lipke, W., Schedule is different, The Measurable News, March 2003, 31–34.",
       "Project Management Institute, Practice Standard for Earned Value Management, second edition, 2011 (earned schedule appendix).",
-      "KEVOS® original worked examples, checked by hand calculation and an independent Python implementation."
-    ]
-  },
-  "running-pace-heart-rate": {
-    "purpose": "Predicts a race time with Riegel’s endurance formula, gives the pace per kilometre for both races, heart rate zones from the heart rate reserve, the 180-formula aerobic ceiling and the stride length that the target pace needs at your cadence.",
-    "uses": [
-      "Set a realistic goal time and pace for a new race distance.",
-      "Turn a resting and maximum heart rate into training zones.",
-      "See how stride length and cadence combine to make a pace."
-    ],
-    "users": [
-      "Recreational and club runners",
-      "Running coaches",
-      "Workplace health and fitness programme organisers"
-    ],
-    "inputs": {
-      "d1": "Distance of a recent race or time trial run at full effort.",
-      "t1": "Finishing time of that race, converted to minutes (for example 55 minutes 30 seconds is 55.5).",
-      "d2": "Distance of the race you are preparing for; a half marathon is 21.0975 km and a marathon 42.195 km.",
-      "b": "Riegel used 1.06; runners with less endurance training often fit 1.07 to 1.10.",
-      "age": "Your age in years.",
-      "rest": "Lowest heart rate measured on waking, before getting up, averaged over a few mornings.",
-      "hrmax": "Highest heart rate seen in a hard race finish or a supervised test; leave 0 to estimate it from age.",
-      "adj": "Your recent training and health history, as described by the 180 formula.",
-      "cad": "Steps per minute counted over one minute at the target pace, or from a running watch."
-    },
-    "outputs": [
-      "Predicted race time and pace",
-      "Maximum heart rate used",
-      "Heart rate zones",
-      "180-formula aerobic ceiling and range",
-      "Stride length at the target pace"
-    ],
-    "method": [
-      "Predicted time t₂ = t₁ (d₂ ÷ d₁)^b, with Riegel’s exponent b = 1.06 by default.",
-      "Heart rate reserve = maximum − resting; each zone is resting + a fraction of the reserve (Karvonen method). Maximum is estimated as 208 − 0.7 × age when not measured.",
-      "Aerobic ceiling = 180 − age, adjusted by −10, −5, 0 or +5 for health and training history; train between the ceiling and 10 beats below it.",
-      "Stride length = speed ÷ cadence.",
-      "Example. A 55-minute 10 km predicts a 2:01:21 half marathon at 5:45 per km; at 40 years with a resting heart rate of 60, the aerobic ceiling is 140 and the easy zone 132 to 144."
-    ],
-    "interpret": [
-      "The prediction assumes training suited to the longer race; without it, expect to run slower.",
-      "Most training should be at easy, conversational effort, with a small share of harder sessions."
-    ],
-    "limitations": [
-      "Population formulas; an individual’s maximum heart rate can differ from the estimate by 10 beats a minute or more.",
-      "General fitness information only, not medical advice or a substitute for a health check."
-    ],
-    "refs": [
-      "Riegel, P. S., Athletic records and human endurance, American Scientist 69(3), 1981, 285–290.",
-      "Tanaka, H., Monahan, K. D. and Seals, D. R., Age-predicted maximal heart rate revisited, Journal of the American College of Cardiology 37(1), 2001, 153–156.",
-      "Karvonen, M. J., Kentala, E. and Mustala, O., The effects of training on heart rate: a longitudinal study, Annales Medicinae Experimentalis et Biologiae Fenniae 35(3), 1957, 307–315.",
-      "Maffetone, P., The Big Book of Endurance Training and Racing, Skyhorse Publishing, 2010 (the 180 formula).",
       "KEVOS® original worked examples, checked by hand calculation and an independent Python implementation."
     ]
   }

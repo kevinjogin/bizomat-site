@@ -1,8 +1,8 @@
-// KEVOS® batch 107: Pareto analysis, resource levelling, prospective fault current, motor starting voltage dip,
-// transformer loading and losses, ABC and XYZ inventory classification, earned schedule and running race prediction.
+// KEVOS® batch 107 (second set): resource levelling, prospective fault current, motor starting voltage dip,
+// transformer loading and losses, ABC and XYZ inventory classification and earned schedule.
 // Standard published relations only; no source tables, ratings or recommended values are reproduced. Impedances,
 // losses, limits and factors are entered by the user. Every result is checked against an independent Python
-// implementation (.kevos/knowledge/batch-107-reference.py).
+// implementation (.kevos/knowledge/batch-107b-reference.py).
 (() => {
   const q = (value, unit, digits = 4) => {
     if (value === 0) value = 0; // no negative zero
@@ -13,16 +13,6 @@
   const aud = (x) => `${x < 0 ? '−' : ''}A\u0024${num(Math.round(Math.abs(x)), 0)}`;
   const tbl = (caption, head, rows) => ({ caption, head, rows });
   const sum = (a) => a.reduce((s, x) => s + x, 0);
-  /** Minutes as h:mm:ss, rounded to the second. */
-  const hms = (min) => {
-    const t = Math.round(min * 60), h = Math.floor(t / 3600), mm = Math.floor((t % 3600) / 60), ss = t % 60;
-    return `${h}:${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
-  };
-  /** Minutes per kilometre as m:ss per km. */
-  const pace = (mpk) => {
-    const t = Math.round(mpk * 60);
-    return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} per km`;
-  };
   function invalid(message) {
     return result('CHECK INPUTS', 'bad', message,
       [m('Calculation', 'Not evaluated'), m('Next step', 'Correct the inputs')],
@@ -67,19 +57,6 @@
   }
   const EPS = 1e-9;
   const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
-  /** Rank values largest first (earlier letter on a tie); the vital few are the leading entries whose cumulative
-   * share before them is still below the cut-off, so the entry that crosses the cut-off is included. */
-  function paretoRank(vals, threshold) {
-    const total = sum(vals);
-    const order = vals.map((x, i) => i).sort((i, j) => vals[j] - vals[i] || i - j);
-    let cum = 0;
-    const rows = order.map((i, r) => {
-      const before = cum;
-      cum += total > 0 ? (vals[i] / total) * 100 : 0;
-      return { i, rank: r + 1, share: total > 0 ? (vals[i] / total) * 100 : 0, cum, vital: total > 0 && before < threshold - EPS };
-    });
-    return { total, rows, byIndex: Object.fromEntries(rows.map((r) => [r.i, r])) };
-  }
   /** Network of finish-to-start links from the duration and predecessor fields; error text or the schedule. */
   function network(v) {
     const acts = LETTERS.slice(0, v.n), dur = {}, pred = {}, succ = {};
@@ -119,40 +96,6 @@
   const fromXR = (z, xr) => { const R = z / Math.sqrt(1 + xr * xr); return [R, R * xr]; };
 
   const methods = {
-    'pareto-analysis': (v) => {
-      const cats = LETTERS.slice(0, v.n);
-      const cnt = cats.map((c) => v[`c${c}`]), cost = cats.map((c, i) => cnt[i] * v[`k${c}`]);
-      const byCount = paretoRank(cnt, v.thr);
-      if (byCount.total <= 0) return invalid('Enter at least one occurrence in one category.');
-      const byCost = sum(cost) > 0 ? paretoRank(cost, v.thr) : null;
-      const vitalC = byCount.rows.filter((r) => r.vital), vitalK = byCost ? byCost.rows.filter((r) => r.vital) : [];
-      const shareC = sum(vitalC.map((r) => r.share)), shareK = sum(vitalK.map((r) => r.share));
-      const names = (rows) => rows.map((r) => cats[r.i]).join(', ');
-      const topC = cats[byCount.rows[0].i], topK = byCost ? cats[byCost.rows[0].i] : null;
-      const differs = byCost && topC !== topK, flat = vitalC.length > 0.6 * v.n;
-      const rows = byCount.rows.map((r) => {
-        const k = byCost ? byCost.byIndex[r.i] : null;
-        return [String(r.rank), `Category ${cats[r.i]}`, q(cnt[r.i], '', 0), q(r.share, '%', 1), q(r.cum, '%', 1), r.vital ? 'Yes' : 'No',
-          aud(cost[r.i]), k ? q(k.share, '%', 1) : '–', k ? String(k.rank) : '–', k && k.vital ? 'Yes' : 'No'];
-      });
-      return output({ total: byCount.total, cost: byCost ? byCost.total : 0, nVital: vitalC.length, shareC, nVitalCost: vitalK.length, shareK },
-        'Share of occurrences in the vital few (%)', shareC,
-        [m('Vital few by occurrences', `${names(vitalC)} (${vitalC.length} of ${v.n} categories, ${q(shareC, '%', 1)} of occurrences)`),
-          m('Vital few by cost', byCost ? `${names(vitalK)} (${vitalK.length} of ${v.n} categories, ${q(shareK, '%', 1)} of cost)` : 'No costs entered'),
-          m('Total occurrences', q(byCount.total, '', 0)), m('Total cost of the occurrences', byCost ? aud(byCost.total) : aud(0)),
-          m('Largest category: by occurrences / by cost', `${topC} / ${topK ?? '–'}`)],
-        `Pareto analysis of ${v.n} categories with a ${q(v.thr, '%', 1)} cut-off.`, 'Counts and costs for one period and one definition of each category; categories assumed independent and not double counted.', {
-          fmt: 'pct',
-          text: differs ? 'COST RANKING DIFFERS' : flat ? 'NO STRONG PARETO EFFECT' : 'CLEAR VITAL FEW',
-          tone: differs || flat ? 'warn' : 'good',
-          table: tbl('Categories ranked by occurrences, with their cost ranking', ['Rank', 'Category', 'Occurrences', 'Share', 'Cumulative share', 'Vital few (count)', 'Cost', 'Share of cost', 'Cost rank', 'Vital few (cost)'], rows),
-          checks: [check('Count and cost agree', differs ? 'warn' : 'pass', differs ? `The most frequent category (${topC}) is not the most costly (${topK}). Decide which matters for this improvement before choosing a project.` : 'The largest category is the same by occurrences and by cost.'),
-            check('Strength of the Pareto effect', flat ? 'warn' : 'pass', flat ? `${vitalC.length} of ${v.n} categories are needed to reach the cut-off: the problem is spread out, so look for a common cause or split the categories differently.` : `${vitalC.length} of ${v.n} categories reach the cut-off.`),
-            check('Amount of data', byCount.total >= 30 ? 'pass' : 'warn', byCount.total >= 30 ? `${q(byCount.total, '', 0)} occurrences.` : 'Fewer than 30 occurrences: a few more events could change the order.')],
-          actions: ['Confirm the vital few with the people who record the data, then analyse the causes of the first category before acting.'],
-        });
-    },
-
     'resource-levelling': (v) => {
       const net = network(v);
       if (net.error) return invalid(net.error);
@@ -387,34 +330,6 @@
             check('Recovery effort', tspi === null ? 'warn' : tspi > 1.1 ? 'warn' : 'pass', tspi === null ? 'The planned finish has passed; set a new forecast date.' : tspi > 1.1 ? `The rest of the work must go ${q((tspi - 1) * 100, '%', 0)} faster than planned to finish on time; few projects recover that much without a change.` : 'Finishing on time needs no more than 10% better schedule efficiency than planned.'),
             check('Critical path', 'verify', 'Check that earned value is coming from critical activities; value earned on non-critical work can hide a late critical path.')],
           actions: ['Report SV(t) in periods beside the cost-based indices; it keeps its meaning near the end of the project, where the cost-based SPI drifts back towards 1.'],
-        });
-    },
-
-    'running-pace-heart-rate': (v) => {
-      const t2 = v.t1 * (v.d2 / v.d1) ** v.b;
-      const measured = v.hrmax > 0, hm = measured ? v.hrmax : 208 - 0.7 * v.age;
-      if (hm <= v.rest + EPS) return invalid(`The maximum heart rate (${q(hm, 'beats a minute', 0)}) must be above the resting heart rate.`);
-      const hrr = hm - v.rest;
-      const ZONES = [['1 Recovery', 0.5, 0.6], ['2 Easy aerobic', 0.6, 0.7], ['3 Steady', 0.7, 0.8], ['4 Threshold', 0.8, 0.9], ['5 Maximal', 0.9, 1.0]];
-      const zones = ZONES.map(([name, lo, hi]) => ({ name, lo, hi, a: v.rest + lo * hrr, b: v.rest + hi * hrr }));
-      const maf = 180 - v.age + Number(v.adj), mafPct = ((maf - v.rest) / hrr) * 100;
-      const p1 = v.t1 / v.d1, p2 = t2 / v.d2, stride = (v.d2 * 1000) / t2 / v.cad;
-      const inRange = v.t1 >= 3.5 - EPS && v.t1 <= 230 + EPS && t2 >= 3.5 - EPS && t2 <= 230 + EPS;
-      const ratio = Math.max(v.d2 / v.d1, v.d1 / v.d2);
-      return output({ t2, p1, p2, hm, hrr, maf, mafLo: maf - 10, mafPct, stride },
-        'Predicted race time (minutes)', t2,
-        [m('Predicted time for the target race', hms(t2)), m('Pace: recent race / target race', `${pace(p1)} / ${pace(p2)}`),
-          m(`Maximum heart rate (${measured ? 'measured' : 'estimated as 208 − 0.7 × age'})`, q(hm, 'beats a minute', 0)),
-          m('180-formula aerobic ceiling and range', `${q(maf, 'beats a minute', 0)} (range ${q(maf - 10, '', 0)} to ${q(maf, '', 0)}, ${q(mafPct, '%', 0)} of heart rate reserve)`),
-          m('Stride length needed at the target pace', q(stride, 'm per step', 2))],
-        `Race prediction from ${q(v.d1, 'km', 2)} to ${q(v.d2, 'km', 2)}.`, 'Riegel’s endurance relation with your fatigue exponent; equal training for both distances; heart rate zones as fractions of heart rate reserve; general fitness information, not medical advice.', {
-          fmt: 'minutes', text: inRange && ratio <= 4.3 ? 'PREDICTION WITHIN THE TESTED RANGE' : 'PREDICTION OUTSIDE THE TESTED RANGE', tone: inRange && ratio <= 4.3 ? 'good' : 'warn',
-          table: tbl('Heart rate zones from the heart rate reserve (beats a minute)', ['Zone', 'Share of reserve', 'From', 'To'], zones.map((z) => [z.name, `${q(z.lo * 100, '%', 0)} to ${q(z.hi * 100, '%', 0)}`, q(z.a, '', 0), q(z.b, '', 0)])),
-          checks: [check('Range of the formula', inRange ? 'pass' : 'warn', inRange ? 'Both race times lie between 3.5 and 230 minutes, the range the formula was fitted to.' : 'A race time is outside 3.5 to 230 minutes; treat the prediction as a rough guide.'),
-            check('Distance ratio', ratio <= 4.3 ? 'pass' : 'warn', ratio <= 4.3 ? 'The two distances are within about four times of each other.' : 'Predicting across more than about four times the distance assumes endurance training you may not have done; expect to be slower.'),
-            check('Maximum heart rate', measured ? 'pass' : 'warn', measured ? 'Measured maximum used.' : 'The age formula can be wrong by 10 beats a minute or more for an individual; zones are approximate.'),
-            check('Health', 'verify', 'See a doctor before starting hard training if you have a heart, lung or other medical condition, take medicine that affects heart rate, or feel chest pain, faintness or unusual breathlessness.')],
-          actions: ['Run most training at an easy, conversational effort and test the prediction with a shorter race before committing to a target pace.'],
         });
     },
   };

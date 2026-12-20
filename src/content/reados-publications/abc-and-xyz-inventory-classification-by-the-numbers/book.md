@@ -38,8 +38,6 @@ related:
     href: /reados/publications/inventory-accuracy-and-cycle-counting/
   - title: "Excess and Obsolete Inventory Management"
     href: /reados/publications/excess-and-obsolete-inventory-management/
-  - title: "Pareto Analysis by the Numbers"
-    href: /reados/publications/pareto-analysis-by-the-numbers/
 ---
 
 A warehouse may hold thousands of items, but a planner's attention is limited. ABC classification ranks items by the money they tie up each year, so that the few expensive, fast-moving items get close control and the many cheap ones run on simple rules. XYZ classification adds a second question: how steady is each item's demand? Together they give each item a class that suggests how it should be planned.

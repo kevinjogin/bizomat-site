@@ -1,29 +1,11 @@
-"""Independent reference implementation for the KEVOS® batch 107 tools.
+"""Independent reference implementation for the KEVOS® batch 107 tools, second set (file handbook107b).
 
-Written separately from public/tools/calc-handbook107.js to check its results. Run: python3 batch-107-reference.py
+Written separately from public/tools/calc-handbook107b.js to check its results. Run: python3 batch-107b-reference.py
 Every value printed here is copied into tests/tools-calculators.test.ts with a tolerance and into
-docs/reados/batch-107-validation.md. Standard library only (cmath, math).
+docs/reados/batch-107b-validation.md. Standard library only (cmath, math).
 """
 import cmath
 import math
-
-
-def pareto(counts, costs, threshold=80.0):
-    n = len(counts)
-    names = 'ABCDEFGH'[:n]
-    out = {}
-    for label, vals in (('count', counts), ('cost', [c * k for c, k in zip(counts, costs)])):
-        total = sum(vals)
-        order = sorted(range(n), key=lambda i: (-vals[i], i))
-        cum, vital = 0.0, []
-        for i in order:
-            before = cum
-            cum += vals[i] / total * 100
-            if before < threshold - 1e-9:
-                vital.append(names[i])
-        out[label] = {'total': total, 'order': [names[i] for i in order], 'vital': vital,
-                      'share': sum(vals['ABCDEFGH'.index(v)] for v in vital) / total * 100}
-    return out
 
 
 def cpm(dur, pred):
@@ -165,19 +147,7 @@ def earned_schedule(pv, at, ev, ac):
             'EAC': bac / (ev / ac), 'TSPI': (n - es) / (n - at) if n > at else None}
 
 
-def running(d1=10, t1=55, d2=21.0975, b=1.06, age=40, rest=60, hrmax=0, adj=0, cadence=170):
-    t2 = t1 * (d2 / d1) ** b
-    hm = hrmax if hrmax > 0 else 208 - 0.7 * age
-    hrr = hm - rest
-    zones = [(rest + lo * hrr, rest + hi * hrr) for lo, hi in ((0.5, 0.6), (0.6, 0.7), (0.7, 0.8), (0.8, 0.9), (0.9, 1.0))]
-    maf = 180 - age + adj
-    pace2 = t2 / d2
-    stride = (d2 * 1000 / t2) / cadence
-    return {'t2': t2, 'pace1': t1 / d1, 'pace2': pace2, 'hm': hm, 'zones': zones, 'maf': maf, 'stride': stride}
-
-
 if __name__ == '__main__':
-    print('pareto', pareto([48, 31, 22, 9, 6, 3, 12, 5], [35, 20, 8, 260, 150, 900, 60, 45]))
     dur = {'A': 2, 'B': 2, 'C': 4, 'D': 2, 'E': 3, 'F': 5, 'G': 2, 'H': 2}
     pred = {'A': [], 'B': ['A'], 'C': ['A'], 'D': ['A'], 'E': ['B'], 'F': ['C'], 'G': ['D', 'E'], 'H': ['F', 'G']}
     res = {'A': 3, 'B': 3, 'C': 3, 'D': 3, 'E': 2, 'F': 3, 'G': 2, 'H': 3}
@@ -193,4 +163,3 @@ if __name__ == '__main__':
     print('abc', abc_xyz([12000, 800, 5000, 20000, 1500, 400, 8000, 2500],
                          [1.5, 120, 2.4, 0.25, 6, 310, 0.25, 1.6], [15, 60, 35, 12, 80, 40, 28, 55]))
     print('es', earned_schedule([50e3, 130e3, 250e3, 400e3, 560e3, 720e3, 870e3, 1000e3, 1110e3, 1200e3], 6, 480e3, 530e3))
-    print('run', running())

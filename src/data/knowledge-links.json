@@ -12087,41 +12087,6 @@
    "evidence": "book-link"
   },
   {
-   "reados": "publication/pareto-analysis-by-the-numbers",
-   "tool": "pareto-analysis",
-   "type": "applies",
-   "note": "Ranks up to eight categories by occurrences and by cost, marks the vital few at a chosen cut-off and flags when the two rankings disagree.",
-   "status": "approved",
-   "evidence": "book-link"
-  },
-  {
-   "reados": "publication/pareto-analysis-by-the-numbers",
-   "chapter": "building-the-pareto-table",
-   "tool": "pareto-analysis",
-   "type": "applies",
-   "note": "Ranks up to eight categories by occurrences and by cost, marks the vital few at a chosen cut-off and flags when the two rankings disagree.",
-   "status": "approved",
-   "evidence": "book-link"
-  },
-  {
-   "reados": "publication/pareto-analysis-by-the-numbers",
-   "chapter": "counting-or-costing",
-   "tool": "pareto-analysis",
-   "type": "applies",
-   "note": "Ranks up to eight categories by occurrences and by cost, marks the vital few at a chosen cut-off and flags when the two rankings disagree.",
-   "status": "approved",
-   "evidence": "book-link"
-  },
-  {
-   "reados": "publication/pareto-analysis-by-the-numbers",
-   "chapter": "before-and-after",
-   "tool": "pareto-analysis",
-   "type": "applies",
-   "note": "Ranks up to eight categories by occurrences and by cost, marks the vital few at a chosen cut-off and flags when the two rankings disagree.",
-   "status": "approved",
-   "evidence": "book-link"
-  },
-  {
    "reados": "publication/resource-levelling-by-the-numbers",
    "tool": "resource-levelling",
    "type": "applies",
@@ -12370,41 +12335,6 @@
    "tool": "earned-schedule-forecast",
    "type": "applies",
    "note": "Calculates earned schedule, SPI(t), SV(t), the forecast duration and TSPI(t) from a planned value curve, with the cost-based indices for comparison.",
-   "status": "approved",
-   "evidence": "book-link"
-  },
-  {
-   "reados": "publication/running-by-heart-rate-pace-and-cadence",
-   "tool": "running-pace-heart-rate",
-   "type": "applies",
-   "note": "Predicts a race time with Riegel’s formula, gives paces, heart rate reserve zones, the 180-formula aerobic ceiling and stride length at a cadence.",
-   "status": "approved",
-   "evidence": "book-link"
-  },
-  {
-   "reados": "publication/running-by-heart-rate-pace-and-cadence",
-   "chapter": "heart-rate-zones-and-the-180-formula",
-   "tool": "running-pace-heart-rate",
-   "type": "applies",
-   "note": "Predicts a race time with Riegel’s formula, gives paces, heart rate reserve zones, the 180-formula aerobic ceiling and stride length at a cadence.",
-   "status": "approved",
-   "evidence": "book-link"
-  },
-  {
-   "reados": "publication/running-by-heart-rate-pace-and-cadence",
-   "chapter": "pace-and-race-prediction",
-   "tool": "running-pace-heart-rate",
-   "type": "applies",
-   "note": "Predicts a race time with Riegel’s formula, gives paces, heart rate reserve zones, the 180-formula aerobic ceiling and stride length at a cadence.",
-   "status": "approved",
-   "evidence": "book-link"
-  },
-  {
-   "reados": "publication/running-by-heart-rate-pace-and-cadence",
-   "chapter": "cadence-stride-and-form",
-   "tool": "running-pace-heart-rate",
-   "type": "applies",
-   "note": "Predicts a race time with Riegel’s formula, gives paces, heart rate reserve zones, the 180-formula aerobic ceiling and stride length at a cadence.",
    "status": "approved",
    "evidence": "book-link"
   }

@@ -1,61 +1,5 @@
-// KEVOS® batch 107
+// KEVOS® batch 107 (second set)
 window.WORKOS_INPUTS = Object.assign(window.WORKOS_INPUTS || {}, {
-  "pareto-analysis": {
-    "n": {
-      "what": "How many of the eight category rows are part of this analysis, counted from category A. Rows beyond this number are ignored."
-    },
-    "thr": {
-      "what": "The running share of the total that the vital few must reach; the category that crosses it is included."
-    },
-    "cA": {
-      "what": "How many times a problem of category A was recorded in the period being analysed."
-    },
-    "kA": {
-      "what": "The average money lost each time a problem of category A happens, such as scrap, rework, delay or warranty cost."
-    },
-    "cB": {
-      "what": "How many times a problem of category B was recorded in the period being analysed."
-    },
-    "kB": {
-      "what": "The average money lost each time a problem of category B happens, such as scrap, rework, delay or warranty cost."
-    },
-    "cC": {
-      "what": "How many times a problem of category C was recorded in the period being analysed."
-    },
-    "kC": {
-      "what": "The average money lost each time a problem of category C happens, such as scrap, rework, delay or warranty cost."
-    },
-    "cD": {
-      "what": "How many times a problem of category D was recorded in the period being analysed."
-    },
-    "kD": {
-      "what": "The average money lost each time a problem of category D happens, such as scrap, rework, delay or warranty cost."
-    },
-    "cE": {
-      "what": "How many times a problem of category E was recorded in the period being analysed."
-    },
-    "kE": {
-      "what": "The average money lost each time a problem of category E happens, such as scrap, rework, delay or warranty cost."
-    },
-    "cF": {
-      "what": "How many times a problem of category F was recorded in the period being analysed."
-    },
-    "kF": {
-      "what": "The average money lost each time a problem of category F happens, such as scrap, rework, delay or warranty cost."
-    },
-    "cG": {
-      "what": "How many times a problem of category G was recorded in the period being analysed."
-    },
-    "kG": {
-      "what": "The average money lost each time a problem of category G happens, such as scrap, rework, delay or warranty cost."
-    },
-    "cH": {
-      "what": "How many times a problem of category H was recorded in the period being analysed."
-    },
-    "kH": {
-      "what": "The average money lost each time a problem of category H happens, such as scrap, rework, delay or warranty cost."
-    }
-  },
   "resource-levelling": {
     "n": {
       "what": "How many of the eight activity rows are part of this network, counted from activity A. Rows beyond this number are ignored."
@@ -447,35 +391,6 @@ window.WORKOS_INPUTS = Object.assign(window.WORKOS_INPUTS || {}, {
     },
     "pv12": {
       "what": "Budgeted cost of the work scheduled to be complete by the end of period 12, as a running total."
-    }
-  },
-  "running-pace-heart-rate": {
-    "d1": {
-      "what": "Length of a race or time trial you ran recently at your best effort."
-    },
-    "t1": {
-      "what": "Time you took for that recent race, in minutes with decimals for seconds."
-    },
-    "d2": {
-      "what": "Length of the race whose time you want to predict."
-    },
-    "b": {
-      "what": "Power in the Riegel formula that sets how much pace slows as distance grows; higher means more slowing."
-    },
-    "age": {
-      "what": "Your age in whole years, used by the 180 formula and to estimate maximum heart rate."
-    },
-    "rest": {
-      "what": "Your heart rate when fully at rest, measured on waking."
-    },
-    "hrmax": {
-      "what": "The highest heart rate you can reach in an all-out effort; zero uses an age estimate instead."
-    },
-    "adj": {
-      "what": "A correction to the 180 formula for your recent health and how consistently you have trained."
-    },
-    "cad": {
-      "what": "Number of steps you take each minute while running at the target pace."
     }
   }
 });
