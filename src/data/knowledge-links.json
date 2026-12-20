@@ -12085,6 +12085,328 @@
    "note": "Calculates the CAPM cost of equity, after-tax cost of debt, WACC and a risk-adjusted hurdle, and compares a project return with it.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "tool": "pareto-analysis",
+   "type": "applies",
+   "note": "Ranks up to eight categories by occurrences and by cost, marks the vital few at a chosen cut-off and flags when the two rankings disagree.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "chapter": "building-the-pareto-table",
+   "tool": "pareto-analysis",
+   "type": "applies",
+   "note": "Ranks up to eight categories by occurrences and by cost, marks the vital few at a chosen cut-off and flags when the two rankings disagree.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "chapter": "counting-or-costing",
+   "tool": "pareto-analysis",
+   "type": "applies",
+   "note": "Ranks up to eight categories by occurrences and by cost, marks the vital few at a chosen cut-off and flags when the two rankings disagree.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "chapter": "before-and-after",
+   "tool": "pareto-analysis",
+   "type": "applies",
+   "note": "Ranks up to eight categories by occurrences and by cost, marks the vital few at a chosen cut-off and flags when the two rankings disagree.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "chapter": "why-resources-break-schedules",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "chapter": "the-resource-histogram",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "chapter": "smoothing-within-float",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "chapter": "when-float-is-not-enough",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "chapter": "levelling-on-real-projects",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/prospective-fault-current-by-the-numbers",
+   "tool": "prospective-fault-current",
+   "type": "applies",
+   "note": "Adds network, transformer and cable impedances and gives the three-phase fault current, X/R ratio, peak factor and peak current at the transformer and the switchboard, checked against breaking capacities.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/prospective-fault-current-by-the-numbers",
+   "chapter": "fault-current-at-each-point",
+   "tool": "prospective-fault-current",
+   "type": "applies",
+   "note": "Adds network, transformer and cable impedances and gives the three-phase fault current, X/R ratio, peak factor and peak current at the transformer and the switchboard, checked against breaking capacities.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/prospective-fault-current-by-the-numbers",
+   "chapter": "peak-current-and-x-r",
+   "tool": "prospective-fault-current",
+   "type": "applies",
+   "note": "Adds network, transformer and cable impedances and gives the three-phase fault current, X/R ratio, peak factor and peak current at the transformer and the switchboard, checked against breaking capacities.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/motor-starting-by-the-numbers",
+   "tool": "motor-starting-voltage-dip",
+   "type": "applies",
+   "note": "Predicts starting current, switchboard dip, starter voltage and starting torque for direct-on-line, star-delta, autotransformer and soft starters side by side.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/motor-starting-by-the-numbers",
+   "tool": "prospective-fault-current",
+   "type": "applies",
+   "note": "Adds network, transformer and cable impedances and gives the three-phase fault current, X/R ratio, peak factor and peak current at the transformer and the switchboard, checked against breaking capacities.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/motor-starting-by-the-numbers",
+   "chapter": "modelling-a-direct-on-line-start",
+   "tool": "motor-starting-voltage-dip",
+   "type": "applies",
+   "note": "Predicts starting current, switchboard dip, starter voltage and starting torque for direct-on-line, star-delta, autotransformer and soft starters side by side.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/motor-starting-by-the-numbers",
+   "chapter": "supply-strength-and-cable-length",
+   "tool": "motor-starting-voltage-dip",
+   "type": "applies",
+   "note": "Predicts starting current, switchboard dip, starter voltage and starting torque for direct-on-line, star-delta, autotransformer and soft starters side by side.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/motor-starting-by-the-numbers",
+   "chapter": "reduced-voltage-starters",
+   "tool": "motor-starting-voltage-dip",
+   "type": "applies",
+   "note": "Predicts starting current, switchboard dip, starter voltage and starting torque for direct-on-line, star-delta, autotransformer and soft starters side by side.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/transformer-loading-and-losses-by-the-numbers",
+   "tool": "transformer-loading-efficiency",
+   "type": "applies",
+   "note": "Works out loading, efficiency per period, the load of maximum efficiency, all-day efficiency, yearly loss cost and regulation from a daily load profile.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/transformer-loading-and-losses-by-the-numbers",
+   "chapter": "efficiency-at-each-load",
+   "tool": "transformer-loading-efficiency",
+   "type": "applies",
+   "note": "Works out loading, efficiency per period, the load of maximum efficiency, all-day efficiency, yearly loss cost and regulation from a daily load profile.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/transformer-loading-and-losses-by-the-numbers",
+   "chapter": "all-day-efficiency-and-loss-cost",
+   "tool": "transformer-loading-efficiency",
+   "type": "applies",
+   "note": "Works out loading, efficiency per period, the load of maximum efficiency, all-day efficiency, yearly loss cost and regulation from a daily load profile.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/transformer-loading-and-losses-by-the-numbers",
+   "chapter": "voltage-regulation-and-overload",
+   "tool": "transformer-loading-efficiency",
+   "type": "applies",
+   "note": "Works out loading, efficiency per period, the load of maximum efficiency, all-day efficiency, yearly loss cost and regulation from a daily load profile.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/transformer-loading-and-losses-by-the-numbers",
+   "chapter": "comparing-transformers-by-lifetime-losses",
+   "tool": "transformer-loading-efficiency",
+   "type": "applies",
+   "note": "Works out loading, efficiency per period, the load of maximum efficiency, all-day efficiency, yearly loss cost and regulation from a daily load profile.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/abc-and-xyz-inventory-classification-by-the-numbers",
+   "tool": "abc-xyz-classification",
+   "type": "applies",
+   "note": "Ranks up to eight items by annual usage value and demand variability and gives each its ABC, XYZ and combined class with a suggested policy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/abc-and-xyz-inventory-classification-by-the-numbers",
+   "chapter": "abc-by-annual-usage-value",
+   "tool": "abc-xyz-classification",
+   "type": "applies",
+   "note": "Ranks up to eight items by annual usage value and demand variability and gives each its ABC, XYZ and combined class with a suggested policy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/abc-and-xyz-inventory-classification-by-the-numbers",
+   "chapter": "combined-classes-and-policies",
+   "tool": "abc-xyz-classification",
+   "type": "applies",
+   "note": "Ranks up to eight items by annual usage value and demand variability and gives each its ABC, XYZ and combined class with a suggested policy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "tool": "earned-schedule-forecast",
+   "type": "applies",
+   "note": "Calculates earned schedule, SPI(t), SV(t), the forecast duration and TSPI(t) from a planned value curve, with the cost-based indices for comparison.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "tool": "earned-value-check",
+   "type": "applies",
+   "note": "Gives the cost-based earned value indicators: cost and schedule variance, CPI, SPI, estimate at completion and TCPI.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "chapter": "calculating-earned-schedule",
+   "tool": "earned-schedule-forecast",
+   "type": "applies",
+   "note": "Calculates earned schedule, SPI(t), SV(t), the forecast duration and TSPI(t) from a planned value curve, with the cost-based indices for comparison.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "chapter": "time-based-indicators",
+   "tool": "earned-schedule-forecast",
+   "type": "applies",
+   "note": "Calculates earned schedule, SPI(t), SV(t), the forecast duration and TSPI(t) from a planned value curve, with the cost-based indices for comparison.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "chapter": "time-based-indicators",
+   "tool": "earned-value-check",
+   "type": "applies",
+   "note": "Gives the cost-based earned value indicators: cost and schedule variance, CPI, SPI, estimate at completion and TCPI.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "chapter": "forecasting-the-finish",
+   "tool": "earned-schedule-forecast",
+   "type": "applies",
+   "note": "Calculates earned schedule, SPI(t), SV(t), the forecast duration and TSPI(t) from a planned value curve, with the cost-based indices for comparison.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-by-heart-rate-pace-and-cadence",
+   "tool": "running-pace-heart-rate",
+   "type": "applies",
+   "note": "Predicts a race time with Riegel’s formula, gives paces, heart rate reserve zones, the 180-formula aerobic ceiling and stride length at a cadence.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-by-heart-rate-pace-and-cadence",
+   "chapter": "heart-rate-zones-and-the-180-formula",
+   "tool": "running-pace-heart-rate",
+   "type": "applies",
+   "note": "Predicts a race time with Riegel’s formula, gives paces, heart rate reserve zones, the 180-formula aerobic ceiling and stride length at a cadence.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-by-heart-rate-pace-and-cadence",
+   "chapter": "pace-and-race-prediction",
+   "tool": "running-pace-heart-rate",
+   "type": "applies",
+   "note": "Predicts a race time with Riegel’s formula, gives paces, heart rate reserve zones, the 180-formula aerobic ceiling and stride length at a cadence.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-by-heart-rate-pace-and-cadence",
+   "chapter": "cadence-stride-and-form",
+   "tool": "running-pace-heart-rate",
+   "type": "applies",
+   "note": "Predicts a race time with Riegel’s formula, gives paces, heart rate reserve zones, the 180-formula aerobic ceiling and stride length at a cadence.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }
