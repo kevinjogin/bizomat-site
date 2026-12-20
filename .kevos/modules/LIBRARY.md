@@ -21,7 +21,8 @@ memory and infrastructure audit; proposed changes to them are in `.kevos/handove
 ## Catalogue at batch 106
 
 - 216 authored publications after batch 106 (207 before it), plus the edited collections.
-- Categories: Engineering, Manufacturing, Operations, Projects, Ideas, Products, Technology, Business, Medical.
+- Categories: Engineering, Manufacturing, Operations, Projects, Ideas, Products, Technology, Business, Medical,
+  Sport and Fitness (batch 107, owner's choice on 20 Dec 2026).
   There is no Christianity category; adding one is a website-level change that needs the owner's request.
 
 ## Batch 106 books (20 Dec 2026, branch `claude/kevos-batch-106`)
@@ -41,21 +42,6 @@ memory and infrastructure audit; proposed changes to them are in `.kevos/handove
 Status: VALIDATED on the branch (unit tests, figure rendering, frontmatter limits). Not deployed. Metadata says
 `status: published` so the routes build; deployment waits for the owner's yes and the normal release process.
 
-## Batch 107 books (20 Dec 2026, branch `claude/kevos-batch-107`)
-
-| Slug | Category | Chapters | Linked tools |
-| --- | --- | --- | --- |
-| pareto-analysis-by-the-numbers | Manufacturing | 5 | pareto-analysis |
-| resource-levelling-by-the-numbers | Projects | 5 | resource-levelling, cpm-network-schedule |
-| prospective-fault-current-by-the-numbers | Engineering | 5 | prospective-fault-current |
-| motor-starting-by-the-numbers | Engineering | 5 | motor-starting-voltage-dip, prospective-fault-current |
-| transformer-loading-and-losses-by-the-numbers | Engineering | 5 | transformer-loading-efficiency |
-| abc-and-xyz-inventory-classification-by-the-numbers | Manufacturing | 5 | abc-xyz-classification |
-| earned-schedule-by-the-numbers | Projects | 5 | earned-schedule-forecast, earned-value-check |
-| running-by-heart-rate-pace-and-cadence | Medical | 6 | running-pace-heart-rate |
-
-224 authored publications after batch 107. Status: VALIDATED on the branch; deployment approved by the owner.
-
 ## Rules learned in this batch
 
 - Tool and book text is scanned for tier words: never write capitalised "Free" or "Pro", or "premium",
@@ -64,5 +50,47 @@ Status: VALIDATED on the branch (unit tests, figure rendering, frontmatter limit
   1800 022 222) given, and no tool links.
 - The supplied commercial book "The Shingle Solution" (low reliability, all rights reserved) was reviewed and not
   used.
-- Batch 107: a `matrix` figure draws a 2 × 2 grid; use a Markdown table for a 3 × 3 matrix.
-- Batch 107: owner-supplied personal notes are used anonymised, without personal links, other people's names or results.
+
+## Batch 107 books (20 Dec 2026, branch `claude/project-thread-8tivpf`)
+
+223 authored publications after batch 107 (216 before it).
+
+| Slug | Category | Chapters | Linked tools |
+| --- | --- | --- | --- |
+| race-times-by-the-numbers | Sport and Fitness | 5 | race-time-predictor, vdot-training-paces, grade-adjusted-pace |
+| heart-rate-training-by-the-numbers | Sport and Fitness | 5 | heart-rate-zones, aerobic-step-test |
+| training-load-and-recovery-by-the-numbers | Sport and Fitness | 5 | training-load-acwr, training-block-taper |
+| preparing-for-an-ultramarathon | Sport and Fitness | 5 | training-block-taper, grade-adjusted-pace, sweat-rate-fluid-plan |
+| strength-training-for-endurance-runners | Sport and Fitness | 4 | training-load-acwr |
+| fuel-and-fluid-for-endurance-events | Sport and Fitness | 5 | sweat-rate-fluid-plan |
+| choosing-a-training-app | Sport and Fitness | 4 | ahp-decision-matrix |
+
+Status: VALIDATED on the branch. Not deployed. Covers use the new motifs `stride` and `heartbeat`.
+
+## Rules learned in batch 107
+
+- Owner-supplied PDFs are references only: summarise ideas in original words, reproduce no tables, photos,
+  routines or product comparisons, and never commit the PDFs. The photographed travel book "Epic Runs of the World"
+  was not used.
+- Figure syntax that fails silently: checklist `+` is Do and `x` is Avoid; `decision` needs `question:` and
+  `answer|bold|detail` items; `balance` needs `left:` and `right:` headings.
+
+## Batch 107, second set (21 Dec 2026, pull request 211, branch `claude/kevos-batch-107`)
+
+| Slug | Category | Chapters | Linked tools |
+| --- | --- | --- | --- |
+| resource-levelling-by-the-numbers | Projects | 5 | resource-levelling, cpm-network-schedule |
+| prospective-fault-current-by-the-numbers | Engineering | 5 | prospective-fault-current |
+| motor-starting-by-the-numbers | Engineering | 5 | motor-starting-voltage-dip, prospective-fault-current |
+| transformer-loading-and-losses-by-the-numbers | Engineering | 5 | transformer-loading-efficiency |
+| abc-and-xyz-inventory-classification-by-the-numbers | Manufacturing | 5 | abc-xyz-classification |
+| earned-schedule-by-the-numbers | Projects | 5 | earned-schedule-forecast, earned-value-check |
+
+229 authored publications with the first set. Status: VALIDATED on the branch; merge and deployment approved by the owner.
+The Pareto book and the running guide of this set were withdrawn: batch 108 (pull request 213) has its own
+*Pareto Analysis by the Numbers*, and the first set already covers running by heart rate and race prediction.
+
+## Rules learned in batch 107, second set
+
+- A `matrix` figure draws a 2 × 2 grid; use a Markdown table for a 3 × 3 matrix.
+- Owner-supplied personal notes are used anonymised, without personal links, other people's names or results.

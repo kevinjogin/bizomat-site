@@ -23,6 +23,7 @@
     '%': 'percent: the number is read as a percentage, so type 8 for 8 %', ':1': 'a ratio to one (type 3 for 3:1)', '×': 'a multiplier (type 1.5 for 1.5 times)',
     $: 'an amount of money; use one currency for every money input', AUD: 'Australian dollars', 'AUD/yr': 'Australian dollars per year', 'AUD/h': 'Australian dollars per hour', 'AUD/kWh': 'Australian dollars per kilowatt-hour',
     '$/kg': 'money per kilogram', '$/hr': 'money per hour', '$/h': 'money per hour', '$/kWh': 'money per kilowatt-hour', '$/unit': 'money per unit',
+    km: 'kilometres', bpm: 'heart beats per minute', AU: 'arbitrary units of training load (minutes × effort rating)', 'L/h': 'litres per hour', 'g/h': 'grams per hour', 'mg/L': 'milligrams per litre', sections: 'a count of course sections',
     TPI: 'threads per inch', '1/in': 'threads per inch', teeth: 'a whole number of teeth', units: 'a count of units', items: 'a count of items', coils: 'a number of coils', turns: 'a number of turns', starts: 'a number of thread starts',
   };
   const unitName = (u) => UNIT_NAMES[u] || (/^\$\/|^AUD\//.test(u) ? `money per ${u.split('/')[1]}` : u);

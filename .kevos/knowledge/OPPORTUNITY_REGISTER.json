@@ -1,545 +1,651 @@
 {
-  "weights": {
-    "usefulness": 0.25,
-    "knowledge": 0.2,
-    "resources": 0.15,
-    "complementary": 0.15,
-    "demand": 0.1,
-    "feasibility": 0.1,
-    "efficiency": 0.05
+ "weights": {
+  "usefulness": 0.25,
+  "knowledge": 0.2,
+  "resources": 0.15,
+  "complementary": 0.15,
+  "demand": 0.1,
+  "feasibility": 0.1,
+  "efficiency": 0.05
+ },
+ "scale": "1 to 5 per criterion; weighted score out of 5. Copyright, security and validation are mandatory gates regardless of score.",
+ "opportunities": [
+  {
+   "id": "OPP-106-01",
+   "title": "Critical path schedule tool and book",
+   "category": "Projects",
+   "status": "SELECTED",
+   "notes": "No CPM tool among 1,097; PERT and earned value exist and are cross-linked.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 5,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.7,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
   },
-  "scale": "1 to 5 per criterion; weighted score out of 5. Copyright, security and validation are mandatory gates regardless of score.",
-  "opportunities": [
-    {
-      "id": "OPP-106-01",
-      "title": "Critical path schedule tool and book",
-      "category": "Projects",
-      "status": "DEPLOYED (REPORTED, batch 106)",
-      "notes": "No CPM tool among 1,097; PERT and earned value exist and are cross-linked.",
-      "scores": {
-        "usefulness": 5,
-        "knowledge": 4,
-        "resources": 5,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.7,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-02",
-      "title": "Pairwise-weighted decision matrix (AHP) tool and book",
-      "category": "Decide",
-      "status": "DEPLOYED (REPORTED, batch 106)",
-      "notes": "Existing Decide tools have no pairwise weighting or consistency check.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 4,
-        "resources": 5,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 4,
-        "efficiency": 5
-      },
-      "weightedScore": 4.35,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-03",
-      "title": "FMEA risk priority tool and book",
-      "category": "Quality",
-      "status": "DEPLOYED (REPORTED, batch 106)",
-      "notes": "No FMEA/RPN tool or book existed.",
-      "scores": {
-        "usefulness": 5,
-        "knowledge": 4,
-        "resources": 4,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.55,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-04",
-      "title": "Voltage drop tool and book",
-      "category": "Engineering",
-      "status": "DEPLOYED (REPORTED, batch 106)",
-      "notes": "Electrical calculations were almost absent (1 voltage, 2 cable tools, none for drop).",
-      "scores": {
-        "usefulness": 5,
-        "knowledge": 4,
-        "resources": 5,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 4,
-        "efficiency": 5
-      },
-      "weightedScore": 4.6,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-05",
-      "title": "Power factor correction tool and book",
-      "category": "Engineering",
-      "status": "DEPLOYED (REPORTED, batch 106)",
-      "notes": "No reactive power or kvar tool existed.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 4,
-        "resources": 4,
-        "complementary": 5,
-        "demand": 3,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.2,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-06",
-      "title": "Lumen method lighting tool and book",
-      "category": "Engineering",
-      "status": "DEPLOYED (REPORTED, batch 106)",
-      "notes": "No lighting illuminance tool existed.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 4,
-        "resources": 4,
-        "complementary": 5,
-        "demand": 3,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.2,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-07",
-      "title": "Cash conversion cycle tool and book",
-      "category": "Money",
-      "status": "DEPLOYED (REPORTED, batch 106)",
-      "notes": "Working capital not covered; Business and Money categories thin.",
-      "scores": {
-        "usefulness": 5,
-        "knowledge": 3,
-        "resources": 5,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.5,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-08",
-      "title": "WACC and hurdle rate tool and book",
-      "category": "Money",
-      "status": "DEPLOYED (REPORTED, batch 106)",
-      "notes": "Investment appraisal tools assume a discount rate; none derives it.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 4,
-        "resources": 5,
-        "complementary": 4,
-        "demand": 3,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.2,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-09",
-      "title": "Shingles and eczema plain-language guide",
-      "category": "Medical (owner-requested)",
-      "status": "DEPLOYED (REPORTED, batch 106)",
-      "notes": "Added on the owner’s instruction of 20 Dec 2026 using supplied resources; not scored.",
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-10",
-      "title": "Pareto analysis tool with a quality book chapter",
-      "category": "Quality",
-      "status": "EVALUATED",
-      "notes": "Next batch candidate; pairs with FMEA and warranty books.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 3,
-        "resources": 5,
-        "complementary": 4,
-        "demand": 3,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.0,
-      "copyrightGate": "not assessed",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-11",
-      "title": "Resource levelling on a CPM network",
-      "category": "Projects",
-      "status": "EVALUATED",
-      "notes": "Needs a heuristic beyond the current numeric-field tool format.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 4,
-        "resources": 4,
-        "complementary": 4,
-        "demand": 3,
-        "feasibility": 2,
-        "efficiency": 5
-      },
-      "weightedScore": 3.75,
-      "copyrightGate": "not assessed",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-12",
-      "title": "Fault loop impedance check",
-      "category": "Engineering",
-      "status": "EVALUATED",
-      "notes": "Safety-critical; depends on AS/NZS 3000 and 3008 data that cannot be reproduced. Blocked pending licensed data source.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 4,
-        "resources": 3,
-        "complementary": 5,
-        "demand": 3,
-        "feasibility": 3,
-        "efficiency": 5
-      },
-      "weightedScore": 3.85,
-      "copyrightGate": "not assessed",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-13",
-      "title": "Motor starting voltage dip",
-      "category": "Engineering",
-      "status": "EVALUATED",
-      "notes": "Partly covered by voltage-drop-check with starting current and power factor.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 4,
-        "resources": 4,
-        "complementary": 4,
-        "demand": 3,
-        "feasibility": 4,
-        "efficiency": 5
-      },
-      "weightedScore": 3.95,
-      "copyrightGate": "not assessed",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-14",
-      "title": "Monte Carlo cost risk",
-      "category": "Projects",
-      "status": "EVALUATED",
-      "notes": "Overlaps contingency and schedule-risk tools; needs seeded random numbers for repeatable tests.",
-      "scores": {
-        "usefulness": 3,
-        "knowledge": 4,
-        "resources": 4,
-        "complementary": 3,
-        "demand": 3,
-        "feasibility": 3,
-        "efficiency": 4
-      },
-      "weightedScore": 3.4,
-      "copyrightGate": "not assessed",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-15",
-      "title": "Loan amortisation calculator",
-      "category": "Money",
-      "status": "REJECTED",
-      "notes": "Duplicates equipment-finance-plan.",
-      "scores": {
-        "usefulness": 3,
-        "knowledge": 2,
-        "resources": 5,
-        "complementary": 1,
-        "demand": 3,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 3.1,
-      "copyrightGate": "not assessed",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-106-16",
-      "title": "Christianity category books",
-      "category": "Christianity",
-      "status": "DISCOVERED",
-      "notes": "No authorised Christianity resources were supplied to this batch; the Library taxonomy has no Christianity category.",
-      "copyrightGate": "not assessed",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-01",
-      "title": "Pareto analysis tool and book",
-      "category": "Quality",
-      "status": "SELECTED",
-      "notes": "No Pareto tool among 1,105; Pareto mentioned only inside other books.",
-      "scores": {
-        "usefulness": 5,
-        "knowledge": 4,
-        "resources": 5,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.7,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-02",
-      "title": "Resource levelling tool and book",
-      "category": "Projects",
-      "status": "SELECTED",
-      "notes": "Batch 106 recommended it; resource-fit and workload tools do not level a network.",
-      "scores": {
-        "usefulness": 5,
-        "knowledge": 4,
-        "resources": 5,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 4,
-        "efficiency": 5
-      },
-      "weightedScore": 4.6,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-03",
-      "title": "Prospective fault current tool and book",
-      "category": "Engineering",
-      "status": "SELECTED",
-      "notes": "No fault-level tool; pairs with voltage drop and power factor books.",
-      "scores": {
-        "usefulness": 5,
-        "knowledge": 5,
-        "resources": 4,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 4,
-        "efficiency": 5
-      },
-      "weightedScore": 4.65,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-04",
-      "title": "Motor starting voltage dip tool and book",
-      "category": "Engineering",
-      "status": "SELECTED",
-      "notes": "Batch 106 recommended it; motor tools cover power and load, not starting dip.",
-      "scores": {
-        "usefulness": 5,
-        "knowledge": 5,
-        "resources": 4,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 4,
-        "efficiency": 5
-      },
-      "weightedScore": 4.65,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-05",
-      "title": "Transformer loading, efficiency and loss cost tool and book",
-      "category": "Engineering",
-      "status": "SELECTED",
-      "notes": "No transformer tool; links to cost of capital for loss capitalisation.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 4,
-        "resources": 4,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.3,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-06",
-      "title": "ABC and XYZ inventory classification tool and book",
-      "category": "Business and enterprise systems",
-      "status": "SELECTED",
-      "notes": "No ABC tool; ABC appears only in two edited chapters.",
-      "scores": {
-        "usefulness": 5,
-        "knowledge": 4,
-        "resources": 5,
-        "complementary": 4,
-        "demand": 4,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.55,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-07",
-      "title": "Earned schedule forecast tool and book",
-      "category": "Projects",
-      "status": "SELECTED",
-      "notes": "Distinct from earned-value-check (time-based indicators, IEAC(t), TSPI(t)).",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 4,
-        "resources": 4,
-        "complementary": 5,
-        "demand": 3,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.2,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-08",
-      "title": "Running pace, heart rate and race prediction tool and running guide",
-      "category": "Health and fitness (owner-requested)",
-      "status": "SELECTED",
-      "notes": "Owner supplied 12 running notes with the brief; no running content exists.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 3,
-        "resources": 4,
-        "complementary": 5,
-        "demand": 4,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 4.1,
-      "copyrightGate": "pass (original content; references cited only)",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-09",
-      "title": "Micro habits guide from the supplied PDF",
-      "category": "Outside the four categories",
-      "status": "EVALUATED, NOT SELECTED",
-      "notes": "3-page commercial tip sheet with no evidence base; an edited collection \"Work Habits That Stick\" already exists.",
-      "scores": {
-        "usefulness": 2,
-        "knowledge": 2,
-        "resources": 1,
-        "complementary": 1,
-        "demand": 3,
-        "feasibility": 4,
-        "efficiency": 5
-      },
-      "weightedScore": 2.15,
-      "copyrightGate": "n/a",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-10",
-      "title": "Sigma level and DPMO tool",
-      "category": "Quality",
-      "status": "EVALUATED, NOT SELECTED",
-      "notes": "rolled-throughput-yield tool and The Hidden Factory book already cover it.",
-      "scores": {
-        "usefulness": 3,
-        "knowledge": 3,
-        "resources": 4,
-        "complementary": 1,
-        "demand": 3,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 3.15,
-      "copyrightGate": "n/a",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-11",
-      "title": "Customer lifetime value tool",
-      "category": "Business",
-      "status": "EVALUATED, DEFERRED",
-      "notes": "An edited chapter covers CLV; a tool would complement it in a later batch.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 3,
-        "resources": 4,
-        "complementary": 3,
-        "demand": 4,
-        "feasibility": 5,
-        "efficiency": 5
-      },
-      "weightedScore": 3.8,
-      "copyrightGate": "n/a",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-12",
-      "title": "Standby battery and UPS autonomy tool and book",
-      "category": "Engineering",
-      "status": "EVALUATED, DEFERRED",
-      "notes": "Replaced in this batch by the owner-requested running guide.",
-      "scores": {
-        "usefulness": 4,
-        "knowledge": 4,
-        "resources": 3,
-        "complementary": 5,
-        "demand": 3,
-        "feasibility": 4,
-        "efficiency": 5
-      },
-      "weightedScore": 3.95,
-      "copyrightGate": "n/a",
-      "lastUpdated": "2026-12-20"
-    },
-    {
-      "id": "OPP-107-13",
-      "title": "Christianity category and books",
-      "category": "Christianity",
-      "status": "BLOCKED",
-      "notes": "No authorised resources supplied and no Library category; needs the owner's request and sources.",
-      "scores": {
-        "usefulness": 3,
-        "knowledge": 3,
-        "resources": 1,
-        "complementary": 5,
-        "demand": 3,
-        "feasibility": 2,
-        "efficiency": 5
-      },
-      "weightedScore": 3.0,
-      "copyrightGate": "n/a",
-      "lastUpdated": "2026-12-20"
-    }
-  ]
+  {
+   "id": "OPP-106-02",
+   "title": "Pairwise-weighted decision matrix (AHP) tool and book",
+   "category": "Decide",
+   "status": "SELECTED",
+   "notes": "Existing Decide tools have no pairwise weighting or consistency check.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 5,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.35,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-03",
+   "title": "FMEA risk priority tool and book",
+   "category": "Quality",
+   "status": "SELECTED",
+   "notes": "No FMEA/RPN tool or book existed.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.55,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-04",
+   "title": "Voltage drop tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "Electrical calculations were almost absent (1 voltage, 2 cable tools, none for drop).",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 5,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.6,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-05",
+   "title": "Power factor correction tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "No reactive power or kvar tool existed.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.2,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-06",
+   "title": "Lumen method lighting tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "No lighting illuminance tool existed.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.2,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-07",
+   "title": "Cash conversion cycle tool and book",
+   "category": "Money",
+   "status": "SELECTED",
+   "notes": "Working capital not covered; Business and Money categories thin.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 3,
+    "resources": 5,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.5,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-08",
+   "title": "WACC and hurdle rate tool and book",
+   "category": "Money",
+   "status": "SELECTED",
+   "notes": "Investment appraisal tools assume a discount rate; none derives it.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 5,
+    "complementary": 4,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.2,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-09",
+   "title": "Shingles and eczema plain-language guide",
+   "category": "Medical (owner-requested)",
+   "status": "SELECTED",
+   "notes": "Added on the owner’s instruction of 20 Dec 2026 using supplied resources; not scored.",
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-10",
+   "title": "Pareto analysis tool with a quality book chapter",
+   "category": "Quality",
+   "status": "EVALUATED",
+   "notes": "Next batch candidate; pairs with FMEA and warranty books.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 3,
+    "resources": 5,
+    "complementary": 4,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.0,
+   "copyrightGate": "not assessed",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-11",
+   "title": "Resource levelling on a CPM network",
+   "category": "Projects",
+   "status": "EVALUATED",
+   "notes": "Needs a heuristic beyond the current numeric-field tool format.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 4,
+    "demand": 3,
+    "feasibility": 2,
+    "efficiency": 5
+   },
+   "weightedScore": 3.75,
+   "copyrightGate": "not assessed",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-12",
+   "title": "Fault loop impedance check",
+   "category": "Engineering",
+   "status": "EVALUATED",
+   "notes": "Safety-critical; depends on AS/NZS 3000 and 3008 data that cannot be reproduced. Blocked pending licensed data source.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 3,
+    "complementary": 5,
+    "demand": 3,
+    "feasibility": 3,
+    "efficiency": 5
+   },
+   "weightedScore": 3.85,
+   "copyrightGate": "not assessed",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-13",
+   "title": "Motor starting voltage dip",
+   "category": "Engineering",
+   "status": "EVALUATED",
+   "notes": "Partly covered by voltage-drop-check with starting current and power factor.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 4,
+    "demand": 3,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 3.95,
+   "copyrightGate": "not assessed",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-14",
+   "title": "Monte Carlo cost risk",
+   "category": "Projects",
+   "status": "EVALUATED",
+   "notes": "Overlaps contingency and schedule-risk tools; needs seeded random numbers for repeatable tests.",
+   "scores": {
+    "usefulness": 3,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 3,
+    "demand": 3,
+    "feasibility": 3,
+    "efficiency": 4
+   },
+   "weightedScore": 3.4,
+   "copyrightGate": "not assessed",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-15",
+   "title": "Loan amortisation calculator",
+   "category": "Money",
+   "status": "REJECTED",
+   "notes": "Duplicates equipment-finance-plan.",
+   "scores": {
+    "usefulness": 3,
+    "knowledge": 2,
+    "resources": 5,
+    "complementary": 1,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 3.1,
+   "copyrightGate": "not assessed",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-106-16",
+   "title": "Christianity category books",
+   "category": "Christianity",
+   "status": "DISCOVERED",
+   "notes": "No authorised Christianity resources were supplied to this batch; the Library taxonomy has no Christianity category.",
+   "copyrightGate": "not assessed",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-01",
+   "title": "Race time prediction and VDOT paces",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "No running tools among 1,105; supplied coaching notes and published equations.",
+   "weightedScore": 5,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-02",
+   "title": "Heart rate zones and aerobic step test",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Hadd notes supply the method; equations are published.",
+   "weightedScore": 4.6,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-03",
+   "title": "Training load, ACWR and training block with taper",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Complements the existing project and capacity tools with an athlete load model.",
+   "weightedScore": 4.6,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-04",
+   "title": "Grade-adjusted pace for hilly courses",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Ultramarathon source stresses hills; Minetti polynomial is published.",
+   "weightedScore": 4.4,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-05",
+   "title": "Sweat rate and race fuel plan",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Ultramarathon and nutrition chapters; ACSM method is public.",
+   "weightedScore": 4.5,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-06",
+   "title": "Strength for endurance runners book",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Supplied strength handout; routine written in original words, no images.",
+   "weightedScore": 4.0,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-07",
+   "title": "Choosing a training app book",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Supplied apps review; uses the existing AHP tool, no products named.",
+   "weightedScore": 3.9,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-08",
+   "title": "Epic runs travel guide book",
+   "category": "various",
+   "status": "REJECTED",
+   "notes": "Photographed commercial travel book; event details date quickly.",
+   "copyrightGate": "fail (all rights reserved; no licence to reproduce)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-09",
+   "title": "Pareto analysis tool and book",
+   "category": "various",
+   "status": "DEFERRED",
+   "notes": "Carried from batch 106 to batch 108.",
+   "copyrightGate": "pass",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-10",
+   "title": "Resource levelling tool and book",
+   "category": "various",
+   "status": "DEFERRED",
+   "notes": "Carried from batch 106 to batch 108. Built in batch 107, second set (pull request 211).",
+   "copyrightGate": "pass",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107-11",
+   "title": "Motor starting voltage dip tool and book",
+   "category": "various",
+   "status": "DEFERRED",
+   "notes": "Carried from batch 106 to batch 108. Built in batch 107, second set (pull request 211).",
+   "copyrightGate": "pass",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-01",
+   "title": "Pareto analysis tool and book",
+   "category": "Quality",
+   "status": "BUILT, THEN WITHDRAWN",
+   "notes": "No Pareto tool among 1,105; Pareto mentioned only inside other books. Withdrawn from pull request 211 on 21 December 2026 because batch 108 (pull request 213) covers Pareto analysis with five tools and its own book of the same name.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 5,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.7,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-02",
+   "title": "Resource levelling tool and book",
+   "category": "Projects",
+   "status": "SELECTED",
+   "notes": "Batch 106 recommended it; resource-fit and workload tools do not level a network.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 5,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.6,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-03",
+   "title": "Prospective fault current tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "No fault-level tool; pairs with voltage drop and power factor books.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 5,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.65,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-04",
+   "title": "Motor starting voltage dip tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "Batch 106 recommended it; motor tools cover power and load, not starting dip.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 5,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.65,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-05",
+   "title": "Transformer loading, efficiency and loss cost tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "No transformer tool; links to cost of capital for loss capitalisation.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.3,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-06",
+   "title": "ABC and XYZ inventory classification tool and book",
+   "category": "Business and enterprise systems",
+   "status": "SELECTED",
+   "notes": "No ABC tool; ABC appears only in two edited chapters.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 5,
+    "complementary": 4,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.55,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-07",
+   "title": "Earned schedule forecast tool and book",
+   "category": "Projects",
+   "status": "SELECTED",
+   "notes": "Distinct from earned-value-check (time-based indicators, IEAC(t), TSPI(t)).",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.2,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-08",
+   "title": "Running pace, heart rate and race prediction tool and running guide",
+   "category": "Health and fitness (owner-requested)",
+   "status": "BUILT, THEN WITHDRAWN",
+   "notes": "Owner supplied 12 running notes with the brief; no running content exists. Withdrawn from pull request 211 on 21 December 2026 because batch 107 Sport and Fitness (pull request 212, merged) already publishes race prediction, heart rate zones and a heart rate training book.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 3,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.1,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-09",
+   "title": "Micro habits guide from the supplied PDF",
+   "category": "Outside the four categories",
+   "status": "EVALUATED, NOT SELECTED",
+   "notes": "3-page commercial tip sheet with no evidence base; an edited collection \"Work Habits That Stick\" already exists.",
+   "scores": {
+    "usefulness": 2,
+    "knowledge": 2,
+    "resources": 1,
+    "complementary": 1,
+    "demand": 3,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 2.15,
+   "copyrightGate": "n/a",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-10",
+   "title": "Sigma level and DPMO tool",
+   "category": "Quality",
+   "status": "EVALUATED, NOT SELECTED",
+   "notes": "rolled-throughput-yield tool and The Hidden Factory book already cover it.",
+   "scores": {
+    "usefulness": 3,
+    "knowledge": 3,
+    "resources": 4,
+    "complementary": 1,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 3.15,
+   "copyrightGate": "n/a",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-11",
+   "title": "Customer lifetime value tool",
+   "category": "Business",
+   "status": "EVALUATED, DEFERRED",
+   "notes": "An edited chapter covers CLV; a tool would complement it in a later batch.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 3,
+    "resources": 4,
+    "complementary": 3,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 3.8,
+   "copyrightGate": "n/a",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-12",
+   "title": "Standby battery and UPS autonomy tool and book",
+   "category": "Engineering",
+   "status": "EVALUATED, DEFERRED",
+   "notes": "Replaced in this batch by the owner-requested running guide.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 3,
+    "complementary": 5,
+    "demand": 3,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 3.95,
+   "copyrightGate": "n/a",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-13",
+   "title": "Christianity category and books",
+   "category": "Christianity",
+   "status": "BLOCKED",
+   "notes": "No authorised resources supplied and no Library category; needs the owner's request and sources.",
+   "scores": {
+    "usefulness": 3,
+    "knowledge": 3,
+    "resources": 1,
+    "complementary": 5,
+    "demand": 3,
+    "feasibility": 2,
+    "efficiency": 5
+   },
+   "weightedScore": 3.0,
+   "copyrightGate": "n/a",
+   "lastUpdated": "2026-12-20"
+  }
+ ]
 }
