@@ -102,6 +102,14 @@ export interface SyncAnswer {
 /** Minutes after which the console and the module say CAD Automation's sync is late (it runs once a minute; after
  * 15 minutes without an answer the engine works by person, and company limits and team views stop applying). */
 export const SYNC_LATE_MINUTES = 5;
+
+/**
+ * How stale an account's last_seen may get before the once-a-minute sync writes it again (20 Dec 2026). The sync
+ * rewrote every CAD account every minute only to move last_seen, each time writing the row and its (status, last_seen)
+ * index entry: now a row is written when anything about the account changed, else at most once an hour. The Control Centre's "last seen" is therefore exact to the hour. The
+ * sync's own health row (system_kv cad_health) still moves every minute, because "late" and "stale" are judged from it.
+ */
+export const LAST_SEEN_REFRESH_MS = 60 * 60_000;
 export const SYNC_STALE_MINUTES = 15;
 
 /** When CAD Automation last reported, and whether that is late (null: it never has). */
@@ -188,9 +196,14 @@ export async function runSync(env: Env, input: SyncInput): Promise<SyncAnswer> {
              company_id = CASE WHEN cad_accounts.assigned_by IS NULL THEN excluded.company_id ELSE cad_accounts.company_id END,
              status = CASE WHEN cad_accounts.assigned_by IS NULL THEN excluded.status ELSE cad_accounts.status END,
              reason = CASE WHEN cad_accounts.assigned_by IS NULL THEN excluded.reason ELSE cad_accounts.reason END,
-             counts_json = excluded.counts_json, last_seen = excluded.last_seen`,
+             counts_json = excluded.counts_json, last_seen = excluded.last_seen
+           WHERE cad_accounts.email IS NOT excluded.email OR cad_accounts.email_verified IS NOT excluded.email_verified OR cad_accounts.sub IS NOT excluded.sub
+              OR cad_accounts.counts_json IS NOT excluded.counts_json
+              OR (cad_accounts.assigned_by IS NULL AND (cad_accounts.user_id IS NOT excluded.user_id OR cad_accounts.method IS NOT excluded.method
+                  OR cad_accounts.company_id IS NOT excluded.company_id OR cad_accounts.status IS NOT excluded.status OR cad_accounts.reason IS NOT excluded.reason))
+              OR cad_accounts.last_seen IS NULL OR cad_accounts.last_seen <= excluded.last_seen - ?`,
         )
-        .bind(a.id, a.email.toLowerCase(), a.emailVerified ? 1 : 0, a.sub ?? null, userId, method, companyId, status, reason, countsJson, t, t),
+        .bind(a.id, a.email.toLowerCase(), a.emailVerified ? 1 : 0, a.sub ?? null, userId, method, companyId, status, reason, countsJson, t, t, LAST_SEEN_REFRESH_MS),
     );
     let companies: SyncCompany[] = [];
     if (anywhere && userId) {
