@@ -1,5 +1,5 @@
 {
- "batch": "106",
+ "batch": "106, 107",
  "tools": [
   {
    "id": "TOOL-106-01",
@@ -207,6 +207,218 @@
    "publicUrlIfVerified": null,
    "outstandingIssues": [
     "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-107-01",
+   "toolId": "race-time-predictor",
+   "title": "Race Time Predictor (Riegel Power Law, Your Own Fatigue Exponent, Slowdown per Doubling of Distance)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107.js",
+    "public/tools/calc-handbook107.js",
+    "public/tools/guides-handbook107.js",
+    "public/tools/inputs-handbook107.js"
+   ],
+   "inputs": 14,
+   "relatedBooks": [
+    "race-times-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 107 section); npm run verify passes and /tools/<id>/ page builds",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/race-time-predictor/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after deploy"
+   ]
+  },
+  {
+   "id": "TOOL-107-02",
+   "toolId": "vdot-training-paces",
+   "title": "VDOT and Training Paces (Daniels–Gilbert Oxygen Cost and Time Limit Equations, Equivalent Race Times)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107.js",
+    "public/tools/calc-handbook107.js",
+    "public/tools/guides-handbook107.js",
+    "public/tools/inputs-handbook107.js"
+   ],
+   "inputs": 4,
+   "relatedBooks": [
+    "race-times-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 107 section); npm run verify passes and /tools/<id>/ page builds",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/vdot-training-paces/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after deploy"
+   ]
+  },
+  {
+   "id": "TOOL-107-03",
+   "toolId": "heart-rate-zones",
+   "title": "Heart Rate Training Zones (Heart Rate Reserve or Percentage of Maximum, Estimated or Measured Maximum)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107.js",
+    "public/tools/calc-handbook107.js",
+    "public/tools/guides-handbook107.js",
+    "public/tools/inputs-handbook107.js"
+   ],
+   "inputs": 5,
+   "relatedBooks": [
+    "heart-rate-training-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 107 section); npm run verify passes and /tools/<id>/ page builds",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/heart-rate-zones/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after deploy"
+   ]
+  },
+  {
+   "id": "TOOL-107-04",
+   "toolId": "aerobic-step-test",
+   "title": "Aerobic Heart Rate Step Test (Pace at Fixed Heart Rates, Two Tests Compared, Heart Rate Saved at the Same Pace)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107.js",
+    "public/tools/calc-handbook107.js",
+    "public/tools/guides-handbook107.js",
+    "public/tools/inputs-handbook107.js"
+   ],
+   "inputs": 33,
+   "relatedBooks": [
+    "heart-rate-training-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 107 section); npm run verify passes and /tools/<id>/ page builds",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/aerobic-step-test/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after deploy"
+   ]
+  },
+  {
+   "id": "TOOL-107-05",
+   "toolId": "training-load-acwr",
+   "title": "Training Load Check (Session RPE Load, Acute to Chronic Workload Ratio, Monotony and Strain)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107.js",
+    "public/tools/calc-handbook107.js",
+    "public/tools/guides-handbook107.js",
+    "public/tools/inputs-handbook107.js"
+   ],
+   "inputs": 28,
+   "relatedBooks": [
+    "training-load-and-recovery-by-the-numbers",
+    "strength-training-for-endurance-runners"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 107 section); npm run verify passes and /tools/<id>/ page builds",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/training-load-acwr/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after deploy"
+   ]
+  },
+  {
+   "id": "TOOL-107-06",
+   "toolId": "grade-adjusted-pace",
+   "title": "Hilly Course Time Estimate (Grade-Adjusted Pace from Minetti’s Energy Cost of Running on Gradients)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107.js",
+    "public/tools/calc-handbook107.js",
+    "public/tools/guides-handbook107.js",
+    "public/tools/inputs-handbook107.js"
+   ],
+   "inputs": 21,
+   "relatedBooks": [
+    "race-times-by-the-numbers",
+    "preparing-for-an-ultramarathon"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 107 section); npm run verify passes and /tools/<id>/ page builds",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/grade-adjusted-pace/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after deploy"
+   ]
+  },
+  {
+   "id": "TOOL-107-07",
+   "toolId": "sweat-rate-fluid-plan",
+   "title": "Sweat Rate and Race Fluid Plan (Body Mass Change, Fluid to Hold a Mass Loss Limit, Carbohydrate and Sodium per Hour)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107.js",
+    "public/tools/calc-handbook107.js",
+    "public/tools/guides-handbook107.js",
+    "public/tools/inputs-handbook107.js"
+   ],
+   "inputs": 12,
+   "relatedBooks": [
+    "preparing-for-an-ultramarathon",
+    "fuel-and-fluid-for-endurance-events"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 107 section); npm run verify passes and /tools/<id>/ page builds",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/sweat-rate-fluid-plan/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after deploy"
+   ]
+  },
+  {
+   "id": "TOOL-107-08",
+   "toolId": "training-block-taper",
+   "title": "Training Block and Taper Planner (Weekly Volume Build, Recovery Weeks, Peak, Taper and Long Run)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107.js",
+    "public/tools/calc-handbook107.js",
+    "public/tools/guides-handbook107.js",
+    "public/tools/inputs-handbook107.js"
+   ],
+   "inputs": 10,
+   "relatedBooks": [
+    "training-load-and-recovery-by-the-numbers",
+    "preparing-for-an-ultramarathon"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 107 section); npm run verify passes and /tools/<id>/ page builds",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/training-block-taper/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after deploy"
    ]
   }
  ]

@@ -1,5 +1,5 @@
 {
- "batch": "106",
+ "batch": "106, 107",
  "books": [
   {
    "id": "BOOK-106-01",
@@ -280,6 +280,225 @@
    "outstandingIssues": [
     "Owner editorial review",
     "Medical review recommended"
+   ]
+  },
+  {
+   "id": "BOOK-107-01",
+   "slug": "race-times-by-the-numbers",
+   "title": "Race Times by the Numbers",
+   "category": "Sport and Fitness",
+   "audience": "Recreational and club runners, coaches and triathletes who want realistic goal times and training paces from the races they have already run, and who are comfortable with a calculator and a little algebra.",
+   "chapters": 5,
+   "sourceReferences": [
+    "Athletic records and human endurance",
+    "Oxygen Power: Performance Tables for Distance Runners",
+    "Daniels' Running Formula",
+    "Hadd's Approach to Distance Training",
+    "Abel Kirui: training in Iten, July and August 2011"
+   ],
+   "relatedTools": [
+    "grade-adjusted-pace",
+    "race-time-predictor",
+    "vdot-training-paces"
+   ],
+   "relatedBooks": [],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/race-times-by-the-numbers/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://bizomat.ai/reados/publications/race-times-by-the-numbers/",
+   "outstandingIssues": [
+    "Owner review",
+    "Deployment after owner approval"
+   ]
+  },
+  {
+   "id": "BOOK-107-02",
+   "slug": "heart-rate-training-by-the-numbers",
+   "title": "Heart Rate Training by the Numbers",
+   "category": "Sport and Fitness",
+   "audience": "Runners, triathletes and coaches who train with a heart rate monitor, or want to, and who want zones and tests they can understand and repeat rather than numbers a watch supplies without explanation.",
+   "chapters": 5,
+   "sourceReferences": [
+    "The effects of training on heart rate: a longitudinal study",
+    "Age-predicted maximal heart rate revisited",
+    "Longitudinal modeling of the relationship between age and maximal heart rate",
+    "Hadd's Approach to Distance Training",
+    "Biochemical adaptations in muscle",
+    "Influence of exercise intensity and duration on biochemical adaptations in skeletal muscle"
+   ],
+   "relatedTools": [
+    "aerobic-step-test",
+    "heart-rate-zones"
+   ],
+   "relatedBooks": [],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/heart-rate-training-by-the-numbers/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://bizomat.ai/reados/publications/heart-rate-training-by-the-numbers/",
+   "outstandingIssues": [
+    "Owner review",
+    "Deployment after owner approval"
+   ]
+  },
+  {
+   "id": "BOOK-107-03",
+   "slug": "training-load-and-recovery-by-the-numbers",
+   "title": "Training Load and Recovery by the Numbers",
+   "category": "Sport and Fitness",
+   "audience": "Endurance athletes, coaches and sports trainers who keep a training log and want a simple, evidence-aware way to decide how much to train each week and when to back off.",
+   "chapters": 5,
+   "sourceReferences": [
+    "Monitoring training in athletes with reference to overtraining syndrome",
+    "A new approach to monitoring exercise training",
+    "The training–injury prevention paradox: should athletes be training smarter and harder?",
+    "Acute:chronic workload ratio: conceptual issues and fundamental pitfalls",
+    "No effect of a graded training program on the number of running-related injuries in novice runners",
+    "Effects of tapering on performance: a meta-analysis",
+    "Relentless Forward Progress"
+   ],
+   "relatedTools": [
+    "training-block-taper",
+    "training-load-acwr"
+   ],
+   "relatedBooks": [],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/training-load-and-recovery-by-the-numbers/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://bizomat.ai/reados/publications/training-load-and-recovery-by-the-numbers/",
+   "outstandingIssues": [
+    "Owner review",
+    "Deployment after owner approval"
+   ]
+  },
+  {
+   "id": "BOOK-107-04",
+   "slug": "preparing-for-an-ultramarathon",
+   "title": "Preparing for an Ultramarathon",
+   "category": "Sport and Fitness",
+   "audience": "Marathon runners and experienced trail runners preparing for a first ultramarathon of 50 km to 100 km, and coaches and clubs supporting them.",
+   "chapters": 5,
+   "sourceReferences": [
+    "Relentless Forward Progress: A Guide to Running Ultramarathons",
+    "Energy cost of walking and running at extreme uphill and downhill slopes",
+    "Effects of tapering on performance: a meta-analysis",
+    "Nutrition and athletic performance (joint position statement)"
+   ],
+   "relatedTools": [
+    "grade-adjusted-pace",
+    "sweat-rate-fluid-plan",
+    "training-block-taper"
+   ],
+   "relatedBooks": [],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/preparing-for-an-ultramarathon/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://bizomat.ai/reados/publications/preparing-for-an-ultramarathon/",
+   "outstandingIssues": [
+    "Owner review",
+    "Deployment after owner approval"
+   ]
+  },
+  {
+   "id": "BOOK-107-05",
+   "slug": "strength-training-for-endurance-runners",
+   "title": "Strength Training for Endurance Runners",
+   "category": "Sport and Fitness",
+   "audience": "Runners, triathletes and other endurance athletes who do little or no strength training and want a simple, equipment-light routine, and coaches introducing one.",
+   "chapters": 4,
+   "sourceReferences": [
+    "Effects of strength training on running economy in highly trained runners: a systematic review with meta-analysis of controlled trials",
+    "The effectiveness of exercise interventions to prevent sports injuries: a systematic review and meta-analysis of randomised controlled trials",
+    "Strength Basics for Endurance Athletes"
+   ],
+   "relatedTools": [
+    "training-load-acwr"
+   ],
+   "relatedBooks": [],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/strength-training-for-endurance-runners/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://bizomat.ai/reados/publications/strength-training-for-endurance-runners/",
+   "outstandingIssues": [
+    "Owner review",
+    "Deployment after owner approval"
+   ]
+  },
+  {
+   "id": "BOOK-107-06",
+   "slug": "fuel-and-fluid-for-endurance-events",
+   "title": "Fuel and Fluid for Endurance Events",
+   "category": "Sport and Fitness",
+   "audience": "Marathon, ultra and triathlon athletes and their coaches who want a personal fuel and fluid plan based on their own measurements rather than generic advice.",
+   "chapters": 5,
+   "sourceReferences": [
+    "Exercise and fluid replacement (position stand)",
+    "Nutrition and athletic performance (joint position statement)",
+    "Statement of the Third International Exercise-Associated Hyponatremia Consensus Development Conference"
+   ],
+   "relatedTools": [
+    "sweat-rate-fluid-plan"
+   ],
+   "relatedBooks": [],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/fuel-and-fluid-for-endurance-events/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://bizomat.ai/reados/publications/fuel-and-fluid-for-endurance-events/",
+   "outstandingIssues": [
+    "Owner review",
+    "Deployment after owner approval"
+   ]
+  },
+  {
+   "id": "BOOK-107-07",
+   "slug": "choosing-a-training-app",
+   "title": "Choosing a Training App",
+   "category": "Sport and Fitness",
+   "audience": "Runners, cyclists, triathletes and coaches choosing a training diary, analysis or coaching app, and anyone who wants a structured way to choose between software products.",
+   "chapters": 4,
+   "sourceReferences": [
+    "The Analytic Hierarchy Process",
+    "Training apps comparison",
+    "Privacy Act 1988 and the Australian Privacy Principles"
+   ],
+   "relatedTools": [
+    "ahp-decision-matrix"
+   ],
+   "relatedBooks": [],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/choosing-a-training-app/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://bizomat.ai/reados/publications/choosing-a-training-app/",
+   "outstandingIssues": [
+    "Owner review",
+    "Deployment after owner approval"
    ]
   }
  ]
