@@ -29,7 +29,7 @@ States: TODO, IN PROGRESS (name the branch), DONE (evidence), BLOCKED (on what).
 | B-01 | Commit live Worker sources and wrangler configs (KI-001) | Owner or deploying machine | BLOCKED |
 | B-02 | Find and fix the heavy D1 writer (KI-002) | B-01 | BLOCKED |
 | B-03 | Diagnose why PR #203 failed the work Machine's health checks, locally | None | TODO (next recommended) |
-| B-04 | Decide on the nightly Fly deploy routine (KI-009) | Owner | BLOCKED |
+| B-04 | Decide on the nightly Fly deploy routine (KI-009) | Owner | DONE 2026-12-20: owner keeps it running |
 | B-05 | Update `CLAUDE.md` body and `docs/BIZOMAT-*.md` to the Cloudflare reality (KI-003) | B-01 for exact config | TODO |
 
 ## Phase 6: engineering tools and Library

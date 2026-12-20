@@ -11,7 +11,7 @@ Proposals are marked PROPOSED and wait for the owner.
 | 2026-12-20 | Production deploys, DNS, production migrations, credential rotation, resource deletion, Dropbox credentials wait for the owner's yes | Approved by owner | Owner's brief, section 16 |
 | 2026-12-20 | Development order: discovery, memory, registry, quota-aware queues, defects, tools and library, CAD MCP, ERP, Dropbox AI, controlled deployment | Approved by owner | Owner's brief, section 17 |
 | 2026-12-20 | Memory lives in `kevinjogin/bizomat-site` (the main KEVOS repository), not in the WIBE client repository | Taken by agent | Client data separation; WIBE repo is a client project |
-| 2026-12-20 | Pause the nightly Fly ERP deploy routine now that kevos.com/erp runs on Cloudflare | PROPOSED | Audit finding; owner decides |
+| 2026-12-20 | Keep the nightly 21:43 AEDT ERP deploy routine to Fly running (pausing was proposed) | Approved by owner | Owner's reply in the task thread, 2026-12-20 16:45 AEDT |
 | 2026-12-20 | Bring every live Worker's source and wrangler config into Git before further production changes | PROPOSED | Audit finding KI-001 |
 | 2026-12-19 | Production moved to Cloudflare Workers named `kevos-*` | REPORTED (Workers created 2026-12-19; who approved is not recorded in Git) | Cloudflare API |
 | 2026-12-14 | Restore KEVOS® across website, Library, tools, marketplace, ERP and CAD | Recorded in Git | Commit cb1d58d7 |

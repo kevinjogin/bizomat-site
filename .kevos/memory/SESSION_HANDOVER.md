@@ -27,7 +27,7 @@ quota-aware deployment gate. Full detail: `DEVELOPMENT_LOG.md` (2026-12-20). Not
 
 ## Decisions the owner needs to make
 
-1. Pause or keep the nightly 21:43 AEDT ERP routine that deploys to Fly, now that kevos.com/erp runs on Cloudflare.
+1. Answered 2026-12-20 16:45 AEDT: keep the nightly 21:43 AEDT ERP routine to Fly running.
 2. Commit the live Workers' source from the machine that deployed them (or tell the next agent where it is).
 3. Confirm the Cloudflare Workers plan (dashboard, Workers plans page) so the quota gate judges the right limits.
 4. Choose one host for creo.kevos.com (Cloudflare Worker or Fly app).
