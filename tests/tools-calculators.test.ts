@@ -8,7 +8,7 @@ import { createContext, runInContext } from 'node:vm';
 // The browser scripts in public/tools/ are loaded into a VM with a minimal document so they run unchanged.
 
 const DIR = join(process.cwd(), 'public', 'tools');
-const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107', 'handbook107b'];
+const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107', 'handbook107b', 'handbook109'];
 const read = (name: string) => readFileSync(join(DIR, name), 'utf8');
 
 // Tool ids published before the upgrade; their /tools/?tool=<id> links must keep working.
@@ -92,9 +92,9 @@ test('the tools page loads its engine up front and each tool\'s data, guide, inp
   assert.match(page, /hasStandaloneGuide\(guides\[id\]\) \? toolPageHref\(id\) : toolAppHref\(id\)/);
 });
 
-test('register: 1119 tools with unique ids and every previously published id kept', () => {
+test('register: 1127 tools with unique ids and every previously published id kept', () => {
   const ids = engine.tools.map((t) => t.id);
-  assert.equal(ids.length, 1119);
+  assert.equal(ids.length, 1127);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
   for (const id of LEGACY_IDS) assert.ok(ids.includes(id), `${id} still exists`);
   assert.ok(ids.includes('retention-selector'));
@@ -8010,4 +8010,152 @@ test('earned schedule: ES, SPI(t), forecast, TSPI and edge cases', () => {
   assert.equal(engine.run(id, { ev: 0 }).text, 'CHECK INPUTS');
   assert.equal(engine.run(id, { ev: 1300000 }).text, 'CHECK INPUTS');
   assert.equal(engine.run(id, { pv5: 300000 }).text, 'CHECK INPUTS', 'planned value falls');
+});
+
+// Batch 109. Expected values come from hand calculation and an independent Python implementation
+// (.kevos/knowledge/batch-109-reference.py, which also rebuilds the gauge study constants from d2 and d3);
+// see docs/reados/batch-109-validation.md.
+test('gauge R&R study: average and range method, distinct categories and edge cases', () => {
+  const id = 'gauge-rr-study';
+  const r = engine.run(id);
+  near(r.values.EV, 0.0045 * 0.5908, 1e-12, 'repeatability');
+  near(r.values.AV, 0.0023033617758616252, 1e-12, 'reproducibility');
+  near(r.values.GRR, 0.003517617010207396, 1e-12, 'gauge R&R');
+  near(r.values.PV, 0.05 * 0.3146, 1e-12, 'part variation');
+  near(r.values.pGRR, 21.823455731904712, 1e-9, 'share of total variation');
+  near(r.values.pTol, 10.552851030622188, 1e-9, 'share of tolerance');
+  assert.equal(r.values.ndc, 6);
+  assert.equal(r.text, 'MARGINAL GAUGE');
+  const two = engine.run(id, { k: '2', r: '2', n: 5 });
+  near(two.values.GRR, 0.0043373869390452525, 1e-12, 'two operators, two trials, five parts');
+  near(two.values.pGRR, 21.04349182023521, 1e-9, 'two operators share');
+  assert.equal(engine.run(id, { xbA: 10, xbB: 10, xbC: 10 }).values.AV, 0, 'equal operator averages give no reproducibility');
+  assert.equal(engine.run(id, { rp: 0.2 }).text, 'ACCEPTABLE GAUGE');
+  assert.equal(engine.run(id, { rp: 0.005 }).text, 'GAUGE NOT ACCEPTABLE');
+  assert.equal(engine.run(id, { tol: 0 }).values.pTol, 0, 'no tolerance: share of tolerance not reported');
+  assert.equal(engine.run(id, { rbA: 0, rbB: 0, rbC: 0, xbA: 10, xbB: 10, xbC: 10 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { rp: 0 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { n: 11 }).text, 'CHECK INPUTS');
+});
+test('customer lifetime value: discounted margin, ratio, payback and retention needed', () => {
+  const id = 'customer-lifetime-value';
+  const r = engine.run(id);
+  near(r.values.marg, 192, 1e-12, 'yearly margin');
+  near(r.values.clv, 474.7724910392693, 1e-9, '10-year value');
+  near(r.values.clvInf, 480, 1e-9, 'value with no horizon m / (1 + d − r)');
+  near(r.values.ratio, 3.1651499402617955, 1e-12, 'value to cost');
+  near(r.values.payback, 9.375, 1e-12, 'payback months');
+  near(r.values.need, 67.66427879950915, 1e-6, 'retention for 3 to 1');
+  assert.equal(r.text, 'CUSTOMERS PAY BACK WELL');
+  const low = engine.run(id, { ret: 50 });
+  near(low.values.clv, 319.8795177220532, 1e-9, 'value at 50 % retention');
+  assert.equal(low.text, 'THIN RETURN ON ACQUISITION');
+  assert.equal(engine.run(id, { cac: 600 }).text, 'ACQUISITION COSTS MORE THAN VALUE');
+  assert.equal(engine.run(id, { cac: 0 }).text, 'NO ACQUISITION COST ENTERED');
+  near(engine.run(id, { ret: 0, years: 1 }).values.clv, 192 / 1.1, 1e-9, 'one year, no retention');
+  near(engine.run(id, { disc: 0, ret: 0 }).values.clv, 192, 1e-9, 'no discount, no retention');
+  assert.equal(engine.run(id, { ret: 100 }).text, 'CHECK INPUTS');
+});
+test('UPS battery runtime: Peukert runtime, derating and strings needed', () => {
+  const id = 'ups-battery-runtime';
+  const r = engine.run(id);
+  near(r.values.I, 56.612318840579704, 1e-9, 'battery current');
+  near(r.values.tmin, 52.18456955097671, 1e-9, 'Peukert runtime');
+  near(r.values.tLin, 84.7872, 1e-9, 'runtime with k = 1');
+  near(r.values.cReq, 63.04480285753078, 1e-9, 'capacity for 30 minutes');
+  assert.equal(r.values.sNeed, 1);
+  assert.equal(r.text, 'AUTONOMY MET');
+  const long = engine.run(id, { treq: 60 });
+  assert.equal(long.text, 'AUTONOMY SHORT');
+  assert.equal(long.values.sNeed, 2);
+  near(long.values.cReq, 112.33306810236917, 1e-9, 'capacity for 60 minutes');
+  near(engine.run(id, { treq: 60, strings: 2 }).values.tmin, 119.8886583988706, 1e-9, 'two strings');
+  near(engine.run(id, { k: 1 }).values.tmin, 84.7872, 1e-9, 'k = 1 equals the straight runtime');
+  assert.equal(engine.run(id, { k: 1.7 }).text, 'CHECK INPUTS');
+});
+test('off-grid solar sizing: array, panels, battery bank and autonomy', () => {
+  const id = 'off-grid-solar-sizing';
+  const r = engine.run(id);
+  near(r.values.pkw, 2.5871129436494464, 1e-12, 'array power');
+  assert.equal(r.values.panels, 6);
+  near(r.values.margin, 2.04425, 1e-9, 'yield margin');
+  near(r.values.wh, 24193.54838709677, 1e-6, 'battery energy');
+  assert.equal(r.values.nS, 4);
+  assert.equal(r.values.strings, 3);
+  assert.equal(r.values.units, 12);
+  near(r.values.autonomy, 3.80928, 1e-9, 'installed autonomy');
+  assert.equal(r.text, 'ARRAY AND BATTERY SIZED');
+  assert.equal(engine.run(id, { psh: 2 }).values.panels, 11, 'a darker month needs more panels');
+  assert.equal(engine.run(id, { vu: 12 }).text, 'CHECK INPUTS', 'system voltage must be whole units in series');
+  assert.equal(engine.run(id, { vsys: 25.6 }).values.nS, 2);
+});
+test('price elasticity: proposed price, break-even volume and most profitable price', () => {
+  const id = 'price-elasticity-profit';
+  const r = engine.run(id);
+  near(r.values.q1, 1840, 1e-9, 'straight-line volume');
+  near(r.values.dPr, 120, 1e-9, 'profit change');
+  near(r.values.beQ, -8.19672131147541, 1e-9, 'break-even volume change');
+  near(r.values.predQ, -8, 1e-9, 'predicted volume change');
+  near(r.values.pOpt, 51.625, 1e-12, 'straight-line optimum');
+  near(r.values.prOpt, 26169, 1e-9, 'profit at the optimum');
+  assert.equal(r.text, 'PRICE CHANGE RAISES PROFIT');
+  const c = engine.run(id, { model: 'constant' });
+  near(c.values.q1, 1849.8099755373858, 1e-9, 'constant-elasticity volume');
+  near(c.values.dPr, 419.20425389026786, 1e-9, 'constant-elasticity profit change');
+  near(c.values.pOpt, 58.666666666666664, 1e-9, 'Lerner optimum c e / (1 + e)');
+  const cut = engine.run(id, { dp: -10 });
+  near(cut.values.beQ, 21.73913043478261, 1e-9, 'a cut needs more volume');
+  near(cut.values.dPr, -2640, 1e-9, 'profit change from a cut');
+  assert.equal(cut.text, 'PRICE CHANGE LOWERS PROFIT');
+  assert.equal(engine.run(id, { model: 'constant', e: -0.8 }).values.pOpt, 0, 'inelastic demand has no profit peak');
+  assert.equal(engine.run(id, { dp: 0 }).text, 'PROFIT UNCHANGED');
+  assert.equal(engine.run(id, { e: 1 }).text, 'CHECK INPUTS');
+});
+test('critical chain buffers: root square and cut and paste, zones and burn ratio', () => {
+  const id = 'critical-chain-buffers';
+  const r = engine.run(id);
+  near(r.values.A, 42, 1e-12, 'aggressive chain');
+  near(r.values.rse, Math.sqrt(167), 1e-12, 'root square buffer');
+  near(r.values.cp, 14.5, 1e-12, 'cut and paste buffer');
+  near(r.values.margin, 60 - 42 - Math.sqrt(167), 1e-12, 'deadline margin');
+  near(r.values.used, 600 / Math.sqrt(167), 1e-9, 'buffer used');
+  near(r.values.burn, 15 / Math.sqrt(167), 1e-9, 'burn ratio');
+  assert.equal(r.text, 'BUFFER IN THE YELLOW ZONE');
+  assert.equal(engine.run(id, { used: 2 }).text, 'BUFFER IN THE GREEN ZONE');
+  assert.equal(engine.run(id, { used: 10 }).text, 'BUFFER IN THE RED ZONE');
+  near(engine.run(id, { method: 'cp' }).values.plan, 56.5, 1e-12, 'cut and paste plan');
+  near(engine.run(id, { n: 8 }).values.S, 87, 1e-12, 'all eight tasks');
+  assert.equal(engine.run(id, { aA: 11 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { aB: 0 }).text, 'CHECK INPUTS');
+});
+test('system availability: k-out-of-n subsystems in series and the weakest subsystem', () => {
+  const id = 'system-availability-redundancy';
+  const r = engine.run(id);
+  near(r.values.sys, 98.02056277856609, 1e-9, 'system availability');
+  near(r.values.bare, 96.67215570678775, 1e-9, 'no redundancy');
+  near(r.values.down, 173.39870059761057, 1e-6, 'downtime a year');
+  near(r.values.improved, 99.94253459775366, 1e-9, 'one more compressor');
+  assert.equal(r.text, 'BELOW TARGET AVAILABILITY');
+  assert.equal(engine.run(id, { uC: 2 }).text, 'TARGET AVAILABILITY MET');
+  const one = engine.run(id, { n: 1, uA: 1, kA: 1 });
+  near(one.values.sys, (2000 / 2012) * 100, 1e-9, 'one unit: MTBF / (MTBF + MTTR)');
+  near(engine.run(id, { n: 1, uA: 2, kA: 1 }).values.sys, (1 - (12 / 2012) ** 2) * 100, 1e-9, 'one of two');
+  assert.equal(engine.run(id, { kA: 4 }).text, 'CHECK INPUTS');
+});
+test('strength training load: estimated maximum, training load, weekly sets and limits', () => {
+  const id = 'strength-training-load';
+  const r = engine.run(id);
+  near(r.values.ep1, 80 * (1 + 7 / 30), 1e-12, 'Epley maximum');
+  near(r.values.br1, 96, 1e-12, 'Brzycki maximum');
+  near(r.values.raw, 73, 1e-12, 'average training load');
+  near(r.values.load, 72.5, 1e-12, 'rounded to 2.5 kg');
+  assert.equal(r.values.weekly, 8);
+  near(r.values.volume, 4640, 1e-9, 'weekly volume load');
+  near(r.values.next, 75, 1e-12, 'next step up');
+  near(engine.run(id, { formula: 'epley' }).values.load, 75, 1e-12, 'Epley alone, 74 kg rounds to 75');
+  near(engine.run(id, { formula: 'brzycki' }).values.load, 72.5, 1e-12, 'Brzycki alone, 72 kg rounds to 72.5');
+  near(engine.run(id, { reps: 1, rir: 0, tr: 1, trir: 0 }).values.one, 80, 1e-12, 'a single is the maximum');
+  assert.equal(engine.run(id, { reps: 15, rir: 1 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { tr: 15, trir: 2 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { reps: 6.5 }).text, 'CHECK INPUTS');
 });
