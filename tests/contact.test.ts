@@ -51,7 +51,7 @@ test('valid enquiry is verified first and delivered with fixed addresses and esc
   assert.equal(verified.length, 1); assert.equal(verified[0].get('secret'), 'test-only-secret');
   assert.equal(verified[0].get('response'), 'test-only-token'); assert.equal(verified[0].get('remoteip'), '203.0.113.7');
   assert.equal(sent.length, 1);
-  const email = sent[0]; assert.equal(email.to, 'kevin@kevos.com'); assert.equal(email.from, 'contact-form@kevos.com'); assert.equal(email.replyTo, 'alex@example.com');
+  const email = sent[0]; assert.equal(email.to, 'info@kevos.com'); assert.equal(email.from, 'contact-form@notify.kevos.com'); assert.equal(email.replyTo, 'alex@example.com');
   assert.equal(email.subject, 'New KEVOS® enquiry: Tooling <review>');
   for (const label of ['Name', 'Visitor email', 'Organisation', 'Subject', 'Enquiry category', 'Message', 'Submission time (UTC)', 'Request IP country']) { assert.ok(email.text.includes(label)); assert.ok(email.html.includes(label)); }
   assert.ok(email.text.includes('<script>')); assert.ok(!email.html.includes('<script>')); assert.ok(email.html.includes('&lt;script&gt;')); assert.ok(email.html.includes('A &lt; B &amp; C'));
@@ -132,7 +132,7 @@ test('missing secret or binding fails before verifying and cannot fall back to l
   for (const e of [{}, { EMAIL: env.EMAIL }, { TURNSTILE_SECRET_KEY: 'test-only-secret' }, { MAIL_PROVIDER: 'log' }, { MAIL_PROVIDER: 'resend', RESEND_API_KEY: 'test-key' }] as ContactEnv[]) {
     const response = await post(valid, e);
     assert.equal(response.status, 503);
-    assert.match((await response.json()).message, /Please email info@bizomat\.ai\.$/, 'the visitor is given the address to write to');
+    assert.match((await response.json()).message, /Please email info@kevos\.com\.$/, 'the visitor is given the address to write to');
   }
   assert.equal(verified.length, 0); assert.equal(sent.length, 0);
 });
@@ -217,3 +217,4 @@ test('KEVOS contact accepts its own domain and refuses tokens from the alternate
     assert.equal((await handleContact(req, env)).status, hostname === 'bizomat.ai' ? 403 : 200);
   }
 });
+

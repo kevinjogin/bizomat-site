@@ -27,7 +27,8 @@ command = "node scripts/deploy-guard.mjs"
 
 [[send_email]]
 name = "EMAIL"
-destination_address = "kevin@kevos.com"
+allowed_destination_addresses = ['info@kevos.com']
+allowed_sender_addresses = ['contact-form@notify.kevos.com']
 
 [assets]
 directory = "./dist"

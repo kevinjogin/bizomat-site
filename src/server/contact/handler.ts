@@ -61,7 +61,7 @@ function validEmail(email: string): boolean {
     && !local.startsWith('.') && !local.endsWith('.') && !local.includes('..')
     && domain.includes('.') && domain.split('.').every((label) => /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?$/.test(label));
 }
-async function verifyTurnstile(token: string, request: Request, secret: string): Promise<'valid' | 'invalid' | 'unavailable'> {
+export async function verifyTurnstile(token: string, request: Request, secret: string, action = 'contact'): Promise<'valid' | 'invalid' | 'unavailable'> {
   try {
     const ip = request.headers.get('CF-Connecting-IP');
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
@@ -70,7 +70,7 @@ async function verifyTurnstile(token: string, request: Request, secret: string):
     });
     if (!res.ok) return 'unavailable';
     const data = await res.json() as { success?: unknown; hostname?: unknown; action?: unknown };
-    return data?.success === true && data.action === 'contact' && typeof data.hostname === 'string' && HOSTNAMES.has(data.hostname) && data.hostname.replace(/^www[.]/, '') === new URL(request.url).hostname.replace(/^www[.]/, '') ? 'valid' : 'invalid';
+    return data?.success === true && data.action === action && typeof data.hostname === 'string' && HOSTNAMES.has(data.hostname) && data.hostname.replace(/^www[.]/, '') === new URL(request.url).hostname.replace(/^www[.]/, '') ? 'valid' : 'invalid';
   } catch { return 'unavailable'; }
 }
 export async function handleContact(request: Request, env: ContactEnv): Promise<Response> {

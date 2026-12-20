@@ -20,6 +20,25 @@ export function failedSteps(results: Record<string, unknown>): StepFailure[] {
 export async function alertFailures(env: Env, results: Record<string, unknown>, at: number): Promise<{ failed: string[]; queued: number }> {
   const failed = failedSteps(results);
   if (!failed.length) return { failed: [], queued: 0 };
+  // Keep account mail in the existing outbox. This binding can reach only the operator.
+  if (env.OPERATOR_MAIL) {
+    const day = new Date(at).toISOString().slice(0, 10);
+    const pending = [];
+    for (const {step} of failed) {
+      const key = 'ops:maintenance:' + day + ':' + step;
+      if (!await env.CACHE.get(key)) pending.push({step,key});
+    }
+    if (pending.length) {
+      const result = await env.OPERATOR_MAIL.send({
+        from: 'systems@notify.kevos.com', to: 'info@kevos.com',
+        subject: 'KEVOS ERP maintenance needs attention',
+        text: 'Check System Health for these scheduled jobs: ' + pending.map(x=>x.step).join(', ') + '. No customer details are included.',
+      });
+      if (!result.messageId) throw Error('Missing email delivery reference');
+      await Promise.all(pending.map(x=>env.CACHE.put(x.key,'sent',{expirationTtl:172800})));
+    }
+    return {failed:failed.map(f=>f.step),queued:pending.length?1:0};
+  }
   const admins = await env.DB
     .prepare('SELECT u.id, u.email, u.name FROM platform_admins p JOIN users u ON u.id = p.user_id WHERE u.disabled_at IS NULL')
     .all<{ id: string; email: string; name: string }>();
