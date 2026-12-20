@@ -1,6 +1,100 @@
 {
  "links": [
   {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "tool": "pareto-analysis",
+   "type": "applies",
+   "note": "Sorts up to eight categories largest first with Other kept last, adds up their shares and reports the vital few at a chosen cut-off.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "tool": "cost-weighted-pareto",
+   "type": "applies",
+   "note": "Ranks the same categories by count and by cost, finds the vital few in each and shows how far each category moves.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "tool": "pareto-before-after",
+   "type": "applies",
+   "note": "Compares two counts as rates per 1,000 units and tests the overall change, the targeted category and the rest for a shift.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "tool": "abc-inventory-classification",
+   "type": "applies",
+   "note": "Classifies up to eight stock items into A, B and C by annual usage value at two cumulative cut-offs.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "tool": "customer-profit-whale-curve",
+   "type": "applies",
+   "note": "Ranks up to eight customers by profit after the full cost to serve and finds the peak of the whale curve and the loss-makers.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "chapter": "the-vital-few-and-the-useful-many",
+   "tool": "pareto-analysis",
+   "type": "applies",
+   "note": "Sorts up to eight categories largest first with Other kept last, adds up their shares and reports the vital few at a chosen cut-off.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "chapter": "building-and-reading-the-pareto",
+   "tool": "pareto-analysis",
+   "type": "applies",
+   "note": "Sorts up to eight categories largest first with Other kept last, adds up their shares and reports the vital few at a chosen cut-off.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "chapter": "weighting-by-cost-and-consequence",
+   "tool": "cost-weighted-pareto",
+   "type": "applies",
+   "note": "Ranks the same categories by count and by cost, finds the vital few in each and shows how far each category moves.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "chapter": "proving-the-improvement",
+   "tool": "pareto-before-after",
+   "type": "applies",
+   "note": "Compares two counts as rates per 1,000 units and tests the overall change, the targeted category and the rest for a shift.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "chapter": "pareto-beyond-defects",
+   "tool": "abc-inventory-classification",
+   "type": "applies",
+   "note": "Classifies up to eight stock items into A, B and C by annual usage value at two cumulative cut-offs.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/pareto-analysis-by-the-numbers",
+   "chapter": "pareto-beyond-defects",
+   "tool": "customer-profit-whale-curve",
+   "type": "applies",
+   "note": "Ranks up to eight customers by profit after the full cost to serve and finds the peak of the whale curve and the loss-makers.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
    "reados": "publication/waterworks-in-eight-decisions",
    "chapter": "lift-water-on-demand",
    "tool": "pump-operating-point",
