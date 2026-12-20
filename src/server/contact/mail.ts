@@ -3,8 +3,10 @@
 //   log     → writes the message to the Worker log only. Useful for testing before email is set up.
 // Add another provider by adding a case below; nothing else needs to change.
 import { enquirySubject, type ContactInput } from '../../lib/contact.ts';
+import { CONTACT_RECIPIENT, CONTACT_SENDER, CONTACT_FAILURE, type ContactEmailBinding } from './cloudflare-mail.ts';
 
 export interface MailEnv {
+  EMAIL?: ContactEmailBinding;
   MAIL_PROVIDER?: 'resend' | 'log' | string;
   RESEND_API_KEY?: string;
   CONTACT_TO?: string;
@@ -52,6 +54,14 @@ export async function sendMail(env: MailEnv, input: ContactInput): Promise<MailR
 /** Deliver an already-composed message to KEVOS®'s inbox through the configured provider. */
 export async function sendEmail(env: MailEnv, { subject, text, html, replyTo }: Email): Promise<MailResult> {
   switch (env.MAIL_PROVIDER) {
+    case 'cloudflare': {
+      if (!env.EMAIL) return NOT_CONFIGURED;
+      try {
+        const delivery=await env.EMAIL.send({from:CONTACT_SENDER,to:CONTACT_RECIPIENT,replyTo:replyTo||CONTACT_RECIPIENT,subject:oneLine(subject),text,html});
+        if (delivery?.messageId) return {ok:true};
+      } catch { /* Do not expose provider diagnostics or personal data. */ }
+      return {ok:false,status:502,message:CONTACT_FAILURE};
+    }
     case 'resend': {
       if (!env.RESEND_API_KEY || !env.CONTACT_TO || !env.CONTACT_FROM) return NOT_CONFIGURED;
       const res = await fetch('https://api.resend.com/emails', {

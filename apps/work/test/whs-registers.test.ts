@@ -126,7 +126,7 @@ describe('KEVOS® WHS W2: reminders', () => {
     await t.officer.json('POST', w(t.co, '/first-aid/first-aiders'), { siteId: t.siteA, userId: t.worker2.userId, cprOn: day(-400) });
     const need = await t.worker.json('POST', w(t.co, '/health-needs/mine'), { kind: 'evacuation', details: 'I am deaf: I do not hear the alarm', siteIds: [t.siteA], consent: true });
     await env.DB.prepare('UPDATE whs_health_needs SET review_on = ? WHERE company_id = ? AND id = ?').bind(day(-1), t.co, need.need.id).run();
-    const first = await registerReminders(env, day(), t.co);
+    const first = await registerReminders(env, day());
     expect(first.made).toBeGreaterThan(0);
     expect(first.emailed).toBe(0);
     const again = await registerReminders(env, day(), t.co);

@@ -80,8 +80,8 @@ export async function loadCompanyProfile(db: D1Database, board: { workspace_id: 
     legalName: co.legal_name,
     abn: co.abn,
     address: operator ? '6/2–4 George Street, Warwick Farm, NSW 2170, Australia' : oneLineAddress({ addressLine1: co.address_line1, addressLine2: co.address_line2, suburb: co.suburb, state: co.state, postcode: co.postcode }),
-    email: co.email,
-    phone: operator ? '+61 414 041 000' : co.phone,
+    email: operator ? 'info@kevos.com' : co.email,
+    phone: operator ? '' : co.phone,
     website: operator ? 'https://kevos.com' : co.website || s?.website || '',
     about,
     note: about

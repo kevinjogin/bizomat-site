@@ -37,14 +37,14 @@ export const SITE_OF_PLACE = "COALESCE(pl.site_id, (SELECT ws.site_id FROM erp_l
 /** Makes the register reminders due on `today` (YYYY-MM-DD), in every company or in one. Idempotent. */
 export async function registerReminders(env: Env, today: string, companyId?: string): Promise<ReminderResult> {
   const db = env.DB;
-  // the companies with any register record (one statement; the registers are small per company)
+  // Keep each compound SELECT under the D1 limit while deduplicating across all seven registers.
   const companies = companyId
     ? [companyId]
     : (
         await db
           .prepare(
-            `SELECT company_id FROM whs_chemicals UNION SELECT company_id FROM whs_asbestos_registers UNION SELECT company_id FROM whs_emergency_plans
-             UNION SELECT company_id FROM whs_first_aiders UNION SELECT company_id FROM whs_fa_kits UNION SELECT company_id FROM whs_health_needs UNION SELECT company_id FROM whs_fa_arrangements LIMIT 5000`,
+            `SELECT company_id FROM (SELECT company_id FROM whs_chemicals UNION SELECT company_id FROM whs_asbestos_registers UNION SELECT company_id FROM whs_emergency_plans)
+             UNION SELECT company_id FROM (SELECT company_id FROM whs_first_aiders UNION SELECT company_id FROM whs_fa_kits UNION SELECT company_id FROM whs_health_needs UNION SELECT company_id FROM whs_fa_arrangements) LIMIT 5000`,
           )
           .all<{ company_id: string }>()
       ).results.map((r) => r.company_id);

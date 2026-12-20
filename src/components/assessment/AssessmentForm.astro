@@ -160,7 +160,7 @@ const action = provider === 'web3forms' ? web3formsEndpoint : '/api/assessment';
   import { HONEYPOT_FIELD } from '../../lib/contact.ts';
   import { normaliseAssessment, validateAssessment, type AssessmentErrors } from '../../lib/assessment.ts';
   import { submitAssessment } from '../../lib/assessment-client.ts';
-  import { mountCaptcha, type Captcha } from '../../lib/captcha.ts';
+  import { mountTurnstile as mountCaptcha, type ContactCaptcha as Captcha } from '../../lib/turnstile.ts';
 
   const form = document.querySelector<HTMLFormElement>('[data-assessment-form]');
   if (form) {
@@ -170,7 +170,7 @@ const action = provider === 'web3forms' ? web3formsEndpoint : '/api/assessment';
     const captchaError = form.querySelector<HTMLElement>('[data-captcha-error]')!;
     let startedAt = Date.now();
     let captcha: Promise<Captcha | null> | null = null;
-    const ensureCaptcha = () => (captcha ??= mountCaptcha(captchaEl));
+    const ensureCaptcha = () => (captcha ??= mountCaptcha(captchaEl,'assessment'));
     form.addEventListener('focusin', ensureCaptcha, { once: true });
     if ('IntersectionObserver' in window) {
       const io = new IntersectionObserver((entries) => {
