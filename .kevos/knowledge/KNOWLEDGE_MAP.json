@@ -1,5 +1,5 @@
 {
- "batch": "106",
+ "batch": "106, 107",
  "nodes": [
   {
    "id": "critical-path-scheduling-by-the-numbers",
@@ -67,6 +67,66 @@
   },
   {
    "id": "wacc-hurdle-rate",
+   "type": "tool"
+  },
+  {
+   "id": "race-times-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "heart-rate-training-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "training-load-and-recovery-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "preparing-for-an-ultramarathon",
+   "type": "book"
+  },
+  {
+   "id": "strength-training-for-endurance-runners",
+   "type": "book"
+  },
+  {
+   "id": "fuel-and-fluid-for-endurance-events",
+   "type": "book"
+  },
+  {
+   "id": "choosing-a-training-app",
+   "type": "book"
+  },
+  {
+   "id": "race-time-predictor",
+   "type": "tool"
+  },
+  {
+   "id": "vdot-training-paces",
+   "type": "tool"
+  },
+  {
+   "id": "heart-rate-zones",
+   "type": "tool"
+  },
+  {
+   "id": "aerobic-step-test",
+   "type": "tool"
+  },
+  {
+   "id": "training-load-acwr",
+   "type": "tool"
+  },
+  {
+   "id": "grade-adjusted-pace",
+   "type": "tool"
+  },
+  {
+   "id": "sweat-rate-fluid-plan",
+   "type": "tool"
+  },
+  {
+   "id": "training-block-taper",
    "type": "tool"
   }
  ],
@@ -343,6 +403,180 @@
    "from": "cost-of-capital-and-hurdle-rates",
    "to": "front-end-planning-by-the-numbers",
    "type": "related-book"
+  },
+  {
+   "from": "race-times-by-the-numbers",
+   "to": "race-time-predictor",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "race-times-by-the-numbers",
+   "to": "race-time-predictor",
+   "type": "applies",
+   "chapter": "predicting-a-new-distance"
+  },
+  {
+   "from": "race-times-by-the-numbers",
+   "to": "vdot-training-paces",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "race-times-by-the-numbers",
+   "to": "vdot-training-paces",
+   "type": "applies",
+   "chapter": "vdot-one-fitness-score"
+  },
+  {
+   "from": "race-times-by-the-numbers",
+   "to": "vdot-training-paces",
+   "type": "applies",
+   "chapter": "training-paces-from-current-fitness"
+  },
+  {
+   "from": "race-times-by-the-numbers",
+   "to": "grade-adjusted-pace",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "race-times-by-the-numbers",
+   "to": "grade-adjusted-pace",
+   "type": "applies",
+   "chapter": "pacing-race-day"
+  },
+  {
+   "from": "heart-rate-training-by-the-numbers",
+   "to": "heart-rate-zones",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "heart-rate-training-by-the-numbers",
+   "to": "heart-rate-zones",
+   "type": "applies",
+   "chapter": "maximum-heart-rate-and-zones"
+  },
+  {
+   "from": "heart-rate-training-by-the-numbers",
+   "to": "aerobic-step-test",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "heart-rate-training-by-the-numbers",
+   "to": "aerobic-step-test",
+   "type": "applies",
+   "chapter": "the-heart-rate-step-test"
+  },
+  {
+   "from": "training-load-and-recovery-by-the-numbers",
+   "to": "training-load-acwr",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "training-load-and-recovery-by-the-numbers",
+   "to": "training-load-acwr",
+   "type": "applies",
+   "chapter": "acute-and-chronic-load"
+  },
+  {
+   "from": "training-load-and-recovery-by-the-numbers",
+   "to": "training-load-acwr",
+   "type": "applies",
+   "chapter": "monotony-strain-and-hard-easy"
+  },
+  {
+   "from": "training-load-and-recovery-by-the-numbers",
+   "to": "training-block-taper",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "training-load-and-recovery-by-the-numbers",
+   "to": "training-block-taper",
+   "type": "applies",
+   "chapter": "building-volume-safely"
+  },
+  {
+   "from": "preparing-for-an-ultramarathon",
+   "to": "training-block-taper",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "preparing-for-an-ultramarathon",
+   "to": "training-block-taper",
+   "type": "applies",
+   "chapter": "volume-and-long-runs"
+  },
+  {
+   "from": "preparing-for-an-ultramarathon",
+   "to": "grade-adjusted-pace",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "preparing-for-an-ultramarathon",
+   "to": "grade-adjusted-pace",
+   "type": "applies",
+   "chapter": "hills-terrain-and-pacing"
+  },
+  {
+   "from": "preparing-for-an-ultramarathon",
+   "to": "sweat-rate-fluid-plan",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "preparing-for-an-ultramarathon",
+   "to": "sweat-rate-fluid-plan",
+   "type": "applies",
+   "chapter": "fuel-fluid-and-gear-rehearsal"
+  },
+  {
+   "from": "strength-training-for-endurance-runners",
+   "to": "training-load-acwr",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "strength-training-for-endurance-runners",
+   "to": "training-load-acwr",
+   "type": "applies",
+   "chapter": "fitting-strength-around-running"
+  },
+  {
+   "from": "fuel-and-fluid-for-endurance-events",
+   "to": "sweat-rate-fluid-plan",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "fuel-and-fluid-for-endurance-events",
+   "to": "sweat-rate-fluid-plan",
+   "type": "applies",
+   "chapter": "measuring-your-sweat-rate"
+  },
+  {
+   "from": "fuel-and-fluid-for-endurance-events",
+   "to": "sweat-rate-fluid-plan",
+   "type": "applies",
+   "chapter": "sodium-and-overdrinking"
+  },
+  {
+   "from": "choosing-a-training-app",
+   "to": "ahp-decision-matrix",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "choosing-a-training-app",
+   "to": "ahp-decision-matrix",
+   "type": "applies",
+   "chapter": "weighting-and-scoring-options"
   }
  ],
  "categories": {
@@ -364,6 +598,15 @@
   ],
   "Medical": [
    "shingles-and-eczema-a-plain-language-guide"
+  ],
+  "Sport and Fitness": [
+   "race-times-by-the-numbers",
+   "heart-rate-training-by-the-numbers",
+   "training-load-and-recovery-by-the-numbers",
+   "preparing-for-an-ultramarathon",
+   "strength-training-for-endurance-runners",
+   "fuel-and-fluid-for-endurance-events",
+   "choosing-a-training-app"
   ]
  },
  "separation": "Medical content is kept in the Medical category with no tool links and no cross-links to engineering or business books."

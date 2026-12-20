@@ -11,7 +11,8 @@ Owner of this file: the Library and tools batch thread.
   Tool counts are fixed in four tests and in `scripts/tools/input-guides.mjs` (`expectedTools`).
 - A tool gets its own page at `/tools/<id>/` when its guide has a purpose, inputs, two method steps and a
   limitation; the live calculator is `/tools/?tool=<id>`.
-- Categories are a closed list (test). Use an existing category: Projects, Decide, Quality, Engineering, Money and so on.
+- Categories are a closed list (test). Use an existing category: Projects, Decide, Quality, Engineering, Money, Running and so on.
+  A new category also needs a topic in `src/utils/workos-topics.ts` (batch 107 added Running under Sport & Fitness).
 - Calculations are deterministic and run in the browser; no Worker or AI call is used for any calculation.
 
 ## Batch 106 tools (file `handbook106`, 1,105 tools in total)
@@ -39,3 +40,29 @@ Validation: expected values from hand calculation and an independent Python impl
 - Arrays returned from the VM engine are from another realm: compare with `Array.from(...)` in tests.
 - Electrical tools are preliminary: they never replace AS/NZS 3000 design by a licensed electrician, and the
   result checks say so.
+
+## Batch 107 tools (file `handbook107`, 1,113 tools in total)
+
+| Tool id | Category | What it calculates |
+| --- | --- | --- |
+| race-time-predictor | Running | Riegel power-law prediction, personal exponent from two races, standard distance table, extrapolation warning |
+| vdot-training-paces | Running | Daniels–Gilbert VDOT from a race, equivalent race times, easy, marathon, threshold, interval and repetition paces |
+| heart-rate-zones | Running | Maximum heart rate estimates (Tanaka, Gellish, 220 − age), zones by reserve or % of maximum, easy ceiling |
+| aerobic-step-test | Running | Two five-stage heart rate step tests: speed gained, heart rate saved, marathon speed guide |
+| training-load-acwr | Running | Session RPE load, acute and chronic load, ACWR (coupled and uncoupled), monotony and strain |
+| grade-adjusted-pace | Running | Minetti energy cost of gradient by section, course time and flat-equivalent distance |
+| sweat-rate-fluid-plan | Running | Sweat rate, hourly fluid capped at sweat rate, carbohydrate and sodium per hour |
+| training-block-taper | Running | Weekly build to peak with recovery weeks, linear taper and capped long run |
+
+Validation: `.kevos/knowledge/batch-107-reference.py` (numpy, bisection for VDOT) and the batch 107 section of
+`tests/tools-calculators.test.ts`; records in `.kevos/knowledge/FORMULA_REGISTRY.json` and
+`docs/reados/batch-107-validation.md`.
+
+## Rules learned in batch 107
+
+- A new tool category needs: the closed list in `tests/tools-calculators.test.ts`, a topic in
+  `src/utils/workos-topics.ts`, and unit names used by inputs in `UNIT_NAMES` (`public/tools/input-guides.js`).
+- A new Library category needs a taxonomy entry, a `READOS_SUBJECTS` entry and a `DISCOVERY_TOPIC` decision in
+  `src/utils/knowledge.ts` (`tests/knowledge-links.test.ts`).
+- Training tools are general guidance for healthy adults: they say they do not replace a doctor, physiotherapist or
+  qualified coach, and the fluid plan never advises drinking more than the measured sweat rate.

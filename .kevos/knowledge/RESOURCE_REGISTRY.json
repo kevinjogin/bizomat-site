@@ -1,5 +1,5 @@
 {
- "note": "Resources discovered and analysed for batch 106. Dropbox was not mined: no folder was named for this work.",
+ "note": "Resources discovered and analysed for batches 106 and 107. Dropbox was not mined: no folder was named for this work.",
  "resources": [
   {
    "id": "RES-0001",
@@ -116,6 +116,109 @@
    "extraction": "none",
    "reliability": "high",
    "processingStatus": "CITED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0009",
+   "batch": "107",
+   "title": "Training apps review (owner-supplied PDF)",
+   "author": "unknown",
+   "source": "owner upload, 20 Dec 2026 (project files; not committed)",
+   "category": "Sport and Fitness",
+   "licence": "reference only; no products or prices reproduced",
+   "access": "owner-supplied, private",
+   "extraction": "text read",
+   "reliability": "medium",
+   "potentialBooks": [
+    "choosing-a-training-app"
+   ],
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0010",
+   "batch": "107",
+   "title": "Abel Kirui training log, Iten 2011",
+   "author": "compiled online notes",
+   "source": "owner upload, 20 Dec 2026 (project files; not committed)",
+   "category": "Sport and Fitness",
+   "licence": "reference only; anecdotes summarised",
+   "access": "owner-supplied, private",
+   "extraction": "text read",
+   "reliability": "medium",
+   "potentialBooks": [
+    "race-times-by-the-numbers",
+    "heart-rate-training-by-the-numbers"
+   ],
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0011",
+   "batch": "107",
+   "title": "Hadd's Approach to Distance Training",
+   "author": "J. Hadd, compiled notes",
+   "source": "owner upload, 20 Dec 2026 (project files; not committed)",
+   "category": "Sport and Fitness",
+   "licence": "reference only; ideas summarised in original words",
+   "access": "owner-supplied, private",
+   "extraction": "text read",
+   "reliability": "medium",
+   "potentialBooks": [
+    "heart-rate-training-by-the-numbers",
+    "race-times-by-the-numbers"
+   ],
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0012",
+   "batch": "107",
+   "title": "Strength Basics handout",
+   "author": "unknown",
+   "source": "owner upload, 20 Dec 2026 (project files; not committed)",
+   "category": "Sport and Fitness",
+   "licence": "reference only; no images or text reproduced",
+   "access": "owner-supplied, private",
+   "extraction": "text read",
+   "reliability": "medium",
+   "potentialBooks": [
+    "strength-training-for-endurance-runners"
+   ],
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0013",
+   "batch": "107",
+   "title": "The Building Blocks of Ultramarathon Training (Relentless Forward Progress, chapter)",
+   "author": "B. Powell",
+   "source": "owner upload, 20 Dec 2026 (project files; not committed)",
+   "category": "Sport and Fitness",
+   "licence": "all rights reserved; reference only, summarised",
+   "access": "owner-supplied, private",
+   "extraction": "text read",
+   "reliability": "high",
+   "potentialBooks": [
+    "preparing-for-an-ultramarathon",
+    "fuel-and-fluid-for-endurance-events"
+   ],
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0014",
+   "batch": "107",
+   "title": "Epic Runs of the World",
+   "author": "Lonely Planet-style commercial book (photographed)",
+   "source": "owner upload, 20 Dec 2026 (project files; not committed)",
+   "category": "Sport and Fitness",
+   "licence": "all rights reserved; not used",
+   "access": "owner-supplied, private",
+   "extraction": "sampled; not extracted",
+   "reliability": "high for travel, dates quickly",
+   "potentialBooks": [],
+   "processingStatus": "REJECTED",
    "lastProcessed": "2026-12-20"
   }
  ]
