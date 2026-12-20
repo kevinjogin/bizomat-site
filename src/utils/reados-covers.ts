@@ -334,6 +334,7 @@ const SPECIAL_COVERS: Record<string, Look> = {
   'policy-advice-that-lands': { motif: 'decision', tone: 'carbon' },
   'exact-words-for-real-parts': { motif: 'mind', tone: 'graphite' },
   'clerk-of-the-works': { motif: 'gantt', tone: 'paper' },
+  'pareto-analysis-by-the-numbers': { motif: 'ledger', tone: 'paper' },
 };
 
 const hash = (s: string) => [...s].reduce((a, c) => (Math.imul(a, 33) + c.charCodeAt(0)) >>> 0, 5381);

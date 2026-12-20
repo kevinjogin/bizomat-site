@@ -58,7 +58,7 @@ Validation: `.kevos/knowledge/batch-107-reference.py` (numpy, bisection for VDOT
 - Training tools are general guidance for healthy adults: they say they do not replace a doctor, physiotherapist or
   qualified coach, and the fluid plan never advises drinking more than the measured sweat rate.
 
-## Batch 107, second set (file `handbook107b`, 1,119 tools in total)
+## Batch 107, second set (file `handbook107b`, 1,124 tools in total with batch 108)
 
 | Tool id | Category | What it calculates |
 | --- | --- | --- |

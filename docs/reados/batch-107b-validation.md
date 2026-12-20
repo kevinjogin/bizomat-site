@@ -24,10 +24,10 @@ also tested at boundaries, invalid inputs and a case where the result must chang
 | abc-xyz-classification | default; no AZ item; CV equal to a limit; limits out of order; no usage | 2 A, 3 B, 3 C; A share 81.48 %; item B AZ | PASS |
 | earned-schedule-forecast | default; on schedule; inside period 1; complete and late; no progress; EV above budget; falling planned value | ES 4.5; SPI(t) 0.75; IEAC(t) 13.33; TSPI(t) 1.375; cost SPI 1.0 at late completion | PASS |
 
-Test runs on 21 December 2026 after merging `main` (Node 22.24, no `npm ci` in the cloud session):
+Test runs on 21 December 2026 after merging `main` with batch 108 (Node 22.24, no `npm ci` in the cloud session):
 
-- `node --test tests/tools-calculators.test.ts`: 1,232 of 1,232 pass.
-- `node --test "tests/**/*.test.ts"`: 1,625 of 1,626 pass. The one failure, `tests/contact-client.test.ts`, needs
+- `node --test tests/tools-calculators.test.ts`: 1,237 of 1,237 pass.
+- `node --test "tests/**/*.test.ts"`: 1,630 of 1,631 pass. The one failure, `tests/contact-client.test.ts`, needs
   `esbuild` from `npm ci` and fails the same way without the dependencies (known issue).
 - `npm run verify` (astro check, tests and the production build) needs `npm ci`; the pull request checks run it.
 

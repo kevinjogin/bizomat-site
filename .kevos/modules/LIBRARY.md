@@ -86,7 +86,7 @@ Status: VALIDATED on the branch. Not deployed. Covers use the new motifs `stride
 | abc-and-xyz-inventory-classification-by-the-numbers | Manufacturing | 5 | abc-xyz-classification |
 | earned-schedule-by-the-numbers | Projects | 5 | earned-schedule-forecast, earned-value-check |
 
-229 authored publications with the first set. Status: VALIDATED on the branch; merge and deployment approved by the owner.
+230 authored publications with the first set and batch 108. Status: VALIDATED on the branch; merge and deployment approved by the owner.
 The Pareto book and the running guide of this set were withdrawn: batch 108 (pull request 213) has its own
 *Pareto Analysis by the Numbers*, and the first set already covers running by heart rate and race prediction.
 

@@ -39,7 +39,7 @@ test('every tool calculates the same with only its own file loaded as with all 7
       n++;
     }
   }
-  assert.equal(n, 1119);
+  assert.equal(n, 1124);
 });
 
 /** ui.js on a minimal page: scripts it adds are run from public/tools (or fail when listed in `missing`). */

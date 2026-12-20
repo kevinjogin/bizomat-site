@@ -12,15 +12,15 @@ books, file `handbook107`) was merged first. This set was then merged with `main
 - tool file renamed from `handbook107` to `handbook107b`, records renamed to `107b` and registry ids to `107B`;
 - the running tool and running guide withdrawn: pull request 212 already publishes race prediction, heart rate zones
   and *Heart Rate Training by the Numbers*;
-- the Pareto tool and *Pareto Analysis by the Numbers* withdrawn: batch 108 (pull request 213, still open) has five
-  Pareto tools and its own book with the same slug and tool id. Once 213 is merged, the ABC and XYZ book can list it
-  again under `related`.
+- the Pareto tool and *Pareto Analysis by the Numbers* withdrawn: batch 108 (pull request 213, merged 20 Dec 2026)
+  has five Pareto tools and its own book with the same slug and tool id; the ABC and XYZ book lists that book under
+  `related`.
 
 ## What this set adds
 
-- 6 tools in `public/tools/*-handbook107b.js` (1,113 → 1,119): resource levelling, prospective fault current, motor
+- 6 tools in `public/tools/*-handbook107b.js` (1,118 → 1,124 with batch 108): resource levelling, prospective fault current, motor
   starting voltage dip, transformer loading and losses, ABC and XYZ classification, earned schedule forecast.
-- 6 books (223 → 229 authored publications), 30 chapters: resource levelling, prospective fault current, motor
+- 6 books (224 → 230 authored publications with batch 108), 30 chapters: resource levelling, prospective fault current, motor
   starting, transformer loading and losses, ABC and XYZ inventory classification, earned schedule.
 - 29 approved book-link entries; 6 covers; registries `BOOK-107B-*`, `TOOL-107B-*`, `F-107B-*`, `OPP-107B-*`,
   `RES-0015` to `RES-0020`; reference `.kevos/knowledge/batch-107b-reference.py`; record
@@ -28,9 +28,9 @@ books, file `handbook107`) was merged first. This set was then merged with `main
 
 ## For whoever merges next
 
-Pull request 213 (Pareto, `handbook108`) and branch `claude/kevos-batch-108` (athletics, also `handbook108`) both
-claim the file key `handbook108`. The second to merge must rename its file key, keep every earlier key in
-`TOOL_FILES`/`FILES`, and add its tools to the count (1,119 after this set).
+Pull request 213 (Pareto) is merged with the file key `handbook108`. Branch `claude/kevos-batch-108` (athletics) also
+uses `handbook108`, so it must rename its file key, keep every earlier key in `TOOL_FILES`/`FILES`, and add its
+tools to the count (1,124 after this set and batch 108).
 
 ## Deployment (to do)
 
