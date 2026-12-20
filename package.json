@@ -27,7 +27,14 @@
     "seo:validate": "node scripts/seo/validate.mjs",
     "seo:report": "node scripts/seo/run.mjs report --period weekly",
     "knowledge:check": "node scripts/knowledge/check.mjs",
-    "knowledge:suggest": "node scripts/knowledge/suggest.mjs"
+    "knowledge:suggest": "node scripts/knowledge/suggest.mjs",
+    "kevos:start": "node scripts/kevos/session-start.mjs",
+    "kevos:check": "node scripts/kevos/memory-check.mjs",
+    "kevos:status": "node scripts/kevos/service-status.mjs",
+    "kevos:quota": "node scripts/kevos/quota.mjs",
+    "kevos:ready": "node scripts/kevos/deploy-ready.mjs",
+    "kevos:queues": "node scripts/kevos/queues.mjs",
+    "kevos:handover": "node scripts/kevos/handover.mjs"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.3.1",
