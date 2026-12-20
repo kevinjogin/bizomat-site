@@ -84,3 +84,21 @@ Validation: `.kevos/knowledge/batch-107b-reference.py` (independent, standard li
 - Integer fields marked for sensitivity are skipped by the sensitivity table when ±10 % gives a non-integer.
 - Two parallel sessions both used `handbook107` and the same book slugs; check `main` and the open pull requests for
   file keys, tool ids and slugs before starting a batch.
+
+## Batch 109 tools (file `handbook109`, 1,127 tools in total)
+
+| Tool id | Category | What it calculates |
+| --- | --- | --- |
+| gauge-rr-study | Quality | Average and range gauge study: EV, AV, GRR, PV, TV, shares, ndc, share of tolerance |
+| customer-lifetime-value | Money | Discounted lifetime value with retention, value to acquisition cost, payback, retention needed |
+| ups-battery-runtime | Engineering | Battery current, Peukert runtime with ageing and temperature factors, capacity and strings needed |
+| off-grid-solar-sizing | Engineering | Array kWp and panels, battery energy, series and parallel units, days of autonomy |
+| price-elasticity-profit | Money | Profit at a new price, break-even volume change, most profitable price on two demand curves |
+| critical-chain-buffers | Projects | Root square and cut and paste buffers, planned duration, buffer zone and burn ratio |
+| system-availability-redundancy | Maintenance | k-out-of-n subsystems in series, downtime a year, weakest subsystem |
+| strength-training-load | Planning | Epley and Brzycki maximum with reps in reserve, training load, weekly sets and volume |
+
+Validation: `.kevos/knowledge/batch-109-reference.py` (also rebuilds the gauge constants from d2 and d3) and the batch
+109 section of `tests/tools-calculators.test.ts`; records in `docs/reados/batch-109-validation.md`.
+
+- Batch 109: check open pull requests for batch names and tool file names before naming a batch (#213 took 108).

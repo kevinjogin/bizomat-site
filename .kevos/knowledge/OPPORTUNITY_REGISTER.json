@@ -646,6 +646,177 @@
    "weightedScore": 3.0,
    "copyrightGate": "n/a",
    "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-109-01",
+   "title": "Gauge R&R study tool and book",
+   "category": "Quality",
+   "status": "SELECTED",
+   "notes": "Fills the gap the Type 1 chapter in Accept or Reject by the Numbers points to.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 5,
+    "resources": 5,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.8,
+   "copyrightGate": "pass (original work; references cited only)",
+   "lastUpdated": "2026-12-21"
+  },
+  {
+   "id": "OPP-109-02",
+   "title": "Critical chain buffers tool and book",
+   "category": "Projects",
+   "status": "SELECTED",
+   "notes": "No critical chain coverage; pairs with critical path, resource levelling and earned schedule.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.2,
+   "copyrightGate": "pass (original work; references cited only)",
+   "lastUpdated": "2026-12-21"
+  },
+  {
+   "id": "OPP-109-03",
+   "title": "UPS battery runtime tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "Recommended by the batch 107 handover; no standby battery sizing yet.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.2,
+   "copyrightGate": "pass (original work; references cited only)",
+   "lastUpdated": "2026-12-21"
+  },
+  {
+   "id": "OPP-109-04",
+   "title": "Off-grid solar and battery sizing tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "Existing solar book is grid-connected only; no solar tool existed.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 4,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.05,
+   "copyrightGate": "pass (original work; references cited only)",
+   "lastUpdated": "2026-12-21"
+  },
+  {
+   "id": "OPP-109-05",
+   "title": "Price elasticity and profit tool and book",
+   "category": "Business",
+   "status": "SELECTED",
+   "notes": "No elasticity coverage; complements margin and break-even tools.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 4,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.4,
+   "copyrightGate": "pass (original work; references cited only)",
+   "lastUpdated": "2026-12-21"
+  },
+  {
+   "id": "OPP-109-06",
+   "title": "Strength training load tool and book",
+   "category": "Sport and Fitness",
+   "status": "SELECTED",
+   "notes": "Owner supplied two muscle-gain ebooks; topic supported by public research, written original; complements Strength Training for Endurance Runners.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 4,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.05,
+   "copyrightGate": "pass (original work; references cited only)",
+   "lastUpdated": "2026-12-21"
+  },
+  {
+   "id": "OPP-109-07",
+   "title": "Customer lifetime value tool",
+   "category": "Business",
+   "status": "SELECTED",
+   "notes": "Tool only: an edited article already covers the topic, so it is linked instead of writing a duplicate book.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 4,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.4,
+   "copyrightGate": "pass (original work; references cited only)",
+   "lastUpdated": "2026-12-21"
+  },
+  {
+   "id": "OPP-109-08",
+   "title": "System availability with redundancy tool",
+   "category": "Maintenance",
+   "status": "SELECTED",
+   "notes": "Tool only: Breakdowns and Buffers by the Numbers already covers redundancy, so it is linked instead of a new book.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 4,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.05,
+   "copyrightGate": "pass (original work; references cited only)",
+   "lastUpdated": "2026-12-21"
+  },
+  {
+   "id": "OPP-109-09",
+   "title": "Muscle-gain ebook as a source",
+   "category": "Sport and Fitness",
+   "status": "REJECTED",
+   "notes": "Two commercial ebooks (2002, 2003): all rights reserved, unsupported claims (half of energy from protein, every workout heavier); scored below the bar and used only to decide the topic.",
+   "scores": {
+    "usefulness": 2,
+    "knowledge": 2,
+    "resources": 1,
+    "complementary": 3,
+    "demand": 4,
+    "feasibility": 3,
+    "efficiency": 5
+   },
+   "weightedScore": 2.45,
+   "copyrightGate": "n/a",
+   "lastUpdated": "2026-12-21"
   }
  ]
 }

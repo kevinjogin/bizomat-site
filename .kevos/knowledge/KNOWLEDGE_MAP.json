@@ -1,5 +1,5 @@
 {
- "batch": "106, 107, 107B",
+ "batch": "106, 107, 107B, 109",
  "nodes": [
   {
    "id": "critical-path-scheduling-by-the-numbers",
@@ -176,6 +176,62 @@
   {
    "id": "earned-schedule-forecast",
    "type": "tool"
+  },
+  {
+   "id": "gauge-rr-study",
+   "type": "tool"
+  },
+  {
+   "id": "customer-lifetime-value",
+   "type": "tool"
+  },
+  {
+   "id": "ups-battery-runtime",
+   "type": "tool"
+  },
+  {
+   "id": "off-grid-solar-sizing",
+   "type": "tool"
+  },
+  {
+   "id": "price-elasticity-profit",
+   "type": "tool"
+  },
+  {
+   "id": "critical-chain-buffers",
+   "type": "tool"
+  },
+  {
+   "id": "system-availability-redundancy",
+   "type": "tool"
+  },
+  {
+   "id": "strength-training-load",
+   "type": "tool"
+  },
+  {
+   "id": "gauge-repeatability-and-reproducibility-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "critical-chain-scheduling-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "ups-battery-runtime-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "off-grid-solar-and-batteries-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "price-elasticity-and-profit-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "strength-training-by-the-numbers",
+   "type": "book"
   }
  ],
  "edges": [
@@ -799,6 +855,186 @@
    "to": "earned-schedule-forecast",
    "type": "applies",
    "chapter": "forecasting-the-finish"
+  },
+  {
+   "from": "gauge-repeatability-and-reproducibility-by-the-numbers",
+   "to": "gauge-rr-study",
+   "type": "applies",
+   "chapter": "planning-and-running-the-study"
+  },
+  {
+   "from": "gauge-repeatability-and-reproducibility-by-the-numbers",
+   "to": "gauge-rr-study",
+   "type": "applies",
+   "chapter": "the-average-and-range-calculation"
+  },
+  {
+   "from": "gauge-repeatability-and-reproducibility-by-the-numbers",
+   "to": "gauge-rr-study",
+   "type": "applies",
+   "chapter": "reading-the-result"
+  },
+  {
+   "from": "gauge-repeatability-and-reproducibility-by-the-numbers",
+   "to": "gauge-rr-study",
+   "type": "applies",
+   "chapter": "improving-the-gauge-and-re-running"
+  },
+  {
+   "from": "critical-chain-scheduling-by-the-numbers",
+   "to": "cpm-network-schedule",
+   "type": "applies",
+   "chapter": "from-critical-path-to-critical-chain"
+  },
+  {
+   "from": "critical-chain-scheduling-by-the-numbers",
+   "to": "critical-chain-buffers",
+   "type": "applies",
+   "chapter": "from-critical-path-to-critical-chain"
+  },
+  {
+   "from": "critical-chain-scheduling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": "from-critical-path-to-critical-chain"
+  },
+  {
+   "from": "critical-chain-scheduling-by-the-numbers",
+   "to": "critical-chain-buffers",
+   "type": "applies",
+   "chapter": "sizing-the-project-buffer"
+  },
+  {
+   "from": "critical-chain-scheduling-by-the-numbers",
+   "to": "critical-chain-buffers",
+   "type": "applies",
+   "chapter": "managing-with-buffer-zones"
+  },
+  {
+   "from": "ups-battery-runtime-by-the-numbers",
+   "to": "ups-battery-runtime",
+   "type": "applies",
+   "chapter": "what-a-ups-battery-must-do"
+  },
+  {
+   "from": "ups-battery-runtime-by-the-numbers",
+   "to": "ups-battery-runtime",
+   "type": "applies",
+   "chapter": "capacity-is-not-fixed"
+  },
+  {
+   "from": "ups-battery-runtime-by-the-numbers",
+   "to": "ups-battery-runtime",
+   "type": "applies",
+   "chapter": "derating-for-age-and-temperature"
+  },
+  {
+   "from": "ups-battery-runtime-by-the-numbers",
+   "to": "ups-battery-runtime",
+   "type": "applies",
+   "chapter": "sizing-for-the-required-autonomy"
+  },
+  {
+   "from": "ups-battery-runtime-by-the-numbers",
+   "to": "ups-battery-runtime",
+   "type": "applies",
+   "chapter": "keeping-the-autonomy"
+  },
+  {
+   "from": "off-grid-solar-and-batteries-by-the-numbers",
+   "to": "off-grid-solar-sizing",
+   "type": "applies",
+   "chapter": "the-daily-energy-budget"
+  },
+  {
+   "from": "off-grid-solar-and-batteries-by-the-numbers",
+   "to": "off-grid-solar-sizing",
+   "type": "applies",
+   "chapter": "sizing-the-array"
+  },
+  {
+   "from": "off-grid-solar-and-batteries-by-the-numbers",
+   "to": "off-grid-solar-sizing",
+   "type": "applies",
+   "chapter": "sizing-the-battery-bank"
+  },
+  {
+   "from": "off-grid-solar-and-batteries-by-the-numbers",
+   "to": "off-grid-solar-sizing",
+   "type": "applies",
+   "chapter": "generators-growth-and-checking-the-design"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "break-even",
+   "type": "applies",
+   "chapter": "contribution-not-revenue"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "price-elasticity-profit",
+   "type": "applies",
+   "chapter": "the-break-even-volume-change"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "price-elasticity-profit",
+   "type": "applies",
+   "chapter": "measuring-price-elasticity"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "price-elasticity-profit",
+   "type": "applies",
+   "chapter": "demand-curves-and-the-most-profitable-price"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "customer-lifetime-value",
+   "type": "applies",
+   "chapter": "pricing-decisions-in-practice"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "price-elasticity-profit",
+   "type": "applies",
+   "chapter": "pricing-decisions-in-practice"
+  },
+  {
+   "from": "strength-training-by-the-numbers",
+   "to": "strength-training-load",
+   "type": "applies",
+   "chapter": "load-and-the-one-repetition-maximum"
+  },
+  {
+   "from": "strength-training-by-the-numbers",
+   "to": "strength-training-load",
+   "type": "applies",
+   "chapter": "sets-reps-and-weekly-volume"
+  },
+  {
+   "from": "strength-training-by-the-numbers",
+   "to": "strength-training-load",
+   "type": "applies",
+   "chapter": "progressive-overload-and-planning"
+  },
+  {
+   "from": "strength-training-by-the-numbers",
+   "to": "strength-training-load",
+   "type": "applies",
+   "chapter": "staying-safe-and-sticking-with-it"
+  },
+  {
+   "from": "pricing-margins-and-profitability",
+   "to": "customer-lifetime-value",
+   "type": "applies",
+   "chapter": "customer-lifetime-value-acquisition-cost-and-retention"
+  },
+  {
+   "from": "breakdowns-and-buffers-by-the-numbers",
+   "to": "system-availability-redundancy",
+   "type": "applies",
+   "chapter": "redundancy-and-the-time-to-first-failure"
   }
  ],
  "categories": {

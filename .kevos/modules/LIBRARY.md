@@ -94,3 +94,21 @@ The Pareto book and the running guide of this set were withdrawn: batch 108 (pul
 
 - A `matrix` figure draws a 2 × 2 grid; use a Markdown table for a 3 × 3 matrix.
 - Owner-supplied personal notes are used anonymised, without personal links, other people's names or results.
+
+## Batch 109 books (21 Dec 2026, branch `claude/kevos-batch-109`)
+
+| Slug | Category | Chapters | Linked tools |
+| --- | --- | --- | --- |
+| gauge-repeatability-and-reproducibility-by-the-numbers | Manufacturing | 5 | gauge-rr-study |
+| critical-chain-scheduling-by-the-numbers | Projects | 5 | critical-chain-buffers, cpm-network-schedule, resource-levelling |
+| ups-battery-runtime-by-the-numbers | Engineering | 5 | ups-battery-runtime |
+| off-grid-solar-and-batteries-by-the-numbers | Engineering | 5 | off-grid-solar-sizing |
+| price-elasticity-and-profit-by-the-numbers | Business | 5 | price-elasticity-profit, customer-lifetime-value, break-even |
+| strength-training-by-the-numbers | Sport and Fitness | 6 | strength-training-load |
+
+Status: VALIDATED on the branch; deployment waits for the owner's yes.
+
+- Batch 109: check `src/utils/reados-covers.ts` for clashes with a two-pass check (the hash cover of a new slug can
+  match an existing book); give each new book a free motif and tone in SPECIAL_COVERS.
+- Batch 109: customer lifetime value and system availability got tools only, linked to existing reading by reviewed
+  entries, to avoid duplicate books.

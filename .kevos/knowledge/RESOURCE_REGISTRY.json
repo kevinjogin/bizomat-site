@@ -1,5 +1,5 @@
 {
- "note": "Resources discovered and analysed for batches 106, 107 and 107 second set. Dropbox was not mined: no folder was named for this work.",
+ "note": "Resources discovered and analysed for batches 106, 107 and 107 second set. Dropbox was not mined: no folder was named for this work; batch 109 added two supplied ebooks and its cited references.",
  "resources": [
   {
    "id": "RES-0001",
@@ -303,6 +303,63 @@
    "reliability": "high",
    "processingStatus": "CITED",
    "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0021",
+   "title": "07 Things You Must Do to Add Muscle, Gain Weight, and Increase Strength",
+   "author": "Shawn LeBrun",
+   "edition": "ebook",
+   "year": "2003",
+   "source": "owner upload, 20 Dec 2026",
+   "category": "Sport and Fitness (outside the four named categories)",
+   "subjects": [
+    "muscle gain",
+    "strength training",
+    "nutrition"
+   ],
+   "licence": "all rights reserved; no reproduction",
+   "access": "owner only",
+   "extraction": "read in full for assessment",
+   "reliability": "low (commercial; unsupported nutrition and training claims)",
+   "potentialBooks": [],
+   "potentialTools": [],
+   "processingStatus": "ASSESSED, NOT USED AS A SOURCE",
+   "lastProcessed": "2026-12-21"
+  },
+  {
+   "id": "RES-0022",
+   "title": "03 Things You Must Know for Mass and Size Gains",
+   "author": "Peter N. Sisco",
+   "edition": "ebook",
+   "year": "2002",
+   "source": "owner upload, 20 Dec 2026",
+   "category": "Sport and Fitness (outside the four named categories)",
+   "subjects": [
+    "muscle gain",
+    "strength training",
+    "nutrition"
+   ],
+   "licence": "all rights reserved; no reproduction",
+   "access": "owner only",
+   "extraction": "read in full for assessment",
+   "reliability": "low (commercial; unsupported nutrition and training claims)",
+   "potentialBooks": [],
+   "potentialTools": [],
+   "processingStatus": "ASSESSED, NOT USED AS A SOURCE",
+   "lastProcessed": "2026-12-21"
+  },
+  {
+   "id": "RES-0023",
+   "title": "Published standards and papers cited by batch 109 (AIAG MSA 2010; Duncan 1986; Goldratt 1997; Leach 2014; Newbold 1998; Peukert 1897; IEEE 485, 1184, 1188; Sandia SAND87-7023; AS/NZS 4509.2; AS/NZS 5033; Nagle and Müller 2018; Lerner 1934; Gupta and Lehmann 2003; Ebeling 2010; IEC 61078; Brzycki 1993; ACSM 2009; Schoenfeld 2017; Morton 2018; Zourdos 2016)",
+   "author": "various",
+   "source": "bibliographic references only",
+   "category": "Engineering, Projects, Business, Sport and Fitness",
+   "licence": "cited only; no tables or text reproduced",
+   "access": "public bibliographic",
+   "extraction": "none",
+   "reliability": "high",
+   "processingStatus": "CITED",
+   "lastProcessed": "2026-12-21"
   }
  ]
 }
