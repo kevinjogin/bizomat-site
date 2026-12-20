@@ -11796,6 +11796,295 @@
    "note": "Compare the length of a segmented 3D trace with the ideal helix over a whole number of turns.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-path-scheduling-by-the-numbers",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-path-scheduling-by-the-numbers",
+   "chapter": "the-forward-and-backward-pass",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-path-scheduling-by-the-numbers",
+   "chapter": "total-float-and-free-float",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-path-scheduling-by-the-numbers",
+   "chapter": "shortening-the-schedule",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-path-scheduling-by-the-numbers",
+   "chapter": "shortening-the-schedule",
+   "tool": "pert-schedule-check",
+   "type": "complements",
+   "note": "Estimates a single path’s expected duration and chance of meeting a deadline from three-point activity estimates.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-path-scheduling-by-the-numbers",
+   "chapter": "keeping-the-network-honest",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/weighted-decisions-by-the-numbers",
+   "tool": "ahp-decision-matrix",
+   "type": "applies",
+   "note": "Derives four criteria weights from six pairwise comparisons, checks their consistency ratio and ranks three scored options with the lead of the first over the second.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/weighted-decisions-by-the-numbers",
+   "chapter": "pairwise-comparison-weights",
+   "tool": "ahp-decision-matrix",
+   "type": "applies",
+   "note": "Derives four criteria weights from six pairwise comparisons, checks their consistency ratio and ranks three scored options with the lead of the first over the second.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/weighted-decisions-by-the-numbers",
+   "chapter": "consistency-and-sensitivity",
+   "tool": "ahp-decision-matrix",
+   "type": "applies",
+   "note": "Derives four criteria weights from six pairwise comparisons, checks their consistency ratio and ranks three scored options with the lead of the first over the second.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/weighted-decisions-by-the-numbers",
+   "chapter": "presenting-the-decision",
+   "tool": "ahp-decision-matrix",
+   "type": "applies",
+   "note": "Derives four criteria weights from six pairwise comparisons, checks their consistency ratio and ranks three scored options with the lead of the first over the second.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/failure-mode-and-effects-analysis-by-the-numbers",
+   "tool": "fmea-risk-priority",
+   "type": "applies",
+   "note": "Calculates RPN and severity × occurrence for up to five failure modes and orders them with severity flags first, against your RPN threshold and severity review level.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/failure-mode-and-effects-analysis-by-the-numbers",
+   "chapter": "risk-priority-and-its-traps",
+   "tool": "fmea-risk-priority",
+   "type": "applies",
+   "note": "Calculates RPN and severity × occurrence for up to five failure modes and orders them with severity flags first, against your RPN threshold and severity review level.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/failure-mode-and-effects-analysis-by-the-numbers",
+   "chapter": "actions-and-re-rating",
+   "tool": "fmea-risk-priority",
+   "type": "applies",
+   "note": "Calculates RPN and severity × occurrence for up to five failure modes and orders them with severity flags first, against your RPN threshold and severity review level.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/voltage-drop-by-the-numbers",
+   "tool": "voltage-drop-check",
+   "type": "applies",
+   "note": "Calculates conductor resistance at temperature, voltage drop in volts and per cent, the longest run and the smallest cross-section that meet your allowed drop.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/voltage-drop-by-the-numbers",
+   "chapter": "calculating-the-drop",
+   "tool": "voltage-drop-check",
+   "type": "applies",
+   "note": "Calculates conductor resistance at temperature, voltage drop in volts and per cent, the longest run and the smallest cross-section that meet your allowed drop.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/voltage-drop-by-the-numbers",
+   "chapter": "sizing-for-drop-and-length",
+   "tool": "voltage-drop-check",
+   "type": "applies",
+   "note": "Calculates conductor resistance at temperature, voltage drop in volts and per cent, the longest run and the smallest cross-section that meet your allowed drop.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/power-factor-correction-by-the-numbers",
+   "tool": "power-factor-correction",
+   "type": "applies",
+   "note": "Sizes the capacitor bank in kvar for a target power factor, gives the capacitance per capacitor for delta, star or single-phase and the current and demand saving.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/power-factor-correction-by-the-numbers",
+   "chapter": "sizing-the-capacitor-bank",
+   "tool": "power-factor-correction",
+   "type": "applies",
+   "note": "Sizes the capacitor bank in kvar for a target power factor, gives the capacitance per capacitor for delta, star or single-phase and the current and demand saving.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/power-factor-correction-by-the-numbers",
+   "chapter": "capacitance-connection-and-current",
+   "tool": "power-factor-correction",
+   "type": "applies",
+   "note": "Sizes the capacitor bank in kvar for a target power factor, gives the capacitance per capacitor for delta, star or single-phase and the current and demand saving.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/power-factor-correction-by-the-numbers",
+   "chapter": "harmonics-resonance-and-payback",
+   "tool": "power-factor-correction",
+   "type": "applies",
+   "note": "Sizes the capacitor bank in kvar for a target power factor, gives the capacitance per capacitor for delta, star or single-phase and the current and demand saving.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/lighting-by-the-lumen-method",
+   "tool": "lumen-method-lighting",
+   "type": "applies",
+   "note": "Calculates the room index, luminaire count and an even grid for a target maintained illuminance, with the spacing-to-height ratio and power density.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/lighting-by-the-lumen-method",
+   "chapter": "the-lumen-method-calculation",
+   "tool": "lumen-method-lighting",
+   "type": "applies",
+   "note": "Calculates the room index, luminaire count and an even grid for a target maintained illuminance, with the spacing-to-height ratio and power density.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/lighting-by-the-lumen-method",
+   "chapter": "layout-and-spacing",
+   "tool": "lumen-method-lighting",
+   "type": "applies",
+   "note": "Calculates the room index, luminaire count and an even grid for a target maintained illuminance, with the spacing-to-height ratio and power density.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/lighting-by-the-lumen-method",
+   "chapter": "energy-uniformity-and-verification",
+   "tool": "lumen-method-lighting",
+   "type": "applies",
+   "note": "Calculates the room index, luminaire count and an even grid for a target maintained illuminance, with the spacing-to-height ratio and power density.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/working-capital-and-the-cash-conversion-cycle",
+   "tool": "cash-conversion-cycle",
+   "type": "applies",
+   "note": "Calculates debtor, stock and creditor days, the cash conversion cycle against a target and the cash and funding cost released by shorter days.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/working-capital-and-the-cash-conversion-cycle",
+   "chapter": "debtor-stock-and-creditor-days",
+   "tool": "cash-conversion-cycle",
+   "type": "applies",
+   "note": "Calculates debtor, stock and creditor days, the cash conversion cycle against a target and the cash and funding cost released by shorter days.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/working-capital-and-the-cash-conversion-cycle",
+   "chapter": "freeing-cash-levers-and-costs",
+   "tool": "cash-conversion-cycle",
+   "type": "applies",
+   "note": "Calculates debtor, stock and creditor days, the cash conversion cycle against a target and the cash and funding cost released by shorter days.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/working-capital-and-the-cash-conversion-cycle",
+   "chapter": "freeing-cash-levers-and-costs",
+   "tool": "early-payment-discount-check",
+   "type": "complements",
+   "note": "Works out the effective annual interest rate implied by early payment discount terms, to compare with the cost of funds.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/working-capital-and-the-cash-conversion-cycle",
+   "chapter": "keeping-the-cycle-short",
+   "tool": "cash-conversion-cycle",
+   "type": "applies",
+   "note": "Calculates debtor, stock and creditor days, the cash conversion cycle against a target and the cash and funding cost released by shorter days.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/cost-of-capital-and-hurdle-rates",
+   "tool": "wacc-hurdle-rate",
+   "type": "applies",
+   "note": "Calculates the CAPM cost of equity, after-tax cost of debt, WACC and a risk-adjusted hurdle, and compares a project return with it.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/cost-of-capital-and-hurdle-rates",
+   "chapter": "cost-of-equity",
+   "tool": "wacc-hurdle-rate",
+   "type": "applies",
+   "note": "Calculates the CAPM cost of equity, after-tax cost of debt, WACC and a risk-adjusted hurdle, and compares a project return with it.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/cost-of-capital-and-hurdle-rates",
+   "chapter": "wacc-and-project-risk",
+   "tool": "wacc-hurdle-rate",
+   "type": "applies",
+   "note": "Calculates the CAPM cost of equity, after-tax cost of debt, WACC and a risk-adjusted hurdle, and compares a project return with it.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/cost-of-capital-and-hurdle-rates",
+   "chapter": "using-the-hurdle-wisely",
+   "tool": "wacc-hurdle-rate",
+   "type": "applies",
+   "note": "Calculates the CAPM cost of equity, after-tax cost of debt, WACC and a risk-adjusted hurdle, and compares a project return with it.",
+   "status": "approved",
+   "evidence": "book-link"
   }
  ]
 }

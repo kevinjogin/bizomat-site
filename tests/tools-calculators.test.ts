@@ -8,7 +8,7 @@ import { createContext, runInContext } from 'node:vm';
 // The browser scripts in public/tools/ are loaded into a VM with a minimal document so they run unchanged.
 
 const DIR = join(process.cwd(), 'public', 'tools');
-const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105'];
+const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106'];
 const read = (name: string) => readFileSync(join(DIR, name), 'utf8');
 
 // Tool ids published before the upgrade; their /tools/?tool=<id> links must keep working.
@@ -92,9 +92,9 @@ test('the tools page loads its engine up front and each tool\'s data, guide, inp
   assert.match(page, /hasStandaloneGuide\(guides\[id\]\) \? toolPageHref\(id\) : toolAppHref\(id\)/);
 });
 
-test('register: 1097 tools with unique ids and every previously published id kept', () => {
+test('register: 1105 tools with unique ids and every previously published id kept', () => {
   const ids = engine.tools.map((t) => t.id);
-  assert.equal(ids.length, 1097);
+  assert.equal(ids.length, 1105);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
   for (const id of LEGACY_IDS) assert.ok(ids.includes(id), `${id} still exists`);
   assert.ok(ids.includes('retention-selector'));
@@ -7629,4 +7629,147 @@ test('helix length, phase wrap and multi-turn chord loss', () => {
   assert.ok(Math.abs(engine.run(chord).values.chord-Math.sqrt(5225))<1e-10);
   assert.ok(engine.run(chord,{segments:1000000}).values.loss>0);
   assert.equal(engine.run(chord,{segments:3.5}).text,'CHECK INPUTS');
+});
+
+// Batch 106. Expected values come from hand calculation and an independent Python implementation
+// (numpy eigen-solver for the pairwise weights); see docs/reados/batch-106-validation.md.
+test('critical path: forward and backward pass, float, loops and the deadline', () => {
+  const id = 'cpm-network-schedule';
+  const r = engine.run(id);
+  assert.equal(r.values.T, 27);
+  assert.equal(metric(r, 'Critical activities'), 'A, C, E, G, H');
+  assert.equal(r.text, 'FINISHES BY THE DEADLINE');
+  assert.equal(r.values.margin, 3);
+  const row = (a: string) => r.table.rows.find((x: string[]) => x[0] === a);
+  assert.deepEqual(Array.from(row('F').slice(2)), ['8', '10', '17', '19', '9', '9', 'No']);
+  assert.deepEqual(Array.from(row('D').slice(6)), ['1', '1', 'No']);
+  assert.deepEqual(Array.from(row('B').slice(6)), ['1', '0', 'No']);
+  assert.equal(engine.run(id, { dl: 26 }).text, 'DEADLINE MISSED');
+  assert.equal(engine.run(id, { pA1: 'B' }).text, 'CHECK INPUTS', 'A after B after A is a loop');
+  assert.equal(engine.run(id, { pC1: 'C' }).text, 'CHECK INPUTS', 'self link');
+  assert.equal(engine.run(id, { n: 3, pC1: 'D' }).text, 'CHECK INPUTS', 'predecessor outside the network');
+  assert.equal(engine.run(id, { n: 2, dA: 0, dB: 0 }).values.T, 0, 'milestones only');
+  assert.equal(engine.run(id, { dF: 11 }).values.T, 27, 'F absorbs its 9 days of float');
+  assert.equal(engine.run(id, { dF: 12 }).values.T, 28, 'one day more than its float delays the project');
+});
+test('pairwise weights: eigenvector, consistency ratio and ranking', () => {
+  const id = 'ahp-decision-matrix';
+  const r = engine.run(id);
+  near(r.values.w1, 0.5650090537990473, 1e-9, 'weight 1');
+  near(r.values.w4, 0.05528549059868092, 1e-9, 'weight 4');
+  near(r.values.lambda, 4.116982443447268, 1e-9, 'λmax');
+  near(r.values.CR, 0.0433268309063957, 1e-9, 'CR');
+  near(r.values.best, 7.228075231238759, 1e-9, 'option C score');
+  near(r.values.lead, 7.228075231238759 - 7.067799348155377, 1e-9, 'lead over option A');
+  assert.equal(r.text, 'OPTION C RANKS FIRST');
+  assert.equal(r.tone, 'warn', 'a lead under half a point is flagged');
+  const c = engine.run(id, { c12: '2', c13: '4', c14: '8', c23: '2', c24: '4', c34: '2' });
+  near(c.values.w1, 8 / 15, 1e-12, 'consistent weight 1');
+  near(c.values.w3, 2 / 15, 1e-12, 'consistent weight 3');
+  near(c.values.CR, 0, 1e-12, 'consistent CR');
+  const bad = engine.run(id, { c12: '9', c23: '9', c13: '1/9' });
+  assert.equal(bad.text, 'REVIEW THE COMPARISONS');
+  const swapped = engine.run(id, { c12: '1/3' });
+  assert.ok(swapped.values.w2 > swapped.values.w1, 'a reciprocal judgement reverses the order');
+});
+test('FMEA: RPN, severity flags first and thresholds', () => {
+  const id = 'fmea-risk-priority';
+  const r = engine.run(id);
+  assert.equal(r.values.top, 245);
+  assert.equal(metric(r, 'Action order'), 'Mode 2, Mode 3, Mode 1, Mode 5, Mode 4');
+  assert.equal(r.values.flagged, 4);
+  assert.equal(r.text, 'ACTION REQUIRED');
+  assert.deepEqual(Array.from(r.table.rows[0]), ['1', 'Mode 2', '9', '2', '3', '54', '18', 'Severity review']);
+  const quiet = engine.run(id, { rpnMax: 1000, sevMax: 10 });
+  assert.equal(quiet.text, 'NO MODE ABOVE THE LIMITS');
+  assert.equal(engine.run(id, { n: 1 }).values.top, 192);
+  assert.equal(engine.run(id, { s1: 10, o1: 10, d1: 10 }).values.top, 1000);
+  assert.equal(engine.run(id, { s1: 11 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { o2: 2.5 }).text, 'CHECK INPUTS');
+});
+test('voltage drop: resistance at temperature, reactance, longest run and smallest size', () => {
+  const id = 'voltage-drop-check';
+  const r = engine.run(id);
+  near(r.values.R, 0.003494683908045977, 1e-15, 'R at 75 °C');
+  near(r.values.Vd, 10.053630739803108, 1e-9, 'three-phase drop');
+  near(r.values.pct, 2.513407684950777, 1e-9, 'per cent');
+  near(r.values.loss, 644.1401379310345, 1e-7, 'loss');
+  near(r.values.Lmax, 119.35986421791944, 1e-8, 'longest run');
+  near(r.values.Amin, 2.989721657982318, 1e-9, 'smallest area');
+  assert.equal(r.text, 'WITHIN THE ALLOWED DROP');
+  near(engine.run(id, { L: r.values.Lmax }).values.pct, 5, 1e-9, 'the longest run uses exactly the allowed drop');
+  near(engine.run(id, { A: r.values.Amin }).values.pct, 5, 1e-9, 'the smallest area uses exactly the allowed drop');
+  const s = engine.run(id, { sys: '1ph', V: 230, I: 20, L: 30, A: 2.5, pf: 1 });
+  near(s.values.Vd, 10.064689655172414, 1e-9, 'single-phase drop');
+  near(s.values.Amin, 2.187976011994003, 1e-9, 'single-phase smallest area');
+  const al = engine.run(id, { mat: 'al', I: 100, L: 120, A: 35, T: 90, pf: 0.9, X: 0.08, lim: 4 });
+  near(al.values.pct, 5.02305205642537, 1e-9, 'aluminium per cent');
+  assert.equal(al.text, 'DROP TOO HIGH');
+  const unreachable = engine.run(id, { X: 2, pf: 0.05, L: 5000, I: 500 });
+  assert.equal(unreachable.values.Amin, null);
+  assert.match(metric(unreachable, 'Smallest cross-section for the allowed drop'), /not reachable/);
+  assert.equal(engine.run(id, { pf: 0 }).text, 'CHECK INPUTS');
+});
+test('power factor correction: kvar, capacitance by connection, current and saving', () => {
+  const id = 'power-factor-correction';
+  const r = engine.run(id);
+  near(r.values.Qc, 118.39933072018181, 1e-9, 'bank kvar');
+  near(r.values.S1, 320.5128205128205, 1e-9, 'kVA before');
+  near(r.values.I1, 462.6204080045078, 1e-9, 'current before');
+  near(r.values.I2, 379.8357034142275, 1e-9, 'current after');
+  near(r.values.Cuf, 785.1599476203763, 1e-8, 'delta µF');
+  near(r.values.saving, 688.2591093117403, 1e-8, 'monthly saving');
+  near(r.values.lossCut, (1 - (0.78 / 0.95) ** 2) * 100, 1e-9, 'loss reduction');
+  near(engine.run(id, { sys: 'star' }).values.Cuf, 2355.479842861129, 1e-7, 'star capacitors need three times the capacitance');
+  const one = engine.run(id, { sys: '1ph', P: 5, pf1: 0.7, V: 230 });
+  near(one.values.Cuf, 208.05069801644976, 1e-8, 'single-phase µF');
+  near(one.values.I1, 31.055900621118013, 1e-9, 'single-phase current');
+  assert.equal(engine.run(id, { pf2: 0.78 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { pf2: 1 }).tone, 'warn');
+});
+test('lumen method: room index, count, grid and spacing', () => {
+  const id = 'lumen-method-lighting';
+  const r = engine.run(id);
+  assert.equal(r.values.K, 2.5);
+  near(r.values.Nexact, 100 / 3, 1e-12, 'exact count');
+  assert.equal(r.values.count, 35);
+  assert.equal(metric(r, 'Layout'), '5 rows × 7 luminaires along the length = 35');
+  near(r.values.Eavg, 420, 1e-9, 'illuminance');
+  near(r.values.pd, 6.5625, 1e-12, 'power density');
+  assert.equal(r.text, 'LAYOUT MEETS THE TARGET');
+  assert.equal(engine.run(id, { Hm: 1 }).text, 'SPACING TOO WIDE');
+  assert.equal(engine.run(id, { E: 1 }).values.count, 1, 'at least one luminaire');
+  const sq = engine.run(id, { Lr: 10, Wr: 10, E: 460.8 });
+  assert.equal(sq.values.count, 16, 'exactly 16 needed in a square room gives a 4 × 4 grid');
+  const big = engine.run(id, { Lr: 30, Wr: 30, Hm: 6, E: 200, lm: 20000, UF: 0.7, MF: 0.75, W: 150, shr: 1.2 });
+  assert.equal(metric(big, 'Layout'), '5 rows × 4 luminaires along the length = 20', 'an even 4 × 5 grid is preferred to a 3 × 6 grid of 18');
+  assert.equal(big.text, 'SPACING TOO WIDE');
+});
+test('cash conversion cycle: days, cycle and cash released', () => {
+  const id = 'cash-conversion-cycle';
+  const r = engine.run(id);
+  near(r.values.DSO, 63.875, 1e-9, 'DSO');
+  near(r.values.DIO, 70.1923076923077, 1e-9, 'DIO');
+  near(r.values.DPO, 42.11538461538462, 1e-9, 'DPO');
+  near(r.values.CCC, 91.95192307692307, 1e-9, 'cycle');
+  near(r.values.rel, 585205.4794520547, 1e-6, 'cash released');
+  near(r.values.saving, 46816.43835616438, 1e-6, 'yearly saving');
+  assert.equal(r.values.nwc, 2700000);
+  assert.equal(r.text, 'ABOVE TARGET');
+  assert.equal(engine.run(id, { target: 92 }).text, 'WITHIN TARGET');
+  assert.equal(engine.run(id, { dDSO: 70 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { ap: 0, ar: 0, inv: 0, dDSO: 0, dDIO: 0 }).values.CCC, 0);
+});
+test('cost of capital: CAPM, after-tax debt, WACC and the hurdle', () => {
+  const id = 'wacc-hurdle-rate';
+  const r = engine.run(id);
+  near(r.values.ke, 11, 1e-12, 'cost of equity');
+  near(r.values.kdA, 4.9, 1e-12, 'after-tax debt');
+  near(r.values.wacc, 8.56, 1e-12, 'WACC');
+  near(r.values.hurdle, 10.56, 1e-12, 'hurdle');
+  near(r.values.margin, 3.44, 1e-12, 'margin');
+  assert.equal(r.text, 'PROJECT CLEARS THE HURDLE');
+  assert.equal(engine.run(id, { irr: 10 }).text, 'PROJECT BELOW THE HURDLE');
+  near(engine.run(id, { D: 0 }).values.wacc, 11, 1e-12, 'all-equity WACC is the cost of equity');
+  assert.equal(engine.run(id, { E: 0, D: 0 }).text, 'CHECK INPUTS');
 });
