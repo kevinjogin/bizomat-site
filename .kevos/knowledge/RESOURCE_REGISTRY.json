@@ -1,5 +1,5 @@
 {
- "note": "Resources discovered and analysed for batches 106 and 107. Dropbox was not mined: no folder was named for this work.",
+ "note": "Resources discovered and analysed for batches 106, 107 and 107 second set. Dropbox was not mined: no folder was named for this work.",
  "resources": [
   {
    "id": "RES-0001",
@@ -219,6 +219,89 @@
    "reliability": "high for travel, dates quickly",
    "potentialBooks": [],
    "processingStatus": "REJECTED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0015",
+   "title": "The 80 Best Micro Habits to Change Your Life",
+   "author": "Tina Sieber (appliedproject.com)",
+   "edition": "2021–2023, 3 pages",
+   "source": "owner upload, batch 107",
+   "category": "Outside the four knowledge categories (personal development)",
+   "licence": "third-party; no licence to reproduce stated",
+   "access": "owner-supplied",
+   "extraction": "text extracted for review",
+   "reliability": "low (unsourced tip list)",
+   "processingStatus": "REVIEWED, NOT USED (scored 2.15 of 5)",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0016",
+   "title": "The Shingle Solution (re-supplied)",
+   "author": "Julissa Clay, Blue Heron Limited",
+   "edition": "2020",
+   "source": "owner upload, batch 107",
+   "category": "Medical",
+   "licence": "© 2020 Blue Heron Limited, all rights reserved",
+   "access": "owner-supplied",
+   "extraction": "not re-extracted",
+   "reliability": "low (see RES-0007)",
+   "processingStatus": "NOT USED (decision of batch 106 kept)",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0017",
+   "title": "Owner running notes (10 documents: tips, philosophy, heart rate, effort, run fast or slow, posture, cadence, shoes, race records, guide outline)",
+   "author": "KEVOS & COMPANY owner",
+   "edition": "2019–2021",
+   "source": "owner upload, batch 107",
+   "category": "Health and fitness (owner-requested)",
+   "licence": "owner's own work, supplied for use",
+   "access": "owner-supplied; contains personal links, names of other people and race result links",
+   "extraction": "read in full",
+   "reliability": "personal experience; health-benefit lists attributed to \"Hans & Ron\" are unsourced and were not reproduced; two physiology statements corrected in the book",
+   "processingStatus": "USED (anonymised) in running-by-heart-rate-pace-and-cadence",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0018",
+   "title": "Hadd's Approach to Distance Training (supplied copy)",
+   "author": "attributed to John Hadd (online forum essay)",
+   "edition": "n.d., about 12,700 words",
+   "source": "owner upload, batch 107",
+   "category": "Health and fitness",
+   "licence": "third-party; no licence to reproduce",
+   "access": "owner-supplied",
+   "extraction": "skimmed for concepts",
+   "reliability": "medium (experienced coach's opinion with cited studies)",
+   "processingStatus": "CITED AS BACKGROUND ONLY; not reproduced or paraphrased",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0019",
+   "title": "Jack Daniels running note (one line)",
+   "author": "owner",
+   "edition": "n.d.",
+   "source": "owner upload, batch 107",
+   "category": "Health and fitness",
+   "licence": "owner note; Daniels' Running Formula itself is copyrighted",
+   "access": "owner-supplied",
+   "extraction": "read",
+   "reliability": "n/a",
+   "processingStatus": "Daniels cited as further reading only; no tables used",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0020",
+   "title": "Published standards and papers cited by batch 107 (Juran 1960; Ishikawa 1982; Burgess and Killebrew 1962; IEC 60909-0; AS/NZS 3000; IEEE 399; IEC 60034-12; IEC 60076-1 and -7; AS 2374.1.2; Dickie 1951; Lipke 2003; AS 4817; Riegel 1981; Tanaka 2001; Karvonen 1957; Maffetone 2010; Heiderscheit 2011)",
+   "author": "various",
+   "source": "bibliographic references only",
+   "category": "Engineering, Projects, Business, Health",
+   "licence": "cited only; no tables or text reproduced",
+   "access": "public bibliographic",
+   "extraction": "none",
+   "reliability": "high",
+   "processingStatus": "CITED",
    "lastProcessed": "2026-12-20"
   }
  ]

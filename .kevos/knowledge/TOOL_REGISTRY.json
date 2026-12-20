@@ -1,5 +1,5 @@
 {
- "batch": "106, 107",
+ "batch": "106, 107, 107B",
  "tools": [
   {
    "id": "TOOL-106-01",
@@ -419,6 +419,163 @@
    "publicUrlIfVerified": null,
    "outstandingIssues": [
     "Browser check after deploy"
+   ]
+  },
+  {
+   "id": "TOOL-107B-02",
+   "toolId": "resource-levelling",
+   "title": "Resource Levelling Within Float (Daily Resource Histogram, Lowest Peak and Smoothest Schedule, Up to Eight Activities)",
+   "category": "Projects",
+   "files": [
+    "public/tools/data-handbook107b.js",
+    "public/tools/calc-handbook107b.js",
+    "public/tools/guides-handbook107b.js",
+    "public/tools/inputs-handbook107b.js"
+   ],
+   "inputs": 34,
+   "relatedBooks": [
+    "resource-levelling-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent Python reference (.kevos/knowledge/batch-107b-reference.py) matches; tests/tools-calculators.test.ts batch 107 second set section passes with boundary and invalid-input cases",
+   "publicationStatus": "READY TO PUBLISH (pull request 211; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/resource-levelling/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-107B-03",
+   "toolId": "prospective-fault-current",
+   "title": "Prospective Fault Current at a Switchboard (Source, Transformer and Cable Impedance, Peak Current, Breaking Capacity)",
+   "category": "Engineering",
+   "files": [
+    "public/tools/data-handbook107b.js",
+    "public/tools/calc-handbook107b.js",
+    "public/tools/guides-handbook107b.js",
+    "public/tools/inputs-handbook107b.js"
+   ],
+   "inputs": 13,
+   "relatedBooks": [
+    "prospective-fault-current-by-the-numbers",
+    "motor-starting-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent Python reference (.kevos/knowledge/batch-107b-reference.py) matches; tests/tools-calculators.test.ts batch 107 second set section passes with boundary and invalid-input cases",
+   "publicationStatus": "READY TO PUBLISH (pull request 211; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/prospective-fault-current/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-107B-04",
+   "toolId": "motor-starting-voltage-dip",
+   "title": "Motor Starting Voltage Dip (Direct-on-Line, Star-Delta, Autotransformer or Soft Starter: Board Dip, Terminal Voltage, Starting Torque)",
+   "category": "Engineering",
+   "files": [
+    "public/tools/data-handbook107b.js",
+    "public/tools/calc-handbook107b.js",
+    "public/tools/guides-handbook107b.js",
+    "public/tools/inputs-handbook107b.js"
+   ],
+   "inputs": 18,
+   "relatedBooks": [
+    "motor-starting-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent Python reference (.kevos/knowledge/batch-107b-reference.py) matches; tests/tools-calculators.test.ts batch 107 second set section passes with boundary and invalid-input cases",
+   "publicationStatus": "READY TO PUBLISH (pull request 211; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/motor-starting-voltage-dip/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-107B-05",
+   "toolId": "transformer-loading-efficiency",
+   "title": "Transformer Loading, Efficiency and Loss Cost (Daily Load Profile, Maximum-Efficiency Load, All-Day Efficiency, Regulation)",
+   "category": "Engineering",
+   "files": [
+    "public/tools/data-handbook107b.js",
+    "public/tools/calc-handbook107b.js",
+    "public/tools/guides-handbook107b.js",
+    "public/tools/inputs-handbook107b.js"
+   ],
+   "inputs": 17,
+   "relatedBooks": [
+    "transformer-loading-and-losses-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent Python reference (.kevos/knowledge/batch-107b-reference.py) matches; tests/tools-calculators.test.ts batch 107 second set section passes with boundary and invalid-input cases",
+   "publicationStatus": "READY TO PUBLISH (pull request 211; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/transformer-loading-efficiency/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-107B-06",
+   "toolId": "abc-xyz-classification",
+   "title": "ABC and XYZ Inventory Classification (Annual Usage Value, Demand Variability, Combined Class and Stock Policy, Up to Eight Items)",
+   "category": "Inventory",
+   "files": [
+    "public/tools/data-handbook107b.js",
+    "public/tools/calc-handbook107b.js",
+    "public/tools/guides-handbook107b.js",
+    "public/tools/inputs-handbook107b.js"
+   ],
+   "inputs": 29,
+   "relatedBooks": [
+    "abc-and-xyz-inventory-classification-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent Python reference (.kevos/knowledge/batch-107b-reference.py) matches; tests/tools-calculators.test.ts batch 107 second set section passes with boundary and invalid-input cases",
+   "publicationStatus": "READY TO PUBLISH (pull request 211; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/abc-xyz-classification/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-107B-07",
+   "toolId": "earned-schedule-forecast",
+   "title": "Earned Schedule Forecast (Earned Schedule, SPI(t), Schedule Variance in Time, Forecast Finish and Cost)",
+   "category": "Projects",
+   "files": [
+    "public/tools/data-handbook107b.js",
+    "public/tools/calc-handbook107b.js",
+    "public/tools/guides-handbook107b.js",
+    "public/tools/inputs-handbook107b.js"
+   ],
+   "inputs": 16,
+   "relatedBooks": [
+    "earned-schedule-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent Python reference (.kevos/knowledge/batch-107b-reference.py) matches; tests/tools-calculators.test.ts batch 107 second set section passes with boundary and invalid-input cases",
+   "publicationStatus": "READY TO PUBLISH (pull request 211; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/earned-schedule-forecast/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
    ]
   }
  ]

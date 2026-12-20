@@ -387,7 +387,7 @@
    "title": "Resource levelling tool and book",
    "category": "various",
    "status": "DEFERRED",
-   "notes": "Carried from batch 106 to batch 108.",
+   "notes": "Carried from batch 106 to batch 108. Built in batch 107, second set (pull request 211).",
    "copyrightGate": "pass",
    "lastUpdated": "2026-12-20"
   },
@@ -396,8 +396,255 @@
    "title": "Motor starting voltage dip tool and book",
    "category": "various",
    "status": "DEFERRED",
-   "notes": "Carried from batch 106 to batch 108.",
+   "notes": "Carried from batch 106 to batch 108. Built in batch 107, second set (pull request 211).",
    "copyrightGate": "pass",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-01",
+   "title": "Pareto analysis tool and book",
+   "category": "Quality",
+   "status": "BUILT, THEN WITHDRAWN",
+   "notes": "No Pareto tool among 1,105; Pareto mentioned only inside other books. Withdrawn from pull request 211 on 21 December 2026 because batch 108 (pull request 213) covers Pareto analysis with five tools and its own book of the same name.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 5,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.7,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-02",
+   "title": "Resource levelling tool and book",
+   "category": "Projects",
+   "status": "SELECTED",
+   "notes": "Batch 106 recommended it; resource-fit and workload tools do not level a network.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 5,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.6,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-03",
+   "title": "Prospective fault current tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "No fault-level tool; pairs with voltage drop and power factor books.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 5,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.65,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-04",
+   "title": "Motor starting voltage dip tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "Batch 106 recommended it; motor tools cover power and load, not starting dip.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 5,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 4.65,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-05",
+   "title": "Transformer loading, efficiency and loss cost tool and book",
+   "category": "Engineering",
+   "status": "SELECTED",
+   "notes": "No transformer tool; links to cost of capital for loss capitalisation.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.3,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-06",
+   "title": "ABC and XYZ inventory classification tool and book",
+   "category": "Business and enterprise systems",
+   "status": "SELECTED",
+   "notes": "No ABC tool; ABC appears only in two edited chapters.",
+   "scores": {
+    "usefulness": 5,
+    "knowledge": 4,
+    "resources": 5,
+    "complementary": 4,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.55,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-07",
+   "title": "Earned schedule forecast tool and book",
+   "category": "Projects",
+   "status": "SELECTED",
+   "notes": "Distinct from earned-value-check (time-based indicators, IEAC(t), TSPI(t)).",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.2,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-08",
+   "title": "Running pace, heart rate and race prediction tool and running guide",
+   "category": "Health and fitness (owner-requested)",
+   "status": "BUILT, THEN WITHDRAWN",
+   "notes": "Owner supplied 12 running notes with the brief; no running content exists. Withdrawn from pull request 211 on 21 December 2026 because batch 107 Sport and Fitness (pull request 212, merged) already publishes race prediction, heart rate zones and a heart rate training book.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 3,
+    "resources": 4,
+    "complementary": 5,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 4.1,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-09",
+   "title": "Micro habits guide from the supplied PDF",
+   "category": "Outside the four categories",
+   "status": "EVALUATED, NOT SELECTED",
+   "notes": "3-page commercial tip sheet with no evidence base; an edited collection \"Work Habits That Stick\" already exists.",
+   "scores": {
+    "usefulness": 2,
+    "knowledge": 2,
+    "resources": 1,
+    "complementary": 1,
+    "demand": 3,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 2.15,
+   "copyrightGate": "n/a",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-10",
+   "title": "Sigma level and DPMO tool",
+   "category": "Quality",
+   "status": "EVALUATED, NOT SELECTED",
+   "notes": "rolled-throughput-yield tool and The Hidden Factory book already cover it.",
+   "scores": {
+    "usefulness": 3,
+    "knowledge": 3,
+    "resources": 4,
+    "complementary": 1,
+    "demand": 3,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 3.15,
+   "copyrightGate": "n/a",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-11",
+   "title": "Customer lifetime value tool",
+   "category": "Business",
+   "status": "EVALUATED, DEFERRED",
+   "notes": "An edited chapter covers CLV; a tool would complement it in a later batch.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 3,
+    "resources": 4,
+    "complementary": 3,
+    "demand": 4,
+    "feasibility": 5,
+    "efficiency": 5
+   },
+   "weightedScore": 3.8,
+   "copyrightGate": "n/a",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-12",
+   "title": "Standby battery and UPS autonomy tool and book",
+   "category": "Engineering",
+   "status": "EVALUATED, DEFERRED",
+   "notes": "Replaced in this batch by the owner-requested running guide.",
+   "scores": {
+    "usefulness": 4,
+    "knowledge": 4,
+    "resources": 3,
+    "complementary": 5,
+    "demand": 3,
+    "feasibility": 4,
+    "efficiency": 5
+   },
+   "weightedScore": 3.95,
+   "copyrightGate": "n/a",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-107B-13",
+   "title": "Christianity category and books",
+   "category": "Christianity",
+   "status": "BLOCKED",
+   "notes": "No authorised resources supplied and no Library category; needs the owner's request and sources.",
+   "scores": {
+    "usefulness": 3,
+    "knowledge": 3,
+    "resources": 1,
+    "complementary": 5,
+    "demand": 3,
+    "feasibility": 2,
+    "efficiency": 5
+   },
+   "weightedScore": 3.0,
+   "copyrightGate": "n/a",
    "lastUpdated": "2026-12-20"
   }
  ]

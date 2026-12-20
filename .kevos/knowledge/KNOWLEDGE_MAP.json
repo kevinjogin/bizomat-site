@@ -1,5 +1,5 @@
 {
- "batch": "106, 107",
+ "batch": "106, 107, 107B",
  "nodes": [
   {
    "id": "critical-path-scheduling-by-the-numbers",
@@ -127,6 +127,54 @@
   },
   {
    "id": "training-block-taper",
+   "type": "tool"
+  },
+  {
+   "id": "resource-levelling-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "prospective-fault-current-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "motor-starting-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "transformer-loading-and-losses-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "abc-and-xyz-inventory-classification-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "earned-schedule-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "resource-levelling",
+   "type": "tool"
+  },
+  {
+   "id": "prospective-fault-current",
+   "type": "tool"
+  },
+  {
+   "id": "motor-starting-voltage-dip",
+   "type": "tool"
+  },
+  {
+   "id": "transformer-loading-efficiency",
+   "type": "tool"
+  },
+  {
+   "id": "abc-xyz-classification",
+   "type": "tool"
+  },
+  {
+   "id": "earned-schedule-forecast",
    "type": "tool"
   }
  ],
@@ -577,11 +625,187 @@
    "to": "ahp-decision-matrix",
    "type": "applies",
    "chapter": "weighting-and-scoring-options"
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "cpm-network-schedule",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": "why-resources-break-schedules"
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "cpm-network-schedule",
+   "type": "applies",
+   "chapter": "the-resource-histogram"
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": "smoothing-within-float"
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": "when-float-is-not-enough"
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": "levelling-on-real-projects"
+  },
+  {
+   "from": "prospective-fault-current-by-the-numbers",
+   "to": "prospective-fault-current",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "prospective-fault-current-by-the-numbers",
+   "to": "prospective-fault-current",
+   "type": "applies",
+   "chapter": "fault-current-at-each-point"
+  },
+  {
+   "from": "prospective-fault-current-by-the-numbers",
+   "to": "prospective-fault-current",
+   "type": "applies",
+   "chapter": "peak-current-and-x-r"
+  },
+  {
+   "from": "motor-starting-by-the-numbers",
+   "to": "motor-starting-voltage-dip",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "motor-starting-by-the-numbers",
+   "to": "prospective-fault-current",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "motor-starting-by-the-numbers",
+   "to": "motor-starting-voltage-dip",
+   "type": "applies",
+   "chapter": "modelling-a-direct-on-line-start"
+  },
+  {
+   "from": "motor-starting-by-the-numbers",
+   "to": "motor-starting-voltage-dip",
+   "type": "applies",
+   "chapter": "supply-strength-and-cable-length"
+  },
+  {
+   "from": "motor-starting-by-the-numbers",
+   "to": "motor-starting-voltage-dip",
+   "type": "applies",
+   "chapter": "reduced-voltage-starters"
+  },
+  {
+   "from": "transformer-loading-and-losses-by-the-numbers",
+   "to": "transformer-loading-efficiency",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "transformer-loading-and-losses-by-the-numbers",
+   "to": "transformer-loading-efficiency",
+   "type": "applies",
+   "chapter": "efficiency-at-each-load"
+  },
+  {
+   "from": "transformer-loading-and-losses-by-the-numbers",
+   "to": "transformer-loading-efficiency",
+   "type": "applies",
+   "chapter": "all-day-efficiency-and-loss-cost"
+  },
+  {
+   "from": "transformer-loading-and-losses-by-the-numbers",
+   "to": "transformer-loading-efficiency",
+   "type": "applies",
+   "chapter": "voltage-regulation-and-overload"
+  },
+  {
+   "from": "transformer-loading-and-losses-by-the-numbers",
+   "to": "transformer-loading-efficiency",
+   "type": "applies",
+   "chapter": "comparing-transformers-by-lifetime-losses"
+  },
+  {
+   "from": "abc-and-xyz-inventory-classification-by-the-numbers",
+   "to": "abc-xyz-classification",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "abc-and-xyz-inventory-classification-by-the-numbers",
+   "to": "abc-xyz-classification",
+   "type": "applies",
+   "chapter": "abc-by-annual-usage-value"
+  },
+  {
+   "from": "abc-and-xyz-inventory-classification-by-the-numbers",
+   "to": "abc-xyz-classification",
+   "type": "applies",
+   "chapter": "combined-classes-and-policies"
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-schedule-forecast",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-value-check",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-schedule-forecast",
+   "type": "applies",
+   "chapter": "calculating-earned-schedule"
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-schedule-forecast",
+   "type": "applies",
+   "chapter": "time-based-indicators"
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-value-check",
+   "type": "applies",
+   "chapter": "time-based-indicators"
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-schedule-forecast",
+   "type": "applies",
+   "chapter": "forecasting-the-finish"
   }
  ],
  "categories": {
   "Projects": [
-   "critical-path-scheduling-by-the-numbers"
+   "critical-path-scheduling-by-the-numbers",
+   "resource-levelling-by-the-numbers",
+   "earned-schedule-by-the-numbers"
   ],
   "Business": [
    "weighted-decisions-by-the-numbers",
@@ -589,12 +813,16 @@
    "cost-of-capital-and-hurdle-rates"
   ],
   "Manufacturing": [
-   "failure-mode-and-effects-analysis-by-the-numbers"
+   "failure-mode-and-effects-analysis-by-the-numbers",
+   "abc-and-xyz-inventory-classification-by-the-numbers"
   ],
   "Engineering": [
    "voltage-drop-by-the-numbers",
    "power-factor-correction-by-the-numbers",
-   "lighting-by-the-lumen-method"
+   "lighting-by-the-lumen-method",
+   "prospective-fault-current-by-the-numbers",
+   "motor-starting-by-the-numbers",
+   "transformer-loading-and-losses-by-the-numbers"
   ],
   "Medical": [
    "shingles-and-eczema-a-plain-language-guide"

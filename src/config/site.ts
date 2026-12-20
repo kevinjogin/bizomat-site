@@ -11,9 +11,6 @@ export const SITE = {
   business: {
     name: 'KEVOS & COMPANY',
     abn: '61 175 561 227',
-    mobile: '+61 414 041 000',
-    tel: '+61414041000',
-    address: '6/2–4 George Street, Warwick Farm, NSW 2170, Australia',
   },
   name: 'KEVOS®',
   registeredMark: PLATFORM.registeredMark,
@@ -35,7 +32,7 @@ export const SITE = {
   footer: PLATFORM.footer,
   /** Public contact email (owner, 6 Nov 2026). Leave empty to hide it everywhere. Must equal CONTACT_EMAIL in
    *  src/server/contact/cloudflare-mail.ts (a test checks). */
-  email: 'info@bizomat.ai',
+  email: 'info@kevos.com',
   /** Optional profiles, e.g. { label: 'LinkedIn', href: 'https://www.linkedin.com/company/…' }. */
   social: [] as Array<{ label: string; href: string }>,
   /** Default social sharing image in /public (1200 × 630). */
@@ -55,7 +52,7 @@ export const SITE = {
    *                 which sends mail through the provider configured in Cloudflare.
    */
   contact: {
-    provider: (import.meta.env?.PUBLIC_CONTACT_PROVIDER || 'web3forms') as 'web3forms' | 'worker',
+    provider: (import.meta.env?.PUBLIC_CONTACT_PROVIDER || 'worker') as 'web3forms' | 'worker',
     /** Web3Forms access key. This is a public form identifier (safe in page HTML), not a password. */
     web3formsAccessKey: import.meta.env?.PUBLIC_WEB3FORMS_ACCESS_KEY || 'c5ca4d90-6501-4069-95b8-d53d2c49d67a',
     web3formsEndpoint: 'https://api.web3forms.com/submit',

@@ -8,7 +8,7 @@ import { createContext, runInContext } from 'node:vm';
 // The browser scripts in public/tools/ are loaded into a VM with a minimal document so they run unchanged.
 
 const DIR = join(process.cwd(), 'public', 'tools');
-const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107', 'handbook108'];
+const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107', 'handbook108', 'handbook107b'];
 const read = (name: string) => readFileSync(join(DIR, name), 'utf8');
 
 // Tool ids published before the upgrade; their /tools/?tool=<id> links must keep working.
@@ -92,9 +92,9 @@ test('the tools page loads its engine up front and each tool\'s data, guide, inp
   assert.match(page, /hasStandaloneGuide\(guides\[id\]\) \? toolPageHref\(id\) : toolAppHref\(id\)/);
 });
 
-test('register: 1118 tools with unique ids and every previously published id kept', () => {
+test('register: 1124 tools with unique ids and every previously published id kept', () => {
   const ids = engine.tools.map((t) => t.id);
-  assert.equal(ids.length, 1118);
+  assert.equal(ids.length, 1124);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
   for (const id of LEGACY_IDS) assert.ok(ids.includes(id), `${id} still exists`);
   assert.ok(ids.includes('retention-selector'));
@@ -7997,4 +7997,117 @@ test('customer whale curve: profit ranking, peak and loss-making customers', () 
   const loss = engine.run(id, { r1: 0 });
   assert.equal(loss.text, 'NO PROFIT OVERALL');
   assert.equal(loss.values.peakPct, null);
+});
+
+// Batch 107, second set (file handbook107b). Expected values come from hand calculation and an independent Python
+// implementation (.kevos/knowledge/batch-107b-reference.py); see docs/reados/batch-107b-validation.md.
+test('resource levelling: histogram, exact search inside float and the limit', () => {
+  const id = 'resource-levelling';
+  const r = engine.run(id);
+  assert.equal(r.values.T, 13);
+  assert.equal(r.values.peak0, 9);
+  assert.equal(r.values.peak1, 6);
+  assert.equal(r.values.ss0, 341);
+  assert.equal(r.values.ss1, 305);
+  assert.equal(r.values.over0, 2);
+  assert.equal(r.values.over1, 0);
+  assert.equal(metric(r, 'Activities moved within their float'), 'D +2 days, E +2 days, G +2 days');
+  assert.equal(r.text, 'LEVELLING MEETS THE LIMIT');
+  assert.deepEqual(Array.from(r.table.rows.map((x: string[]) => x[2])), ['3', '3', '6', '6', '6', '6', '5', '5', '5', '5', '5', '3', '3']);
+  assert.equal(engine.run(id, { cap: 5 }).text, 'LIMIT NOT MET WITHIN FLOAT');
+  assert.equal(engine.run(id, { cap: 8 }).text, 'LEVELLING MEETS THE LIMIT');
+  assert.equal(engine.run(id, { cap: 9 }).text, 'WITHIN THE LIMIT AT EARLY START', 'a peak equal to the limit is within it');
+  assert.equal(engine.run(id, { cap: 10, rB: 1 }).text, 'WITHIN THE LIMIT AT EARLY START');
+  assert.equal(engine.run(id, { pA1: 'H' }).text, 'CHECK INPUTS', 'loop');
+  assert.equal(engine.run(id, { dA: 100, dC: 100 }).text, 'CHECK INPUTS', 'longer than 120 days');
+  assert.equal(engine.run(id, { dB: 1.5 }).text, 'CHECK INPUTS');
+  const chain = engine.run(id, { n: 2 });
+  assert.equal(chain.values.peak1, 3, 'two activities in series cannot be levelled');
+});
+test('prospective fault current: impedance sum, X/R, peak factor and device check', () => {
+  const id = 'prospective-fault-current';
+  const r = engine.run(id);
+  near(r.values.Ik1, 27.966359565228006, 1e-9, 'terminals');
+  near(r.values.ip1, 64.22034536835107, 1e-9, 'peak at terminals');
+  near(r.values.k1, 1.6237594884020758, 1e-12, 'kappa at terminals');
+  near(r.values.Ik2, 21.93726962814691, 1e-9, 'switchboard');
+  near(r.values.ip2, 43.66239935216804, 1e-9, 'peak at switchboard');
+  near(r.values.XR2, 3.23220925287251, 1e-9, 'X/R at switchboard');
+  assert.equal(r.text, 'DEVICES RATED FOR THE FAULT');
+  assert.equal(engine.run(id, { b2: 20 }).text, 'BREAKING CAPACITY EXCEEDED');
+  near(engine.run(id, { L: 0 }).values.Ik2, r.values.Ik1, 1e-9, 'no cable: the same current as the terminals');
+  const stiff = engine.run(id, { Ssc: 100000 });
+  assert.ok(stiff.values.Ik1 > r.values.Ik1 && stiff.values.Ik1 < 1.05 * 400 / (Math.sqrt(3) * 0.05 * 0.16) / 1000 + 1e-9, 'an infinite bus is the transformer limit');
+  assert.equal(engine.run(id, { c: 2 }).text, 'CHECK INPUTS');
+});
+test('motor starting: current, dip, starter voltage, torque and the four methods', () => {
+  const id = 'motor-starting-voltage-dip';
+  const r = engine.run(id);
+  near(r.values.flc, 133.20188934792031, 1e-9, 'FLC');
+  near(r.values.I, 857.6354237981033, 1e-8, 'DOL current');
+  near(r.values.dip, 3.914551492438345, 1e-9, 'DOL dip');
+  near(r.values.vm, 91.98018650985809, 1e-9, 'DOL starter voltage');
+  near(r.values.T, 186.12780362854215, 1e-8, 'DOL torque');
+  assert.equal(r.text, 'STARTS WITHIN THE LIMITS');
+  near(engine.run(id, { method: 'sd' }).values.I, 302.0911690301657, 1e-8, 'star-delta current');
+  near(engine.run(id, { method: 'at' }).values.T, 86.50253499513252, 1e-8, 'autotransformer torque');
+  const soft = engine.run(id, { method: 'soft' });
+  near(soft.values.margin, 0.5245001797618869, 1e-9, 'soft starter margin');
+  assert.equal(soft.text, 'STARTS WITH LITTLE TORQUE MARGIN');
+  assert.equal(engine.run(id, { method: 'sd', load: 80 }).text, 'NOT ENOUGH STARTING TORQUE');
+  assert.equal(engine.run(id, { Ssc: 2 }).text, 'VOLTAGE DIP TOO LARGE');
+  assert.equal(engine.run(id, { method: 'soft', limit: 8 }).text, 'CHECK INPUTS');
+  assert.equal(r.table.rows.length, 4);
+});
+test('transformer loading: efficiency per period, all-day efficiency, losses and regulation', () => {
+  const id = 'transformer-loading-efficiency';
+  const r = engine.run(id);
+  near(r.values.allday, 98.97034915227995, 1e-9, 'all-day');
+  near(r.values.eta1, 98.92918319303099, 1e-9, 'period 1');
+  near(r.values.xmax, 365.1483716701107, 1e-9, 'max-efficiency load');
+  near(r.values.lossDay, 99.75, 1e-9, 'daily loss');
+  near(r.values.cost, 9102.1875, 1e-6, 'yearly cost');
+  near(r.values.reg, 2.3505919138000877, 1e-9, 'regulation');
+  assert.equal(r.text, 'WITHIN RATING');
+  near(engine.run(id, { t3: 0 }).values.lossDay, 8 * (1.4 + 10.5 * 0.5625) + 8 * (1.4 + 10.5 * 0.2025) + 8 * 1.4, 1e-9, 'unlisted hours carry no-load loss');
+  assert.equal(engine.run(id, { s1: 1050 }).text, 'OVERLOADED AT PEAK');
+  assert.equal(engine.run(id, { s1: 950 }).text, 'HEAVILY LOADED AT PEAK');
+  assert.equal(engine.run(id, { t4: 1 }).text, 'CHECK INPUTS', '25 hours');
+  assert.equal(engine.run(id, { Pcu: 60 }).text, 'CHECK INPUTS', 'resistance above the impedance');
+  near(engine.run(id, { s2: 365.1483716701107, f2: 1 }).values.eta2, (365.1483716701107 / (365.1483716701107 + 2.8)) * 100, 1e-9, 'losses equal at the best load');
+});
+test('ABC and XYZ: value ranking, crossing item kept in the higher class and policies', () => {
+  const id = 'abc-xyz-classification';
+  const r = engine.run(id);
+  assert.equal(r.values.total, 270000);
+  assert.deepEqual([r.values.nA, r.values.nB, r.values.nC], [2, 3, 3]);
+  near(r.values.shareA, 220000 / 270000 * 100, 1e-9, 'A share');
+  assert.equal(metric(r, 'Combined classes'), 'A BX, B AZ, C BY, D CX, E BZ, F AY, G CY, H CZ');
+  assert.equal(r.text, '2 A, 3 B AND 3 C ITEMS');
+  assert.equal(r.tone, 'warn', 'an AZ item is flagged');
+  assert.equal(engine.run(id, { vB: 25 }).tone, 'good');
+  assert.equal(engine.run(id, { vA: 25 }).values.nZ, 3, 'a variation equal to the X limit is X');
+  assert.equal(engine.run(id, { b: 80 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { y: 20 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { uA: 0, uB: 0, uC: 0, uD: 0, uE: 0, uF: 0, uG: 0, uH: 0 }).text, 'CHECK INPUTS');
+});
+test('earned schedule: ES, SPI(t), forecast, TSPI and edge cases', () => {
+  const id = 'earned-schedule-forecast';
+  const r = engine.run(id);
+  near(r.values.es, 4.5, 1e-12, 'ES');
+  near(r.values.spit, 0.75, 1e-12, 'SPI(t)');
+  near(r.values.ieac, 40 / 3, 1e-12, 'IEAC(t)');
+  near(r.values.spi, 2 / 3, 1e-12, 'cost-based SPI');
+  near(r.values.eac, 1325000, 1e-6, 'EAC');
+  near(r.values.tspi, 1.375, 1e-12, 'TSPI(t)');
+  assert.equal(r.text, 'BEHIND SCHEDULE');
+  assert.equal(engine.run(id, { ev: 720000 }).text, 'ON OR AHEAD OF SCHEDULE');
+  near(engine.run(id, { ev: 30000, at: 1 }).values.es, 0.6, 1e-12, 'inside the first period');
+  const done = engine.run(id, { ev: 1200000, at: 12 });
+  assert.equal(done.values.es, 10);
+  assert.equal(done.values.tspi, null, 'the planned finish has passed');
+  near(done.values.spi, 1, 1e-12, 'cost-based SPI returns to 1 at completion even when late');
+  assert.equal(engine.run(id, { ev: 0 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { ev: 1300000 }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { pv5: 300000 }).text, 'CHECK INPUTS', 'planned value falls');
 });

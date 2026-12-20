@@ -1,5 +1,5 @@
 {
- "batch": "106, 107",
+ "batch": "106, 107, 107B",
  "books": [
   {
    "id": "BOOK-106-01",
@@ -499,6 +499,210 @@
    "outstandingIssues": [
     "Owner review",
     "Deployment after owner approval"
+   ]
+  },
+  {
+   "id": "BOOK-107B-02",
+   "slug": "resource-levelling-by-the-numbers",
+   "title": "Resource Levelling by the Numbers",
+   "category": "Projects",
+   "audience": "Project managers, planners, maintenance shutdown coordinators and supervisors who turn schedules into crew rosters, and students who know the critical path method and want to add resources to it.",
+   "chapters": 5,
+   "sourceReferences": [
+    "Variation in activity level on a cyclical arrow diagram",
+    "Critical-path planning and scheduling",
+    "A Guide to the Project Management Body of Knowledge (PMBOK Guide), Seventh Edition",
+    "Critical Path Scheduling by the Numbers",
+    "Earned Schedule by the Numbers"
+   ],
+   "relatedTools": [
+    "resource-levelling",
+    "cpm-network-schedule"
+   ],
+   "relatedBooks": [
+    "/reados/publications/critical-path-scheduling-by-the-numbers/",
+    "/reados/publications/earned-schedule-by-the-numbers/"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/resource-levelling-by-the-numbers/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://kevos.com/reados/publications/resource-levelling-by-the-numbers/",
+   "outstandingIssues": [
+    "Owner editorial review"
+   ]
+  },
+  {
+   "id": "BOOK-107B-03",
+   "slug": "prospective-fault-current-by-the-numbers",
+   "title": "Prospective Fault Current by the Numbers",
+   "category": "Engineering",
+   "audience": "Electrical engineers, licensed electricians, switchboard builders, plant and facility engineers and students who need to estimate fault levels in low-voltage installations and understand what the numbers mean for equipment ratings.",
+   "chapters": 5,
+   "sourceReferences": [
+    "IEC 60909-0:2016, Short-circuit currents in three-phase a.c. systems, Part 0: Calculation of currents",
+    "AS/NZS 3000:2018, Electrical installations (known as the Australian/New Zealand Wiring Rules)",
+    "Electrical Power Systems Quality",
+    "Voltage Drop by the Numbers",
+    "Motor Starting by the Numbers"
+   ],
+   "relatedTools": [
+    "prospective-fault-current"
+   ],
+   "relatedBooks": [
+    "/reados/publications/voltage-drop-by-the-numbers/",
+    "/reados/publications/motor-starting-by-the-numbers/"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/prospective-fault-current-by-the-numbers/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://kevos.com/reados/publications/prospective-fault-current-by-the-numbers/",
+   "outstandingIssues": [
+    "Owner editorial review"
+   ]
+  },
+  {
+   "id": "BOOK-107B-04",
+   "slug": "motor-starting-by-the-numbers",
+   "title": "Motor Starting by the Numbers",
+   "category": "Engineering",
+   "audience": "Electrical and plant engineers, licensed electricians, maintenance managers and students who need to decide how a large induction motor should be started and whether the supply can take it.",
+   "chapters": 5,
+   "sourceReferences": [
+    "IEEE Std 399-1997, Recommended Practice for Industrial and Commercial Power Systems Analysis (IEEE Brown Book)",
+    "IEC 60034-12:2016, Rotating electrical machines, Part 12: Starting performance of single-speed three-phase cage induction motors",
+    "Electric Machinery Fundamentals, fifth edition",
+    "Prospective Fault Current by the Numbers",
+    "Power Factor Correction by the Numbers"
+   ],
+   "relatedTools": [
+    "motor-starting-voltage-dip",
+    "prospective-fault-current"
+   ],
+   "relatedBooks": [
+    "/reados/publications/prospective-fault-current-by-the-numbers/",
+    "/reados/publications/power-factor-correction-by-the-numbers/"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/motor-starting-by-the-numbers/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://kevos.com/reados/publications/motor-starting-by-the-numbers/",
+   "outstandingIssues": [
+    "Owner editorial review"
+   ]
+  },
+  {
+   "id": "BOOK-107B-05",
+   "slug": "transformer-loading-and-losses-by-the-numbers",
+   "title": "Transformer Loading and Losses by the Numbers",
+   "category": "Engineering",
+   "audience": "Electrical and energy engineers, facility and asset managers, procurement staff and students who need to judge whether a transformer is sized well, what its losses cost and which transformer to buy.",
+   "chapters": 5,
+   "sourceReferences": [
+    "IEC 60076-1:2011, Power transformers, Part 1: General",
+    "IEC 60076-7:2018, Power transformers, Part 7: Loading guide for mineral-oil-immersed power transformers",
+    "AS 2374.1.2-2003, Power transformers, Part 1.2: Minimum Energy Performance Standard (MEPS) requirements for distribution transformers",
+    "Power Factor Correction by the Numbers",
+    "Cost of Capital and Hurdle Rates"
+   ],
+   "relatedTools": [
+    "transformer-loading-efficiency"
+   ],
+   "relatedBooks": [
+    "/reados/publications/power-factor-correction-by-the-numbers/",
+    "/reados/publications/cost-of-capital-and-hurdle-rates/"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/transformer-loading-and-losses-by-the-numbers/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://kevos.com/reados/publications/transformer-loading-and-losses-by-the-numbers/",
+   "outstandingIssues": [
+    "Owner editorial review"
+   ]
+  },
+  {
+   "id": "BOOK-107B-06",
+   "slug": "abc-and-xyz-inventory-classification-by-the-numbers",
+   "title": "ABC and XYZ Inventory Classification by the Numbers",
+   "category": "Manufacturing",
+   "audience": "Inventory controllers, materials planners, warehouse and supply chain managers, ERP and MRP implementers and students who need to decide which items deserve close control and which can run on simple rules.",
+   "chapters": 5,
+   "sourceReferences": [
+    "ABC inventory analysis shoots for dollars, not pennies",
+    "Inventory and Production Management in Supply Chains, fourth edition",
+    "Introduction to Materials Management, eighth edition",
+    "Inventory Accuracy and Cycle Counting",
+    "Excess and Obsolete Inventory Management",
+    "Pareto Analysis by the Numbers"
+   ],
+   "relatedTools": [
+    "abc-xyz-classification"
+   ],
+   "relatedBooks": [
+    "/reados/publications/inventory-accuracy-and-cycle-counting/",
+    "/reados/publications/excess-and-obsolete-inventory-management/"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/abc-and-xyz-inventory-classification-by-the-numbers/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://kevos.com/reados/publications/abc-and-xyz-inventory-classification-by-the-numbers/",
+   "outstandingIssues": [
+    "Owner editorial review"
+   ]
+  },
+  {
+   "id": "BOOK-107B-07",
+   "slug": "earned-schedule-by-the-numbers",
+   "title": "Earned Schedule by the Numbers",
+   "category": "Projects",
+   "audience": "Project managers, project controllers, cost and schedule analysts, sponsors and governance board members who use earned value data and want schedule measures that keep their meaning to the end of a project.",
+   "chapters": 5,
+   "sourceReferences": [
+    "Schedule is different",
+    "Practice Standard for Earned Value Management, second edition",
+    "AS 4817-2006, Project performance measurement using Earned Value",
+    "Critical Path Scheduling by the Numbers",
+    "Resource Levelling by the Numbers",
+    "Reference Class Forecasting by the Numbers"
+   ],
+   "relatedTools": [
+    "earned-schedule-forecast",
+    "earned-value-check"
+   ],
+   "relatedBooks": [
+    "/reados/publications/critical-path-scheduling-by-the-numbers/",
+    "/reados/publications/resource-levelling-by-the-numbers/",
+    "/reados/publications/reference-class-forecasting-by-the-numbers/"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "repositoryLocation": "src/content/reados-publications/earned-schedule-by-the-numbers/",
+   "publicUrlIfVerified": null,
+   "plannedUrl": "https://kevos.com/reados/publications/earned-schedule-by-the-numbers/",
+   "outstandingIssues": [
+    "Owner editorial review"
    ]
   }
  ]
