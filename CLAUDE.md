@@ -527,7 +527,14 @@ product's default location, before where it is stored the most; capacity guides 
   bizomat.ai, and `cados.kevos.com` and the retired `work.kevos.com` by host (that rule stays in the code until a later
   clean-up). The apps take their prefix off themselves (`apps/cad/opensketch/canonical.py`,
   `apps/work/src/worker/mount.ts`).
-- **Domains (owner, 22 Nov 2026: everything is BIZOMAT; no separate KEVOS brand or website is kept).** bizomat.ai is
+- **Domains on 20 Dec 2026 (owner: keep production on Cloudflare).** Since 19 Dec 2026 kevos.com is the primary
+  address, served by the Cloudflare Workers `kevos-resources`, `kevos-systems` and `kevos-solidworks-mcp`; bizomat.ai
+  serves CAD Automation's paths and answers 301 to the same path on kevos.com for the rest; www.kevos.com answers 301 to
+  kevos.com; cados.kevos.com is served by `kevos-solidworks-mcp`; www.bizomat.ai still waits for Brevo. The Fly app
+  `bizomat` receives no public traffic. The kevos.com move to Fly below is superseded. `docs/BIZOMAT-DEPLOYMENT.md`,
+  section 6, "Domains on 20 Dec 2026", and the smoke test's live mode describe this setup.
+- **Domains (owner, 22 Nov 2026: everything is BIZOMAT; no separate KEVOS brand or website is kept; superseded on
+  20 Dec 2026, above).** bizomat.ai is
   the only production domain; the other names answer for it, serve existing integrations or are retired. The state below
   is what public DNS and the hosts answered on 22 Nov 2026; `docs/BIZOMAT-DEPLOYMENT.md`, section 6, has the detail and
   the steps. DNS, Cloudflare, Brevo and Fly certificates are changed by the owner only, never from CI or this repository.
@@ -649,7 +656,7 @@ never a second sign-in on the website), that a new visit opens in the
 computer's system theme, and that AI
 search answers. For the apps (`/cad/`, `/erp/`, and `/tasks/`, `/crm/`, `/finance/`, `/company/`, `/system/` on bizomat.ai) and the
 other hosts, run the smoke test: `node infrastructure/smoke/smoke.mjs` (live mode, the default: every public host by
-its real name, and the proxy's own health and readiness on `https://bizomat.fly.dev`, the only place they answer).
-FAIL is a fault; BLOCKED is a check on a host still waiting for the owner's DNS or external change (today
-`www.bizomat.ai` and kevos.com, Domains above), whose expectation stays as intended; it exits 1 on a failure and 2
+its real name, with kevos.com as the platform host since 20 Dec 2026; the Fly proxy's own endpoints are skipped, as
+production runs on Cloudflare). FAIL is a fault; BLOCKED is a check on a host still waiting for the owner's DNS or
+external change (today only `www.bizomat.ai`, Domains above), whose expectation stays as intended; it exits 1 on a failure and 2
 when only blocked checks remain. Do not report anything as live until its public URL has been checked.

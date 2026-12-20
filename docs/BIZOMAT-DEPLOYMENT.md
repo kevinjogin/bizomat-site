@@ -104,7 +104,33 @@ resolved), so the website never has an application's request to pass on.
 
 ## 6. Domains, in order
 
-### Domains on 22 Nov 2026, and the approved plan
+### Domains on 20 Dec 2026: production on Cloudflare (owner: keep it)
+
+Read from the Cloudflare API and from a browser on 20 Dec 2026. On 19 Dec 2026 at 21:52 UTC the records of `kevos.com`,
+`bizomat.ai` and `cados.kevos.com` became proxied placeholders (A `192.0.2.1`, AAAA `100::`), so Cloudflare Workers
+answer them; the Fly app `bizomat` no longer receives public traffic (its proxy's `/__proxy/ready` on
+`bizomat.fly.dev` reported web, work and cad unreachable that day). The owner chose on 20 Dec 2026 to keep this setup
+rather than move kevos.com to Fly under the plan of 22 Nov below, which is superseded.
+
+| Name | DNS on 20 Dec 2026 | What answers |
+| --- | --- | --- |
+| `kevos.com` | Proxied placeholder | The primary address. Worker `kevos-resources` (website); `/tasks`, `/erp`, `/crm`, `/finance`, `/company`, `/system` through it to `kevos-systems`; `/cad`, `/mcp`, `/oauth/`, `/v2/`, `/healthz` and CAD's `/.well-known/` metadata to `kevos-solidworks-mcp` (zone routes and service bindings) |
+| `www.kevos.com` | Proxied placeholder | A redirect rule in the kevos.com zone: 301 to the same path and query on kevos.com |
+| `bizomat.ai` | Proxied placeholder | Worker `kevos-resources`: CAD Automation's paths are served (to `kevos-solidworks-mcp`) for the connectors and computers set up with `https://bizomat.ai/cad`; everything else 301 (308 for other methods) to the same path and query on kevos.com |
+| `www.bizomat.ai` | CNAME to Brevo (unchanged) | Brevo's branded email subdomain: still waits for Brevo (below) |
+| `cados.kevos.com` | Proxied placeholder | Worker `kevos-solidworks-mcp` (an alias host): programs and pages on its own host |
+| `work.kevos.com` | Proxied placeholder | Redirect rule and Page Rule to kevos.com |
+
+`node infrastructure/smoke/smoke.mjs` (live mode) checks this setup: kevos.com is the platform host, the Fly proxy's
+own endpoints are skipped, and only `www.bizomat.ai` can be BLOCKED. Hosts mode still checks the Fly proxy (CI).
+
+Open points seen that day, for the owner: the Workers' source is not in this repository (`.kevos/memory/KNOWN_ISSUES.md`
+on branch `claude/kevos-dev-memory`, KI-001); CAD's OAuth metadata served at `bizomat.ai/.well-known/oauth-protected-resource/cad/mcp`
+names `https://kevos.com/cad/mcp` as the resource, so a connector registered with `https://bizomat.ai/cad/mcp` may need
+to be added again with the kevos.com address; `www.bizomat.ai` has no Worker route yet, so it needs one (or a redirect
+rule) when it leaves Brevo.
+
+### Domains on 22 Nov 2026, and the approved plan (superseded on 20 Dec 2026, above)
 
 Owner, 22 Nov 2026: everything is BIZOMAT; no separate KEVOS brand or website is kept. bizomat.ai is the only
 production domain; the other names answer for it, serve existing integrations or are retired. What public DNS and the
