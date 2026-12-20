@@ -46,7 +46,7 @@ export const BRAND = {
   /** Browser UI colour (meta theme-color): the top bar's surface in each theme. */
   themeColor: { light: '#ffffff', dark: '#101a28' },
   /** Where privacy requests go: KEVOS®'s contact address (as on the website). */
-  privacyContact: 'info@bizomat.ai',
+  privacyContact: 'info@kevos.com',
   privacyUpdated: '6 November 2026',
 } as const;
 

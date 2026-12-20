@@ -28,13 +28,14 @@ async function send(env: Env, claims: AssertionClaims, method: 'GET' | 'POST', o
   const assertion = await signAssertion(env, claims, { method, path, body: text });
   let r: Response;
   try {
-    r = await fetch(base + path, {
+    const request = new Request(base + path, {
       method,
       headers: { Authorization: `BIZOMAT-ERP ${assertion}`, Accept: 'application/json', ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}) },
       body: method === 'POST' ? text : undefined,
       signal: AbortSignal.timeout(TIMEOUT),
       redirect: 'manual',
     });
+    r = env.CAD_ENGINE ? await env.CAD_ENGINE.fetch(request) : await fetch(request);
   } catch {
     throw new HttpError(502, 'CAD Automation could not be reached. Try again in a minute.', { code: 'CAD_UNREACHABLE' });
   }

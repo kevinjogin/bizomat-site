@@ -8,7 +8,7 @@ import { HONEYPOT_FIELD } from '../../lib/contact.ts';
 import { composeAssessment, normaliseAssessment, validateAssessment, type AssessmentResponse } from '../../lib/assessment.ts';
 import { sendEmail } from '../contact/mail.ts';
 import { checkRateLimit } from '../contact/rate-limit.ts';
-import type { ContactEnv } from '../contact/handler.ts';
+import { verifyTurnstile, type ContactEnv } from '../contact/handler.ts';
 import { readBoundedText } from '../security.ts';
 
 const MIN_FILL_MS = 3000;
@@ -69,6 +69,7 @@ export async function handleAssessment(request: Request, env: ContactEnv): Promi
     return respond(request, 429, { ok: false, message: 'Too many enquiries have been sent from your connection. Please try again later.' });
   }
 
+  if (env.MAIL_PROVIDER === 'cloudflare' && (!env.TURNSTILE_SECRET_KEY || await verifyTurnstile(String(form.get('captcha') || ''), request, env.TURNSTILE_SECRET_KEY, 'assessment') !== 'valid')) return respond(request, 403, { ok: false, message: 'Please complete a fresh spam check.' });
   const result = await sendEmail(env, { ...composeAssessment(input), replyTo: input.email });
   if (!result.ok) return respond(request, result.status, { ok: false, message: result.message });
   return respond(request, 200, { ok: true, message: ASSESSMENT.successMessage });

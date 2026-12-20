@@ -39,14 +39,14 @@ function load(): Promise<Turnstile> {
   return loading;
 }
 const mounted = new WeakMap<HTMLElement, ContactCaptcha>();
-export async function mountTurnstile(el: HTMLElement): Promise<ContactCaptcha | null> {
+export async function mountTurnstile(el: HTMLElement, action = 'contact'): Promise<ContactCaptcha | null> {
   try {
     const existing = mounted.get(el);
     if (existing) return existing;
     const api = await load();
     let token = '';
     const id = api.render(el, {
-      sitekey: SITE_KEY, action: 'contact', size: 'flexible',
+      sitekey: SITE_KEY, action, size: 'flexible',
       theme: document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light',
       'response-field-name': 'cf-turnstile-response', 'refresh-expired': 'auto',
       callback: (value: string) => { token = value; },

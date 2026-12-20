@@ -40,7 +40,7 @@ const tm = SITE.registeredMark;
       </nav>
     </div>
     <div class="site-footer__base">
-      <p><strong>{SITE.business.name}</strong> · ABN {SITE.business.abn}<br />{SITE.business.address}<br /><a href={`tel:${SITE.business.tel}`}>{SITE.business.mobile}</a></p>
+      <p><strong>{SITE.business.name}</strong> · ABN {SITE.business.abn}<br /><a href="/contact/">Contact KEVOS®</a></p>
       <p>© {year} {SITE.name}. All rights reserved. {SITE.name} is a registered Australian trade mark, <a href={tm.record} target="_blank" rel="noopener noreferrer" data-cta="footer-trade-mark">No. {tm.tradeMark}<span class="visually-hidden"> (IP Australia record, opens in a new tab)</span></a>.</p>
       <nav aria-label="Legal">
         <ul class="site-footer__legal">{FOOTER_NAV.legal.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>

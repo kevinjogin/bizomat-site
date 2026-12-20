@@ -1,5 +1,5 @@
 {
- "batch": "106, 107",
+ "batch": "106, 107, 107B, 109",
  "nodes": [
   {
    "id": "critical-path-scheduling-by-the-numbers",
@@ -128,6 +128,110 @@
   {
    "id": "training-block-taper",
    "type": "tool"
+  },
+  {
+   "id": "resource-levelling-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "prospective-fault-current-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "motor-starting-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "transformer-loading-and-losses-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "abc-and-xyz-inventory-classification-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "earned-schedule-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "resource-levelling",
+   "type": "tool"
+  },
+  {
+   "id": "prospective-fault-current",
+   "type": "tool"
+  },
+  {
+   "id": "motor-starting-voltage-dip",
+   "type": "tool"
+  },
+  {
+   "id": "transformer-loading-efficiency",
+   "type": "tool"
+  },
+  {
+   "id": "abc-xyz-classification",
+   "type": "tool"
+  },
+  {
+   "id": "earned-schedule-forecast",
+   "type": "tool"
+  },
+  {
+   "id": "gauge-rr-study",
+   "type": "tool"
+  },
+  {
+   "id": "customer-lifetime-value",
+   "type": "tool"
+  },
+  {
+   "id": "ups-battery-runtime",
+   "type": "tool"
+  },
+  {
+   "id": "off-grid-solar-sizing",
+   "type": "tool"
+  },
+  {
+   "id": "price-elasticity-profit",
+   "type": "tool"
+  },
+  {
+   "id": "critical-chain-buffers",
+   "type": "tool"
+  },
+  {
+   "id": "system-availability-redundancy",
+   "type": "tool"
+  },
+  {
+   "id": "strength-training-load",
+   "type": "tool"
+  },
+  {
+   "id": "gauge-repeatability-and-reproducibility-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "critical-chain-scheduling-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "ups-battery-runtime-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "off-grid-solar-and-batteries-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "price-elasticity-and-profit-by-the-numbers",
+   "type": "book"
+  },
+  {
+   "id": "strength-training-by-the-numbers",
+   "type": "book"
   }
  ],
  "edges": [
@@ -577,11 +681,367 @@
    "to": "ahp-decision-matrix",
    "type": "applies",
    "chapter": "weighting-and-scoring-options"
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "cpm-network-schedule",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": "why-resources-break-schedules"
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "cpm-network-schedule",
+   "type": "applies",
+   "chapter": "the-resource-histogram"
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": "smoothing-within-float"
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": "when-float-is-not-enough"
+  },
+  {
+   "from": "resource-levelling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": "levelling-on-real-projects"
+  },
+  {
+   "from": "prospective-fault-current-by-the-numbers",
+   "to": "prospective-fault-current",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "prospective-fault-current-by-the-numbers",
+   "to": "prospective-fault-current",
+   "type": "applies",
+   "chapter": "fault-current-at-each-point"
+  },
+  {
+   "from": "prospective-fault-current-by-the-numbers",
+   "to": "prospective-fault-current",
+   "type": "applies",
+   "chapter": "peak-current-and-x-r"
+  },
+  {
+   "from": "motor-starting-by-the-numbers",
+   "to": "motor-starting-voltage-dip",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "motor-starting-by-the-numbers",
+   "to": "prospective-fault-current",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "motor-starting-by-the-numbers",
+   "to": "motor-starting-voltage-dip",
+   "type": "applies",
+   "chapter": "modelling-a-direct-on-line-start"
+  },
+  {
+   "from": "motor-starting-by-the-numbers",
+   "to": "motor-starting-voltage-dip",
+   "type": "applies",
+   "chapter": "supply-strength-and-cable-length"
+  },
+  {
+   "from": "motor-starting-by-the-numbers",
+   "to": "motor-starting-voltage-dip",
+   "type": "applies",
+   "chapter": "reduced-voltage-starters"
+  },
+  {
+   "from": "transformer-loading-and-losses-by-the-numbers",
+   "to": "transformer-loading-efficiency",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "transformer-loading-and-losses-by-the-numbers",
+   "to": "transformer-loading-efficiency",
+   "type": "applies",
+   "chapter": "efficiency-at-each-load"
+  },
+  {
+   "from": "transformer-loading-and-losses-by-the-numbers",
+   "to": "transformer-loading-efficiency",
+   "type": "applies",
+   "chapter": "all-day-efficiency-and-loss-cost"
+  },
+  {
+   "from": "transformer-loading-and-losses-by-the-numbers",
+   "to": "transformer-loading-efficiency",
+   "type": "applies",
+   "chapter": "voltage-regulation-and-overload"
+  },
+  {
+   "from": "transformer-loading-and-losses-by-the-numbers",
+   "to": "transformer-loading-efficiency",
+   "type": "applies",
+   "chapter": "comparing-transformers-by-lifetime-losses"
+  },
+  {
+   "from": "abc-and-xyz-inventory-classification-by-the-numbers",
+   "to": "abc-xyz-classification",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "abc-and-xyz-inventory-classification-by-the-numbers",
+   "to": "abc-xyz-classification",
+   "type": "applies",
+   "chapter": "abc-by-annual-usage-value"
+  },
+  {
+   "from": "abc-and-xyz-inventory-classification-by-the-numbers",
+   "to": "abc-xyz-classification",
+   "type": "applies",
+   "chapter": "combined-classes-and-policies"
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-schedule-forecast",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-value-check",
+   "type": "applies",
+   "chapter": null
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-schedule-forecast",
+   "type": "applies",
+   "chapter": "calculating-earned-schedule"
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-schedule-forecast",
+   "type": "applies",
+   "chapter": "time-based-indicators"
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-value-check",
+   "type": "applies",
+   "chapter": "time-based-indicators"
+  },
+  {
+   "from": "earned-schedule-by-the-numbers",
+   "to": "earned-schedule-forecast",
+   "type": "applies",
+   "chapter": "forecasting-the-finish"
+  },
+  {
+   "from": "gauge-repeatability-and-reproducibility-by-the-numbers",
+   "to": "gauge-rr-study",
+   "type": "applies",
+   "chapter": "planning-and-running-the-study"
+  },
+  {
+   "from": "gauge-repeatability-and-reproducibility-by-the-numbers",
+   "to": "gauge-rr-study",
+   "type": "applies",
+   "chapter": "the-average-and-range-calculation"
+  },
+  {
+   "from": "gauge-repeatability-and-reproducibility-by-the-numbers",
+   "to": "gauge-rr-study",
+   "type": "applies",
+   "chapter": "reading-the-result"
+  },
+  {
+   "from": "gauge-repeatability-and-reproducibility-by-the-numbers",
+   "to": "gauge-rr-study",
+   "type": "applies",
+   "chapter": "improving-the-gauge-and-re-running"
+  },
+  {
+   "from": "critical-chain-scheduling-by-the-numbers",
+   "to": "cpm-network-schedule",
+   "type": "applies",
+   "chapter": "from-critical-path-to-critical-chain"
+  },
+  {
+   "from": "critical-chain-scheduling-by-the-numbers",
+   "to": "critical-chain-buffers",
+   "type": "applies",
+   "chapter": "from-critical-path-to-critical-chain"
+  },
+  {
+   "from": "critical-chain-scheduling-by-the-numbers",
+   "to": "resource-levelling",
+   "type": "applies",
+   "chapter": "from-critical-path-to-critical-chain"
+  },
+  {
+   "from": "critical-chain-scheduling-by-the-numbers",
+   "to": "critical-chain-buffers",
+   "type": "applies",
+   "chapter": "sizing-the-project-buffer"
+  },
+  {
+   "from": "critical-chain-scheduling-by-the-numbers",
+   "to": "critical-chain-buffers",
+   "type": "applies",
+   "chapter": "managing-with-buffer-zones"
+  },
+  {
+   "from": "ups-battery-runtime-by-the-numbers",
+   "to": "ups-battery-runtime",
+   "type": "applies",
+   "chapter": "what-a-ups-battery-must-do"
+  },
+  {
+   "from": "ups-battery-runtime-by-the-numbers",
+   "to": "ups-battery-runtime",
+   "type": "applies",
+   "chapter": "capacity-is-not-fixed"
+  },
+  {
+   "from": "ups-battery-runtime-by-the-numbers",
+   "to": "ups-battery-runtime",
+   "type": "applies",
+   "chapter": "derating-for-age-and-temperature"
+  },
+  {
+   "from": "ups-battery-runtime-by-the-numbers",
+   "to": "ups-battery-runtime",
+   "type": "applies",
+   "chapter": "sizing-for-the-required-autonomy"
+  },
+  {
+   "from": "ups-battery-runtime-by-the-numbers",
+   "to": "ups-battery-runtime",
+   "type": "applies",
+   "chapter": "keeping-the-autonomy"
+  },
+  {
+   "from": "off-grid-solar-and-batteries-by-the-numbers",
+   "to": "off-grid-solar-sizing",
+   "type": "applies",
+   "chapter": "the-daily-energy-budget"
+  },
+  {
+   "from": "off-grid-solar-and-batteries-by-the-numbers",
+   "to": "off-grid-solar-sizing",
+   "type": "applies",
+   "chapter": "sizing-the-array"
+  },
+  {
+   "from": "off-grid-solar-and-batteries-by-the-numbers",
+   "to": "off-grid-solar-sizing",
+   "type": "applies",
+   "chapter": "sizing-the-battery-bank"
+  },
+  {
+   "from": "off-grid-solar-and-batteries-by-the-numbers",
+   "to": "off-grid-solar-sizing",
+   "type": "applies",
+   "chapter": "generators-growth-and-checking-the-design"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "break-even",
+   "type": "applies",
+   "chapter": "contribution-not-revenue"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "price-elasticity-profit",
+   "type": "applies",
+   "chapter": "the-break-even-volume-change"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "price-elasticity-profit",
+   "type": "applies",
+   "chapter": "measuring-price-elasticity"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "price-elasticity-profit",
+   "type": "applies",
+   "chapter": "demand-curves-and-the-most-profitable-price"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "customer-lifetime-value",
+   "type": "applies",
+   "chapter": "pricing-decisions-in-practice"
+  },
+  {
+   "from": "price-elasticity-and-profit-by-the-numbers",
+   "to": "price-elasticity-profit",
+   "type": "applies",
+   "chapter": "pricing-decisions-in-practice"
+  },
+  {
+   "from": "strength-training-by-the-numbers",
+   "to": "strength-training-load",
+   "type": "applies",
+   "chapter": "load-and-the-one-repetition-maximum"
+  },
+  {
+   "from": "strength-training-by-the-numbers",
+   "to": "strength-training-load",
+   "type": "applies",
+   "chapter": "sets-reps-and-weekly-volume"
+  },
+  {
+   "from": "strength-training-by-the-numbers",
+   "to": "strength-training-load",
+   "type": "applies",
+   "chapter": "progressive-overload-and-planning"
+  },
+  {
+   "from": "strength-training-by-the-numbers",
+   "to": "strength-training-load",
+   "type": "applies",
+   "chapter": "staying-safe-and-sticking-with-it"
+  },
+  {
+   "from": "pricing-margins-and-profitability",
+   "to": "customer-lifetime-value",
+   "type": "applies",
+   "chapter": "customer-lifetime-value-acquisition-cost-and-retention"
+  },
+  {
+   "from": "breakdowns-and-buffers-by-the-numbers",
+   "to": "system-availability-redundancy",
+   "type": "applies",
+   "chapter": "redundancy-and-the-time-to-first-failure"
   }
  ],
  "categories": {
   "Projects": [
-   "critical-path-scheduling-by-the-numbers"
+   "critical-path-scheduling-by-the-numbers",
+   "resource-levelling-by-the-numbers",
+   "earned-schedule-by-the-numbers"
   ],
   "Business": [
    "weighted-decisions-by-the-numbers",
@@ -589,12 +1049,16 @@
    "cost-of-capital-and-hurdle-rates"
   ],
   "Manufacturing": [
-   "failure-mode-and-effects-analysis-by-the-numbers"
+   "failure-mode-and-effects-analysis-by-the-numbers",
+   "abc-and-xyz-inventory-classification-by-the-numbers"
   ],
   "Engineering": [
    "voltage-drop-by-the-numbers",
    "power-factor-correction-by-the-numbers",
-   "lighting-by-the-lumen-method"
+   "lighting-by-the-lumen-method",
+   "prospective-fault-current-by-the-numbers",
+   "motor-starting-by-the-numbers",
+   "transformer-loading-and-losses-by-the-numbers"
   ],
   "Medical": [
    "shingles-and-eczema-a-plain-language-guide"

@@ -9,7 +9,8 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { APP_LINKS } from '../src/config/platform.ts';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+import { fileURLToPath } from 'node:url';
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PAGES = /kevos\.com\/cad\/(login|dashboard|docs|overview|assistant|solidworks|tools|history|settings|admin|download)\b/;
 
 function files(dir: string, out: string[] = []): string[] {

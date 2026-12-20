@@ -3,10 +3,10 @@
 import type { ContactInput } from '../../lib/contact.ts';
 
 /** The public contact address, as the site shows it (SITE.email in src/config/site.ts; a test keeps them equal). */
-export const CONTACT_EMAIL = 'info@bizomat.ai';
+export const CONTACT_EMAIL = 'info@kevos.com';
 /** Where Cloudflare's email binding delivers enquiries: the binding only sends to wrangler.toml's destination_address. */
-export const CONTACT_RECIPIENT = 'kevin@kevos.com';
-export const CONTACT_SENDER = 'contact-form@kevos.com';
+export const CONTACT_RECIPIENT = CONTACT_EMAIL;
+export const CONTACT_SENDER = 'contact-form@notify.kevos.com';
 export const CONTACT_FAILURE = `Your message could not be sent. Please try again or email ${CONTACT_EMAIL}.`;
 
 export interface ContactEmail {

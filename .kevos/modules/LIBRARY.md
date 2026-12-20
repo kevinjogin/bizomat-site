@@ -74,3 +74,41 @@ Status: VALIDATED on the branch. Not deployed. Covers use the new motifs `stride
   was not used.
 - Figure syntax that fails silently: checklist `+` is Do and `x` is Avoid; `decision` needs `question:` and
   `answer|bold|detail` items; `balance` needs `left:` and `right:` headings.
+
+## Batch 107, second set (21 Dec 2026, pull request 211, branch `claude/kevos-batch-107`)
+
+| Slug | Category | Chapters | Linked tools |
+| --- | --- | --- | --- |
+| resource-levelling-by-the-numbers | Projects | 5 | resource-levelling, cpm-network-schedule |
+| prospective-fault-current-by-the-numbers | Engineering | 5 | prospective-fault-current |
+| motor-starting-by-the-numbers | Engineering | 5 | motor-starting-voltage-dip, prospective-fault-current |
+| transformer-loading-and-losses-by-the-numbers | Engineering | 5 | transformer-loading-efficiency |
+| abc-and-xyz-inventory-classification-by-the-numbers | Manufacturing | 5 | abc-xyz-classification |
+| earned-schedule-by-the-numbers | Projects | 5 | earned-schedule-forecast, earned-value-check |
+
+229 authored publications with the first set. Status: VALIDATED on the branch; merge and deployment approved by the owner.
+The Pareto book and the running guide of this set were withdrawn: batch 108 (pull request 213) has its own
+*Pareto Analysis by the Numbers*, and the first set already covers running by heart rate and race prediction.
+
+## Rules learned in batch 107, second set
+
+- A `matrix` figure draws a 2 × 2 grid; use a Markdown table for a 3 × 3 matrix.
+- Owner-supplied personal notes are used anonymised, without personal links, other people's names or results.
+
+## Batch 109 books (21 Dec 2026, branch `claude/kevos-batch-109`)
+
+| Slug | Category | Chapters | Linked tools |
+| --- | --- | --- | --- |
+| gauge-repeatability-and-reproducibility-by-the-numbers | Manufacturing | 5 | gauge-rr-study |
+| critical-chain-scheduling-by-the-numbers | Projects | 5 | critical-chain-buffers, cpm-network-schedule, resource-levelling |
+| ups-battery-runtime-by-the-numbers | Engineering | 5 | ups-battery-runtime |
+| off-grid-solar-and-batteries-by-the-numbers | Engineering | 5 | off-grid-solar-sizing |
+| price-elasticity-and-profit-by-the-numbers | Business | 5 | price-elasticity-profit, customer-lifetime-value, break-even |
+| strength-training-by-the-numbers | Sport and Fitness | 6 | strength-training-load |
+
+Status: VALIDATED on the branch; deployment waits for the owner's yes.
+
+- Batch 109: check `src/utils/reados-covers.ts` for clashes with a two-pass check (the hash cover of a new slug can
+  match an existing book); give each new book a free motif and tone in SPECIAL_COVERS.
+- Batch 109: customer lifetime value and system availability got tools only, linked to existing reading by reviewed
+  entries, to avoid duplicate books.

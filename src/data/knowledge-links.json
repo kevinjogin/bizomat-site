@@ -12427,6 +12427,610 @@
    "note": "Turns pairwise comparisons into criteria weights with a consistency check and scores the options against them.",
    "status": "approved",
    "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "chapter": "why-resources-break-schedules",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "chapter": "the-resource-histogram",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "chapter": "smoothing-within-float",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "chapter": "when-float-is-not-enough",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/resource-levelling-by-the-numbers",
+   "chapter": "levelling-on-real-projects",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/prospective-fault-current-by-the-numbers",
+   "tool": "prospective-fault-current",
+   "type": "applies",
+   "note": "Adds network, transformer and cable impedances and gives the three-phase fault current, X/R ratio, peak factor and peak current at the transformer and the switchboard, checked against breaking capacities.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/prospective-fault-current-by-the-numbers",
+   "chapter": "fault-current-at-each-point",
+   "tool": "prospective-fault-current",
+   "type": "applies",
+   "note": "Adds network, transformer and cable impedances and gives the three-phase fault current, X/R ratio, peak factor and peak current at the transformer and the switchboard, checked against breaking capacities.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/prospective-fault-current-by-the-numbers",
+   "chapter": "peak-current-and-x-r",
+   "tool": "prospective-fault-current",
+   "type": "applies",
+   "note": "Adds network, transformer and cable impedances and gives the three-phase fault current, X/R ratio, peak factor and peak current at the transformer and the switchboard, checked against breaking capacities.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/motor-starting-by-the-numbers",
+   "tool": "motor-starting-voltage-dip",
+   "type": "applies",
+   "note": "Predicts starting current, switchboard dip, starter voltage and starting torque for direct-on-line, star-delta, autotransformer and soft starters side by side.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/motor-starting-by-the-numbers",
+   "tool": "prospective-fault-current",
+   "type": "applies",
+   "note": "Adds network, transformer and cable impedances and gives the three-phase fault current, X/R ratio, peak factor and peak current at the transformer and the switchboard, checked against breaking capacities.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/motor-starting-by-the-numbers",
+   "chapter": "modelling-a-direct-on-line-start",
+   "tool": "motor-starting-voltage-dip",
+   "type": "applies",
+   "note": "Predicts starting current, switchboard dip, starter voltage and starting torque for direct-on-line, star-delta, autotransformer and soft starters side by side.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/motor-starting-by-the-numbers",
+   "chapter": "supply-strength-and-cable-length",
+   "tool": "motor-starting-voltage-dip",
+   "type": "applies",
+   "note": "Predicts starting current, switchboard dip, starter voltage and starting torque for direct-on-line, star-delta, autotransformer and soft starters side by side.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/motor-starting-by-the-numbers",
+   "chapter": "reduced-voltage-starters",
+   "tool": "motor-starting-voltage-dip",
+   "type": "applies",
+   "note": "Predicts starting current, switchboard dip, starter voltage and starting torque for direct-on-line, star-delta, autotransformer and soft starters side by side.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/transformer-loading-and-losses-by-the-numbers",
+   "tool": "transformer-loading-efficiency",
+   "type": "applies",
+   "note": "Works out loading, efficiency per period, the load of maximum efficiency, all-day efficiency, yearly loss cost and regulation from a daily load profile.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/transformer-loading-and-losses-by-the-numbers",
+   "chapter": "efficiency-at-each-load",
+   "tool": "transformer-loading-efficiency",
+   "type": "applies",
+   "note": "Works out loading, efficiency per period, the load of maximum efficiency, all-day efficiency, yearly loss cost and regulation from a daily load profile.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/transformer-loading-and-losses-by-the-numbers",
+   "chapter": "all-day-efficiency-and-loss-cost",
+   "tool": "transformer-loading-efficiency",
+   "type": "applies",
+   "note": "Works out loading, efficiency per period, the load of maximum efficiency, all-day efficiency, yearly loss cost and regulation from a daily load profile.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/transformer-loading-and-losses-by-the-numbers",
+   "chapter": "voltage-regulation-and-overload",
+   "tool": "transformer-loading-efficiency",
+   "type": "applies",
+   "note": "Works out loading, efficiency per period, the load of maximum efficiency, all-day efficiency, yearly loss cost and regulation from a daily load profile.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/transformer-loading-and-losses-by-the-numbers",
+   "chapter": "comparing-transformers-by-lifetime-losses",
+   "tool": "transformer-loading-efficiency",
+   "type": "applies",
+   "note": "Works out loading, efficiency per period, the load of maximum efficiency, all-day efficiency, yearly loss cost and regulation from a daily load profile.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/abc-and-xyz-inventory-classification-by-the-numbers",
+   "tool": "abc-xyz-classification",
+   "type": "applies",
+   "note": "Ranks up to eight items by annual usage value and demand variability and gives each its ABC, XYZ and combined class with a suggested policy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/abc-and-xyz-inventory-classification-by-the-numbers",
+   "chapter": "abc-by-annual-usage-value",
+   "tool": "abc-xyz-classification",
+   "type": "applies",
+   "note": "Ranks up to eight items by annual usage value and demand variability and gives each its ABC, XYZ and combined class with a suggested policy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/abc-and-xyz-inventory-classification-by-the-numbers",
+   "chapter": "combined-classes-and-policies",
+   "tool": "abc-xyz-classification",
+   "type": "applies",
+   "note": "Ranks up to eight items by annual usage value and demand variability and gives each its ABC, XYZ and combined class with a suggested policy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "tool": "earned-schedule-forecast",
+   "type": "applies",
+   "note": "Calculates earned schedule, SPI(t), SV(t), the forecast duration and TSPI(t) from a planned value curve, with the cost-based indices for comparison.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "tool": "earned-value-check",
+   "type": "applies",
+   "note": "Gives the cost-based earned value indicators: cost and schedule variance, CPI, SPI, estimate at completion and TCPI.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "chapter": "calculating-earned-schedule",
+   "tool": "earned-schedule-forecast",
+   "type": "applies",
+   "note": "Calculates earned schedule, SPI(t), SV(t), the forecast duration and TSPI(t) from a planned value curve, with the cost-based indices for comparison.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "chapter": "time-based-indicators",
+   "tool": "earned-schedule-forecast",
+   "type": "applies",
+   "note": "Calculates earned schedule, SPI(t), SV(t), the forecast duration and TSPI(t) from a planned value curve, with the cost-based indices for comparison.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "chapter": "time-based-indicators",
+   "tool": "earned-value-check",
+   "type": "applies",
+   "note": "Gives the cost-based earned value indicators: cost and schedule variance, CPI, SPI, estimate at completion and TCPI.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/earned-schedule-by-the-numbers",
+   "chapter": "forecasting-the-finish",
+   "tool": "earned-schedule-forecast",
+   "type": "applies",
+   "note": "Calculates earned schedule, SPI(t), SV(t), the forecast duration and TSPI(t) from a planned value curve, with the cost-based indices for comparison.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/gauge-repeatability-and-reproducibility-by-the-numbers",
+   "tool": "gauge-rr-study",
+   "type": "applies",
+   "note": "Turns the average ranges and averages of a crossed gauge study into repeatability, reproducibility, gauge R&R, part variation, shares of total variation and tolerance, and the number of distinct categories.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/gauge-repeatability-and-reproducibility-by-the-numbers",
+   "chapter": "planning-and-running-the-study",
+   "tool": "gauge-rr-study",
+   "type": "applies",
+   "note": "Turns the average ranges and averages of a crossed gauge study into repeatability, reproducibility, gauge R&R, part variation, shares of total variation and tolerance, and the number of distinct categories.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/gauge-repeatability-and-reproducibility-by-the-numbers",
+   "chapter": "the-average-and-range-calculation",
+   "tool": "gauge-rr-study",
+   "type": "applies",
+   "note": "Turns the average ranges and averages of a crossed gauge study into repeatability, reproducibility, gauge R&R, part variation, shares of total variation and tolerance, and the number of distinct categories.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/gauge-repeatability-and-reproducibility-by-the-numbers",
+   "chapter": "reading-the-result",
+   "tool": "gauge-rr-study",
+   "type": "applies",
+   "note": "Turns the average ranges and averages of a crossed gauge study into repeatability, reproducibility, gauge R&R, part variation, shares of total variation and tolerance, and the number of distinct categories.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/gauge-repeatability-and-reproducibility-by-the-numbers",
+   "chapter": "improving-the-gauge-and-re-running",
+   "tool": "gauge-rr-study",
+   "type": "applies",
+   "note": "Turns the average ranges and averages of a crossed gauge study into repeatability, reproducibility, gauge R&R, part variation, shares of total variation and tolerance, and the number of distinct categories.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-chain-scheduling-by-the-numbers",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-chain-scheduling-by-the-numbers",
+   "tool": "critical-chain-buffers",
+   "type": "applies",
+   "note": "Sizes a project buffer by the root square and cut and paste methods from safe and aggressive task durations, and reports the deadline margin, buffer zone and burn ratio.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-chain-scheduling-by-the-numbers",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-chain-scheduling-by-the-numbers",
+   "chapter": "from-critical-path-to-critical-chain",
+   "tool": "cpm-network-schedule",
+   "type": "applies",
+   "note": "Runs the forward and backward pass for up to eight activities and reports the duration, total and free float, critical activities and the margin to a deadline.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-chain-scheduling-by-the-numbers",
+   "chapter": "from-critical-path-to-critical-chain",
+   "tool": "critical-chain-buffers",
+   "type": "applies",
+   "note": "Sizes a project buffer by the root square and cut and paste methods from safe and aggressive task durations, and reports the deadline margin, buffer zone and burn ratio.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-chain-scheduling-by-the-numbers",
+   "chapter": "from-critical-path-to-critical-chain",
+   "tool": "resource-levelling",
+   "type": "applies",
+   "note": "Builds the daily resource histogram of up to eight activities and finds the lowest-peak, smoothest schedule within float without moving the finish date.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-chain-scheduling-by-the-numbers",
+   "chapter": "sizing-the-project-buffer",
+   "tool": "critical-chain-buffers",
+   "type": "applies",
+   "note": "Sizes a project buffer by the root square and cut and paste methods from safe and aggressive task durations, and reports the deadline margin, buffer zone and burn ratio.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-chain-scheduling-by-the-numbers",
+   "chapter": "managing-with-buffer-zones",
+   "tool": "critical-chain-buffers",
+   "type": "applies",
+   "note": "Sizes a project buffer by the root square and cut and paste methods from safe and aggressive task durations, and reports the deadline margin, buffer zone and burn ratio.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/ups-battery-runtime-by-the-numbers",
+   "tool": "ups-battery-runtime",
+   "type": "applies",
+   "note": "Works out UPS battery current, runtime with Peukert’s law and ageing and temperature factors, and the capacity or strings needed for a required autonomy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/ups-battery-runtime-by-the-numbers",
+   "chapter": "what-a-ups-battery-must-do",
+   "tool": "ups-battery-runtime",
+   "type": "applies",
+   "note": "Works out UPS battery current, runtime with Peukert’s law and ageing and temperature factors, and the capacity or strings needed for a required autonomy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/ups-battery-runtime-by-the-numbers",
+   "chapter": "capacity-is-not-fixed",
+   "tool": "ups-battery-runtime",
+   "type": "applies",
+   "note": "Works out UPS battery current, runtime with Peukert’s law and ageing and temperature factors, and the capacity or strings needed for a required autonomy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/ups-battery-runtime-by-the-numbers",
+   "chapter": "derating-for-age-and-temperature",
+   "tool": "ups-battery-runtime",
+   "type": "applies",
+   "note": "Works out UPS battery current, runtime with Peukert’s law and ageing and temperature factors, and the capacity or strings needed for a required autonomy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/ups-battery-runtime-by-the-numbers",
+   "chapter": "sizing-for-the-required-autonomy",
+   "tool": "ups-battery-runtime",
+   "type": "applies",
+   "note": "Works out UPS battery current, runtime with Peukert’s law and ageing and temperature factors, and the capacity or strings needed for a required autonomy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/ups-battery-runtime-by-the-numbers",
+   "chapter": "keeping-the-autonomy",
+   "tool": "ups-battery-runtime",
+   "type": "applies",
+   "note": "Works out UPS battery current, runtime with Peukert’s law and ageing and temperature factors, and the capacity or strings needed for a required autonomy.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/off-grid-solar-and-batteries-by-the-numbers",
+   "tool": "off-grid-solar-sizing",
+   "type": "applies",
+   "note": "Sizes a stand-alone solar array and battery bank from daily energy use, design-month peak sun hours, derating, days of autonomy and depth of discharge.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/off-grid-solar-and-batteries-by-the-numbers",
+   "chapter": "the-daily-energy-budget",
+   "tool": "off-grid-solar-sizing",
+   "type": "applies",
+   "note": "Sizes a stand-alone solar array and battery bank from daily energy use, design-month peak sun hours, derating, days of autonomy and depth of discharge.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/off-grid-solar-and-batteries-by-the-numbers",
+   "chapter": "sizing-the-array",
+   "tool": "off-grid-solar-sizing",
+   "type": "applies",
+   "note": "Sizes a stand-alone solar array and battery bank from daily energy use, design-month peak sun hours, derating, days of autonomy and depth of discharge.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/off-grid-solar-and-batteries-by-the-numbers",
+   "chapter": "sizing-the-battery-bank",
+   "tool": "off-grid-solar-sizing",
+   "type": "applies",
+   "note": "Sizes a stand-alone solar array and battery bank from daily energy use, design-month peak sun hours, derating, days of autonomy and depth of discharge.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/off-grid-solar-and-batteries-by-the-numbers",
+   "chapter": "generators-growth-and-checking-the-design",
+   "tool": "off-grid-solar-sizing",
+   "type": "applies",
+   "note": "Sizes a stand-alone solar array and battery bank from daily energy use, design-month peak sun hours, derating, days of autonomy and depth of discharge.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/price-elasticity-and-profit-by-the-numbers",
+   "tool": "break-even",
+   "type": "applies",
+   "note": "Calculates contribution per unit and the break-even volume and revenue.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/price-elasticity-and-profit-by-the-numbers",
+   "tool": "customer-lifetime-value",
+   "type": "applies",
+   "note": "Discounts an average customer’s margin with a yearly retention rate into lifetime value, and compares it with the cost of winning the customer.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/price-elasticity-and-profit-by-the-numbers",
+   "tool": "price-elasticity-profit",
+   "type": "applies",
+   "note": "Gives the volume and profit at a proposed price from a price elasticity, the break-even volume change and the most profitable price on a straight-line or constant-elasticity demand curve.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/price-elasticity-and-profit-by-the-numbers",
+   "chapter": "contribution-not-revenue",
+   "tool": "break-even",
+   "type": "applies",
+   "note": "Calculates contribution per unit and the break-even volume and revenue.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/price-elasticity-and-profit-by-the-numbers",
+   "chapter": "the-break-even-volume-change",
+   "tool": "price-elasticity-profit",
+   "type": "applies",
+   "note": "Gives the volume and profit at a proposed price from a price elasticity, the break-even volume change and the most profitable price on a straight-line or constant-elasticity demand curve.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/price-elasticity-and-profit-by-the-numbers",
+   "chapter": "measuring-price-elasticity",
+   "tool": "price-elasticity-profit",
+   "type": "applies",
+   "note": "Gives the volume and profit at a proposed price from a price elasticity, the break-even volume change and the most profitable price on a straight-line or constant-elasticity demand curve.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/price-elasticity-and-profit-by-the-numbers",
+   "chapter": "demand-curves-and-the-most-profitable-price",
+   "tool": "price-elasticity-profit",
+   "type": "applies",
+   "note": "Gives the volume and profit at a proposed price from a price elasticity, the break-even volume change and the most profitable price on a straight-line or constant-elasticity demand curve.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/price-elasticity-and-profit-by-the-numbers",
+   "chapter": "pricing-decisions-in-practice",
+   "tool": "customer-lifetime-value",
+   "type": "applies",
+   "note": "Discounts an average customer’s margin with a yearly retention rate into lifetime value, and compares it with the cost of winning the customer.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/price-elasticity-and-profit-by-the-numbers",
+   "chapter": "pricing-decisions-in-practice",
+   "tool": "price-elasticity-profit",
+   "type": "applies",
+   "note": "Gives the volume and profit at a proposed price from a price elasticity, the break-even volume change and the most profitable price on a straight-line or constant-elasticity demand curve.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/strength-training-by-the-numbers",
+   "tool": "strength-training-load",
+   "type": "applies",
+   "note": "Estimates a one-repetition maximum from a set with reps in reserve, and gives the training load for target sets, hard sets a week and weekly volume load.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/strength-training-by-the-numbers",
+   "chapter": "load-and-the-one-repetition-maximum",
+   "tool": "strength-training-load",
+   "type": "applies",
+   "note": "Estimates a one-repetition maximum from a set with reps in reserve, and gives the training load for target sets, hard sets a week and weekly volume load.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/strength-training-by-the-numbers",
+   "chapter": "sets-reps-and-weekly-volume",
+   "tool": "strength-training-load",
+   "type": "applies",
+   "note": "Estimates a one-repetition maximum from a set with reps in reserve, and gives the training load for target sets, hard sets a week and weekly volume load.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/strength-training-by-the-numbers",
+   "chapter": "progressive-overload-and-planning",
+   "tool": "strength-training-load",
+   "type": "applies",
+   "note": "Estimates a one-repetition maximum from a set with reps in reserve, and gives the training load for target sets, hard sets a week and weekly volume load.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/strength-training-by-the-numbers",
+   "chapter": "staying-safe-and-sticking-with-it",
+   "tool": "strength-training-load",
+   "type": "applies",
+   "note": "Estimates a one-repetition maximum from a set with reps in reserve, and gives the training load for target sets, hard sets a week and weekly volume load.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "collection/pricing-margins-and-profitability",
+   "chapter": "customer-lifetime-value-acquisition-cost-and-retention",
+   "tool": "customer-lifetime-value",
+   "type": "applies",
+   "note": "Discounts an average customer’s margin with a yearly retention rate into lifetime value, and compares it with the cost of winning the customer.",
+   "status": "approved",
+   "evidence": "review",
+   "reason": "Chapter explains customer lifetime value, acquisition cost, retention and churn with worked figures; tool calculates discounted lifetime value from margin and retention and compares it with acquisition cost."
+  },
+  {
+   "reados": "publication/breakdowns-and-buffers-by-the-numbers",
+   "chapter": "redundancy-and-the-time-to-first-failure",
+   "tool": "system-availability-redundancy",
+   "type": "applies",
+   "note": "Combines subsystems in series, each a k-out-of-n group of repairable units, into system availability, downtime a year and the weakest subsystem.",
+   "status": "approved",
+   "evidence": "review",
+   "reason": "Chapter models standby and redundant machines and their availability; tool calculates availability of k-out-of-n redundant subsystems in series."
   }
  ]
 }
