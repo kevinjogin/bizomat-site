@@ -58,3 +58,23 @@ Validation: `.kevos/knowledge/batch-107-reference.py` (independent, standard lib
 
 - Batch 107: exact searches in the browser carry a step limit and report when it is reached.
 - Batch 107: integer fields marked for sensitivity are skipped by the sensitivity table when ±10 % gives a non-integer.
+
+## Batch 108 tools (file `handbook108`, 1,121 tools in total)
+
+| Tool id | Category | What it calculates |
+| --- | --- | --- |
+| track-lane-stagger | Geometry | Line of running, lap length per lane, stagger and marking value for 200, 400, 800 m and relays (cut-in allowance) |
+| running-track-surface-quantities | Quoting | Oval area, overall size, lane line length and paint, surfacing volume, budget with contingency |
+| throw-release-range | Mechanics | Drag-free range, flight time, peak, best angle for the release height, gain from speed against angle |
+| jump-energy-height | Mechanics | Pole vault and high jump energy model: centre-of-mass rise, bar cleared, speed needed |
+| sprint-wind-drag | Mechanics | Air density from pressure and temperature, drag force and power with wind, change from still air |
+| combined-events-points | Mathematics | Decathlon and heptathlon points per event and total (IAAF 2001 tables formula) |
+| heats-and-lanes-allocation | Operations | Heats and sizes, qualifiers by place and time, serpentine seeding, track time for the round |
+| race-pace-splits | Planning | Speed, pace per km and lap, lap clock times with even or negative split, Riegel prediction |
+
+Validation: `.kevos/knowledge/batch-108-reference.py` and the batch 108 section of `tests/tools-calculators.test.ts`;
+records in `docs/reados/batch-108-validation.md`. `race-pace-splits` shares only the Riegel line with
+`running-pace-heart-rate` (batch 107); the two are cross-linked.
+
+- Batch 108: a stagger marking value rounds each bend's stagger up to the millimetre, which reproduces the World
+  Athletics plan; the exact stagger is shown beside it.

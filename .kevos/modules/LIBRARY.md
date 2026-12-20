@@ -66,3 +66,19 @@ Status: VALIDATED on the branch (unit tests, figure rendering, frontmatter limit
   used.
 - Batch 107: a `matrix` figure draws a 2 × 2 grid; use a Markdown table for a 3 × 3 matrix.
 - Batch 107: owner-supplied personal notes are used anonymised, without personal links, other people's names or results.
+
+## Batch 108 books (20 Dec 2026, branch `claude/kevos-batch-108`, based on `claude/kevos-batch-107`)
+
+| Slug | Category | Chapters | Linked tools |
+| --- | --- | --- | --- |
+| running-track-geometry-by-the-numbers | Engineering | 4 | track-lane-stagger, running-track-surface-quantities |
+| throws-and-jumps-by-the-numbers | Engineering | 4 | throw-release-range, jump-energy-height |
+| air-wind-and-pace-by-the-numbers | Engineering | 4 | sprint-wind-drag, race-pace-splits, running-pace-heart-rate |
+| running-an-athletics-meet-by-the-numbers | Projects | 4 | heats-and-lanes-allocation, combined-events-points, race-pace-splits |
+
+228 authored publications after batch 108. Status: VALIDATED on the branch; not deployed.
+
+- Batch 108: the supplied Athletics.pdf (UK Athletics, Know the Game; all rights reserved) guided topics only; an
+  8-word overlap scan against its OCR text found no shared runs.
+- Batch 108: two batches started in parallel sessions both named themselves 107; this one was renumbered 108 and
+  rebased. Check `git ls-remote origin 'refs/heads/claude/kevos-batch-*'` before naming a batch.

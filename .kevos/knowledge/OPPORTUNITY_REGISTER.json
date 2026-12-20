@@ -540,6 +540,101 @@
       "weightedScore": 3.0,
       "copyrightGate": "n/a",
       "lastUpdated": "2026-12-20"
+    },
+    {
+      "id": "OPP-108-01",
+      "title": "Running track geometry book with stagger and surfacing tools",
+      "category": "Engineering",
+      "status": "SELECTED, VALIDATED",
+      "notes": "Checks against the World Athletics marking plan.",
+      "scores": {
+        "usefulness": 4,
+        "knowledge": 4,
+        "resources": 4,
+        "complementary": 5,
+        "demand": 3,
+        "feasibility": 5,
+        "efficiency": 5
+      },
+      "weightedScore": 4.2,
+      "copyrightGate": "PASS: original text; source used as topic guide only",
+      "lastUpdated": "2026-12-20"
+    },
+    {
+      "id": "OPP-108-02",
+      "title": "Throws and jumps mechanics book with range and jump energy tools",
+      "category": "Engineering",
+      "status": "SELECTED, VALIDATED",
+      "notes": "Drag-free models with stated limits.",
+      "scores": {
+        "usefulness": 3,
+        "knowledge": 4,
+        "resources": 4,
+        "complementary": 5,
+        "demand": 3,
+        "feasibility": 5,
+        "efficiency": 5
+      },
+      "weightedScore": 3.95,
+      "copyrightGate": "PASS: original text; source used as topic guide only",
+      "lastUpdated": "2026-12-20"
+    },
+    {
+      "id": "OPP-108-03",
+      "title": "Air, wind and pace book with drag and pace split tools",
+      "category": "Engineering",
+      "status": "SELECTED, VALIDATED",
+      "notes": "Pace tool complements running-pace-heart-rate (batch 107).",
+      "scores": {
+        "usefulness": 3,
+        "knowledge": 4,
+        "resources": 4,
+        "complementary": 4,
+        "demand": 3,
+        "feasibility": 5,
+        "efficiency": 5
+      },
+      "weightedScore": 3.8,
+      "copyrightGate": "PASS: original text; source used as topic guide only",
+      "lastUpdated": "2026-12-20"
+    },
+    {
+      "id": "OPP-108-04",
+      "title": "Running an athletics meet book with heats and combined events tools",
+      "category": "Projects",
+      "status": "SELECTED, VALIDATED",
+      "notes": "Combined events totals match two public records.",
+      "scores": {
+        "usefulness": 4,
+        "knowledge": 3,
+        "resources": 4,
+        "complementary": 5,
+        "demand": 3,
+        "feasibility": 5,
+        "efficiency": 5
+      },
+      "weightedScore": 4.0,
+      "copyrightGate": "PASS: original text; source used as topic guide only",
+      "lastUpdated": "2026-12-20"
+    },
+    {
+      "id": "OPP-108-05",
+      "title": "Four more athletics books (hurdle spacing, relay changeovers, steeplechase water jump, field event sector setting-out)",
+      "category": "Engineering",
+      "status": "EVALUATED, DEFERRED",
+      "notes": "The single source is introductory; four books cover what it supports without repetition.",
+      "scores": {
+        "usefulness": 3,
+        "knowledge": 3,
+        "resources": 2,
+        "complementary": 3,
+        "demand": 2,
+        "feasibility": 4,
+        "efficiency": 5
+      },
+      "weightedScore": 2.95,
+      "copyrightGate": "PASS: original text; source used as topic guide only",
+      "lastUpdated": "2026-12-20"
     }
   ]
 }

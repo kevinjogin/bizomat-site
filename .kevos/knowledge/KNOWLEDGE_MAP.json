@@ -1,5 +1,5 @@
 {
-  "batch": "106, 107",
+  "batch": "106, 107, 108",
   "nodes": [
     {
       "id": "critical-path-scheduling-by-the-numbers",
@@ -131,6 +131,54 @@
     },
     {
       "id": "running-pace-heart-rate",
+      "type": "tool"
+    },
+    {
+      "id": "running-track-geometry-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "throws-and-jumps-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "air-wind-and-pace-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "running-an-athletics-meet-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "track-lane-stagger",
+      "type": "tool"
+    },
+    {
+      "id": "running-track-surface-quantities",
+      "type": "tool"
+    },
+    {
+      "id": "throw-release-range",
+      "type": "tool"
+    },
+    {
+      "id": "jump-energy-height",
+      "type": "tool"
+    },
+    {
+      "id": "sprint-wind-drag",
+      "type": "tool"
+    },
+    {
+      "id": "combined-events-points",
+      "type": "tool"
+    },
+    {
+      "id": "heats-and-lanes-allocation",
+      "type": "tool"
+    },
+    {
+      "id": "race-pace-splits",
       "type": "tool"
     }
   ],
@@ -629,13 +677,122 @@
       "to": "running-pace-heart-rate",
       "type": "applies",
       "chapter": "cadence-stride-and-form"
+    },
+    {
+      "from": "running-track-geometry-by-the-numbers",
+      "to": "track-lane-stagger",
+      "type": "applies",
+      "chapter": "anatomy-of-a-400-metre-track"
+    },
+    {
+      "from": "running-track-geometry-by-the-numbers",
+      "to": "track-lane-stagger",
+      "type": "applies",
+      "chapter": "staggers-and-the-break-line"
+    },
+    {
+      "from": "running-track-geometry-by-the-numbers",
+      "to": "track-lane-stagger",
+      "type": "applies",
+      "chapter": "setting-out-a-school-track"
+    },
+    {
+      "from": "running-track-geometry-by-the-numbers",
+      "to": "running-track-surface-quantities",
+      "type": "applies",
+      "chapter": "setting-out-a-school-track"
+    },
+    {
+      "from": "running-track-geometry-by-the-numbers",
+      "to": "running-track-surface-quantities",
+      "type": "applies",
+      "chapter": "surfacing-quantities-and-budgets"
+    },
+    {
+      "from": "throws-and-jumps-by-the-numbers",
+      "to": "throw-release-range",
+      "type": "applies",
+      "chapter": "projectiles-in-athletics"
+    },
+    {
+      "from": "throws-and-jumps-by-the-numbers",
+      "to": "throw-release-range",
+      "type": "applies",
+      "chapter": "the-best-release-angle"
+    },
+    {
+      "from": "throws-and-jumps-by-the-numbers",
+      "to": "jump-energy-height",
+      "type": "applies",
+      "chapter": "the-long-jump-as-a-projectile"
+    },
+    {
+      "from": "throws-and-jumps-by-the-numbers",
+      "to": "jump-energy-height",
+      "type": "applies",
+      "chapter": "the-vertical-jumps-and-energy"
+    },
+    {
+      "from": "air-wind-and-pace-by-the-numbers",
+      "to": "sprint-wind-drag",
+      "type": "applies",
+      "chapter": "air-resistance-on-a-runner"
+    },
+    {
+      "from": "air-wind-and-pace-by-the-numbers",
+      "to": "sprint-wind-drag",
+      "type": "applies",
+      "chapter": "wind-readings-and-the-record-limit"
+    },
+    {
+      "from": "air-wind-and-pace-by-the-numbers",
+      "to": "sprint-wind-drag",
+      "type": "applies",
+      "chapter": "altitude-and-air-density"
+    },
+    {
+      "from": "air-wind-and-pace-by-the-numbers",
+      "to": "race-pace-splits",
+      "type": "applies",
+      "chapter": "pace-plans-and-race-predictions"
+    },
+    {
+      "from": "running-an-athletics-meet-by-the-numbers",
+      "to": "heats-and-lanes-allocation",
+      "type": "applies",
+      "chapter": "rounds-heats-and-qualifiers"
+    },
+    {
+      "from": "running-an-athletics-meet-by-the-numbers",
+      "to": "heats-and-lanes-allocation",
+      "type": "applies",
+      "chapter": "building-the-meet-timetable"
+    },
+    {
+      "from": "running-an-athletics-meet-by-the-numbers",
+      "to": "combined-events-points",
+      "type": "applies",
+      "chapter": "scoring-the-combined-events"
+    },
+    {
+      "from": "running-an-athletics-meet-by-the-numbers",
+      "to": "race-pace-splits",
+      "type": "applies",
+      "chapter": "building-the-meet-timetable"
+    },
+    {
+      "from": "air-wind-and-pace-by-the-numbers",
+      "to": "running-pace-heart-rate",
+      "type": "complements",
+      "chapter": "pace-plans-and-race-predictions"
     }
   ],
   "categories": {
     "Projects": [
       "critical-path-scheduling-by-the-numbers",
       "resource-levelling-by-the-numbers",
-      "earned-schedule-by-the-numbers"
+      "earned-schedule-by-the-numbers",
+      "running-an-athletics-meet-by-the-numbers"
     ],
     "Business": [
       "weighted-decisions-by-the-numbers",
@@ -653,7 +810,10 @@
       "lighting-by-the-lumen-method",
       "prospective-fault-current-by-the-numbers",
       "motor-starting-by-the-numbers",
-      "transformer-loading-and-losses-by-the-numbers"
+      "transformer-loading-and-losses-by-the-numbers",
+      "running-track-geometry-by-the-numbers",
+      "throws-and-jumps-by-the-numbers",
+      "air-wind-and-pace-by-the-numbers"
     ],
     "Medical": [
       "shingles-and-eczema-a-plain-language-guide",

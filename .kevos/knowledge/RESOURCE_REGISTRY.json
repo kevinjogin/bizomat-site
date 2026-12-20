@@ -1,5 +1,5 @@
 {
-  "note": "Resources discovered and analysed for batches 106 and 107. Dropbox was not mined: no folder was named for this work.",
+  "note": "Resources discovered and analysed for batches 106 to 108. Dropbox was not mined: no folder was named for this work.",
   "resources": [
     {
       "id": "RES-0001",
@@ -194,6 +194,41 @@
       "author": "various",
       "source": "bibliographic references only",
       "category": "Engineering, Projects, Business, Health",
+      "licence": "cited only; no tables or text reproduced",
+      "access": "public bibliographic",
+      "extraction": "none",
+      "reliability": "high",
+      "processingStatus": "CITED",
+      "lastProcessed": "2026-12-20"
+    },
+    {
+      "id": "RES-0015",
+      "title": "Know the Game: Athletics (Key Techniques, Equipment, Advice for Learners, Rules of the Game)",
+      "author": "UK Athletics",
+      "edition": "undated, A & C Black; scanned library copy",
+      "source": "owner upload Athletics.pdf (60 pages, 58 MB), batch 108",
+      "category": "Sport (athletics)",
+      "subjects": [
+        "track events",
+        "field events",
+        "combined events",
+        "officials and rules"
+      ],
+      "licence": "all rights reserved (commercial book)",
+      "access": "owner-supplied; not for publication",
+      "extraction": "OCR text for topic discovery only",
+      "reliability": "medium: introductory guide, rules may be out of date",
+      "potentialBooks": 4,
+      "potentialTools": 8,
+      "processingStatus": "USED AS TOPIC GUIDE ONLY: no text, tables or illustrations reproduced; 0 shared 8-word runs with the new books and tools",
+      "lastProcessed": "2026-12-20"
+    },
+    {
+      "id": "RES-0016",
+      "title": "Published standards and papers cited by batch 108 (World Athletics Track and Field Facilities Manual 2019 and Competition and Technical Rules; IAAF Scoring Tables for Combined Events 2001/2004; Linthorne 2001; Linthorne, Guzman and Bridgett 2005; Lenz and Rappl 2010; Mureika 2000; Pugh 1970 and 1971; Riegel 1981)",
+      "author": "various",
+      "source": "bibliographic references only",
+      "category": "Sport engineering, event management",
       "licence": "cited only; no tables or text reproduced",
       "access": "public bibliographic",
       "extraction": "none",

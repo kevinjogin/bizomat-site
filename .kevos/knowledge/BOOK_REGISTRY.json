@@ -1,5 +1,5 @@
 {
-  "batch": "106, 107",
+  "batch": "106, 107, 108",
   "books": [
     {
       "id": "BOOK-106-01",
@@ -555,6 +555,146 @@
       "outstandingIssues": [
         "Owner editorial review",
         "Owner to confirm the anonymised use of the supplied running notes; consider a Health and fitness category"
+      ]
+    },
+    {
+      "id": "BOOK-108-01",
+      "slug": "running-track-geometry-by-the-numbers",
+      "title": "Running Track Geometry by the Numbers",
+      "category": "Engineering",
+      "audience": "Engineers, surveyors, facility managers, line-marking contractors, athletics officials and teachers who set out, check, maintain or budget for oval running tracks at clubs, schools and councils.",
+      "chapters": 4,
+      "sourceReferences": [
+        "Track and Field Facilities Manual, 400 m standard track marking plan",
+        "Know the Game: Athletics",
+        "Competition and Technical Rules"
+      ],
+      "relatedTools": [
+        "running-track-surface-quantities",
+        "track-lane-stagger"
+      ],
+      "relatedBooks": [
+        "/reados/publications/throws-and-jumps-by-the-numbers/",
+        "/reados/publications/running-an-athletics-meet-by-the-numbers/",
+        "/reados/publications/railway-track-geometry-by-the-numbers/",
+        "/reados/publications/drafting-geometry-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema, knowledge-link and cover tests pass; worked examples recalculated with the tools and the Python reference; no 8-word run shared with the source PDF (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed); status: published in metadata",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/running-track-geometry-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/running-track-geometry-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-108-02",
+      "slug": "throws-and-jumps-by-the-numbers",
+      "title": "Throws and Jumps by the Numbers",
+      "category": "Engineering",
+      "audience": "Coaches, athletes, physics and sports science teachers and students, and engineers who want to understand, measure and explain the mechanics of the throwing and jumping events.",
+      "chapters": 4,
+      "sourceReferences": [
+        "Optimum release angle in the shot put",
+        "Optimum take-off angle in the long jump",
+        "The optimal angle of release in shot put",
+        "Know the Game: Athletics"
+      ],
+      "relatedTools": [
+        "jump-energy-height",
+        "throw-release-range"
+      ],
+      "relatedBooks": [
+        "/reados/publications/running-track-geometry-by-the-numbers/",
+        "/reados/publications/air-wind-and-pace-by-the-numbers/",
+        "/reados/publications/vehicle-mechanics-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema, knowledge-link and cover tests pass; worked examples recalculated with the tools and the Python reference; no 8-word run shared with the source PDF (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed); status: published in metadata",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/throws-and-jumps-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/throws-and-jumps-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-108-03",
+      "slug": "air-wind-and-pace-by-the-numbers",
+      "title": "Air, Wind and Pace by the Numbers",
+      "category": "Engineering",
+      "audience": "Coaches, runners, athletics officials, and physics and sports science teachers and students who want to understand air resistance, wind readings and pacing with real numbers.",
+      "chapters": 4,
+      "sourceReferences": [
+        "A realistic quasi-physical model of the 100 metre dash",
+        "Oxygen intake in track and treadmill running with observations on the effect of air resistance",
+        "The influence of wind resistance in running and walking and the mechanical efficiency of work against horizontal or vertical forces",
+        "Athletic records and human endurance",
+        "Competition and Technical Rules"
+      ],
+      "relatedTools": [
+        "race-pace-splits",
+        "running-pace-heart-rate",
+        "sprint-wind-drag"
+      ],
+      "relatedBooks": [
+        "/reados/publications/throws-and-jumps-by-the-numbers/",
+        "/reados/publications/running-an-athletics-meet-by-the-numbers/",
+        "/reados/publications/vehicle-mechanics-by-the-numbers/",
+        "/reados/publications/running-by-heart-rate-pace-and-cadence/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema, knowledge-link and cover tests pass; worked examples recalculated with the tools and the Python reference; no 8-word run shared with the source PDF (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed); status: published in metadata",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/air-wind-and-pace-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/air-wind-and-pace-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-108-04",
+      "slug": "running-an-athletics-meet-by-the-numbers",
+      "title": "Running an Athletics Meet by the Numbers",
+      "category": "Projects",
+      "audience": "Meet directors, competition secretaries, officials, school sports coordinators and club volunteers who plan and run athletics competitions and publish their results.",
+      "chapters": 4,
+      "sourceReferences": [
+        "Competition and Technical Rules",
+        "IAAF Scoring Tables for Combined Events",
+        "Know the Game: Athletics"
+      ],
+      "relatedTools": [
+        "combined-events-points",
+        "heats-and-lanes-allocation",
+        "race-pace-splits"
+      ],
+      "relatedBooks": [
+        "/reados/publications/running-track-geometry-by-the-numbers/",
+        "/reados/publications/air-wind-and-pace-by-the-numbers/",
+        "/reados/publications/critical-path-scheduling-by-the-numbers/",
+        "/reados/publications/front-end-planning-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema, knowledge-link and cover tests pass; worked examples recalculated with the tools and the Python reference; no 8-word run shared with the source PDF (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed); status: published in metadata",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/running-an-athletics-meet-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/running-an-athletics-meet-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
       ]
     }
   ]

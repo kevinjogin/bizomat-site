@@ -1,5 +1,5 @@
 {
-  "batch": "106, 107",
+  "batch": "106, 107, 108",
   "tools": [
     {
       "id": "TOOL-106-01",
@@ -416,6 +416,201 @@
       "publicUrlIfVerified": null,
       "outstandingIssues": [
         "Browser check after build"
+      ]
+    },
+    {
+      "id": "TOOL-108-01",
+      "toolId": "track-lane-stagger",
+      "title": "Running Track Lane Staggers (Line of Running, Lap Length of Each Lane, 200 m to 4 × 400 m Starts)",
+      "category": "Geometry",
+      "files": [
+        "public/tools/data-handbook108.js",
+        "public/tools/calc-handbook108.js",
+        "public/tools/guides-handbook108.js",
+        "public/tools/inputs-handbook108.js"
+      ],
+      "inputs": 7,
+      "relatedBooks": [
+        "running-track-geometry-by-the-numbers"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "independent Python reference (.kevos/knowledge/batch-108-reference.py) matches; tests/tools-calculators.test.ts batch 108 section passes with boundary and invalid-input cases",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "plannedUrl": "https://kevos.com/tools/track-lane-stagger/",
+      "publicUrlIfVerified": null,
+      "outstandingIssues": []
+    },
+    {
+      "id": "TOOL-108-02",
+      "toolId": "running-track-surface-quantities",
+      "title": "Running Track Surface Quantities and Budget (Surfaced Area, Overall Size, Lane Line Length, Material Volume)",
+      "category": "Quoting",
+      "files": [
+        "public/tools/data-handbook108.js",
+        "public/tools/calc-handbook108.js",
+        "public/tools/guides-handbook108.js",
+        "public/tools/inputs-handbook108.js"
+      ],
+      "inputs": 10,
+      "relatedBooks": [
+        "running-track-geometry-by-the-numbers"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "independent Python reference (.kevos/knowledge/batch-108-reference.py) matches; tests/tools-calculators.test.ts batch 108 section passes with boundary and invalid-input cases",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "plannedUrl": "https://kevos.com/tools/running-track-surface-quantities/",
+      "publicUrlIfVerified": null,
+      "outstandingIssues": []
+    },
+    {
+      "id": "TOOL-108-03",
+      "toolId": "throw-release-range",
+      "title": "Shot Put and Throwing Range from Release Speed, Angle and Height (Flight Time, Peak Height, Best Angle)",
+      "category": "Mechanics",
+      "files": [
+        "public/tools/data-handbook108.js",
+        "public/tools/calc-handbook108.js",
+        "public/tools/guides-handbook108.js",
+        "public/tools/inputs-handbook108.js"
+      ],
+      "inputs": 5,
+      "relatedBooks": [
+        "throws-and-jumps-by-the-numbers"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "independent Python reference (.kevos/knowledge/batch-108-reference.py) matches; tests/tools-calculators.test.ts batch 108 section passes with boundary and invalid-input cases",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "plannedUrl": "https://kevos.com/tools/throw-release-range/",
+      "publicUrlIfVerified": null,
+      "outstandingIssues": []
+    },
+    {
+      "id": "TOOL-108-04",
+      "toolId": "jump-energy-height",
+      "title": "High Jump and Pole Vault Height from Take-off Speed (Energy Model, Highest Bar, Speed Needed for a Target Bar)",
+      "category": "Mechanics",
+      "files": [
+        "public/tools/data-handbook108.js",
+        "public/tools/calc-handbook108.js",
+        "public/tools/guides-handbook108.js",
+        "public/tools/inputs-handbook108.js"
+      ],
+      "inputs": 11,
+      "relatedBooks": [
+        "throws-and-jumps-by-the-numbers"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "independent Python reference (.kevos/knowledge/batch-108-reference.py) matches; tests/tools-calculators.test.ts batch 108 section passes with boundary and invalid-input cases",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "plannedUrl": "https://kevos.com/tools/jump-energy-height/",
+      "publicUrlIfVerified": null,
+      "outstandingIssues": []
+    },
+    {
+      "id": "TOOL-108-05",
+      "toolId": "sprint-wind-drag",
+      "title": "Sprinter Air Drag and Wind Reading (Drag Force and Power, Head or Tail Wind, Altitude, Legal Wind Check)",
+      "category": "Mechanics",
+      "files": [
+        "public/tools/data-handbook108.js",
+        "public/tools/calc-handbook108.js",
+        "public/tools/guides-handbook108.js",
+        "public/tools/inputs-handbook108.js"
+      ],
+      "inputs": 6,
+      "relatedBooks": [
+        "air-wind-and-pace-by-the-numbers"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "independent Python reference (.kevos/knowledge/batch-108-reference.py) matches; tests/tools-calculators.test.ts batch 108 section passes with boundary and invalid-input cases",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "plannedUrl": "https://kevos.com/tools/sprint-wind-drag/",
+      "publicUrlIfVerified": null,
+      "outstandingIssues": []
+    },
+    {
+      "id": "TOOL-108-06",
+      "toolId": "combined-events-points",
+      "title": "Decathlon and Heptathlon Points (Combined Events Scoring Formula, Points per Event, Gap to a Target Total)",
+      "category": "Mathematics",
+      "files": [
+        "public/tools/data-handbook108.js",
+        "public/tools/calc-handbook108.js",
+        "public/tools/guides-handbook108.js",
+        "public/tools/inputs-handbook108.js"
+      ],
+      "inputs": 22,
+      "relatedBooks": [
+        "running-an-athletics-meet-by-the-numbers"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "independent Python reference (.kevos/knowledge/batch-108-reference.py) matches; tests/tools-calculators.test.ts batch 108 section passes with boundary and invalid-input cases",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "plannedUrl": "https://kevos.com/tools/combined-events-points/",
+      "publicUrlIfVerified": null,
+      "outstandingIssues": []
+    },
+    {
+      "id": "TOOL-108-07",
+      "toolId": "heats-and-lanes-allocation",
+      "title": "Heats, Qualifiers and Seeding for a Track Race (Heat Sizes, Places and Fastest Losers, Serpentine Seeding, Session Time)",
+      "category": "Operations",
+      "files": [
+        "public/tools/data-handbook108.js",
+        "public/tools/calc-handbook108.js",
+        "public/tools/guides-handbook108.js",
+        "public/tools/inputs-handbook108.js"
+      ],
+      "inputs": 5,
+      "relatedBooks": [
+        "running-an-athletics-meet-by-the-numbers"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "independent Python reference (.kevos/knowledge/batch-108-reference.py) matches; tests/tools-calculators.test.ts batch 108 section passes with boundary and invalid-input cases",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "plannedUrl": "https://kevos.com/tools/heats-and-lanes-allocation/",
+      "publicUrlIfVerified": null,
+      "outstandingIssues": []
+    },
+    {
+      "id": "TOOL-108-08",
+      "toolId": "race-pace-splits",
+      "title": "Race Pace and Lap Splits (Even or Negative Split, Pace per Kilometre and per Lap, Riegel Time Prediction)",
+      "category": "Planning",
+      "files": [
+        "public/tools/data-handbook108.js",
+        "public/tools/calc-handbook108.js",
+        "public/tools/guides-handbook108.js",
+        "public/tools/inputs-handbook108.js"
+      ],
+      "inputs": 6,
+      "relatedBooks": [
+        "air-wind-and-pace-by-the-numbers",
+        "running-an-athletics-meet-by-the-numbers"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "independent Python reference (.kevos/knowledge/batch-108-reference.py) matches; tests/tools-calculators.test.ts batch 108 section passes with boundary and invalid-input cases",
+      "publicationStatus": "READY TO PUBLISH (on branch claude/kevos-batch-108; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "plannedUrl": "https://kevos.com/tools/race-pace-splits/",
+      "publicUrlIfVerified": null,
+      "outstandingIssues": [
+        "Overlaps running-pace-heart-rate only in the Riegel prediction; the two are cross-linked"
       ]
     }
   ]
