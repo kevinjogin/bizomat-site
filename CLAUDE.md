@@ -1,4 +1,22 @@
-# BIZOMAT platform: permanent project instructions
+# KEVOS® platform: permanent project instructions
+
+## Shared development memory (read first; owner's decision of 20 Dec 2026)
+
+KEVOS® (business: KEVOS & COMPANY, primary domain kevos.com) is the active brand; BIZOMAT and bizomat.ai are the former
+brand and domain. Where older sections below say BIZOMAT is the brand or describe hosting, the private memory is current.
+
+The shared memory for Claude Code and Codex, with the current state, infrastructure, decisions, known issues, roadmap,
+deployment queue and session handover, is kept in the private repository `kevinjogin/kevos-internal` (`.kevos/memory/`).
+This public repository holds only public-facing documentation and product code.
+
+- **Start:** read `kevos-internal/.kevos/memory/MASTER_CONTEXT.md`, `CURRENT_STATE.md` and `SESSION_HANDOVER.md`
+  (attach the repository if your session does not have it), then the rules in this file for the area you change.
+- **Owner's yes first:** production deploys, DNS, production migrations, credentials, deleting any resource, paid
+  upgrades, Dropbox permissions and destructive git operations.
+- **End:** record the session in `kevos-internal` (handover, development log, state, deployment queue).
+- Never write internal infrastructure details, ids, secrets or customer data into this public repository.
+
+## Earlier instructions (BIZOMAT era, 5 Nov to 14 Dec 2026)
 
 Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md` and, for Library content,
 `docs/KEVOS_READOS_PUBLISHING.md` before any change. Each application has its own instructions too:
