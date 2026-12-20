@@ -31,6 +31,22 @@ Validation: expected values from hand calculation and an independent Python impl
 (`.kevos/knowledge/batch-106-reference.py`, numpy eigen-solver for AHP); records in
 `.kevos/knowledge/FORMULA_REGISTRY.json` and `docs/reados/batch-106-validation.md`.
 
+## Batch 107 tools (file `handbook107`, 1,113 tools in total)
+
+| Tool id | Category | What it calculates |
+| --- | --- | --- |
+| pareto-analysis | Quality | Shares, cumulative shares and vital few by count and by cost (8 categories) |
+| resource-levelling | Projects | Early-start histogram and exact smoothing within float: peak, Σr², days over a limit (8 activities) |
+| prospective-fault-current | Engineering | Network, transformer and cable impedance; I″k, X/R, κ and i_p at two points; breaking capacity |
+| motor-starting-voltage-dip | Engineering | Starting current, board dip, starter voltage, torque; DOL, star-delta, autotransformer and soft starter compared |
+| transformer-loading-efficiency | Engineering | Loading, efficiency per period, maximum-efficiency load, all-day efficiency, loss cost, regulation |
+| abc-xyz-classification | Inventory | Annual usage value, ABC and XYZ classes, combined class and policy (8 items) |
+| earned-schedule-forecast | Projects | ES, SPI(t), SV(t), IEAC(t), TSPI(t), cost SPI, CPI and EAC |
+| running-pace-heart-rate | Planning | Riegel prediction, paces, heart rate reserve zones, 180 formula, stride length |
+
+Validation: `.kevos/knowledge/batch-107-reference.py` (independent, standard library) and the batch 107 section of
+`tests/tools-calculators.test.ts`; records in `docs/reados/batch-107-validation.md`.
+
 ## Rules learned in this batch
 
 - Heading fields need a `key` (unique within the tool).
@@ -39,3 +55,6 @@ Validation: expected values from hand calculation and an independent Python impl
 - Arrays returned from the VM engine are from another realm: compare with `Array.from(...)` in tests.
 - Electrical tools are preliminary: they never replace AS/NZS 3000 design by a licensed electrician, and the
   result checks say so.
+
+- Batch 107: exact searches in the browser carry a step limit and report when it is reached.
+- Batch 107: integer fields marked for sensitivity are skipped by the sensitivity table when ±10 % gives a non-integer.

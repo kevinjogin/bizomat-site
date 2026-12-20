@@ -1,370 +1,664 @@
 {
- "batch": "106",
- "nodes": [
-  {
-   "id": "critical-path-scheduling-by-the-numbers",
-   "type": "book"
-  },
-  {
-   "id": "weighted-decisions-by-the-numbers",
-   "type": "book"
-  },
-  {
-   "id": "failure-mode-and-effects-analysis-by-the-numbers",
-   "type": "book"
-  },
-  {
-   "id": "voltage-drop-by-the-numbers",
-   "type": "book"
-  },
-  {
-   "id": "power-factor-correction-by-the-numbers",
-   "type": "book"
-  },
-  {
-   "id": "lighting-by-the-lumen-method",
-   "type": "book"
-  },
-  {
-   "id": "working-capital-and-the-cash-conversion-cycle",
-   "type": "book"
-  },
-  {
-   "id": "cost-of-capital-and-hurdle-rates",
-   "type": "book"
-  },
-  {
-   "id": "shingles-and-eczema-a-plain-language-guide",
-   "type": "book"
-  },
-  {
-   "id": "cpm-network-schedule",
-   "type": "tool"
-  },
-  {
-   "id": "ahp-decision-matrix",
-   "type": "tool"
-  },
-  {
-   "id": "fmea-risk-priority",
-   "type": "tool"
-  },
-  {
-   "id": "voltage-drop-check",
-   "type": "tool"
-  },
-  {
-   "id": "power-factor-correction",
-   "type": "tool"
-  },
-  {
-   "id": "lumen-method-lighting",
-   "type": "tool"
-  },
-  {
-   "id": "cash-conversion-cycle",
-   "type": "tool"
-  },
-  {
-   "id": "wacc-hurdle-rate",
-   "type": "tool"
-  }
- ],
- "edges": [
-  {
-   "from": "critical-path-scheduling-by-the-numbers",
-   "to": "cpm-network-schedule",
-   "type": "applies",
-   "chapter": null
-  },
-  {
-   "from": "critical-path-scheduling-by-the-numbers",
-   "to": "cpm-network-schedule",
-   "type": "applies",
-   "chapter": "the-forward-and-backward-pass"
-  },
-  {
-   "from": "critical-path-scheduling-by-the-numbers",
-   "to": "cpm-network-schedule",
-   "type": "applies",
-   "chapter": "total-float-and-free-float"
-  },
-  {
-   "from": "critical-path-scheduling-by-the-numbers",
-   "to": "cpm-network-schedule",
-   "type": "applies",
-   "chapter": "shortening-the-schedule"
-  },
-  {
-   "from": "critical-path-scheduling-by-the-numbers",
-   "to": "pert-schedule-check",
-   "type": "complements",
-   "chapter": "shortening-the-schedule"
-  },
-  {
-   "from": "critical-path-scheduling-by-the-numbers",
-   "to": "cpm-network-schedule",
-   "type": "applies",
-   "chapter": "keeping-the-network-honest"
-  },
-  {
-   "from": "weighted-decisions-by-the-numbers",
-   "to": "ahp-decision-matrix",
-   "type": "applies",
-   "chapter": null
-  },
-  {
-   "from": "weighted-decisions-by-the-numbers",
-   "to": "ahp-decision-matrix",
-   "type": "applies",
-   "chapter": "pairwise-comparison-weights"
-  },
-  {
-   "from": "weighted-decisions-by-the-numbers",
-   "to": "ahp-decision-matrix",
-   "type": "applies",
-   "chapter": "consistency-and-sensitivity"
-  },
-  {
-   "from": "weighted-decisions-by-the-numbers",
-   "to": "ahp-decision-matrix",
-   "type": "applies",
-   "chapter": "presenting-the-decision"
-  },
-  {
-   "from": "failure-mode-and-effects-analysis-by-the-numbers",
-   "to": "fmea-risk-priority",
-   "type": "applies",
-   "chapter": null
-  },
-  {
-   "from": "failure-mode-and-effects-analysis-by-the-numbers",
-   "to": "fmea-risk-priority",
-   "type": "applies",
-   "chapter": "risk-priority-and-its-traps"
-  },
-  {
-   "from": "failure-mode-and-effects-analysis-by-the-numbers",
-   "to": "fmea-risk-priority",
-   "type": "applies",
-   "chapter": "actions-and-re-rating"
-  },
-  {
-   "from": "voltage-drop-by-the-numbers",
-   "to": "voltage-drop-check",
-   "type": "applies",
-   "chapter": null
-  },
-  {
-   "from": "voltage-drop-by-the-numbers",
-   "to": "voltage-drop-check",
-   "type": "applies",
-   "chapter": "calculating-the-drop"
-  },
-  {
-   "from": "voltage-drop-by-the-numbers",
-   "to": "voltage-drop-check",
-   "type": "applies",
-   "chapter": "sizing-for-drop-and-length"
-  },
-  {
-   "from": "power-factor-correction-by-the-numbers",
-   "to": "power-factor-correction",
-   "type": "applies",
-   "chapter": null
-  },
-  {
-   "from": "power-factor-correction-by-the-numbers",
-   "to": "power-factor-correction",
-   "type": "applies",
-   "chapter": "sizing-the-capacitor-bank"
-  },
-  {
-   "from": "power-factor-correction-by-the-numbers",
-   "to": "power-factor-correction",
-   "type": "applies",
-   "chapter": "capacitance-connection-and-current"
-  },
-  {
-   "from": "power-factor-correction-by-the-numbers",
-   "to": "power-factor-correction",
-   "type": "applies",
-   "chapter": "harmonics-resonance-and-payback"
-  },
-  {
-   "from": "lighting-by-the-lumen-method",
-   "to": "lumen-method-lighting",
-   "type": "applies",
-   "chapter": null
-  },
-  {
-   "from": "lighting-by-the-lumen-method",
-   "to": "lumen-method-lighting",
-   "type": "applies",
-   "chapter": "the-lumen-method-calculation"
-  },
-  {
-   "from": "lighting-by-the-lumen-method",
-   "to": "lumen-method-lighting",
-   "type": "applies",
-   "chapter": "layout-and-spacing"
-  },
-  {
-   "from": "lighting-by-the-lumen-method",
-   "to": "lumen-method-lighting",
-   "type": "applies",
-   "chapter": "energy-uniformity-and-verification"
-  },
-  {
-   "from": "working-capital-and-the-cash-conversion-cycle",
-   "to": "cash-conversion-cycle",
-   "type": "applies",
-   "chapter": null
-  },
-  {
-   "from": "working-capital-and-the-cash-conversion-cycle",
-   "to": "cash-conversion-cycle",
-   "type": "applies",
-   "chapter": "debtor-stock-and-creditor-days"
-  },
-  {
-   "from": "working-capital-and-the-cash-conversion-cycle",
-   "to": "cash-conversion-cycle",
-   "type": "applies",
-   "chapter": "freeing-cash-levers-and-costs"
-  },
-  {
-   "from": "working-capital-and-the-cash-conversion-cycle",
-   "to": "early-payment-discount-check",
-   "type": "complements",
-   "chapter": "freeing-cash-levers-and-costs"
-  },
-  {
-   "from": "working-capital-and-the-cash-conversion-cycle",
-   "to": "cash-conversion-cycle",
-   "type": "applies",
-   "chapter": "keeping-the-cycle-short"
-  },
-  {
-   "from": "cost-of-capital-and-hurdle-rates",
-   "to": "wacc-hurdle-rate",
-   "type": "applies",
-   "chapter": null
-  },
-  {
-   "from": "cost-of-capital-and-hurdle-rates",
-   "to": "wacc-hurdle-rate",
-   "type": "applies",
-   "chapter": "cost-of-equity"
-  },
-  {
-   "from": "cost-of-capital-and-hurdle-rates",
-   "to": "wacc-hurdle-rate",
-   "type": "applies",
-   "chapter": "wacc-and-project-risk"
-  },
-  {
-   "from": "cost-of-capital-and-hurdle-rates",
-   "to": "wacc-hurdle-rate",
-   "type": "applies",
-   "chapter": "using-the-hurdle-wisely"
-  },
-  {
-   "from": "critical-path-scheduling-by-the-numbers",
-   "to": "front-end-planning-by-the-numbers",
-   "type": "related-book"
-  },
-  {
-   "from": "critical-path-scheduling-by-the-numbers",
-   "to": "project-teams-and-contracts-by-the-numbers",
-   "type": "related-book"
-  },
-  {
-   "from": "weighted-decisions-by-the-numbers",
-   "to": "front-end-planning-by-the-numbers",
-   "type": "related-book"
-  },
-  {
-   "from": "failure-mode-and-effects-analysis-by-the-numbers",
-   "to": "warranty-management-and-cost-of-poor-quality",
-   "type": "related-book"
-  },
-  {
-   "from": "failure-mode-and-effects-analysis-by-the-numbers",
-   "to": "accept-or-reject-by-the-numbers",
-   "type": "related-book"
-  },
-  {
-   "from": "voltage-drop-by-the-numbers",
-   "to": "industrial-electric-heating-by-the-numbers",
-   "type": "related-book"
-  },
-  {
-   "from": "voltage-drop-by-the-numbers",
-   "to": "distribution-transformers-by-the-numbers",
-   "type": "related-book"
-  },
-  {
-   "from": "power-factor-correction-by-the-numbers",
-   "to": "voltage-drop-by-the-numbers",
-   "type": "related-book"
-  },
-  {
-   "from": "power-factor-correction-by-the-numbers",
-   "to": "distribution-transformers-by-the-numbers",
-   "type": "related-book"
-  },
-  {
-   "from": "lighting-by-the-lumen-method",
-   "to": "voltage-drop-by-the-numbers",
-   "type": "related-book"
-  },
-  {
-   "from": "lighting-by-the-lumen-method",
-   "to": "roof-lights-by-the-numbers",
-   "type": "related-book"
-  },
-  {
-   "from": "working-capital-and-the-cash-conversion-cycle",
-   "to": "small-business-operating-handbook",
-   "type": "related-book"
-  },
-  {
-   "from": "working-capital-and-the-cash-conversion-cycle",
-   "to": "cost-of-capital-and-hurdle-rates",
-   "type": "related-book"
-  },
-  {
-   "from": "cost-of-capital-and-hurdle-rates",
-   "to": "working-capital-and-the-cash-conversion-cycle",
-   "type": "related-book"
-  },
-  {
-   "from": "cost-of-capital-and-hurdle-rates",
-   "to": "front-end-planning-by-the-numbers",
-   "type": "related-book"
-  }
- ],
- "categories": {
-  "Projects": [
-   "critical-path-scheduling-by-the-numbers"
+  "batch": "106, 107",
+  "nodes": [
+    {
+      "id": "critical-path-scheduling-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "weighted-decisions-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "failure-mode-and-effects-analysis-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "voltage-drop-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "power-factor-correction-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "lighting-by-the-lumen-method",
+      "type": "book"
+    },
+    {
+      "id": "working-capital-and-the-cash-conversion-cycle",
+      "type": "book"
+    },
+    {
+      "id": "cost-of-capital-and-hurdle-rates",
+      "type": "book"
+    },
+    {
+      "id": "shingles-and-eczema-a-plain-language-guide",
+      "type": "book"
+    },
+    {
+      "id": "cpm-network-schedule",
+      "type": "tool"
+    },
+    {
+      "id": "ahp-decision-matrix",
+      "type": "tool"
+    },
+    {
+      "id": "fmea-risk-priority",
+      "type": "tool"
+    },
+    {
+      "id": "voltage-drop-check",
+      "type": "tool"
+    },
+    {
+      "id": "power-factor-correction",
+      "type": "tool"
+    },
+    {
+      "id": "lumen-method-lighting",
+      "type": "tool"
+    },
+    {
+      "id": "cash-conversion-cycle",
+      "type": "tool"
+    },
+    {
+      "id": "wacc-hurdle-rate",
+      "type": "tool"
+    },
+    {
+      "id": "pareto-analysis-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "resource-levelling-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "prospective-fault-current-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "motor-starting-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "transformer-loading-and-losses-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "abc-and-xyz-inventory-classification-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "earned-schedule-by-the-numbers",
+      "type": "book"
+    },
+    {
+      "id": "running-by-heart-rate-pace-and-cadence",
+      "type": "book"
+    },
+    {
+      "id": "pareto-analysis",
+      "type": "tool"
+    },
+    {
+      "id": "resource-levelling",
+      "type": "tool"
+    },
+    {
+      "id": "prospective-fault-current",
+      "type": "tool"
+    },
+    {
+      "id": "motor-starting-voltage-dip",
+      "type": "tool"
+    },
+    {
+      "id": "transformer-loading-efficiency",
+      "type": "tool"
+    },
+    {
+      "id": "abc-xyz-classification",
+      "type": "tool"
+    },
+    {
+      "id": "earned-schedule-forecast",
+      "type": "tool"
+    },
+    {
+      "id": "running-pace-heart-rate",
+      "type": "tool"
+    }
   ],
-  "Business": [
-   "weighted-decisions-by-the-numbers",
-   "working-capital-and-the-cash-conversion-cycle",
-   "cost-of-capital-and-hurdle-rates"
+  "edges": [
+    {
+      "from": "critical-path-scheduling-by-the-numbers",
+      "to": "cpm-network-schedule",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "critical-path-scheduling-by-the-numbers",
+      "to": "cpm-network-schedule",
+      "type": "applies",
+      "chapter": "the-forward-and-backward-pass"
+    },
+    {
+      "from": "critical-path-scheduling-by-the-numbers",
+      "to": "cpm-network-schedule",
+      "type": "applies",
+      "chapter": "total-float-and-free-float"
+    },
+    {
+      "from": "critical-path-scheduling-by-the-numbers",
+      "to": "cpm-network-schedule",
+      "type": "applies",
+      "chapter": "shortening-the-schedule"
+    },
+    {
+      "from": "critical-path-scheduling-by-the-numbers",
+      "to": "pert-schedule-check",
+      "type": "complements",
+      "chapter": "shortening-the-schedule"
+    },
+    {
+      "from": "critical-path-scheduling-by-the-numbers",
+      "to": "cpm-network-schedule",
+      "type": "applies",
+      "chapter": "keeping-the-network-honest"
+    },
+    {
+      "from": "weighted-decisions-by-the-numbers",
+      "to": "ahp-decision-matrix",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "weighted-decisions-by-the-numbers",
+      "to": "ahp-decision-matrix",
+      "type": "applies",
+      "chapter": "pairwise-comparison-weights"
+    },
+    {
+      "from": "weighted-decisions-by-the-numbers",
+      "to": "ahp-decision-matrix",
+      "type": "applies",
+      "chapter": "consistency-and-sensitivity"
+    },
+    {
+      "from": "weighted-decisions-by-the-numbers",
+      "to": "ahp-decision-matrix",
+      "type": "applies",
+      "chapter": "presenting-the-decision"
+    },
+    {
+      "from": "failure-mode-and-effects-analysis-by-the-numbers",
+      "to": "fmea-risk-priority",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "failure-mode-and-effects-analysis-by-the-numbers",
+      "to": "fmea-risk-priority",
+      "type": "applies",
+      "chapter": "risk-priority-and-its-traps"
+    },
+    {
+      "from": "failure-mode-and-effects-analysis-by-the-numbers",
+      "to": "fmea-risk-priority",
+      "type": "applies",
+      "chapter": "actions-and-re-rating"
+    },
+    {
+      "from": "voltage-drop-by-the-numbers",
+      "to": "voltage-drop-check",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "voltage-drop-by-the-numbers",
+      "to": "voltage-drop-check",
+      "type": "applies",
+      "chapter": "calculating-the-drop"
+    },
+    {
+      "from": "voltage-drop-by-the-numbers",
+      "to": "voltage-drop-check",
+      "type": "applies",
+      "chapter": "sizing-for-drop-and-length"
+    },
+    {
+      "from": "power-factor-correction-by-the-numbers",
+      "to": "power-factor-correction",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "power-factor-correction-by-the-numbers",
+      "to": "power-factor-correction",
+      "type": "applies",
+      "chapter": "sizing-the-capacitor-bank"
+    },
+    {
+      "from": "power-factor-correction-by-the-numbers",
+      "to": "power-factor-correction",
+      "type": "applies",
+      "chapter": "capacitance-connection-and-current"
+    },
+    {
+      "from": "power-factor-correction-by-the-numbers",
+      "to": "power-factor-correction",
+      "type": "applies",
+      "chapter": "harmonics-resonance-and-payback"
+    },
+    {
+      "from": "lighting-by-the-lumen-method",
+      "to": "lumen-method-lighting",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "lighting-by-the-lumen-method",
+      "to": "lumen-method-lighting",
+      "type": "applies",
+      "chapter": "the-lumen-method-calculation"
+    },
+    {
+      "from": "lighting-by-the-lumen-method",
+      "to": "lumen-method-lighting",
+      "type": "applies",
+      "chapter": "layout-and-spacing"
+    },
+    {
+      "from": "lighting-by-the-lumen-method",
+      "to": "lumen-method-lighting",
+      "type": "applies",
+      "chapter": "energy-uniformity-and-verification"
+    },
+    {
+      "from": "working-capital-and-the-cash-conversion-cycle",
+      "to": "cash-conversion-cycle",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "working-capital-and-the-cash-conversion-cycle",
+      "to": "cash-conversion-cycle",
+      "type": "applies",
+      "chapter": "debtor-stock-and-creditor-days"
+    },
+    {
+      "from": "working-capital-and-the-cash-conversion-cycle",
+      "to": "cash-conversion-cycle",
+      "type": "applies",
+      "chapter": "freeing-cash-levers-and-costs"
+    },
+    {
+      "from": "working-capital-and-the-cash-conversion-cycle",
+      "to": "early-payment-discount-check",
+      "type": "complements",
+      "chapter": "freeing-cash-levers-and-costs"
+    },
+    {
+      "from": "working-capital-and-the-cash-conversion-cycle",
+      "to": "cash-conversion-cycle",
+      "type": "applies",
+      "chapter": "keeping-the-cycle-short"
+    },
+    {
+      "from": "cost-of-capital-and-hurdle-rates",
+      "to": "wacc-hurdle-rate",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "cost-of-capital-and-hurdle-rates",
+      "to": "wacc-hurdle-rate",
+      "type": "applies",
+      "chapter": "cost-of-equity"
+    },
+    {
+      "from": "cost-of-capital-and-hurdle-rates",
+      "to": "wacc-hurdle-rate",
+      "type": "applies",
+      "chapter": "wacc-and-project-risk"
+    },
+    {
+      "from": "cost-of-capital-and-hurdle-rates",
+      "to": "wacc-hurdle-rate",
+      "type": "applies",
+      "chapter": "using-the-hurdle-wisely"
+    },
+    {
+      "from": "critical-path-scheduling-by-the-numbers",
+      "to": "front-end-planning-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "critical-path-scheduling-by-the-numbers",
+      "to": "project-teams-and-contracts-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "weighted-decisions-by-the-numbers",
+      "to": "front-end-planning-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "failure-mode-and-effects-analysis-by-the-numbers",
+      "to": "warranty-management-and-cost-of-poor-quality",
+      "type": "related-book"
+    },
+    {
+      "from": "failure-mode-and-effects-analysis-by-the-numbers",
+      "to": "accept-or-reject-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "voltage-drop-by-the-numbers",
+      "to": "industrial-electric-heating-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "voltage-drop-by-the-numbers",
+      "to": "distribution-transformers-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "power-factor-correction-by-the-numbers",
+      "to": "voltage-drop-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "power-factor-correction-by-the-numbers",
+      "to": "distribution-transformers-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "lighting-by-the-lumen-method",
+      "to": "voltage-drop-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "lighting-by-the-lumen-method",
+      "to": "roof-lights-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "working-capital-and-the-cash-conversion-cycle",
+      "to": "small-business-operating-handbook",
+      "type": "related-book"
+    },
+    {
+      "from": "working-capital-and-the-cash-conversion-cycle",
+      "to": "cost-of-capital-and-hurdle-rates",
+      "type": "related-book"
+    },
+    {
+      "from": "cost-of-capital-and-hurdle-rates",
+      "to": "working-capital-and-the-cash-conversion-cycle",
+      "type": "related-book"
+    },
+    {
+      "from": "cost-of-capital-and-hurdle-rates",
+      "to": "front-end-planning-by-the-numbers",
+      "type": "related-book"
+    },
+    {
+      "from": "pareto-analysis-by-the-numbers",
+      "to": "pareto-analysis",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "pareto-analysis-by-the-numbers",
+      "to": "pareto-analysis",
+      "type": "applies",
+      "chapter": "building-the-pareto-table"
+    },
+    {
+      "from": "pareto-analysis-by-the-numbers",
+      "to": "pareto-analysis",
+      "type": "applies",
+      "chapter": "counting-or-costing"
+    },
+    {
+      "from": "pareto-analysis-by-the-numbers",
+      "to": "pareto-analysis",
+      "type": "applies",
+      "chapter": "before-and-after"
+    },
+    {
+      "from": "resource-levelling-by-the-numbers",
+      "to": "resource-levelling",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "resource-levelling-by-the-numbers",
+      "to": "cpm-network-schedule",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "resource-levelling-by-the-numbers",
+      "to": "resource-levelling",
+      "type": "applies",
+      "chapter": "why-resources-break-schedules"
+    },
+    {
+      "from": "resource-levelling-by-the-numbers",
+      "to": "cpm-network-schedule",
+      "type": "applies",
+      "chapter": "the-resource-histogram"
+    },
+    {
+      "from": "resource-levelling-by-the-numbers",
+      "to": "resource-levelling",
+      "type": "applies",
+      "chapter": "smoothing-within-float"
+    },
+    {
+      "from": "resource-levelling-by-the-numbers",
+      "to": "resource-levelling",
+      "type": "applies",
+      "chapter": "when-float-is-not-enough"
+    },
+    {
+      "from": "resource-levelling-by-the-numbers",
+      "to": "resource-levelling",
+      "type": "applies",
+      "chapter": "levelling-on-real-projects"
+    },
+    {
+      "from": "prospective-fault-current-by-the-numbers",
+      "to": "prospective-fault-current",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "prospective-fault-current-by-the-numbers",
+      "to": "prospective-fault-current",
+      "type": "applies",
+      "chapter": "fault-current-at-each-point"
+    },
+    {
+      "from": "prospective-fault-current-by-the-numbers",
+      "to": "prospective-fault-current",
+      "type": "applies",
+      "chapter": "peak-current-and-x-r"
+    },
+    {
+      "from": "motor-starting-by-the-numbers",
+      "to": "motor-starting-voltage-dip",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "motor-starting-by-the-numbers",
+      "to": "prospective-fault-current",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "motor-starting-by-the-numbers",
+      "to": "motor-starting-voltage-dip",
+      "type": "applies",
+      "chapter": "modelling-a-direct-on-line-start"
+    },
+    {
+      "from": "motor-starting-by-the-numbers",
+      "to": "motor-starting-voltage-dip",
+      "type": "applies",
+      "chapter": "supply-strength-and-cable-length"
+    },
+    {
+      "from": "motor-starting-by-the-numbers",
+      "to": "motor-starting-voltage-dip",
+      "type": "applies",
+      "chapter": "reduced-voltage-starters"
+    },
+    {
+      "from": "transformer-loading-and-losses-by-the-numbers",
+      "to": "transformer-loading-efficiency",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "transformer-loading-and-losses-by-the-numbers",
+      "to": "transformer-loading-efficiency",
+      "type": "applies",
+      "chapter": "efficiency-at-each-load"
+    },
+    {
+      "from": "transformer-loading-and-losses-by-the-numbers",
+      "to": "transformer-loading-efficiency",
+      "type": "applies",
+      "chapter": "all-day-efficiency-and-loss-cost"
+    },
+    {
+      "from": "transformer-loading-and-losses-by-the-numbers",
+      "to": "transformer-loading-efficiency",
+      "type": "applies",
+      "chapter": "voltage-regulation-and-overload"
+    },
+    {
+      "from": "transformer-loading-and-losses-by-the-numbers",
+      "to": "transformer-loading-efficiency",
+      "type": "applies",
+      "chapter": "comparing-transformers-by-lifetime-losses"
+    },
+    {
+      "from": "abc-and-xyz-inventory-classification-by-the-numbers",
+      "to": "abc-xyz-classification",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "abc-and-xyz-inventory-classification-by-the-numbers",
+      "to": "abc-xyz-classification",
+      "type": "applies",
+      "chapter": "abc-by-annual-usage-value"
+    },
+    {
+      "from": "abc-and-xyz-inventory-classification-by-the-numbers",
+      "to": "abc-xyz-classification",
+      "type": "applies",
+      "chapter": "combined-classes-and-policies"
+    },
+    {
+      "from": "earned-schedule-by-the-numbers",
+      "to": "earned-schedule-forecast",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "earned-schedule-by-the-numbers",
+      "to": "earned-value-check",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "earned-schedule-by-the-numbers",
+      "to": "earned-schedule-forecast",
+      "type": "applies",
+      "chapter": "calculating-earned-schedule"
+    },
+    {
+      "from": "earned-schedule-by-the-numbers",
+      "to": "earned-schedule-forecast",
+      "type": "applies",
+      "chapter": "time-based-indicators"
+    },
+    {
+      "from": "earned-schedule-by-the-numbers",
+      "to": "earned-value-check",
+      "type": "applies",
+      "chapter": "time-based-indicators"
+    },
+    {
+      "from": "earned-schedule-by-the-numbers",
+      "to": "earned-schedule-forecast",
+      "type": "applies",
+      "chapter": "forecasting-the-finish"
+    },
+    {
+      "from": "running-by-heart-rate-pace-and-cadence",
+      "to": "running-pace-heart-rate",
+      "type": "applies",
+      "chapter": null
+    },
+    {
+      "from": "running-by-heart-rate-pace-and-cadence",
+      "to": "running-pace-heart-rate",
+      "type": "applies",
+      "chapter": "heart-rate-zones-and-the-180-formula"
+    },
+    {
+      "from": "running-by-heart-rate-pace-and-cadence",
+      "to": "running-pace-heart-rate",
+      "type": "applies",
+      "chapter": "pace-and-race-prediction"
+    },
+    {
+      "from": "running-by-heart-rate-pace-and-cadence",
+      "to": "running-pace-heart-rate",
+      "type": "applies",
+      "chapter": "cadence-stride-and-form"
+    }
   ],
-  "Manufacturing": [
-   "failure-mode-and-effects-analysis-by-the-numbers"
-  ],
-  "Engineering": [
-   "voltage-drop-by-the-numbers",
-   "power-factor-correction-by-the-numbers",
-   "lighting-by-the-lumen-method"
-  ],
-  "Medical": [
-   "shingles-and-eczema-a-plain-language-guide"
-  ]
- },
- "separation": "Medical content is kept in the Medical category with no tool links and no cross-links to engineering or business books."
+  "categories": {
+    "Projects": [
+      "critical-path-scheduling-by-the-numbers",
+      "resource-levelling-by-the-numbers",
+      "earned-schedule-by-the-numbers"
+    ],
+    "Business": [
+      "weighted-decisions-by-the-numbers",
+      "working-capital-and-the-cash-conversion-cycle",
+      "cost-of-capital-and-hurdle-rates"
+    ],
+    "Manufacturing": [
+      "failure-mode-and-effects-analysis-by-the-numbers",
+      "pareto-analysis-by-the-numbers",
+      "abc-and-xyz-inventory-classification-by-the-numbers"
+    ],
+    "Engineering": [
+      "voltage-drop-by-the-numbers",
+      "power-factor-correction-by-the-numbers",
+      "lighting-by-the-lumen-method",
+      "prospective-fault-current-by-the-numbers",
+      "motor-starting-by-the-numbers",
+      "transformer-loading-and-losses-by-the-numbers"
+    ],
+    "Medical": [
+      "shingles-and-eczema-a-plain-language-guide",
+      "running-by-heart-rate-pace-and-cadence"
+    ]
+  },
+  "separation": "Medical and fitness content stays in the Medical category. The running guide links only to its own running tool, never to engineering or business books; the shingles guide has no tool links."
 }

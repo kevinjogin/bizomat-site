@@ -1,286 +1,561 @@
 {
- "batch": "106",
- "books": [
-  {
-   "id": "BOOK-106-01",
-   "slug": "critical-path-scheduling-by-the-numbers",
-   "title": "Critical Path Scheduling by the Numbers",
-   "category": "Projects",
-   "audience": "Project managers, planners, supervisors and engineers who build or check schedules for installation, construction, maintenance shutdown or product projects, and students learning the critical path method.",
-   "chapters": 5,
-   "sourceReferences": [
-    "Critical-path planning and scheduling",
-    "A Guide to the Project Management Body of Knowledge (PMBOK Guide), Seventh Edition",
-    "Project Management: A Systems Approach to Planning, Scheduling, and Controlling, 13th edition"
-   ],
-   "relatedTools": [
-    "cpm-network-schedule",
-    "pert-schedule-check"
-   ],
-   "relatedBooks": [
-    "/reados/publications/front-end-planning-by-the-numbers/",
-    "/reados/publications/project-teams-and-contracts-by-the-numbers/"
-   ],
-   "developmentStatus": "VALIDATED",
-   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
-   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
-   "version": "1",
-   "lastUpdated": "2026-12-20",
-   "repositoryLocation": "src/content/reados-publications/critical-path-scheduling-by-the-numbers/",
-   "publicUrlIfVerified": null,
-   "plannedUrl": "https://kevos.com/reados/publications/critical-path-scheduling-by-the-numbers/",
-   "outstandingIssues": [
-    "Owner editorial review"
-   ]
-  },
-  {
-   "id": "BOOK-106-02",
-   "slug": "weighted-decisions-by-the-numbers",
-   "title": "Weighted Decisions by the Numbers",
-   "category": "Business",
-   "audience": "Managers, engineers, procurement staff and business owners who choose between suppliers, equipment, sites or designs and need a decision they can explain to a board, a client or an auditor.",
-   "chapters": 5,
-   "sourceReferences": [
-    "The Analytic Hierarchy Process",
-    "How to make a decision: the analytic hierarchy process",
-    "Decisions with Multiple Objectives: Preferences and Value Trade-Offs"
-   ],
-   "relatedTools": [
-    "ahp-decision-matrix"
-   ],
-   "relatedBooks": [
-    "/reados/publications/front-end-planning-by-the-numbers/"
-   ],
-   "developmentStatus": "VALIDATED",
-   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
-   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
-   "version": "1",
-   "lastUpdated": "2026-12-20",
-   "repositoryLocation": "src/content/reados-publications/weighted-decisions-by-the-numbers/",
-   "publicUrlIfVerified": null,
-   "plannedUrl": "https://kevos.com/reados/publications/weighted-decisions-by-the-numbers/",
-   "outstandingIssues": [
-    "Owner editorial review"
-   ]
-  },
-  {
-   "id": "BOOK-106-03",
-   "slug": "failure-mode-and-effects-analysis-by-the-numbers",
-   "title": "Failure Mode and Effects Analysis by the Numbers",
-   "category": "Manufacturing",
-   "audience": "Quality, design and manufacturing engineers, production supervisors and small-business owners who need to find and reduce the ways a product or process can fail before customers find them.",
-   "chapters": 5,
-   "sourceReferences": [
-    "IEC 60812:2018 Failure modes and effects analysis (FMEA and FMECA)",
-    "Failure Mode and Effects Analysis – FMEA Handbook",
-    "Procedures for performing a failure mode, effects and criticality analysis, MIL-STD-1629A"
-   ],
-   "relatedTools": [
-    "fmea-risk-priority"
-   ],
-   "relatedBooks": [
-    "/reados/publications/warranty-management-and-cost-of-poor-quality/",
-    "/reados/publications/accept-or-reject-by-the-numbers/"
-   ],
-   "developmentStatus": "VALIDATED",
-   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
-   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
-   "version": "1",
-   "lastUpdated": "2026-12-20",
-   "repositoryLocation": "src/content/reados-publications/failure-mode-and-effects-analysis-by-the-numbers/",
-   "publicUrlIfVerified": null,
-   "plannedUrl": "https://kevos.com/reados/publications/failure-mode-and-effects-analysis-by-the-numbers/",
-   "outstandingIssues": [
-    "Owner editorial review"
-   ]
-  },
-  {
-   "id": "BOOK-106-04",
-   "slug": "voltage-drop-by-the-numbers",
-   "title": "Voltage Drop by the Numbers",
-   "category": "Engineering",
-   "audience": "Engineers, technicians, apprentices and facility managers who plan or check low-voltage cable runs to machines, buildings and equipment, and who work with licensed electricians on the final design.",
-   "chapters": 5,
-   "sourceReferences": [
-    "AS/NZS 3000:2018 Electrical installations (known as the Australian/New Zealand Wiring Rules)",
-    "AS/NZS 3008.1.1:2017 Electrical installations – Selection of cables, Part 1.1: Cables for alternating voltages up to and including 0.6/1 kV – Typical Australian installation conditions",
-    "IEC 60228:2004 Conductors of insulated cables",
-    "International Annealed Copper Standard"
-   ],
-   "relatedTools": [
-    "voltage-drop-check"
-   ],
-   "relatedBooks": [
-    "/reados/publications/industrial-electric-heating-by-the-numbers/",
-    "/reados/publications/distribution-transformers-by-the-numbers/"
-   ],
-   "developmentStatus": "VALIDATED",
-   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
-   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
-   "version": "1",
-   "lastUpdated": "2026-12-20",
-   "repositoryLocation": "src/content/reados-publications/voltage-drop-by-the-numbers/",
-   "publicUrlIfVerified": null,
-   "plannedUrl": "https://kevos.com/reados/publications/voltage-drop-by-the-numbers/",
-   "outstandingIssues": [
-    "Owner editorial review"
-   ]
-  },
-  {
-   "id": "BOOK-106-05",
-   "slug": "power-factor-correction-by-the-numbers",
-   "title": "Power Factor Correction by the Numbers",
-   "category": "Engineering",
-   "audience": "Facility, energy and engineering managers, electrical technicians and business owners whose electricity bills include kVA demand charges or whose supply is close to its capacity.",
-   "chapters": 5,
-   "sourceReferences": [
-    "IEEE Std 1036-2020, IEEE Guide for the Application of Shunt Power Capacitors",
-    "IEC 60831-1:2014 Shunt power capacitors of the self-healing type for a.c. systems having a rated voltage up to and including 1 000 V – Part 1: General",
-    "Electrical Power Systems Quality, 3rd edition"
-   ],
-   "relatedTools": [
-    "power-factor-correction"
-   ],
-   "relatedBooks": [
-    "/reados/publications/voltage-drop-by-the-numbers/",
-    "/reados/publications/distribution-transformers-by-the-numbers/"
-   ],
-   "developmentStatus": "VALIDATED",
-   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
-   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
-   "version": "1",
-   "lastUpdated": "2026-12-20",
-   "repositoryLocation": "src/content/reados-publications/power-factor-correction-by-the-numbers/",
-   "publicUrlIfVerified": null,
-   "plannedUrl": "https://kevos.com/reados/publications/power-factor-correction-by-the-numbers/",
-   "outstandingIssues": [
-    "Owner editorial review"
-   ]
-  },
-  {
-   "id": "BOOK-106-06",
-   "slug": "lighting-by-the-lumen-method",
-   "title": "Lighting by the Lumen Method",
-   "category": "Engineering",
-   "audience": "Facility and maintenance managers, engineers, electricians, builders and business owners planning a workshop, warehouse or office fit-out, and students meeting lighting calculations for the first time.",
-   "chapters": 5,
-   "sourceReferences": [
-    "AS/NZS 1680.1:2006 Interior and workplace lighting – General principles and recommendations",
-    "SLL Code for Lighting",
-    "National Construction Code, Volume One, Section J Energy efficiency"
-   ],
-   "relatedTools": [
-    "lumen-method-lighting"
-   ],
-   "relatedBooks": [
-    "/reados/publications/voltage-drop-by-the-numbers/",
-    "/reados/publications/roof-lights-by-the-numbers/"
-   ],
-   "developmentStatus": "VALIDATED",
-   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
-   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
-   "version": "1",
-   "lastUpdated": "2026-12-20",
-   "repositoryLocation": "src/content/reados-publications/lighting-by-the-lumen-method/",
-   "publicUrlIfVerified": null,
-   "plannedUrl": "https://kevos.com/reados/publications/lighting-by-the-lumen-method/",
-   "outstandingIssues": [
-    "Owner editorial review"
-   ]
-  },
-  {
-   "id": "BOOK-106-07",
-   "slug": "working-capital-and-the-cash-conversion-cycle",
-   "title": "Working Capital and the Cash Conversion Cycle",
-   "category": "Business",
-   "audience": "Owners and managers of manufacturing, wholesale and service businesses, operations and finance staff, and advisers who need to explain why a profitable business can run short of cash.",
-   "chapters": 5,
-   "sourceReferences": [
-    "A cash conversion cycle approach to liquidity analysis",
-    "Payment Times Reporting Scheme",
-    "Cash flow management"
-   ],
-   "relatedTools": [
-    "cash-conversion-cycle",
-    "early-payment-discount-check"
-   ],
-   "relatedBooks": [
-    "/reados/publications/small-business-operating-handbook/",
-    "/reados/publications/cost-of-capital-and-hurdle-rates/"
-   ],
-   "developmentStatus": "VALIDATED",
-   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
-   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
-   "version": "1",
-   "lastUpdated": "2026-12-20",
-   "repositoryLocation": "src/content/reados-publications/working-capital-and-the-cash-conversion-cycle/",
-   "publicUrlIfVerified": null,
-   "plannedUrl": "https://kevos.com/reados/publications/working-capital-and-the-cash-conversion-cycle/",
-   "outstandingIssues": [
-    "Owner editorial review"
-   ]
-  },
-  {
-   "id": "BOOK-106-08",
-   "slug": "cost-of-capital-and-hurdle-rates",
-   "title": "The Cost of Capital and Hurdle Rates",
-   "category": "Business",
-   "audience": "Business owners, finance and engineering managers who prepare or approve capital investment cases, and students of engineering economics and corporate finance.",
-   "chapters": 5,
-   "sourceReferences": [
-    "Capital asset prices: a theory of market equilibrium under conditions of risk",
-    "Corporate income taxes and the cost of capital: a correction",
-    "Capital market yields – government bonds, statistical table F2"
-   ],
-   "relatedTools": [
-    "wacc-hurdle-rate"
-   ],
-   "relatedBooks": [
-    "/reados/publications/working-capital-and-the-cash-conversion-cycle/",
-    "/reados/publications/front-end-planning-by-the-numbers/"
-   ],
-   "developmentStatus": "VALIDATED",
-   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
-   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
-   "version": "1",
-   "lastUpdated": "2026-12-20",
-   "repositoryLocation": "src/content/reados-publications/cost-of-capital-and-hurdle-rates/",
-   "publicUrlIfVerified": null,
-   "plannedUrl": "https://kevos.com/reados/publications/cost-of-capital-and-hurdle-rates/",
-   "outstandingIssues": [
-    "Owner editorial review"
-   ]
-  },
-  {
-   "id": "BOOK-106-09",
-   "slug": "shingles-and-eczema-a-plain-language-guide",
-   "title": "Shingles and Eczema: A Plain-Language Guide",
-   "category": "Medical",
-   "audience": "Adults in Australia living with shingles or eczema, carers and family members, and anyone who wants to understand these conditions and the questions to ask a doctor or pharmacist.",
-   "chapters": 6,
-   "sourceReferences": [
-    "Shingles",
-    "Zoster (herpes zoster)",
-    "Eczema (Atopic Dermatitis)",
-    "Consumer Medicine Information: LYRICA (pregabalin)",
-    "Consumer Medicine Information: Panadeine Forte (paracetamol and codeine)",
-    "Consumer Medicine Information: Phenergan (promethazine hydrochloride)",
-    "The Shingle Solution"
-   ],
-   "relatedTools": [],
-   "relatedBooks": [],
-   "developmentStatus": "VALIDATED",
-   "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
-   "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch; not deployed)",
-   "version": "1",
-   "lastUpdated": "2026-12-20",
-   "repositoryLocation": "src/content/reados-publications/shingles-and-eczema-a-plain-language-guide/",
-   "publicUrlIfVerified": null,
-   "plannedUrl": "https://kevos.com/reados/publications/shingles-and-eczema-a-plain-language-guide/",
-   "outstandingIssues": [
-    "Owner editorial review",
-    "Medical review recommended"
-   ]
-  }
- ]
+  "batch": "106, 107",
+  "books": [
+    {
+      "id": "BOOK-106-01",
+      "slug": "critical-path-scheduling-by-the-numbers",
+      "title": "Critical Path Scheduling by the Numbers",
+      "category": "Projects",
+      "audience": "Project managers, planners, supervisors and engineers who build or check schedules for installation, construction, maintenance shutdown or product projects, and students learning the critical path method.",
+      "chapters": 5,
+      "sourceReferences": [
+        "Critical-path planning and scheduling",
+        "A Guide to the Project Management Body of Knowledge (PMBOK Guide), Seventh Edition",
+        "Project Management: A Systems Approach to Planning, Scheduling, and Controlling, 13th edition"
+      ],
+      "relatedTools": [
+        "cpm-network-schedule",
+        "pert-schedule-check"
+      ],
+      "relatedBooks": [
+        "/reados/publications/front-end-planning-by-the-numbers/",
+        "/reados/publications/project-teams-and-contracts-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+      "publicationStatus": "DEPLOYED (REPORTED: batch 106 release, Worker version 8871f9eb, 20 Dec 2026; live checks by Codex)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/critical-path-scheduling-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/critical-path-scheduling-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-106-02",
+      "slug": "weighted-decisions-by-the-numbers",
+      "title": "Weighted Decisions by the Numbers",
+      "category": "Business",
+      "audience": "Managers, engineers, procurement staff and business owners who choose between suppliers, equipment, sites or designs and need a decision they can explain to a board, a client or an auditor.",
+      "chapters": 5,
+      "sourceReferences": [
+        "The Analytic Hierarchy Process",
+        "How to make a decision: the analytic hierarchy process",
+        "Decisions with Multiple Objectives: Preferences and Value Trade-Offs"
+      ],
+      "relatedTools": [
+        "ahp-decision-matrix"
+      ],
+      "relatedBooks": [
+        "/reados/publications/front-end-planning-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+      "publicationStatus": "DEPLOYED (REPORTED: batch 106 release, Worker version 8871f9eb, 20 Dec 2026; live checks by Codex)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/weighted-decisions-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/weighted-decisions-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-106-03",
+      "slug": "failure-mode-and-effects-analysis-by-the-numbers",
+      "title": "Failure Mode and Effects Analysis by the Numbers",
+      "category": "Manufacturing",
+      "audience": "Quality, design and manufacturing engineers, production supervisors and small-business owners who need to find and reduce the ways a product or process can fail before customers find them.",
+      "chapters": 5,
+      "sourceReferences": [
+        "IEC 60812:2018 Failure modes and effects analysis (FMEA and FMECA)",
+        "Failure Mode and Effects Analysis – FMEA Handbook",
+        "Procedures for performing a failure mode, effects and criticality analysis, MIL-STD-1629A"
+      ],
+      "relatedTools": [
+        "fmea-risk-priority"
+      ],
+      "relatedBooks": [
+        "/reados/publications/warranty-management-and-cost-of-poor-quality/",
+        "/reados/publications/accept-or-reject-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+      "publicationStatus": "DEPLOYED (REPORTED: batch 106 release, Worker version 8871f9eb, 20 Dec 2026; live checks by Codex)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/failure-mode-and-effects-analysis-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/failure-mode-and-effects-analysis-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-106-04",
+      "slug": "voltage-drop-by-the-numbers",
+      "title": "Voltage Drop by the Numbers",
+      "category": "Engineering",
+      "audience": "Engineers, technicians, apprentices and facility managers who plan or check low-voltage cable runs to machines, buildings and equipment, and who work with licensed electricians on the final design.",
+      "chapters": 5,
+      "sourceReferences": [
+        "AS/NZS 3000:2018 Electrical installations (known as the Australian/New Zealand Wiring Rules)",
+        "AS/NZS 3008.1.1:2017 Electrical installations – Selection of cables, Part 1.1: Cables for alternating voltages up to and including 0.6/1 kV – Typical Australian installation conditions",
+        "IEC 60228:2004 Conductors of insulated cables",
+        "International Annealed Copper Standard"
+      ],
+      "relatedTools": [
+        "voltage-drop-check"
+      ],
+      "relatedBooks": [
+        "/reados/publications/industrial-electric-heating-by-the-numbers/",
+        "/reados/publications/distribution-transformers-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+      "publicationStatus": "DEPLOYED (REPORTED: batch 106 release, Worker version 8871f9eb, 20 Dec 2026; live checks by Codex)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/voltage-drop-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/voltage-drop-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-106-05",
+      "slug": "power-factor-correction-by-the-numbers",
+      "title": "Power Factor Correction by the Numbers",
+      "category": "Engineering",
+      "audience": "Facility, energy and engineering managers, electrical technicians and business owners whose electricity bills include kVA demand charges or whose supply is close to its capacity.",
+      "chapters": 5,
+      "sourceReferences": [
+        "IEEE Std 1036-2020, IEEE Guide for the Application of Shunt Power Capacitors",
+        "IEC 60831-1:2014 Shunt power capacitors of the self-healing type for a.c. systems having a rated voltage up to and including 1 000 V – Part 1: General",
+        "Electrical Power Systems Quality, 3rd edition"
+      ],
+      "relatedTools": [
+        "power-factor-correction"
+      ],
+      "relatedBooks": [
+        "/reados/publications/voltage-drop-by-the-numbers/",
+        "/reados/publications/distribution-transformers-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+      "publicationStatus": "DEPLOYED (REPORTED: batch 106 release, Worker version 8871f9eb, 20 Dec 2026; live checks by Codex)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/power-factor-correction-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/power-factor-correction-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-106-06",
+      "slug": "lighting-by-the-lumen-method",
+      "title": "Lighting by the Lumen Method",
+      "category": "Engineering",
+      "audience": "Facility and maintenance managers, engineers, electricians, builders and business owners planning a workshop, warehouse or office fit-out, and students meeting lighting calculations for the first time.",
+      "chapters": 5,
+      "sourceReferences": [
+        "AS/NZS 1680.1:2006 Interior and workplace lighting – General principles and recommendations",
+        "SLL Code for Lighting",
+        "National Construction Code, Volume One, Section J Energy efficiency"
+      ],
+      "relatedTools": [
+        "lumen-method-lighting"
+      ],
+      "relatedBooks": [
+        "/reados/publications/voltage-drop-by-the-numbers/",
+        "/reados/publications/roof-lights-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+      "publicationStatus": "DEPLOYED (REPORTED: batch 106 release, Worker version 8871f9eb, 20 Dec 2026; live checks by Codex)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/lighting-by-the-lumen-method/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/lighting-by-the-lumen-method/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-106-07",
+      "slug": "working-capital-and-the-cash-conversion-cycle",
+      "title": "Working Capital and the Cash Conversion Cycle",
+      "category": "Business",
+      "audience": "Owners and managers of manufacturing, wholesale and service businesses, operations and finance staff, and advisers who need to explain why a profitable business can run short of cash.",
+      "chapters": 5,
+      "sourceReferences": [
+        "A cash conversion cycle approach to liquidity analysis",
+        "Payment Times Reporting Scheme",
+        "Cash flow management"
+      ],
+      "relatedTools": [
+        "cash-conversion-cycle",
+        "early-payment-discount-check"
+      ],
+      "relatedBooks": [
+        "/reados/publications/small-business-operating-handbook/",
+        "/reados/publications/cost-of-capital-and-hurdle-rates/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+      "publicationStatus": "DEPLOYED (REPORTED: batch 106 release, Worker version 8871f9eb, 20 Dec 2026; live checks by Codex)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/working-capital-and-the-cash-conversion-cycle/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/working-capital-and-the-cash-conversion-cycle/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-106-08",
+      "slug": "cost-of-capital-and-hurdle-rates",
+      "title": "The Cost of Capital and Hurdle Rates",
+      "category": "Business",
+      "audience": "Business owners, finance and engineering managers who prepare or approve capital investment cases, and students of engineering economics and corporate finance.",
+      "chapters": 5,
+      "sourceReferences": [
+        "Capital asset prices: a theory of market equilibrium under conditions of risk",
+        "Corporate income taxes and the cost of capital: a correction",
+        "Capital market yields – government bonds, statistical table F2"
+      ],
+      "relatedTools": [
+        "wacc-hurdle-rate"
+      ],
+      "relatedBooks": [
+        "/reados/publications/working-capital-and-the-cash-conversion-cycle/",
+        "/reados/publications/front-end-planning-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+      "publicationStatus": "DEPLOYED (REPORTED: batch 106 release, Worker version 8871f9eb, 20 Dec 2026; live checks by Codex)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/cost-of-capital-and-hurdle-rates/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/cost-of-capital-and-hurdle-rates/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-106-09",
+      "slug": "shingles-and-eczema-a-plain-language-guide",
+      "title": "Shingles and Eczema: A Plain-Language Guide",
+      "category": "Medical",
+      "audience": "Adults in Australia living with shingles or eczema, carers and family members, and anyone who wants to understand these conditions and the questions to ask a doctor or pharmacist.",
+      "chapters": 6,
+      "sourceReferences": [
+        "Shingles",
+        "Zoster (herpes zoster)",
+        "Eczema (Atopic Dermatitis)",
+        "Consumer Medicine Information: LYRICA (pregabalin)",
+        "Consumer Medicine Information: Panadeine Forte (paracetamol and codeine)",
+        "Consumer Medicine Information: Phenergan (promethazine hydrochloride)",
+        "The Shingle Solution"
+      ],
+      "relatedTools": [],
+      "relatedBooks": [],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "unit tests, figure rendering and npm run verify pass (20 Dec 2026)",
+      "publicationStatus": "DEPLOYED (REPORTED: batch 106 release, Worker version 8871f9eb, 20 Dec 2026; live checks by Codex)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/shingles-and-eczema-a-plain-language-guide/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/shingles-and-eczema-a-plain-language-guide/",
+      "outstandingIssues": [
+        "Owner editorial review",
+        "Medical review recommended"
+      ]
+    },
+    {
+      "id": "BOOK-107-01",
+      "slug": "pareto-analysis-by-the-numbers",
+      "title": "Pareto Analysis by the Numbers",
+      "category": "Manufacturing",
+      "audience": "Quality engineers, inspectors, production and maintenance supervisors, continuous improvement teams and students who need to decide which problems to work on first and to show the evidence for that choice.",
+      "chapters": 5,
+      "sourceReferences": [
+        "Pareto, Lorenz, Cournot, Bernoulli, Juran and others",
+        "Guide to Quality Control, second edition",
+        "Introduction to Statistical Quality Control, eighth edition",
+        "Failure Mode and Effects Analysis by the Numbers",
+        "Control Charts by the Numbers"
+      ],
+      "relatedTools": [
+        "pareto-analysis"
+      ],
+      "relatedBooks": [
+        "/reados/publications/failure-mode-and-effects-analysis-by-the-numbers/",
+        "/reados/publications/control-charts-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/pareto-analysis-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/pareto-analysis-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-107-02",
+      "slug": "resource-levelling-by-the-numbers",
+      "title": "Resource Levelling by the Numbers",
+      "category": "Projects",
+      "audience": "Project managers, planners, maintenance shutdown coordinators and supervisors who turn schedules into crew rosters, and students who know the critical path method and want to add resources to it.",
+      "chapters": 5,
+      "sourceReferences": [
+        "Variation in activity level on a cyclical arrow diagram",
+        "Critical-path planning and scheduling",
+        "A Guide to the Project Management Body of Knowledge (PMBOK Guide), Seventh Edition",
+        "Critical Path Scheduling by the Numbers",
+        "Earned Schedule by the Numbers"
+      ],
+      "relatedTools": [
+        "resource-levelling",
+        "cpm-network-schedule"
+      ],
+      "relatedBooks": [
+        "/reados/publications/critical-path-scheduling-by-the-numbers/",
+        "/reados/publications/earned-schedule-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/resource-levelling-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/resource-levelling-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-107-03",
+      "slug": "prospective-fault-current-by-the-numbers",
+      "title": "Prospective Fault Current by the Numbers",
+      "category": "Engineering",
+      "audience": "Electrical engineers, licensed electricians, switchboard builders, plant and facility engineers and students who need to estimate fault levels in low-voltage installations and understand what the numbers mean for equipment ratings.",
+      "chapters": 5,
+      "sourceReferences": [
+        "IEC 60909-0:2016, Short-circuit currents in three-phase a.c. systems, Part 0: Calculation of currents",
+        "AS/NZS 3000:2018, Electrical installations (known as the Australian/New Zealand Wiring Rules)",
+        "Electrical Power Systems Quality",
+        "Voltage Drop by the Numbers",
+        "Motor Starting by the Numbers"
+      ],
+      "relatedTools": [
+        "prospective-fault-current"
+      ],
+      "relatedBooks": [
+        "/reados/publications/voltage-drop-by-the-numbers/",
+        "/reados/publications/motor-starting-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/prospective-fault-current-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/prospective-fault-current-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-107-04",
+      "slug": "motor-starting-by-the-numbers",
+      "title": "Motor Starting by the Numbers",
+      "category": "Engineering",
+      "audience": "Electrical and plant engineers, licensed electricians, maintenance managers and students who need to decide how a large induction motor should be started and whether the supply can take it.",
+      "chapters": 5,
+      "sourceReferences": [
+        "IEEE Std 399-1997, Recommended Practice for Industrial and Commercial Power Systems Analysis (IEEE Brown Book)",
+        "IEC 60034-12:2016, Rotating electrical machines, Part 12: Starting performance of single-speed three-phase cage induction motors",
+        "Electric Machinery Fundamentals, fifth edition",
+        "Prospective Fault Current by the Numbers",
+        "Power Factor Correction by the Numbers"
+      ],
+      "relatedTools": [
+        "motor-starting-voltage-dip",
+        "prospective-fault-current"
+      ],
+      "relatedBooks": [
+        "/reados/publications/prospective-fault-current-by-the-numbers/",
+        "/reados/publications/power-factor-correction-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/motor-starting-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/motor-starting-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-107-05",
+      "slug": "transformer-loading-and-losses-by-the-numbers",
+      "title": "Transformer Loading and Losses by the Numbers",
+      "category": "Engineering",
+      "audience": "Electrical and energy engineers, facility and asset managers, procurement staff and students who need to judge whether a transformer is sized well, what its losses cost and which transformer to buy.",
+      "chapters": 5,
+      "sourceReferences": [
+        "IEC 60076-1:2011, Power transformers, Part 1: General",
+        "IEC 60076-7:2018, Power transformers, Part 7: Loading guide for mineral-oil-immersed power transformers",
+        "AS 2374.1.2-2003, Power transformers, Part 1.2: Minimum Energy Performance Standard (MEPS) requirements for distribution transformers",
+        "Power Factor Correction by the Numbers",
+        "Cost of Capital and Hurdle Rates"
+      ],
+      "relatedTools": [
+        "transformer-loading-efficiency"
+      ],
+      "relatedBooks": [
+        "/reados/publications/power-factor-correction-by-the-numbers/",
+        "/reados/publications/cost-of-capital-and-hurdle-rates/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/transformer-loading-and-losses-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/transformer-loading-and-losses-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-107-06",
+      "slug": "abc-and-xyz-inventory-classification-by-the-numbers",
+      "title": "ABC and XYZ Inventory Classification by the Numbers",
+      "category": "Manufacturing",
+      "audience": "Inventory controllers, materials planners, warehouse and supply chain managers, ERP and MRP implementers and students who need to decide which items deserve close control and which can run on simple rules.",
+      "chapters": 5,
+      "sourceReferences": [
+        "ABC inventory analysis shoots for dollars, not pennies",
+        "Inventory and Production Management in Supply Chains, fourth edition",
+        "Introduction to Materials Management, eighth edition",
+        "Inventory Accuracy and Cycle Counting",
+        "Excess and Obsolete Inventory Management",
+        "Pareto Analysis by the Numbers"
+      ],
+      "relatedTools": [
+        "abc-xyz-classification"
+      ],
+      "relatedBooks": [
+        "/reados/publications/inventory-accuracy-and-cycle-counting/",
+        "/reados/publications/excess-and-obsolete-inventory-management/",
+        "/reados/publications/pareto-analysis-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/abc-and-xyz-inventory-classification-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/abc-and-xyz-inventory-classification-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-107-07",
+      "slug": "earned-schedule-by-the-numbers",
+      "title": "Earned Schedule by the Numbers",
+      "category": "Projects",
+      "audience": "Project managers, project controllers, cost and schedule analysts, sponsors and governance board members who use earned value data and want schedule measures that keep their meaning to the end of a project.",
+      "chapters": 5,
+      "sourceReferences": [
+        "Schedule is different",
+        "Practice Standard for Earned Value Management, second edition",
+        "AS 4817-2006, Project performance measurement using Earned Value",
+        "Critical Path Scheduling by the Numbers",
+        "Resource Levelling by the Numbers",
+        "Reference Class Forecasting by the Numbers"
+      ],
+      "relatedTools": [
+        "earned-schedule-forecast",
+        "earned-value-check"
+      ],
+      "relatedBooks": [
+        "/reados/publications/critical-path-scheduling-by-the-numbers/",
+        "/reados/publications/resource-levelling-by-the-numbers/",
+        "/reados/publications/reference-class-forecasting-by-the-numbers/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/earned-schedule-by-the-numbers/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/earned-schedule-by-the-numbers/",
+      "outstandingIssues": [
+        "Owner editorial review"
+      ]
+    },
+    {
+      "id": "BOOK-107-08",
+      "slug": "running-by-heart-rate-pace-and-cadence",
+      "title": "Running by Heart Rate, Pace and Cadence",
+      "category": "Medical",
+      "audience": "Adults who run, or want to start running, for health and for events from 5 km to the marathon, including people returning to exercise in mid-life, and the friends, coaches and workplace programmes that support them.",
+      "chapters": 6,
+      "sourceReferences": [
+        "Running training notes",
+        "Athletic records and human endurance",
+        "Age-predicted maximal heart rate revisited",
+        "The effects of training on heart rate: a longitudinal study",
+        "The Big Book of Endurance Training and Racing",
+        "Effects of step rate manipulation on joint mechanics during running",
+        "Hadd's Approach to Distance Training",
+        "Physical activity and exercise guidelines for all Australians",
+        "Shingles and Eczema: A Plain-Language Guide"
+      ],
+      "relatedTools": [
+        "running-pace-heart-rate"
+      ],
+      "relatedBooks": [
+        "/reados/publications/shingles-and-eczema-a-plain-language-guide/"
+      ],
+      "developmentStatus": "VALIDATED",
+      "validationStatus": "content schema limits, figure rendering, knowledge-link and cover tests pass; worked examples recalculated with the tools (20 Dec 2026). Full npm run verify to run before deploy.",
+      "publicationStatus": "READY TO PUBLISH (status: published in metadata on branch claude/kevos-batch-107; not deployed)",
+      "version": "1",
+      "lastUpdated": "2026-12-20",
+      "repositoryLocation": "src/content/reados-publications/running-by-heart-rate-pace-and-cadence/",
+      "publicUrlIfVerified": null,
+      "plannedUrl": "https://kevos.com/reados/publications/running-by-heart-rate-pace-and-cadence/",
+      "outstandingIssues": [
+        "Owner editorial review",
+        "Owner to confirm the anonymised use of the supplied running notes; consider a Health and fitness category"
+      ]
+    }
+  ]
 }

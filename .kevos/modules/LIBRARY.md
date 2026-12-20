@@ -41,6 +41,21 @@ memory and infrastructure audit; proposed changes to them are in `.kevos/handove
 Status: VALIDATED on the branch (unit tests, figure rendering, frontmatter limits). Not deployed. Metadata says
 `status: published` so the routes build; deployment waits for the owner's yes and the normal release process.
 
+## Batch 107 books (20 Dec 2026, branch `claude/kevos-batch-107`)
+
+| Slug | Category | Chapters | Linked tools |
+| --- | --- | --- | --- |
+| pareto-analysis-by-the-numbers | Manufacturing | 5 | pareto-analysis |
+| resource-levelling-by-the-numbers | Projects | 5 | resource-levelling, cpm-network-schedule |
+| prospective-fault-current-by-the-numbers | Engineering | 5 | prospective-fault-current |
+| motor-starting-by-the-numbers | Engineering | 5 | motor-starting-voltage-dip, prospective-fault-current |
+| transformer-loading-and-losses-by-the-numbers | Engineering | 5 | transformer-loading-efficiency |
+| abc-and-xyz-inventory-classification-by-the-numbers | Manufacturing | 5 | abc-xyz-classification |
+| earned-schedule-by-the-numbers | Projects | 5 | earned-schedule-forecast, earned-value-check |
+| running-by-heart-rate-pace-and-cadence | Medical | 6 | running-pace-heart-rate |
+
+224 authored publications after batch 107. Status: VALIDATED on the branch; deployment approved by the owner.
+
 ## Rules learned in this batch
 
 - Tool and book text is scanned for tier words: never write capitalised "Free" or "Pro", or "premium",
@@ -49,3 +64,5 @@ Status: VALIDATED on the branch (unit tests, figure rendering, frontmatter limit
   1800 022 222) given, and no tool links.
 - The supplied commercial book "The Shingle Solution" (low reliability, all rights reserved) was reviewed and not
   used.
+- Batch 107: a `matrix` figure draws a 2 × 2 grid; use a Markdown table for a 3 × 3 matrix.
+- Batch 107: owner-supplied personal notes are used anonymised, without personal links, other people's names or results.
