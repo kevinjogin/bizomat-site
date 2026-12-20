@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, writeFileSync, chmodSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 
 // Not keys: shaped like the real ones, built at run time (secret scanners read this repository).
 const fake = (...parts: string[]) => parts.join('_');
@@ -23,11 +23,11 @@ function stage(env: Record<string, string>, mode = 'live') {
   const dir = mkdtempSync(join(tmpdir(), 'stage-'));
   const config = join(dir, 'fly.website.toml');
   writeFileSync(config, `[env]\nWORK_STRIPE_ENVIRONMENT = "${mode}"\n`);
-  const staged = join(dir, 'staged.txt');
+  const staged = join(dir, 'staged.txt').replaceAll('\\', '/');
   writeFileSync(join(dir, 'flyctl'), `#!/usr/bin/env bash\ncat > "${staged}"\n`);
   chmodSync(join(dir, 'flyctl'), 0o755);
   const r = spawnSync('bash', ['.github/scripts/stage-secrets.sh'], {
-    env: { PATH: `${dir}:${process.env.PATH}`, APP: 'bizomat', CONFIG: config, ...env },
+    env: { PATH: `${dir}${delimiter}${process.env.PATH}`, APP: 'bizomat', CONFIG: config.replaceAll('\\', '/'), ...env },
     encoding: 'utf8',
   });
   const lines = existsSync(staged) ? readFileSync(staged, 'utf8').trim().split('\n') : [];
