@@ -1,0 +1,19 @@
+# Known issues
+
+Last updated: 2026-12-20 05:20 UTC. Severity: CRITICAL (production or data at risk), HIGH, MEDIUM, LOW.
+Status: OPEN, BLOCKED (waits on the owner or access), FIXED (with evidence).
+
+| Id | Severity | Issue | Evidence | Status | Next step |
+| --- | --- | --- | --- | --- | --- |
+| KI-001 | CRITICAL | The five live Cloudflare Workers (`kevos-resources`, `kevos-systems`, `kevos-solidworks-mcp`, `kevos-creo-mcp`, `kevos-knowledge`) were uploaded with wrangler from a working copy that is not in GitHub. Main's configs name other Workers (`bizomat`, `bizomat-tasks`), and `kevos-systems`' entry module `cutover.js` is in no branch searched. A rebuild from Git would not reproduce production, and another agent could deploy over it with old code. | Cloudflare API deployments (source wrangler, 2026-12-19/20); `git grep` on main and branches | BLOCKED (source is on the machine that deployed) | Owner, or the session that deployed, commits the wrangler configs and entry modules to a branch |
+| KI-002 | CRITICAL | D1 rows written: 993,881 on 2026-12-19 and 104,136 by 05:20 UTC on 2026-12-20, account-wide, against a Workers Free limit of 100,000 a day. On the Free plan, ERP writes fail until 00:00 UTC. The 15-minute maintenance run reports 0 changes, so the writer is elsewhere, most likely the cutover module. | GraphQL analytics; read-only `system_kv` query | OPEN | Find the writer once KI-001's source is in Git; owner confirms the Workers plan |
+| KI-003 | HIGH | Documentation drift: `CLAUDE.md`, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-DEPLOYMENT.md` and `docs/KEVOS_SOURCE_OF_TRUTH.md` describe BIZOMAT on Fly or an older Worker; production is KEVOS on Cloudflare. | Docs on main vs Cloudflare API | OPEN | Memory files carry the current state; rewrite the docs in a later docs-only change |
+| KI-004 | HIGH | The route `bizomat.ai/*` sends bizomat.ai to `kevos-resources` if the zone's records are proxied, while the nightly routine still deploys the Fly app that bizomat.ai used. Which one answers is unknown. | Worker routes; DNS not read | OPEN | Read DNS (owner or a session with DNS read access) |
+| KI-005 | MEDIUM | `kevos-solidworks-mcp` runs a module named `staging.js` with a `VALIDATION_ONLY` variable on production routes. May be intended. | Worker content listing and settings | OPEN | Owner confirms |
+| KI-006 | MEDIUM | Public endpoints could not be probed from the audit machine (network policy). Liveness rests on analytics. | curl refused by proxy | ACCESS REQUIRED | Run `node infrastructure/smoke/smoke.mjs` from a machine with internet access |
+| KI-007 | MEDIUM | creo.kevos.com has both a Cloudflare Worker route and a Fly app described in `wibe-creo-mcp`. | Worker route; `wibe-creo-mcp` deploy/demo | OPEN | Owner decides the one host |
+| KI-008 | MEDIUM | `kevos-knowledge` has no source in Git and no recorded list of what it indexes. | Cloudflare API | OPEN | Record source and sources indexed before Dropbox work |
+| KI-009 | HIGH | Fly deploy failed on 2026-12-19 (suspected full disk) and PR #203 was reverted after the work Machine failed health checks. The nightly routine at 21:43 AEDT still deploys to Fly. | Project post (REPORTED); Git log (VERIFIED) | OPEN | Owner decides whether to pause the routine; diagnose #203 locally |
+| KI-010 | LOW | Orphaned resources: D1 `workos-platform-preview-db`, KV `workos-platform-preview-cache`, R2 `kevos-cad-data`, `kevos-cad-staging-data`. | Cloudflare API | OPEN | Owner decides; never delete without approval |
+| KI-011 | LOW | 159 remote branches, many stale. | `git ls-remote` | OPEN | Owner decides a clean-up; never delete branches with unmerged work |
+| KI-012 | LOW | This repository is public, so the shared memory is public. | GitHub visibility | OPEN | Owner decides whether memory should live in a private repository |

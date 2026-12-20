@@ -1,0 +1,37 @@
+{
+  "schema": "kevos-publishing-queue/1",
+  "last_updated": "2026-12-20T05:20:00Z",
+  "rules": [
+    "Check existing books first (src/utils/reados-collections.ts, src/content/reados-chapters/) so nothing is written twice.",
+    "Original writing only. No copied textbooks; no private Dropbox content without rights and the owner's authorisation.",
+    "Before publishing: technical accuracy, originality, formatting, accessibility, SEO and link checks; npm run verify.",
+    "state PUBLISHED only after the public URL answers; until then PREPARED (merged or ready) or DRAFT."
+  ],
+  "states": ["PLANNED", "DRAFT", "PREPARED", "PUBLISHED"],
+  "items": [
+    {
+      "id": "PQ-000",
+      "title": "Verify every existing /reados/ book answers on kevos.com",
+      "subject": "All",
+      "source_branch": "main",
+      "state": "PLANNED",
+      "notes": "All 17 books/*, library/* and reados/* branches are already in main (GitHub compare, 2026-12-20). Public availability not checked: the audit machine could not reach kevos.com (KI-006)."
+    }
+  ],
+  "subject_backlog": [
+    "Mechanical engineering",
+    "Manufacturing engineering",
+    "Industrial automation",
+    "CAD and CAM",
+    "Maintenance and reliability",
+    "Quality engineering",
+    "Project management",
+    "Operational excellence",
+    "Supply chain management",
+    "ERP systems",
+    "Engineering mathematics",
+    "Artificial intelligence in engineering",
+    "Engineering leadership",
+    "Business management"
+  ]
+}

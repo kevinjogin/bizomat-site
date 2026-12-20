@@ -1,4 +1,32 @@
-# BIZOMAT platform: permanent project instructions
+# KEVOS® platform: permanent project instructions
+
+## KEVOS® development continuity (read first; owner's brief of 20 Dec 2026)
+
+KEVOS® (business: KEVOS & COMPANY, primary domain kevos.com) is the active brand; BIZOMAT and bizomat.ai are the former
+brand and domain. Where the older sections below say BIZOMAT is the brand or that production runs on Fly, they are
+historical: since 19 Dec 2026 kevos.com is served by the Cloudflare Workers `kevos-resources`, `kevos-systems`,
+`kevos-solidworks-mcp`, `kevos-creo-mcp` and `kevos-knowledge` (`.kevos/memory/INFRASTRUCTURE.md`). Product, module and
+change-control rules below still stand. Brand rules: `.kevos/memory/BRAND_GUIDELINES.md`.
+
+The shared memory for Claude Code and Codex is `.kevos/memory/` in this repository (Codex reads `AGENTS.md`, which
+follows the same memory). Claude Code has no other persistent project memory here.
+
+- **Start:** read `.kevos/memory/MASTER_CONTEXT.md`, `CURRENT_STATE.md` and `SESSION_HANDOVER.md`; the SessionStart hook
+  (`.claude/settings.json`) runs `node scripts/kevos/session-start.mjs`, which prints the branch, uncommitted work, the
+  last handover and critical issues. Then check the working tree, read `ROADMAP.md`, `KNOWN_ISSUES.md` and the module
+  documents for the area you will change, and do not repeat completed work.
+- **Lifecycle:** READ → VERIFY → PLAN → IMPLEMENT → TEST → DOCUMENT → COMMIT → HANDOVER (`DEVELOPMENT_RULES.md`).
+- **Quota:** before any approved deploy, `node scripts/kevos/quota.mjs` and `node scripts/kevos/deploy-ready.mjs <id>`
+  (`.kevos/queues/DEPLOYMENT_QUEUE.json`). Never retry a deploy that failed on a quota; never bypass a limit; never
+  upgrade a plan.
+- **Owner's yes first:** production deploys, DNS, production migrations, credential creation or rotation, deleting any
+  resource (Fly apps included), paid upgrades, Dropbox credentials or folder permissions, destructive git operations.
+- **End:** `node scripts/kevos/handover.mjs`, then update `SESSION_HANDOVER.md`, `DEVELOPMENT_LOG.md`, `CURRENT_STATE.md`,
+  `ROADMAP.md`, `KNOWN_ISSUES.md`, `SERVICE_REGISTRY.json` and the deployment queue as they changed; run
+  `node scripts/kevos/memory-check.mjs`; commit memory changes on their own, by explicit path.
+- This repository is public: memory files hold names only, never secrets, ids, emails or customer data.
+
+## Earlier instructions (BIZOMAT era, 5 Nov to 14 Dec 2026)
 
 Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md` and, for Library content,
 `docs/KEVOS_READOS_PUBLISHING.md` before any change. Each application has its own instructions too:

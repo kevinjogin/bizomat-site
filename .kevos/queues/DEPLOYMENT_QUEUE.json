@@ -1,0 +1,74 @@
+{
+  "schema": "kevos-deployment-queue/1",
+  "last_updated": "2026-12-20T05:20:00Z",
+  "rules": [
+    "An item runs only with the owner's explicit approval recorded in approved_by_owner (who, when, where they said it).",
+    "Process in dependency order. Run `node scripts/kevos/deploy-ready.mjs <id>` first; it refuses when the quota gate fails or approval is missing.",
+    "Never retry an item that failed on a quota before the reset in reset_utc has passed.",
+    "Record the real result (actual deploy output and the public check) in result and in DEVELOPMENT_LOG.md."
+  ],
+  "items": [
+    {
+      "id": "DQ-001",
+      "title": "Shared development memory, agent instructions and continuity scripts",
+      "service": "repository only (no runtime)",
+      "branch": "claude/kevos-dev-memory",
+      "kind": "merge",
+      "depends_on": [],
+      "quota_resources": [],
+      "tests": "npm test (tests/kevos-*.test.ts), node scripts/kevos/memory-check.mjs",
+      "migration": false,
+      "rollback": "Revert the merge commit",
+      "approved_by_owner": null,
+      "state": "READY_FOR_REVIEW",
+      "result": null
+    },
+    {
+      "id": "DQ-002",
+      "title": "Commit the live Workers' wrangler configs and entry modules to Git (no deploy)",
+      "service": "kevos-resources, kevos-systems, kevos-solidworks-mcp, kevos-creo-mcp, kevos-knowledge",
+      "branch": null,
+      "kind": "source-recovery",
+      "depends_on": [],
+      "quota_resources": [],
+      "tests": "A build from Git produces the deployed module names and bindings",
+      "migration": false,
+      "rollback": "Not applicable (no production change)",
+      "approved_by_owner": null,
+      "state": "BLOCKED",
+      "blocked_on": "The source is on the machine that ran wrangler on 2026-12-19/20 (KI-001)",
+      "result": null
+    },
+    {
+      "id": "DQ-003",
+      "title": "Fix the heavy D1 writer on kevos-systems-db",
+      "service": "kevos-systems",
+      "branch": null,
+      "kind": "worker-deploy",
+      "depends_on": ["DQ-002"],
+      "quota_resources": ["workers_requests", "d1_rows_written"],
+      "tests": "apps/work npm run check and test:node; rows written per day measured after deploy",
+      "migration": false,
+      "rollback": "wrangler rollback to the previous version id (owner-run)",
+      "approved_by_owner": null,
+      "state": "BLOCKED",
+      "blocked_on": "DQ-002",
+      "result": null
+    },
+    {
+      "id": "DQ-004",
+      "title": "Re-land project budgets and milestone billing (PR #203) after its health-check failure is understood",
+      "service": "kevos-systems (and Fly bizomat only if the owner keeps it)",
+      "branch": "erp/b2-project-budgets-billing",
+      "kind": "worker-deploy",
+      "depends_on": ["DQ-002"],
+      "quota_resources": ["workers_requests", "d1_rows_written"],
+      "tests": "apps/work full suite; migration rehearsal on a local D1 copy",
+      "migration": true,
+      "rollback": "Down-migration rehearsed locally; wrangler rollback",
+      "approved_by_owner": null,
+      "state": "TODO",
+      "result": null
+    }
+  ]
+}
