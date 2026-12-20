@@ -465,6 +465,30 @@ describe('CAD Automation in the ERP, contract 2', () => {
     expect(await at(16)).toMatchObject({ late: true, stale: true });
   });
 
+  it('writes an unchanged account at most once an hour, but every change at once (20 Dec 2026, D1 writes)', async () => {
+    const acc = { id: 'quiet-1', email: 'quiet-1@example.com', emailVerified: false, sub: null, counts: { computers: 1 } };
+    const seen = async () => (await env.DB.prepare("SELECT last_seen, counts_json FROM cad_accounts WHERE cad_account_id = 'quiet-1'").first<{ last_seen: number; counts_json: string }>())!;
+    const health = async () => (await env.DB.prepare("SELECT updated_at FROM system_kv WHERE key = 'cad_health'").first<{ updated_at: number }>())!.updated_at;
+    expect((await sync({ accounts: [acc] })).status).toBe(200);
+    // As if the last write was ten minutes ago: the next minute's sync with nothing new leaves the row alone.
+    const tenAgo = Date.now() - 10 * 60_000;
+    await env.DB.prepare("UPDATE cad_accounts SET last_seen = ? WHERE cad_account_id = 'quiet-1'").bind(tenAgo).run();
+    await env.DB.prepare("UPDATE system_kv SET updated_at = 1 WHERE key = 'cad_health'").run();
+    await sync({ accounts: [acc] });
+    expect((await seen()).last_seen).toBe(tenAgo);
+    expect(await health()).toBeGreaterThan(1); // the sync's own health still moves every minute
+    // A change is written at once.
+    await sync({ accounts: [{ ...acc, counts: { computers: 2 } }] });
+    const changed = await seen();
+    expect(changed.last_seen).toBeGreaterThan(tenAgo);
+    expect(JSON.parse(changed.counts_json)).toMatchObject({ computers: 2 });
+    // Unchanged for over an hour: written again, so "last seen" stays right to the hour.
+    const longAgo = Date.now() - 61 * 60_000;
+    await env.DB.prepare("UPDATE cad_accounts SET last_seen = ? WHERE cad_account_id = 'quiet-1'").bind(longAgo).run();
+    await sync({ accounts: [{ ...acc, counts: { computers: 2 } }] });
+    expect((await seen()).last_seen).toBeGreaterThan(longAgo);
+  });
+
   it('gives a review to someone in the company who can open the board, and tells them', async () => {
     const owner = await signup('Rev Owner');
     const res = await owner.req('POST', '/api/company/companies', { kind: 'business', name: 'Rev Pty', legalName: '', abn: newAbn(), acn: '', email: uniqueEmail('accounts'), phone: '(02) 9876 5432', addressLine1: '12 Example Street', addressLine2: '', suburb: 'Sydney', state: 'NSW', postcode: '2000', website: '', tools: { tasks: { create: true } } });
