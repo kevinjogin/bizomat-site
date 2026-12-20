@@ -6,7 +6,7 @@ Date: 21 December 2026. Branch: `claude/kevos-batch-109` on `kevinjogin/bizomat-
 
 ## What was done
 
-- 8 new tools in `public/tools/*-handbook109.js` (1,119 → 1,127): gauge R&R study, customer lifetime value, UPS battery
+- 8 new tools in `public/tools/*-handbook109.js` (1,119 → 1,127 on the batch 107 base; 1,132 in total with batch 108 from `main` merged in): gauge R&R study, customer lifetime value, UPS battery
   runtime, off-grid solar sizing, price elasticity and profit, critical chain buffers, system availability with
   redundancy, strength training load. Registered in `src/utils/workos-tools.ts`; counts updated in five tests and
   `scripts/tools/input-guides.mjs`; batch 109 tests added.

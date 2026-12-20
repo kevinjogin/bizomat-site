@@ -30,7 +30,7 @@ VM, with boundary, invalid-input and changed-result cases. Formula records: `.ke
 Test runs on 21 December 2026 (Node 22.24, no `npm ci` in the cloud session):
 
 - `node --test tests/tools-calculators.test.ts tests/tool-input-guides.test.ts tests/tools-on-demand.test.ts`: all pass.
-- `node --test "tests/**/*.test.ts"`: 1,633 of 1,634 pass. The one failure, `tests/contact-client.test.ts`, needs
+- `node --test "tests/**/*.test.ts"`: 1,633 of 1,634 pass; after merging `main` (batch 108, #213), 1,638 of 1,639. The one failure, `tests/contact-client.test.ts`, needs
   `esbuild` from `npm ci` and fails the same way without the dependencies (known issue).
 - `npm run verify` (astro check, tests and the production build) runs in the pull request's CI and on the release
   machine before deployment.

@@ -85,7 +85,7 @@ Validation: `.kevos/knowledge/batch-107b-reference.py` (independent, standard li
 - Two parallel sessions both used `handbook107` and the same book slugs; check `main` and the open pull requests for
   file keys, tool ids and slugs before starting a batch.
 
-## Batch 109 tools (file `handbook109`, 1,127 tools in total)
+## Batch 109 tools (file `handbook109`, 1,132 tools in total with batch 108 merged)
 
 | Tool id | Category | What it calculates |
 | --- | --- | --- |

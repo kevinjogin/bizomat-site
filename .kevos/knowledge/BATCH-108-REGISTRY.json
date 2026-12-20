@@ -1,0 +1,341 @@
+{
+ "batch": "108",
+ "note": "Batch 108 records, kept in their own file so this branch does not conflict with batch 107 (PR 212), which rewrites the shared registries. The audit thread merges them into TOOL_REGISTRY, BOOK_REGISTRY, FORMULA_REGISTRY, KNOWLEDGE_MAP and OPPORTUNITY_REGISTER after both branches merge.",
+ "tools": [
+  {
+   "id": "TOOL-108-01",
+   "toolId": "pareto-analysis",
+   "title": "Pareto Analysis (Ranked Categories, Cumulative Percentage and the Vital Few)",
+   "category": "Quality",
+   "files": [
+    "public/tools/data-handbook108.js",
+    "public/tools/calc-handbook108.js",
+    "public/tools/guides-handbook108.js",
+    "public/tools/inputs-handbook108.js"
+   ],
+   "inputs": 11,
+   "relatedBooks": [
+    "pareto-analysis-by-the-numbers"
+   ],
+   "relatedChapters": [
+    "the-vital-few-and-the-useful-many",
+    "building-and-reading-the-pareto"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 108 section); see docs/reados/batch-108-validation.md",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/pareto-analysis/"
+  },
+  {
+   "id": "TOOL-108-02",
+   "toolId": "cost-weighted-pareto",
+   "title": "Cost-Weighted Pareto (Ranking by Frequency and by Cost, Vital Few and Rank Changes)",
+   "category": "Quality",
+   "files": [
+    "public/tools/data-handbook108.js",
+    "public/tools/calc-handbook108.js",
+    "public/tools/guides-handbook108.js",
+    "public/tools/inputs-handbook108.js"
+   ],
+   "inputs": 14,
+   "relatedBooks": [
+    "pareto-analysis-by-the-numbers"
+   ],
+   "relatedChapters": [
+    "weighting-by-cost-and-consequence"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 108 section); see docs/reados/batch-108-validation.md",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/cost-weighted-pareto/"
+  },
+  {
+   "id": "TOOL-108-03",
+   "toolId": "pareto-before-after",
+   "title": "Pareto Before and After (Rates per Unit, Change by Category, Test of the Overall Change)",
+   "category": "Quality",
+   "files": [
+    "public/tools/data-handbook108.js",
+    "public/tools/calc-handbook108.js",
+    "public/tools/guides-handbook108.js",
+    "public/tools/inputs-handbook108.js"
+   ],
+   "inputs": 17,
+   "relatedBooks": [
+    "pareto-analysis-by-the-numbers"
+   ],
+   "relatedChapters": [
+    "proving-the-improvement"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 108 section); see docs/reados/batch-108-validation.md",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/pareto-before-after/"
+  },
+  {
+   "id": "TOOL-108-04",
+   "toolId": "abc-inventory-classification",
+   "title": "ABC Inventory Classification (Annual Usage Value, Pareto Order, Class A, B and C)",
+   "category": "Inventory",
+   "files": [
+    "public/tools/data-handbook108.js",
+    "public/tools/calc-handbook108.js",
+    "public/tools/guides-handbook108.js",
+    "public/tools/inputs-handbook108.js"
+   ],
+   "inputs": 19,
+   "relatedBooks": [
+    "pareto-analysis-by-the-numbers"
+   ],
+   "relatedChapters": [
+    "pareto-beyond-defects"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 108 section); see docs/reados/batch-108-validation.md",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/abc-inventory-classification/"
+  },
+  {
+   "id": "TOOL-108-05",
+   "toolId": "customer-profit-whale-curve",
+   "title": "Customer Profitability Whale Curve (Profit by Customer, Peak Cumulative Profit, Loss-Making Customers)",
+   "category": "Money",
+   "files": [
+    "public/tools/data-handbook108.js",
+    "public/tools/calc-handbook108.js",
+    "public/tools/guides-handbook108.js",
+    "public/tools/inputs-handbook108.js"
+   ],
+   "inputs": 17,
+   "relatedBooks": [
+    "pareto-analysis-by-the-numbers"
+   ],
+   "relatedChapters": [
+    "pareto-beyond-defects"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 108 section); see docs/reados/batch-108-validation.md",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://bizomat.ai/tools/customer-profit-whale-curve/"
+  }
+ ],
+ "books": [
+  {
+   "id": "BOOK-108-01",
+   "slug": "pareto-analysis-by-the-numbers",
+   "title": "Pareto Analysis by the Numbers",
+   "category": "Operations",
+   "chapters": 6,
+   "words": 7085,
+   "figures": 17,
+   "relatedTools": [
+    "pareto-analysis",
+    "cost-weighted-pareto",
+    "pareto-before-after",
+    "abc-inventory-classification",
+    "customer-profit-whale-curve"
+   ],
+   "complementaryTools": [
+    "fmea-risk-priority",
+    "c-chart-check",
+    "poor-quality-cost"
+   ],
+   "relatedBooks": [
+    "/reados/publications/control-charts-by-the-numbers/",
+    "/reados/publications/failure-mode-and-effects-analysis-by-the-numbers/",
+    "/reados/publications/warranty-management-and-cost-of-poor-quality/"
+   ],
+   "sourceReferences": [
+    "Juran and De Feo, Juran’s Quality Handbook, 7th ed. (2016)",
+    "Ishikawa, Guide to Quality Control (1982)",
+    "Montgomery, Introduction to Statistical Quality Control, 8th ed. (2019)",
+    "Silver, Pyke and Thomas, Inventory and Production Management in Supply Chains, 4th ed. (2017)",
+    "Kaplan and Anderson, Time-Driven Activity-Based Costing (2007)"
+   ],
+   "cover": {
+    "motif": "ledger",
+    "tone": "paper"
+   },
+   "status": "READY TO PUBLISH (status: published on the branch; not deployed)",
+   "lastUpdated": "2026-12-20"
+  }
+ ],
+ "formulas": [
+  {
+   "units": "as stated",
+   "conditions": "see the tool guide limitations",
+   "testFile": "tests/tools-calculators.test.ts",
+   "independentCheck": "hand calculation and Python (.kevos/knowledge/batch-108-reference.py)",
+   "id": "F-108-01",
+   "tool": "pareto-analysis",
+   "description": "Share, cumulative share and vital few",
+   "expression": "share = x ÷ Σx × 100; cumulative = running Σ ÷ Σx × 100; vital few = smallest k with cumulative ≥ cut-off (Other last)",
+   "expected": "k = 3, 80.0562 %",
+   "actual": "3; 80.0561797752809",
+   "tolerance": "1e-9",
+   "status": "PASS"
+  },
+  {
+   "units": "as stated",
+   "conditions": "see the tool guide limitations",
+   "testFile": "tests/tools-calculators.test.ts",
+   "independentCheck": "hand calculation and Python (.kevos/knowledge/batch-108-reference.py)",
+   "id": "F-108-02",
+   "tool": "pareto-analysis",
+   "description": "Share carried by the leading 20 % of categories",
+   "expression": "linear interpolation of the cumulative curve at 0.2 × n categories",
+   "expected": "57.7528 %",
+   "actual": "57.752808988764045",
+   "tolerance": "1e-9",
+   "status": "PASS"
+  },
+  {
+   "units": "as stated",
+   "conditions": "see the tool guide limitations",
+   "testFile": "tests/tools-calculators.test.ts",
+   "independentCheck": "hand calculation and Python (.kevos/knowledge/batch-108-reference.py)",
+   "id": "F-108-03",
+   "tool": "cost-weighted-pareto",
+   "description": "Cost ranking and rank change",
+   "expression": "cost = count × cost per occurrence; rank by count and by cost; max |rank difference|",
+   "expected": "total A$10,299; vital few by cost 5, 2, 4 = A$8,940; max shift 4",
+   "actual": "10299; 8940; 4",
+   "tolerance": "exact",
+   "status": "PASS"
+  },
+  {
+   "units": "as stated",
+   "conditions": "see the tool guide limitations",
+   "testFile": "tests/tools-calculators.test.ts",
+   "independentCheck": "hand calculation and Python (.kevos/knowledge/batch-108-reference.py)",
+   "id": "F-108-04",
+   "tool": "pareto-before-after",
+   "description": "Conditional test of two Poisson counts",
+   "expression": "p = n2 ÷ (n1 + n2); z = (c2 − C p) ÷ √(C p (1 − p)); two-sided p = erfc(|z| ÷ √2)",
+   "reference": "Przyborowski and Wilenski (1940); Montgomery (2019)",
+   "expected": "z = −3.32069, p = 0.000897937 (math.erfc)",
+   "actual": "−3.3206947859161584; 0.000897936821 (Chebyshev erfc, error below 1.2e-7)",
+   "tolerance": "z 1e-12; p 1e-9",
+   "status": "PASS"
+  },
+  {
+   "units": "as stated",
+   "conditions": "see the tool guide limitations",
+   "testFile": "tests/tools-calculators.test.ts",
+   "independentCheck": "hand calculation and Python (.kevos/knowledge/batch-108-reference.py)",
+   "id": "F-108-05",
+   "tool": "abc-inventory-classification",
+   "description": "Annual usage value and classes",
+   "expression": "value = usage × unit cost; A to the first cut-off, B to the second, rest C",
+   "expected": "A$268,700; A = 1, 2, 3 (81.3175 %); B = 5, 4 (13.7328 %); C = 7, 6, 8",
+   "actual": "as expected",
+   "tolerance": "1e-9",
+   "status": "PASS"
+  },
+  {
+   "units": "as stated",
+   "conditions": "see the tool guide limitations",
+   "testFile": "tests/tools-calculators.test.ts",
+   "independentCheck": "hand calculation and Python (.kevos/knowledge/batch-108-reference.py)",
+   "id": "F-108-06",
+   "tool": "customer-profit-whale-curve",
+   "description": "Whale curve peak and loss-makers",
+   "expression": "profit = revenue − cost to serve; cumulative profit by profit rank; peak = max running total",
+   "expected": "total A$198,000; peak A$235,000 after 6 (118.6869 %); loss-makers 7, 8 losing A$37,000 on 13.2841 % of revenue",
+   "actual": "as expected",
+   "tolerance": "1e-9",
+   "status": "PASS"
+  }
+ ],
+ "opportunities": [
+  {
+   "id": "OPP-108-01",
+   "title": "Pareto analysis tools and book",
+   "category": "Quality",
+   "status": "SELECTED (owner, 20 Dec 2026: \"next batch can be Pareto analysis\")",
+   "notes": "No Pareto, ABC or customer profitability tool among 1,105; control charts, FMEA and cost of poor quality exist and are cross-linked.",
+   "weightedScore": 4.7,
+   "copyrightGate": "pass (original content; references cited only)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-108-02",
+   "title": "Resource levelling tool and book",
+   "category": "Projects",
+   "status": "DEFERRED (proposed in the batch 106 handover; not chosen by the owner this time)",
+   "lastUpdated": "2026-12-20"
+  },
+  {
+   "id": "OPP-108-03",
+   "title": "Motor starting voltage dip tool and book",
+   "category": "Engineering",
+   "status": "DEFERRED (proposed in the batch 106 handover; not chosen by the owner this time)",
+   "lastUpdated": "2026-12-20"
+  }
+ ],
+ "knowledgeMap": {
+  "nodes": [
+   "pareto-analysis-by-the-numbers",
+   "pareto-analysis",
+   "cost-weighted-pareto",
+   "pareto-before-after",
+   "abc-inventory-classification",
+   "customer-profit-whale-curve"
+  ],
+  "edges": [
+   {
+    "from": "pareto-analysis-by-the-numbers",
+    "to": "pareto-analysis",
+    "type": "applies"
+   },
+   {
+    "from": "pareto-analysis-by-the-numbers",
+    "to": "cost-weighted-pareto",
+    "type": "applies"
+   },
+   {
+    "from": "pareto-analysis-by-the-numbers",
+    "to": "pareto-before-after",
+    "type": "applies"
+   },
+   {
+    "from": "pareto-analysis-by-the-numbers",
+    "to": "abc-inventory-classification",
+    "type": "applies"
+   },
+   {
+    "from": "pareto-analysis-by-the-numbers",
+    "to": "customer-profit-whale-curve",
+    "type": "applies"
+   },
+   {
+    "from": "pareto-analysis-by-the-numbers",
+    "chapter": "weighting-by-cost-and-consequence",
+    "to": "fmea-risk-priority",
+    "type": "complements (mentioned in text, not linked)"
+   },
+   {
+    "from": "pareto-analysis-by-the-numbers",
+    "chapter": "proving-the-improvement",
+    "to": "c-chart-check",
+    "type": "complements (mentioned in text, not linked)"
+   },
+   {
+    "from": "pareto-analysis-by-the-numbers",
+    "chapter": "weighting-by-cost-and-consequence",
+    "to": "poor-quality-cost",
+    "type": "complements (mentioned in text, not linked)"
+   }
+  ]
+ }
+}
