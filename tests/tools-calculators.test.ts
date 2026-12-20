@@ -8,7 +8,7 @@ import { createContext, runInContext } from 'node:vm';
 // The browser scripts in public/tools/ are loaded into a VM with a minimal document so they run unchanged.
 
 const DIR = join(process.cwd(), 'public', 'tools');
-const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106'];
+const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook108'];
 const read = (name: string) => readFileSync(join(DIR, name), 'utf8');
 
 // Tool ids published before the upgrade; their /tools/?tool=<id> links must keep working.
@@ -92,9 +92,9 @@ test('the tools page loads its engine up front and each tool\'s data, guide, inp
   assert.match(page, /hasStandaloneGuide\(guides\[id\]\) \? toolPageHref\(id\) : toolAppHref\(id\)/);
 });
 
-test('register: 1105 tools with unique ids and every previously published id kept', () => {
+test('register: 1110 tools with unique ids and every previously published id kept', () => {
   const ids = engine.tools.map((t) => t.id);
-  assert.equal(ids.length, 1105);
+  assert.equal(ids.length, 1110);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
   for (const id of LEGACY_IDS) assert.ok(ids.includes(id), `${id} still exists`);
   assert.ok(ids.includes('retention-selector'));
@@ -7772,4 +7772,104 @@ test('cost of capital: CAPM, after-tax debt, WACC and the hurdle', () => {
   assert.equal(engine.run(id, { irr: 10 }).text, 'PROJECT BELOW THE HURDLE');
   near(engine.run(id, { D: 0 }).values.wacc, 11, 1e-12, 'all-equity WACC is the cost of equity');
   assert.equal(engine.run(id, { E: 0, D: 0 }).text, 'CHECK INPUTS');
+});
+
+// Batch 108. Expected values come from hand calculation and an independent Python implementation
+// (.kevos/knowledge/batch-108-reference.py, math.erfc for the p-values); see docs/reados/batch-108-validation.md.
+test('Pareto analysis: order with Other last, vital few, leading 20 % and a flat distribution', () => {
+  const id = 'pareto-analysis';
+  const r = engine.run(id);
+  assert.equal(r.values.total, 356);
+  assert.equal(r.values.k, 3);
+  near(r.values.share, 80.0561797752809, 1e-9, 'vital few share');
+  near(r.values.top20, 57.752808988764045, 1e-9, 'leading 20 % share');
+  assert.equal(r.text, 'CLEAR VITAL FEW');
+  assert.equal(metric(r, 'Pareto order'), 'Category 1, Category 2, Category 3, Category 4, Category 5, Category 6, Category 7, Other');
+  assert.deepEqual(Array.from(r.table.rows[2]), ['3', 'Category 3', '41', '11.52 %', '80.06 %', 'Vital few']);
+  assert.equal(engine.run(id, { c3: 39 }).values.k, 4, 'two fewer counts drop the third category below 80 %');
+  assert.equal(engine.run(id, { c3: 40 }).values.k, 3, 'exactly 80 % is enough');
+  assert.equal(engine.run(id, { other: 'no' }).table.rows[7][1], 'Category 7', 'without Other the last row is the smallest');
+  const flat = engine.run(id, { c1: 10, c2: 10, c3: 10, c4: 10, c5: 10, c6: 10, c7: 10, c8: 40 });
+  assert.equal(flat.text, 'NO CLEAR VITAL FEW');
+  assert.equal(flat.table.rows[7][1], 'Other', 'Other stays last even when it is the largest');
+  assert.ok(flat.checks.some((c: any) => c.label === 'Size of the Other category' && c.status === 'warn'));
+  assert.equal(engine.run(id, { n: 2, other: 'no', c1: 9, c2: 1 }).values.k, 1);
+  assert.equal(engine.run(id, { c1: 0, c2: 0, c3: 0, c4: 0, c5: 0, c6: 0, c7: 0, c8: 0 }).text, 'CHECK INPUTS');
+});
+test('cost-weighted Pareto: rankings by count and by cost and the rank change', () => {
+  const id = 'cost-weighted-pareto';
+  const r = engine.run(id);
+  assert.equal(r.values.totalCost, 10299);
+  assert.equal(r.values.vitalCostValue, 8940);
+  assert.equal(r.values.topCount, 1);
+  assert.equal(r.values.topCost, 5);
+  assert.equal(r.values.maxShift, 4);
+  assert.equal(metric(r, 'Vital few by count'), 'Category 1, Category 2 and Category 3');
+  assert.equal(r.text, 'COST CHANGES THE PRIORITY');
+  assert.deepEqual(Array.from(r.table.rows[3]), ['Category 1', '148', 'A\u00244', 'A\u0024592', '5.75 %', '92.55 %', '1', '4']);
+  const equal = engine.run(id, { u1: 10, u2: 10, u3: 10, u4: 10, u5: 10, u6: 10 });
+  assert.equal(equal.text, 'COUNT AND COST AGREE', 'equal unit costs give the same order');
+  assert.equal(equal.values.maxShift, 0);
+  assert.equal(engine.run(id, { u1: 0, u2: 0, u3: 0, u4: 0, u5: 0, u6: 0 }).text, 'CHECK INPUTS');
+});
+test('Pareto before and after: rates, the conditional rate test and problem shifting', () => {
+  const id = 'pareto-before-after';
+  const r = engine.run(id);
+  near(r.values.r1, 6.5576923076923075, 1e-12, 'rate before');
+  near(r.values.r2, 4.958333333333333, 1e-12, 'rate after');
+  near(r.values.change, -24.389051808406652, 1e-9, 'change');
+  near(r.values.z, -3.3206947859161584, 1e-12, 'overall z');
+  near(r.values.p, 0.0008979367573409943, 1e-9, 'overall p');
+  near(r.values.zT, -6.227523687795276, 1e-12, 'target z');
+  near(r.values.zO, 0.4194867692596828, 1e-12, 'others z');
+  assert.equal(r.text, 'IMPROVEMENT CONFIRMED');
+  assert.equal(r.tone, 'good');
+  const shifted = engine.run(id, { a2: 160 });
+  assert.equal(shifted.text, 'NO CONFIRMED CHANGE', 'a rise elsewhere cancels the fall');
+  assert.ok(shifted.checks.some((c: any) => c.label === 'Problem moved elsewhere' && c.status === 'warn'));
+  const moved = engine.run(id, { a2: 120, level: '90' });
+  assert.ok(moved.values.zO >= 1.645 && moved.values.z <= -1.645);
+  assert.equal(moved.text, 'IMPROVEMENT CONFIRMED');
+  assert.equal(moved.tone, 'warn', 'a confirmed fall with a rise elsewhere is flagged');
+  assert.equal(engine.run(id, { level: '99', a1: 100 }).text, 'NO CONFIRMED CHANGE');
+  assert.equal(engine.run(id, { a1: 300 }).text, 'RATE INCREASED');
+  near(engine.run(id, { n2: 52000, a1: 148, a2: 96, a3: 41, a4: 27, a5: 18, a6: 11 }).values.z, 0, 1e-12, 'identical periods');
+  assert.equal(engine.run(id, { n: 3, target: '5' }).text, 'CHECK INPUTS');
+  assert.equal(engine.run(id, { b1: 0, b2: 0, b3: 0, b4: 0, b5: 0, b6: 0, a1: 0, a2: 0, a3: 0, a4: 0, a5: 0, a6: 0 }).text, 'CHECK INPUTS');
+});
+test('ABC classification: annual value, classes at two cut-offs and their shares', () => {
+  const id = 'abc-inventory-classification';
+  const r = engine.run(id);
+  near(r.values.total, 268700, 1e-6, 'total value');
+  assert.equal(r.values.kA, 3);
+  assert.equal(r.values.nB, 2);
+  assert.equal(r.values.nC, 3);
+  near(r.values.aPct, 81.3174544101228, 1e-9, 'class A share');
+  near(r.values.bPct, 13.732787495347972, 1e-9, 'class B share');
+  assert.equal(r.text, 'CLEAR ABC SPLIT');
+  assert.deepEqual(r.table.rows.map((x: string[]) => x[6]).join(''), 'AAABBCCC');
+  assert.equal(r.table.rows[2][2], 'A\u00246.50');
+  assert.equal(engine.run(id, { bCut: 80 }).text, 'CHECK INPUTS');
+  const flat = engine.run(id, { p1: 1, p2: 1, p3: 1, p4: 1, p5: 1, p6: 1, p7: 1, p8: 1, q1: 1, q2: 1, q3: 1, q4: 1, q5: 1, q6: 1, q7: 1, q8: 1 });
+  assert.equal(flat.text, 'WEAK CONCENTRATION');
+  assert.equal(flat.values.kA, 7, 'eight equal items need seven to reach 80 %');
+});
+test('customer whale curve: profit ranking, peak and loss-making customers', () => {
+  const id = 'customer-profit-whale-curve';
+  const r = engine.run(id);
+  assert.equal(r.values.total, 198000);
+  assert.equal(r.values.peak, 235000);
+  assert.equal(r.values.kPeak, 6);
+  near(r.values.peakPct, 118.68686868686869, 1e-9, 'peak share');
+  assert.equal(r.values.losers, 2);
+  assert.equal(r.values.loss, 37000);
+  near(r.values.loserRevPct, 13.284132841328413, 1e-9, 'loss-makers revenue share');
+  assert.equal(r.text, 'LOSS-MAKING CUSTOMERS FOUND');
+  assert.equal(r.table.rows[7][7], '100 %', 'the curve ends at total profit');
+  const fine = engine.run(id, { s7: 100000, s8: 50000 });
+  assert.equal(fine.text, 'EVERY CUSTOMER PROFITABLE');
+  near(fine.values.peakPct, 100, 1e-9, 'no loss-makers: the peak is the total');
+  const loss = engine.run(id, { r1: 0 });
+  assert.equal(loss.text, 'NO PROFIT OVERALL');
+  assert.equal(loss.values.peakPct, null);
 });
