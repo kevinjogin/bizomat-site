@@ -1,0 +1,213 @@
+{
+ "batch": "106",
+ "tools": [
+  {
+   "id": "TOOL-106-01",
+   "toolId": "cpm-network-schedule",
+   "title": "Critical Path Schedule (Forward and Backward Pass, Total and Activity Float, Up to Eight Activities)",
+   "category": "Projects",
+   "files": [
+    "public/tools/data-handbook106.js",
+    "public/tools/calc-handbook106.js",
+    "public/tools/guides-handbook106.js",
+    "public/tools/inputs-handbook106.js"
+   ],
+   "inputs": 26,
+   "relatedBooks": [
+    "critical-path-scheduling-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/cpm-network-schedule/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-106-02",
+   "toolId": "ahp-decision-matrix",
+   "title": "Weighted Decision Matrix with Pairwise Criteria Weights (AHP Consistency Check)",
+   "category": "Decide",
+   "files": [
+    "public/tools/data-handbook106.js",
+    "public/tools/calc-handbook106.js",
+    "public/tools/guides-handbook106.js",
+    "public/tools/inputs-handbook106.js"
+   ],
+   "inputs": 19,
+   "relatedBooks": [
+    "weighted-decisions-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/ahp-decision-matrix/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-106-03",
+   "toolId": "fmea-risk-priority",
+   "title": "FMEA Risk Priority (RPN, Severity and Occurrence, Ranking and Action Flags)",
+   "category": "Quality",
+   "files": [
+    "public/tools/data-handbook106.js",
+    "public/tools/calc-handbook106.js",
+    "public/tools/guides-handbook106.js",
+    "public/tools/inputs-handbook106.js"
+   ],
+   "inputs": 18,
+   "relatedBooks": [
+    "failure-mode-and-effects-analysis-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/fmea-risk-priority/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-106-04",
+   "toolId": "voltage-drop-check",
+   "title": "Voltage Drop in a Low-Voltage Circuit (Resistance at Temperature, Reactance, Longest Run, Smallest Conductor)",
+   "category": "Engineering",
+   "files": [
+    "public/tools/data-handbook106.js",
+    "public/tools/calc-handbook106.js",
+    "public/tools/guides-handbook106.js",
+    "public/tools/inputs-handbook106.js"
+   ],
+   "inputs": 10,
+   "relatedBooks": [
+    "voltage-drop-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/voltage-drop-check/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-106-05",
+   "toolId": "power-factor-correction",
+   "title": "Power Factor Correction (Capacitor kvar, Capacitance per Phase, Current and Demand Saving)",
+   "category": "Engineering",
+   "files": [
+    "public/tools/data-handbook106.js",
+    "public/tools/calc-handbook106.js",
+    "public/tools/guides-handbook106.js",
+    "public/tools/inputs-handbook106.js"
+   ],
+   "inputs": 7,
+   "relatedBooks": [
+    "power-factor-correction-by-the-numbers"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/power-factor-correction/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-106-06",
+   "toolId": "lumen-method-lighting",
+   "title": "Lumen Method Lighting Layout (Room Index, Luminaire Count, Grid, Spacing and Power Density)",
+   "category": "Engineering",
+   "files": [
+    "public/tools/data-handbook106.js",
+    "public/tools/calc-handbook106.js",
+    "public/tools/guides-handbook106.js",
+    "public/tools/inputs-handbook106.js"
+   ],
+   "inputs": 9,
+   "relatedBooks": [
+    "lighting-by-the-lumen-method"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/lumen-method-lighting/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-106-07",
+   "toolId": "cash-conversion-cycle",
+   "title": "Cash Conversion Cycle and Working Capital Release (DSO, DIO, DPO)",
+   "category": "Money",
+   "files": [
+    "public/tools/data-handbook106.js",
+    "public/tools/calc-handbook106.js",
+    "public/tools/guides-handbook106.js",
+    "public/tools/inputs-handbook106.js"
+   ],
+   "inputs": 11,
+   "relatedBooks": [
+    "working-capital-and-the-cash-conversion-cycle"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/cash-conversion-cycle/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  },
+  {
+   "id": "TOOL-106-08",
+   "toolId": "wacc-hurdle-rate",
+   "title": "Weighted Average Cost of Capital and Project Hurdle Rate (CAPM, After-Tax Debt)",
+   "category": "Money",
+   "files": [
+    "public/tools/data-handbook106.js",
+    "public/tools/calc-handbook106.js",
+    "public/tools/guides-handbook106.js",
+    "public/tools/inputs-handbook106.js"
+   ],
+   "inputs": 9,
+   "relatedBooks": [
+    "cost-of-capital-and-hurdle-rates"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, batch 106 section)",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-20",
+   "plannedUrl": "https://kevos.com/tools/wacc-hurdle-rate/",
+   "publicUrlIfVerified": null,
+   "outstandingIssues": [
+    "Browser check after build"
+   ]
+  }
+ ]
+}

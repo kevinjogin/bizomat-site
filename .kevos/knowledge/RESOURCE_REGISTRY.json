@@ -1,0 +1,122 @@
+{
+ "note": "Resources discovered and analysed for batch 106. Dropbox was not mined: no folder was named for this work.",
+ "resources": [
+  {
+   "id": "RES-0001",
+   "title": "KEVOS® site repository catalogue (kevinjogin/bizomat-site)",
+   "author": "KEVOS & COMPANY",
+   "edition": "main at 6c6d69e",
+   "source": "github.com/kevinjogin/bizomat-site",
+   "category": "Engineering, Projects, Business",
+   "licence": "Owner’s own work",
+   "access": "private owner repository",
+   "extraction": "catalogued: 207 publications, 1,097 tools",
+   "reliability": "high",
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0002",
+   "title": "Shingles",
+   "author": "Better Health Channel, Victorian Government",
+   "edition": "web page saved as PDF",
+   "source": "owner upload, 20 Dec 2026",
+   "category": "Medical",
+   "licence": "© State of Victoria; reference only",
+   "access": "owner-supplied",
+   "extraction": "text extracted",
+   "reliability": "high (government health information)",
+   "potentialBooks": [
+    "shingles-and-eczema-a-plain-language-guide"
+   ],
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0003",
+   "title": "Eczema (Atopic Dermatitis)",
+   "author": "HealthShare; reviewed by Professor Rodney Sinclair",
+   "edition": "2019",
+   "source": "owner upload, 20 Dec 2026",
+   "category": "Medical",
+   "licence": "© HealthShare; reference only",
+   "access": "owner-supplied",
+   "extraction": "scanned PDF read visually (no OCR available)",
+   "reliability": "medium-high (specialist reviewed, 2019)",
+   "potentialBooks": [
+    "shingles-and-eczema-a-plain-language-guide"
+   ],
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0004",
+   "title": "LYRICA Consumer Medicine Information",
+   "author": "Viatris Pty Ltd",
+   "edition": "Oct 2023",
+   "source": "owner upload",
+   "category": "Medical",
+   "licence": "product information; reference only",
+   "access": "owner-supplied",
+   "extraction": "text extracted",
+   "reliability": "high (regulated product information)",
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0005",
+   "title": "Panadeine Forte Consumer Medicine Information",
+   "author": "sanofi-aventis australia pty ltd",
+   "edition": "Dec 2021",
+   "source": "owner upload",
+   "category": "Medical",
+   "licence": "product information; reference only",
+   "access": "owner-supplied",
+   "extraction": "text extracted",
+   "reliability": "high (regulated product information)",
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0006",
+   "title": "Phenergan Consumer Medicine Information",
+   "author": "Australian sponsor (not stated in extracted text)",
+   "edition": "May 2022",
+   "source": "owner upload",
+   "category": "Medical",
+   "licence": "product information; reference only",
+   "access": "owner-supplied",
+   "extraction": "text extracted",
+   "reliability": "high (regulated product information)",
+   "processingStatus": "PROCESSED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0007",
+   "title": "The Shingle Solution",
+   "author": "Julissa Clay, Blue Heron Limited",
+   "edition": "2020 (two identical uploads)",
+   "source": "owner upload",
+   "category": "Medical",
+   "licence": "© 2020 Blue Heron Limited, all rights reserved",
+   "access": "owner-supplied; purchaser-only licence",
+   "extraction": "text extracted for review",
+   "reliability": "low (commercial natural-remedy book; claims not supported by public health sources)",
+   "processingStatus": "REVIEWED, NOT USED",
+   "lastProcessed": "2026-12-20"
+  },
+  {
+   "id": "RES-0008",
+   "title": "Published standards and papers cited by the batch (Kelley and Walker 1959; Saaty 1980, 1990; IEC 60812; AS/NZS 3000, 3008.1.1; IEEE 1036; AS/NZS 1680.1; Richards and Laughlin 1980; Sharpe 1964; Modigliani and Miller 1963)",
+   "author": "various",
+   "source": "bibliographic references only",
+   "category": "Engineering, Projects, Business",
+   "licence": "cited only; no tables or text reproduced",
+   "access": "public bibliographic",
+   "extraction": "none",
+   "reliability": "high",
+   "processingStatus": "CITED",
+   "lastProcessed": "2026-12-20"
+  }
+ ]
+}
