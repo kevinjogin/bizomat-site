@@ -9,7 +9,7 @@ import { MEMORY_DIR, validateMemory } from './lib.mjs';
 
 const git = (cmd) => {
   try {
-    return execSync(`git ${cmd}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return execSync(`git ${cmd}`, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trimEnd();
   } catch {
     return '(git unavailable)';
   }
