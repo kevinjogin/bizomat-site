@@ -1,6 +1,136 @@
 {
  "links": [
   {
+   "reados": "publication/running-power-by-the-numbers",
+   "tool": "running-power-model",
+   "type": "applies",
+   "note": "Adds the power to run on the flat, against the air and up a gradient, and gives the pace the same power holds on a flat, still day.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-power-by-the-numbers",
+   "chapter": "watts-joules-and-the-runners-engine",
+   "tool": "running-power-model",
+   "type": "applies",
+   "note": "Adds the power to run on the flat, against the air and up a gradient, and gives the pace the same power holds on a flat, still day.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-power-by-the-numbers",
+   "chapter": "the-three-parts-of-running-power",
+   "tool": "running-power-model",
+   "type": "applies",
+   "note": "Adds the power to run on the flat, against the air and up a gradient, and gives the pace the same power holds on a flat, still day.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-power-by-the-numbers",
+   "chapter": "what-a-power-meter-measures",
+   "tool": "running-power-model",
+   "type": "applies",
+   "note": "Adds the power to run on the flat, against the air and up a gradient, and gives the pace the same power holds on a flat, still day.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-power-by-the-numbers",
+   "chapter": "mass-wind-and-hills",
+   "tool": "running-power-model",
+   "type": "applies",
+   "note": "Adds the power to run on the flat, against the air and up a gradient, and gives the pace the same power holds on a flat, still day.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/running-power-by-the-numbers",
+   "chapter": "what-running-power-does-not-tell-you",
+   "tool": "running-power-model",
+   "type": "applies",
+   "note": "Adds the power to run on the flat, against the air and up a gradient, and gives the pace the same power holds on a flat, still day.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-power-by-the-numbers",
+   "tool": "critical-power-two-tests",
+   "type": "applies",
+   "note": "Finds critical power and W′, or critical speed and D′, from two maximal tests and tabulates what can be held for each duration.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-power-by-the-numbers",
+   "tool": "running-power-model",
+   "type": "applies",
+   "note": "Adds the power to run on the flat, against the air and up a gradient, and gives the pace the same power holds on a flat, still day.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-power-by-the-numbers",
+   "tool": "race-time-predictor",
+   "type": "applies",
+   "note": "Predicts a race time from another race with the power law, for distances where critical power overstates what can be held.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-power-by-the-numbers",
+   "tool": "interval-power-targets",
+   "type": "applies",
+   "note": "Finds the highest even power for every rep of a session from a W′ balance and tabulates the balance rep by rep.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-power-by-the-numbers",
+   "chapter": "two-tests-for-cp-and-w-prime",
+   "tool": "critical-power-two-tests",
+   "type": "applies",
+   "note": "Finds critical power and W′, or critical speed and D′, from two maximal tests and tabulates what can be held for each duration.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-power-by-the-numbers",
+   "chapter": "race-times-from-critical-power",
+   "tool": "critical-power-two-tests",
+   "type": "applies",
+   "note": "Finds critical power and W′, or critical speed and D′, from two maximal tests and tabulates what can be held for each duration.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-power-by-the-numbers",
+   "chapter": "race-times-from-critical-power",
+   "tool": "running-power-model",
+   "type": "applies",
+   "note": "Adds the power to run on the flat, against the air and up a gradient, and gives the pace the same power holds on a flat, still day.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-power-by-the-numbers",
+   "chapter": "race-times-from-critical-power",
+   "tool": "race-time-predictor",
+   "type": "applies",
+   "note": "Predicts a race time from another race with the power law, for distances where critical power overstates what can be held.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
+   "reados": "publication/critical-power-by-the-numbers",
+   "chapter": "interval-targets-and-w-prime-balance",
+   "tool": "interval-power-targets",
+   "type": "applies",
+   "note": "Finds the highest even power for every rep of a session from a W′ balance and tabulates the balance rep by rep.",
+   "status": "approved",
+   "evidence": "book-link"
+  },
+  {
    "reados": "publication/pareto-analysis-by-the-numbers",
    "tool": "pareto-analysis",
    "type": "applies",
