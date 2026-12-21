@@ -1,0 +1,272 @@
+{
+ "batch": "107C",
+ "note": "Batch 107, third set. Kept in its own file so this branch does not conflict with pull requests 211 and 214, which rewrite the shared registries. Merge into the shared registries once those are on main.",
+ "tools": [
+  {
+   "id": "TOOL-107C-01",
+   "toolId": "running-power-model",
+   "title": "Running Power Model (Flat, Air and Climbing Power, Power per Kilogram, Equivalent Flat Pace)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107c.js",
+    "public/tools/calc-handbook107c.js",
+    "public/tools/guides-handbook107c.js",
+    "public/tools/inputs-handbook107c.js"
+   ],
+   "inputs": 9,
+   "relatedBooks": [
+    "critical-power-by-the-numbers",
+    "running-power-by-the-numbers"
+   ],
+   "relatedChapters": [
+    "watts-joules-and-the-runners-engine",
+    "the-three-parts-of-running-power",
+    "what-a-power-meter-measures",
+    "mass-wind-and-hills",
+    "what-running-power-does-not-tell-you",
+    "race-times-from-critical-power"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, \"Batch 107, third set\"); see docs/reados/batch-107c-validation.md",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-21",
+   "plannedUrl": "https://bizomat.ai/tools/running-power-model/"
+  },
+  {
+   "id": "TOOL-107C-02",
+   "toolId": "critical-power-two-tests",
+   "title": "Critical Power from Two Tests (CP and W′, or Critical Speed and D′, Sustainable Power by Duration)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107c.js",
+    "public/tools/calc-handbook107c.js",
+    "public/tools/guides-handbook107c.js",
+    "public/tools/inputs-handbook107c.js"
+   ],
+   "inputs": 7,
+   "relatedBooks": [
+    "critical-power-by-the-numbers"
+   ],
+   "relatedChapters": [
+    "two-tests-for-cp-and-w-prime",
+    "race-times-from-critical-power"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, \"Batch 107, third set\"); see docs/reados/batch-107c-validation.md",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-21",
+   "plannedUrl": "https://bizomat.ai/tools/critical-power-two-tests/"
+  },
+  {
+   "id": "TOOL-107C-03",
+   "toolId": "interval-power-targets",
+   "title": "Interval Power Targets (W′ Balance, Even Power for Every Rep, Recovery Time Constant)",
+   "category": "Running",
+   "files": [
+    "public/tools/data-handbook107c.js",
+    "public/tools/calc-handbook107c.js",
+    "public/tools/guides-handbook107c.js",
+    "public/tools/inputs-handbook107c.js"
+   ],
+   "inputs": 7,
+   "relatedBooks": [
+    "critical-power-by-the-numbers"
+   ],
+   "relatedChapters": [
+    "interval-targets-and-w-prime-balance"
+   ],
+   "developmentStatus": "VALIDATED",
+   "validationStatus": "independent tests pass (tests/tools-calculators.test.ts, \"Batch 107, third set\"); see docs/reados/batch-107c-validation.md",
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "version": "1",
+   "lastUpdated": "2026-12-21",
+   "plannedUrl": "https://bizomat.ai/tools/interval-power-targets/"
+  }
+ ],
+ "books": [
+  {
+   "id": "BOOK-107C-01",
+   "slug": "running-power-by-the-numbers",
+   "title": "Running Power by the Numbers",
+   "category": "Sport and Fitness",
+   "chapters": 5,
+   "words": 3784,
+   "figures": 10,
+   "relatedTools": [
+    "running-power-model"
+   ],
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "lastUpdated": "2026-12-21",
+   "plannedUrl": "https://bizomat.ai/reados/publications/running-power-by-the-numbers/"
+  },
+  {
+   "id": "BOOK-107C-02",
+   "slug": "critical-power-by-the-numbers",
+   "title": "Critical Power by the Numbers",
+   "category": "Sport and Fitness",
+   "chapters": 5,
+   "words": 3111,
+   "figures": 12,
+   "relatedTools": [
+    "critical-power-two-tests",
+    "interval-power-targets",
+    "race-time-predictor",
+    "running-power-model"
+   ],
+   "publicationStatus": "READY TO PUBLISH (on branch; not deployed)",
+   "lastUpdated": "2026-12-21",
+   "plannedUrl": "https://bizomat.ai/reados/publications/critical-power-by-the-numbers/"
+  }
+ ],
+ "formulas": [
+  {
+   "id": "F-107C-01",
+   "tool": "running-power-model",
+   "description": "Three-part running power",
+   "expression": "P = c m v + ½ ρ CdA (v + w)|v + w| v + m g v sin(atan(grade)); ρ = p ÷ (287.05 T)",
+   "expected": "238.778 W on the flat; 343.088 W at 4 % into 10 km/h",
+   "units": "as stated",
+   "conditions": "see the tool guide limitations",
+   "testFile": "tests/tools-calculators.test.ts",
+   "independentCheck": "hand calculation and Python (.kevos/knowledge/batch-107c-reference.py)",
+   "tolerance": "1e-6 or tighter",
+   "status": "PASS"
+  },
+  {
+   "id": "F-107C-02",
+   "tool": "critical-power-two-tests",
+   "description": "Critical power and critical speed",
+   "expression": "CP = (W2 − W1) ÷ (t2 − t1); W′ = W1 − CP t1; P(t) = CP + W′ ÷ t",
+   "expected": "CP 266.667 W, W′ 13.2 kJ; CS 3.92157 m/s, D′ 176.471 m",
+   "units": "as stated",
+   "conditions": "see the tool guide limitations",
+   "testFile": "tests/tools-calculators.test.ts",
+   "independentCheck": "hand calculation and Python (.kevos/knowledge/batch-107c-reference.py)",
+   "tolerance": "1e-6 or tighter",
+   "status": "PASS"
+  },
+  {
+   "id": "F-107C-03",
+   "tool": "interval-power-targets",
+   "description": "W′ balance and even interval target",
+   "expression": "W′ falls by (P − CP) t; recovers with τ = 546 e^(−0.01 (CP − Pr)) + 316 s",
+   "expected": "295.046 W, τ 485.460 s",
+   "units": "as stated",
+   "conditions": "see the tool guide limitations",
+   "testFile": "tests/tools-calculators.test.ts",
+   "independentCheck": "hand calculation and Python (.kevos/knowledge/batch-107c-reference.py)",
+   "tolerance": "1e-6 or tighter",
+   "status": "PASS"
+  }
+ ],
+ "opportunities": [
+  {
+   "id": "OPP-107C-01",
+   "title": "Running power, critical power and interval target tools with two books",
+   "category": "Running",
+   "status": "DEVELOPED",
+   "notes": "Recovered from an interrupted batch 107 session. Its race time tool was dropped (race-time-predictor is on main), and its Pareto, levelling, motor starting and fault current work is covered by pull requests 213 and 211.",
+   "copyrightGate": "pass (original text; references cited only)",
+   "lastUpdated": "2026-12-21"
+  }
+ ],
+ "knowledgeMap": {
+  "nodes": [
+   "running-power-by-the-numbers",
+   "critical-power-by-the-numbers",
+   "critical-power-two-tests",
+   "interval-power-targets",
+   "race-time-predictor",
+   "running-power-model"
+  ],
+  "edges": [
+   {
+    "from": "running-power-by-the-numbers",
+    "to": "running-power-model",
+    "type": "applies"
+   },
+   {
+    "from": "running-power-by-the-numbers",
+    "chapter": "watts-joules-and-the-runners-engine",
+    "to": "running-power-model",
+    "type": "applies"
+   },
+   {
+    "from": "running-power-by-the-numbers",
+    "chapter": "the-three-parts-of-running-power",
+    "to": "running-power-model",
+    "type": "applies"
+   },
+   {
+    "from": "running-power-by-the-numbers",
+    "chapter": "what-a-power-meter-measures",
+    "to": "running-power-model",
+    "type": "applies"
+   },
+   {
+    "from": "running-power-by-the-numbers",
+    "chapter": "mass-wind-and-hills",
+    "to": "running-power-model",
+    "type": "applies"
+   },
+   {
+    "from": "running-power-by-the-numbers",
+    "chapter": "what-running-power-does-not-tell-you",
+    "to": "running-power-model",
+    "type": "applies"
+   },
+   {
+    "from": "critical-power-by-the-numbers",
+    "to": "critical-power-two-tests",
+    "type": "applies"
+   },
+   {
+    "from": "critical-power-by-the-numbers",
+    "to": "running-power-model",
+    "type": "applies"
+   },
+   {
+    "from": "critical-power-by-the-numbers",
+    "to": "race-time-predictor",
+    "type": "applies"
+   },
+   {
+    "from": "critical-power-by-the-numbers",
+    "to": "interval-power-targets",
+    "type": "applies"
+   },
+   {
+    "from": "critical-power-by-the-numbers",
+    "chapter": "two-tests-for-cp-and-w-prime",
+    "to": "critical-power-two-tests",
+    "type": "applies"
+   },
+   {
+    "from": "critical-power-by-the-numbers",
+    "chapter": "race-times-from-critical-power",
+    "to": "critical-power-two-tests",
+    "type": "applies"
+   },
+   {
+    "from": "critical-power-by-the-numbers",
+    "chapter": "race-times-from-critical-power",
+    "to": "running-power-model",
+    "type": "applies"
+   },
+   {
+    "from": "critical-power-by-the-numbers",
+    "chapter": "race-times-from-critical-power",
+    "to": "race-time-predictor",
+    "type": "applies"
+   },
+   {
+    "from": "critical-power-by-the-numbers",
+    "chapter": "interval-targets-and-w-prime-balance",
+    "to": "interval-power-targets",
+    "type": "applies"
+   }
+  ]
+ }
+}
