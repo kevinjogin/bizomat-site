@@ -113,10 +113,17 @@ export function createRuntime(config: NodeConfig, options: RuntimeOptions = {}):
       const dir = join(layout.root, 'pre-migration-backups');
       mkdirSync(dir, { recursive: true, mode: 0o700 });
       const file = join(dir, `db-before-${status.pending[0].replace(/\.sql$/, '')}-${new Date().toISOString().replace(/[:.]/g, '-')}.sqlite`);
-      db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
-      log({ event: 'pre_migration_backup', file, pending: status.pending });
+      // The oldest copies go first (four kept before the new one), so the volume never holds six at once.
       const old = readdirSync(dir).filter((f) => f.startsWith('db-before-') && f.endsWith('.sqlite')).sort((a, b) => statSync(join(dir, b)).mtimeMs - statSync(join(dir, a)).mtimeMs);
-      for (const f of old.slice(5)) rmSync(join(dir, f), { force: true });
+      for (const f of old.slice(4)) rmSync(join(dir, f), { force: true });
+      try {
+        db.exec(`VACUUM INTO '${file.replace(/'/g, "''")}'`);
+      } catch (e) {
+        // A copy cut short (a full volume) is removed, so it never keeps the volume full for the next start.
+        rmSync(file, { force: true });
+        throw e;
+      }
+      log({ event: 'pre_migration_backup', file, pending: status.pending });
     }
     migrationsApplied = applyMigrations(db, migrations);
   } catch (e) {
