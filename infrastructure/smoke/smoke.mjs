@@ -7,16 +7,24 @@
 // up with it: since 4 Dec 2026 its DNS points at the KEVOS® app, whose proxy sends it to CAD Automation in the work
 // Machine (the Fly app cados is stopped). work.kevos.com is retired (no DNS) and not checked.
 //
+// Production since 19 Dec 2026 (owner, 20 Dec 2026: keep it): kevos.com is the primary address, served by Cloudflare
+// Workers (kevos-resources for the website, kevos-systems for /tasks, /erp and the other tools, kevos-solidworks-mcp
+// for /cad and CAD's program paths). bizomat.ai answers 301 (308 for other methods) to the same path and query on
+// kevos.com, except CAD Automation's paths, which it still serves for the connectors and computers set up with
+// https://bizomat.ai/cad. www.kevos.com answers 301 to the same path on kevos.com (a redirect rule in the kevos.com
+// zone). cados.kevos.com is served by kevos-solidworks-mcp. The Fly app `bizomat` no longer receives public traffic.
+// Live mode checks that production; hosts and preview modes still check the Fly proxy (the compose stack in CI).
+//
 //   node infrastructure/smoke/smoke.mjs [base-url] [options]
 //
 //   base-url        live mode: the app's own address, where the proxy's health and readiness endpoints answer
 //                   (default https://bizomat.fly.dev; the proxy answers /__proxy/* only there, so a public host such as
 //                   https://bizomat.ai given here is replaced by the default for those checks)
 //                   hosts mode: where the proxy answers (http://127.0.0.1:8080, the compose stack)
-//   --mode M        live     the default: each public host by its real name, as a visitor reaches it, and the
-//                            proxy's own endpoints on the app's address. Each public host's DNS is looked up first: a
-//                            failed check on a host whose DNS is still waiting for a planned change (PENDING below) is
-//                            reported BLOCKED with the addresses found, not FAIL
+//   --mode M        live     the default: each public host by its real name, as a visitor reaches it (production on
+//                            Cloudflare, above; the Fly proxy's own endpoints are skipped). Each public host's DNS is
+//                            looked up first: a failed check on a host whose DNS is still waiting for a planned change
+//                            (PENDING below) is reported BLOCKED with the addresses found, not FAIL
 //                   hosts    every request goes to base-url with the public host's name in the Host header (the
 //                            compose stack, a direct run); the default for a local base-url (localhost, 127.x, ::1,
 //                            a private address, a name without a dot)
@@ -58,25 +66,23 @@ const HSTS = /max-age=\d{7,}/;
 // The app's own address: in live mode the proxy's health and readiness endpoints are checked there, because the proxy
 // answers /__proxy/* only on its own address, never on a public host (routes.mjs, decide()).
 const DEFAULT_APP = 'https://bizomat.fly.dev';
-// The public hosts checked by their real names in live mode, and the Fly app each must point at: `bizomat` is the app
-// whose address is base-url (default bizomat.fly.dev). The legacy CAD hostname too, since 4 Dec 2026 (it pointed at the
-// Fly app cados, now stopped; docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md).
+// The public hosts checked by their real names in live mode. Each is proxied by Cloudflare (19 Dec 2026), so its DNS
+// must resolve; a host with `appHost` must also share that host's addresses (the same Cloudflare zone, proxied).
 const LIVE_HOSTS = [
-  { host: 'bizomat.ai', app: 'bizomat' },
-  { host: 'www.bizomat.ai', app: 'bizomat' },
-  { host: 'kevos.com', app: 'bizomat' },
-  { host: 'www.kevos.com', app: 'bizomat' },
-  { host: 'cados.kevos.com', app: 'bizomat' },
+  { host: 'kevos.com' },
+  { host: 'www.kevos.com' },
+  { host: 'bizomat.ai' },
+  { host: 'www.bizomat.ai', appHost: 'bizomat.ai' },
+  { host: 'cados.kevos.com' },
 ];
+// The host that stands for the platform in live mode: the primary address since 19 Dec 2026.
+const LIVE_PRIMARY = 'kevos.com';
 // Public hosts whose DNS still waits for a planned change (docs/BIZOMAT-DEPLOYMENT.md, section 6). While such a host's
-// addresses are not the app's, its failed checks are reported BLOCKED with the addresses found, not FAIL; the checks
-// themselves are unchanged and pass only once the host reaches the app and answers as intended. Never list bizomat.ai
-// or cados.kevos.com: their DNS is in place, so a failure there is a fault.
-const KEVOS_PENDING = 'the former domain moves to the KEVOS® app under the approved plan (its DNS change is the owner\'s); until then whatever its DNS points at answers it';
+// addresses are not its app's, its failed checks are reported BLOCKED with the addresses found, not FAIL; the checks
+// themselves are unchanged and pass only once the host answers as intended. Never list kevos.com, bizomat.ai,
+// www.kevos.com or cados.kevos.com: their DNS is in place, so a failure there is a fault.
 const PENDING = {
-  'www.bizomat.ai': 'Brevo\'s branded email subdomain; it moves to the app only after Brevo has moved to another name and been tested',
-  'kevos.com': KEVOS_PENDING,
-  'www.kevos.com': KEVOS_PENDING,
+  'www.bizomat.ai': 'Brevo\'s branded email subdomain; it moves only after Brevo has moved to another name and been tested',
 };
 
 /** A base-url on this computer or a private network: the compose stack or a direct run, checked in hosts mode. */
@@ -205,6 +211,8 @@ function wsHandshake(host, path, headers = {}) {
 
 const results = [];
 function record(level, group, name, detail = '') {
+  // The checks' labels name bizomat.ai, the platform's address through the Fly proxy; in live mode they reach kevos.com.
+  if (opts.mode === 'live' && ['web', 'cad', 'work'].includes(group)) name = name.replace(/\bbizomat\.ai(?=\/| |$)/g, LIVE_PRIMARY);
   results.push({ level, group, name, detail });
   const tag = { pass: 'PASS', warn: 'WARN', fail: 'FAIL', blocked: 'BLOCKED', skip: 'SKIP' }[level];
   process.stdout.write(`${tag.padEnd(7)}  ${group.padEnd(7)}  ${name}${detail ? `  (${detail})` : ''}\n`);
@@ -237,9 +245,11 @@ async function dnsOf(host) {
   if (opts.mode !== 'live') return null;
   const entry = LIVE_HOSTS.find((h) => h.host === host);
   if (!entry) return null;
-  const appHost = entry.appHost || base.hostname;
-  const [got, want] = await Promise.all([addressesOf(host), addressesOf(appHost)]);
+  const appHost = entry.appHost || '';
+  const got = await addressesOf(host);
   if (got.error) return { ok: false, appHost, detail: `${host} does not resolve (${got.error})` };
+  if (!appHost) return { ok: true, appHost, detail: `${host} resolves to ${got.list.join(', ')}` };
+  const want = await addressesOf(appHost);
   if (want.error) return { ok: null, appHost, detail: `${appHost} does not resolve (${want.error}), so ${host} cannot be compared with it` };
   const ok = got.list.some((a) => want.list.includes(a));
   return { ok, appHost, detail: `${host} resolves to ${got.list.join(', ')}${ok ? `, the address of ${appHost}` : `, not to ${appHost} (${want.list.join(', ')})`}` };
@@ -270,7 +280,7 @@ async function check(group, name, fn, { soft = false, host = '' } = {}) {
     blockedHosts.add(host);
     return blocked(group, name, detail);
   }
-  return fail(group, name, `${detail}: its DNS should point at ${d.appHost}`);
+  return fail(group, name, d.appHost ? `${detail}: its DNS should point at ${d.appHost}` : detail);
 }
 
 // ------------------------------------------------------------------------------------------- checks
@@ -285,8 +295,9 @@ async function previewSwitch(backend) {
   return previewCookie[backend];
 }
 
-/** The host that stands for bizomat.ai in this mode: the fly.dev host before DNS moves (it routes by path too). */
-const platformHost = () => (opts.mode === 'preview' ? base.hostname : 'bizomat.ai');
+/** The host that stands for the platform in this mode: kevos.com in live mode (production on Cloudflare since
+ * 19 Dec 2026), the fly.dev host in preview mode, bizomat.ai through the Fly proxy in hosts mode. */
+const platformHost = () => (opts.mode === 'preview' ? base.hostname : opts.mode === 'live' ? LIVE_PRIMARY : 'bizomat.ai');
 
 /** A request to bizomat.ai (preview mode: the fly.dev host): the website, /cad/... and /tasks/... by path. */
 function onPlatform(req = {}) {
@@ -358,13 +369,14 @@ async function dnsChecks() {
   if (opts.mode !== 'live') return;
   for (const { host } of LIVE_HOSTS) {
     const d = await dnsOf(host);
-    const name = `${host} points at the KEVOS® app (${d.appHost})`;
+    const name = d.appHost ? `${host} shares the addresses of ${d.appHost} (proxied in the same zone)` : `${host} resolves`;
     await check('dns', name, async () => d.ok === true || { fail: d.detail }, { host });
   }
 }
 
 /** The proxy's own endpoints, on the app's address (live mode: bizomat.fly.dev), never on a public host. */
 async function proxyChecks() {
+  if (opts.mode === 'live') return skip('proxy', 'the Fly proxy\'s own endpoints', 'production is served by Cloudflare Workers since 19 Dec 2026; the proxy is checked in hosts mode');
   await check('proxy', `/__proxy/health answers on ${base.host}`, async () => {
     const r = await send(base.hostname, { path: '/__proxy/health' });
     return (r.status === 200 && json(r)?.ok === true) || { fail: describe(r) };
@@ -381,8 +393,45 @@ async function proxyChecks() {
   });
 }
 
+/** Live mode: the public hosts and redirects of production on Cloudflare (19 Dec 2026). */
+async function liveRoutingChecks() {
+  const moves = [
+    ['bizomat.ai', '/tools/?smoke=1&x=%2F', 'GET', 301],
+    ['bizomat.ai', '/', 'HEAD', 301],
+    ['bizomat.ai', '/erp/login', 'GET', 301],
+    ['bizomat.ai', '/api/contact', 'POST', 308],
+    ['www.kevos.com', '/engine-room/?smoke=1', 'GET', 301],
+  ];
+  for (const [host, path, method, status] of moves) {
+    await check('routing', `${method} ${host}${path} -> ${status} https://${LIVE_PRIMARY}${path}`, async () => {
+      const r = await send(host, { path, method, ...(method === 'POST' ? { headers: { 'Content-Type': 'application/json' }, body: '{}' } : {}) });
+      if (r.status !== status) return { fail: `${describe(r)} ${r.headers.location || ''}` };
+      return r.headers.location === `https://${LIVE_PRIMARY}${path}` || { fail: `Location ${r.headers.location}` };
+    }, { host });
+  }
+  // CAD Automation stays served at bizomat.ai/cad for the connectors and computers set up with that address.
+  await check('routing', 'bizomat.ai/cad is still served there, not redirected (/cad/healthz; /cad/mcp 401)', async () => {
+    const h = await send('bizomat.ai', { path: '/cad/healthz' });
+    if (h.status !== 200 || json(h)?.ok !== true) return { fail: `/cad/healthz: ${describe(h)} ${h.headers.location || ''}` };
+    const m = await send('bizomat.ai', { method: 'POST', path: '/cad/mcp', headers: MCP_HEADERS, body: MCP_INIT });
+    return m.status === 401 || { fail: `/cad/mcp: ${describe(m)}` };
+  }, { host: 'bizomat.ai' });
+  await check('routing', 'www.bizomat.ai redirects, path and query kept', async () => {
+    const path = '/engine-room/?smoke=1';
+    const r = await send('www.bizomat.ai', { path });
+    const ok = [`https://bizomat.ai${path}`, `https://${LIVE_PRIMARY}${path}`];
+    return ([301, 308].includes(r.status) && ok.includes(r.headers.location)) || { fail: `${describe(r)} ${r.headers.location || ''}` };
+  }, { host: 'www.bizomat.ai' });
+  await check('routing', `POST ${LIVE_PRIMARY}/api/contact is answered by the website, not redirected`, async () => {
+    const r = await send(LIVE_PRIMARY, { method: 'POST', path: '/api/contact', headers: { 'Content-Type': 'application/json', Origin: `https://${LIVE_PRIMARY}` }, body: '{}' });
+    if (!r.status) return { fail: describe(r) };
+    return ![301, 307, 308, 404, 502, 503, 504].includes(r.status) || { fail: describe(r) };
+  }, { host: LIVE_PRIMARY });
+}
+
 /** Public hosts and redirects: what a visitor's browser sees, by host name. */
 async function routingChecks() {
+  if (opts.mode === 'live') return liveRoutingChecks();
   const hostDependent = opts.mode === 'preview';
   if (opts.mode !== 'live') {
     await check('routing', 'an unknown host gets 421', async () => {
@@ -519,7 +568,8 @@ async function cadChecks() {
     const r = await onPlatform({ path: '/cad/', headers: { Accept: 'text/html' } });
     if (r.status !== 200 || !/text\/html/.test(r.headers['content-type'] || '')) return { fail: describe(r) };
     if (!/script-src 'self'/.test(r.headers['content-security-policy'] || '')) return { fail: 'no page policy (Content-Security-Policy)' };
-    if (!r.text.includes('href="/cad/ui/cados.css?v=kevos2"')) return { fail: 'its links do not name /cad' };
+    // the stylesheet's version query changes with CAD releases (?v=kevos2 on Fly, none on Cloudflare on 20 Dec 2026)
+    if (!/href="\/cad\/ui\/cados\.css(?:\?[^"]*)?"/.test(r.text)) return { fail: 'its links do not name /cad' };
     return true;
   });
   await check('cad', 'bizomat.ai/cad/login: the sign-in page', async () => {
@@ -567,8 +617,11 @@ async function cadChecks() {
     if (r.status !== 200 || !j || !Array.isArray(j.authorization_servers)) return { fail: describe(r) };
     return (own ? j.resource === `https://${old}/mcp` : String(j.resource).endsWith('/mcp')) || { fail: `resource ${j.resource}` };
   }, { host: old });
-  await check('cad', own ? `${label}: pages answer 301 to https://bizomat.ai/cad` : `${label}: sign-in page (preview: the app at the root)`, async () => {
+  const live = opts.mode === 'live';
+  await check('cad', live ? `${label}: its sign-in page answers (on its own host, or 301 into https://${LIVE_PRIMARY}/cad)` : own ? `${label}: pages answer 301 to https://bizomat.ai/cad` : `${label}: sign-in page (preview: the app at the root)`, async () => {
     const r = await onOldHost('cad', old, { path: '/login', headers: { Accept: 'text/html' } });
+    // Since 19 Dec 2026 kevos-solidworks-mcp serves cados.kevos.com as an alias host (OPENSKETCH_ALIAS_HOSTS)
+    if (live) return (r.status === 200 && /text\/html/.test(r.headers['content-type'] || '')) || (r.status === 301 && r.headers.location === `https://${LIVE_PRIMARY}/cad/login`) || { fail: `${describe(r)} ${r.headers.location || ''}` };
     if (own) return (r.status === 301 && r.headers.location === 'https://bizomat.ai/cad/login') || { fail: `${describe(r)} ${r.headers.location || ''}` };
     return (r.status === 200 && /text\/html/.test(r.headers['content-type'] || '')) || { fail: describe(r) };
   }, { host: old });
@@ -745,7 +798,7 @@ async function stubChecks(backend, host, path) {
 // ------------------------------------------------------------------------------------------- run
 
 await waitForProxy();
-const where = opts.mode === 'live' ? `public hosts by their real names; the proxy's own endpoints on ${base.origin}` : base.origin;
+const where = opts.mode === 'live' ? `public hosts by their real names (production on Cloudflare, primary ${LIVE_PRIMARY})` : base.origin;
 process.stdout.write(`KEVOS® smoke test: ${where} (mode ${opts.mode}${opts.stub.size ? `, stand-ins: ${[...opts.stub].join(', ')}` : ''})\n`);
 if (opts.note) process.stdout.write(`Note: ${opts.note}\n`);
 if (opts.mode === 'preview') {
@@ -766,7 +819,7 @@ if (!opts.skip.has('work')) await workChecks();
 const count = (l) => results.filter((r) => r.level === l).length;
 process.stdout.write(`\n${count('pass')} passed, ${count('warn')} warnings, ${count('fail')} failed, ${count('blocked')} blocked by DNS or external configuration, ${count('skip')} skipped\n`);
 if (count('blocked')) {
-  process.stdout.write('\nBlocked by DNS or external configuration (docs/BIZOMAT-DEPLOYMENT.md, section 6). The checks are unchanged and\npass only once the host reaches the app and answers as intended:\n');
+  process.stdout.write('\nBlocked by DNS or external configuration (docs/BIZOMAT-DEPLOYMENT.md, section 6). The checks are unchanged and\npass only once the host answers as intended:\n');
   for (const host of blockedHosts) process.stdout.write(`  ${host}: ${PENDING[host]}. ${(await dnsOf(host)).detail}\n`);
 }
 if (opts.json) process.stdout.write(`${JSON.stringify({ base: base.origin, mode: opts.mode, results }, null, 2)}\n`);
