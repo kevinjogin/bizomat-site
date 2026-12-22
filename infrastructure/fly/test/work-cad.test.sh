@@ -27,7 +27,7 @@ trap cleanup EXIT
 cleanup
 docker volume create "$VOL" >/dev/null
 
-# what Fly gives the work Machine: fly.website.toml's [env] plus throwaway secrets of both services
+# what a work container is given: production-like settings plus throwaway secrets of both services
 APP_ENV=(-e FLY_APP_NAME=bizomat -e FLY_REGION=syd -e FLY_MACHINE_ID=m123 -e FLY_PROCESS_GROUP=work -e BIZOMAT_WORK_CAD=1
   -e WORK_APP_URL=https://example.test/tasks -e WORK_ENVIRONMENT=production -e WORK_ALLOW_SIGNUP=false
   -e WORK_BIZOMAT_BILLING_LOCK=true -e WORK_BREVO_API_KEY=throwaway-work-brevo -e WORK_CAD_URL=http://cados.internal:8080

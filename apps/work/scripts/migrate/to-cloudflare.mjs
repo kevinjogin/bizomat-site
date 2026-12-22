@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Move Project Management's data from the work Machine of the BIZOMAT Fly app back to Cloudflare: a new D1 database and
-// a new R2 bucket for the Worker bizomat-tasks. The reverse of to-fly.mjs, run the same way from the owner's computer,
-// where flyctl and wrangler are signed in (Windows, macOS or Linux; Node 22.19 or later, nothing else).
+// Load a copy of Project Management's data folder into Cloudflare: a new D1 database and a new R2 bucket for the Worker
+// bizomat-tasks. It was written to read the copy from the Fly app bizomat, which is deleted (22 Dec 2026): use a
+// copy on this computer instead (prepare --from-db and --from-dir, below). Run from the owner's computer, where wrangler
+// is signed in (Windows, macOS or Linux; Node 22.19 or later, nothing else).
 //
 //   node scripts/migrate/to-cloudflare.mjs prepare <folder> [--app bizomat] [--part-bytes <n>]
 //   node scripts/migrate/to-cloudflare.mjs apply <folder> [--db bizomat-tasks-db] [--bucket bizomat-tasks-files] [--replace]

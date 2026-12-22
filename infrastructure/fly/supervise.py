@@ -1,6 +1,6 @@
 """The work Machine's supervisor: Project Management (the ERP) and CAD Automation side by side on one Machine.
 
-    bizomat-supervise run work cad     started by `bizomat-entrypoint work` when BIZOMAT_WORK_CAD=1 (fly.website.toml)
+    bizomat-supervise run work cad     started by `bizomat-entrypoint work` when BIZOMAT_WORK_CAD=1
     bizomat-supervise restart cad      restart CAD Automation alone (the ERP keeps running); `restart work` likewise
     bizomat-supervise status           what runs, since when, how often it was started, how it last ended
 

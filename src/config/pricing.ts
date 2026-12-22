@@ -2,17 +2,17 @@
 //
 // Free mode (Stage 1, owner 19 Nov 2026): KEVOS® is free for every customer. No page shows this price: /pricing/ is
 // withdrawn (301 to /systems/), and billing is locked on the server (BIZOMAT_BILLING_LOCK). The price, the Stripe
-// product and the billing code stay as they are, so tests/pricing.test.ts still checks that production names this id.
+// product and the billing code stay as they are, so tests/pricing.test.ts still checks this record.
 //
 // Read from Stripe's live mode on 15 Nov 2026 (read-only): the owner's product prod_VdED2AiKMDhIgM "KEVOS® Business
 // Subscription", default price price_1UbyE5Rs74vQph6MdBU51OeG: AUD 10.00 per unit, monthly, licensed, per unit,
 // active, lookup key bizomat_user_monthly_aud. A Stripe price's amount never changes, so a new amount is a new price id:
-// tests/pricing.test.ts keeps this id equal to WORK_STRIPE_PRICE_SEAT_MONTHLY in fly.website.toml, which the work app
-// charges, and the billing page shows the amount Stripe returns for that id.
+// the work app's setting STRIPE_PRICE_SEAT_MONTHLY must name this id if billing is ever switched on, and the billing
+// page shows the amount Stripe returns for it.
 //
 // GST (owner, 15 Nov 2026): exclusive. The price is before GST; Stripe Tax adds GST where it applies and shows it on
 // the billing page and each invoice. Stripe Tax holds an active Australian registration with "exclusive" as its
-// default (read 15 Nov 2026), production sets WORK_STRIPE_AUTOMATIC_TAX = "on", and the price itself is set to
+// default (read 15 Nov 2026), the work app is to run with STRIPE_AUTOMATIC_TAX = "on", and the price itself is set to
 // exclusive in Stripe. The work app refuses to sell a live price whose tax behaviour is not set
 // (apps/work/src/worker/billing/stripe.ts, checkPrice), so the page and Stripe cannot disagree at checkout.
 //

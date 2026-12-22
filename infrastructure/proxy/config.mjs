@@ -1,6 +1,6 @@
 // KEVOS® edge proxy: settings from the environment (the entrypoint passes only these to the proxy role).
 //
-//   PORT / PROXY_PORT            listen port (8080, the fly.toml http_service internal_port)
+//   PORT / PROXY_PORT            listen port (8080)
 //   PROXY_HOST                   listen address ('::', all interfaces, IPv6 and IPv4; falls back to 0.0.0.0)
 //   UPSTREAM_WEB                 http://web.process.bizomat.internal:8003
 //   UPSTREAM_WORK                http://work.process.bizomat.internal:8002
@@ -18,7 +18,7 @@
 //   PROXY_HEADERS_TIMEOUT_MS     time to receive a request's headers (60000)
 //   PROXY_REQUEST_TIMEOUT_MS     time to receive a whole request, body included (3600000: big uploads)
 //   PROXY_KEEPALIVE_TIMEOUT_MS   idle keep-alive connection from the edge (75000)
-//   PROXY_SHUTDOWN_GRACE_MS      on SIGTERM, time open requests get to finish (10000; fly.toml kill_timeout is 15 s)
+//   PROXY_SHUTDOWN_GRACE_MS      on SIGTERM, time open requests get to finish (10000)
 //   PROXY_DNS_TTL_MS             how long a backend lookup is used (5000)
 //   PROXY_LOG                    "0" turns the per-request log lines off
 //   BIZOMAT_VERSION              shown by /__proxy/health

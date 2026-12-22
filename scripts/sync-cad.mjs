@@ -12,7 +12,7 @@
 //       replace apps/cad with CADOS <commit> (default: origin/main of the CADOS clone, or main on GitHub) and update the
 //       pin. Staged, not committed. Refuses when the folder has local changes.
 //   node scripts/sync-cad.mjs show
-//       the pin as JSON (for scripts such as the laptop's bizomat.ps1).
+//       the pin as JSON (for scripts).
 //
 // Without --cados, the CAD repository (kevinjogin/bizomat-cad since 9 Nov 2026, formerly jogkev-creator/CADOS, same
 // commits) is fetched from GitHub; it is private, so that needs Git credentials that can read it. Prints commits, trees

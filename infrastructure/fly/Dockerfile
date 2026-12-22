@@ -1,4 +1,4 @@
-# BIZOMAT platform image: one image, four roles, chosen by the Fly process group's command (fly.toml [processes]):
+# BIZOMAT platform image: one image, four roles, chosen by the container's command:
 #   proxy  the edge proxy (infrastructure/proxy, Node 22, port 8080)
 #   web    the website (Astro static site + its Node server, port 8003)
 #   work   Project Management (apps/work, Hono on Node, port 8002, volume /data/work); with BIZOMAT_WORK_CAD=1 also
@@ -102,22 +102,20 @@ RUN set -eu; \
     done; \
     mkdir -p /data /app
 
-# proxy, entrypoint, cad's holding page and the restore scripts (infrastructure/migrate, run with fly ssh console)
+# proxy, entrypoint, and cad's holding page
 COPY infrastructure/proxy/package.json infrastructure/proxy/*.mjs /app/proxy/
 # the password gate (role "gate": refused outside an app named *-staging; dormant since the staging app was retired, 20 Nov 2026)
 COPY infrastructure/preview/gate.mjs /app/gate/gate.mjs
-COPY infrastructure/migrate /usr/local/lib/bizomat/migrate
 COPY infrastructure/fly/cad-holding.py /usr/local/lib/bizomat/cad-holding.py
 # the work Machine's supervisor (the ERP and CAD Automation side by side; `bizomat-supervise status|restart cad`)
 COPY infrastructure/fly/supervise.py /usr/local/lib/bizomat/supervise.py
 COPY infrastructure/fly/entrypoint.sh /usr/local/bin/bizomat-entrypoint
 RUN printf '#!/bin/sh\nexec /usr/local/bin/python3 /usr/local/lib/bizomat/supervise.py "$@"\n' > /usr/local/bin/bizomat-supervise \
  && chmod -R a+rX /app /usr/local/lib/bizomat \
- && chmod 0755 /usr/local/bin/bizomat-entrypoint /usr/local/bin/bizomat-supervise \
- && find /usr/local/lib/bizomat -name '*.sh' -exec chmod 0755 {} +
+ && chmod 0755 /usr/local/bin/bizomat-entrypoint /usr/local/bin/bizomat-supervise
 
 EXPOSE 8080 8003 8002 8001 8081
-# Each Fly process group (and each compose service) runs `bizomat-entrypoint <role>`.
+# Each compose service runs `bizomat-entrypoint <role>`.
 CMD ["/usr/local/bin/bizomat-entrypoint", "help"]
 
 # Everything but the website and work builds: enough to run the proxy and cad roles (local checks, CI smoke
@@ -150,10 +148,8 @@ RUN cd /app/cad \
 COPY apps/cad-source.json /app/cad/cad-source.json
 RUN chmod -R a+rX /app/cad
 
-# ----------------------------------------------------------------------------------------------- the deployed image
-# What the Fly app bizomat runs (fly.website.toml, [build] build-target): proxy, web and work, without CAD Automation
-# (the app cados serves /cad), so every Machine replacement fetches about 1 GB less (docs/deployment/DOWNTIME-REVIEW.md,
-# recommendation 4). The cad role refuses to start on it.
+# ----------------------------------------------------------------------------------------------- the image without CAD
+# Proxy, web and work, without CAD Automation. The cad role refuses to start on it.
 FROM runtime-common AS runtime-website
 COPY --from=web-build /src/package.json /app/web/package.json
 COPY --from=web-build /src/dist-server /app/web/dist-server
