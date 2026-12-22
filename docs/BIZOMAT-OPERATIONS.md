@@ -1,5 +1,9 @@
 # BIZOMAT operations
 
+> **Fly.io is gone (22 Dec 2026).** Both Fly apps, `bizomat` and `cados`, were deleted; everything runs on Cloudflare
+> Workers, deployed with wrangler. This document is kept as a record. The Fly commands,
+> workflows and files it names no longer exist (README.md, section 9).
+
 Day-to-day running of the `bizomat` Fly app: checks, logs, backups, restores, secrets, accounts and incidents.
 Command-level detail for the image and the migration scripts is in `infrastructure/README.md`. Every command here
 prints names, counts and states only; none prints a secret or a person's data.

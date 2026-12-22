@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Checks the three live Stripe secrets the deploy would stage, before any deploy (.github/workflows/stripe-check.yml).
-# Nothing is created, changed or charged in Stripe, nothing is staged on Fly, and no value is printed: only names, the
+# Checks the three live Stripe secrets (.github/workflows/stripe-check.yml).
+# Nothing is created, changed or charged in Stripe, and no value is printed: only names, the
 # key kind (rk/sk/pk/whsec) and Stripe's answers.
 #
-#   WORK_STRIPE_SECRET_KEY       a live secret or restricted key. It must read the price fly.website.toml names (so it
+#   WORK_STRIPE_SECRET_KEY       a live secret or restricted key. It must read the price src/config/pricing.ts names (so it
 #                                belongs to the account that owns it) and hold every permission the app uses
 #                                (docs/billing/README.md, "Restricted key permissions"). Reads list one object (only the
 #                                HTTP status is kept, never the body); writes are sent with a made-up parameter, which Stripe refuses
@@ -12,19 +12,19 @@
 #   WORK_STRIPE_PUBLISHABLE_KEY  a live publishable key (format only: Stripe has no read with a publishable key).
 #   WORK_STRIPE_WEBHOOK_SECRET   a webhook signing secret (format only: Stripe never shows it again; a delivery proves it).
 #
-# Environment: STRIPE_SECRET, STRIPE_PUBLISHABLE, STRIPE_WEBHOOK; CONFIG (default fly.website.toml); STRIPE_API (default
+# Environment: STRIPE_SECRET, STRIPE_PUBLISHABLE, STRIPE_WEBHOOK; CONFIG (default src/config/pricing.ts); STRIPE_API (default
 # https://api.stripe.com, for a test).
 set -uo pipefail
-CONFIG="${CONFIG:-fly.website.toml}"
+CONFIG="${CONFIG:-src/config/pricing.ts}"
 API="${STRIPE_API:-https://api.stripe.com}"
 fails=0
 say() { echo "$1"; echo "- $1" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"; }
 ok() { say "ok: $1"; }
 bad() { say "FAILED: $1"; fails=$((fails + 1)); }
 
-read -r mode price < <(python3 -c 'import sys, tomllib; e = tomllib.load(open(sys.argv[1], "rb")).get("env", {}); print(e.get("WORK_STRIPE_ENVIRONMENT", "-"), e.get("WORK_STRIPE_PRICE_SEAT_MONTHLY", "-"))' "$CONFIG")
-say "Production configuration ($CONFIG): WORK_STRIPE_ENVIRONMENT = $mode, WORK_STRIPE_PRICE_SEAT_MONTHLY = $price"
-[ "$mode" = live ] || bad "production is not set to live billing"
+price="$(sed -nE "s/^ *stripePriceId: '(price_[A-Za-z0-9]+)',?$/\1/p" "$CONFIG")"
+say "The recorded live price ($CONFIG): ${price:-none}"
+[ -n "$price" ] || bad "$CONFIG names no Stripe price"
 
 # One request with the secret key: the key goes to curl on standard input, never on a command line. Prints the HTTP
 # status, a space and Stripe's error code (empty when none).
@@ -77,5 +77,5 @@ if [ -z "${STRIPE_WEBHOOK:-}" ]; then bad "WORK_STRIPE_WEBHOOK_SECRET is not set
 elif [[ "$STRIPE_WEBHOOK" =~ ^whsec_[A-Za-z0-9+/=_-]{16,}$ ]]; then ok "WORK_STRIPE_WEBHOOK_SECRET is set: a webhook signing secret (a delivery proves it is the live webhook's)"
 else bad "WORK_STRIPE_WEBHOOK_SECRET is not a webhook signing secret"; fi
 
-if [ "$fails" -gt 0 ]; then say "$fails check(s) failed: billing would stay off, or not work, after a deploy"; exit 1; fi
-say "All live Stripe settings are ready for a deploy"
+if [ "$fails" -gt 0 ]; then say "$fails check(s) failed: billing would stay off, or not work"; exit 1; fi
+say "All live Stripe settings are ready"

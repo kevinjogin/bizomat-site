@@ -3,7 +3,7 @@ import type { Guide } from '../types.ts';
 // Account and company security. Facts: the Security tab of the account settings
 // (apps/work/src/client/pages/settings/Security.tsx: Change password, Active sessions, Sign-in methods, Personal API
 // tokens, Export your data), the token rules on the server (apps/work/src/worker/routes/me.ts: one company, 1 to 365
-// days, 90 by default), session length (apps/work/src/worker/auth/session.ts; fly.website.toml sets 72 hours), the
+// days, 90 by default), session length (apps/work/src/worker/auth/session.ts; the entrypoint sets 72 hours), the
 // lockout (apps/work/src/worker/routes/auth.ts), support access (apps/work/src/client/company/Pages.tsx SupportAccess,
 // docs/platform/roles.md) and suspension (apps/work/src/worker/erp/access.ts; docs/platform/members.md, flag off).
 const guide: Guide = {
@@ -116,7 +116,7 @@ const guide: Guide = {
     'apps/work/src/worker/erp/access.ts',
     'apps/work/src/worker/platform/security.ts',
     'apps/work/src/worker/platform/flags.ts',
-    'fly.website.toml',
+    'infrastructure/fly/entrypoint.sh',
     'docs/platform/roles.md',
     'docs/platform/company-context.md',
     'docs/platform/company-admin.md',

@@ -1,5 +1,9 @@
 # BIZOMAT rollback
 
+> **Fly.io is gone (22 Dec 2026).** Both Fly apps, `bizomat` and `cados`, were deleted; everything runs on Cloudflare
+> Workers, deployed with wrangler. This document is kept as a record. The Fly commands,
+> workflows and files it names no longer exist (README.md, section 9).
+
 How to go back to the previous deployments at any point of the move to BIZOMAT, product by product. The move is
 designed so that rollback is always a DNS change plus, at most, copying back data written after cutover. Nothing old
 is deleted, renamed or overwritten.

@@ -1,5 +1,9 @@
 # Deploy downtime on the Fly app `bizomat`: review and recommendation
 
+> **Fly.io is gone (22 Dec 2026).** Both Fly apps, `bizomat` and `cados`, were deleted; everything runs on Cloudflare
+> Workers, deployed with wrangler. This document is kept as a record. The Fly commands,
+> workflows and files it names no longer exist (README.md, section 9).
+
 > **15 Nov 2026:** the owner approved these recommendations. Recommendations 1, 2, 4 and 5 are built
 > (`.github/workflows/bizomat-deploy.yml`, `.github/scripts/stage-secrets.sh`, `.github/scripts/outage-summary.py`,
 > `infrastructure/fly/Dockerfile` target `runtime-website`, `fly.website.toml`). Recommendation 3 (the router's

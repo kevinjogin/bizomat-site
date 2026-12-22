@@ -1,5 +1,9 @@
 # BIZOMAT data migration
 
+> **Fly.io is gone (22 Dec 2026).** Both Fly apps, `bizomat` and `cados`, were deleted; everything runs on Cloudflare
+> Workers, deployed with wrangler. This document is kept as a record. The Fly commands,
+> workflows and files it names no longer exist (README.md, section 9).
+
 How the data of Project Management (formerly KEVOS Work) and CAD Automation (formerly CADOS) moves into the single
 BIZOMAT Fly.io app, how it is checked, and what the reports contain. What exists where: `BIZOMAT-DATA-INVENTORY.md`.
 Going back: `BIZOMAT-ROLLBACK.md`. The website has no data to migrate (it is built from Git).

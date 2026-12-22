@@ -112,8 +112,8 @@
     },
     // KEVOS® on Cloudflare (the Nov 2026 move from Fly): https://bizomat.ai/tasks, reached only through the website
     // Worker's TASKS service binding, so it has no workers.dev address of its own. Its D1 database, R2 bucket and KV
-    // namespace are new: the first deploy creates them by these names (wrangler's resource provisioning), and the data
-    // comes from Fly with scripts/migrate/to-cloudflare.mjs. The settings are those on Fly (fly.website.toml WORK_*).
+    // namespace are new: the first deploy creates them by these names (wrangler's resource provisioning), and a copy
+    // of a data folder is loaded with scripts/migrate/to-cloudflare.mjs. Production runs in the Worker kevos-systems, not here.
     "bizomat": {
       "name": "bizomat-tasks",
       "workers_dev": false,

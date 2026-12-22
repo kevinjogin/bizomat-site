@@ -1,7 +1,7 @@
 #!/bin/bash
 # BIZOMAT platform entrypoint: bizomat-entrypoint <proxy|web|work|cad|gate>
 #
-# One image runs four roles; each Fly process group starts it with its role (fly.toml [processes]).
+# One image runs four roles; each container starts it with its role.
 # It runs as root only long enough to:
 #   1. for work and cad: check that the role's volume is mounted at /data (else refuse to start: the data would
 #      be lost when the Machine is replaced; BIZOMAT_ALLOW_EPHEMERAL=1 allows a throwaway run), and give the
@@ -16,7 +16,7 @@
 #      no supplementary groups but its own, no capabilities, no-new-privs. It cannot read /proc/1/environ or
 #      any root-owned process's environment, and cannot regain root.
 #
-# CAD Automation inside the work Machine (BIZOMAT_WORK_CAD=1, fly.website.toml; docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md):
+# CAD Automation inside the work Machine (BIZOMAT_WORK_CAD=1; docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md):
 # `work` does not start the ERP itself but the supervisor (infrastructure/fly/supervise.py, as root), which runs this
 # script twice more, once per service, with BIZOMAT_SUPERVISED=work and BIZOMAT_SUPERVISED=cad: the ERP on port 8002
 # with /data/work, CAD Automation on port 8081 with /data/cad, each as its own user with its own settings, restarted on
@@ -24,7 +24,7 @@
 # An image without CAD Automation (target runtime-website) then runs the ERP alone, with a warning.
 #
 # Maintenance: when /data/.bizomat-maintenance exists (create it with `fly ssh console`), work and cad do not
-# start; the Machine stays up for a restore (infrastructure/migrate). Remove the file and restart the Machine.
+# start; the Machine stays up for a restore. Remove the file and restart the Machine.
 # /data/.bizomat-maintenance-cad puts CAD Automation alone in maintenance (its holding page) and leaves the ERP running:
 # create or remove it, then `bizomat-supervise restart cad`.
 # cad then answers with its holding page (infrastructure/fly/cad-holding.py: /healthz 200 with "ok": false, every
@@ -33,10 +33,10 @@
 # cad waits for its data: CAD Automation has no server password (CADOS#11), and a server with no account that others
 # can reach offers only its setup page, where the first visitor becomes the owner. So cad never starts the CAD server
 # on a volume without CAD data (/data/cad/users.json or accounts.enabled): it answers with the holding page until
-# `bizomat.ps1 move cad` has put the data there. BIZOMAT_CAD_ALLOW_EMPTY=1 starts it anyway (a new, empty platform,
+# a copy of the CAD data folder is there. BIZOMAT_CAD_ALLOW_EMPTY=1 starts it anyway (a new, empty platform,
 # whose owner then creates the owner account at once).
 #
-# Settings each role receives (fly.toml [env], Fly secrets, or secret files):
+# Settings each role receives (the container's environment, or secret files):
 #   all roles  FLY_APP_NAME FLY_MACHINE_ID FLY_ALLOC_ID FLY_REGION FLY_PUBLIC_IP FLY_PRIVATE_IP FLY_IMAGE_REF
 #              FLY_MACHINE_VERSION FLY_PROCESS_GROUP FLY_VM_MEMORY_MB PRIMARY_REGION BIZOMAT_VERSION TZ
 #   proxy      UPSTREAM_WEB UPSTREAM_WORK UPSTREAM_CAD BIZOMAT_PREVIEW_ROUTING PROXY_*
@@ -127,7 +127,7 @@ case "$ROLE" in
   cad) RUN_USER=bzcad ;;
 esac
 # The Dockerfile target runtime-website has no CAD Automation in it (the image the Fly app bizomat deployed while the app
-# cados served /cad). Only the target runtime (fly.website.toml since CAD moved into the work Machine, fly.toml, the
+# cados served /cad). Only the target runtime (the
 # local compose stack) can run the cad role.
 if [ "$ROLE" = cad ] && [ ! -x /opt/cad/venv/bin/python ]; then
   die "this image has no CAD Automation (Dockerfile target runtime-website); build the target runtime for the cad role"
@@ -143,7 +143,7 @@ fi
 RUN_UID="$(id -u "$RUN_USER")" || die "user $RUN_USER is missing from the image"
 RUN_GID="$(id -g "$RUN_USER")"
 ROLE_DIR="$DATA/$ROLE"
-# CAD Automation's port: 8001 on a cad Machine of its own (fly.toml), 8081 beside the ERP in the work Machine
+# CAD Automation's port: 8001 in a container of its own, 8081 beside the ERP in the work Machine
 CAD_PORT=8001
 if [ "$ROLE" = cad ] && [ "$SUPERVISED" = cad ]; then CAD_PORT=8081; fi
 
@@ -162,7 +162,7 @@ prepare_volume() {
     if [ "${BIZOMAT_ALLOW_EPHEMERAL:-}" = 1 ]; then
       say "WARNING: $DATA is not a mounted volume; $ROLE data is lost when this Machine is replaced (BIZOMAT_ALLOW_EPHEMERAL=1)"
     else
-      die "$DATA is not a mounted volume, so $ROLE will not start (its data would be lost). Mount the role's volume (fly.toml [[mounts]]), or set BIZOMAT_ALLOW_EPHEMERAL=1 for a throwaway run."
+      die "$DATA is not a mounted volume, so $ROLE will not start (its data would be lost). Mount the role's volume at /data, or set BIZOMAT_ALLOW_EPHEMERAL=1 for a throwaway run."
     fi
   fi
   mkdir -p "$DATA"
@@ -204,7 +204,7 @@ case "$ROLE" in
         say "WARNING: $ROLE_DIR holds no CAD data; starting an empty CAD server (BIZOMAT_CAD_ALLOW_EMPTY=1): until an owner account exists, its first visitor can create it"
       else
         say "waiting for data: $ROLE_DIR holds no CAD data (no users.json), so the CAD server is not started."
-        say "bizomat.ps1 move cad puts the data there (infrastructure/migrate/cad/README.md); until then this Machine answers with a holding page."
+        say "Put a copy of the CAD data folder there; until then this Machine answers with a holding page."
         HOLD=waiting-for-data
       fi
     fi

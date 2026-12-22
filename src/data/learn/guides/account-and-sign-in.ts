@@ -129,7 +129,7 @@ const guide: Guide = {
     'apps/work/src/worker/platform/flags.ts',
     'apps/work/src/worker/platform/security.ts',
     'apps/cad/opensketch/auth.py',
-    'fly.website.toml',
+    'infrastructure/fly/entrypoint.sh',
     'docs/platform/compliance.md',
   ],
   updated: '2026-11-20',

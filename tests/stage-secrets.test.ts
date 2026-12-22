@@ -84,8 +84,4 @@ test('AI search: the account id and the token are staged together; the account i
   assert.deepEqual(alone.names, []);
   assert.match(alone.out, /CF_AI_TOKEN is not set in GitHub/);
   for (const r of [both, alone]) for (const v of [AI_ACCOUNT, AI_TOKEN]) assert.ok(!r.out.includes(v), 'a value was printed');
-  // The deploy passes only these two repository secrets, never the SEO or migration tokens.
-  const wf = readFileSync('.github/workflows/bizomat-deploy.yml', 'utf8');
-  assert.match(wf, /AI_ACCOUNT: \$\{\{ secrets\.CF_ACCOUNT_ID \}\}\n\s+AI_TOKEN: \$\{\{ secrets\.CF_AI_TOKEN \}\}/);
-  assert.doesNotMatch(wf, /secrets\.(CF_API_TOKEN|CLOUDFLARE_API_TOKEN)/);
 });

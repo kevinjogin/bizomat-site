@@ -1,7 +1,7 @@
 # Checks the three live Stripe secrets (WORK_STRIPE_SECRET_KEY, WORK_STRIPE_PUBLISHABLE_KEY, WORK_STRIPE_WEBHOOK_SECRET)
-# before a deploy stages them (.github/scripts/stripe-check.sh): present, live, the secret key on the account that owns
+# (.github/scripts/stripe-check.sh): present, live, the secret key on the account that owns
 # the configured price and holding every permission the app uses. Run it by hand (Actions > Stripe live settings check).
-# It creates, changes and charges nothing in Stripe, touches nothing on Fly and prints no value: names and Stripe's
+# It creates, changes and charges nothing in Stripe, and prints no value: names and Stripe's
 # answers only. The webhook signing secret is checked for its form only; a delivery from the live webhook proves it.
 name: Stripe live settings check
 

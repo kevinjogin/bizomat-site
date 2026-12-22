@@ -1,5 +1,9 @@
 # BIZOMAT architecture
 
+> **Fly.io is gone (22 Dec 2026).** Both Fly apps, `bizomat` and `cados`, were deleted; everything runs on Cloudflare
+> Workers, deployed with wrangler. This document is kept as a record. The Fly commands,
+> workflows and files it names no longer exist (README.md, section 9).
+
 BIZOMAT is one platform with three products, built from one repository (`jogkev-creator/gocore-website`) and run as
 one Fly.io app (`bizomat`, Sydney). Each product keeps its own process, its own data and its own sign-in; they share
 the brand, the design system, the domain and the edge.

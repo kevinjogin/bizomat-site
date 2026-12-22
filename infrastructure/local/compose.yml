@@ -27,13 +27,13 @@ x-env: &app-env
   PROXY_CLIENT_IP_MODE: socket
   # no TLS in front of this stack: report https to the backends, as Fly's edge does (the website redirects http)
   PROXY_ASSUME_HTTPS: "1"
-  # work (as fly.toml: Project Management at bizomat.ai/tasks, work.kevos.com its old address)
+  # work (Project Management at bizomat.ai/tasks, work.kevos.com its old address)
   WORK_APP_URL: https://bizomat.ai/tasks
   WORK_APP_NAME: KEVOS® Project Management
   WORK_ENVIRONMENT: production
   WORK_ALLOW_SIGNUP: "true"
   WORK_SESSION_TTL_HOURS: "72"
-  # cad (as fly.toml: CAD Automation at bizomat.ai/cad, cados.kevos.com one of its old addresses)
+  # cad (CAD Automation at bizomat.ai/cad, cados.kevos.com one of its old addresses)
   OPENSKETCH_PUBLIC_URL: https://bizomat.ai/cad
   OPENSKETCH_REDIRECT_HOSTS: cados.fly.dev,cados.kevos.com,cad.bizomat.ai
   # "secrets": local placeholders, present everywhere as on Fly (OPENSKETCH_KEY_SECRET: a secret of CAD Automation's
