@@ -1,7 +1,12 @@
-# BIZOMAT platform infrastructure (runbook draft)
+# BIZOMAT platform infrastructure: the local stack
 
-One Fly.io app, `bizomat` (Sydney, `syd`), runs the whole platform from one image. Each process group is a Machine
-of its own with one role. Only the proxy is public.
+**Production does not run from here.** It runs on Cloudflare Workers; the Fly.io app `bizomat` this folder was written for
+is deleted (22 Dec 2026), and its configuration, deploy workflow and data-move tools were removed. The image, the
+router and the compose stack stay because CI and the pull request previews (`review-preview.yml`) run the whole
+platform with them. The folder name `fly/` is historical, and so is what is said below about Fly's edge, Machines,
+volumes and secrets.
+
+One image, one container per role. Only the proxy is public.
 
 ```
                     https (Fly edge: TLS, HTTP/2, force_https)
@@ -28,11 +33,9 @@ of its own with one role. Only the proxy is public.
 | `fly/Dockerfile` | the image (build context: the repository root; `.dockerignore` at the root) |
 | `fly/entrypoint.sh` | `bizomat-entrypoint <role>`: volume checks, a clean environment per role, drop to the role's user |
 | `preview/gate.mjs` | the password gate in front of the review preview's local stack. The image's `gate` role (refused outside an app named `*-staging`) is dormant: the staging app was retired on the owner's request (20 Nov 2026) |
-| `../fly.toml` | the app: process groups, the one service, checks, volumes, Machine sizes, restart policy |
 | `local/` | the same image as four compose services; stand-ins for unbuilt backends; the secret-isolation check |
 | `smoke/smoke.mjs` | checks every public host by its real name and the proxy's own endpoints on `bizomat.fly.dev` (live, the default), a local stack (hosts, for a local address) or a cutover (preview, only when asked) |
-| `migrate/` | data moves: `cad/` (the cados volume), `work/` (D1 and R2 to the work volume), `restore.sh` |
-| `../.github/workflows/bizomat-*.yml` | CI, deploy (manual), work data migration (manual) |
+| `../.github/workflows/bizomat-ci.yml`, `review-preview.yml` | CI and the pull request previews, which use this stack |
 
 ## Roles
 
@@ -108,8 +111,8 @@ three answer; 503 otherwise, with each backend's status (no addresses). The prox
   `aborted`, `err` code). The path has no query and credential-like segments are replaced by `:redacted` (private
   connector addresses `/mcp/<key>` and `/cad/mcp/<key>`, invite links, long tokens); no client IP, cookie or header is logged; an IP
   used as Host is logged as `ip`.
-- **Stop:** on SIGTERM (fly.toml `kill_signal`) it stops accepting, lets open requests finish for 10 s, then closes
-  long polls and WebSockets (clients reconnect) and exits 0. `kill_timeout` is 15 s.
+- **Stop:** on SIGTERM it stops accepting, lets open requests finish for 10 s, then closes
+  long polls and WebSockets (clients reconnect) and exits 0.
 
 ### Client IP trust model
 
@@ -141,7 +144,7 @@ cannot read the full environment from `/proc/1/environ` or any other root proces
 | proxy | `UPSTREAM_WEB UPSTREAM_WORK UPSTREAM_CAD BIZOMAT_PREVIEW_ROUTING PROXY_*` | `[env]` |
 | web | `CF_ACCOUNT_ID CF_AI_TOKEN ANTHROPIC_API_KEY TURNSTILE_SECRET_KEY WEB_*`; fixed `PORT=8003 HOST WEB_DIST_DIR=/app/web/dist WEB_TRUST_PROXY=1` | secrets |
 | work | `WORK_*`; `APP_URL APP_NAME ENVIRONMENT ALLOW_SIGNUP SESSION_TTL_HOURS CANONICAL_URL` from `WORK_APP_URL ...`; `GOOGLE_CLIENT_ID/SECRET` from `WORK_GOOGLE_CLIENT_ID/SECRET`; the email settings (`BREVO_API_KEY`, `EMAIL_FROM_ADDRESS` ..., each named in `fly/entrypoint.sh`) from the same names with `WORK_`; `ABR_GUID` from `WORK_ABR_GUID` and `BIZOMAT_ID_CLIENTS` from `WORK_BIZOMAT_ID_CLIENTS` (company accounts); the billing settings `STRIPE_*` from `WORK_STRIPE_*` (docs/billing/README.md); fixed `PORT=8002 HOST WORK_DATA_DIR=/data/work WORK_STATIC_DIR WORK_TRUST_PROXY=1` | `[env]`, secrets, `/data/work/.secrets/` (a file there may carry the app's own name, such as `ABR_GUID`) |
-| cad | `OPENSKETCH_*`; `GOOGLE_CLIENT_ID/SECRET` from `CAD_GOOGLE_CLIENT_ID/SECRET`; fixed `OPENSKETCH_DATA=/data/cad` | `[env]`, secrets, `/data/cad/.secrets/` (where `bizomat.ps1 move cad` writes the settings it moves from cados) |
+| cad | `OPENSKETCH_*`; `GOOGLE_CLIENT_ID/SECRET` from `CAD_GOOGLE_CLIENT_ID/SECRET`; fixed `OPENSKETCH_DATA=/data/cad` | `[env]`, secrets, `/data/cad/.secrets/` |
 
 Both apps read `GOOGLE_CLIENT_ID`; the `WORK_` and `CAD_` prefixes keep their two Google clients apart. A Fly secret
 for the work app must carry the `WORK_` prefix (`WORK_ABR_GUID`, not `ABR_GUID`): the work role takes no unprefixed
@@ -176,8 +179,8 @@ fly machine restart <cad-machine-id> -a bizomat
 ```
 
 The cad role never starts the CAD server on a volume without CAD data (`users.json` or `accounts.enabled`): a CAD
-server without accounts offers its setup page, where the first visitor becomes the owner. Until `bizomat.ps1 move cad`
-has put the data there (and in maintenance mode) it answers with its holding page (`fly/cad-holding.py`). A new, empty
+server without accounts offers its setup page, where the first visitor becomes the owner. Until a copy of the data
+is there (and in maintenance mode) it answers with its holding page (`fly/cad-holding.py`). A new, empty
 platform starts it with `BIZOMAT_CAD_ALLOW_EMPTY=1`, and its owner then creates the owner account at once.
 
 ### Residual risks
@@ -193,88 +196,6 @@ platform starts it with `BIZOMAT_CAD_ALLOW_EMPTY=1`, and its owner then creates 
   forwarding headers, so such a peer can claim any client IP to a backend directly (it cannot through the proxy).
 - `[env]` values (public addresses, names) are visible to every role; they are not secret.
 
-## Deploy
-
-First time (from GitHub): add the repository secret `FLY_API_TOKEN` (an organisation token: `fly tokens create org -o
-<org>`) and, if the org is not `personal`, the variable `FLY_ORG`. Run **Actions > BIZOMAT deploy**. The first run
-creates the app, the volumes `cad_data` and `work_data` (syd, 3 GB, snapshots kept 30 days) and the public addresses,
-and deploys
-(`flyctl deploy --remote-only --config fly.toml --ha=false`), waits until `https://bizomat.fly.dev/__proxy/health`
-shows the commit, and runs the smoke test through the preview cookie.
-
-By hand, from the repository root:
-
-```bash
-fly apps create bizomat --org <org>
-fly volumes create cad_data  --app bizomat --region syd --size 3 --snapshot-retention 30 --yes
-fly volumes create work_data --app bizomat --region syd --size 3 --snapshot-retention 30 --yes
-fly deploy --app bizomat --config fly.toml --remote-only --ha=false --build-arg BIZOMAT_VERSION=$(git rev-parse --short HEAD)
-node infrastructure/smoke/smoke.mjs https://bizomat.fly.dev --mode preview --wait 180
-```
-
-Deploys are rolling, one Machine at a time; work and cad are offline for the 10-60 s their Machine is replaced (the
-proxy answers 502 meanwhile; add-ins, Companions and WebSockets reconnect). Watch with `fly status -a bizomat` and
-`fly logs -a bizomat`.
-
-The owner's laptop deploys with `bizomat.ps1 deploy website` (`fly.website.toml`, every group) and, after the CAD
-move, `bizomat.ps1 deploy cad` (the cad group alone, `--process-groups cad`).
-
-Data moves: `migrate/cad/README.md` (the cados volume, `bizomat.ps1 move cad`) and **Actions > BIZOMAT migrate work data** (dry-run, then
-apply). Maintenance mode for either: `touch /data/.bizomat-maintenance` on the Machine, restart it; the service stays
-off and the Machine up until the file is removed and the Machine restarted.
-
-## Rollback
-
-- **A bad release:** `fly releases -a bizomat --image` lists the releases with their images; redeploy the previous one:
-  `fly deploy -a bizomat --config fly.toml --image <registry.fly.io/bizomat:deployment-...> --ha=false`.
-- **Bad data on a volume:** each restore keeps the replaced folder in `/data/backups/<role>-<time>/` (move it back in
-  maintenance mode). Fly snapshots (daily, 30 days; the work migration also takes one before it applies):
-  `fly volumes snapshots list <volume-id> -a bizomat`, then `fly volumes create cad_data --snapshot-id <snapshot-id>
-  -s 3 -r syd -a bizomat` makes a new volume from one; move the Machine onto it with `fly machine clone
-  <cad-machine-id> --attach-volume <new-volume-id>:/data -a bizomat`, check it, then destroy the old Machine (its
-  volume stays until you delete it). Keep only one started Machine per group.
-- **Back to the old platform:** keep the `cados` Fly app (frozen, not deleted) until the rollback window ends; going
-  back is a DNS change (and certificate) back to it, plus `freeze.sh cont` on cados. kevos.com has no separate site to
-  go back to (owner, 22 Nov 2026: everything is BIZOMAT), and work.kevos.com is retired (`docs/BIZOMAT-ROLLBACK.md`).
-
-## DNS cutover
-
-Only after the new app passes its smoke tests through `bizomat.fly.dev`. Never from CI. All records **DNS-only**
-(Cloudflare grey cloud): Fly issues and renews the certificates, and `Fly-Client-IP` is the real visitor. For each
-host: the certificate on `bizomat` first, then the record.
-
-1. Addresses and per-host instructions: `fly ips list -a bizomat` (shared IPv4 and IPv6), and for each host
-   `fly certs add <host> -a bizomat`, then `fly certs setup <host> -a bizomat`: it prints the validation record
-   (`_acme-challenge.<host>` CNAME, or `_fly-ownership` TXT). Add the validation record first: the certificate is then
-   issued before traffic moves. `fly certs check <host> -a bizomat` until it reports issued.
-2. Lower each record's TTL (60 s) a day before.
-3. Per host, in this order (`docs/BIZOMAT-DEPLOYMENT.md`, section 6). bizomat.ai carries the website, CAD Automation
-   (`/cad`) and Project Management (`/tasks`) by path, so it moves together with CAD's data, after Project Management:
-   - `work.kevos.com`: retired (owner, 22 Nov 2026; no record on 22 Nov). No record is added back; Project Management
-     is at `bizomat.ai/tasks` (the work data moved on 6 Nov).
-   - On 22 Nov 2026 `bizomat.ai` points at `bizomat`, `www.bizomat.ai` is a CNAME to Brevo (its branded email
-     subdomain: never repoint it before Brevo has moved and been tested, `docs/BIZOMAT-DEPLOYMENT.md`, section 6), and
-     `cados.kevos.com` stays on `cados`, where CAD stays. The earlier plan for the three:
-     `bizomat.ai`, `www.bizomat.ai` and `cados.kevos.com`, in one window, after `migrate/cad` (cados frozen, data
-     imported and verified). Certificates first: point `_acme-challenge.bizomat.ai`, `_acme-challenge.www.bizomat.ai`
-     and `_acme-challenge.cados.kevos.com` at the targets `fly certs setup` shows for bizomat and wait until all three
-     are issued (if `fly certs add` refuses because cados holds a name, remove it there first: `fly certs remove
-     <host> -a cados`). Then `bizomat.ai`: A to the shared IPv4 and AAAA to the IPv6 (apex: no CNAME), DNS only (if
-     the records were proxied for the Worker, switching them to DNS only takes bizomat.ai off the Worker);
-     `www.bizomat.ai`: CNAME `bizomat.fly.dev`, DNS only; `cados.kevos.com`: today a DNS-only CNAME to `cados.fly.dev`,
-     change it to `bizomat.fly.dev`. `OPENSKETCH_PUBLIC_URL` is `https://bizomat.ai/cad` already (fly.toml), the same
-     address the cados app serves, so connectors and paired computers keep their address.
-   - `kevos.com`, `www.kevos.com` (the former domain): on 22 Nov 2026 proxied by Cloudflare, which answers every
-     address with 301 to `https://bizomat.ai/` (path and query dropped). Approved plan (owner, 22 Nov 2026): the
-     certificates on bizomat first, then A/AAAA for `kevos.com` and a CNAME for `www.kevos.com` to bizomat, DNS-only;
-     every page then answers 301 to bizomat.ai with the same path and query (`/cad/`, the old CAD Automation page, to
-     `/systems/#engineering`), and `/api/*` posts still reach the website. Then remove the Cloudflare redirect and the
-     old Worker's route. Never change kevos.com's mail records (`docs/BIZOMAT-DEPLOYMENT.md`, section 6).
-   - `cad.bizomat.ai`, `work.bizomat.ai`: no records (no subdomains); the proxy answers them 421.
-4. After each host: `node infrastructure/smoke/smoke.mjs` (live mode, the default). A host that does not point at the
-   app yet shows BLOCKED with the addresses found; once it does, its checks count as PASS or FAIL.
-5. When every host is live: set `BIZOMAT_PREVIEW_ROUTING = "0"` in fly.toml and deploy.
-
 ## Local stack
 
 ```bash
@@ -282,7 +203,6 @@ docker compose -f infrastructure/local/compose.yml up --build -d --wait
 node infrastructure/smoke/smoke.mjs http://127.0.0.1:8080
 bash infrastructure/local/check-isolation.sh
 bash infrastructure/fly/test/entrypoint.test.sh bizomat:local
-docker run --rm -v "$PWD/infrastructure/migrate/test:/t:ro" bizomat:local bash /t/roundtrip.sh
 docker compose -f infrastructure/local/compose.yml down -v
 node --test infrastructure/proxy          # the proxy alone, no Docker
 ```
@@ -290,22 +210,3 @@ node --test infrastructure/proxy          # the proxy alone, no Docker
 Until the website's `build:server` and work's `build:node` exist, use the image without them and stand-ins:
 `BIZOMAT_BUILD_TARGET=runtime-base docker compose -f infrastructure/local/compose.yml -f infrastructure/local/compose.stubs.yml up --build -d --wait`,
 then `smoke.mjs http://127.0.0.1:8080 --stub web,work` and `check-isolation.sh --stub web,work`.
-
-## Cost estimate
-
-Fly prices from its pricing page (Ashburn base, Sydney is 1.269 times that), 30 days of continuous running, USD:
-
-| Item | Size | Per month |
-| --- | --- | ---: |
-| proxy, 1 Machine | shared-cpu-1x, 256 MB | 2.78 |
-| web, 1 Machine | shared-cpu-1x, 512 MB | 4.69 |
-| work, 1 Machine | shared-cpu-1x, 512 MB | 4.69 |
-| cad, 1 Machine | performance-1x, 2 GB | 41.88 |
-| volumes `cad_data`, `work_data` | 2 x 3 GB at 0.15/GB | 0.90 |
-| snapshots | first 10 GB free | 0.00 |
-| IPv4 (shared), IPv6, 8 certificates (first 10 free) | | 0.00 |
-| **Total** | | **about 55** |
-
-Plus outbound data at 0.04 per GB from Sydney. Everything runs all the time: the backends have no service, so Fly
-cannot wake them. Today's cados Machine suspends when idle, so cad costs more than now (up to 41.88 against its
-running hours). A second proxy Machine for high availability adds 2.78, a second web Machine 4.69.

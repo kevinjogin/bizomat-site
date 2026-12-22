@@ -1,5 +1,9 @@
 # BIZOMAT deployment
 
+> **Fly.io is gone (22 Dec 2026).** Both Fly apps, `bizomat` and `cados`, were deleted; everything runs on Cloudflare
+> Workers, deployed with wrangler. This document is kept as a record. The Fly commands,
+> workflows and files it names no longer exist (README.md, section 9).
+
 How the platform is built and deployed as one Fly.io app, and how each domain moves to it. Configuration:
 `fly.toml`, `infrastructure/`, `.github/workflows/bizomat-*.yml`. Command-level detail: `infrastructure/README.md`.
 Data moves: `BIZOMAT-MIGRATION.md`. Going back: `BIZOMAT-ROLLBACK.md`.

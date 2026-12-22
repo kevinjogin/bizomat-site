@@ -1,5 +1,9 @@
 # BIZOMAT on Cloudflare: Phase 1 audit and migration plan
 
+> **Fly.io is gone (22 Dec 2026).** Both Fly apps, `bizomat` and `cados`, were deleted; everything runs on Cloudflare
+> Workers, deployed with wrangler. This document is kept as a record. The Fly commands,
+> workflows and files it names no longer exist (README.md, section 9).
+
 _6 Nov 2026. Phase 1 of the owner's request "Migrate BIZOMAT and its MCP server from Fly.io to Cloudflare". This is
 an audit: nothing in production was changed. Code reviewed: gocore-website `main` 2c05106 (website, `apps/work`,
 `apps/cad` copy, `infrastructure/`), CADOS `main` 17cb5b8 (the live CAD Automation server, add-in and laptop tools).

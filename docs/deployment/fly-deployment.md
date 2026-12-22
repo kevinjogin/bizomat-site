@@ -1,5 +1,9 @@
 # Deploying Project Management to Fly.io
 
+> **Fly.io is gone (22 Dec 2026).** Both Fly apps, `bizomat` and `cados`, were deleted; everything runs on Cloudflare
+> Workers, deployed with wrangler. This document is kept as a record. The Fly commands,
+> workflows and files it names no longer exist (README.md, section 9).
+
 Project Management runs in the Fly app **`bizomat`** (region `syd`) as the `work` process group: one Machine
 (shared-cpu-1x, 512 MB) with the volume `work_data` (3 GB) mounted at `/data`; its data is `/data/work/db.sqlite`,
 `runtime.sqlite` and `files/`. The proxy sends `https://bizomat.ai/tasks/...` to it. `fly.website.toml` describes

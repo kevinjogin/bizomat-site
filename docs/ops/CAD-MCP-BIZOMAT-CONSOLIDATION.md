@@ -1,5 +1,9 @@
 # CAD Automation (CAD MCP) inside the bizomat work Machine
 
+> **Fly.io is gone (22 Dec 2026).** Both Fly apps, `bizomat` and `cados`, were deleted; everything runs on Cloudflare
+> Workers, deployed with wrangler. This document is kept as a record. The Fly commands,
+> workflows and files it names no longer exist (README.md, section 9).
+
 Owner's brief of 3 Dec 2026: run CAD Automation, including its MCP endpoint, inside the **existing** work Machine of the
 Fly app `bizomat`, beside the ERP, and stop the Machine of the Fly app `cados`. No new Fly app, Machine, process group
 or volume. This document is the design, the procedure and the record. Section 12 lists what is done and what is

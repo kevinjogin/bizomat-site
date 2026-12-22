@@ -142,8 +142,8 @@ Read this file, `docs/BIZOMAT-PROJECT-STATUS.md`, `docs/BIZOMAT-ARCHITECTURE.md`
   settings only** (owner, 15 Nov 2026): the app refuses test mode when ENVIRONMENT is production and the deploy stages
   Stripe keys only for live; never put sandbox keys or test checkout on bizomat.ai. **The price** is the owner's live
   Stripe price (created by the owner, 15 Nov 2026): product `prod_VdED2AiKMDhIgM` "BIZOMAT Business Subscription",
-  price `price_1UbyE5Rs74vQph6MdBU51OeG`, AUD 10.00 per user per month; `fly.website.toml` names it and sets live, and
-  `src/config/pricing.ts` (the pages' one source) must name the same id (`tests/pricing.test.ts`). **GST exclusive**
+  price `price_1UbyE5Rs74vQph6MdBU51OeG`, AUD 10.00 per user per month; `src/config/pricing.ts` is
+  its record (`tests/pricing.test.ts`). **GST exclusive**
   (owner, 15 Nov 2026): Stripe Tax holds an active Australian registration (default exclusive), production sets
   `WORK_STRIPE_AUTOMATIC_TAX = "on"`, and the pages say "plus GST" (A$11.00 including 10% GST in Australia). The app
   refuses to sell a live price whose tax behaviour is not set (`checkPrice`): the live price must say exclusive in
@@ -469,10 +469,10 @@ product's default location, before where it is stored the most; capacity guides 
 | Path | What |
 | --- | --- |
 | `/` | The website (Astro): `src/`, `public/`, `tests/`, `scripts/`; Node server in `src/node/` |
-| `apps/cad/` | CAD Automation (Python server, C# add-in and Companion, installer): an exact copy of one CADOS commit, pinned in `apps/cad-source.json` (`scripts/sync-cad.mjs check` proves it by git's tree hash; CI runs it). Never edit it here: change kevinjogin/bizomat-cad, then `node scripts/sync-cad.mjs to <commit>` (or the laptop's `bizomat.ps1 sync cad`) in a pull request of its own |
+| `apps/cad/` | CAD Automation (Python server, C# add-in and Companion, installer): an exact copy of one CADOS commit, pinned in `apps/cad-source.json` (`scripts/sync-cad.mjs check` proves it by git's tree hash; CI runs it). Never edit it here: change kevinjogin/bizomat-cad, then `node scripts/sync-cad.mjs to <commit>` in a pull request of its own |
 | `apps/work/` | Project Management (Hono Worker + React SPA, Node runtime, migrations, migration tooling); PMO history |
 | `shared/brand/` | Logo geometry, generated assets, tokens, components, fonts (`build.mjs` copies them into every product) |
-| `infrastructure/`, `fly.toml` | The single Fly.io app `bizomat`: proxy, Dockerfile, entrypoint, compose stack, smoke tests, migration scripts |
+| `infrastructure/` | The local stack and the pull request previews: proxy, Dockerfile, entrypoint (in `fly/`, a historical name), compose stack, smoke tests |
 | `docs/BIZOMAT-*.md` | Architecture, data inventory, migration, deployment, security, rollback, operations, status |
 
 ## Source of truth
@@ -482,44 +482,29 @@ product's default location, before where it is stored the most; capacity guides 
   are public since 14 Nov 2026 (owner; private from 7 Nov): everything committed is readable by anyone, so never commit
   a secret, a token, personal data or a data dump (GitHub's secret scanning watches both; a history scan for keys and
   tokens found none that day). Public Actions minutes are free. Downloads stay on bizomat.ai (`/downloads/`, the R2
-  bucket `bizomat-downloads`, `src/server/downloads.ts`; on Fly read with an Object Read only R2 token, 404 until the
-  owner adds it: `docs/SITE-CAD-INTEGRATION.md` section 6), not GitHub releases. Before any work:
+  bucket `bizomat-downloads`, `src/server/downloads.ts`), not GitHub releases. Before any work:
   `git fetch origin`, and confirm the working branch is at or ahead of `origin/main` with no unexplained local changes.
   Preserve uncommitted work on a backup branch before anything else.
 - `kevinjogin/bizomat-cad` (formerly `jogkev-creator/CADOS`, same commits) is where CAD Automation is changed and
-  tested (and its add-in and installer released); the `cad` group of `fly.website.toml` would be built from
-  `apps/cad`, its exact copy. Since 4 Dec 2026 production CAD runs inside the `bizomat` app's work Machine, built from
-  `apps/cad` (`docs/ops/CAD-MCP-BIZOMAT-CONSOLIDATION.md`); the Fly app `cados` is stopped, kept with its volume for the
-  way back, and is deleted only with the owner's go-ahead. How the two apps work together: `docs/SITE-CAD-INTEGRATION.md`.
+  tested (and its add-in and installer released); `apps/cad` is its exact copy, used by
+  the local stack. Production CAD is the Cloudflare Worker `kevos-solidworks-mcp` and its container. How the two apps work together: `docs/SITE-CAD-INTEGRATION.md`.
   `jogkev-creator/PMO` is where Project Management came from.
 - Never merge older GoCore branches into `main`.
 
 ## Deployment
 
-- **Two repositories, two Fly apps (owner, 9 Nov 2026):** this repository deploys only the Fly app `bizomat`
-  (website, router, Project Management), with `fly.website.toml`, through `.github/workflows/bizomat-deploy.yml`: by
-  hand, `confirm` = `DEPLOY`, repository secret `FLY_BIZOMAT_TOKEN` (a deploy token for `bizomat` only). Its preflight
-  (`.github/scripts/fly-preflight.py`) stops any deploy that would add, remove or resize a Machine. Production, read
-  from Fly on 9 Nov 2026: three Machines in syd (proxy shared-cpu-1x 256 MB, web and work shared-cpu-1x 512 MB) and
-  the volume `work_data` (3 GB); `fly.website.toml` matches it exactly (the `cad` group of the earlier plan never ran
-  and was removed). Never add a Machine, a process group or memory without the owner's approval. `fly.toml` and `wrangler.toml` are not deployed; the notes below about the single app
-  and Cloudflare describe earlier plans.
-- **No staging app (owner, 20 Nov 2026: "I don't need extra apps ... keep all minimal").** The Fly app
-  `bizomat-staging` (19 Nov 2026) is retired: its workflow, `fly.staging.toml` and scripts are removed, its Machines
-  were stopped and the owner deletes the app in Fly. Two Fly apps only: `bizomat` (3 Machines; CAD Automation inside work since 4 Dec 2026) and `cados` (1, stopped). A
-  release is tested by CI (the website, the work app, the image and the local stack), a local end-to-end run where it
-  needs one, then production's deploy with its own checks and the checks below. Never create another Fly app without
-  the owner's approval. The image's `gate` role stays dormant (refused in any app not named `*-staging`).
-- **CAD Automation into `bizomat` (6 Nov 2026; an earlier plan, not carried out: the `cad` group was removed from
-  `fly.website.toml` on 9 Nov 2026 and CAD stays in the app `cados`, in ams):** the plan gave `fly.website.toml` a `cad`
-  group (performance-1x, 2 GB, volume `cad_data` in syd, cados's settings). The cad role never starts the CAD server on a volume without CAD data (a
-  holding page instead) and needs no server password. The data moves with `bizomat.ps1 move cad`
-  (`infrastructure/migrate/cad/to-fly.mjs`, rehearsed by `infrastructure/migrate/test/cad-move/rehearse.sh` in CI); it
-  switches the router's `UPSTREAM_CAD` itself, and `fly.website.toml` follows in a pull request (until then
-  `deploy website` refuses). Retiring `cados` (`retire cados`, `delete cados`) is irreversible: only with the owner's
-  go-ahead. Steps: `infrastructure/migrate/cad/README.md`.
-- **Target:** one Fly.io app `bizomat` (Sydney) with process groups proxy, web, work and cad, deployed by
-  a deploy workflow with an org-scoped token (earlier plan; the workflow now deploys `fly.website.toml`, see above). See `docs/BIZOMAT-DEPLOYMENT.md`.
+- **Production runs on Cloudflare Workers; there is no Fly.io** (owner, 22 Dec 2026: "i dont use fly.io as all fly.io
+  servers deleted i use cloudflare workers"). The live Workers are `kevos-resources` (the website), `kevos-systems`
+  (Project Management, CRM, Finance and the ERP) and `kevos-solidworks-mcp` (CAD Automation). They are deployed with
+  wrangler; **no workflow in this repository deploys**, so a merge to `main` does not reach production by itself, and
+  neither `wrangler.toml` (Worker `bizomat`) nor `apps/work/wrangler.jsonc` (`bizomat-tasks`) names a live Worker. The Fly
+  configuration, deploy and data-move workflows and scripts were removed on 22 Dec 2026 (they are in the git history).
+  Never add Fly.io back without the owner's approval. Every note in this file and in `docs/` about the Fly apps
+  `bizomat` and `cados`, their Machines, volumes or `bizomat-deploy.yml` is history.
+- **No staging app** (owner, 20 Nov 2026: "I don't need extra apps ... keep all minimal"). A release is tested by CI (the
+  website, the work app, the image and the local stack), a local end-to-end run where it needs one, then the checks
+  below. The image's `gate` role stays dormant (refused in any app not named `*-staging`).
+- **DNS and the local stack's routing:**
   DNS changes (bizomat.ai, www.bizomat.ai, kevos.com, cados.kevos.com, work.kevos.com) are made by hand only after the
   new app passes its smoke tests; never automate them from CI. Its proxy routes bizomat.ai by path as the Worker does
   (`infrastructure/proxy/routes.mjs`; `CAD_PATHS` is one list, checked equal by the proxy's tests): `/cad` to cad,
