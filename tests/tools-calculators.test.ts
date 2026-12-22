@@ -8,7 +8,7 @@ import { createContext, runInContext } from 'node:vm';
 // The browser scripts in public/tools/ are loaded into a VM with a minimal document so they run unchanged.
 
 const DIR = join(process.cwd(), 'public', 'tools');
-const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107', 'handbook108'];
+const FILES = ['decide', 'money', 'projects', 'operations', 'manufacturing', 'engineering', 'quoting', 'inventory', 'improvement', 'planning', 'business', 'makeos', 'workshop', 'handbook3', 'handbook4', 'handbook5', 'handbook6', 'handbook7', 'handbook8', 'handbook9', 'handbook10', 'handbook11', 'handbook12', 'handbook13', 'handbook14', 'handbook15', 'handbook16', 'handbook17', 'handbook18', 'handbook19', 'handbook20', 'handbook21', 'handbook22', 'handbook23', 'handbook24', 'handbook25', 'handbook26', 'handbook27', 'handbook28', 'handbook29', 'handbook30', 'handbook31', 'handbook32', 'handbook33', 'handbook34', 'handbook35', 'handbook36', 'handbook37', 'handbook38', 'handbook39', 'handbook40', 'handbook41', 'handbook42', 'handbook43', 'handbook44', 'handbook45', 'handbook46', 'handbook47', 'handbook48', 'handbook49', 'handbook50', 'handbook51', 'handbook52', 'handbook53', 'handbook54', 'handbook55', 'handbook56', 'handbook57', 'handbook58', 'handbook59', 'handbook60', 'handbook61', 'handbook62', 'handbook63', 'handbook64', 'handbook65', 'handbook66', 'handbook67', 'handbook68', 'handbook69', 'polymers', 'bryanthermo', 'handbook72', 'callen', 'handbook71', 'handbook73', 'handbook74', 'cengel2', 'handbook75', 'greiner', 'handbook77', 'handbook70', 'handbook76', 'handbook78', 'handbook80', 'handbook81', 'handbook82', 'handbook83', 'handbook84', 'handbook85', 'handbook86', 'handbook87', 'handbook88', 'handbook89', 'handbook90', 'handbook91', 'handbook92', 'handbook93', 'handbook94', 'handbook95', 'handbook96', 'handbook97', 'handbook98', 'handbook99', 'handbook100', 'handbook101', 'handbook102', 'handbook103', 'handbook104', 'norton1', 'norton2', 'norton3', 'norton4', 'lean1', 'lean2', 'lean3', 'lean4', 'lean5', 'handbook105', 'handbook106', 'handbook107', 'handbook108', 'handbook107c'];
 const read = (name: string) => readFileSync(join(DIR, name), 'utf8');
 
 // Tool ids published before the upgrade; their /tools/?tool=<id> links must keep working.
@@ -92,9 +92,9 @@ test('the tools page loads its engine up front and each tool\'s data, guide, inp
   assert.match(page, /hasStandaloneGuide\(guides\[id\]\) \? toolPageHref\(id\) : toolAppHref\(id\)/);
 });
 
-test('register: 1118 tools with unique ids and every previously published id kept', () => {
+test('register: 1121 tools with unique ids and every previously published id kept', () => {
   const ids = engine.tools.map((t) => t.id);
-  assert.equal(ids.length, 1118);
+  assert.equal(ids.length, 1121);
   assert.equal(new Set(ids).size, ids.length, 'ids are unique');
   for (const id of LEGACY_IDS) assert.ok(ids.includes(id), `${id} still exists`);
   assert.ok(ids.includes('retention-selector'));
@@ -7997,4 +7997,67 @@ test('customer whale curve: profit ranking, peak and loss-making customers', () 
   const loss = engine.run(id, { r1: 0 });
   assert.equal(loss.text, 'NO PROFIT OVERALL');
   assert.equal(loss.values.peakPct, null);
+});
+
+// Batch 107, third set. Expected values come from hand calculation and an independent Python implementation
+// (.kevos/knowledge/batch-107c-reference.py); see docs/reados/batch-107c-validation.md.
+test('running power: flat, air and climbing terms, equivalent flat speed and descents', () => {
+  const id = 'running-power-model';
+  const r = engine.run(id);
+  near(r.values.rho, 1.2250122659906946, 1e-12, 'air density at 15 °C and 1013.25 hPa');
+  near(r.values.Pr, 233.33333333333331, 1e-9, 'flat power');
+  near(r.values.Pa, 5.444498959958642, 1e-9, 'air power');
+  near(r.values.P, 238.77783229329197, 1e-9, 'total');
+  near(r.values.uFlat, 12, 1e-9, 'on the flat in still air the equivalent speed is the speed');
+  assert.equal(r.values.time, 3000);
+  assert.equal(r.text, 'RUNNING POWER ESTIMATED');
+  const hill = engine.run(id, { grade: 4, wind: 10 });
+  near(hill.values.Pa, 18.299565948749876, 1e-9, 'headwind air power');
+  near(hill.values.Pc, 91.45559809725766, 1e-9, 'climbing power');
+  near(hill.values.P, 343.0884973793409, 1e-9, 'hill and headwind total');
+  near(hill.values.uFlat, 16.86699507971695, 1e-6, 'equivalent flat speed');
+  near(engine.run(id, { m: 65 }).values.P, 222.1111656266253, 1e-9, 'lighter runner');
+  const tail = engine.run(id, { wind: -12 });
+  near(tail.values.Pa, 0, 1e-12, 'a tailwind equal to the running speed removes air resistance');
+  assert.equal(engine.run(id, { grade: -15, v: 8 }).text, 'NO POSITIVE POWER');
+  assert.equal(engine.run(id, { grade: -5 }).checks[0].status, 'warn', 'steep descents are flagged');
+  assert.equal(engine.run(id, { m: 10 }).text, 'CHECK INPUTS');
+});
+test('critical power: two-test CP and W′, critical speed, ordering and range checks', () => {
+  const id = 'critical-power-two-tests';
+  const r = engine.run(id);
+  near(r.values.CP, 266.6666666666667, 1e-9, 'CP');
+  near(r.values.Wp, 13200, 1e-6, 'W′ in joules');
+  near(r.values.Pq, 266.6666666666667 + 13200 / 1200, 1e-9, '20-minute power');
+  assert.equal(r.text, 'CRITICAL POWER FOUND');
+  assert.deepEqual(Array.from(r.table.rows[0]), ['3 min', '340 W', '4.86 W/kg', '127.5 %'], 'the 3-minute row returns the short test');
+  const swapped = engine.run(id, { x1: 285, t1: 12, x2: 340, t2: 3 });
+  near(swapped.values.CP, r.values.CP, 1e-9, 'test order does not matter');
+  const cs = engine.run(id, { mode: 'distance', x1: 1000, t1: 3.5, x2: 3000, t2: 12 });
+  near(cs.values.CP, 3.9215686274509802, 1e-12, 'critical speed');
+  near(cs.values.Wp, 176.47058823529414, 1e-9, 'D′');
+  assert.equal(cs.text, 'CRITICAL SPEED FOUND');
+  assert.equal(engine.run(id, { x1: 280 }).text, 'CHECK INPUTS', 'the short test must be the harder one');
+  assert.equal(engine.run(id, { t2: 3 }).text, 'CHECK INPUTS', 'equal durations');
+  assert.equal(engine.run(id, { t2: 4 }).tone, 'warn', 'tests too close together');
+  assert.equal(engine.run(id, { tq: 120 }).checks[2].status, 'warn', 'long predictions are flagged');
+});
+test('interval targets: even power with a W′ balance and exponential recovery', () => {
+  const id = 'interval-power-targets';
+  const r = engine.run(id);
+  near(r.values.P, 295.04599790209693, 1e-6, 'target power');
+  near(r.values.tau, 485.46034993095486, 1e-9, 'recovery time constant at 117 W below CP');
+  near(r.values.Pmax1, 366, 1e-9, 'single rep');
+  near(r.values.endBal, 1320, 1e-6, 'the reserve is left after the last rep');
+  assert.equal(r.table.rows.length, 6);
+  assert.equal(r.table.rows[5][4], 'end');
+  near(engine.run(id, { reserve: 0, n: 8, tw: 60, tr: 60, Pr: 120 }).values.P, 309.1737730152462, 1e-6, 'eight one-minute reps');
+  near(engine.run(id, { n: 1, reserve: 0 }).values.P, 267 + 13200 / 120, 1e-6, 'one rep uses all of W′');
+  const hard = engine.run(id, { Pr: 280 });
+  assert.equal(hard.checks[0].status, 'warn', 'recovery above CP restores nothing');
+  assert.ok(hard.values.P < r.values.P, 'hard recoveries lower the target');
+  near(hard.values.P, 272.66666666666663, 1e-6, 'recoveries 13 W above CP');
+  assert.equal(hard.values.recFrac, null);
+  near(engine.run(id, { Pr: 0 }).values.P, 299.75648075239667, 1e-6, 'standing recoveries');
+  assert.equal(engine.run(id, { tw: 20 }).tone, 'warn', 'very short reps');
 });
