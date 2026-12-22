@@ -239,6 +239,17 @@ jobs:
             fi
             sleep 5
           done
+          # What each Machine runs, its state and its checks, so a failed verification says why (no secrets, no logs:
+          # the repository is public, and these are Fly's own status lines). Also whether the list itself failed.
+          echo "### Why the verification failed" >> "$GITHUB_STEP_SUMMARY"
+          if ! out="$(flyctl machines list --app "$APP" --json 2>&1)"; then
+            echo "flyctl machines list failed: $(head -c 400 <<<"$out")" | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            jq -r '.[] | "- \(.config.metadata.fly_process_group // "none") \(.id): state=\(.state), tag=\(.image_ref.tag // "?"), image=\((.config.image // "?") | split("/") | last), updated=\(.updated_at // "?"), checks=\([.checks[]? | "\(.name):\(.status)"] | join(","))"' <<<"$out" | tee -a "$GITHUB_STEP_SUMMARY" || echo "machines list was not JSON: $(head -c 200 <<<"$out")"
+            jq -r '.[] | .checks[]? | select(.status != "passing") | "  check \(.name) (\(.status)): \((.output // "") | gsub("[\\r\\n]+"; " ") | .[0:240])"' <<<"$out" | tee -a "$GITHUB_STEP_SUMMARY" || true
+          fi
+          flyctl volumes list --app "$APP" --json 2>/dev/null | jq -r '.[] | "- volume \(.name): \(.size_gb) GB, state=\(.state)"' | tee -a "$GITHUB_STEP_SUMMARY" || true
+          echo "- proxy health version: $(curl -sS --max-time 10 -o /dev/null -w '%{http_code}' "https://$APP.fly.dev/__proxy/health" 2>/dev/null || echo none) $(curl -fsS --max-time 10 "https://$APP.fly.dev/__proxy/health" 2>/dev/null | jq -r '.version // empty' 2>/dev/null || true); wanted $want" | tee -a "$GITHUB_STEP_SUMMARY"
           echo "::error::The Machines ($groups) did not all run $IMAGE_LABEL within 3 minutes. See 'flyctl logs -a $APP'; to go back: README.md, Recovery and maintenance."
           exit 1
 
