@@ -220,6 +220,16 @@ Owner's request: "add example site (Acme) to all users so they can learn and ens
     The founder can also run "Make the missing own companies now" in the console.
   - It records only an id, the owner, a name and dates. It never needs a phone number or address, so none is
     invented.
+  - **Hidden when it holds nothing** (owner, 22 Nov 2026; flag `hide_empty_own_company`, off until a platform admin
+    switches it on, for everyone or for one own company by its id). While the person works in a registered company
+    and their own company holds no tool of theirs (a Project Management, CRM or Finance workspace of any kind that no
+    registered company runs) and no record in any company table, `/api/system/me` leaves it out: the company switcher,
+    the ERP's front page, Reports and the API token screen no longer list it, and the ERP opens the registered company
+    instead. It is never deleted: its address still opens (`companiesFor` keeps it, marked `hidden`), and it is listed
+    again as soon as it holds a tool or a record. Rows that are not records do not count: settings and the defaults a
+    page makes when first opened (WHS's risk matrix and settings), numbering counters, once-only keys, history, alerts and role
+    grants (`NOT_RECORDS` in `src/worker/system/system.ts`); every other company table counts, one added later too, so
+    in any doubt the company stays listed. Tests: `apps/work/test/system.test.ts`.
 - **Tools are not copied or moved.** The System works out each tool's company every time it is asked:
   - A tool linked to a registered company (`co_tools`) belongs to that company.
   - Any other tool belongs to its owner's own company.
@@ -318,7 +328,9 @@ The console is for platform admins only (`platform_admins`, founder or admin). F
   Management, the CRM and Finance. It lists Personal (the person's own company, `sys_companies`), Companies, Shared
   with you and the example company, from `/api/system/me`, which now names each company's tools. Choosing one opens the
   same tool in it (`toolOf`: business books in a company, personal books in the Personal space), or the company's ERP
-  home when it has no such tool. Tools no longer show switchers of their own ("Workspaces", "Organisations").
+  home when it has no such tool. While the flag `hide_empty_own_company` is on, an empty Personal space is not listed for
+  someone who works in a registered company (Companies, above); at its own address the switcher then reads "Choose a
+  company". Tools no longer show switchers of their own ("Workspaces", "Organisations").
 - **Personal space** is what the screens call the own company. Owners rename it in Company; closing a registered
   company returns its tools, untouched, to its owner's Personal space.
 - **One registered company per person** while the flag `one_company_per_person` is on (migration 0056 switches it on
